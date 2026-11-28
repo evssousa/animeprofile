@@ -63,7 +63,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Blog da comunidade (só leitura): lista, post, autor, categoria, tag, RSS e sitemap ([plano](plano-quiz-blog-figurinhas.md) §2) | ✅ código pronto e testado; falta enviar o blog do site antigo (2026-11-16, depois das 15h) |
 | 2 | Catálogo de figurinhas (só ver), com as imagens copiadas para `/media` e a Coleção da home com dados reais ([plano](plano-quiz-blog-figurinhas.md) §3) | ✅ código pronto e testado, figurinhas em silhueta; falta enviar o catálogo e as imagens do site antigo (2026-11-16, depois das 15h) |
 | 2 | Barras laterais do site antigo: sistema único de lateral na matéria, Central, categoria/tag, blog, Otaku TV ("A seguir") e quiz ([plano](plano-sidebars.md)) | ✅ feito (passos 1 a 8 e 10); o dono respondeu as 3 perguntas com as recomendadas em 2026-11-17 |
-| 2 | Otaku TV no esquema do site antigo ("YouTube"): palco com player e "A seguir", fileiras por categoria, músicas no mesmo player ([plano](plano-otaku-tv.md)) | ✅ feito em 2026-11-17 (passos 1 a 7; dono conferindo). Recomendadas aplicadas: `?v=`, sem botões de conta, "A seguir" com 3 itens no celular. Falta o `VideoObject` na página da matéria |
+| 2 | Otaku TV no esquema do site antigo ("YouTube"): palco com player e "A seguir", fileiras por categoria, músicas no mesmo player ([plano](plano-otaku-tv.md)) | ✅ feito em 2026-11-17 (passos 1 a 7; dono conferindo). Recomendadas aplicadas: `?v=`, sem botões de conta, "A seguir" com 3 itens no celular. `VideoObject` na matéria com vídeo feito em 2026-11-28 |
 | 2 | `/login` do administrador no formato do antigo, menu do usuário com "Administração", `/admin/login` → `/login`, sem cadastro ([plano](plano-contas-login.md), fase 1) | ✅ feito em 2026-11-19 (fase 1; recomendadas aplicadas) |
 | 2 | Menus de quem está logado no formato do antigo: lateral, navbar, menu do usuário e barra lateral do `/admin` ([plano](plano-menus-logado.md)) | ⏳ plano pronto em 2026-11-19; 4 entregas na ordem; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Topo (navbar) mais rico para visitante e logado: busca com sugestões, "Agora", instalar o app, pílulas da equipe ([plano](plano-navbar.md)) | ⏳ plano pronto em 2026-11-19; 3 entregas, 15 passos, sem migration; 5 perguntas ao dono (nenhuma bloqueia) |
@@ -144,7 +144,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 1. Conferir no navegador `/quiz`, `/blog`, `/figurinhas`, a home e a ficha de um anime com álbum (exportação feita em 2026-11-15).
 2. Barras laterais: **feitas** (ver tabela de status). Respostas do dono em 2026-11-17: sem placeholder "Em breve", lateral da Central em
    todas as páginas da lista e Guia do anime dentro do cartão do anime, na lateral (tudo como recomendado e já implementado).
-2a. **Otaku TV:** feita (ver tabela de status). Falta o `VideoObject` na página da matéria com vídeo (P, separado) e a conferência do dono;
+2a. **Otaku TV:** feita (ver tabela de status). `VideoObject` na matéria com vídeo **feito em 2026-11-28** (dentro do `NewsArticle`/`Article`, campo `video`:
+    vídeo do topo ou o primeiro do texto, `uploadDate` = publicação, miniatura `hqdefault`); conferir no Teste de pesquisa aprimorada do Google depois do deploy. Falta a conferência do dono;
     a aba de músicas depende do AnimeThemes (estava com 503 em 2026-11-17, o aviso "Tentar de novo" aparece).
 3. Depois: contas/login (por último, decisão do dono), economia, chat, quarto otaku, painel admin, robôs.
    - **Agenda semanal de animes:** feita em 2026-11-19 (tarefa `agenda-semanal`, segunda às 9h de Brasília, a partir de `anime_catalog`).

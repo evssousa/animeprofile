@@ -19,6 +19,7 @@ import { AdSlot } from "~/components/ads/AdSlot";
 import { textoComAnuncios } from "~/lib/anuncios-no-texto";
 import { loadSidebar } from "~/server/sidebar.server";
 import { splitLongParagraphs } from "~/server/robot/html";
+import { youtubeIds } from "~/server/tv/tv.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const post = await getPost(params.slug);
@@ -77,6 +78,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     related,
     showCover: showCover && !coverBelowHeading,
     video,
+    // Vídeo do YouTube que a matéria mostra (o do topo, senão o primeiro do texto): vira VideoObject no JSON-LD.
+    videoId: youtubeIds(video ?? "")[0] ?? youtubeIds(html)[0] ?? null,
     sidebar,
     comments: comments.map((c) => ({ ...label(c), replies: c.replies.map(label) })),
   };
@@ -107,6 +110,18 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
         : { "@type": "Organization", name: SITE.name },
       publisher: { "@type": "Organization", name: SITE.name, logo: { "@type": "ImageObject", url: absoluteUrl("/logo-192.png") } },
       keywords: p.tags.map((t) => t.name).join(", ") || undefined,
+      // Vídeo marcado aqui, na matéria (onde ele é conteúdo), e não na lista da Otaku TV. uploadDate = data da matéria.
+      video: d.videoId
+        ? {
+            "@type": "VideoObject",
+            name: p.title,
+            description: p.excerpt || p.title,
+            thumbnailUrl: [`https://i.ytimg.com/vi/${d.videoId}/hqdefault.jpg`],
+            uploadDate: p.publishedAt,
+            embedUrl: `https://www.youtube.com/embed/${d.videoId}`,
+            url: absoluteUrl(p.url),
+          }
+        : undefined,
     },
   });
 }
