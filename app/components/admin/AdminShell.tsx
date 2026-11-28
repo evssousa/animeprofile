@@ -13,8 +13,9 @@ export function AdminShell({ children, aqui, grupos, conta }: { children: React.
   const { pathname } = useLocation();
   const fechar = () => gaveta.current?.close();
   useEffect(fechar, [pathname]);
+  // Campos com 16 px no celular: abaixo disso o iPhone dá zoom ao tocar no campo e a página passa a rolar para o lado.
   return (
-    <div className="min-h-dvh bg-paper text-ink">
+    <div className="min-h-dvh bg-paper text-ink max-sm:[&_:is(input,select,textarea)]:text-base">
       <header className="sticky top-0 z-30 bg-night text-night-ink">
         <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3 text-night-ink">
@@ -55,7 +56,8 @@ export function AdminShell({ children, aqui, grupos, conta }: { children: React.
       </dialog>
       <div className="flex">
         <AdminNav grupos={grupos} conta={conta} />
-        <main id="conteudo" className="min-w-0 flex-1">
+        {/* overflow-wrap:anywhere: URL, termo ou nome de modelo sem espaço quebra a linha em vez de empurrar a página para o lado no celular. */}
+        <main id="conteudo" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</div>
         </main>
       </div>

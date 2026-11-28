@@ -120,6 +120,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Painel no celular sem rolagem lateral: feito em 2026-11-28.** Medido com navegador automático a 390 e 360 px em todas as telas prontas
+  (Painel, Métricas, Posts, editor, prévia, as 9 abas de Notícias IA), com banco local cheio de textos longos. Causas: texto sem espaço
+  (URL, termo, nome de modelo) empurrava a página (Notícias IA › Visão geral e Tópicos) e campos com 14 px faziam o iPhone dar zoom.
+  Correção na casca (`AdminShell`): `overflow-wrap:anywhere` no conteúdo e campos com 16 px no celular; telas novas já herdam.
+
 0. **URGENTE: [plano-virada-parcial.md](plano-virada-parcial.md)**, na ordem do cronograma:
    - dia 1 (15/11): **feito** (backup, imagens, páginas das contas, redirects, arquivos públicos, conferência);
    - dia 2 (16/11): **feito pelo Claude:** exportação completa com mídia para o `novo.` (966 matérias, 36 imagens novas, 1 falha de
@@ -228,6 +233,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **Google Analytics (no ar, ID `G-GFBZ97L4WX`):** configurações do GA feitas pelo dono em 2026-11-26 (histórico desligado, retenção 14 meses,
   sinais do Google desligados) e textos de Cookies/Privacidade publicados. Falta só abrir o site uma vez com `?nao-medir=1` nos navegadores
   seus sem login (celular). O contêiner do Tag Manager (`GTM-T4V9938Z`) não é usado (carregaria antes do consentimento).
+- **Painel no celular:** conferir no seu celular se alguma tela ainda rola para o lado (corrigido em 2026-11-28; diga qual, se sim).
 - **Depois da VPS:** abrir o site e o `/admin` no celular (4G) e no PC (a sessão antiga caiu porque o `SESSION_SECRET` é novo;
   a senha é a mesma); no Search Console, "Testar URL publicada" na home e ver os sitemaps "Sucesso". Guardar
   `projetos\_segredos\animeprofile-vps.env` no gerenciador de senhas (ou apagar) e apagar `projetos\_migracao\animeprofile-final.sql`

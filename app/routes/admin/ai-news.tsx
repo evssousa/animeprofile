@@ -292,7 +292,7 @@ function Geral({ g }: { g: NonNullable<Extract<Awaited<ReturnType<typeof loader>
         </ul>
       </Cartao>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
         <Cartao titulo="Gemini (24 h)" dica="Chamadas por modelo contra o limite por dia.">
           {g.gemini.length === 0 ? (
             <Vazio titulo="Nenhuma chamada nas últimas 24 h" />
@@ -300,7 +300,7 @@ function Geral({ g }: { g: NonNullable<Extract<Awaited<ReturnType<typeof loader>
             <ul className="flex flex-col gap-3">
               {g.gemini.map((m) => (
                 <li key={m.modelo}>
-                  <p className="flex justify-between text-[0.85rem]"><span className="font-semibold">{m.modelo}</span><span className="tabular-nums">{m.chamadas}/{m.limite}{m.erros > 0 && <span className="text-brand"> · {m.erros} com erro</span>}</span></p>
+                  <p className="flex justify-between gap-3 text-[0.85rem]"><span className="min-w-0 font-semibold">{m.modelo}</span><span className="shrink-0 tabular-nums">{m.chamadas}/{m.limite}{m.erros > 0 && <span className="text-brand"> · {m.erros} com erro</span>}</span></p>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (m.chamadas / m.limite) * 100)}%` }} /></div>
                 </li>
               ))}
@@ -533,8 +533,8 @@ function Topicos({ itens }: { itens: { id: number; tipo: "topic" | "block"; term
         ) : (
           <ul className="flex flex-wrap gap-1.5">
             {lista.map((t) => (
-              <li key={t.id} className={`inline-flex items-center gap-1 rounded-full border border-line py-1 pr-1 pl-3 text-[0.82rem] ${t.ativo ? "" : "opacity-50"}`}>
-                {t.termo}{tipo === "topic" && <b className="tabular-nums text-ink-soft"> {t.peso}</b>}
+              <li key={t.id} className={`inline-flex max-w-full items-center gap-1 rounded-full border border-line py-1 pr-1 pl-3 text-[0.82rem] ${t.ativo ? "" : "opacity-50"}`}>
+                <span className="min-w-0">{t.termo}{tipo === "topic" && <b className="tabular-nums text-ink-soft"> {t.peso}</b>}</span>
                 <button type="button" onClick={() => f.submit({ intent: "alternar-termo", id: String(t.id), ativo: t.ativo ? "0" : "1" }, { method: "post" })} aria-label={t.ativo ? `Desligar ${t.termo}` : `Ligar ${t.termo}`} title={t.ativo ? "Desligar" : "Ligar"} className="grid size-6 place-items-center rounded-full text-ink-soft hover:bg-sunken"><Power className="size-3.5" aria-hidden /></button>
                 <button type="button" onClick={() => f.submit({ intent: "apagar-termo", id: String(t.id) }, { method: "post" })} aria-label={`Apagar ${t.termo}`} title="Apagar" className="grid size-6 place-items-center rounded-full text-ink-soft hover:bg-sunken"><Trash2 className="size-3.5" aria-hidden /></button>
               </li>
