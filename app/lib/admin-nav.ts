@@ -12,6 +12,7 @@ import {
   Bug,
   CalendarClock,
   CalendarDays,
+  DatabaseBackup,
   DollarSign,
   Flag,
   FolderTree,
@@ -73,6 +74,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Usuários",
     items: [
+      { label: "Importação", href: "/admin/importacao", icon: DatabaseBackup, desc: "Trazer do site antigo (cópia de 15/11) contas, perfis, saldos, coleção e o resto, com ensaio antes.", papeis: ADMIN, pronto: true },
       { label: "Usuários", href: "/admin/users", icon: Users, desc: "Contas, papéis, saldo, planos e bonificações.", papeis: ADMIN },
       { label: "Segurança", href: "/admin/seguranca", icon: ShieldAlert, desc: "Cadastros suspeitos, e-mails bloqueados, captcha, limites de contas novas e registro do painel.", papeis: ADMIN },
     ],

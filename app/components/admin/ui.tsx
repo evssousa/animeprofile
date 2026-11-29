@@ -161,6 +161,53 @@ export function Confirmar({ aberto, titulo, texto, botao, tom = "perigo", onConf
   );
 }
 
+/** Tabela que nunca rola para o lado: no computador é `table`; abaixo de 640 px vira lista de cartões com "rótulo: valor". */
+export function Tabela({ colunas, linhas, vazio }: { colunas: { rotulo: string; alinhar?: "dir" }[]; linhas: ReactNode[][]; vazio?: ReactNode }) {
+  if (!linhas.length) return <>{vazio ?? null}</>;
+  const cel = (v: ReactNode) => (v === 0 || v === "0" ? <span className="text-ink-soft">0</span> : v);
+  return (
+    <>
+      <table className="hidden w-full text-[0.9rem] sm:table">
+        <thead>
+          <tr>
+            {colunas.map((c) => (
+              <th key={c.rotulo} scope="col" className={`pb-2 text-[0.7rem] font-bold tracking-[0.08em] text-ink-soft uppercase ${c.alinhar === "dir" ? "text-right" : "text-left"}`}>
+                {c.rotulo}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {linhas.map((l, i) => (
+            <tr key={i} className="h-11 border-t border-line">
+              {l.map((v, j) => (
+                <td key={j} className={`py-1.5 pr-3 last:pr-0 [overflow-wrap:anywhere] ${colunas[j]?.alinhar === "dir" ? "text-right tabular-nums" : ""}`}>
+                  {cel(v)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul className="space-y-2 sm:hidden">
+        {linhas.map((l, i) => (
+          <li key={i} className="rounded-xl border border-line p-3">
+            <p className="font-semibold [overflow-wrap:anywhere]">{l[0]}</p>
+            <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[0.8rem]">
+              {l.slice(1).map((v, j) => (
+                <div key={j} className="flex justify-between gap-2">
+                  <dt className="text-ink-soft">{colunas[j + 1]?.rotulo}</dt>
+                  <dd className="text-right tabular-nums [overflow-wrap:anywhere]">{cel(v)}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /** Abas com sublinhado (links). `n` é o contador ao lado do rótulo. */
 export function Abas({ itens, ativo }: { itens: { id: string; rotulo: string; href: string; n?: number }[]; ativo: string }) {
   return (
