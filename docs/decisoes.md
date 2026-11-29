@@ -475,3 +475,20 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - Exportação de conteúdo encerrada: a final rodou em 17/11 (970 matérias) e o Supabase antigo, conferido em 26/11, segue com as
   mesmas 970, sem matéria nem comentário novos. O `scripts/exportar-conteudo-antigo.mjs` não precisa rodar de novo.
 - O subdomínio `comunidade.` não existe mais; a zona DNS ficou sem nenhum registro do Lovable (DMARC agora para o contato).
+
+## 2026-11-29: contas fase 2 planejada (planejador)
+- **Prioridade:** as contas de todos passam à frente (havia "não agora" desde 19/11), porque há usuários esperando para
+  voltar. Plano em [plano-contas-fase2.md](plano-contas-fase2.md), 9 entregas; o que o usuário precisa primeiro é entrar
+  com a conta antiga e ver o perfil.
+- **Como o dump chega ao app:** restaurado num PostgreSQL 17 descartável na VPS e exportado como pacote JSON Lines numa
+  pasta `700` montada só leitura (`/data/importacao`). Por quê: o app não ganha dependência de PostgreSQL e o pacote é
+  fácil de conferir e de apagar (LGPD).
+- **Ensaio = a mesma rotina dentro de uma transação desfeita (`ROLLBACK`).** Por quê: o ensaio não pode divergir da importação.
+- **Login aberto por interruptor** (`contas.login_aberto`, padrão fechado): dá para importar e testar com contas reais antes de abrir.
+- **Sem limite global de tentativas** (10 por IP e 8 por conta em 15 min, na tabela `login_attempts`): o global de 30 da
+  fase 1 travaria a abertura.
+- **Admin das variáveis vira acesso de emergência** por 30 dias depois da abertura; o dono passa a entrar pela própria conta importada.
+- **Migrations 016 (contas), 017 (perfis), 018 (importação).** A tela "Artigos com IA", que o plano das telas chamava de
+  016, usa o próximo número livre quando for feita.
+- Pendentes com o dono (recomendadas no plano): abrir antes de terminar as telas de logado; Google depois, com "criar senha
+  pelo e-mail" na abertura; aceite obrigatório dos Termos; e-mail de aviso em lotes.
