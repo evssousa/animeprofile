@@ -1,6 +1,6 @@
 # Plano: painel admin com contador de visitas (base para os 4 sites)
 
-**Status: passos 1 a 12 executados em 2026-11-19** (o dono respondeu com as recomendadas; faltam 13 a 16). Perguntas no fim. Executar **na ordem dos passos**.
+**Status: passos 1 a 15 concluídos** (1–12 em 2026-11-19, 13 em 2026-11-26, 14 e 15 em 2026-11-29; falta só o 16, os irmãos). Perguntas no fim. Executar **na ordem dos passos**.
 Cada passo é uma entrega pequena com `npm run build`, testes, commit e push. Uma migration nova (`013_visitas.sql`):
 o SQL vai colado no chat quando for criada (regra do dono).
 
@@ -672,12 +672,13 @@ Tamanho: P (até 1 h), M (meio dia), G (um dia). "Claude" = executor; "Dono" = s
     Em `legal-cookies.md`, uma frase no começo da seção de analíticos: "A contagem de visitas do próprio site não usa
     cookies nem armazenamento no seu aparelho." Conferir a data de atualização das páginas.
     **Verificar:** `/legal/privacidade` e `/legal/cookies` renderizam; dono aprova.
-14. **(P, Claude) País ou idioma.** Por 1 dia depois do deploy, o `/api/v` registra em log **só os nomes** dos
+14. ✅ (2026-11-29: sem CDN na frente da VPS, Traefik direto, então não há cabeçalho de país; fica **idioma**, como o dono
+    escolheu na pergunta 3) **(P, Claude) País ou idioma.** Por 1 dia depois do deploy, o `/api/v` registra em log **só os nomes** dos
     cabeçalhos recebidos (uma vez por hora, no máximo 5 vezes). Se aparecer um cabeçalho de país da CDN (ex.:
     `cf-ipcountry`, `x-country-code`, `x-geo-country`), gravar a `dim` `pais` com o valor (2 letras) no lugar de
     `idioma` e mostrar "País" como 4º cartão de dimensões; senão, fica `idioma`. Tirar o log em seguida.
     **Verificar:** resultado anotado neste plano e em `docs/decisoes.md`.
-15. **(P, Claude) Publicar e conferir em produção.** `npm run build`, testes, commit, push; depois do deploy, o roteiro
+15. ✅ (2026-11-29: `/admin` 302 com `no-store` e `noindex`, `/api/v` 204 no POST e 405 no GET, visitas gravando; `app/visitas/README.md` escrito) **(P, Claude) Publicar e conferir em produção.** `npm run build`, testes, commit, push; depois do deploy, o roteiro
     de "Como verificar". Atualizar `docs/README.md` (status, próximos passos, pendências), `docs/arquitetura.md`
     (pasta `app/visitas`, variáveis `ADMIN_*`) e escrever `app/visitas/README.md` (instalação em outro site: copiar a
     pasta, ajustar `config.ts`, `db.ts` e `visitas.css`, criar a migration com o número seguinte e colar no chat, ligar

@@ -522,3 +522,9 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - **DDL gerado do esquema real do dump** (`esquema.jsonl` → `scripts/import/esquema-para-mysql.mjs`) e revisado à mão,
   depois de confirmar tabelas e colunas (passo 1.3). Por quê: cerca de 80 tabelas e migrations imutáveis.
 - **Histórico completo** (check-ins, extratos, pacotes) em vez do recorte do inventário, salvo resposta contrária (pergunta 1).
+
+## 2026-11-29: contador de visitas usa idioma, não país (passo 14 do painel de visitas)
+- O app roda na VPS com Coolify e o Traefik recebe o acesso direto, sem CDN na frente: nenhum cabeçalho de país chega
+  ao `/api/v`. Fica a dimensão **idioma do navegador** (resposta recomendada da pergunta 3). Base de IP → país (DB-IP
+  Lite) fica de fora: daria trabalho de atualização mensal por um dado que o Google Analytics já mostra.
+- Módulo pronto para os irmãos: guia de instalação em `app/visitas/README.md`.

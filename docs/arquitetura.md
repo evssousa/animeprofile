@@ -42,6 +42,8 @@ app/
     robot/                notícias por IA (Gemini)
     social/               imagens e postagem no Instagram
     cron/                 agenda e tarefas
+    admin/                login do painel (ADMIN_EMAIL + ADMIN_PASSWORD_HASH, cookie __ap_admin), telas do admin
+  visitas/                contador de visitas sem cookie, copiável para os outros sites (ver app/visitas/README.md)
 db/migrations/            SQL versionado (NNN_nome.sql), aplicado ao iniciar o app
 scripts/                  migrate, seed de desenvolvimento, importação do site antigo
 tests/
@@ -193,6 +195,7 @@ Tarefas previstas, vindas do site antigo, sem as dos recursos que saem:
 | `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | MySQL (`127.0.0.1` na Hostinger) |
 | `SESSION_SECRET` | Assinatura de cookies e tokens |
 | `CRON_TOKEN` | Protege `/api/cron/*` |
+| `ADMIN_EMAIL` `ADMIN_PASSWORD_HASH` | Login do painel `/admin` (hash gerado com `npm run admin:hash`) |
 | `GOOGLE_CLIENT_ID` `GOOGLE_CLIENT_SECRET` | Login com Google |
 | `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASSWORD` `MAIL_FROM` | E-mails do site |
 | `TURNSTILE_SITE_KEY` `TURNSTILE_SECRET_KEY` | Proteção contra robôs |

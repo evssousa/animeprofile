@@ -74,7 +74,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 3 | Economia e coleção: check-in, missões, níveis, figurinhas, loja, Premium | 💤 |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
-| 5 | Painel `/admin` de visitas sem contas (contador próprio sem cookie, base para os outros 3 sites) ([plano](plano-painel-visitas.md)) | ⏳ feito em 2026-11-19 (passos 1 a 12): login do admin, migration 013, coleta `/api/v`, `views_count` voltando a andar, limpeza e a tela. Falta conferir em produção, textos legais (13), país/idioma (14) e docs (15). Dono respondeu com as recomendadas |
+| 5 | Painel `/admin` de visitas sem contas (contador próprio sem cookie, base para os outros 3 sites) ([plano](plano-painel-visitas.md)) | ✅ concluído em 2026-11-29 (passos 1 a 15): login do admin, migration 013, coleta `/api/v`, `views_count` voltando a andar, limpeza, tela, textos legais, idioma no lugar de país (sem CDN na VPS) e guia `app/visitas/README.md`. Conferido em produção. Falta o passo 16 (irmãos) |
 | 6 | **Virada parcial (sem contas) em 4 dias:** backup completo do Lovable Cloud, imagens no `/media`, páginas das contas honestas, ensaio e DNS ([plano](plano-virada-parcial.md)) | 🔄 urgente. **Dia 1 (15/11) feito:** backup do banco validado, storage inteiro baixado (6.757 arquivos), 2.436 imagens no `/media`, páginas das contas, faixa, `/site-novo`, redirects, arquivos públicos, Mercado Pago/descadastro guardados, conferência de 1.898 endereços com zero falhas, cache de 60 s para a CDN. Faltam o ensaio e a DNS (dias 2 e 3). Site antigo sai do ar no fim do dia 4 (18/11) |
 | 6 | Importação das contas e da economia a partir do dump de **15/11** (`animeprofile_261115.backup`; o dump final foi dispensado), em fases (A robô, B contas, C perfil e comentar, D economia, E figurinhas e missões, F resto) | ⏳ **prioridade agora (2026-11-29):** importação completa (B a F, só dados, sem login) planejada na Parte A do [plano-contas-fase2.md](plano-contas-fase2.md): 7 entregas, migrations 016–021, tela `/admin/importacao` |
 | 5 | Google Analytics 4 com banner de consentimento por categoria (Estatística x Anúncios), módulo `app/analytics/` para os outros 3 sites ([plano](plano-google-analytics.md)) | ✅ no ar em 2026-11-26 (ID `G-GFBZ97L4WX`, módulo `app/analytics/`, banner em 2 camadas, textos legais novos); falta conferir no DebugView e levar para os outros 3 sites |
@@ -225,9 +225,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    - **Agenda semanal de animes:** feita em 2026-11-19 (tarefa `agenda-semanal`, segunda às 9h de Brasília, a partir de `anime_catalog`).
      A capa gira a cada semana entre os banners dos 8 mais populares e nunca repete a da semana anterior (`source_url` guarda o banner
      de origem). Código em `app/lib/agenda.ts` e `app/server/agenda/agenda.server.ts`; a primeira automática sai em 2026-11-23.
-3a. **Painel de visitas** ([plano-painel-visitas.md](plano-painel-visitas.md)): passos 1 a 12 feitos em 2026-11-19. Falta: conferir em produção
-    com o login do dono, **textos legais (13)**, país ou idioma (14, olhar os cabeçalhos da CDN por 1 dia) e docs finais (15). Depois, os irmãos
-    (criasite, vibecoin, respawnou) com o módulo `app/visitas/`. Importar do backup os totais por dia do site antigo (pergunta 2) fica num passo extra.
+3a. **Painel de visitas** ([plano-painel-visitas.md](plano-painel-visitas.md)): **concluído em 2026-11-29** (passos 1 a 15; país ficou como idioma,
+    porque a VPS não tem CDN). Próximo: o passo 16, os irmãos (criasite → vibecoin → respawnou), seguindo `app/visitas/README.md`, depois
+    de 3 a 7 dias estável. Importar do backup os totais por dia do site antigo (pergunta 2) fica num passo extra.
 3b. **`/login` do administrador:** feito em 2026-11-19 (fase 1 do [plano-contas-login.md](plano-contas-login.md)). Só o admin entra, com **e-mail ou usuário** (usuário padrão `animeprofile`, opcional `ADMIN_USERNAME`;
     variáveis `ADMIN_*` do hPanel), sem cadastro; menu do usuário com "Administração"; `/admin/login` leva a `/login`; marcador `ap_logado` e
     `GET /api/eu` mantêm o cache da CDN. Falta conferir em produção com o dono logado.
@@ -313,8 +313,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   a senha é a mesma); no Search Console, "Testar URL publicada" na home e ver os sitemaps "Sucesso". Guardar
   `projetos\_segredos\animeprofile-vps.env` no gerenciador de senhas (ou apagar) e apagar `projetos\_migracao\animeprofile-final.sql`
   quando quiser (é a cópia do banco no momento da virada).
-- **Painel de visitas:** as variáveis `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` e `SESSION_SECRET` já estão no hPanel (2026-11-19). Depois do deploy,
-  entrar em `/admin` e conferir; aprovar o texto novo da Privacidade e dos Cookies (passo 13).
+- **Painel de visitas:** entrar em `/admin` logado e ver se os números de hoje batem com o que espera (o Claude conferiu o
+  servidor em 2026-11-29, não a tela com login); se quiser, dar uma lida no item 2.5 da Privacidade e na frase dos Cookies (já no ar).
 - **`/login` do administrador ([plano-contas-login.md](plano-contas-login.md)):** nada bloqueia. Se quiser, responda as 3 perguntas do
   plano (botão do Google visível e desativado ou escondido; limite global de 30 tentativas ou 60; itens só para logados escondidos
   também para o admin). Sem resposta, sigo com as recomendadas (visível, 30, escondidos). Depois do deploy: entrar pelo `/login`.
