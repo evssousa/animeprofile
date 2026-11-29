@@ -492,3 +492,20 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
   016, usa o próximo número livre quando for feita.
 - Pendentes com o dono (recomendadas no plano): abrir antes de terminar as telas de logado; Google depois, com "criar senha
   pelo e-mail" na abertura; aceite obrigatório dos Termos; e-mail de aviso em lotes.
+
+## 2026-11-29: primeiro importar tudo; login só com o site 100% (decisão do dono)
+- **Decisão do dono:** "No momento só importe as informações e contas dos usuários, mas não abriremos o login ainda até
+  terminar todos os menus e telas e tudo 100% do site. Primeiro temos que importar tudo de informações que tínhamos no
+  animeprofile-old, como contas, avatares, figurinhas dos usuários, molduras, emblemas, coins, rubis e etc."
+- **Consequência no plano** ([plano-contas-fase2.md](plano-contas-fase2.md)): Parte A (agora) = importação completa em 6
+  etapas (contas, perfis, economia, coleção e cosméticos, social, arquivo) + tela Usuários só leitura, 7 entregas,
+  migrations 016–021. Parte B (login, e-mails, perfil, cadastro, aviso, Google, ações na tela Usuários) só depois. As
+  perguntas sobre a abertura deixam de valer agora; a decisão anterior de "abrir antes" fica sem efeito.
+- **Importar, arquivar ou descartar:** tabela de usuário que tem recurso no site novo vira **espelho** (mesmos nomes e
+  colunas, IDs do Supabase); a de recurso que será refeito com outro formato (quarto otaku 3D, trocas, onboarding) é
+  **arquivada** como JSON em `legacy_rows` (fica no MySQL, com backup diário); a dos recursos que saíram (inventário §9)
+  é **descartada** e nem entra no pacote. Por quê: não perder nada do que é do usuário sem desenhar agora telas que ainda
+  não existem.
+- **DDL gerado do esquema real do dump** (`esquema.jsonl` → `scripts/import/esquema-para-mysql.mjs`) e revisado à mão,
+  depois de confirmar tabelas e colunas (passo 1.3). Por quê: cerca de 80 tabelas e migrations imutáveis.
+- **Histórico completo** (check-ins, extratos, pacotes) em vez do recorte do inventário, salvo resposta contrária (pergunta 1).

@@ -481,8 +481,9 @@ próprio antes de começar. Não executar.
 
 ### Fase 2 — Contas de todo mundo (não agora)
 
-> **Atualização 2026-11-29:** a fase 2 virou prioridade e tem plano detalhado em
-> [plano-contas-fase2.md](plano-contas-fase2.md), que substitui este resumo onde os dois divergirem.
+> **Atualização 2026-11-29:** a importação dos dados dos usuários virou prioridade (Parte A do
+> [plano-contas-fase2.md](plano-contas-fase2.md)); o login de todos continua fechado até todos os menus e telas estarem
+> 100% (Parte B do mesmo plano, que substitui este resumo onde os dois divergirem).
 
 - **Banco:** migration nova com `users` (id do Supabase mantido, e-mail único em minúsculas, `password_hash` que aceita
   `$2a$`/`$2b$` do bcrypt e `scrypt:`), `user_identities` (`provider`, `provider_id` = `sub` do Google, único por

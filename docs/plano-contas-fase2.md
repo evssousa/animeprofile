@@ -1,175 +1,274 @@
-# Plano: contas fase 2 (contas de todos, importação do dump e telas do painel)
+# Plano: importação completa dos usuários (e, depois, contas e login)
 
-Plano temporário, escrito em 2026-11-29 pelo planejador. Detalha a "Fase 2" que o [plano-contas-login.md](plano-contas-login.md)
-deixou resumida, e a **fase B** (mais o começo da C) da [plano-virada-parcial.md](plano-virada-parcial.md), Parte 4.
-O Google (fase 3) continua com o resumo daquele plano e entra como a última entrega daqui.
+Plano temporário, escrito em 2026-11-29 pelo planejador e **reorientado no mesmo dia pela decisão do dono**:
+
+> "No momento só importe as informações e contas dos usuários, mas não abriremos o login ainda até terminar todos os
+> menus e telas e tudo 100% do site. Primeiro temos que importar tudo de informações que tínhamos no animeprofile-old,
+> como contas, avatares, figurinhas dos usuários, molduras, emblemas, coins, rubis e etc."
+
+Por isso: **Parte A (agora)** = importar do dump de 15/11 **tudo o que pertence aos usuários**, pela tela
+`/admin/importacao`, mais a tela **Usuários** só para ver e conferir. **Parte B (depois que todos os menus e telas
+estiverem 100%)** = login, e-mails, perfil, cadastro, aviso aos usuários e Google; fica registrada no fim, com as
+decisões já tomadas, e **não deve ser executada agora**.
 
 ## Objetivo
 
-Fazer os 171 usuários do site antigo **voltarem a entrar com a mesma conta e a mesma senha** e verem o próprio perfil,
-importando os dados do dump de 15/11 por uma tela do painel (`/admin/importacao`), com ensaio sem gravar, conflitos e
-log, e dar ao admin a tela **Usuários** (lista, busca, ficha, papéis, suspender/desativar) para dar suporte a eles.
+Trazer para o MySQL, de forma fiel, conferida e repetível, todos os dados dos 171 usuários do site antigo (contas,
+perfis e fotos, economia, coleção e cosméticos, conquistas e missões, atividade social), mantendo os IDs do Supabase,
+para que as telas que vierem depois já encontrem tudo no banco. Nenhuma pessoa entra no site nesta parte.
 
 ## Contexto
 
-- **Hoje (fase 1, feita em 2026-11-19):** só o admin entra, pelas variáveis `ADMIN_EMAIL`, `ADMIN_USERNAME`,
-  `ADMIN_PASSWORD_HASH` e `SESSION_SECRET` (`app/server/admin/auth.server.ts`, cookie assinado `__ap_admin`). Quem está
-  logado é lido por `getViewer(request)` (`app/server/auth/viewer.server.ts`), que hoje só conhece o admin. O navegador
-  sabe que alguém está logado pelo marcador `ap_logado` (valor = papéis unidos por ".", ou `1`) e pergunta a
-  `GET /api/eu` (`no-store`). O HTML público é igual para todos (`server-app.js`: `s-maxage=60`; hoje não há CDN na VPS,
-  mas o cache em memória do app e uma futura Cloudflare dependem disso).
-- **Menus de logado prontos** (plano-menus-logado): itens só de logado aparecem por CSS (`logado:`); os destinos sem
-  tela caem em `routes/contas-em-breve.tsx` (lista `ACCOUNT_PENDING` em `app/routes.ts`).
-- **Painel:** barra com 27 itens em `app/lib/admin-nav.ts` (campo `pronto`); kit visual em `app/components/admin/ui.tsx`
-  (`Cabecalho`, `Cartao`, `Selo`, `Numero`, `Vazio`, `Botao`, `Aviso`, `Confirmar`, `Abas`). Telas de referência:
-  `app/routes/admin/posts.tsx` (lista com abas e filtros), `app/routes/admin/ai-news.tsx` (abas por `?aba=`),
-  `app/routes/admin/metricas.tsx`.
+- **Hoje:** só o admin entra (fase 1 do [plano-contas-login.md](plano-contas-login.md), variáveis `ADMIN_*`). Não
+  existe nenhuma tabela de usuário no MySQL. Já foram importados do antigo, só para leitura: matérias e comentários
+  (`post_comments`, autores em `post_authors` com `kind='user'`), blog (`blog_*`), quizzes, catálogo de figurinhas e
+  álbuns (`sticker_catalog`, `sticker_albums`, `weekly_featured_album`, imagens em `/media/figurinhas`).
 - **Dump:** `C:\Users\evsli\animeprofile-backup\animeprofile_261115.backup` (PostgreSQL `pg_dump -Fc` com zstd, 377
   tabelas com dados; validado em 15/11: 171 usuários, 64 com hash bcrypt, 114 identidades do Google, 2.235
-  `user_stickers`). O dump final foi dispensado (decisão de 2026-11-26). Os arquivos do storage (fotos de perfil no
-  bucket `profile-media`, 175 arquivos, 36 MB) estão em
-  `C:\Users\evsli\animeprofile-backup\2026-11-15-dump1\storage\arquivos\profile-media\` (conferir o caminho no passo 1.1).
-- **E-mail:** Zoho Mail (`SMTP_HOST=smtppro.zoho.com`, porta 465, `SMTP_USER=admin@animeprofile.com.br`,
-  `MAIL_FROM="Anime Profile <contato@animeprofile.com.br>"`), login SMTP testado. `app/server/mail.server.ts` só sabe
-  mandar para a caixa do site.
-- **Por que agora:** há usuários esperando para voltar. Eles precisam, primeiro, **entrar com a conta antiga e ver o
-  perfil**; economia, figurinhas e o resto vêm nas fases D, E e F (a tela de importação já nasce com essas etapas).
-- **Números:** 171 usuários; 64 com senha; 114 com Google; logo **cerca de 107 só entravam pelo Google** e não têm senha.
-  Sem o Google OAuth, eles entram criando uma senha pelo e-mail (entrega 5). O ensaio da entrega 2 dá os números exatos.
+  `user_stickers`, 338 `chat_messages`). O dump final foi dispensado (2026-11-26). Storage inteiro baixado (6.757
+  arquivos) em `C:\Users\evsli\animeprofile-backup\2026-11-15-dump1\storage\arquivos\` (fotos de perfil no bucket
+  `profile-media`, 175 arquivos, 36 MB; conferir o caminho no passo 1.1).
+- **Esquema antigo:** `../animeprofile-old/supabase/migrations/` (consultado para o inventário abaixo). Os saldos e o que
+  está equipado ficam **dentro de `profiles`** no antigo (`ap_coins`, `xp`, `level`, `weekly_xp`, `streak_saves`,
+  `max_streak_days`, `premium_plan`, `equipped_frame_id`, `equipped_name_color`, `equipped_custom_emblem_ids`,
+  `favorite_track_id`...); no novo eles se separam (princípio 2 do [banco-de-dados.md](banco-de-dados.md): carteira
+  separada do perfil).
+- **Painel:** barra em `app/lib/admin-nav.ts` (campo `pronto`); kit em `app/components/admin/ui.tsx` (`Cabecalho`,
+  `Cartao`, `Selo`, `Numero`, `Vazio`, `Botao`, `Aviso`, `Confirmar`, `Abas`). Referências: `app/routes/admin/posts.tsx`,
+  `ai-news.tsx`, `metricas.tsx`. Todo `loader`/`action` do painel chama `requireAdmin`
+  (`app/server/auth/viewer.server.ts`).
+- **VPS:** Coolify, app `5yepytlhxqhfz9wsi4beomjb`, MariaDB 11.8, imagens em `/srv/sites/animeprofile/media` →
+  `/data/media` ([deploy-vps.md](deploy-vps.md)). Migrations rodam sozinhas no deploy; o Claude confere.
 
 ## Decisões de arquitetura
 
 | Ponto | Decisão | Por quê |
 |---|---|---|
-| Como o dump chega ao app | O Claude copia o `.backup` para a VPS, restaura num PostgreSQL 17 descartável (container Docker) e exporta um **pacote** de arquivos JSON Lines, um por tabela. O app lê só o pacote (pasta montada **só leitura**). O container do PostgreSQL é apagado em seguida | O app não ganha dependência de PostgreSQL; o pacote é simples de conferir e de apagar (LGPD) |
-| Ensaio | A **mesma rotina** da importação, dentro de uma transação que é **desfeita** no fim (`ROLLBACK`). Progresso e log vão por outra conexão (do pool), para sobreviverem ao `ROLLBACK`. No ensaio, nenhum arquivo é gravado (as fotos só são conferidas) | O ensaio mostra exatamente o que a importação faria, sem código paralelo que possa divergir |
-| Repetir a importação | Idempotente: tudo por `id` do Supabase (`INSERT ... ON DUPLICATE KEY UPDATE`). Linha que o usuário ou o admin já editou no site novo (`edited_at` preenchido, ou `last_login_at` para a senha) **não é sobrescrita** | Dá para corrigir um erro e rodar de novo sem estragar o que já mudou |
-| IDs | Os `uuid` do Supabase são mantidos (`CHAR(36) CHARACTER SET ascii`); contas novas usam UUID v7 (`uuid()` de `db.server.ts`) | Regra do [banco-de-dados.md](banco-de-dados.md); comentários, blog e figurinhas já apontam para esses IDs |
-| Senha | Aceita bcrypt do Supabase (`$2a$`, `$2b$`, `$2y$`) com `bcryptjs` (sem dependência nativa) e o `scrypt:` atual (`app/server/admin/hash.ts`). No primeiro login certo com bcrypt, a senha é regravada em `scrypt` | Ninguém troca de senha (decisão do inventário) |
-| Sessão | Tabela `sessions` com o **hash SHA-256** do token; cookie `ap_session` (`HttpOnly`, `Secure` em produção, `SameSite=Lax`, `Path=/`, 60 dias, renovado quando faltar menos de 30 dias, no máximo 1 gravação por dia). Marcador `ap_logado` com o mesmo prazo | Regra de [arquitetura.md](arquitetura.md); dá para encerrar sessões (sair de todos, suspensão, troca de senha) |
-| Cache | **Nenhuma página pública chama `getViewer`.** Só `/api/eu`, `/admin/*` e as páginas de conta (lista no passo 4.7, todas `no-store`). `/u/:username` é pública e igual para todos (o botão "Editar perfil" aparece no navegador comparando o `id` do `/api/eu`) | Mantém o HTML público em cache sem vazar sessão |
-| Admin das variáveis | Continua como **acesso de emergência por 30 dias** depois da abertura. O login tenta primeiro a conta do banco; só se ela não bater e o identificador for o `ADMIN_EMAIL`/`ADMIN_USERNAME`, tenta as variáveis. O dono passa a entrar com a **própria conta importada** (papel `admin` vindo do `user_roles` do dump) | Uma conta real para o dono (perfil, avatar), sem perder a porta de emergência |
-| Login aberto ou fechado | Interruptor `contas.login_aberto` em `system_config` (padrão **fechado**). Fechado: só quem tem papel de equipe (`admin`, `moderator`, `author`) entra; os outros recebem "As contas da comunidade voltam em breve". O interruptor fica na tela de importação | Dá para importar, conferir e testar com contas reais antes de abrir, e abrir com um clique |
-| Limite de tentativas | Sai da memória e vai para a tabela `login_attempts`: 10 erros por IP e 8 por identificador (e-mail ou usuário) em 15 min. **Sem limite global** (o de 30 da fase 1 bloquearia todo mundo na abertura) | 171 pessoas tentando a senha antiga ao mesmo tempo é o cenário esperado |
-| Contador de visitas | Ignora também quem tem `ap_logado` com papel de equipe (`admin`, `moderator`, `author`), além do `__ap_admin` | A equipe continua fora das visitas depois que o dono entra pela conta do banco |
-| Migrations | **016 contas, 017 perfis, 018 importação.** A tela "Artigos com IA" (que o [plano-telas-painel.md](plano-telas-painel.md) chamou de 016) passa a usar o próximo número livre quando for feita | As contas são a prioridade agora; o `db/migrate.mjs` aplica em ordem e aceita qualquer número ainda não aplicado |
+| Como o dump chega ao app | O Claude copia o `.backup` para a VPS, restaura num PostgreSQL 17 descartável (Docker) e exporta um **pacote**: um arquivo JSON Lines por tabela + `esquema.jsonl` (colunas, tipos, chaves) + os arquivos do storage necessários. Pasta `700`, montada **só leitura** no app em `/data/importacao`. O container do PostgreSQL é apagado em seguida | O app não ganha dependência de PostgreSQL; o pacote é fácil de conferir e de apagar (LGPD) |
+| Três destinos possíveis por tabela | **Importar** (tabela própria no MySQL, com as mesmas colunas), **Arquivar** (cada linha guardada como JSON em `legacy_rows`, para recursos que serão refeitos com outro formato, como o quarto 3D), **Descartar** (não entra nem no pacote) | "Guardar para depois" fica no MySQL, com backup diário, e não no pacote, que é apagado ao fim |
+| Fidelidade | Tabela importada = **espelho** da do antigo: mesmos nomes de tabela e coluna, tipos convertidos pela tabela do [banco-de-dados.md](banco-de-dados.md), mesmas chaves primárias e únicas. Só saem colunas de recursos descartados (clã, fórum, comunidades, `_en`). Em `profiles`, as colunas sem destino definido vão para `profiles.legado` (JSON), para nada se perder | O esquema evolui quando as telas forem feitas; agora o importante é não perder nada |
+| DDL das migrations | Gerado por um script (`scripts/import/esquema-para-mysql.mjs`) a partir do `esquema.jsonl` do pacote e **revisado à mão** antes de virar migration | São cerca de 80 tabelas; escrever à mão daria erro de digitação e de tipo |
+| Importador | Uma função genérica `copiarTabela()` faz o upsert de qualquer tabela espelho (conversão de tipos guiada pelo `esquema.jsonl`); as etapas só declaram a lista de tabelas e as regras especiais (perfil, carteira, fotos, conflitos) | Menos código, o mesmo comportamento em todas as tabelas |
+| Ensaio | A **mesma rotina** dentro de uma transação que é **desfeita** no fim (`ROLLBACK`). Progresso, log e conflitos vão por outra conexão (do pool), para sobreviverem ao `ROLLBACK`. No ensaio nenhum arquivo é gravado (as fotos só são conferidas) | O ensaio não pode divergir da importação |
+| Repetir a importação | Idempotente: upsert pela chave primária (ou única) do antigo (`INSERT ... ON DUPLICATE KEY UPDATE`). Linha com `edited_at` preenchido no site novo não é sobrescrita | Corrigir um erro e rodar de novo sem estragar nada |
+| IDs | Os do Supabase são mantidos (`uuid` → `CHAR(36) CHARACTER SET ascii`; `bigint`/`serial` → `BIGINT`) | Tudo continua ligado: comentários, blog, figurinhas, chat |
+| Chaves estrangeiras | Só para `users.id` (colunas de dono: `user_id`, `follower_id`, etc., `ON DELETE CASCADE`). Referências a catálogo, matéria ou outra tabela ficam sem FK; a conferência conta os **órfãos** | Importar em qualquer ordem dentro da etapa; excluir uma conta (LGPD) no futuro apaga o que é dela |
+| Histórico | **Tudo** do que é importado vem inteiro (check-ins, extrato de XP, pacotes abertos), sem o recorte do inventário (pergunta 1) | São só 171 usuários; recortar depois é fácil, recuperar não |
+| Migrations | **016** contas, **017** perfis, **018** importação, **019** economia, **020** coleção (figurinhas, cosméticos, conquistas, missões, ranking), **021** social e atividade. As tabelas de login (`sessions`, `auth_tokens`, `login_attempts`, `email_log`) ficam para a Parte B, com o próximo número livre. A tela "Artigos com IA" (que o [plano-telas-painel.md](plano-telas-painel.md) chamava de 016) também usa o próximo número livre | Importação primeiro; o `db/migrate.mjs` aplica em ordem qualquer número ainda não aplicado |
+| Login | **Nenhum.** Nada nesta parte muda `/login`, `getViewer`, cookies ou páginas públicas | Decisão do dono: login só quando todos os menus e telas estiverem 100% |
+
+## Inventário do dump (o que é de usuário) e destino
+
+Fonte: `CREATE TABLE` de `../animeprofile-old/supabase/migrations/` + [inventario.md](inventario.md). Tabelas que
+não aparecem aqui e forem achadas no passo 1.3 entram na tabela "Colunas e contagens do dump" no fim, com o destino
+proposto, antes de escrever as migrations. Tabela vazia no dump: só o registro da contagem, nenhuma migration.
+
+### Etapa 1 — Contas (migration 016) · **Importar**
+
+| Tabela do antigo | Destino | Regra |
+|---|---|---|
+| `auth.users` (colunas escolhidas, ver 1.2) | `users` | Pula anônimos, apagados (`deleted_at`) e e-mail inválido. E-mail minúsculo. `encrypted_password` vira `password_hash` só se for bcrypt (`$2a$/$2b$/$2y$`). `banned_until` no futuro → `status='suspenso'` |
+| `auth.identities` (só `provider='google'`) | `user_identities` | `provider_id` = `sub` do Google |
+| `user_roles` | `user_roles` | Só `admin`, `moderator`, `author` |
+| `admin_grant_log` | `admin_grant_log` (espelho) | Histórico de bonificações do painel antigo (aparece na ficha do usuário) |
+
+### Etapa 2 — Perfis (migration 017) · **Importar**
+
+| Tabela do antigo | Destino | Regra |
+|---|---|---|
+| `profiles` (parte de identidade) | `profiles` | `username`, `display_name`, `avatar_url`, `cover_url`, `bio`, `personal_bio`, `birthdate`, `gender`, `location`, `created_at` e as colunas de identidade que o 1.3 achar. Fotos convertidas para `/media/perfil/`. Colunas de economia e de itens equipados vão para as etapas 3 e 4; as que sobrarem, para `profiles.legado` |
+| `user_follows`, `user_blocks`, `user_sanctions`, `user_consents` (sem IP e navegador) | espelhos | |
+| `suppressed_emails`, `email_unsubscribe_tokens` | espelhos | Obrigação legal: quem pediu para não receber e-mail continua sem receber; links de descadastro já enviados continuam valendo |
+| `notification_prefs`, `push_preferences`, `user_push_tokens` | espelhos | O push volta com o mesmo Firebase (inventário §1) |
+| `user_taste_prefs` | espelho | Gostos de anime/gênero |
+| `user_onboarding`, `user_onboarding_tasks`, `user_first_actions`, `user_visited_sections` | **só a marca** `profiles.onboarding_done_at` (+ as linhas em `legacy_rows`) | Inventário: quem passou do início não vê os primeiros passos de novo |
+| `data_subject_requests` | espelho | Pedidos LGPD (registro legal) |
+| `blocked_email_domains` | espelho | Base da tela Segurança da Parte B |
+
+### Etapa 3 — Economia (migration 019) · **Importar**
+
+| Tabela do antigo | Destino | Regra |
+|---|---|---|
+| `profiles` (saldos) | `wallets` (uma linha por usuário) | `ap_coins`, `rubis` (ou onde o dump guardar os Rubis), `xp`, `level`, `weekly_xp`, `streak_days`, `max_streak_days`, `streak_saves`, `premium_plan`, `premium_until` e outras colunas de saldo que o 1.3 achar. **Conferência por soma** |
+| `check_ins`, `user_streaks`, `streak_rewards_log`, `streak_milestones_config` | espelhos | Sequência como estava em 15/11 (a lacuna é protegida na Parte B, pergunta 4) |
+| `xp_ledger`, `rubi_ledger`, `rubi_purchases`, `premium_rubi_activations`, `processed_mp_notifications`, `checkout_attempts` | espelhos | Registro financeiro e trava contra pagar duas vezes |
+| `level_rewards`, `level_reward_claims` | espelhos | Evita pagar recompensa de nível de novo |
+| `user_welcome_chests`, `user_lucky_spins`, `comeback_state`, `comeback_rewards`, `user_perfect_days`, `user_session_rewards` | espelhos | Idem (inventário §2) |
+| `referral_codes`, `referrals`, `referrer_progress`, `referral_month_winners`, `processed_ambassador_months`, `processed_ranking_months` | espelhos | Links `/convite/...` e `/w/...` continuam valendo |
+| `creator_earnings`, `processed_creator_months` | espelhos | Ganhos de criador do blog (dinheiro do usuário) |
+| `reward_config`, `system_config` (do antigo), `market_config` | **Arquivar** | Valores de referência para a tela Custos; o `system_config` novo tem outras chaves |
+| `subscriptions`, `processed_stripe_events`, `premium_weekly_usage` | **Descartar** | Stripe saiu (decisão do dono); o Premium vive em `profiles.premium_*` |
+
+### Etapa 4 — Coleção, cosméticos, conquistas e missões (migration 020) · **Importar**
+
+| Tabela do antigo | Destino | Regra |
+|---|---|---|
+| `user_stickers`, `user_album_completions`, `user_first_free_pull`, `gacha_pulls`, `wishlist` | espelhos | `sticker_id` tem de existir em `sticker_catalog` (já importado); se não, conflito. **Conferência**: linhas e soma de quantidade por usuário |
+| `profile_frames`, `custom_emblem_templates`, `achievements`, `event_achievement_calendar`, `quest_catalog` (catálogos) | espelhos | Imagens dos catálogos copiadas para `/media/cosmeticos/` (buckets achados nas URLs, passo 1.3) |
+| `user_profile_frames`, `user_name_colors`, `user_nick_emblems`, `user_custom_emblems`, `user_achievements` | espelhos | O que cada um tem (inclui "Veterano dos Clãs") |
+| `profiles` (equipados) | `user_equipped` (uma linha por usuário) | `equipped_frame_id`, `equipped_name_color`, `equipped_custom_emblem_id(s)`, emblema de nick equipado e afins. Equipado e não possuído → aviso |
+| `user_quest_slots`, `quest_progress`, `ranking_week_winners`, `leaderboard_snapshots` | espelhos | Missões como estavam; vencedores aparecem no perfil |
+| `sticker_trades`, `sticker_trade_items`, `trade_sessions`, `trade_session_items`, `trade_session_messages`, `sticker_help_requests`, `market_listings` | **Arquivar** | Inventário: histórico de trocas não volta como recurso; abertas são tratadas como encerradas. Guardado para suporte |
+| `user_album_near_complete` | **Descartar** | Calculável |
+
+### Etapa 5 — Social e atividade (migration 021) · **Importar**
+
+| Tabela do antigo | Destino | Regra |
+|---|---|---|
+| `post_comments` (já importado) | — | Só **conferir** que `author_id` existe em `users` (órfãos contados) |
+| `post_comment_likes`, `post_bookmarks`, `post_reads`, `tag_follows` | espelhos | |
+| `blog_posts`/`blog_post_comments` (já importados) | — | Conferir autores; `blog_post_reactions`, `blog_post_bookmarks`, `blog_author_followers` → espelhos; `blog_post_reads`, `blog_post_milestones` → **Arquivar** |
+| `anime_favorites`, `anime_follows`, `anime_votes`, `anime_reviews`, `anime_user_status` (se existir), `anime_notifications_sent` | espelhos | |
+| `chat_threads`, `chat_participants`, `chat_messages`, `chat_polls`, `chat_poll_votes`, `chat_pins` | espelhos | Histórico inteiro (inventário §8). Se `dm_threads`/`dm_participants`/`dm_messages`/`dm_blocks` tiverem linhas, também espelhos |
+| `notifications`, `notification_tags` | espelhos | Pergunta 6 |
+| `otaku_tv_plays` | espelho | |
+| `quiz_plays` (do antigo, com usuário) | **Arquivar** | O `quiz_plays` novo é sem conta (por hash de IP); outro formato |
+| `profile_visits` | **Arquivar** | |
+
+### Etapa 6 — Arquivo (sem migration nova; usa `legacy_rows` da 018) · **Arquivar**
+
+| Tabelas | Por quê |
+|---|---|
+| `otaku_rooms` e todas as `room_*` (itens, peças, cofre, curtidas, visitas, presentes, mensagens, concursos, planta, pets, conjuntos, modelos, tipos e donos de tipo, configurações, `room_economy_log`) e `user_pets`/`pet_*` se existirem | O quarto será **refeito com three.js**; o formato muda. Os móveis que cada um tem são valor do usuário e serão convertidos quando o quarto 3D for planejado (pergunta 2) |
+| `user_rpg`, `user_inventory`, `user_materials`, `user_spells` (se tiverem linhas) | Recurso antigo fora do inventário; guardar se houver dado (pergunta 8) |
+| `clan_refunds`, `clan_exchanges`, `clan_members_archive` | Registros de reembolso e troca do fim dos Clãs (envolvem moedas); só suporte |
+| As tabelas de onboarding da etapa 2 e as marcadas "Arquivar" nas etapas 3 a 5 | Idem |
+
+### Descartar (não entram no pacote)
+
+Decisões já tomadas no [inventario.md](inventario.md) §9: `clan_*` (exceto os 3 acima), `forum_*`, `community_*`,
+`communities`, `feed_*`, `daily_prompt*`, `card_battle_*`, `memory_game_*`, `events`, `event_*`, `user_event_*`,
+`global_event*`, `radio_*`, `user_league*`, `article_requests`, `quiz_requests`, `office_*`, `page_views`,
+`site_telemetry`, `metrics_*`, `friction_events`, `user_activity_days`, `nps_responses`, `title_tests`,
+`email_send_*`, `marketing_*`, `campaign*`, `whatsapp_sends`, `push_daily_counts`, `reengagement_pushes`,
+`ai_news_runs`, `ai_news_costs`, `ai_news_candidates`, `social_publications`, `instagram_post_queue`,
+`content_reports`, `bug_reports`, `season_*`, `rpg_*`/`raid_*`/`craft_*`/`item_recipes` (catálogos do RPG),
+`login_username_attempts`, `system_config_log`, `site_updates`, `site_systems`, `public_settings`,
+`security_settings`, `subscriptions`, `processed_stripe_events`, `premium_weekly_usage`, `user_album_near_complete`,
+`anime_catalog_queue`, `anime_catalog_state`. **`internal_secrets` nunca entra** (segredos).
+O conteúdo já importado (posts, blog, quizzes, catálogos de figurinhas e animes, configuração do robô) não entra de novo.
 
 ## Arquivos afetados
 
 **Novos**
-- `scripts/import/gerar-pacote.sh` (roda na VPS: restaura o dump num PostgreSQL descartável e gera o pacote),
-  `scripts/import/tabelas.txt` (lista de tabelas do pacote), `scripts/import/README.md` (como usar).
-- `db/migrations/016_contas.sql`, `017_perfis.sql`, `018_importacao.sql`.
-- `app/server/auth/password.server.ts` (bcrypt + scrypt), `session.server.ts` (sessões no banco), `limits.server.ts`
-  (tentativas), `login.server.ts` (login de todos), `tokens.server.ts` (links de e-mail), `contas.server.ts` (criar,
-  suspender, desativar, excluir, papéis; grava `admin_log`).
-- `app/server/importacao/pacote.server.ts` (lê o pacote), `runner.server.ts` (execução, trava, progresso, log),
-  `etapas/index.ts` (registro das etapas), `etapas/contas.server.ts`, `etapas/perfis.server.ts`, `conflitos.server.ts`,
-  `mascara.ts` (mascarar e-mail).
-- `app/server/admin/usuarios.server.ts` (consultas da tela Usuários).
-- `app/server/perfil/perfil.server.ts` (perfil público e edição).
-- `app/server/mail/modelos.ts` (textos dos e-mails; o `sendUserMail()` entra no `app/server/mail.server.ts` existente).
-- Rotas do painel: `app/routes/admin/importacao.tsx`, `importacao-estado.ts` (JSON para o andamento),
-  `usuarios.tsx`, `usuario.tsx`.
-- Rotas do site: `app/routes/esqueci-senha.tsx`, `redefinir-senha.tsx`, `confirmar-email.tsx`, `aceite.tsx`,
-  `perfil.ts` (só redireciona), `u.tsx` (perfil público), `configuracoes.tsx`, `perfil-imagem.ts` (envio de foto/capa).
-- `app/components/auth/AuthMoldura.tsx` (moldura do `/login` extraída para reaproveitar), `app/components/perfil/*`.
-- `app/lib/termos.ts` (`TERMOS_VERSAO`), `app/lib/username.ts` (regras e lista de reservados, roda nos dois lados).
-- Testes: `tests/contas-senha.test.ts`, `tests/contas-sessao.test.ts`, `tests/contas-login.test.ts`,
-  `tests/importacao.test.ts` (com `tests/fixtures/pacote-mini/`, **só dados inventados**), `tests/contas-cache.test.ts`.
+- `scripts/import/gerar-pacote.sh`, `scripts/import/tabelas.txt` (tabela → etapa → importar/arquivar),
+  `scripts/import/esquema-para-mysql.mjs` (propõe o DDL), `scripts/import/README.md`.
+- `db/migrations/016_contas.sql`, `017_perfis.sql`, `018_importacao.sql`, `019_economia.sql`, `020_colecao.sql`, `021_social.sql`.
+- `app/server/importacao/pacote.server.ts`, `runner.server.ts`, `copiar.server.ts` (`copiarTabela`, conversão de tipos),
+  `conflitos.server.ts`, `conferencia.server.ts`, `mascara.ts`, `etapas/index.ts`, `etapas/contas.server.ts`,
+  `etapas/perfis.server.ts`, `etapas/economia.server.ts`, `etapas/colecao.server.ts`, `etapas/social.server.ts`,
+  `etapas/arquivo.server.ts`.
+- `app/server/admin/usuarios.server.ts`.
+- `app/routes/admin/importacao.tsx`, `importacao-estado.ts`, `usuarios.tsx`, `usuario.tsx`.
+- `app/lib/username.ts` (regras e reservados).
+- `tests/importacao.test.ts`, `tests/importacao-copiar.test.ts`, `tests/fixtures/pacote-mini/` (**só dados inventados**).
 
 **Alterados**
-- `app/server/auth/viewer.server.ts` (`getViewer` lê a sessão do banco; fallback para o admin das variáveis).
-- `app/server/admin/auth.server.ts` (limites saem daqui; `login` vira só o caminho de emergência).
-- `app/routes/login.tsx`, `app/routes/sair.ts`, `app/routes/api.eu.ts`, `app/routes.ts` (rotas novas, tirar itens de
-  `ACCOUNT_PENDING`), `app/routes/contas-em-breve.tsx`.
-- `server-app.js` (rotas de conta em `no-store` + `noindex`).
-- `app/lib/admin-nav.ts` (item "Importação"; `pronto` em Usuários), `app/components/admin/ui.tsx` (`Interruptor`,
-  `Tabela`, `Progresso`).
-- `app/components/layout/UserMenu.tsx` (avatar real, "Meu perfil", "Configurações").
-- `app/visitas/config.ts` e `app/visitas/server/coleta.server.ts` (ignorar equipe pelo marcador).
-- `app/server/cron/jobs.server.ts` (limpeza de sessões, links e tentativas vencidos; tarefa `avisar-contas`).
-- `app/server/content/media-import.server.ts` (`saveOwnMedia` aceita a pasta `perfil`).
-- Textos da abertura: `app/components/layout/AvisoContas.tsx`, `app/components/layout/Header.tsx`, `app/routes/home.tsx`,
-  `app/lib/nav.ts`, `app/components/AnimeTabs.tsx`, `app/content/paginas/site-novo.md`,
-  `app/content/paginas/legal-privacidade.md` e `legal-cookies.md` (cookies `ap_session` e `ap_logado`).
-- `package.json` (`bcryptjs`).
-- Docs: `docs/README.md`, `docs/decisoes.md`, `docs/banco-de-dados.md` (tabelas 016–018), `docs/arquitetura.md`
-  ("Contas e login"), `docs/plano-contas-login.md` (aponta para este plano).
+- `app/routes.ts` (rotas do painel), `app/lib/admin-nav.ts` (item "Importação"; `pronto` em Usuários),
+  `app/components/admin/ui.tsx` (`Progresso`, `Tabela`), `app/server/content/media-import.server.ts`
+  (`saveOwnMedia` aceita `perfil` e `cosmeticos`).
+- Docs: `docs/README.md`, `docs/decisoes.md`, `docs/banco-de-dados.md` (tabelas 016–021 e a regra
+  importar/arquivar/descartar), `docs/inventario.md` (nota: histórico completo, pergunta 1).
 
-**Fora do repositório (nunca no git):** `/srv/sites/animeprofile/importacao/` na VPS (dump, pacote, fotos).
+**Não muda nesta parte:** `/login`, `getViewer`, `auth.server.ts`, `/api/eu`, cookies, `server-app.js`, páginas públicas.
 
-## Entregas (em ordem; cada uma vai para o ar sozinha)
+**Fora do repositório (nunca no git):** `/srv/sites/animeprofile/importacao/` na VPS.
 
-| # | Entrega | Tamanho | O usuário vê? |
-|---|---|---|---|
-| 1 | Banco (016–018), pacote na VPS e tela **Importação** só de leitura ("o que existe no dump") | M | Não |
-| 2 | Etapas **contas** e **perfis** na tela Importação: ensaio, conflitos, log e importar (com as fotos) | G | Não |
-| 3 | Tela **Usuários**: lista, busca, filtros, ficha, papéis, advertir/suspender/desativar, histórico | M | Não |
-| 4 | **Login de todos** (sessão no banco, bcrypt → scrypt, limites, suspensão, aceite dos Termos), ainda com o interruptor fechado | M | Só a equipe |
-| 5 | **E-mails:** criar ou recuperar senha, redefinir, confirmar e-mail, registro de envios | M | Só a equipe |
-| 6 | **Perfil:** `/perfil`, `/u/:username` e `/configuracoes` (perfil, senha, sessões, excluir conta) | M | Só a equipe |
-| 7 | **Abertura:** interruptor aberto, textos do site, aviso por e-mail em lotes, acompanhamento | P | **Sim** |
-| 8 | Cadastro de contas novas + tela **Segurança** + Turnstile | M | Sim |
-| 9 | Entrar com o Google (fase 3 do [plano-contas-login.md](plano-contas-login.md)) | M | Sim |
-| — | Etapas **economia**, **figurinhas e missões** e **resto** da importação: entram nas fases D, E e F (a tela já mostra as etapas, bloqueadas) | — | — |
+## Entregas (em ordem)
 
-As entregas 4, 5 e 6 podem ir ao ar antes da 7 porque o interruptor está fechado: o dono testa com a própria conta
-importada e, se quiser, com uma conta de teste.
+| # | Entrega | Tamanho |
+|---|---|---|
+| 1 | Pacote na VPS (dados + esquema + arquivos), inventário confirmado, migrations 016–018 e tela **Importação** só leitura | M |
+| 2 | Importador genérico + etapas **Contas** e **Perfis** (com fotos): ensaio, conflitos, log, importar | G |
+| 3 | Tela **Usuários** só para ver e conferir (lista, busca, filtros, ficha com tudo o que foi importado) | M |
+| 4 | Migration 019 + etapa **Economia** (conferência por soma) | M |
+| 5 | Migration 020 + etapa **Coleção, cosméticos, conquistas e missões** (com as imagens dos catálogos) | M |
+| 6 | Migration 021 + etapa **Social e atividade** | M |
+| 7 | Etapa **Arquivo** (`legacy_rows`), conferência geral, relatório final e limpeza do pacote | P |
+| — | **Parte B** (login, e-mails, perfil, cadastro, aviso, Google): só depois que todos os menus e telas estiverem 100% | — |
+
+A ficha do usuário (entrega 3) ganha um cartão novo a cada etapa importada (Economia, Coleção, Atividade).
 
 ---
 
 ## Passos
 
-Marcação: **[C]** Claude, **[D]** dono. Tamanho P/M/G. Cada passo termina com `npm run typecheck` e, quando houver
-teste, `npm test`. Antes de cada push: `npm run build`. Commit e push ao fim de cada passo (ou grupo pequeno de passos).
+Marcação: **[C]** Claude, **[D]** dono. Cada passo termina com `npm run typecheck` e, quando houver teste,
+`npm test`. Antes de cada push: `npm run build`. Commit e push ao fim de cada passo (ou grupo pequeno).
 
-### Entrega 1 — Banco, pacote e tela Importação (leitura)
+### Entrega 1 — Pacote, inventário, migrations 016–018 e tela só leitura
 
-1.1 **[C] P — Pasta na VPS e cópia do dump.**
+1.1 **[C] P — Pasta na VPS e cópia.**
    - SSH (`~/.ssh/criasite_vps`): `mkdir -p /srv/sites/animeprofile/importacao/{origem,pacote/tabelas,pacote/arquivos}`.
-   - Descobrir o usuário do container do app: `docker exec $(docker ps -qf name=5yepytlhxqhfz9wsi4beomjb) id -u`
-     (provável `1000`). `chown -R <uid>:<uid> /srv/sites/animeprofile/importacao && chmod -R 700 /srv/sites/animeprofile/importacao`.
-   - Do PC: `scp -i ~/.ssh/criasite_vps "C:\Users\evsli\animeprofile-backup\animeprofile_261115.backup" root@189.24.17.85:/srv/sites/animeprofile/importacao/origem/`
-     e `scp -r` da pasta `profile-media` do storage para `.../pacote/arquivos/profile-media/`. Conferir antes, no PC, que a
-     pasta existe e tem ~175 arquivos (se o caminho for outro, procurar `profile-media` dentro de `C:\Users\evsli\animeprofile-backup\`).
-   - Conferir `sha256sum` do `.backup` na VPS igual ao do PC (`Get-FileHash`).
-   *Verificar:* `ls -la` mostra os arquivos com dono `<uid>` e modo `700`/`600`.
+   - Usuário do container: `docker exec $(docker ps -qf name=5yepytlhxqhfz9wsi4beomjb) id -u` (provável `1000`);
+     `chown -R <uid>:<uid> /srv/sites/animeprofile/importacao && chmod -R 700 /srv/sites/animeprofile/importacao`.
+   - Do PC: `scp` do `.backup` para `.../importacao/origem/`; `scp -r` de `storage\arquivos\profile-media` para
+     `.../pacote/arquivos/profile-media/`. Os buckets dos catálogos de cosméticos são copiados no passo 1.3, quando os
+     nomes forem conhecidos.
+   - `sha256sum` na VPS = `Get-FileHash` no PC.
 
-1.2 **[C] M — `scripts/import/gerar-pacote.sh` e `tabelas.txt`.** Bash, recebe `<arquivo .backup> <pasta do pacote>`:
-   1. `docker run -d --name ap-pg-import --rm -e POSTGRES_PASSWORD=$(openssl rand -hex 16) -v <pasta importacao>:/work postgres:17-alpine`; esperar `pg_isready`.
-   2. `createdb imp` e `pg_restore --no-owner --no-acl --schema=public --schema=auth -d imp /work/origem/<arquivo>`
-      (erros de extensão/papel do Supabase são esperados: gravar a saída em `/work/pacote/restore.log` e seguir).
-   3. Conferir: `select count(*) from auth.users` tem de dar 171; senão parar com "RESTAURAÇÃO INCOMPLETA".
-   4. Para cada linha de `tabelas.txt` (`schema.tabela`), se existir: `psql -At -c "SELECT row_to_json(t)::text FROM <schema.tabela> t" -o /work/pacote/tabelas/<schema.tabela>.jsonl`
-      (`-At` grava o JSON cru, uma linha por registro; **não usar `\copy`**, que dobra as barras invertidas).
-      Exceções com colunas escolhidas (minimização, LGPD):
-      - `auth.users`: `id, email, encrypted_password, email_confirmed_at, created_at, last_sign_in_at, banned_until, deleted_at, is_anonymous, raw_user_meta_data->>'full_name' AS meta_nome, raw_user_meta_data->>'avatar_url' AS meta_avatar`
-        (sem `phone`, sem o resto dos metadados);
-      - `auth.identities`: `id, user_id, provider, provider_id, email, created_at, last_sign_in_at` (sem `identity_data`);
+1.2 **[C] M — `scripts/import/gerar-pacote.sh <arquivo .backup> <pasta importacao>` e `tabelas.txt`.**
+   1. `docker run -d --name ap-pg-import --rm -e POSTGRES_PASSWORD=$(openssl rand -hex 16) -v <pasta>:/work postgres:17-alpine`; esperar `pg_isready`.
+   2. `createdb imp`; `pg_restore --no-owner --no-acl --schema=public --schema=auth -d imp /work/origem/<arquivo>`
+      (erros de extensão/papel do Supabase são esperados: saída em `/work/pacote/restore.log`).
+   3. `select count(*) from auth.users` = 171; senão parar com "RESTAURAÇÃO INCOMPLETA".
+   4. **Inventário bruto** (sem dados pessoais) em `/work/pacote/inventario.tsv`: todas as tabelas de `public` com o número
+      de linhas (`SELECT relname, n_live_tup` não serve depois de restaurar; usar `count(*)` por tabela num laço).
+   5. **Esquema** em `/work/pacote/esquema.jsonl`: `information_schema.columns` (tabela, coluna, posição, `data_type`,
+      `udt_name`, `is_nullable`, `column_default`, tamanho, precisão, escala) e, de `pg_constraint`, as chaves primárias,
+      únicas e estrangeiras (`pg_get_constraintdef`) das tabelas de `tabelas.txt`.
+   6. Para cada linha de `tabelas.txt` com tabela existente:
+      `psql -At -c "SELECT row_to_json(t)::text FROM <schema.tabela> t" -o /work/pacote/tabelas/<schema.tabela>.jsonl`
+      (`-At` grava o JSON cru; **não usar `\copy`**, que dobra as barras invertidas). Exceções (minimização, LGPD):
+      - `auth.users`: `id, email, encrypted_password, email_confirmed_at, created_at, last_sign_in_at, banned_until, deleted_at, is_anonymous, raw_user_meta_data->>'full_name' AS meta_nome, raw_user_meta_data->>'avatar_url' AS meta_avatar`;
+      - `auth.identities`: `id, user_id, provider, provider_id, email, created_at, last_sign_in_at`;
       - `public.user_consents`: sem `ip` e sem `user_agent`.
-   5. Gravar `/work/pacote/manifest.json` com `printf`: `{"versao":1,"dump":"<nome>","dump_sha256":"<sha>","dump_data":"2026-11-15","gerado_em":"<ISO UTC>"}`.
-   6. `docker rm -f ap-pg-import` (o banco restaurado some junto) e `rm /work/origem/<arquivo>` **só** com a opção `--apagar-dump`.
-   - `tabelas.txt` = as tabelas que "vêm" no [inventario.md](inventario.md) §1 a §8 (mesma lista do passo 0.4 da
-     virada parcial), mais `auth.users` e `auth.identities`. Comentários com `#` dizem a etapa de cada uma.
-   - O script imprime só contagens (nunca e-mails nem hashes).
-   *Verificar:* rodar na VPS; `wc -l pacote/tabelas/auth.users.jsonl` = 171; `head -c 300` de `public.profiles.jsonl`
-   mostra JSON válido (olhar só os nomes das colunas, sem copiar valores para o chat).
+   7. `manifest.json` (com `printf`): `{"versao":1,"dump":"<nome>","dump_sha256":"<sha>","dump_data":"2026-11-15","gerado_em":"<ISO UTC>"}`.
+   8. `docker rm -f ap-pg-import`. Com `--apagar-dump`, apaga também o `.backup` da VPS.
+   - `tabelas.txt`: uma linha por tabela, `schema.tabela<TAB>etapa<TAB>importar|arquivar`, montada a partir do
+     inventário acima. Descartadas não aparecem. Imprime só contagens.
+   *Verificar:* `wc -l pacote/tabelas/auth.users.jsonl` = 171; `esquema.jsonl` tem as colunas de `profiles`.
 
-1.3 **[C] P — Colunas reais.** Ler os nomes das colunas de `public.profiles`, `public.user_roles`, `public.user_sanctions`,
-   `public.user_follows`, `public.user_blocks`, `public.user_consents`, `public.suppressed_emails` a partir da primeira
-   linha de cada `.jsonl` (`head -1 | jq 'keys'` dentro de um container `alpine` com `jq`, ou `node -e` no container do
-   app). Anotar a lista **só de nomes** numa seção "Colunas do dump" no fim deste plano. É dela que saem as migrations 016
-   e 017 (uma migration aplicada não pode ser corrigida; por isso este passo vem antes).
+1.3 **[C] M — Confirmar o inventário com o dump real.** Com `inventario.tsv` e `esquema.jsonl`:
+   - preencher no fim deste plano a seção "Colunas e contagens do dump": por tabela de `tabelas.txt`, linhas e nomes
+     de colunas (**só nomes**); tabelas de usuário que existirem no dump e não estiverem no inventário acima → destino
+     proposto (importar/arquivar/descartar) e, se for decisão do dono, pergunta nova;
+   - **mapa de colunas de `profiles`**: cada coluna recebe um destino (`profiles`, `wallets`, `user_equipped`,
+     `profiles.legado` ou descartada por ser de recurso que saiu, ex.: `cla`, `office_look`, `office_hours`);
+   - buckets citados nas URLs de `profile_frames`, `custom_emblem_templates`, `achievements` e afins (consulta só das
+     URLs, no container) → copiar essas pastas do storage do PC para `pacote/arquivos/<bucket>/`;
+   - tabelas vazias: só a contagem (sem migration, sem etapa).
+   Só depois disso as migrations são escritas (migration aplicada não se corrige).
 
-1.4 **[C] M — Migration `016_contas.sql`.** (MariaDB 11.8 e MySQL 8; JSON gravado como texto; `utf8mb4_unicode_ci`.)
+1.4 **[C] M — `scripts/import/esquema-para-mysql.mjs <esquema.jsonl> <tabelas...>`.** Imprime um `CREATE TABLE` por
+   tabela, com a conversão:
+   | PostgreSQL | MySQL/MariaDB |
+   |---|---|
+   | `uuid` | `CHAR(36) CHARACTER SET ascii` |
+   | `text`/`varchar` | `TEXT`; se a coluna estiver em chave primária, única ou índice: `VARCHAR(191)` (ou o tamanho declarado) |
+   | `timestamptz`/`timestamp` | `DATETIME(3)` (valores convertidos para UTC) |
+   | `date`, `time` | `DATE`, `TIME` |
+   | `boolean` | `TINYINT(1)` |
+   | `int2`/`int4`/`int8` | `SMALLINT`/`INT`/`BIGINT` (`serial`/`identity` → `AUTO_INCREMENT` só se for a PK) |
+   | `numeric(p,s)` | `DECIMAL(p,s)` (sem precisão: `DECIMAL(14,2)`) |
+   | `float4`/`float8` | `DOUBLE` |
+   | `json`/`jsonb`/arrays | `JSON` (gravado como texto; nada de `CAST(? AS JSON)` no MariaDB) |
+   | enum (`USER-DEFINED`) | `VARCHAR(40)` (sem `CHECK` nos espelhos) |
+   | `inet` | não vem |
+   Padrões: `now()` → `DEFAULT CURRENT_TIMESTAMP(3)`; `gen_random_uuid()` e funções → sem padrão. Mantém `PRIMARY KEY`
+   e `UNIQUE`; FK só para colunas de dono que apontam para `auth.users`/`profiles` (→ `users(id) ON DELETE CASCADE`);
+   índice em toda coluna `*_id` que não for PK. Toda tabela ganha `imported_at DATETIME(3) NULL`.
+   `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`.
+   *Verificar:* teste com um `esquema.jsonl` inventado de 3 tabelas.
+
+1.5 **[C] M — Migration `016_contas.sql`.**
    ```sql
-   -- 016: contas de todos (docs/plano-contas-fase2.md). IDs do Supabase mantidos.
+   -- 016: contas (docs/plano-contas-fase2.md). IDs do Supabase mantidos. Sem login nesta fase.
    CREATE TABLE users (
      id CHAR(36) CHARACTER SET ascii NOT NULL PRIMARY KEY,
-     email VARCHAR(255) NOT NULL,                 -- sempre minúsculo e sem espaços
+     email VARCHAR(255) NOT NULL,                 -- minúsculo, sem espaços
      email_confirmed_at DATETIME(3) NULL,
-     password_hash VARCHAR(255) NULL,             -- bcrypt do Supabase ($2a$/$2b$/$2y$) ou scrypt:...; NULL = só Google
+     password_hash VARCHAR(255) NULL,             -- bcrypt do Supabase ($2a$/$2b$/$2y$); NULL = só Google
      status VARCHAR(12) NOT NULL DEFAULT 'ativo',
      status_reason VARCHAR(500) NULL,
      suspended_until DATETIME(3) NULL,
@@ -177,10 +276,10 @@ teste, `npm test`. Antes de cada push: `npm run build`. Commit e push ao fim de 
      terms_accepted_at DATETIME(3) NULL,
      origin VARCHAR(10) NOT NULL DEFAULT 'novo',
      imported_at DATETIME(3) NULL,
-     old_last_sign_in_at DATETIME(3) NULL,        -- último login no site antigo
-     last_login_at DATETIME(3) NULL,              -- último login no site novo
+     old_last_sign_in_at DATETIME(3) NULL,
+     last_login_at DATETIME(3) NULL,
      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-     edited_at DATETIME(3) NULL,                  -- mudado no site novo: a importação não sobrescreve
+     edited_at DATETIME(3) NULL,
      UNIQUE KEY users_email (email),
      KEY users_status (status),
      CONSTRAINT users_status_chk CHECK (status IN ('ativo','suspenso','desativado','excluido')),
@@ -190,8 +289,8 @@ teste, `npm test`. Antes de cada push: `npm run build`. Commit e push ao fim de 
    CREATE TABLE user_identities (
      id CHAR(36) CHARACTER SET ascii NOT NULL PRIMARY KEY,
      user_id CHAR(36) CHARACTER SET ascii NOT NULL,
-     provider VARCHAR(20) NOT NULL,               -- 'google' (as de 'email' do Supabase não vêm)
-     provider_id VARCHAR(255) NOT NULL,           -- 'sub' do Google
+     provider VARCHAR(20) NOT NULL,
+     provider_id VARCHAR(255) NOT NULL,
      email VARCHAR(255) NULL,
      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
      last_sign_in_at DATETIME(3) NULL,
@@ -210,99 +309,37 @@ teste, `npm test`. Antes de cada push: `npm run build`. Commit e push ao fim de 
      CONSTRAINT user_roles_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-   CREATE TABLE sessions (
-     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-     token_hash BINARY(32) NOT NULL,              -- SHA-256 do token do cookie
-     user_id CHAR(36) CHARACTER SET ascii NOT NULL,
-     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-     expires_at DATETIME(3) NOT NULL,
-     last_seen_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-     user_agent VARCHAR(200) NULL,                -- só para a lista "seus aparelhos"
-     UNIQUE KEY sessions_token (token_hash),
-     KEY sessions_user (user_id),
-     KEY sessions_expires (expires_at),
-     CONSTRAINT sessions_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-   CREATE TABLE auth_tokens (
-     token_hash BINARY(32) NOT NULL PRIMARY KEY,
-     user_id CHAR(36) CHARACTER SET ascii NOT NULL,
-     kind VARCHAR(12) NOT NULL,                   -- 'senha' (criar/recuperar) | 'confirmar'
-     expires_at DATETIME(3) NOT NULL,
-     used_at DATETIME(3) NULL,
-     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-     KEY auth_tokens_user (user_id, kind),
-     CONSTRAINT auth_tokens_kind_chk CHECK (kind IN ('senha','confirmar')),
-     CONSTRAINT auth_tokens_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-   CREATE TABLE login_attempts (
-     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-     ip_hash CHAR(64) CHARACTER SET ascii NOT NULL,      -- HMAC(SESSION_SECRET, ip)
-     ident_hash CHAR(64) CHARACTER SET ascii NOT NULL,   -- HMAC(SESSION_SECRET, identificador minúsculo)
-     ok TINYINT(1) NOT NULL,
-     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-     KEY login_attempts_ip (ip_hash, created_at),
-     KEY login_attempts_ident (ident_hash, created_at)
-   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-   CREATE TABLE suppressed_emails (
-     email VARCHAR(255) NOT NULL PRIMARY KEY,
-     reason VARCHAR(40) NOT NULL DEFAULT 'descadastro',
-     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
-   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-   CREATE TABLE email_log (
-     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-     user_id CHAR(36) CHARACTER SET ascii NULL,
-     to_masked VARCHAR(120) NOT NULL,             -- "jo***@gmail.com"; nunca o endereço inteiro
-     kind VARCHAR(30) NOT NULL,                   -- 'senha' | 'confirmar' | 'aviso-volta' ...
-     status VARCHAR(10) NOT NULL,                 -- 'enviado' | 'falhou' | 'barrado'
-     error VARCHAR(300) NULL,
-     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-     KEY email_log_created (created_at),
-     KEY email_log_user (user_id)
-   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
    CREATE TABLE admin_log (
      id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
      admin_id CHAR(36) CHARACTER SET ascii NULL,  -- NULL = admin das variáveis
      target_user_id CHAR(36) CHARACTER SET ascii NULL,
-     action VARCHAR(40) NOT NULL,                 -- 'papel_dar','papel_tirar','advertir','suspender','reativar','desativar','confirmar_email','encerrar_sessoes','excluir','importar' ...
-     detail TEXT NULL,                            -- JSON como texto
+     action VARCHAR(40) NOT NULL,                 -- 'importar' nesta fase; papéis/suspensões na Parte B
+     detail TEXT NULL,
      reason VARCHAR(500) NULL,
      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
      KEY admin_log_target (target_user_id, created_at),
      KEY admin_log_created (created_at)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
    ```
+   \+ `admin_grant_log` espelho (DDL do passo 1.4).
 
-1.5 **[C] M — Migration `017_perfis.sql`.** Colunas com os **mesmos nomes do dump** (passo 1.3). Base (ajustar só os
-   nomes ao que o dump tiver; o que for de economia, cosméticos ou quarto **não** entra aqui, vem nas fases D a F):
-   - `profiles`: `id` (PK e FK para `users.id`, `ON DELETE CASCADE`), `username VARCHAR(20) NULL` + `UNIQUE KEY`,
-     `display_name VARCHAR(60)`, `avatar_url VARCHAR(500)`, `cover_url VARCHAR(500)` (ou o nome da capa no dump),
-     `bio VARCHAR(500)`, `personal_bio TEXT` (se existir), `birthdate DATE`, `gender VARCHAR(30)`, `location VARCHAR(80)`,
-     `created_at DATETIME(3)`, `imported_at DATETIME(3) NULL`, `edited_at DATETIME(3) NULL`.
-   - `user_sanctions`: `id CHAR(36)` PK, `user_id` FK, `kind VARCHAR(12)` (`warning|suspension|lift|deactivate`),
-     `reason VARCHAR(500)`, `until DATETIME(3) NULL`, `created_by CHAR(36) NULL`, `created_at`.
-   - `user_follows`: `follower_id`, `following_id`, `created_at`, PK nos dois, FKs com cascade.
-   - `user_blocks`: `blocker_id`, `blocked_id`, `created_at`, PK nos dois, FKs com cascade.
-   - `user_consents`: `id CHAR(36)` PK, `user_id` FK, `purpose VARCHAR(40)`, `granted TINYINT(1)`, `version VARCHAR(20)`,
-     `created_at` (sem IP e sem navegador).
-   - Cabeçalho do arquivo: `-- 017: perfis (docs/plano-contas-fase2.md). Nomes das colunas iguais aos do site antigo.`
+1.6 **[C] M — Migration `017_perfis.sql`.** `profiles` (`id` PK e FK para `users`, as colunas de identidade do mapa do
+   passo 1.3 com os nomes do antigo, `username VARCHAR(20) NULL` com `UNIQUE`, `onboarding_done_at DATETIME(3) NULL`,
+   `legado JSON NULL`, `imported_at`, `edited_at`) + os espelhos da etapa 2 (DDL do 1.4, revisado).
 
-1.6 **[C] P — Migration `018_importacao.sql`.**
+1.7 **[C] P — Migration `018_importacao.sql`.**
    ```sql
-   -- 018: execuções da importação do site antigo (tela /admin/importacao).
+   -- 018: importação do site antigo (tela /admin/importacao) e arquivo das linhas guardadas para depois.
    CREATE TABLE import_runs (
      id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-     etapa VARCHAR(20) NOT NULL,                  -- 'contas' | 'perfis' | 'economia' | 'figurinhas' | 'resto'
-     modo VARCHAR(8) NOT NULL,                    -- 'ensaio' | 'aplicar'
-     status VARCHAR(10) NOT NULL DEFAULT 'rodando', -- 'rodando' | 'ok' | 'erro'
-     pacote VARCHAR(80) NOT NULL,                 -- dump_sha256 (16 primeiros) + gerado_em
+     etapa VARCHAR(20) NOT NULL,                  -- 'contas'|'perfis'|'economia'|'colecao'|'social'|'arquivo'
+     modo VARCHAR(8) NOT NULL,                    -- 'ensaio'|'aplicar'
+     status VARCHAR(10) NOT NULL DEFAULT 'rodando', -- 'rodando'|'ok'|'erro'
+     pacote VARCHAR(80) NOT NULL,
      feitos INT NOT NULL DEFAULT 0,
      total INT NOT NULL DEFAULT 0,
-     resumo TEXT NULL,                            -- JSON: por tabela destino {origem, criar, atualizar, pular, conflitos}
+     fase VARCHAR(120) NULL,                      -- "Lendo user_stickers"
+     resumo TEXT NULL,                            -- JSON por tabela destino {origem, criar, atualizar, pular, orfaos, conflitos, somas}
      erro VARCHAR(500) NULL,
      admin_id CHAR(36) CHARACTER SET ascii NULL,
      started_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -313,9 +350,9 @@ teste, `npm test`. Antes de cada push: `npm run build`. Commit e push ao fim de 
    CREATE TABLE import_log (
      id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
      run_id BIGINT NOT NULL,
-     nivel VARCHAR(6) NOT NULL,                   -- 'info' | 'aviso' | 'erro'
+     nivel VARCHAR(6) NOT NULL,                   -- 'info'|'aviso'|'erro'
      msg VARCHAR(500) NOT NULL,                   -- nunca e-mail inteiro, hash ou senha
-     ref VARCHAR(80) NULL,                        -- id da linha de origem
+     ref VARCHAR(80) NULL,
      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
      KEY import_log_run (run_id, id)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -325,267 +362,155 @@ teste, `npm test`. Antes de cada push: `npm run build`. Commit e push ao fim de 
      etapa VARCHAR(20) NOT NULL,
      tipo VARCHAR(30) NOT NULL,
      origem_id VARCHAR(80) NOT NULL,
-     detalhe TEXT NULL,                           -- JSON com dados mascarados
+     detalhe TEXT NULL,                           -- JSON mascarado
      bloqueia TINYINT(1) NOT NULL DEFAULT 1,
-     resolucao VARCHAR(20) NOT NULL DEFAULT 'pendente', -- 'pendente' | 'pular' | 'renomear' | 'manter' | 'aceito'
-     valor VARCHAR(255) NULL,                     -- ex.: o @usuário novo escolhido
+     resolucao VARCHAR(20) NOT NULL DEFAULT 'pendente', -- 'pendente'|'pular'|'renomear'|'manter'|'aceito'
+     valor VARCHAR(255) NULL,
      resolvido_em DATETIME(3) NULL,
      UNIQUE KEY import_conflicts_chave (etapa, tipo, origem_id)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+   CREATE TABLE legacy_rows (
+     tabela VARCHAR(64) NOT NULL,                 -- nome no site antigo
+     row_id VARCHAR(80) NOT NULL,                 -- PK do antigo; sem PK, sha1 da linha
+     user_id CHAR(36) CHARACTER SET ascii NULL,   -- dono, quando a tabela tiver
+     dados LONGTEXT NOT NULL,                     -- a linha inteira em JSON, como veio
+     imported_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+     PRIMARY KEY (tabela, row_id),
+     KEY legacy_rows_user (user_id)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
    ```
-   *Verificar (1.4 a 1.6):* `npm run db:migrate` local roda limpo duas vezes; testes passam. Depois do deploy, as três
-   aparecem em `schema_migrations` (SQL pelo `docker exec` do [deploy-vps.md](deploy-vps.md)).
+   *Verificar (1.5 a 1.7):* `npm run db:migrate` local limpo, duas vezes; depois do deploy, as três em `schema_migrations`.
 
-1.7 **[C] P — Volume no Coolify.** No app `animeprofile`, armazenamento persistente: origem
-   `/srv/sites/animeprofile/importacao/pacote` → destino `/data/importacao`, **só leitura**. Variável `IMPORT_DIR=/data/importacao`.
-   Deploy (variável nova só entra com deploy). *Verificar:* `docker exec <container> ls /data/importacao` lista
-   `manifest.json` e `tabelas/`; `curl -s -o /dev/null -w '%{http_code}' https://animeprofile.com.br/media/../importacao/manifest.json` dá 404.
+1.8 **[C] P — Volume no Coolify.** `/srv/sites/animeprofile/importacao/pacote` → `/data/importacao`, **só leitura**;
+   variável `IMPORT_DIR=/data/importacao`; deploy. *Verificar:* `docker exec <container> ls /data/importacao`; nenhum
+   endereço do site serve esses arquivos.
 
-1.8 **[C] M — `app/server/importacao/pacote.server.ts`.**
-   - `lerPacote()`: lê `IMPORT_DIR/manifest.json`; para cada arquivo de `tabelas/`: nome, linhas (conta `\n`), tamanho,
-     colunas (chaves da 1ª linha); para `arquivos/<bucket>`: quantidade e bytes. Guarda em memória por 10 min (chave =
-     `gerado_em`). Sem pacote: devolve `null`.
-   - `linhas(tabela)`: gerador assíncrono que lê o `.jsonl` linha a linha (`readline`), com `JSON.parse`.
-   - `idPacote` = `dump_sha256.slice(0,16) + "@" + gerado_em`.
-   - Nunca devolve valores para a tela, só contagens e nomes de colunas.
+1.9 **[C] M — `pacote.server.ts`.** `lerPacote()` (manifesto; por arquivo: linhas, tamanho, colunas da 1ª linha; por
+   bucket: arquivos e bytes; `tabelas.txt` copiado no pacote dá a etapa e o destino; cache de 10 min); `linhas(tabela)`
+   (gerador com `readline`); `esquema(tabela)`; `idPacote = dump_sha256.slice(0,16) + "@" + gerado_em`. Nunca devolve
+   valores para a tela.
 
-1.9 **[C] M — Tela `/admin/importacao` (só leitura)** — desenho na seção "Visual". Nesta entrega: cabeçalho, números,
-   aviso de "sem pacote", aba **Etapas** com as 5 etapas e as tabelas de origem de cada uma (contagens), todas com o
-   selo "Ainda não rodada" e os botões desativados com a dica "Chega na entrega 2". Aba **Pacote** (lista completa
-   das tabelas do pacote, agrupadas por etapa, com linhas e colunas). Item novo na barra (`admin-nav.ts`, grupo
-   "Usuários", primeiro item): `{ label: "Importação", href: "/admin/importacao", icon: DatabaseBackup, desc: "Trazer contas, perfis e o resto do site antigo (dump de 15/11), com ensaio antes.", papeis: ADMIN, pronto: true }`.
-   `loader` e `action` chamam `requireAdmin` no começo. Rotas: `route("importacao", "routes/admin/importacao.tsx")` e
-   `route("importacao/estado", "routes/admin/importacao-estado.ts")` dentro do `admin`.
-   *Verificar:* em 1440 e 375 px a tela mostra 171 em `auth.users`; sem rolagem lateral no celular.
+1.10 **[C] M — Tela `/admin/importacao` só leitura** (desenho em "Visual"): números, aba **Etapas** com as 6 etapas e as
+   tabelas de cada uma (botões desativados, dica "Chega na entrega 2"), aba **Pacote** (todas as tabelas com etapa,
+   destino, linhas, colunas). Item na barra, grupo "Usuários", primeiro:
+   `{ label: "Importação", href: "/admin/importacao", icon: DatabaseBackup, desc: "Trazer do site antigo (cópia de 15/11) contas, perfis, saldos, coleção e o resto, com ensaio antes.", papeis: ADMIN, pronto: true }`.
+   Rotas no `admin`: `route("importacao", ...)`, `route("importacao/estado", ...)`.
 
-### Entrega 2 — Importar contas e perfis
+### Entrega 2 — Importador genérico, Contas e Perfis
 
-2.1 **[C] M — Runner (`runner.server.ts`).**
-   - `iniciar(etapa, modo, adminId)`: recusa se houver `import_runs.status='rodando'` com menos de 15 min (mais que isso:
-     marca `erro` "interrompida" e segue). Cria a linha e roda **sem esperar** (`void executar(...)`); a `action`
-     devolve o `id`. Recusa `aplicar` se a etapa anterior (pela ordem do registro) não estiver importada com o pacote
-     atual, se não houver um **ensaio ok do mesmo pacote nas últimas 24 h**, ou se houver conflito `bloqueia=1` pendente.
-   - `executar`: pega uma conexão própria (`getConnection`), `SET time_zone='+00:00'`, `START TRANSACTION`, chama a
-     etapa com `ctx = { conn, log(nivel,msg,ref), progresso(feitos,total), conflito(tipo, origemId, detalhe, bloqueia), ensaio }`.
-     `log`, `progresso` (a cada 25 linhas) e `conflito` usam o **pool**, não a `conn`. Fim: ensaio → `ROLLBACK`;
-     aplicar → conferência (passo 2.4) e `COMMIT`, ou `ROLLBACK` com `status='erro'`. Grava `resumo`, `finished_at`.
-     Ao aplicar com sucesso: `admin_log` (`action='importar'`, `detail` = etapa + resumo) e `clearCache()`.
-   - Registro `etapas/index.ts`: `{ id, titulo, desc, tabelasOrigem: string[], depoisDe?: id, disponivel(): Promise<true | string> }`.
-     `disponivel` confere se as tabelas de destino existem (`information_schema.tables`); se não: "Chega com a fase D"
-     (economia), "Chega com a fase E" (figurinhas e missões), "Chega com a fase F" (resto).
+2.1 **[C] M — `runner.server.ts`.** `iniciar(etapa, modo, adminId)`: uma execução por vez (`rodando` com mais de 15 min
+   vira `erro` "interrompida"); roda sem esperar (`void executar()`), a `action` devolve o `id`. `aplicar` é recusado
+   se: a etapa de que depende não estiver importada com o pacote atual; não houver ensaio ok do mesmo pacote nas últimas
+   24 h; houver conflito `bloqueia=1` pendente; a etapa não estiver disponível (tabelas destino ausentes →
+   "Chega na entrega N"). `executar`: conexão própria, `SET time_zone='+00:00'`, `START TRANSACTION`, etapa com
+   `ctx = { conn, ensaio, log, progresso, conflito, contar }` (log/progresso/conflito pelo pool); fim: ensaio →
+   `ROLLBACK`; aplicar → conferência (2.5) → `COMMIT` ou `ROLLBACK` + `erro`. Ao aplicar: `admin_log` (`importar`) e `clearCache()`.
+   Dependências: contas ← perfis ← (economia, coleção, social); arquivo ← contas.
 
-2.2 **[C] G — Etapa `contas` (`etapas/contas.server.ts`).** Origem: `auth.users`, `auth.identities`, `public.user_roles`.
-   Para cada usuário:
-   - **Pular** (com log `info`): `is_anonymous = true`, `deleted_at` preenchido, e-mail vazio ou inválido.
-   - E-mail: `trim().toLowerCase()`. Dois usuários com o mesmo e-mail → conflito `email_duplicado` (bloqueia;
-     resoluções: `manter` um id, o outro `pular`). E-mail que já existe em `users` com **outro** `id` → conflito
-     `email_ja_existe` (bloqueia; resolução `pular` ou `manter`=substituir só se o existente for `origin='novo'` sem login).
-   - `password_hash = encrypted_password` se começar com `$2a$`, `$2b$` ou `$2y$`; senão `NULL`. Se o `users` já tiver
-     `last_login_at` (a pessoa já entrou no site novo), **não** mexe na senha.
-   - `email_confirmed_at`, `created_at`, `old_last_sign_in_at = last_sign_in_at`, `origin='supabase'`, `imported_at=NOW(3)`.
-   - `banned_until` no futuro → `status='suspenso'`, `suspended_until`, conflito informativo `banido` (`bloqueia=0`).
-   - Identidades: só `provider='google'` → `user_identities` (o `id` da identidade, `provider_id`, `email`).
-   - Sem senha e sem Google → conflito informativo `sem_forma_de_entrar` (`bloqueia=0`; entra criando senha pelo e-mail).
-   - Papéis: `user_roles` com `role` em `admin|moderator|author` (o `user` do enum antigo não vem).
-   - Depois do laço: se nenhum usuário com papel `admin` tiver o e-mail `ADMIN_EMAIL` → conflito `admin_ausente`
-     (`bloqueia=0`, resolução `aceito` = dar o papel `admin` à conta com esse e-mail, se existir). Comparar sem nunca
-     gravar o e-mail no log.
-   - Contagens no `resumo`: `users` (origem, criar, atualizar, pular), `user_identities`, `user_roles`, e quantos com
-     senha, só Google, os dois, nenhum, não confirmados, suspensos.
+2.2 **[C] M — `copiar.server.ts`: `copiarTabela(ctx, { origem, destino, colunas?, chave?, dono?, linhaOk?, transformar? })`.**
+   - Colunas = interseção entre as do `esquema.jsonl` e as do destino (`information_schema.columns` do MySQL); coluna
+     do antigo sem lugar no destino → log `aviso` uma vez por coluna (nunca some calado).
+   - Conversão por tipo do antigo: datas ISO com fuso → `YYYY-MM-DD HH:MM:SS.mmm` em UTC; booleano → 0/1; JSON e
+     arrays → `JSON.stringify`; números como vieram (`bigint` como texto para não perder precisão).
+   - `dono` (ex.: `user_id`): linha cujo dono não está em `users` → **pula** e conta como órfão (log `aviso` com o total,
+     não uma linha por registro).
+   - Upsert em lotes de 200 (`INSERT ... ON DUPLICATE KEY UPDATE col=VALUES(col)`, exceto as colunas de `edited_at`
+     preenchido, que ficam como estão), `imported_at = NOW(3)`.
+   - Devolve `{ origem, criar, atualizar, pular, orfaos }` (criar x atualizar pela existência da chave antes do lote).
+   - `arquivar(ctx, tabela, { dono? })`: mesma leitura, grava em `legacy_rows` (`row_id` = PK do `esquema.jsonl` ou
+     `sha1` da linha).
 
-2.3 **[C] G — Etapa `perfis` (`etapas/perfis.server.ts`).** Origem: `public.profiles`, `user_sanctions`,
-   `user_follows`, `user_blocks`, `user_consents`, `suppressed_emails` e `arquivos/profile-media`. Só para ids presentes em `users`.
-   - **@usuário** (`app/lib/username.ts`): minúsculo, `^[a-z0-9_.]{3,20}$`, sem `..`, e fora da lista de reservados
-     (`admin`, `administrador`, `animeprofile`, `api`, `login`, `sair`, `perfil`, `u`, `configuracoes`, `cadastro`,
-     `suporte`, `contato`, `equipe`, `moderador`, `noticias`, `artigos`, `blog`, `quiz`, `animes`, `figurinhas`, `media`,
-     `root`, `null`, `undefined`). Exceção: `animeprofile` pode ficar com a conta que tem papel `admin`.
-     - Inválido ou reservado → conflito `username_invalido` (bloqueia; sugestão: versão limpa + sufixo numérico livre).
-     - Dois iguais ignorando maiúsculas/acentos → conflito `username_duplicado` (bloqueia; sugestão para o mais novo:
-       `<nome>2`, `<nome>3`...). Botão "Aceitar sugestões" resolve todos de uma vez.
-     - Sem @usuário → fica `NULL` (log `aviso`); a pessoa escolhe no primeiro acesso a `/configuracoes`.
-   - Perfil com `edited_at` preenchido no banco novo → pular (log `info`).
-   - **Fotos:** `avatar_url`/capa do Supabase (`/storage/v1/(object|render/image)/public/profile-media/<caminho>`) →
-     arquivo `arquivos/profile-media/<caminho>`. No ensaio: só confere se existe. Ao aplicar: `saveOwnMedia("perfil", ...)`
-     (WebP, avatar 512×512 recortado ao centro, capa até 1600 px de largura, qualidade 82; GIF fica como está) →
-     `/media/perfil/<sha1 24 hex>.webp`. Arquivo que falta → `NULL` + log `aviso`. Foto externa do Google
-     (`googleusercontent.com`, também em `auth.users.meta_avatar` quando o perfil não tem foto): baixar com tempo
-     máximo de 8 s e guardar igual (pergunta 10); se falhar, `NULL`.
-   - `user_sanctions` (todas, para o histórico), `user_follows` e `user_blocks` (só pares com os dois ids presentes),
-     `user_consents` (sem IP), `suppressed_emails` (minúsculo; mesmo de quem não tem conta: é obrigação legal).
-   - `display_name` vazio → `meta_nome` do Google, se houver.
+2.3 **[C] G — Etapa `contas`.** Regras da tabela "Etapa 1". Conflitos:
+   `email_duplicado` (dois usuários com o mesmo e-mail depois de minúsculo; bloqueia; resolução `manter` um, `pular` o
+   outro), `email_ja_existe` (e-mail já em `users` com outro id; bloqueia), `banido` (informativo),
+   `sem_forma_de_entrar` (sem senha e sem Google; informativo), `admin_ausente` (nenhum `admin` com o `ADMIN_EMAIL`;
+   informativo, resolução `aceito` dá o papel à conta desse e-mail). Resumo extra: com senha, só Google, os dois,
+   nenhum, não confirmados, suspensos. A senha nunca é tocada se `users.last_login_at` estiver preenchido.
 
-2.4 **[C] P — Conferência ao aplicar.** Antes do `COMMIT`, por tabela destino: `linhas novas + atualizadas = origem − puladas`
-   (contando no banco com `WHERE imported_at >= início da execução` ou pelos ids). Se não bater: `ROLLBACK`, `status='erro'`,
-   `erro` = "Conferência não bateu em <tabela>: esperado X, gravado Y".
+2.4 **[C] G — Etapa `perfis`.** Regras da tabela "Etapa 2" e do mapa de colunas (1.3).
+   - **@usuário** (`app/lib/username.ts`): minúsculo, `^[a-z0-9_.]{3,20}$`, sem `..`, fora dos reservados (`admin`,
+     `administrador`, `animeprofile`, `api`, `login`, `sair`, `perfil`, `u`, `configuracoes`, `cadastro`, `suporte`,
+     `contato`, `equipe`, `moderador`, `noticias`, `artigos`, `blog`, `quiz`, `animes`, `figurinhas`, `media`, `root`,
+     `null`, `undefined`; `animeprofile` é permitido para a conta com papel `admin`). Inválido/reservado →
+     `username_invalido`; iguais sem distinguir maiúsculas e acentos → `username_duplicado` (bloqueiam; sugestão
+     `<nome>2`...; "Aceitar sugestões" resolve todos). Vazio → `NULL` (aviso).
+   - **Fotos:** URL do Supabase (`/storage/v1/(object|render/image)/public/profile-media/<caminho>`) → arquivo do pacote.
+     Ensaio: só confere. Aplicar: `saveOwnMedia("perfil", ...)` (WebP; avatar 512×512 recortado ao centro; capa até
+     1600 px; qualidade 82; GIF como está) → `/media/perfil/<sha1 24 hex>.webp`. Falta o arquivo → `NULL` + aviso.
+     Foto do Google (`googleusercontent.com`, ou `meta_avatar` quando o perfil não tem foto): baixar (8 s) e guardar
+     (pergunta 5); se falhar, `NULL`.
+   - Colunas sem destino → `profiles.legado`. `display_name` vazio → `meta_nome`.
+   - Onboarding: `onboarding_done_at` = data da última tarefa concluída, se o usuário tiver terminado; as linhas
+     originais vão para `legacy_rows`.
+   - Demais tabelas da etapa por `copiarTabela`.
 
-2.5 **[C] M — Tela: ensaio, importar, conflitos e log** (desenho na seção "Visual"). Ações por `intent` validado com `zod`:
-   `ensaiar`, `importar`, `resolver` (conflito + resolução + valor), `aceitar_sugestoes` (etapa). Andamento por polling
-   de `importacao/estado?run=<id>` a cada 1,5 s enquanto `rodando` (resposta `no-store`: `{status, feitos, total, erro}`),
-   depois `useRevalidator().revalidate()`.
+2.5 **[C] P — `conferencia.server.ts`.** Antes do `COMMIT`, por tabela destino: `criar + atualizar = origem − pular − órfãos`
+   contando no banco as linhas com `imported_at >= início`. Somas declaradas pela etapa (2.x, 4.x) comparadas com as
+   somas calculadas do `.jsonl`. Diferença → `ROLLBACK` + `erro` "Conferência não bateu em <tabela>: esperado X, gravado Y".
 
-2.6 **[C] M — Testes `tests/importacao.test.ts`** com `tests/fixtures/pacote-mini/` (10 usuários **inventados**:
-   e-mail `@example.com`, hash bcrypt gerado no próprio teste): ensaio não grava nada (contagens antes = depois);
-   aplicar grava o esperado; aplicar 2 vezes dá o mesmo resultado; conflitos detectados (e-mail duplicado com
-   maiúscula, @ reservado, @ duplicado); `edited_at` protege o perfil; a senha não é tocada quando há `last_login_at`;
-   `aplicar` recusado sem ensaio ou com conflito pendente.
+2.6 **[C] M — Tela: ensaio, importar, conflitos, log** (desenho em "Visual"). `intent` com `zod`: `ensaiar`,
+   `importar`, `resolver`, `aceitar_sugestoes`. Andamento por polling de `importacao/estado?run=<id>` a cada 1,5 s
+   (`no-store`, `requireAdmin`), depois `revalidate()`.
 
-2.7 **[C] P — Rodar em produção.** Ensaio de `contas` → ler o resumo (números esperados: 171 na origem, ~64 com senha)
-   → resolver conflitos → importar. O mesmo para `perfis`. Anotar no README só números (nenhum dado pessoal).
+2.7 **[C] M — Testes.** `tests/fixtures/pacote-mini/` com 10 usuários **inventados** (`@example.com`, hash bcrypt gerado
+   no teste) e poucas linhas de cada etapa. `importacao.test.ts`: ensaio não grava nada; aplicar grava o esperado;
+   aplicar 2 vezes = mesmo resultado; conflitos de e-mail e @; `edited_at` protege; aplicar recusado sem ensaio ou com
+   conflito. `importacao-copiar.test.ts`: conversão de cada tipo (data com fuso, boolean, jsonb, array, bigint), órfãos,
+   coluna sem destino gera aviso, `legacy_rows` com e sem PK.
 
-### Entrega 3 — Tela Usuários
+2.8 **[C] P — Produção.** Ensaio de Contas → revisar o resumo (171 na origem, ~64 com senha) → resolver conflitos →
+   importar. Igual para Perfis. No README, só números.
 
-3.1 **[C] M — `app/server/admin/usuarios.server.ts`.** `listar({ q, filtro, ordem, pagina })` (25 por página; busca em
-   `@usuário`, nome, e-mail e id, com `LIKE` e o termo escapado), `contagens()` por filtro, `ficha(id)` (users + profiles
-   + papéis + identidades + sanções + `admin_log` do alvo + sessões ativas + contagem de comentários e posts de blog se
-   já ligados). Filtros: `todos`, `voltaram` (`last_login_at` preenchido), `nao_voltaram`, `so_google`, `sem_senha_sem_google`,
-   `nao_confirmados`, `suspensos`, `desativados`, `equipe` (qualquer papel). Ordem: `cadastro` (mais recente),
-   `acesso` (último login no site novo, depois o do antigo), `nome`.
+### Entrega 3 — Tela Usuários (ver e conferir)
 
-3.2 **[C] M — Ações em `app/server/auth/contas.server.ts`** (todas numa transação, todas gravam `admin_log`):
-   `darPapel`/`tirarPapel` (recusa tirar o próprio `admin` e tirar o último `admin`), `advertir(motivo)`,
-   `suspender(dias, motivo)` (`status='suspenso'`, `suspended_until`, apaga as sessões do alvo, linha em `user_sanctions`),
-   `reativar(motivo)` (`status='ativo'`, `kind='lift'`), `desativar(motivo)` (`status='desativado'`, sem prazo, apaga
-   as sessões, `kind='deactivate'`), `confirmarEmail()`, `encerrarSessoes()`. Recusa qualquer ação contra a própria conta,
-   exceto encerrar sessões. Suspensão vencida volta a `ativo` sozinha no próximo login (e na limpeza diária).
+3.1 **[C] M — `usuarios.server.ts`.** `listar({ q, filtro, ordem, pagina })` (25 por página; busca em @, nome, e-mail e
+   id, `LIKE` com o termo escapado), `contagens()`, `ficha(id)`: `users`, `profiles`, papéis, identidades, sanções,
+   `admin_grant_log` do alvo e, quando as etapas existirem, carteira, coleção (figurinhas por álbum, álbuns completos),
+   cosméticos (molduras, cores, emblemas, equipados), conquistas, missões, atividade (comentários, posts no blog,
+   favoritos, mensagens: só contagens) e quantas linhas ele tem em `legacy_rows` por tabela.
+   Filtros: `todos`, `com_senha`, `so_google`, `sem_forma_de_entrar`, `nao_confirmados`, `suspensos_no_antigo`,
+   `equipe`, `premium`. Ordem: cadastro, último acesso no antigo, nome, AP Coins, nível.
 
-3.3 **[C] M — Rotas e tela** `route("users", "routes/admin/usuarios.tsx")` e `route("users/:id", "routes/admin/usuario.tsx")`;
-   `pronto: true` no item Usuários. Desenho na seção "Visual". Componentes novos no kit: `Interruptor`, `Tabela` (lista
-   com linhas clicáveis), `Progresso`.
-   *Verificar:* buscar por parte do @ e do e-mail; filtros com contagem; suspender uma conta de teste e ver o selo.
+3.2 **[C] M — Rotas e tela** `users` e `users/:id` no `admin`; `pronto: true` em Usuários. **Sem ações** (papéis,
+   suspender, links de senha entram na Parte B). Desenho em "Visual".
 
-### Entrega 4 — Login de todos (interruptor fechado)
+### Entrega 4 — Economia
 
-4.1 **[C] P — `bcryptjs`.** `npm i bcryptjs` (e `@types/bcryptjs` se preciso). `password.server.ts`:
-   `verificar(senha, hash)` → `{ ok, precisaRegravar }` (`$2a$/$2b$/$2y$` com `bcrypt.compare`; `scrypt:` com o
-   `verifyPassword` existente); `gerar(senha)` = `hashPassword` atual. Senha nova: 8 a 200 caracteres.
-   Usuário inexistente: comparar com um hash scrypt fixo para o tempo de resposta ser igual.
+4.1 **[C] M — Migration `019_economia.sql`:** `wallets` (`user_id` PK/FK + as colunas de saldo do mapa, com os nomes do
+   antigo, `imported_at`, `edited_at`) + espelhos da tabela "Etapa 3" (DDL do 1.4).
+4.2 **[C] M — Etapa `economia`:** `wallets` a partir de `profiles`; espelhos por `copiarTabela`; arquivados por `arquivar`.
+   **Somas conferidas:** total de AP Coins, Rubis e XP em `wallets` = soma do dump; linhas e soma de valores em
+   `rubi_ledger`, `xp_ledger`, `rubi_purchases`. Conflitos (informativos): saldo negativo, extrato que não fecha com o
+   saldo (o saldo de `profiles` vale), compra de Rubis pendente, Premium vencido. *Verificar:* ficha mostra o cartão
+   Economia com os números do dump.
 
-4.2 **[C] M — `session.server.ts`.** `criarSessao(userId, request)` → token de 32 bytes `base64url`; grava
-   `sha256(token)`, `expires_at = agora + 60 dias`, `user_agent` (200 caracteres). Cookie
-   `ap_session=<token>; Path=/; HttpOnly; SameSite=Lax; Max-Age=5184000` (+ `Secure` em produção).
-   `lerSessao(request)` → `{ user, sessaoId }` ou `null` (sessão vencida, usuário `excluido`/`desativado`, ou `suspenso`
-   com prazo no futuro → `null`). Renova (`expires_at` e cookie) quando faltar menos de 30 dias; atualiza `last_seen_at`
-   no máximo 1 vez por dia. `encerrar(sessaoId)`, `encerrarTodas(userId, excetoId?)`.
+### Entrega 5 — Coleção, cosméticos, conquistas e missões
 
-4.3 **[C] M — `getViewer` real** (`viewer.server.ts`): 1) `lerSessao` → `Viewer` com `id`, `nome` (`display_name`
-   ou `@username` ou "Membro"), `username`, `avatar`, `inicial`, `papeis` (de `user_roles`); 2) senão, o admin das
-   variáveis como hoje (`id: "admin"`). Mantém a assinatura (quem chama não muda). Uma consulta só (join de `users`,
-   `profiles` e `GROUP_CONCAT` dos papéis).
+5.1 **[C] M — Migration `020_colecao.sql`:** espelhos da tabela "Etapa 4" + `user_equipped` (`user_id` PK/FK, colunas
+   de equipado do mapa).
+5.2 **[C] M — Etapa `colecao`:** catálogos primeiro (com as imagens: `saveOwnMedia("cosmeticos", ...)`, sem converter
+   PNG com transparência para formato com perda: WebP sem perda nesses), depois o que cada um tem, depois
+   `user_equipped`. Conflitos: `sticker_inexistente` (bloqueia; resoluções `pular` ou `aceito` = importar mesmo assim
+   para conferir depois), `item_inexistente` em molduras/emblemas/conquistas (idem), `equipado_sem_ter` (informativo).
+   **Conferência:** linhas de `user_stickers` = 2.235 (número da validação) e soma de quantidade por usuário igual ao dump.
 
-4.4 **[C] M — `login.server.ts` + `limits.server.ts`.**
-   - Identificador com `@` no meio → e-mail; senão → `@usuário` (tira o `@` do começo) em `profiles.username`.
-   - Ordem: limites (10 por IP, 8 por identificador, 15 min; contam só erros) → conta do banco → se não bater e o
-     identificador for o do admin das variáveis, o caminho de emergência atual (`auth.server.ts`).
-   - Resultados: `ok` (cria sessão; `last_login_at`; regrava em scrypt se preciso; `status` suspenso vencido → `ativo`),
-     `credenciais`, `bloqueado`, `suspenso` (com data e motivo), `desativado`, `nao_confirmado` (senha certa, e-mail sem
-     confirmação: dispara o link de confirmação quando a entrega 5 existir), `fechado` (interruptor fechado e sem papel
-     de equipe; só depois da senha certa, para não revelar quem tem conta).
-   - `login_attempts`: grava toda tentativa; a limpeza diária apaga as com mais de 24 h.
-   - Remover de `auth.server.ts` o limite em memória e o global de 30 (o teste antigo muda junto).
+### Entrega 6 — Social e atividade
 
-4.5 **[C] P — `/login`** (desenho em "Visual"): mensagens novas; link "Criar ou recuperar senha" (aparece na entrega 5);
-   aviso do topo depende do interruptor (lido no `loader`, que já é `no-store`). Depois de entrar: se
-   `terms_version` ≠ `TERMOS_VERSAO` → `/aceite?redirect=<destino>`; senão o destino (padrão: `/` para usuários,
-   `/admin` para quem tem papel de equipe e veio sem `redirect`).
+6.1 **[C] M — Migration `021_social.sql`:** espelhos da tabela "Etapa 5".
+6.2 **[C] M — Etapa `social`:** espelhos e arquivados; conferência de autores de `post_comments`, `blog_posts` e
+   `blog_post_comments` (órfãos contados, nada apagado); `chat_messages` = 338. Mensagens de quem não foi importado
+   ficam (a referência ao remetente não tem FK) e contam como "remetente ausente".
 
-4.6 **[C] P — `/aceite`** (moldura do login): grava `terms_version`, `terms_accepted_at` e uma linha em `user_consents`
-   (`purpose='termos'`, `version`). Sem aceitar, "Sair" encerra a sessão. Toda rota de conta (passo 4.7) manda para
-   `/aceite` enquanto faltar o aceite. `TERMOS_VERSAO = "2026-11"` em `app/lib/termos.ts`.
+### Entrega 7 — Arquivo, conferência geral e limpeza
 
-4.7 **[C] P — Cache e índice.** `server-app.js`: a regex dos dois blocos passa a incluir
-   `admin|api|login|sair|aceite|perfil|configuracoes|esqueci-senha|redefinir-senha|confirmar-email|cadastro`
-   (com `(\.data)?`), saindo `no-store` + `noindex, nofollow`. `/u/` **não** entra (é pública e cacheável).
-
-4.8 **[C] P — `/sair`, `/api/eu`, menu e visitas.** `/sair` encerra a sessão do banco e apaga `ap_session`,
-   `__ap_admin` e `ap_logado`. `/api/eu` devolve também `id`, `username` e `avatar` (nunca e-mail). `UserMenu`: avatar
-   real (imagem 36 px; sem foto, a inicial), itens "Meu perfil" (`/perfil`), "Configurações" (`/configuracoes`),
-   "Administração" (equipe) e "Sair". Visitas: `VISITAS.ignorar = /(?:^|; )(?:__ap_admin=|ap_logado=[^;]*(?:admin|moderator|author))/`.
-
-4.9 **[C] M — Testes** `contas-senha`, `contas-sessao`, `contas-login`, `contas-cache`: bcrypt `$2a$` gerado no teste
-   entra e vira `scrypt:`; senha errada não regrava; suspenso não entra e recebe a data; sessão vencida → `null`;
-   renovação; limites por IP e por identificador; interruptor fechado barra usuário comum e deixa a equipe; `curl -I`
-   (pelo handler) de `/perfil` e `/aceite` com `no-store`; `/u/x` sem `set-cookie`.
-
-### Entrega 5 — E-mails (criar ou recuperar senha, confirmar)
-
-5.1 **[C] P — SMTP no Coolify.** Conferir se `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` estão no
-   app. Se faltar `SMTP_PASSWORD`: pendência do dono (gerar uma senha de aplicativo no Zoho só para o site e colar no
-   chat ou no Coolify). Deploy depois de cadastrar.
-
-5.2 **[C] M — `sendUserMail({ userId, to, kind, subject, text, html })`** em `mail.server.ts`: confere
-   `suppressed_emails` (só para avisos; os de senha e confirmação vão sempre), envia com o transporte atual, grava
-   `email_log` (`to_masked`), nunca lança. Modelos em `app/server/mail/modelos.ts` (texto + HTML simples, 600 px,
-   logo, botão vermelho `#c2352b`, rodapé com o endereço do site): `senha` ("Crie ou recupere sua senha", link vale 30 min),
-   `confirmar` (24 h), `aviso-volta` (entrega 7).
-
-5.3 **[C] M — `tokens.server.ts`.** `criarToken(userId, kind)` (32 bytes, grava o hash, invalida os anteriores do mesmo
-   tipo), `usarToken(token, kind)` (confere prazo e `used_at`, marca usado numa transação). Limite: 3 pedidos por conta e
-   5 por IP por hora (resposta igual mesmo quando bloqueia).
-
-5.4 **[C] M — Páginas** (moldura do login; desenho em "Visual"): `/esqueci-senha` ("Criar ou recuperar senha"; resposta
-   sempre igual: "Se houver uma conta com esse e-mail, enviamos um link. Confira também o spam."), `/redefinir-senha?t=`
-   (o `loader` valida o token e o põe num campo escondido; cabeçalho `Referrer-Policy: no-referrer`; ao salvar: grava
-   scrypt, confirma o e-mail, encerra **todas** as sessões, cria uma nova e segue para `/aceite` ou o destino),
-   `/confirmar-email?t=` (confirma e mostra "E-mail confirmado" com botão "Entrar"). Tirar `esqueci-senha` e
-   `redefinir-senha` de `ACCOUNT_PENDING`.
-
-5.5 **[C] P — Ficha do usuário:** botão "Enviar link de senha" (usa o mesmo fluxo; `admin_log`) e lista dos últimos 10
-   e-mails da conta (de `email_log`).
-
-### Entrega 6 — Perfil
-
-6.1 **[C] M — `perfil.server.ts`.** `perfilPublico(username)` (só contas com `status='ativo'`; suspensas,
-   desativadas e excluídas dão 404), com seguidores/seguindo e a contagem de posts no blog (`blog_posts` pelo autor, se já
-   ligado). `salvarPerfil(userId, dados)` (valida com `zod`, `@usuário` livre e válido, marca `profiles.edited_at`),
-   `trocarSenha`, `excluirConta` (LGPD: `status='excluido'`, e-mail trocado por `excluido+<id>@invalid`, `password_hash`
-   e identidades apagados, perfil vira "Usuário removido" sem foto, bio e @, sessões apagadas; comentários ficam com o
-   nome "Usuário removido"; linha em `admin_log` quando for o admin).
-
-6.2 **[C] M — Rotas.** `/perfil` (loader: sem sessão → `/login?redirect=/perfil`; sem @ → `/configuracoes?aba=perfil`;
-   senão → `/u/<username>`), `/u/:username` (pública, `noindex` até a pergunta 5, fora do sitemap), `/configuracoes`
-   (`?aba=perfil|conta`), `perfil-imagem` (POST de foto/capa: até 5 MB, jpg/png/webp/gif, mesmo `saveOwnMedia`).
-   Tirar `perfil`, `u/:username` e `configuracoes` de `ACCOUNT_PENDING`.
-
-6.3 **[C] M — Telas** (desenho em "Visual"). *Verificar:* em 1440 e 375 px, claro e escuro.
-
-### Entrega 7 — Abertura
-
-7.1 **[D] P —** aprovar os textos: aviso do `/login`, `/aceite`, e-mail `aviso-volta`, Privacidade e Cookies (contas,
-   `ap_session`, `ap_logado`). Responder as perguntas em aberto que bloqueiam (1, 2, 4, 7).
-7.2 **[C] P — Textos do site:** `AvisoContas.tsx`, `Header.tsx` (o botão "Contas em breve" vira só "Entrar"; o cadastro
-   continua fechado até a entrega 8), `home.tsx`, `nav.ts` (comentários), `AnimeTabs.tsx`, `site-novo.md`,
-   `contas-em-breve.tsx` (o texto passa a "Esta parte volta em breve. Sua conta já funciona: entre para ver seu perfil."),
-   `legal-privacidade.md`, `legal-cookies.md`.
-7.3 **[C] P — Abrir:** interruptor "Login da comunidade" em `/admin/importacao` → aberto (`admin_log`).
-7.4 **[C] P — Aviso por e-mail** (se a pergunta 7 for sim): tarefa `avisar-contas` no cron (a cada 10 min, lotes de 20,
-   só e-mails confirmados, fora de `suppressed_emails`, uma vez por conta: chave em `email_log` `kind='aviso-volta'`).
-   Para quando o Zoho recusar (erro 5xx de cota): para o lote e tenta na próxima rodada.
-7.5 **[C] P — Acompanhar** por 48 h: logins por hora (`login_attempts.ok`), erros de login por motivo, e-mails
-   enviados/falhos, logs do app sem 5xx. Anotar números no README.
-
-### Entrega 8 — Cadastro novo, Segurança e Turnstile (resumo; detalhar antes de começar)
-
-- `/cadastro` no formato do antigo (e-mail, senha com barra de força, @usuário, aceite dos Termos com idade mínima,
-  Turnstile), conta `origin='novo'`, e-mail de confirmação obrigatório antes de entrar.
-- Turnstile em `/cadastro` e `/esqueci-senha` (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`; do dono).
-- Tela **Segurança** (`/admin/seguranca`): cadastros recentes com sinais (e-mail descartável, não confirmou, nome gerado),
-  domínios bloqueados (tabela nova `blocked_email_domains`, migration seguinte livre), tentativas de login recentes
-  (de `login_attempts`, só contagens por hora e por motivo) e o registro do painel (`admin_log`).
-- Tela **E-mails** (`/admin/emails`) com `email_log` (P).
-
-### Entrega 9 — Google (fase 3)
-
-Como no resumo do [plano-contas-login.md](plano-contas-login.md): OAuth com PKCE pelo servidor; reconhece pelo `sub`
-(`user_identities`) e, na falta, pelo e-mail confirmado pelo Google; botão do `/login` deixa de ser "Em breve". Do dono:
-criar o cliente OAuth (retorno `https://animeprofile.com.br/api/auth/google/callback`) e passar `GOOGLE_CLIENT_ID` e
-`GOOGLE_CLIENT_SECRET`.
-
-### Depois — Etapas economia, figurinhas e resto
-
-Cada fase (D, E, F) cria as próprias migrations e o arquivo `etapas/<id>.server.ts` no mesmo modelo (ensaio por
-`ROLLBACK`, conflitos, conferência por contagem **e por soma**: AP Coins e Rubis por soma total, `user_stickers` por
-contagem por usuário). A tela já lista essas etapas com o selo "Chega com a fase X". Se o pacote já tiver sido apagado,
-o passo 1.2 é repetido (o dump continua no PC).
+7.1 **[C] P — Etapa `arquivo`:** todas as tabelas marcadas `arquivar` que ainda não foram (quarto, pets, RPG com dados,
+   clãs: reembolsos e trocas) → `legacy_rows`.
+7.2 **[C] P — Relatório final** na aba Etapas: por etapa, origem x gravado, somas e órfãos; tabela "Colunas e contagens
+   do dump" completa no plano; números no README.
+7.3 **[C] P — Limpeza (prazo da pergunta 7):** `rm -rf /srv/sites/animeprofile/importacao/*` (pacote, fotos e
+   `.backup`), tirar o volume e a variável `IMPORT_DIR` do Coolify, deploy; a tela mostra "Pacote apagado em dd/mm" e o
+   histórico das execuções continua. O `.backup` do PC segue a regra da virada parcial.
 
 ---
 
@@ -593,335 +518,260 @@ o passo 1.2 é repetido (o dump continua no PC).
 
 ### Direção
 
-Ferramenta de trabalho, no mesmo idioma visual das telas Posts, Notícias IA e Métricas: página `paper`, cartões brancos
-com borda fina, vermelho só em ação principal e ativo, **um único bloco escuro por tela** (o número que mais importa),
-números com `tabular-nums`. Na Importação, o olho vê primeiro **o que pede ação** (conflitos pendentes, em âmbar),
-depois o número de contas importadas, depois a lista de etapas; o log fica por último, numa aba. Evitar: degradê,
-brilho, tabelas largas que rolam para o lado no celular, e qualquer dado pessoal inteiro na tela (e-mail sempre
-mascarado na Importação; inteiro só na ficha do usuário).
+Ferramenta de trabalho, igual às telas Posts, Notícias IA e Métricas: página `paper`, cartões brancos com borda fina,
+vermelho só na ação principal e no ativo, **um único bloco escuro por tela**, números com `tabular-nums`. Na
+Importação, o olho vê primeiro **o que pede ação** (conflitos, em âmbar), depois quantas contas já estão no banco,
+depois as etapas; log e pacote ficam em abas. Evitar: degradê, brilho, tabela que rola para o lado no celular, e
+qualquer dado pessoal inteiro na Importação (e-mail sempre mascarado; inteiro só na ficha do usuário).
 
 ### Tokens (de `app/app.css`; não criar cores)
 
 | Uso | Claro | Escuro |
 |---|---|---|
-| Fundo `paper` / cartão `surface` / campo `sunken` | `#faf7f7` / `#ffffff` / `#f4eded` | `#121014` / `#1b171a` / `#231e21` |
-| Borda `line` | `#efe6e6` | `#2f282b` |
-| Texto `ink` / `ink-soft` | `#1c1414` / `#6e5f5f` | `#f4eff0` / `#ab9d9f` |
-| Marca `brand` / `brand-soft` | `#c2352b` / `#fbedec` | `#c2352b` / `#3a1b19` |
-| Bloco escuro `night` / `night-ink` | `#0d0d10` / `#f4f4f6` | `#0b0b0e` / `#f4f4f6` |
-| ok / ok-soft | `#1f7a4d` / `#e8f5ee` | `#4cc98f` / `#15291f` |
-| warn / warn-soft | `#8a5a00` / `#fdf3dc` | `#f0b04a` / `#2e2412` |
-| info / info-soft | `#2558b8` / `#e9f0fc` | `#6f9cf0` / `#18233a` |
+| `paper` / `surface` / `sunken` | `#faf7f7` / `#ffffff` / `#f4eded` | `#121014` / `#1b171a` / `#231e21` |
+| `line` | `#efe6e6` | `#2f282b` |
+| `ink` / `ink-soft` | `#1c1414` / `#6e5f5f` | `#f4eff0` / `#ab9d9f` |
+| `brand` / `brand-soft` | `#c2352b` / `#fbedec` | `#c2352b` / `#3a1b19` |
+| `night` / `night-ink` (bloco escuro) | `#0d0d10` / `#f4f4f6` | `#0b0b0e` / `#f4f4f6` |
+| `ok` / `ok-soft` | `#1f7a4d` / `#e8f5ee` | `#4cc98f` / `#15291f` |
+| `warn` / `warn-soft` | `#8a5a00` / `#fdf3dc` | `#f0b04a` / `#2e2412` |
+| `info` / `info-soft` | `#2558b8` / `#e9f0fc` | `#6f9cf0` / `#18233a` |
 
-- Fonte Sora; título de tela 1.75rem `font-extrabold` (`Cabecalho`); títulos de cartão 1rem `font-bold`; texto 0.9rem;
-  rótulos 0.7rem caixa alta `tracking-[0.08em]`.
-- Raios: cartões `rounded-[14px]` (kit), linhas internas `rounded-xl`, selos e botões `rounded-full` (kit).
-- Espaçamento: `space-y-5` entre blocos; `gap-4` nas grades; cartões `p-4 sm:p-5` (kit).
-- Foco: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link` em tudo que é clicável.
+- Sora; título de tela 1.75rem `font-extrabold` (`Cabecalho`); título de cartão 1rem `font-bold`; texto 0.9rem;
+  rótulos 0.7rem caixa alta `tracking-[0.08em]`. Cartões `rounded-[14px]`, linhas internas `rounded-xl`, selos e
+  botões `rounded-full` (kit). `space-y-5` entre blocos, `gap-4` nas grades.
+- Foco: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link`.
 
-### Componentes novos no kit (`app/components/admin/ui.tsx`)
+### Componentes novos no kit (`ui.tsx`)
 
-- **`Interruptor`** `{ ligado, onMudar, rotulo, dica?, desativado? }`: `button role="switch" aria-checked`, trilho
-  `w-11 h-6 rounded-full` (`bg-sunken` desligado, `bg-brand` ligado), bolinha `size-5 bg-white shadow` com
-  `translate-x-5` em 150 ms (`motion-reduce:transition-none`); rótulo à esquerda `font-semibold`, dica `text-[0.8rem] text-ink-soft`.
-  Desativado: `opacity-50 cursor-not-allowed`.
 - **`Progresso`** `{ feitos, total, rotulo }`: barra `h-2 rounded-full bg-sunken` com preenchimento `bg-brand`
-  (largura em %), texto "1.240 de 2.235 · 55%" `text-[0.8rem] tabular-nums` acima à direita; `role="progressbar"` com
-  `aria-valuenow/min/max`.
-- **`Tabela`** `{ colunas, linhas }`: no computador, `table` com cabeçalho `text-[0.7rem] uppercase text-ink-soft`, linhas
-  `h-11 border-t border-line`, números à direita; **abaixo de 640 px vira lista de cartões** (cada linha um bloco com
-  `rotulo: valor` em duas colunas). Nunca rola para o lado.
+  (transição de largura 200 ms, `motion-reduce:transition-none`); acima, à esquerda o rótulo ("Lendo user_stickers") e à
+  direita "1.240 de 2.235 · 55%" em `text-[0.8rem] tabular-nums`; `role="progressbar"` com `aria-valuenow/min/max`.
+- **`Tabela`** `{ colunas: {rotulo, alinhar?}[], linhas: ReactNode[][] }`: no computador, `table` com cabeçalho
+  `text-[0.7rem] uppercase tracking-[0.08em] text-ink-soft`, linhas `h-11 border-t border-line`, números à direita e
+  "0" em `text-ink-soft`; **abaixo de 640 px vira lista de cartões** (`rounded-xl border border-line p-3`, pares
+  `rótulo: valor` em 2 colunas). Nunca rola para o lado.
 
 ### Tela `/admin/importacao`
 
-**Estrutura (de cima para baixo):**
-1. `Cabecalho` — título "Importação do site antigo"; desc "Dados do dia 15/11 (cópia do banco do site antigo). Cada etapa
-   tem um ensaio, que mostra o que aconteceria sem gravar nada." Ações: nenhuma.
-2. **Aviso de conflitos** (só se houver pendentes que bloqueiam): `Aviso tom="aviso"`: "**3 conflitos** impedem importar
-   a etapa Perfis." + link "Resolver" (vai para `?aba=conflitos`).
-3. **Números** — grade `grid-cols-2 lg:grid-cols-4 gap-4`:
-   - `Numero escuro` "Contas importadas" = `142` de 171, sub "64 com senha · 107 só Google".
-   - "Voltaram ao site" = contas com `last_login_at` (0 até a abertura), sub "desde a abertura".
-   - "Conflitos pendentes" = n, sub "x bloqueiam"; tom âmbar no número se > 0 (`text-warn`).
-   - "Pacote" = "15/11/2026", sub "gerado em 29/11 · 38 tabelas · 41 MB".
-4. **Login da comunidade** — `Cartao titulo="Login da comunidade" icone={DoorOpen}`: `Interruptor` "Aberto para todos"
-   com dica "Fechado: só a equipe entra. Aberto: quem tinha conta entra com a mesma senha." Ligar pede `Confirmar`
-   (tom primário): "Abrir o login para os 171 usuários?". Desligar também confirma.
-5. `Abas`: **Etapas** · **Conflitos (n)** · **Log** · **Pacote**.
-6. Conteúdo da aba.
+**Ordem na tela:**
+1. `Cabecalho`: "Importação do site antigo"; desc "Cópia do banco de 15/11. Cada etapa tem um ensaio, que mostra o que
+   aconteceria sem gravar nada. Ninguém entra no site por enquanto: isto só guarda os dados."
+2. `Aviso tom="aviso"` (só com conflito que bloqueia): "**3 conflitos** impedem importar a etapa Perfis." + "Resolver"
+   (`?aba=conflitos`).
+3. Números, `grid grid-cols-2 lg:grid-cols-4 gap-4`:
+   - `Numero escuro` "Contas no banco" = `168` de 171, sub "64 com senha · 107 só Google";
+   - "Etapas importadas" = `2 de 6`, sub "última: Perfis, 29/11";
+   - "Conflitos pendentes" = n, sub "x bloqueiam" (`text-warn` no número se > 0);
+   - "Pacote" = "15/11/2026", sub "gerado em 29/11 · 112 tabelas · 41 MB" (ou "apagado em dd/mm").
+4. `Abas`: **Etapas** · **Conflitos (n)** · **Log** · **Pacote**.
 
-**Aba Etapas** — lista vertical de 5 cartões (`space-y-4`), um por etapa, com uma linha vertical de 2 px `bg-line` à
-esquerda ligando os círculos numerados (estilo "passos"):
+**Aba Etapas** — 6 cartões em coluna (`space-y-4`), ligados por uma linha vertical de 2 px `bg-line` à esquerda que
+passa pelos círculos numerados:
 
 ```
- (1)─ Contas                                         [IMPORTADA 29/11]        [Ensaiar] [Importar]
-  │   E-mail, senha e login do Google, papéis.
-  │   auth.users 171 · auth.identities 178 · user_roles 4
-  │   Último resultado (aplicar, 29/11 14:02, 3 s) ▾
-  │   ┌ Tabela ────────────────────────────────────────────────────────────────┐
-  │   │ Destino          Origem   Criar   Atualizar   Pular   Conflitos          │
-  │   │ users              171     168        0          3        2             │
-  │   │ user_identities    114     114        0          0        0             │
-  │   │ user_roles           4       4        0          0        0             │
-  │   └────────────────────────────────────────────────────────────────────────┘
-  │   ✓ Conferência bateu em todas as tabelas
- (2)─ Perfis                                         [ENSAIO OK]              [Ensaiar] [Importar]
-  │   ...
- (3)─ Economia                                       [CHEGA COM A FASE D]     (botões ocultos)
- (4)─ Figurinhas e missões                           [CHEGA COM A FASE E]
- (5)─ Resto (mensagens, quarto, animes, blog)        [CHEGA COM A FASE F]
+ (1)─ Contas                                     [IMPORTADA 29/11]          [Ensaiar] [Importar]
+  │   E-mail, senha do site antigo, Google e papéis.
+  │   auth.users 171 · auth.identities 178 · user_roles 4 · admin_grant_log 37
+  │   ▾ Último resultado — aplicar, 29/11 14:02, 3 s
+  │     Destino            Origem   Criar   Atualizar   Pular   Órfãos   Conflitos
+  │     users                171     168        0          3       0         2
+  │     user_identities      114     114        0          0       0         0
+  │     ✓ Conferência bateu em todas as tabelas
+ (2)─ Perfis                                     [ENSAIO OK]                [Ensaiar] [Importar]
+ (3)─ Economia                                   [DEPOIS DE PERFIS]
+  │   AP Coins, Rubis, XP e nível, sequência, compras, extratos, convites.
+  │   Somas: AP Coins 1.234.567 · Rubis 8.910 · XP 2.345.678
+ (4)─ Coleção e cosméticos                       [CHEGA NA ENTREGA 5]
+  │   Figurinhas, álbuns, molduras, cores, emblemas, conquistas, missões, ranking.
+ (5)─ Social e atividade                         [CHEGA NA ENTREGA 6]
+  │   Curtidas, salvos, animes, mensagens, notificações, Otaku TV.
+ (6)─ Arquivo                                    [CHEGA NA ENTREGA 7]
+      Quarto otaku, trocas e o que será refeito: guardado como veio, para depois.
 ```
 
-- Círculo: `size-8 rounded-full grid place-items-center font-extrabold text-[0.9rem]`; importada = `bg-ok text-white`
-  com ícone `Check`; com ensaio ok = `bg-info-soft text-info`; rodando = `bg-brand text-brand-ink` com `Loader2` girando;
-  bloqueada/indisponível = `bg-sunken text-ink-soft`.
-- Selos (`Selo`): "Ainda não rodada" (neutro), "Ensaio ok" (info), "Ensaio com conflitos" (aviso), "Importada dd/mm" (ok),
-  "Erro" (erro), "Depois de Contas" (neutro, quando falta a anterior), "Chega com a fase D/E/F" (neutro).
-- Botões: "Ensaiar" `Botao variante="secundario" icone={FlaskConical}`; "Importar" `Botao variante="primario"
-  icone={Download}`, **desativado** sem ensaio ok do pacote atual nas últimas 24 h ou com conflito que bloqueia, com
-  `title` dizendo o motivo ("Rode o ensaio primeiro" / "Resolva 3 conflitos"). "Importar" abre `Confirmar` tom primário:
-  "Importar Contas? 168 contas novas, 3 puladas. Dá para rodar de novo depois sem duplicar."
-- Fontes da etapa: linha `text-[0.8rem] text-ink-soft` com `nome linhas` separados por "·"; tabela ausente do pacote
-  aparece riscada com a dica "não está no pacote".
-- **Rodando:** os dois botões somem; aparece `Progresso` ("Lendo auth.users · 120 de 171") e o texto "Pode sair desta
-  tela; a importação continua." Todas as outras etapas ficam com os botões desativados.
-- **Resultado:** `<details>` aberto por padrão no último resultado; dentro, `Tabela` com Destino, Origem, Criar,
-  Atualizar, Pular, Conflitos (números à direita; "0" em `text-ink-soft`). Embaixo: "✓ Conferência bateu em todas as
-  tabelas" (`text-ok`, ícone `CheckCircle2`) ou `Aviso tom="erro"` com a mensagem e o link "Ver no log". Em ensaio, a
-  primeira linha do bloco diz "Ensaio: nada foi gravado." (`text-info`).
-- **Vazio (sem pacote):** no lugar das abas, `Cartao` com `Vazio icone={PackageOpen}` "Nenhum pacote encontrado" e o
-  texto "O pacote é gerado na VPS a partir da cópia de 15/11 (docs/plano-contas-fase2.md, passos 1.1 e 1.2)."
-- **Erro ao ler o pacote:** `Aviso tom="erro"` "Não deu para ler o pacote: <motivo>." (motivo sem caminho do servidor).
+- Círculo `size-8 rounded-full grid place-items-center font-extrabold text-[0.9rem]`: importada `bg-ok text-white` com
+  `Check`; ensaio ok `bg-info-soft text-info`; rodando `bg-brand text-brand-ink` com `Loader2` girando; indisponível
+  ou bloqueada `bg-sunken text-ink-soft`.
+- Selos: "Ainda não rodada" (neutro), "Ensaio ok" (info), "Ensaio com conflitos" (aviso), "Importada dd/mm" (ok),
+  "Erro" (erro), "Depois de <etapa>" (neutro), "Chega na entrega N" (neutro).
+- Linha das fontes `text-[0.8rem] text-ink-soft` (`tabela linhas` separados por "·"; tabela ausente do pacote riscada,
+  `title="não está no pacote"`). Nas etapas com conferência por soma, uma segunda linha "Somas: ...".
+- Botões: "Ensaiar" `Botao secundario icone={FlaskConical}`; "Importar" `Botao primario icone={Download}`, desativado
+  sem ensaio ok do pacote atual nas últimas 24 h ou com conflito que bloqueia, com `title` do motivo. "Importar" abre
+  `Confirmar` (tom primário): "Importar Economia? 171 carteiras, 4.210 linhas de extrato. Dá para rodar de novo sem duplicar."
+- Rodando: botões somem; `Progresso`; texto "Pode sair desta tela; a importação continua."; as outras etapas ficam
+  com os botões desativados.
+- Resultado: `<details open>` com `Tabela` (Destino, Origem, Criar, Atualizar, Pular, Órfãos, Conflitos) e, se houver,
+  "Somas: AP Coins 1.234.567 = 1.234.567 ✓". Rodapé: "✓ Conferência bateu" (`text-ok`, `CheckCircle2`) ou
+  `Aviso tom="erro"` com a mensagem + "Ver no log". Em ensaio, a 1ª linha diz "Ensaio: nada foi gravado." (`text-info`).
+- Sem pacote: `Cartao` com `Vazio icone={PackageOpen}` "Nenhum pacote encontrado" e "O pacote é gerado na VPS a partir
+  da cópia de 15/11 (docs/plano-contas-fase2.md, passos 1.1 e 1.2)." As execuções antigas continuam na aba Log.
+- Erro ao ler o pacote: `Aviso tom="erro"` "Não deu para ler o pacote: <motivo>." (sem caminho do servidor).
 
-**Aba Conflitos** — filtro em pílulas no topo ("Pendentes n", "Resolvidos n", "Todos") e, à direita, "Aceitar
-sugestões" (`Botao secundario icone={Wand2}`, só quando houver conflitos de @ pendentes). Lista (`divide-y`), uma linha
-por conflito:
-- Esquerda: `Selo` do tipo ("E-mail repetido", "@ repetido", "@ inválido", "Já existe no site novo", "Banido no antigo",
-  "Sem forma de entrar", "Admin sem papel"), com tom aviso se bloqueia e neutro se só informa.
-- Meio: conta em uma linha `font-semibold` ("@joao · jo***@gmail.com · id 3f2a…") e o detalhe em `text-[0.8rem]
-  text-ink-soft` ("Igual a @Joao, cadastrado antes").
-- Direita (resolução): para @: campo `TextField` 180 px já preenchido com a sugestão + `Botao` "Usar"; para e-mail
-  repetido: dois botões "Manter este" / "Pular"; informativos: "Ok, entendi" (`fantasma`). Resolvido: texto
-  "Resolvido: @joao2" `text-ok` + "Desfazer" (`fantasma`).
-- Celular: a resolução desce para baixo do texto, largura total.
-- Vazio: `Vazio icone={CheckCircle2}` "Nenhum conflito pendente".
+**Aba Conflitos** — pílulas "Pendentes n" · "Resolvidos n" · "Todos" e, à direita, "Aceitar sugestões"
+(`Botao secundario icone={Wand2}`, só com conflitos de @ pendentes). Lista `divide-y`, uma linha por conflito:
+`Selo` do tipo à esquerda ("E-mail repetido", "@ repetido", "@ inválido", "Já existe", "Figurinha inexistente",
+"Item inexistente", "Banido no antigo", "Sem forma de entrar", "Admin sem papel", "Equipado sem ter"; aviso se
+bloqueia, neutro se só informa); no meio a conta (`font-semibold`: "@joao · jo***@gmail.com · id 3f2a…") e o detalhe
+(`text-[0.8rem] text-ink-soft`); à direita a resolução (campo de 180 px com a sugestão + "Usar"; "Manter este"/"Pular";
+"Ok, entendi" `fantasma`). Resolvido: "Resolvido: @joao2" em `text-ok` + "Desfazer". Celular: a resolução desce para
+baixo do texto, largura cheia. Vazio: `Vazio icone={CheckCircle2}` "Nenhum conflito pendente".
 
-**Aba Log** — seletor da execução (`select` "Execução: #12 Perfis · ensaio · 29/11 14:05"), lista mono
-`font-mono text-[0.8rem]` com hora `HH:mm:ss` em `text-ink-soft`, `Selo` do nível (info neutro, aviso âmbar, erro
-vermelho) e a mensagem; filtro "Só avisos e erros". 200 linhas por página com "Mais antigas". Vazio: "Sem registros nesta execução".
+**Aba Log** — `select` da execução ("#12 Perfis · ensaio · 29/11 14:05"); lista `font-mono text-[0.8rem]`: hora
+`HH:mm:ss` `text-ink-soft`, `Selo` do nível, mensagem; filtro "Só avisos e erros"; 200 por página com "Mais antigas".
 
-**Aba Pacote** — `Tabela`: Tabela de origem, Etapa, Linhas, Colunas (número; ao tocar, mostra os nomes em `<details>`).
-Rodapé: "Fotos de perfil: 175 arquivos, 36 MB". Mostra também o `idPacote` em `font-mono text-[0.75rem]`.
+**Aba Pacote** — `Tabela`: Tabela do antigo, Etapa, Destino (Importar / Arquivar), Linhas, Colunas (número; tocar abre
+os nomes em `<details>`). Rodapé: arquivos por bucket e o `idPacote` em `font-mono text-[0.75rem]`.
 
-**Celular (375 px):** números em 2 colunas; etapas com o círculo de 28 px, botões em linha cheia abaixo do texto
-(`grid grid-cols-2 gap-2`); `Tabela` vira cartões; nada rola para o lado.
+**Celular (375 px):** números 2×2; círculos de 28 px; botões das etapas em `grid grid-cols-2 gap-2` abaixo do texto;
+`Tabela` como cartões; nada rola para o lado.
 
-### Tela `/admin/users` (lista)
+### Tela `/admin/users` (lista, só leitura)
 
-1. `Cabecalho` "Usuários", desc "n contas · m voltaram ao site novo".
-2. Barra (`flex flex-col lg:flex-row gap-2`): busca (`<Form method="get">` com `TextField icon={Search}`, placeholder
-   "Buscar por @usuário, nome, e-mail ou ID…", envia ao apertar Enter e 400 ms depois de parar de digitar) e `select`
-   de ordem ("Cadastro mais recente", "Último acesso", "Nome").
-3. Pílulas de filtro (`flex flex-wrap gap-1.5`, `rounded-full border px-3 h-8 text-[0.8rem] font-semibold`; ativa
-   `border-brand bg-brand-soft`): Todos · Voltaram · Ainda não voltaram · Só Google · Não confirmados · Suspensos ·
-   Desativados · Equipe, cada uma com a contagem em `opacity-60`. Pílulas com 0 somem (menos "Todos" e a ativa).
-4. Lista em `Cartao` sem título, `divide-y`, cada linha um `Link` `flex items-center gap-3 px-3 py-3 hover:bg-sunken`:
-   avatar 40 px (`rounded-full object-cover`; sem foto, inicial em `bg-brand-soft text-brand`); bloco central com nome
-   `font-semibold truncate` + selos (Admin, Moderador, Autor em `info`; Suspenso em `erro`; Desativado neutro; Não
-   confirmado em `aviso`) e, embaixo, `@usuario · e-mail · Google/Senha/Google e senha` em `text-[0.8rem] text-ink-soft
-   truncate`; à direita (≥ 768 px) "Entrou no site novo há 2 h" ou "Ainda não voltou" (`text-ink-soft`) e `ChevronRight`.
-5. Paginação embaixo ("Mostrando 1–25 de 171", Anterior/Próxima), 25 por página, estado na URL (`?q=&filtro=&ordem=&pagina=`).
-- Vazio: `Vazio icone={Users}` "Nenhum usuário encontrado" + "Limpar busca". Carregando: é SSR (nada especial; ao
-  buscar, a lista fica `opacity-60` durante a navegação).
+1. `Cabecalho` "Usuários", desc "171 contas importadas do site antigo. Ninguém entra por enquanto."
+2. Barra `flex flex-col lg:flex-row gap-2`: busca (`<Form method="get">`, `TextField icon={Search}`, "Buscar por
+   @usuário, nome, e-mail ou ID…", envia no Enter e 400 ms depois de parar de digitar) e `select` de ordem.
+3. Pílulas de filtro (`rounded-full border px-3 h-8 text-[0.8rem] font-semibold`; ativa `border-brand bg-brand-soft`),
+   com a contagem em `opacity-60`; as com 0 somem (menos "Todos" e a ativa).
+4. Lista em `Cartao`, `divide-y`; cada linha `Link` `flex items-center gap-3 px-3 py-3 hover:bg-sunken`: avatar 40 px
+   (sem foto: inicial em `bg-brand-soft text-brand`); nome `font-semibold truncate` + selos (Admin/Moderador/Autor em
+   info, Premium em ok, Suspenso no antigo em erro, Não confirmado em aviso); embaixo `@usuario · e-mail · Senha/Google/
+   os dois` em `text-[0.8rem] text-ink-soft truncate`; à direita (≥ 768 px) "Nv. 12", AP Coins e "último acesso no
+   antigo 14/11" em `tabular-nums text-ink-soft` (os números aparecem depois da etapa Economia), e `ChevronRight`.
+5. Paginação ("Mostrando 1–25 de 171"), estado na URL (`?q=&filtro=&ordem=&pagina=`). Vazio: `Vazio icone={Users}`
+   "Nenhum usuário encontrado" + "Limpar busca". Durante a navegação, a lista fica `opacity-60`.
 
-### Tela `/admin/users/:id` (ficha)
+### Tela `/admin/users/:id` (ficha, só leitura)
 
-- Link "← Voltar aos usuários" (`text-[0.8rem] font-semibold text-ink-soft`), mantendo a busca.
-- **Cabeçalho** (`Cartao`): avatar 64 px, nome `text-[1.4rem] font-extrabold` + selos de papel e de status; linha
-  `@usuario · e-mail completo`; linha `text-[0.8rem] text-ink-soft` "Cadastro em 12/03/2025 · último acesso no antigo
-  14/11 · no novo: ainda não". À direita, "Ver perfil" (`Botao secundario icone={ExternalLink}`, só com @).
-- Grade `lg:grid-cols-2 gap-5`, coluna esquerda:
-  - **Conta e acesso** (`icone={KeyRound}`): lista `flex justify-between` — Entra com (Senha / Google / os dois /
-    nenhum), E-mail (confirmado em `text-ok` com `CheckCircle2` / não confirmado em `text-warn` com `MailWarning`),
-    Sessões ativas (n), Último login. Botões: "Confirmar e-mail" (se não confirmado), "Enviar link de senha" (entrega 5),
-    "Encerrar sessões" (se n > 0). Dica embaixo: "Você nunca vê nem define a senha de ninguém."
-  - **E-mails enviados** (entrega 5): últimos 10 (tipo, status em selo, data).
-  - **Histórico do painel** (`icone={History}`): `admin_log` do alvo, mais recente primeiro (ação, motivo, quem, data).
-- Coluna direita:
-  - **Papéis** (`icone={UserCog}`): três `Interruptor` — Administrador ("Acesso a todo o painel."), Moderador
-    ("Denúncias e comentários."), Autor ("Escreve e publica notícias e artigos."). Dar admin pede `Confirmar`. Na
-    própria ficha, o interruptor de admin fica desativado com a dica "Você não pode tirar seu próprio acesso".
-  - **Moderação** (`icone={ShieldAlert}`): estado atual em uma linha ("Ativa" `text-ok` / "Suspensa até 05/12 · motivo"
-    `text-brand` / "Desativada"); ações: "Advertir" (secundário), "Suspender" (perigo; abre um painel com pílulas 1 · 3 ·
-    7 · 30 dias · outro, campo "Motivo" obrigatório até 500 caracteres e o botão "Suspender por 7 dias"), "Desativar"
-    (perigo, `Confirmar`), "Reativar" (primário, só quando suspensa/desativada). Lista das sanções (antigas do site
-    antigo também), com data e motivo.
-  - **Zona de perigo** (entrega 6; `border-brand/40`): "Excluir conta…" abre `Confirmar` com campo "digite EXCLUIR" e
-    o texto do efeito (LGPD).
-- Toda ação: botão com `ocupado` enquanto envia; sucesso → `Aviso tom="ok"` no topo da ficha por 4 s ("Conta suspensa até
-  05/12."); erro → `Aviso tom="erro"` com a mensagem do servidor.
-- Celular: uma coluna, na ordem Cabeçalho, Moderação, Conta e acesso, Papéis, Histórico.
-
-### Páginas de conta do site (`/login`, `/esqueci-senha`, `/redefinir-senha`, `/confirmar-email`, `/aceite`)
-
-Todas usam a moldura do `/login` atual (logo, "Anime Profile", "Sua comunidade otaku", cartão de 440 px), extraída para
-`app/components/auth/AuthMoldura.tsx` com `{ titulo, subtitulo?, children, rodape? }`.
-
-- **`/login` com o interruptor aberto:** o aviso do topo do cartão muda para tom info (`border-info/30 bg-info-soft`,
-  ícone `PartyPopper` em `text-info`): "**Bem-vindo de volta!** Entre com o mesmo e-mail (ou @usuário) e senha do site
-  antigo. Entrava com o Google? Use *Criar ou recuperar senha*." Fechado: o aviso de hoje. Abaixo do campo de senha,
-  alinhado à direita, o link "Criar ou recuperar senha" (`text-[0.85rem] font-semibold text-link`). Rodapé: "Ainda não
-  tem conta? O cadastro de contas novas volta em breve." (até a entrega 8).
-- **Mensagens novas** (`Notice tone="erro"`, foco no aviso como hoje):
-  - credenciais: "E-mail, usuário ou senha incorretos. Se você entrava com o Google, use Criar ou recuperar senha.";
-  - suspenso: "Sua conta está suspensa até 05/12. Motivo: <motivo>." (ícone `Clock`);
-  - desativado: "Esta conta está desativada. Fale com contato@animeprofile.com.br.";
-  - não confirmado (`tone="info"`): "Falta confirmar seu e-mail. Enviamos um link para jo***@gmail.com.";
-  - fechado (`tone="info"`): "As contas da comunidade voltam em breve. O que é seu está guardado.".
-- **`/esqueci-senha`:** título "Criar ou recuperar senha", subtítulo "Vale também para quem entrava com o Google."; campo
-  E-mail + botão "Enviar link". Depois de enviar, o cartão troca para um estado de sucesso: ícone `MailCheck` 40 px em
-  `text-ok`, "Confira seu e-mail", o texto de resposta igual para todos e "Voltar para entrar".
-- **`/redefinir-senha`:** título "Escolha sua senha"; "Nova senha" e "Repetir a senha" (`PasswordField`), dica "8 ou mais
-  caracteres"; botão "Salvar e entrar". Link vencido/usado: estado de erro com `LinkIcon` em `text-brand`, "Este link
-  venceu ou já foi usado." e o botão "Pedir outro link".
-- **`/confirmar-email`:** sucesso (`CheckCircle2` `text-ok`, "E-mail confirmado", botão "Entrar") ou o mesmo estado de link vencido.
-- **`/aceite`:** título "O Anime Profile mudou de casa"; lista de 3 itens com ícones 18 px em `text-brand`:
-  `KeyRound` "Sua conta e sua senha são as mesmas.", `Archive` "O que você tinha em 15/11 está guardado (moedas,
-  figurinhas, conquistas) e volta aos poucos.", `FileText` "Os Termos de Uso e a Política de Privacidade foram
-  atualizados para o site novo." (links). Botão "Aceitar e continuar" (principal, largura total) e, embaixo, "Sair"
-  (`text-ink-soft underline`).
-
-### Perfil (`/u/:username`) e configurações
-
-- **Direção:** perfil limpo, como cartão de visita: capa, avatar grande, nome, @ e "Membro desde". Sem abas vazias:
-  Progresso, Conquistas, Álbum e Quarto voltam com as fases D a F.
-- **Estrutura (largura da coluna de conteúdo, `max-w-[1080px] mx-auto px-4`):**
-  1. Capa: `h-[140px] sm:h-[200px] lg:h-[240px] rounded-[18px] overflow-hidden`, imagem `object-cover`; sem capa:
-     `bg-night` com `bg-[radial-gradient(70%_90%_at_85%_0%,color-mix(in_oklab,var(--brand)_35%,transparent),transparent)]`.
-  2. Linha do avatar: avatar `size-[88px] sm:size-[112px] rounded-full ring-4 ring-paper -mt-11 sm:-mt-14 ml-4 sm:ml-6`
-     (sem foto: inicial `text-[2.25rem] font-extrabold` em `bg-brand text-brand-ink`). À direita, na mesma linha,
-     "Editar perfil" (`rounded-[9px] border border-line bg-surface h-10 px-4 font-semibold`, ícone `PenLine`), **escondido
-     no HTML** e mostrado pelo navegador só quando `/api/eu.id === profile.id` (`data-dono`), para o HTML seguir igual para todos.
-  3. Nome `h1 text-[1.75rem] sm:text-[2rem] font-extrabold tracking-[-0.02em]`, selos ("Equipe" para admin/moderador,
-     "Autor") ao lado; `@usuario` em `text-ink-soft`; linha `text-[0.9rem] text-ink-soft`: "Membro desde mar. 2025 ·
-     **12** seguidores · **8** seguindo".
-  4. Grade `lg:grid-cols-[1fr_320px] gap-5 mt-6`:
-     - Esquerda: cartão **Sobre** (`rounded-[14px] border border-line bg-surface p-5`): bio com quebras de linha
-       (`whitespace-pre-line`, links sem `href`); abaixo, lista com ícones 16 px em `text-ink-soft`: `Cake` aniversário
-       (só dia e mês), `MapPin` local. Sem nada: "Ainda sem bio." em `text-ink-soft`.
-     - Direita: cartão **Blog** (só se houver posts: "n posts no blog" + "Ver posts" para `/blog/u/:username`) e cartão
-       **Guardado do site antigo**, também escondido no HTML e mostrado só ao dono: ícone `Archive` em `bg-brand-soft
-       text-brand`, título "Seu inventário está guardado", texto "AP Coins, Rubis, figurinhas, molduras e conquistas de
-       15/11 voltam quando a loja e o álbum reabrirem.".
-  - Celular: tudo em uma coluna; "Editar perfil" vira só o ícone (`size-10`, `aria-label`).
-- **`/configuracoes`:** `max-w-[760px]`, título "Configurações", `Abas` Perfil · Conta (as mesmas do painel, sublinhado).
-  - Perfil: linha da foto (avatar 88 px + "Trocar foto" secundário + "Remover" fantasma; enviando: avatar com véu e
-    `Loader2`), capa (prévia `aspect-[16/5] rounded-xl` + "Trocar capa"), campos `TextField` Nome (60), @usuário (prefixo
-    "@" fixo, ajuda "3 a 20 letras minúsculas, números, _ ou ."; erro "Esse @ já está em uso"), Bio (`TextArea` 500 com
-    contador "120/500"), Aniversário (`type="date"`), Local (80). Botão "Salvar" principal à direita; sucesso: `Notice
-    tone="ok"` "Perfil salvo." no topo.
-  - Conta: cartão "E-mail" (endereço + selo confirmado); cartão "Senha" ("Senha atual", "Nova senha", "Repetir"; quem
-    não tem senha vê só "Criar senha" que manda o link); cartão "Aparelhos" ("Conectado em 2 aparelhos" + lista curta
-    com o navegador e "último uso" + "Sair dos outros aparelhos"); cartão "Excluir conta" com borda `border-brand/40`,
-    texto do efeito e o botão perigo que abre a confirmação "digite EXCLUIR".
+- "← Voltar aos usuários" (mantém a busca).
+- Cabeçalho (`Cartao`): avatar 64 px, nome `text-[1.4rem] font-extrabold`, selos; `@usuario · e-mail completo`;
+  `text-[0.8rem] text-ink-soft` "Cadastro em 12/03/2025 · último acesso no antigo 14/11/2026 · importado em 29/11".
+  Embaixo, grade de `Numero` pequenos (2 colunas no celular, 5 no computador): Nível, AP Coins, Rubis, Sequência,
+  Premium (aparecem quando a etapa Economia estiver importada).
+- Grade `lg:grid-cols-2 gap-5`:
+  - Esquerda: **Conta** (entra com, e-mail confirmado, status no antigo, papéis, identidades Google: só "sim/não");
+    **Perfil** (bio, aniversário, local, gênero, seguidores/seguindo, foto e capa em miniatura, "dados extras" = chaves
+    de `profiles.legado` em `<details>`); **Economia** (saldos, sequência e recorde, Premium até, compras de Rubis: n e
+    total, últimas 10 linhas do extrato).
+  - Direita: **Coleção** (figurinhas: n e por álbum em barras finas `h-1.5 bg-brand`, álbuns completos), **Cosméticos**
+    (molduras, cores, emblemas como pílulas; o equipado com o selo "Em uso"), **Conquistas e missões** (contagens),
+    **Atividade** (comentários, posts no blog, favoritos, mensagens: contagens), **Arquivo** (linhas em `legacy_rows`
+    por tabela), **Histórico do painel antigo** (`admin_grant_log`).
+  - Cartão de etapa ainda não importada: não aparece (sem placeholder).
+- Celular: uma coluna, na ordem Cabeçalho, Conta, Economia, Coleção, Cosméticos, Perfil, o resto.
 
 ### Critério de pronto (visual)
 
-- Importação em 1440 px: o aviso âmbar (se houver conflito) é a primeira coisa abaixo do título; um único bloco escuro
-  (Contas importadas); etapas com a linha vertical e os círculos; os botões "Importar" desativados mostram o motivo ao
-  passar o mouse. Em 375 px: números 2×2, botões das etapas em linha cheia, `Tabela` como cartões, nenhuma rolagem lateral.
-- Usuários em 1440 e 375 px: busca + pílulas + lista; a coluna de último acesso some abaixo de 768 px; selos não quebram o nome.
-- Ficha: na própria conta, o interruptor de admin está travado com a dica.
-- `/login` aberto e fechado, `/esqueci-senha`, `/redefinir-senha` (normal e vencido), `/aceite`: claro e escuro, 375 e 1440 px.
-- `/u/:username` sem capa e com capa; "Editar perfil" e "Guardado" só aparecem para o dono, depois de carregar, sem
-  piscar o layout (o espaço do botão existe no HTML com `invisible`, não `hidden`).
+- Importação em 1440 px: aviso âmbar (se houver) logo abaixo do título; um só bloco escuro; 6 etapas com a linha
+  vertical e os círculos; "Importar" desativado mostra o motivo ao passar o mouse. Em 375 px: números 2×2, botões em
+  linha cheia, tabelas como cartões, nenhuma rolagem lateral (conferir com o banco de teste cheio, como em 2026-11-28).
+- Usuários em 1440 e 375 px: busca, pílulas e lista; a coluna da direita some abaixo de 768 px; selos não quebram o nome.
+- Ficha de uma conta do fixture com tudo importado mostra todos os cartões; de uma conta sem coleção, o cartão Coleção some.
 
 ## Riscos e cuidados
 
-- **Cache (o mais importante):** página pública nunca chama `getViewer` nem lê cookie no `loader`. Toda rota de conta
-  entra na regex `no-store` do passo 4.7 **antes** de ganhar `loader` com sessão. `/u/:username` é pública: o que depende
-  de quem olha (Editar, Guardado) é decidido no navegador. Teste `contas-cache` trava isso.
-- **Rotas:** `loader` usa `routePath(request)` para o caminho (o `.data` da navegação por clique); `searchParams` só para a busca.
-- **E-mails duplicados:** o Supabase já garante e-mail único, mas maiúsculas e espaços podem gerar duplicatas no
-  MySQL (colação sem distinção de maiúsculas). O ensaio mostra e bloqueia; nada é importado com dúvida.
-- **Usuários Google sem senha (~107):** até a entrega 9, só entram criando senha pelo e-mail. Se o e-mail da conta
-  Google não recebe (raro), o suporte é "Enviar link de senha" na ficha. A mensagem de erro do login sempre lembra o caminho.
-- **Enumeração de contas:** login e "esqueci a senha" respondem igual exista a conta ou não; "suspenso", "desativado" e
-  "fechado" só aparecem depois da senha certa.
-- **Zoho:** cota de envio por hora/dia; por isso o aviso em lotes. E-mail de senha e confirmação tem prioridade (não
-  passa pela fila). Se `SMTP_PASSWORD` faltar, o "esqueci a senha" diz "Não conseguimos enviar agora. Tente mais tarde." e loga.
+- **Nada de login:** nenhuma rota pública, cookie, `getViewer` ou `/api/eu` muda nesta parte. As telas novas são do
+  `/admin` (`requireAdmin` no `loader` e na `action`, `no-store` pelo `server-app.js` que já cobre `/admin`).
+- **Migrations imutáveis:** por isso o 1.3 confirma colunas e o 1.4 gera o DDL antes de escrever 016 a 021. Revisar
+  cada DDL gerado (tipos de texto em chave única, colunas de recurso descartado, FKs só de dono).
+- **MariaDB:** JSON como texto; `ON DUPLICATE KEY UPDATE col = VALUES(col)`; `CHECK` funciona. Colação sem distinção
+  de maiúsculas pode criar duplicatas em chaves únicas de texto (e-mail, @, códigos de convite): o ensaio mostra como
+  conflito, nunca falha no meio.
+- **`bigint` e precisão:** IDs `bigint` do antigo convertidos como texto no JS (nada de `Number` acima de 2^53).
+- **Datas:** o JSON do PostgreSQL vem com fuso (`2026-11-15T10:00:00.123+00:00`); converter para UTC antes de gravar;
+  conexão sempre com `SET time_zone='+00:00'`.
+- **Transação grande:** cada etapa numa transação; as maiores (economia, coleção) têm poucos milhares de linhas, cabe
+  folgado. Upsert em lotes de 200. Fotos gravadas antes do `COMMIT`: se der `ROLLBACK`, sobra arquivo órfão sem dano
+  (nome por hash; a próxima execução reaproveita).
+- **Deploy no meio de uma execução** mata a execução; o banco desfaz a transação; a trava de 15 min libera.
+- **E-mails duplicados e contas Google sem senha:** são dados, não bloqueiam a importação; os duplicados ficam como
+  conflito até a decisão; o "sem forma de entrar" só é resolvido na Parte B (criar senha por e-mail ou Google).
 - **LGPD:**
-  - Minimização: não vêm telefone, metadados do Google além de nome e foto, IP e navegador dos consentimentos, sessões antigas.
-  - O pacote fica fora do repositório e fora do `/media`, pasta `700` montada só leitura; logs e tela nunca mostram e-mail
-    inteiro, hash ou senha (e-mail inteiro só na ficha do usuário, para o admin). Nada de dado real em `tests/fixtures`.
-  - Apagar o pacote e o `.backup` da VPS no prazo da pergunta 8 (`rm -rf` + conferir `ls`); o `.backup` do PC segue a
-    regra da virada parcial (apagar 30 dias depois da fase E estável).
-  - O backup diário do banco na VPS passa a ter dados pessoais (já era esperado); não copiar para fora da VPS.
-  - Excluir conta (pessoa ou admin) precisa existir na abertura (entrega 6). `suppressed_emails` é respeitado em todo aviso.
-  - Política de Privacidade e Cookies atualizadas (contas, `ap_session` essencial, `ap_logado` essencial) antes da abertura.
-- **Admin das variáveis:** se o dono não tiver o papel `admin` no dump, o conflito `admin_ausente` resolve; até lá, o
-  acesso de emergência continua. Tirar as variáveis `ADMIN_*` 30 dias depois da abertura (passo de limpeza no README).
-- **Limites:** o limite global de 30 da fase 1 **tem de sair** na entrega 4; senão a abertura trava o login de todos.
-- **Polling da importação:** a rota de estado é `no-store` e protegida por `requireAdmin`; a execução segue mesmo se a
-  aba fechar. Um deploy no meio mata a execução: a trava de 15 min marca como "interrompida" e a transação já foi
-  desfeita pelo banco (nada fica pela metade).
-- **MariaDB:** JSON como texto (sem `CAST(? AS JSON)`); `ON DUPLICATE KEY UPDATE col = VALUES(col)` funciona nos dois.
-- **Migrations:** imutáveis depois de aplicadas; por isso o passo 1.3 confirma as colunas antes de escrever 016 e 017.
-  Elas rodam sozinhas no deploy (o Claude confere em `schema_migrations` e no log do Coolify).
+  - Minimização: não vêm telefone, metadados do Google além de nome e foto, IP e navegador, sessões antigas,
+    telemetria, e as tabelas descartadas nem entram no pacote. `internal_secrets` nunca.
+  - O pacote fica fora do repositório e do `/media`, pasta `700`, montada só leitura; apagado no passo 7.3.
+  - Tela e log nunca mostram e-mail inteiro, hash ou senha (e-mail inteiro só na ficha, para o admin).
+    `tests/fixtures` só com dados inventados.
+  - O backup diário do banco da VPS passa a conter dados pessoais; não copiar para fora da VPS.
+  - Pedidos de exclusão já feitos no antigo (`data_subject_requests` concluídos): a etapa Contas **pula** essas contas
+    se o pedido estiver concluído e a conta ainda existir no dump (conflito informativo "exclusão pedida").
 - **Repositório público:** antes de cada commit, `git status` só com `app/`, `db/`, `scripts/`, `tests/`, `docs/`,
-  `public/` e arquivos já conhecidos da raiz. O pacote nunca passa pela pasta do repositório.
-- **Rollback:** cada entrega é um commit; o interruptor fechado desfaz a abertura sem deploy. As tabelas novas não
-  atrapalham nada se o código voltar.
+  `public/` e arquivos conhecidos da raiz. O pacote nunca passa pela pasta do repositório.
+- **Regras de sempre:** `routePath(request)` nos loaders; `npm run build` antes do push; commit e push ao terminar;
+  as migrations rodam no deploy e o Claude confere `schema_migrations` e o log do Coolify.
 
 ## Como verificar
 
-**Local**
-- `npm run typecheck`, `npm test`, `npm run build` passam em cada entrega.
-- Com o pacote de teste (`IMPORT_DIR=tests/fixtures/pacote-mini`): ensaio de Contas e Perfis mostra os números do
-  fixture, não grava nada (`SELECT COUNT(*) FROM users` = 0), importa, roda de novo sem mudar nada.
-- Entrar com um usuário do fixture (senha bcrypt) → a senha vira `scrypt:` no banco; sair; entrar de novo.
-- `curl -sI localhost:3000/` sem `set-cookie` e com `s-maxage=60`; `curl -sI localhost:3000/perfil` com `no-store`;
-  `curl -sI localhost:3000/u/<algum>` sem `set-cookie`.
+**Local** (`IMPORT_DIR=tests/fixtures/pacote-mini`)
+- `npm run typecheck`, `npm test`, `npm run build`.
+- Ensaio de cada etapa: números do fixture e `SELECT COUNT(*)` das tabelas destino igual antes e depois.
+- Importar todas na ordem; rodar de novo: "Criar 0", nada muda; editar um perfil (preencher `edited_at`) e importar:
+  o perfil não muda.
+- Ficha de uma conta do fixture mostra saldo, figurinhas, molduras e arquivo iguais ao fixture.
 
 **Produção**
-- Entrega 1: `/admin/importacao` mostra 171 em `auth.users`; `/data/importacao` não é servido por nenhuma URL.
-- Entrega 2: depois de importar, `SELECT COUNT(*) FROM users` = 171 − puladas; `user_identities` = identidades Google;
-  fotos em `/media/perfil/` abrem.
-- Entrega 4: o dono entra com a **própria conta importada** (e-mail ou @) e a senha do site antigo; vê o avatar no topo,
-  "Administração" e o `/admin`. Com o interruptor fechado, uma conta comum de teste recebe "voltam em breve".
-- Entrega 5: "Criar ou recuperar senha" chega no e-mail (Zoho), link entra; `email_log` com `enviado`.
-- Entrega 7: logins por hora e erros por motivo nas primeiras 48 h; nenhum 5xx no log; visitas da equipe continuam fora do contador.
+- Entrega 1: aba Pacote com `auth.users` 171; nenhum endereço público serve `/data/importacao`.
+- Entrega 2: `users` = 171 − pulados; `user_identities` = identidades Google; fotos em `/media/perfil/` abrem.
+- Entrega 4: soma de AP Coins, Rubis e XP em `wallets` = dump (mostrado no resultado).
+- Entrega 5: `user_stickers` = 2.235 (ou o número do dump, se a validação de 15/11 tiver contado diferente) e somas por usuário ok.
+- Entrega 6: `chat_messages` = 338; órfãos listados.
+- Entrega 7: relatório final completo; pacote apagado; tela segue abrindo com o histórico.
 
 ## Perguntas em aberto (para o dono)
 
-Cada uma tem a resposta recomendada; sem resposta, o Claude segue com ela. As marcadas **(bloqueia a abertura)**
-precisam de resposta antes da entrega 7.
+Só as que afetam a importação. Nenhuma bloqueia a entrega 1; sem resposta, o Claude segue com a recomendada.
 
-1. **Abrir as contas antes de terminar as telas de logado?** Em 19/11 a decisão foi construir tudo antes de importar as
-   contas. Com gente esperando, **recomendado: abrir já** (entrar, perfil, configurações); o que não existe segue com
-   "volta em breve". **(bloqueia a abertura)**
-2. **Quem entrava pelo Google (~107 pessoas):** **recomendado:** na abertura, entram criando uma senha pelo e-mail, e você
-   cria o cliente OAuth do Google agora para a entrega 9 vir logo depois. Alternativa: esperar o Google para abrir.
-   **(bloqueia a abertura)**
-3. **Cadastro de contas novas:** **recomendado:** só depois da abertura, com Turnstile e a tela Segurança (entrega 8);
-   a abertura é só para quem já tinha conta.
-4. **Aceite dos Termos novos no primeiro login:** **recomendado: obrigatório**, com a tela `/aceite` (texto para você
-   aprovar). **(bloqueia a abertura)**
-5. **Perfis `/u/:username` no Google:** **recomendado: `noindex` por enquanto** (são poucas páginas, finas, e é dado de
-   pessoas); reavaliar quando o perfil tiver conteúdo.
-6. **Saldos no perfil antes da fase D:** **recomendado: só o texto "seu inventário está guardado"**, sem números (os
-   números exigiriam adiantar as tabelas da economia). Alternativa: importar os saldos já, só para mostrar.
-7. **E-mail avisando os 171 que as contas voltaram:** **recomendado: sim**, em lotes de 20 a cada 10 min, só para e-mails
-   confirmados e fora da lista de descadastro, com o texto aprovado por você. **(bloqueia a abertura)**
-8. **Por quanto tempo o pacote fica na VPS:** **recomendado: apagar 7 dias depois da abertura** e gerar de novo quando a
-   fase D começar (o dump continua no seu PC).
-9. **Login pelas variáveis `ADMIN_*`:** **recomendado: manter 30 dias como emergência** depois da abertura e então tirar.
-10. **Fotos de perfil que vinham do Google:** **recomendado: baixar e guardar uma cópia** na importação (sem depender do
-    Google); se falhar, fica sem foto.
-11. **Contas que nunca confirmaram o e-mail no antigo:** **recomendado: importar todas**; ao entrar com a senha certa,
-    recebem o link de confirmação.
-12. **Limite de tentativas:** **recomendado: 10 erros por IP e 8 por conta em 15 minutos, sem limite global.**
+1. **Histórico completo ou recortado?** O inventário previa só os últimos 60 dias de check-in e a semana atual do
+   extrato de XP e dos pacotes. **Recomendado: trazer tudo** (é pouco, e recortar depois é fácil; recuperar, não).
+2. **Quarto otaku (todas as `room_*`):** **recomendado: arquivar como veio** (o quarto será refeito em 3D; os móveis de
+   cada um são convertidos quando o quarto novo for planejado). Alternativa: tabelas próprias agora.
+3. **Trocas de figurinhas, pedidos de ajuda e mercado:** **recomendado: arquivar** (o histórico fica para suporte; não
+   volta como recurso). Alternativa: descartar.
+4. **Feed antigo (`feed_*`):** a decisão de 2026-11-12 foi não trazer. **Recomendado: manter o descarte.** Alternativa
+   barata: arquivar, para não perder.
+5. **Fotos de perfil que vinham do Google:** **recomendado: baixar e guardar uma cópia**; se falhar, fica sem foto.
+6. **Notificações antigas:** **recomendado: trazer todas** (o sino mostra só as recentes depois). Alternativa: só as não lidas.
+7. **Quando apagar o pacote da VPS:** **recomendado: 7 dias depois da etapa Arquivo** (tudo já estará no MySQL; o dump
+   continua no seu PC).
+8. **Tabelas do RPG antigo (`user_rpg`, `user_inventory`...), se tiverem dados:** **recomendado: arquivar**; se vazias, nada.
+9. **Premium e a lacuna (pergunta 4 da virada parcial):** **recomendado: importar a validade original** e somar os dias
+   sem contas só no dia da abertura (Parte B), registrado no extrato.
 
-## Colunas do dump
+---
 
-(Preencher no passo 1.3, só com nomes de colunas, sem nenhum valor.)
+## Parte B — Contas e login (DEPOIS que todos os menus e telas estiverem 100%; não executar agora)
+
+Ordem e decisões já tomadas, para quando o dono liberar. Cada entrega ganha o detalhe final antes de começar.
+Migrations com os próximos números livres.
+
+| # | Entrega | Resumo |
+|---|---|---|
+| B1 | Ações na tela Usuários | Papéis (não tira o próprio admin nem o último), advertir, suspender (dias + motivo), reativar, desativar, histórico em `admin_log` |
+| B2 | Login de todos | Tabelas `sessions` (hash SHA-256 do token), `login_attempts`; cookie `ap_session` (`HttpOnly`, `SameSite=Lax`, 60 dias renovados) + marcador `ap_logado`; `getViewer` lê a sessão do banco e cai no admin das variáveis se não houver; bcrypt (`bcryptjs`) aceito e regravado em scrypt no 1º login; 10 erros por IP e 8 por identificador em 15 min, **sem limite global** (o de 30 da fase 1 sai); e-mail ou `@usuário`; suspenso/desativado/não confirmado com mensagem própria só depois da senha certa; interruptor `contas.login_aberto` (padrão fechado) na tela Importação; aceite dos Termos novos em `/aceite` no 1º login; `/sair` apaga tudo; `/api/eu` com `id`, `username`, `avatar` (nunca e-mail); visitas ignoram `ap_logado` de equipe |
+| B3 | E-mails (Zoho) | `auth_tokens`, `email_log`; "Criar ou recuperar senha" (também para quem só tinha Google; resposta igual exista ou não a conta; 30 min, uso único; encerra as sessões), `/redefinir-senha`, `/confirmar-email`; `SMTP_PASSWORD` = senha de aplicativo do Zoho |
+| B4 | Perfil | `/perfil` (redireciona), `/u/:username` pública e cacheável (o que depende de quem olha é decidido no navegador), `/configuracoes` (foto, capa, nome, @, bio; senha; aparelhos; excluir conta LGPD) |
+| B5 | Abertura | Textos (`AvisoContas.tsx`, `Header.tsx`, `home.tsx`, `nav.ts`, `AnimeTabs.tsx`, `site-novo.md`, `contas-em-breve.tsx`, Privacidade e Cookies com `ap_session`/`ap_logado`), interruptor aberto, aviso por e-mail em lotes de 20 a cada 10 min (só confirmados, fora de `suppressed_emails`), extensão do Premium pela lacuna, acompanhamento de 48 h |
+| B6 | Cadastro novo + Segurança + Turnstile | `/cadastro` com confirmação de e-mail; Turnstile no cadastro e no "esqueci"; tela Segurança (cadastros suspeitos, `blocked_email_domains`, tentativas, registro do painel) e tela E-mails |
+| B7 | Google (fase 3) | OAuth com PKCE; reconhece pelo `sub` de `user_identities`, depois pelo e-mail confirmado; cliente OAuth do dono |
+
+**Regras de cache da Parte B (não esquecer):** nenhuma página pública chama `getViewer`; as rotas de conta (`aceite`,
+`perfil`, `configuracoes`, `esqueci-senha`, `redefinir-senha`, `confirmar-email`, `cadastro`) entram na regex
+`no-store` + `noindex` do `server-app.js` **antes** de ganhar `loader` com sessão.
+
+**Desenho já decidido para a Parte B** (detalhar no plano dela):
+- Páginas de conta na moldura do `/login` atual extraída para `AuthMoldura.tsx`. `/login` aberto: aviso em tom info
+  "Bem-vindo de volta! Entre com o mesmo e-mail (ou @usuário) e senha do site antigo. Entrava com o Google? Use Criar ou
+  recuperar senha."; link "Criar ou recuperar senha" abaixo da senha. `/aceite`: "O Anime Profile mudou de casa", 3
+  itens (mesma conta e senha; o que você tinha em 15/11 está guardado; Termos e Privacidade novos) e "Aceitar e continuar".
+- Perfil `/u/:username`: capa 140/200/240 px `rounded-[18px]` (sem capa: `bg-night` com brilho radial da marca), avatar
+  88/112 px sobreposto com `ring-4 ring-paper`, nome 1.75–2rem, @, "Membro desde", seguidores/seguindo; grade
+  `lg:grid-cols-[1fr_320px]` com "Sobre" à esquerda e "Blog" + "Seu inventário" (só para o dono) à direita.
+- Perguntas da Parte B, com a recomendada: abrir sem esperar o Google (criar senha por e-mail) e o dono criar o cliente
+  OAuth antes; cadastro novo só depois da abertura; aceite obrigatório; `/u/` com `noindex` no começo; aviso por e-mail
+  em lotes; variáveis `ADMIN_*` como emergência por 30 dias depois da abertura.
+
+## Colunas e contagens do dump
+
+(Preencher no passo 1.3: por tabela de `tabelas.txt`, linhas e **só os nomes** das colunas; o mapa de colunas de
+`profiles`; tabelas novas achadas e o destino proposto. Nenhum valor.)

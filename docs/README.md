@@ -29,7 +29,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-otaku-tv.md](plano-otaku-tv.md) | Plano (temporário): Otaku TV com cara de "YouTube" como no site antigo (palco escuro com player e "A seguir", abas, busca, grade com fileiras de outras categorias, músicas no mesmo player, troca de vídeo sem recarregar, SEO) |
 | [plano-painel-visitas.md](plano-painel-visitas.md) | Plano (temporário): painel `/admin` com contador de visitas próprio, sem cookie (sinal `/api/v`, agregado por dia, login do admin por variáveis de ambiente) e o módulo `app/visitas/` copiável para criasite, vibecoin e respawnou |
 | [plano-contas-login.md](plano-contas-login.md) | Plano (temporário): `/login` no formato do site antigo, **fase 1 só para o administrador** (sessão das variáveis `ADMIN_*`, menu do usuário com "Administração", estado lido no navegador por `/api/eu` sem quebrar o cache da CDN); fases 2 (contas de todos, importação) e 3 (Google) resumidas, "não agora" |
-| [plano-contas-fase2.md](plano-contas-fase2.md) | **Plano (temporário): contas de todos.** Importação do dump de 15/11 pela tela `/admin/importacao` (pacote gerado na VPS, ensaio por `ROLLBACK`, conflitos, log, etapas contas, perfis, economia, figurinhas, resto), tela Usuários (lista, ficha, papéis, suspender/desativar), login de todos com as senhas bcrypt do Supabase, sessão no banco sem quebrar o cache, e-mails pelo Zoho, perfil e abertura; 9 entregas, migrations 016–018, 12 perguntas ao dono |
+| [plano-contas-fase2.md](plano-contas-fase2.md) | **Plano (temporário): importação completa dos usuários.** Parte A (agora): tudo o que é dos usuários no dump de 15/11 (contas, perfis e fotos, economia, coleção e cosméticos, conquistas e missões, social, arquivo do quarto) pela tela `/admin/importacao` (pacote na VPS, ensaio por `ROLLBACK`, conflitos, log, conferência por contagem e soma, reimportação idempotente) + tela Usuários só leitura; inventário importar/arquivar/descartar; 7 entregas, migrations 016–021; 9 perguntas. Parte B (login, e-mails, perfil, cadastro, aviso, Google) só depois que todos os menus e telas estiverem 100% |
 | [plano-menus-logado.md](plano-menus-logado.md) | Plano (temporário): menus de quem está logado no formato do antigo, em 4 entregas: menu lateral, navbar (sino), menu do usuário e barra lateral do painel `/admin`, sem quebrar o cache da CDN (itens por CSS `logado:`/papéis no marcador, sem links para "em breve" no HTML público) |
 | [plano-telas-painel.md](plano-telas-painel.md) | Plano (temporário): as próximas telas reais do `/admin` na ordem do dono (Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes) com desenho, migrations 014–016 e passos; fichas curtas dos outros 21 itens da barra; correção de segurança dos loaders do painel (etapa 0) |
 | [plano-navbar.md](plano-navbar.md) | Plano (temporário): topo mais rico para visitante e logado: busca com sugestões e atalho `/`/Ctrl+K (diálogo no celular), botão "Agora" (última hora, no ar hoje, em alta), instalar o app (PWA) e pílulas da equipe (robô e visitas de hoje), sem mudar o HTML público |
@@ -69,14 +69,14 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Menus de quem está logado no formato do antigo: lateral, navbar, menu do usuário e barra lateral do `/admin` ([plano](plano-menus-logado.md)) | ⏳ plano pronto em 2026-11-19; 4 entregas na ordem; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Topo (navbar) mais rico para visitante e logado: busca com sugestões, "Agora", instalar o app, pílulas da equipe ([plano](plano-navbar.md)) | ⏳ plano pronto em 2026-11-19; 3 entregas, 15 passos, sem migration; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Telas reais do painel `/admin`: Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes; depois Agendamentos, Categorias e tags, Mídias ([plano](plano-telas-painel.md)) | ⏳ plano pronto em 2026-11-19: etapa 0 (segurança dos loaders do painel, **fazer primeiro**) + 6 telas, 29 passos, migrations 014–016; 10 perguntas ao dono (nenhuma bloqueia) |
-| 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | ⏳ plano pronto em 2026-11-29 (há usuários esperando): 9 entregas, migrations 016–018; perguntas 1, 2, 4 e 7 bloqueiam só a abertura (entrega 7) |
+| 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | Economia e coleção: check-in, missões, níveis, figurinhas, loja, Premium | 💤 |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
 | 5 | Painel `/admin` de visitas sem contas (contador próprio sem cookie, base para os outros 3 sites) ([plano](plano-painel-visitas.md)) | ⏳ feito em 2026-11-19 (passos 1 a 12): login do admin, migration 013, coleta `/api/v`, `views_count` voltando a andar, limpeza e a tela. Falta conferir em produção, textos legais (13), país/idioma (14) e docs (15). Dono respondeu com as recomendadas |
 | 6 | **Virada parcial (sem contas) em 4 dias:** backup completo do Lovable Cloud, imagens no `/media`, páginas das contas honestas, ensaio e DNS ([plano](plano-virada-parcial.md)) | 🔄 urgente. **Dia 1 (15/11) feito:** backup do banco validado, storage inteiro baixado (6.757 arquivos), 2.436 imagens no `/media`, páginas das contas, faixa, `/site-novo`, redirects, arquivos públicos, Mercado Pago/descadastro guardados, conferência de 1.898 endereços com zero falhas, cache de 60 s para a CDN. Faltam o ensaio e a DNS (dias 2 e 3). Site antigo sai do ar no fim do dia 4 (18/11) |
-| 6 | Importação das contas e da economia a partir do dump de **15/11** (`animeprofile_261115.backup`; o dump final foi dispensado), em fases (A robô, B contas, C perfil e comentar, D economia, E figurinhas e missões, F resto) | ⏳ B (contas e perfis) planejada em [plano-contas-fase2.md](plano-contas-fase2.md) com a tela `/admin/importacao`; D, E e F usam a mesma tela quando chegarem |
+| 6 | Importação das contas e da economia a partir do dump de **15/11** (`animeprofile_261115.backup`; o dump final foi dispensado), em fases (A robô, B contas, C perfil e comentar, D economia, E figurinhas e missões, F resto) | ⏳ **prioridade agora (2026-11-29):** importação completa (B a F, só dados, sem login) planejada na Parte A do [plano-contas-fase2.md](plano-contas-fase2.md): 7 entregas, migrations 016–021, tela `/admin/importacao` |
 | 5 | Google Analytics 4 com banner de consentimento por categoria (Estatística x Anúncios), módulo `app/analytics/` para os outros 3 sites ([plano](plano-google-analytics.md)) | ✅ no ar em 2026-11-26 (ID `G-GFBZ97L4WX`, módulo `app/analytics/`, banner em 2 camadas, textos legais novos); falta conferir no DebugView e levar para os outros 3 sites |
 | 6 | Migração da Hostinger (Cloud Startup) para a VPS com Coolify, no módulo do criasite ([plano](plano-vps.md)) | ✅ no ar na VPS desde 2026-11-26 ([deploy-vps.md](deploy-vps.md)); site antigo apagado; 24 h conferidas em 2026-11-27; falta o de 7 dias |
 
@@ -121,12 +121,15 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **PRIORIDADE (2026-11-29): contas fase 2 ([plano-contas-fase2.md](plano-contas-fase2.md)),** porque há usuários esperando.
-  Ordem: (1) migrations 016–018 + pacote do dump na VPS + tela `/admin/importacao` só leitura → (2) importar contas e perfis
-  (ensaio, conflitos, log) → (3) tela Usuários → (4) login de todos com o interruptor fechado → (5) e-mails (criar/recuperar
-  senha, confirmar) → (6) perfil e configurações → (7) abertura → (8) cadastro novo + Segurança + Turnstile → (9) Google.
-  Começar pelo passo 1.1 (o passo 1.3 confirma as colunas do dump antes de escrever as migrations). A tela "Artigos com IA"
-  usa o próximo número de migration livre (não mais 016).
+- **PRIORIDADE (2026-11-29): importação completa dos usuários (Parte A do [plano-contas-fase2.md](plano-contas-fase2.md)).**
+  Só dados, **sem abrir o login** (decisão do dono: login só quando todos os menus e telas estiverem 100%). Ordem:
+  (1) pacote do dump na VPS + inventário confirmado + migrations 016–018 + tela `/admin/importacao` só leitura →
+  (2) importador genérico + etapas Contas e Perfis (com fotos) → (3) tela Usuários só leitura → (4) Economia (019) →
+  (5) Coleção, cosméticos, conquistas e missões (020) → (6) Social e atividade (021) → (7) Arquivo (`legacy_rows`),
+  relatório final e limpeza do pacote. Começar pelo passo 1.1; o 1.3 confirma tabelas e colunas do dump antes de qualquer
+  migration. A tela "Artigos com IA" usa o próximo número de migration livre (não mais 016).
+- **Depois (Parte B do mesmo plano), quando todos os menus e telas estiverem 100%:** ações na tela Usuários, login de todos,
+  e-mails, perfil, abertura, cadastro novo + Segurança, Google.
 
 - **Painel no celular sem rolagem lateral: feito em 2026-11-28.** Medido com navegador automático a 390 e 360 px em todas as telas prontas
   (Painel, Métricas, Posts, editor, prévia, as 9 abas de Notícias IA), com banco local cheio de textos longos. Causas: texto sem espaço
@@ -234,12 +237,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Contas fase 2 ([plano-contas-fase2.md](plano-contas-fase2.md)):** nada bloqueia as entregas 1 a 6. Antes da abertura
-  (entrega 7), responder as perguntas 1 (abrir antes de terminar as telas de logado), 2 (usuários do Google: criar senha
-  pelo e-mail agora e Google depois), 4 (aceite obrigatório dos Termos) e 7 (e-mail de aviso aos 171); as outras 8 seguem
-  com a recomendada. Também: conferir se a senha de aplicativo do Zoho (`SMTP_PASSWORD`) já está no Coolify (se não,
-  gerar uma só para o site), aprovar os textos do `/aceite`, do e-mail de aviso e da Privacidade/Cookies, e criar o
-  cliente OAuth do Google (para a entrega 9) e as chaves do Turnstile (entrega 8).
+- **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** nada bloqueia. Se quiser, responda
+  as 9 perguntas do fim da Parte A (as principais: 1, trazer o histórico inteiro; 2, arquivar o quarto otaku até o 3D;
+  4, manter o descarte do feed antigo); sem resposta, sigo com as recomendadas. Deixar o PC ligado com a pasta
+  `C:\Users\evsli\animeprofile-backup\` quando eu for copiar o dump para a VPS (passo 1.1).
+- **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
+  Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 
 - **AdSense ([adsense.md](adsense.md)):** não precisa de pedido novo (o editor `pub-4124845154866017` já é aprovado e o `/ads.txt`,
   o consentimento e os textos legais seguem no ar na VPS, conferido em 2026-11-26). No painel do AdSense: ver `animeprofile.com.br`
