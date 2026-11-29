@@ -164,9 +164,18 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   usuário ganha Coleção (por álbum), Cosméticos (com "Em uso") e Conquistas e missões. Ensaio local com o pacote real:
   2.235 figurinhas (17.900 no total), 871 conquistas, 2.008 missões, 49 molduras, 18 emblemas, 50 imagens, 13 contas com
   algo equipado (2 usando algo que não tinham). Na produção só 1 figurinha está fora do catálogo (`sakura-haruno-orpos`,
-  1 dono): resolver no ensaio. **Falta o dono rodar na produção.**
+  1 dono). **Importada na produção pelo dono em 2026-11-29** (a figurinha foi pulada: 2.234 figurinhas, 17.899 cópias).
   Copiador: coluna ausente da linha agora fica com o padrão do banco (antes ia `NULL`).
-  **Próximo: entrega 6 (Social e atividade, migration 021).**
+  **Entrega 6 feita em 2026-11-29:** migration **021** (18 espelhos: curtidas de comentários, matérias salvas, tags
+  seguidas, reações, salvos e seguidores do blog, animes favoritos/seguindo/votos/resenhas/status, chat com grupos,
+  participantes, mensagens, enquetes e fixados, notificações não lidas) e etapa **Social** (`etapas/social.server.ts`),
+  que também conta, sem apagar, autores de comentários e do blog que não estão nas contas e mensagens de remetente
+  ausente (o remetente não tem FK). Ficha: o cartão Atividade ganha salvos, animes favoritos, resenhas, mensagens e
+  notificações não lidas. O ensaio local com o pacote real pegou dois erros antes da produção: tipo de notificação com
+  71 caracteres (coluna agora com 100) e duas tags que só diferem em maiúsculas/acentos (`tag_follows.tag` agora com
+  comparação exata, `utf8mb4_bin`). Resultado: 338 mensagens em 20 conversas (todas com remetente), 2.817
+  notificações, 348 animes favoritos, 228 votos, 166 tags; 72 linhas de contas que já não existiam ficaram de fora.
+  **Falta o dono rodar na produção.** **Próximo: entrega 7** (conferência geral, relatório final e limpeza do pacote).
   Testes no Windows: rodar o Vitest a partir de `C:\` maiúsculo (com `c:\` minúsculo ele falha com "reading 'config'").
 - **Depois (Parte B do mesmo plano), quando todos os menus e telas estiverem 100%:** ações na tela Usuários, login de todos,
   e-mails, perfil, abertura, cadastro novo + Segurança, Google.

@@ -101,6 +101,8 @@ const EXTRAS: Record<string, string> = {
   soma_ap_coins: "AP Coins no total", soma_rubis: "Rubis no total", soma_xp: "XP no total", saldo_negativo: "saldos negativos",
   imagens_ok: "imagens de catálogo", imagens_sem_arquivo: "imagens sem arquivo", itens_inexistentes: "itens fora do catálogo",
   equipado_sem_ter: "equipados sem ter", figurinhas_total: "figurinhas no total",
+  mensagens_remetente_ausente: "mensagens de quem não está nas contas", comentarios_autor_ausente: "comentários de quem não está nas contas",
+  posts_blog_autor_ausente: "posts do blog de quem não está nas contas", comentarios_blog_autor_ausente: "comentários do blog de quem não está nas contas",
   premium_ativo: "Premium ativo", premium_vencido: "Premium vencido", compras_nao_concluidas: "compras de Rubis não concluídas",
 };
 

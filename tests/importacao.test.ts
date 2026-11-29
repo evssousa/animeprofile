@@ -135,7 +135,7 @@ describe("etapa Contas", () => {
   it("perfis não roda antes das contas; importar não roda sem ensaio", async () => {
     expect(await motivoRecusa("perfis", "ensaio", "0123456789abcdef@2026-11-29T00:00:00Z")).toMatch(/Importe antes a etapa Contas/);
     expect(await motivoRecusa("contas", "aplicar", "0123456789abcdef@2026-11-29T00:00:00Z")).toMatch(/ensaio antes/);
-    expect(await motivoRecusa("social", "ensaio", "x")).toMatch(/próxima entrega/);
+    expect(await motivoRecusa("social", "ensaio", "x")).toMatch(/Importe antes a etapa Perfis/);
   });
 
   it("ensaio não grava nada, mas registra conflitos e o resumo", async () => {
@@ -410,5 +410,46 @@ describe("etapa Coleção", () => {
     expect(a.colecao!.molduras).toEqual([{ id: "f1", nome: "Moldura 1", emUso: true }]);
     expect(a.colecao!.emblemas[0]).toMatchObject({ nome: "Fundador", emUso: true });
     expect((await ficha(id(2)))!.colecao).toMatchObject({ conquistas: 1, desejos: 1 });
+  });
+});
+
+describe("etapa Social", () => {
+  beforeAll(() => {
+    const t = "2026-06-01T10:00:00+00:00";
+    for (const v of ["post_comment_likes", "tag_follows", "blog_post_reactions", "blog_post_bookmarks", "blog_author_followers", "anime_follows", "anime_votes", "anime_reviews", "anime_user_status", "chat_polls", "chat_poll_votes", "chat_pins"]) jsonl(`public.${v}`, []);
+    jsonl("public.post_bookmarks", [
+      { user_id: id(1), post_id: id(200), created_at: t },
+      { user_id: id(99), post_id: id(200), created_at: t },
+    ]);
+    jsonl("public.anime_favorites", [{ user_id: id(2), anime_id: 21, title: "One Piece", cover_image: null, format: "TV", created_at: t, pinned_position: 1 }]);
+    jsonl("public.chat_threads", [{ id: id(300), is_group: true, title: "Grupo", description: null, group_type: null, avatar_url: null, invite_code: "abc", created_by: id(1), last_message_at: t, created_at: t }]);
+    jsonl("public.chat_participants", [
+      { thread_id: id(300), user_id: id(1), role: "admin", muted_until: null, last_read_at: t, joined_at: t },
+      { thread_id: id(300), user_id: id(99), role: "member", muted_until: null, last_read_at: t, joined_at: t },
+    ]);
+    jsonl("public.chat_messages", [
+      { id: id(301), thread_id: id(300), sender_id: id(1), kind: "text", content: "oi", gif_url: null, gif_preview_url: null, poll_id: null, created_at: t, reply_to_id: null },
+      { id: id(302), thread_id: id(300), sender_id: id(99), kind: "text", content: "olá", gif_url: null, gif_preview_url: null, poll_id: null, created_at: t, reply_to_id: id(301) },
+    ]);
+    jsonl("public.notifications", [{ id: id(310), user_id: id(1), actor_id: id(99), type: "comment_reply", post_id: id(200), read_at: null, created_at: t, message: "respondeu" }]);
+  });
+
+  it("importa, mantém mensagens de remetente ausente e confere", async () => {
+    expect((await rodar("social", "ensaio")).erro).toBeNull();
+    expect(await n("SELECT COUNT(*) n FROM chat_messages")).toBe(0);
+    const r = await rodar("social", "aplicar");
+    expect(r.erro).toBeNull();
+    expect(r.resumo.tabelas.post_bookmarks).toMatchObject({ origem: 2, criar: 1, orfaos: 1 });
+    expect(r.resumo.tabelas.chat_participants).toMatchObject({ criar: 1, orfaos: 1 });
+    expect(r.resumo.tabelas.chat_messages).toMatchObject({ criar: 2, orfaos: 0 });
+    expect(r.resumo.extras).toMatchObject({ mensagens_remetente_ausente: 1, comentarios_autor_ausente: 0 });
+    expect(await n("SELECT COUNT(*) n FROM notifications WHERE read_at IS NULL")).toBe(1);
+    const { ficha } = await import("~/server/admin/usuarios.server");
+    expect((await ficha(id(1)))!.atividade).toMatchObject({ salvos: 1, mensagens: 1, grupos: 1, notificacoes_nao_lidas: 1 });
+    expect((await ficha(id(2)))!.atividade).toMatchObject({ animes_favoritos: 1 });
+
+    await rodar("social", "ensaio");
+    expect((await rodar("social", "aplicar")).erro).toBeNull();
+    expect(await n("SELECT COUNT(*) n FROM chat_messages")).toBe(2);
   });
 });

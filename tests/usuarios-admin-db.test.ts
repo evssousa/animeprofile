@@ -78,7 +78,7 @@ describe("ficha", () => {
     expect(a.conta).toMatchObject({ email: "ana@example.com", senha: true, google: false, papeis: ["admin"] });
     expect(a.perfil).toMatchObject({ username: "ana", legado: { forum_karma: 3 } });
     expect(a.social).toEqual({ seguidores: 2, seguindo: 0 });
-    expect(a.atividade).toEqual({ comentarios: 0, posts_blog: 0, comentarios_blog: 0 });
+    expect(a.atividade).toMatchObject({ comentarios: 0, posts_blog: 0, comentarios_blog: 0, salvos: 0, mensagens: 0 });
     const b = (await ficha(id(2)))!;
     expect(b.bonificacoes).toMatchObject([{ kind: "coins", amount: 100, reason: "evento" }]);
     expect((await ficha(id(4)))!.perfil).toBeNull();

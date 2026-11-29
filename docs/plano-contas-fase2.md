@@ -186,8 +186,9 @@ O conteúdo já importado (posts, blog, quizzes, catálogos de figurinhas e anim
 | 6 | Migration 021 + etapa **Social e atividade** | M |
 | 7 | Conferência geral, relatório final e limpeza do pacote (a etapa **Arquivo** saiu na limpeza de 2026-11-29, ver [decisoes.md](decisoes.md)) | P |
 
-**Andamento:** entregas 1 a 5 feitas em 2026-11-29 (Contas, Perfis e Economia importados na produção pelo dono;
-Coleção ensaiada localmente com o pacote real, falta o dono rodar na produção). Economia sem conflitos que bloqueiam: o
+**Andamento:** entregas 1 a 6 feitas em 2026-11-29 (Contas, Perfis, Economia e Coleção importados na produção pelo
+dono; Social ensaiada localmente com o pacote real, falta o dono rodar na produção). Lição: texto que é chave
+(`tag_follows.tag`) precisa de comparação exata (`utf8mb4_bin`); a ordenação padrão junta maiúsculas e acentos. Economia sem conflitos que bloqueiam: o
 único tipo é `saldo_negativo`, informativo. Coleção: imagens dos catálogos copiadas sem conversão para
 `/media/cosmeticos/` a partir de `arquivos/cosmeticos/` do pacote (molduras e eventos vindos de
 `animeprofile-old/public`, emblemas e selos do backup do Storage); 3 conquistas com imagem no Lovable (`/__l5e/...`)

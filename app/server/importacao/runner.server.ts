@@ -11,6 +11,7 @@ import { etapaColecao } from "./etapas/colecao.server";
 import { etapaContas } from "./etapas/contas.server";
 import { etapaEconomia } from "./etapas/economia.server";
 import { etapaPerfis } from "./etapas/perfis.server";
+import { etapaSocial } from "./etapas/social.server";
 import { lerPacote } from "./pacote.server";
 
 export type Modo = "ensaio" | "aplicar";
@@ -21,6 +22,7 @@ const EXECUTORES: Partial<Record<EtapaId, (ctx: Ctx) => Promise<void>>> = {
   perfis: etapaPerfis,
   economia: etapaEconomia,
   colecao: etapaColecao,
+  social: etapaSocial,
 };
 
 export const etapaDisponivel = (e: EtapaId) => !!EXECUTORES[e];

@@ -231,6 +231,11 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
               <Par rotulo="Comentários nas matérias">{fmt.format(f.atividade.comentarios)}</Par>
               <Par rotulo="Posts no blog">{fmt.format(f.atividade.posts_blog)}</Par>
               <Par rotulo="Comentários no blog">{fmt.format(f.atividade.comentarios_blog)}</Par>
+              <Par rotulo="Matérias salvas">{fmt.format(f.atividade.salvos)}</Par>
+              <Par rotulo="Animes favoritos">{fmt.format(f.atividade.animes_favoritos)}</Par>
+              <Par rotulo="Resenhas de anime">{fmt.format(f.atividade.resenhas)}</Par>
+              <Par rotulo="Mensagens no chat">{`${fmt.format(f.atividade.mensagens)} em ${fmt.format(f.atividade.grupos)} conversa(s)`}</Par>
+              <Par rotulo="Notificações não lidas">{fmt.format(f.atividade.notificacoes_nao_lidas)}</Par>
             </dl>
           </Cartao>
 

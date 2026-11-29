@@ -98,7 +98,10 @@ export type Ficha = {
     birthdate: string | null; gender: string | null; location: string | null; ban_reason: string | null; legado: Record<string, unknown>;
   } | null;
   social: { seguidores: number; seguindo: number };
-  atividade: { comentarios: number; posts_blog: number; comentarios_blog: number };
+  atividade: {
+    comentarios: number; posts_blog: number; comentarios_blog: number; salvos: number; animes_favoritos: number; resenhas: number;
+    mensagens: number; grupos: number; notificacoes_nao_lidas: number;
+  };
   bonificacoes: { kind: string; amount: number | null; reason: string | null; created_at: string }[];
   /** null antes da etapa Coleção */
   colecao: {
@@ -134,10 +137,13 @@ export async function ficha(id: string): Promise<Ficha | null> {
     "SELECT (SELECT COUNT(*) FROM user_follows WHERE following_id = ?) seguidores, (SELECT COUNT(*) FROM user_follows WHERE follower_id = ?) seguindo",
     [id, id],
   );
-  const [a] = await query<{ comentarios: number; posts_blog: number; comentarios_blog: number }>(
+  const [a] = await query<Record<keyof Ficha["atividade"], number>>(
     `SELECT (SELECT COUNT(*) FROM post_comments WHERE author_id = ?) comentarios, (SELECT COUNT(*) FROM blog_posts WHERE author_id = ?) posts_blog,
-            (SELECT COUNT(*) FROM blog_post_comments WHERE author_id = ?) comentarios_blog`,
-    [id, id, id],
+            (SELECT COUNT(*) FROM blog_post_comments WHERE author_id = ?) comentarios_blog, (SELECT COUNT(*) FROM post_bookmarks WHERE user_id = ?) salvos,
+            (SELECT COUNT(*) FROM anime_favorites WHERE user_id = ?) animes_favoritos, (SELECT COUNT(*) FROM anime_reviews WHERE user_id = ?) resenhas,
+            (SELECT COUNT(*) FROM chat_messages WHERE sender_id = ?) mensagens, (SELECT COUNT(*) FROM chat_participants WHERE user_id = ?) grupos,
+            (SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL) notificacoes_nao_lidas`,
+    [id, id, id, id, id, id, id, id, id],
   );
   const bonificacoes = await query<Ficha["bonificacoes"][number]>(
     "SELECT kind, amount, reason, created_at FROM admin_grant_log WHERE target_user_id = ? ORDER BY created_at DESC LIMIT 20",
@@ -174,7 +180,7 @@ export async function ficha(id: string): Promise<Ficha | null> {
     conta: { ...u, confirmado: !!Number(u.confirmado), senha: !!Number(u.senha), google: !!Number(u.google), papeis },
     perfil: p ? { ...p, legado: json<Record<string, unknown>>(p.legado, {}) } : null,
     social: { seguidores: Number(s.seguidores), seguindo: Number(s.seguindo) },
-    atividade: { comentarios: Number(a.comentarios), posts_blog: Number(a.posts_blog), comentarios_blog: Number(a.comentarios_blog) },
+    atividade: Object.fromEntries(Object.entries(a).map(([k, v]) => [k, Number(v)])) as Ficha["atividade"],
     bonificacoes: bonificacoes.map((b) => ({ ...b, amount: b.amount === null ? null : Number(b.amount) })),
   };
 }
