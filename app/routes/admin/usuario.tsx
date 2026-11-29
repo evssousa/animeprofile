@@ -1,0 +1,147 @@
+// Ficha de um usuário (/admin/users/:id), só leitura (docs/plano-contas-fase2.md, entrega 3). Cartões de Economia,
+// Coleção e Cosméticos entram quando as etapas forem importadas (entregas 4 e 5); cartão sem dado não aparece.
+import { data, Link } from "react-router";
+import { ArrowLeft, Gift, MessageSquare, UserRound, Users } from "lucide-react";
+import type { Route } from "./+types/usuario";
+import { Cartao, Selo } from "~/components/admin/ui";
+import { Avatar, entraCom } from "~/components/admin/usuario-ui";
+import { adminMeta } from "~/lib/admin-meta";
+import { ficha } from "~/server/admin/usuarios.server";
+import { requireAdmin } from "~/server/auth/viewer.server";
+
+export const meta = () => adminMeta("Usuário");
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
+  if (!/^[0-9a-f-]{36}$/.test(params.id)) throw data("Não encontrado", { status: 404 });
+  const f = await ficha(params.id);
+  if (!f) throw data("Não encontrado", { status: 404 });
+  const voltar = new URL(request.url).searchParams.get("voltar") ?? "";
+  return { f, voltar: /^[\w=&%.+-]*$/.test(voltar) ? voltar : "" };
+}
+
+const fmt = new Intl.NumberFormat("pt-BR");
+const dataBR = (s: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(s.length === 10 ? `${s}T12:00:00Z` : `${s.replace(" ", "T")}Z`));
+const PAPEL: Record<string, string> = { admin: "Admin", moderator: "Moderador", author: "Autor" };
+
+function Par({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4 py-1.5 text-[0.9rem]">
+      <dt className="shrink-0 text-ink-soft">{rotulo}</dt>
+      <dd className="min-w-0 text-right [overflow-wrap:anywhere]">{children}</dd>
+    </div>
+  );
+}
+
+export default function Usuario({ loaderData }: Route.ComponentProps) {
+  const { f, voltar } = loaderData;
+  const { conta, perfil } = f;
+  const nome = perfil?.display_name || perfil?.username || conta.email;
+  const legado = Object.entries(perfil?.legado ?? {});
+  return (
+    <div className="space-y-5">
+      <Link to={`/admin/users${voltar ? `?${voltar}` : ""}`} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
+        <ArrowLeft className="size-4" aria-hidden /> Voltar aos usuários
+      </Link>
+
+      <Cartao>
+        <div className="flex items-start gap-4">
+          <Avatar url={perfil?.avatar_url ?? null} nome={nome} tamanho={64} />
+          <div className="min-w-0">
+            <h1 className="flex flex-wrap items-center gap-2 text-[1.4rem] leading-tight font-extrabold">
+              <span className="[overflow-wrap:anywhere]">{nome}</span>
+              {conta.papeis.map((p) => (
+                <Selo key={p} tom="info">{PAPEL[p] ?? p}</Selo>
+              ))}
+              {conta.status === "suspenso" && <Selo tom="erro">Suspenso no antigo</Selo>}
+              {!conta.confirmado && <Selo tom="aviso">Não confirmado</Selo>}
+            </h1>
+            <p className="mt-0.5 text-[0.9rem] [overflow-wrap:anywhere]">
+              {perfil?.username ? `@${perfil.username} · ` : ""}
+              {conta.email}
+            </p>
+            <p className="mt-1 text-[0.8rem] text-ink-soft">
+              Cadastro em {dataBR(conta.created_at)}
+              {conta.old_last_sign_in_at ? ` · último acesso no antigo ${dataBR(conta.old_last_sign_in_at)}` : " · nunca entrou no antigo"}
+              {conta.imported_at ? ` · importado em ${dataBR(conta.imported_at)}` : ""}
+            </p>
+          </div>
+        </div>
+      </Cartao>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="space-y-5">
+          <Cartao titulo="Conta" icone={UserRound}>
+            <dl className="divide-y divide-line">
+              <Par rotulo="Entra com">{entraCom(conta)}</Par>
+              <Par rotulo="E-mail confirmado">{conta.confirmado ? "sim" : "não"}</Par>
+              <Par rotulo="Status">{conta.status === "suspenso" ? `suspenso${conta.suspended_until ? ` até ${dataBR(conta.suspended_until)}` : ""}` : conta.status}</Par>
+              <Par rotulo="Papéis">{conta.papeis.length ? conta.papeis.map((p) => PAPEL[p] ?? p).join(", ") : "usuário"}</Par>
+              <Par rotulo="ID">
+                <span className="font-mono text-[0.8rem]">{conta.id}</span>
+              </Par>
+            </dl>
+          </Cartao>
+
+          {perfil && (
+            <Cartao titulo="Perfil" icone={Users}>
+              {perfil.cover_url && <img src={perfil.cover_url} alt="Capa do perfil" loading="lazy" className="mb-3 aspect-[4/1] w-full rounded-xl object-cover" />}
+              <dl className="divide-y divide-line">
+                <Par rotulo="Seguidores">{fmt.format(f.social.seguidores)}</Par>
+                <Par rotulo="Seguindo">{fmt.format(f.social.seguindo)}</Par>
+                {perfil.bio && <Par rotulo="Bio">{perfil.bio}</Par>}
+                {perfil.birthdate && <Par rotulo="Aniversário">{dataBR(perfil.birthdate)}</Par>}
+                {perfil.location && <Par rotulo="Local">{perfil.location}</Par>}
+                {perfil.gender && <Par rotulo="Gênero">{perfil.gender}</Par>}
+                {perfil.ban_reason && <Par rotulo="Motivo da suspensão">{perfil.ban_reason}</Par>}
+              </dl>
+              {perfil.personal_bio && (
+                <details className="mt-2 text-[0.9rem]">
+                  <summary className="cursor-pointer font-semibold">Sobre mim</summary>
+                  <p className="mt-1 whitespace-pre-line text-ink-soft">{perfil.personal_bio}</p>
+                </details>
+              )}
+              {legado.length > 0 && (
+                <details className="mt-2 text-[0.9rem]">
+                  <summary className="cursor-pointer font-semibold">Dados extras do site antigo</summary>
+                  <dl className="mt-1 divide-y divide-line">
+                    {legado.map(([k, v]) => (
+                      <Par key={k} rotulo={k}>{typeof v === "object" ? JSON.stringify(v) : String(v)}</Par>
+                    ))}
+                  </dl>
+                </details>
+              )}
+            </Cartao>
+          )}
+        </div>
+
+        <div className="space-y-5">
+          <Cartao titulo="Atividade" icone={MessageSquare} dica="Conteúdo que já está no site novo.">
+            <dl className="divide-y divide-line">
+              <Par rotulo="Comentários nas matérias">{fmt.format(f.atividade.comentarios)}</Par>
+              <Par rotulo="Posts no blog">{fmt.format(f.atividade.posts_blog)}</Par>
+              <Par rotulo="Comentários no blog">{fmt.format(f.atividade.comentarios_blog)}</Par>
+            </dl>
+          </Cartao>
+
+          {f.bonificacoes.length > 0 && (
+            <Cartao titulo="Histórico do painel antigo" icone={Gift} dica="Bonificações dadas pela equipe.">
+              <ul className="divide-y divide-line text-[0.9rem]">
+                {f.bonificacoes.map((b, i) => (
+                  <li key={i} className="flex justify-between gap-3 py-1.5">
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      {b.kind}
+                      {b.amount !== null ? ` · ${fmt.format(b.amount)}` : ""}
+                      {b.reason ? <span className="text-ink-soft"> · {b.reason}</span> : null}
+                    </span>
+                    <span className="shrink-0 text-ink-soft tabular-nums">{dataBR(b.created_at)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Cartao>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

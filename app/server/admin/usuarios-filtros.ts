@@ -1,0 +1,6 @@
+// Filtros e ordens da tela Usuários (usados no servidor e na tela).
+export const FILTROS = ["todos", "com_senha", "so_google", "senha_e_google", "nao_confirmados", "suspensos_no_antigo", "equipe"] as const;
+export type Filtro = (typeof FILTROS)[number];
+export const ORDENS = ["cadastro", "acesso", "nome"] as const;
+export type Ordem = (typeof ORDENS)[number];
+export const POR_PAGINA = 25;

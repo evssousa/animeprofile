@@ -140,7 +140,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   Log. Ensaio local com o pacote real: Contas 171 sem conflito (57 só senha, 107 só Google, 7 os dois, 7 papéis);
   Perfis 171, 5 @ com mais de 20 caracteres (resolvidos por "Aceitar sugestões"), 144 fotos (118 avatares, 25 capas),
   8 "segue" e 5 gostos de contas que já não existiam. **Falta o dono rodar na produção** (ver Pendências suas).
-  **Próximo: entrega 3** (tela Usuários só leitura), depois 4 (Economia).
+  **Entrega 3 feita em 2026-11-29:** tela **Usuários** (`/admin/users`, item da barra marcado como pronto): busca por
+  @, nome, e-mail ou ID (com 400 ms de espera), ordem (cadastro, último acesso no antigo, nome), filtros com contagem
+  (só senha, só Google, senha e Google, não confirmados, suspensos no antigo, equipe), 25 por página; ficha
+  `/admin/users/:id` com Conta, Perfil (capa, seguidores, bio, "dados extras" do `legado`), Atividade (comentários e blog)
+  e o histórico de bonificações do painel antigo. Sem ações (Parte B). Código em `app/server/admin/usuarios.server.ts`.
+  Os cartões de Economia e Coleção entram nas entregas 4 e 5. **Próximo: entrega 4 (Economia, migration 019).**
   Testes no Windows: rodar o Vitest a partir de `C:\` maiúsculo (com `c:\` minúsculo ele falha com "reading 'config'").
 - **Depois (Parte B do mesmo plano), quando todos os menus e telas estiverem 100%:** ações na tela Usuários, login de todos,
   e-mails, perfil, abertura, cadastro novo + Segurança, Google.
