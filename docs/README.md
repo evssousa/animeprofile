@@ -121,7 +121,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **PRIORIDADE (2026-11-29): importação completa dos usuários (Parte A do [plano-contas-fase2.md](plano-contas-fase2.md)).**
+- **Importação dos usuários: FEITA em 2026-11-29** (as 5 etapas importadas na produção pelo dono e conferidas pelo
+  relatório: 15.005 linhas do antigo, 14.576 gravadas, 330 puladas de propósito, 99 de contas que já não existiam; nenhuma
+  tabela com diferença). **Única pendência: a limpeza da VPS em 2026-12-06** (procedimento em
+  [scripts/import/README.md](../scripts/import/README.md), "Limpeza"). Login continua fechado até todos os menus e telas
+  estarem 100% (Parte B do plano). Histórico das entregas abaixo.
+- **(Histórico) importação completa dos usuários (Parte A do [plano-contas-fase2.md](plano-contas-fase2.md)).**
   Só dados, **sem abrir o login** (decisão do dono: login só quando todos os menus e telas estiverem 100%). Ordem:
   (1) pacote do dump na VPS + inventário confirmado + migrations 016–018 + tela `/admin/importacao` só leitura →
   (2) importador genérico + etapas Contas e Perfis (com fotos) → (3) tela Usuários só leitura → (4) Economia (019) →
@@ -175,7 +180,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   71 caracteres (coluna agora com 100) e duas tags que só diferem em maiúsculas/acentos (`tag_follows.tag` agora com
   comparação exata, `utf8mb4_bin`). Resultado: 338 mensagens em 20 conversas (todas com remetente), 2.817
   notificações, 348 animes favoritos, 228 votos, 166 tags; 72 linhas de contas que já não existiam ficaram de fora.
-  **Falta o dono rodar na produção.** **Próximo: entrega 7** (conferência geral, relatório final e limpeza do pacote).
+  **Importada na produção pelo dono em 2026-11-29** (números iguais ao ensaio).
+  **Entrega 7 feita em 2026-11-29:** aba **Relatório** em `/admin/importacao` (`app/server/importacao/relatorio.server.ts`):
+  por etapa e tabela, do antigo x gravadas x puladas x sem conta x no banco agora, com selo "Conferida"; lê só o banco,
+  então continua depois de apagar o pacote (a tela passa a dizer "Pacote apagado"). A etapa Arquivo não existe mais
+  (limpeza de 2026-11-29). Limpeza da VPS marcada para 2026-12-06.
   Testes no Windows: rodar o Vitest a partir de `C:\` maiúsculo (com `c:\` minúsculo ele falha com "reading 'config'").
 - **Depois (Parte B do mesmo plano), quando todos os menus e telas estiverem 100%:** ações na tela Usuários, login de todos,
   e-mails, perfil, abertura, cadastro novo + Segurança, Google.
@@ -286,9 +295,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** a cada etapa nova (Economia,
-  Coleção, Social), rodar na produção **Ensaiar** → **Importar** em `/admin/importacao` logado (o Claude não tem a senha
-  do admin). Se quiser, conferir algumas fichas em `/admin/users`.
+- **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** nada pendente (as 5 etapas
+  foram importadas). Se quiser, conferir a aba **Relatório** em `/admin/importacao` e algumas fichas em `/admin/users`.
+  Em 2026-12-06 o Claude apaga o pacote da VPS (o `.backup` do seu PC fica).
 - **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
   Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 

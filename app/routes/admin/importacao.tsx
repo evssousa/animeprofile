@@ -13,6 +13,7 @@ import { RESOLUCOES, ROTULO_CONFLITO } from "~/server/importacao/conflitos-tipos
 import { ETAPAS, etapaValida, type Etapa, type EtapaId } from "~/server/importacao/etapas";
 import { idCurto } from "~/server/importacao/mascara";
 import { lerPacote, type Pacote } from "~/server/importacao/pacote.server";
+import { relatorioFinal } from "~/server/importacao/relatorio.server";
 import { resumoImportacao, type ResumoImportacao } from "~/server/importacao/resumo.server";
 import {
   etapaDisponivel, execucoes, ImportacaoRecusada, iniciar, lerLog, motivoRecusa, rodandoAgora, ultimosResultados,
@@ -21,7 +22,7 @@ import {
 
 export const meta = () => adminMeta("Importação");
 
-const ABAS = ["etapas", "conflitos", "log", "pacote"] as const;
+const ABAS = ["etapas", "relatorio", "conflitos", "log", "pacote"] as const;
 type Aba = (typeof ABAS)[number];
 
 const curto = (e: unknown) => String((e as Error)?.message ?? e).replace(/\/[^\s:]+/g, "").slice(0, 160);
@@ -51,10 +52,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     const runLog = Number(url.searchParams.get("run")) || runs[0]?.id || 0;
     const soAvisos = url.searchParams.get("so") === "avisos";
     const log = aba === "log" && runLog ? await lerLog(runLog, { soAvisos }) : [];
-    return { aba, pacote, erroPacote, resumo, resultados, rodando, nConflitos, motivos, filtro, conflitos, runs, runLog, soAvisos, log, erroBanco: null };
+    const relatorio = aba === "relatorio" ? await relatorioFinal() : [];
+    return { aba, pacote, erroPacote, resumo, resultados, rodando, nConflitos, motivos, filtro, conflitos, runs, runLog, soAvisos, log, relatorio, erroBanco: null };
   } catch (e) {
     console.error(`[importacao] banco: ${curto(e)}`);
-    return { aba, pacote, erroPacote, resumo: null, resultados: {}, rodando: null, nConflitos: { pendentes: 0, resolvidos: 0 }, motivos: {}, filtro: "pendentes" as const, conflitos: [], runs: [], runLog: 0, soAvisos: false, log: [], erroBanco: curto(e) };
+    return { aba, pacote, erroPacote, resumo: null, resultados: {}, rodando: null, nConflitos: { pendentes: 0, resolvidos: 0 }, motivos: {}, filtro: "pendentes" as const, conflitos: [], runs: [], runLog: 0, soAvisos: false, log: [], relatorio: [], erroBanco: curto(e) };
   }
 }
 
@@ -303,7 +305,8 @@ function descreverConflito(c: Conflito) {
 }
 
 export default function Importacao({ loaderData }: Route.ComponentProps) {
-  const { aba, pacote, erroPacote, resumo, resultados, rodando, nConflitos, motivos, filtro, conflitos, runs, runLog, soAvisos, log, erroBanco } = loaderData;
+  const { aba, pacote, erroPacote, resumo, resultados, rodando, nConflitos, motivos, filtro, conflitos, runs, runLog, soAvisos, log, relatorio, erroBanco } = loaderData;
+  const algumaImportada = ETAPAS.some((e) => resumo?.ultimas[e.id]?.aplicar);
   const rodar = useFetcher<Resp>();
   const sugestoes = useFetcher<Resp>();
   const [confirmar, setConfirmar] = useState<Etapa | null>(null);
@@ -354,7 +357,7 @@ export default function Importacao({ loaderData }: Route.ComponentProps) {
         <Numero
           rotulo="Pacote"
           valor={pacote ? dataBR(`${pacote.manifesto.dump_data}T12:00:00Z`) : "—"}
-          sub={pacote ? `gerado em ${ddmm(pacote.manifesto.gerado_em)} · ${pacote.tabelas.length} tabelas · ${mb(pacote.bytes)}` : "nenhum pacote"}
+          sub={pacote ? `gerado em ${ddmm(pacote.manifesto.gerado_em)} · ${pacote.tabelas.length} tabelas · ${mb(pacote.bytes)}` : algumaImportada ? "apagado depois da importação" : "nenhum pacote"}
         />
       </div>
 
@@ -362,6 +365,7 @@ export default function Importacao({ loaderData }: Route.ComponentProps) {
         ativo={aba}
         itens={[
           { id: "etapas", rotulo: "Etapas", href: "/admin/importacao" },
+          { id: "relatorio", rotulo: "Relatório", href: "/admin/importacao?aba=relatorio" },
           { id: "conflitos", rotulo: "Conflitos", href: "/admin/importacao?aba=conflitos", n: nConflitos.pendentes },
           { id: "log", rotulo: "Log", href: "/admin/importacao?aba=log" },
           { id: "pacote", rotulo: "Pacote", href: "/admin/importacao?aba=pacote", n: pacote?.tabelas.length },
@@ -371,7 +375,11 @@ export default function Importacao({ loaderData }: Route.ComponentProps) {
       {aba === "etapas" &&
         (!pacote && !erroPacote ? (
           <Cartao>
-            <Vazio icone={PackageOpen} titulo="Nenhum pacote encontrado" texto="O pacote é gerado na VPS a partir da cópia de 15/11 (docs/plano-contas-fase2.md, passos 1.1 e 1.2)." />
+            {algumaImportada ? (
+              <Vazio icone={PackageOpen} titulo="Pacote apagado" texto="A cópia de 15/11 foi apagada da VPS depois da importação. O relatório e o log continuam nas outras abas." />
+            ) : (
+              <Vazio icone={PackageOpen} titulo="Nenhum pacote encontrado" texto="O pacote é gerado na VPS a partir da cópia de 15/11 (docs/plano-contas-fase2.md, passos 1.1 e 1.2)." />
+            )}
           </Cartao>
         ) : (
           <ol className="space-y-4">
@@ -392,6 +400,47 @@ export default function Importacao({ loaderData }: Route.ComponentProps) {
             ))}
           </ol>
         ))}
+
+      {aba === "relatorio" && (
+        <div className="space-y-4">
+          {relatorio.every((e) => !e.importadaEm) ? (
+            <Cartao>
+              <Vazio icone={PackageOpen} titulo="Nenhuma etapa importada ainda" />
+            </Cartao>
+          ) : (
+            relatorio.map((e) => {
+              const ok = e.tabelas.every((t) => t.ok);
+              const extras = Object.entries(e.extras).filter(([, v]) => v > 0);
+              return (
+                <Cartao
+                  key={e.etapa}
+                  titulo={e.titulo}
+                  dica={e.importadaEm ? `importada em ${ddmm(e.importadaEm)} ${hora(e.importadaEm)}` : "ainda não importada"}
+                  acao={e.importadaEm ? <Selo tom={ok ? "ok" : "aviso"}>{ok ? "Conferida" : "Conferir"}</Selo> : <Selo>Pendente</Selo>}
+                >
+                  {e.tabelas.length > 0 && (
+                    <Tabela
+                      colunas={[{ rotulo: "Tabela" }, { rotulo: "Do antigo", alinhar: "dir" }, { rotulo: "Gravadas", alinhar: "dir" }, { rotulo: "Puladas", alinhar: "dir" }, { rotulo: "Sem conta", alinhar: "dir" }, { rotulo: "No banco agora", alinhar: "dir" }]}
+                      linhas={e.tabelas.map((t) => [
+                        <span className={t.ok ? "" : "font-semibold text-warn"}>{t.tabela}</span>,
+                        fmt.format(t.origem),
+                        fmt.format(t.gravado),
+                        fmt.format(t.pular),
+                        fmt.format(t.orfaos),
+                        fmt.format(t.agora),
+                      ])}
+                    />
+                  )}
+                  {extras.length > 0 && <p className="mt-2 text-[0.8rem] text-ink-soft">{extras.map(([k, v]) => `${fmt.format(v)} ${EXTRAS[k] ?? k}`).join(" · ")}</p>}
+                </Cartao>
+              );
+            })
+          )}
+          <p className="text-[0.8rem] text-ink-soft">
+            "Puladas" são linhas que não servem ao site novo (papel "usuário comum", nada equipado, conflito resolvido com "pular"); "sem conta" são linhas de contas que já não existiam no site antigo.
+          </p>
+        </div>
+      )}
 
       {aba === "conflitos" && (
         <Cartao

@@ -17,3 +17,16 @@ Plano: [docs/plano-contas-fase2.md](../../docs/plano-contas-fase2.md).
   revisada à mão antes de virar migration.
 
 Nunca copiar o pacote ou o dump para o repositório (dados pessoais).
+
+## Limpeza (7 dias depois da última etapa: 2026-12-06)
+
+Decisão do dono (2026-11-29): apagar o pacote e o dump da VPS 7 dias depois da importação. O `.backup` do PC continua.
+O relatório (`/admin/importacao?aba=relatorio`), o log e os conflitos ficam no banco e continuam visíveis.
+
+1. Na VPS: `rm -rf /srv/sites/animeprofile/importacao` (pacote, fotos, cosméticos e `origem/animeprofile_261115.backup`).
+2. No Coolify (API, token em `projetos\_segredos\coolify-api-token.txt`), app `5yepytlhxqhfz9wsi4beomjb`:
+   - tirar o file storage `/data/importacao` (uuid `adkd9ftapaj0c5gciiwbjwsp`): `DELETE /api/v1/applications/<app>/storages/<uuid>`
+     (se a API não aceitar, pelo painel: Persistent Storage);
+   - tirar a variável `IMPORT_DIR` (uuid `xevxp7e4zlcgogyhlwdt2xwh`): `DELETE /api/v1/applications/<app>/envs/<uuid>`;
+   - deploy.
+3. Conferir: `/admin/importacao` mostra "Pacote apagado" e o Relatório continua com todas as etapas "Conferida".

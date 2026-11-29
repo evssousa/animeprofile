@@ -453,3 +453,20 @@ describe("etapa Social", () => {
     expect(await n("SELECT COUNT(*) n FROM chat_messages")).toBe(2);
   });
 });
+
+describe("relatório final", () => {
+  it("todas as etapas conferidas, mesmo sem o pacote", async () => {
+    process.env.IMPORT_DIR = join(dir, "apagado");
+    limparCachePacote();
+    const { relatorioFinal } = await import("~/server/importacao/relatorio.server");
+    const r = await relatorioFinal();
+    expect(r.map((e) => e.etapa)).toEqual(["contas", "perfis", "economia", "colecao", "social"]);
+    expect(r.every((e) => e.importadaEm)).toBe(true);
+    const ruins = r.flatMap((e) => e.tabelas.filter((t) => !t.ok).map((t) => `${e.etapa}/${t.tabela}`));
+    expect(ruins).toEqual([]);
+    const papeis = r[0].tabelas.find((t) => t.tabela === "user_roles")!;
+    expect(papeis).toMatchObject({ origem: 3, gravado: 2, pular: 1, orfaos: 0 });
+    process.env.IMPORT_DIR = dir;
+    limparCachePacote();
+  });
+});
