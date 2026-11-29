@@ -720,7 +720,7 @@ os nomes em `<details>`). Rodapé: arquivos por bucket e o `idPacote` em `font-m
 
 ## Perguntas em aberto (para o dono)
 
-Só as que afetam a importação. Nenhuma bloqueia a entrega 1; sem resposta, o Claude segue com a recomendada.
+**Respondidas em 2026-11-29: o dono seguiu todas as recomendadas.** (8: o dump não tem tabelas do RPG com dados.)
 
 1. **Histórico completo ou recortado?** O inventário previa só os últimos 60 dias de check-in e a semana atual do
    extrato de XP e dos pacotes. **Recomendado: trazer tudo** (é pouco, e recortar depois é fácil; recuperar, não).
@@ -773,5 +773,49 @@ Migrations com os próximos números livres.
 
 ## Colunas e contagens do dump
 
-(Preencher no passo 1.3: por tabela de `tabelas.txt`, linhas e **só os nomes** das colunas; o mapa de colunas de
-`profiles`; tabelas novas achadas e o destino proposto. Nenhum valor.)
+Preenchido em 2026-11-29 (passo 1.3, **entrega 1 feita**), a partir do pacote gerado na VPS. Nenhum valor pessoal aqui.
+
+**Pacote:** 116 tabelas (as de `scripts/import/tabelas.txt`, todas com linhas), `esquema.jsonl` com 945 colunas,
+176 arquivos em `arquivos/` (`profile-media` 175 e `emblemas-personalizados` 1). Dump `animeprofile_261115.backup`,
+sha256 `0fa92d1c0ac6dabd…`. O restore precisa criar antes os esquemas `auth` e `extensions`, os papéis do Supabase e
+`pg_trgm` no `public` (o `gerar-pacote.sh` já faz); sobram só 13 erros de `publication supabase_realtime`, esperados.
+Montagem: file storage do Coolify `/srv/sites/animeprofile/importacao/pacote` → `/data/importacao` (o Coolify não tem
+montagem só leitura; o pacote é `root:1000`, pastas 750 e arquivos 640, e o app roda como uid 1000: lê, não escreve).
+
+**Fatos conferidos:** 171 `auth.users` (nenhum anônimo nem apagado), 64 com hash bcrypt, identidades 62 `email` +
+114 `google`. `user_roles`: 171 `user` (não entra), 3 `moderator`, 2 `admin`, 2 `author`. `username` chega a 28
+caracteres (6 passam de 20) → `profiles.username VARCHAR(40)`; a regra nova vale só na Parte B.
+
+**Tabelas vazias no dump (sem migration agora):** `user_blocks`, `user_sanctions`, `suppressed_emails`,
+`notification_prefs`, `push_preferences`, `data_subject_requests`, `user_first_free_pull`, `user_perfect_days`,
+`referral_month_winners`, `processed_ambassador_months`, `market_listings`, `market_config`, `sticker_trades`,
+`sticker_trade_items`, `user_visited_sections`, `dm_*`, `user_rpg`/`user_inventory`/`user_materials`/`user_spells`.
+Na Parte B, as que forem precisas (sanções, bloqueios, `suppressed_emails`) entram com o próximo número livre.
+
+**Achadas e não previstas, descartadas** (recursos que saíram): `card_battle_*` (inclui `card_battle_sticker_stats`),
+`user_league*`, `user_events`/`user_event_rsvps`, `season_recruitment_v1_referrals`, `radio_likes`,
+`event_dismissed_banners`, `feed_gif_favorites`, `media_assets` (biblioteca do painel antigo; as imagens já estão em `/media`).
+
+**Linhas por etapa (principais):** contas 171 / 176 / 178 / 20 · perfis 171 `profiles`, 253 `user_follows`, 442
+`user_consents`, 146 `email_unsubscribe_tokens`, 128 `blocked_email_domains` (+ 292 do onboarding para o arquivo) ·
+economia 854 `check_ins`, 141 `user_streaks`, 837 `xp_ledger`, 350 `rubi_ledger`, 349 `level_reward_claims` · coleção
+2.235 `user_stickers`, 3.360 `gacha_pulls`, 871 `user_achievements`, 2.008 `user_quest_slots`, 5.101
+`leaderboard_snapshots`, catálogos (31 molduras, 14 emblemas, 102 conquistas, 76 missões) · social 10.557
+`notifications`, 2.521 `post_reads`, 338 `chat_messages`, 370 `anime_favorites` · arquivo 26 tabelas do quarto e pets,
+3 de clãs. Contagem exata por tabela: aba **Pacote** de `/admin/importacao` (ou `inventario.tsv` no pacote).
+
+**Mapa de colunas de `profiles` (62):**
+- `profiles` (017): `id`, `username`, `display_name`, `avatar_url`, `cover_url`, `background_url`, `bio`,
+  `personal_bio`, `birthdate`, `gender`, `location`, `preferred_lang`, `dm_privacy`, `hide_profile_visits`,
+  `showcase_achievement_id`, `marketing_opt_in`, `cookie_consent`, `tos_accepted_version`, `tos_accepted_at`,
+  `privacy_accepted_version`, `privacy_accepted_at`, `banned_until`, `ban_reason`, `username_changed_at`,
+  `last_seen_at`, `last_checked_updates`, `created_at`, `updated_at`.
+- `wallets` (019): `ap_coins`, `rubis`, `xp`, `level`, `streak_days`, `last_check_in`, `max_streak_days`,
+  `streak_saves`, `bought_streak_saves`, `xp_boost_until`, `premium_until`, `premium_plan`, `last_free_reroll_on`,
+  `total_coins_earned`, `total_rubis_spent`, `weekly_xp`, `weekly_coins`, `weekly_period_start`, `monthly_xp`,
+  `monthly_coins`, `monthly_period_start`, `last_monthly_boost_on`.
+- `user_equipped` (020): `equipped_frame_id`, `equipped_name_color`, `equipped_nick_emblem`,
+  `equipped_custom_emblem_id`, `equipped_custom_emblem_ids`.
+- `profiles.legado` (JSON): `favorite_track_id` (a rádio saiu), `forum_karma`, `forum_signature`, `forum_name_color`,
+  `cla` (guardados por fidelidade, sem uso).
+- Descartadas: `office_look`, `office_hours` (o escritório saiu).

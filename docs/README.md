@@ -126,8 +126,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   (1) pacote do dump na VPS + inventário confirmado + migrations 016–018 + tela `/admin/importacao` só leitura →
   (2) importador genérico + etapas Contas e Perfis (com fotos) → (3) tela Usuários só leitura → (4) Economia (019) →
   (5) Coleção, cosméticos, conquistas e missões (020) → (6) Social e atividade (021) → (7) Arquivo (`legacy_rows`),
-  relatório final e limpeza do pacote. Começar pelo passo 1.1; o 1.3 confirma tabelas e colunas do dump antes de qualquer
-  migration. A tela "Artigos com IA" usa o próximo número de migration livre (não mais 016).
+  relatório final e limpeza do pacote. A tela "Artigos com IA" usa o próximo número de migration livre (não mais 016).
+  **Entrega 1 feita em 2026-11-29:** dump copiado (sha256 conferido) e pacote gerado na VPS em
+  `/srv/sites/animeprofile/importacao/pacote` (116 tabelas, 945 colunas, 176 fotos/emblemas), montado no app em
+  `/data/importacao` (`IMPORT_DIR`, só leitura pelas permissões), migrations 016–018 no ar, tela `/admin/importacao`
+  (números, abas Etapas e Pacote; botões desativados até a entrega de cada etapa), item "Importação" na barra.
+  Contagens e mapa de colunas no fim do plano. **Próximo: entrega 2** (importador genérico + Contas e Perfis com fotos).
+  Testes no Windows: rodar o Vitest a partir de `C:\` maiúsculo (com `c:\` minúsculo ele falha com "reading 'config'").
 - **Depois (Parte B do mesmo plano), quando todos os menus e telas estiverem 100%:** ações na tela Usuários, login de todos,
   e-mails, perfil, abertura, cadastro novo + Segurança, Google.
 
@@ -238,9 +243,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 ## Pendências suas
 
 - **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** nada bloqueia. Se quiser, responda
-  as 9 perguntas do fim da Parte A (as principais: 1, trazer o histórico inteiro; 2, arquivar o quarto otaku até o 3D;
-  4, manter o descarte do feed antigo); sem resposta, sigo com as recomendadas. Deixar o PC ligado com a pasta
-  `C:\Users\evsli\animeprofile-backup\` quando eu for copiar o dump para a VPS (passo 1.1).
+  as perguntas já foram respondidas com as recomendadas (2026-11-29). Se quiser, abra `/admin/importacao` logado e
+  confira as abas Etapas e Pacote.
 - **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
   Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 
