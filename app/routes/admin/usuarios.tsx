@@ -33,7 +33,7 @@ const fmt = new Intl.NumberFormat("pt-BR");
 const ddmm = (s: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
 const ROTULO_FILTRO: Record<Filtro, string> = {
   todos: "Todos", com_senha: "Só senha", so_google: "Só Google", senha_e_google: "Senha e Google", nao_confirmados: "Não confirmados",
-  suspensos_no_antigo: "Suspensos no antigo", equipe: "Equipe",
+  suspensos_no_antigo: "Suspensos no antigo", equipe: "Equipe", premium: "Premium",
 };
 const PAPEL: Record<string, string> = { admin: "Admin", moderator: "Moderador", author: "Autor" };
 
@@ -49,6 +49,7 @@ function Linha({ u, voltar }: { u: LinhaUsuario; voltar: string }) {
             {u.papeis.map((p) => (
               <Selo key={p} tom="info">{PAPEL[p] ?? p}</Selo>
             ))}
+            {u.premium && <Selo tom="ok">Premium</Selo>}
             {u.status === "suspenso" && <Selo tom="erro">Suspenso no antigo</Selo>}
             {!u.confirmado && <Selo tom="aviso">Não confirmado</Selo>}
           </p>
@@ -58,6 +59,11 @@ function Linha({ u, voltar }: { u: LinhaUsuario; voltar: string }) {
           </p>
         </div>
         <span className="hidden shrink-0 text-right text-[0.8rem] text-ink-soft tabular-nums md:block">
+          {u.level !== null && (
+            <span className="block font-semibold text-ink">
+              Nv. {fmt.format(u.level)} · {fmt.format(u.ap_coins ?? 0)} AP
+            </span>
+          )}
           {u.old_last_sign_in_at ? `último acesso no antigo ${ddmm(u.old_last_sign_in_at)}` : "nunca entrou no antigo"}
         </span>
         <ChevronRight className="size-4 shrink-0 text-ink-soft" aria-hidden />
@@ -117,6 +123,8 @@ export default function Usuarios({ loaderData }: Route.ComponentProps) {
           <option value="cadastro">Cadastro mais recente</option>
           <option value="acesso">Último acesso no antigo</option>
           <option value="nome">Nome</option>
+          <option value="coins">Mais AP Coins</option>
+          <option value="nivel">Maior nível</option>
         </select>
       </Form>
 

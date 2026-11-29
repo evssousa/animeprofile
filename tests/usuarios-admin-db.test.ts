@@ -29,6 +29,10 @@ beforeAll(async () => {
     [id(1), id(2), id(3)],
   );
   await exec("INSERT INTO user_follows (follower_id, following_id) VALUES (?, ?), (?, ?)", [id(2), id(1), id(3), id(1)]);
+  await exec("INSERT INTO wallets (user_id, ap_coins, rubis, xp, level, streak_days, max_streak_days, premium_until, premium_plan) VALUES (?, 50, 2, 300, 4, 3, 9, '2099-01-01', 'mensal'), (?, 500, 0, 10, 1, 0, 0, NULL, NULL)", [id(1), id(3)]);
+  await exec("INSERT INTO xp_ledger (id, user_id, delta, xp_after, source, created_at) VALUES (1, ?, 300, 300, 'checkin', '2026-11-01')", [id(1)]);
+  await exec("INSERT INTO rubi_ledger (id, user_id, delta, balance_after, source, created_at) VALUES (1, ?, -3, 2, 'loja', '2026-11-02')", [id(1)]);
+  await exec("INSERT INTO rubi_purchases (id, user_id, kind, price_id, amount_cents, currency, status, environment) VALUES (?, ?, 'pack', 'p', 990, 'brl', 'paid', 'live')", [id(50), id(1)]);
   await exec("INSERT INTO admin_grant_log (id, admin_id, target_user_id, kind, amount, reason) VALUES (?, ?, ?, 'coins', 100, 'evento')", [id(40), id(1), id(2)]);
 });
 
@@ -38,7 +42,7 @@ afterAll(async () => {
 
 describe("lista de usuários", () => {
   it("contagens por filtro", async () => {
-    expect(await contagens()).toEqual({ todos: 4, com_senha: 1, so_google: 1, senha_e_google: 1, nao_confirmados: 1, suspensos_no_antigo: 1, equipe: 1 });
+    expect(await contagens()).toEqual({ todos: 4, com_senha: 1, so_google: 1, senha_e_google: 1, nao_confirmados: 1, suspensos_no_antigo: 1, equipe: 1, premium: 1 });
   });
 
   it("filtros, ordem e marcações", async () => {
@@ -48,6 +52,9 @@ describe("lista de usuários", () => {
     expect((await listar({ filtro: "so_google" })).linhas.map((u) => u.username)).toEqual(["bruno"]);
     expect((await listar({ ordem: "acesso" })).linhas.map((u) => u.username)).toEqual(["carla", "ana", null, "bruno"]);
     expect((await listar({ ordem: "nome" })).linhas.map((u) => u.email)[0]).toBe("ana@example.com");
+    expect((await listar({ ordem: "coins" })).linhas.map((u) => u.username).slice(0, 2)).toEqual(["carla", "ana"]);
+    expect((await listar({ filtro: "premium" })).linhas).toMatchObject([{ username: "ana", premium: true, level: 4, ap_coins: 50 }]);
+    expect((await listar({ filtro: "so_google" })).linhas[0]).toMatchObject({ level: null, ap_coins: null, premium: false });
   });
 
   it("busca por @, nome, e-mail e id; % e _ são literais", async () => {
@@ -75,6 +82,9 @@ describe("ficha", () => {
     const b = (await ficha(id(2)))!;
     expect(b.bonificacoes).toMatchObject([{ kind: "coins", amount: 100, reason: "evento" }]);
     expect((await ficha(id(4)))!.perfil).toBeNull();
+    expect(b.economia).toBeNull();
+    expect(a.economia).toMatchObject({ ap_coins: 50, rubis: 2, xp: 300, level: 4, streak_days: 3, max_streak_days: 9, premium_plan: "mensal", compras: { n: 1, centavos: 990 } });
+    expect(a.economia!.extrato.map((e) => [e.tipo, e.delta])).toEqual([["rubis", -3], ["xp", 300]]);
     expect(await ficha(id(9))).toBeNull();
   });
 });

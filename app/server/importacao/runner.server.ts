@@ -8,6 +8,7 @@ import { limparPendentes, pendentesQueBloqueiam, registrar } from "./conflitos.s
 import type { Ctx, Nivel } from "./contexto";
 import { ETAPAS, type EtapaId } from "./etapas";
 import { etapaContas } from "./etapas/contas.server";
+import { etapaEconomia } from "./etapas/economia.server";
 import { etapaPerfis } from "./etapas/perfis.server";
 import { lerPacote } from "./pacote.server";
 
@@ -17,6 +18,7 @@ export type Modo = "ensaio" | "aplicar";
 const EXECUTORES: Partial<Record<EtapaId, (ctx: Ctx) => Promise<void>>> = {
   contas: etapaContas,
   perfis: etapaPerfis,
+  economia: etapaEconomia,
 };
 
 export const etapaDisponivel = (e: EtapaId) => !!EXECUTORES[e];

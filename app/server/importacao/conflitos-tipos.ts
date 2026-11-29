@@ -9,6 +9,7 @@ export const ROTULO_CONFLITO: Record<string, string> = {
   admin_ausente: "Admin sem papel",
   username_invalido: "@ inválido",
   username_duplicado: "@ repetido",
+  saldo_negativo: "Saldo negativo",
 };
 
 /** O que cada tipo aceita como resolução. */
@@ -20,4 +21,5 @@ export const RESOLUCOES: Record<string, Resolucao[]> = {
   admin_ausente: ["aceito"],
   username_invalido: ["renomear", "pular"],
   username_duplicado: ["renomear", "pular"],
+  saldo_negativo: ["aceito"],
 };

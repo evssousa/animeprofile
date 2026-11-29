@@ -1,9 +1,9 @@
 // Ficha de um usuário (/admin/users/:id), só leitura (docs/plano-contas-fase2.md, entrega 3). Cartões de Economia,
 // Coleção e Cosméticos entram quando as etapas forem importadas (entregas 4 e 5); cartão sem dado não aparece.
 import { data, Link } from "react-router";
-import { ArrowLeft, Gift, MessageSquare, UserRound, Users } from "lucide-react";
+import { ArrowLeft, Coins, Gift, MessageSquare, UserRound, Users } from "lucide-react";
 import type { Route } from "./+types/usuario";
-import { Cartao, Selo } from "~/components/admin/ui";
+import { Cartao, Numero, Selo } from "~/components/admin/ui";
 import { Avatar, entraCom } from "~/components/admin/usuario-ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { ficha } from "~/server/admin/usuarios.server";
@@ -38,6 +38,7 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
   const { conta, perfil } = f;
   const nome = perfil?.display_name || perfil?.username || conta.email;
   const legado = Object.entries(perfil?.legado ?? {});
+  const premiumAtivo = !!f.economia?.premium_until && new Date(`${f.economia.premium_until.replace(" ", "T")}Z`).getTime() > Date.now();
   return (
     <div className="space-y-5">
       <Link to={`/admin/users${voltar ? `?${voltar}` : ""}`} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
@@ -68,6 +69,20 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
       </Cartao>
+
+      {f.economia && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <Numero rotulo="Nível" valor={fmt.format(f.economia.level)} sub={`${fmt.format(f.economia.xp)} XP`} />
+          <Numero rotulo="AP Coins" valor={fmt.format(f.economia.ap_coins)} />
+          <Numero rotulo="Rubis" valor={fmt.format(f.economia.rubis)} />
+          <Numero rotulo="Sequência" valor={fmt.format(f.economia.streak_days)} sub={`recorde ${fmt.format(f.economia.max_streak_days)}`} />
+          <Numero
+            rotulo="Premium"
+            valor={premiumAtivo ? "Ativo" : "Não"}
+            sub={f.economia.premium_until ? `${premiumAtivo ? "até" : "venceu em"} ${dataBR(f.economia.premium_until)}` : undefined}
+          />
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-5">
@@ -116,6 +131,40 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
         </div>
 
         <div className="space-y-5">
+          {f.economia && (
+            <Cartao titulo="Economia" icone={Coins}>
+              <dl className="divide-y divide-line">
+                <Par rotulo="AP Coins ganhos no total">{fmt.format(f.economia.total_coins_earned)}</Par>
+                <Par rotulo="Rubis gastos no total">{fmt.format(f.economia.total_rubis_spent)}</Par>
+                <Par rotulo="Salva-sequência">{fmt.format(f.economia.streak_saves)}</Par>
+                <Par rotulo="Check-ins">{fmt.format(f.economia.check_ins)}</Par>
+                <Par rotulo="Compras de Rubis">
+                  {fmt.format(f.economia.compras.n)}
+                  {f.economia.compras.centavos > 0 && ` · ${(f.economia.compras.centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} pagos`}
+                </Par>
+                {f.economia.premium_plan && <Par rotulo="Plano Premium">{f.economia.premium_plan}</Par>}
+              </dl>
+              {f.economia.extrato.length > 0 && (
+                <details className="mt-2 text-[0.9rem]">
+                  <summary className="cursor-pointer font-semibold">Últimos lançamentos de XP e Rubis</summary>
+                  <ul className="mt-1 divide-y divide-line">
+                    {f.economia.extrato.map((e, i) => (
+                      <li key={i} className="flex justify-between gap-3 py-1.5">
+                        <span className="min-w-0 [overflow-wrap:anywhere]">
+                          <span className={e.delta >= 0 ? "font-semibold text-ok" : "font-semibold text-brand dark:text-glow"}>
+                            {e.delta >= 0 ? "+" : ""}
+                            {fmt.format(e.delta)} {e.tipo === "xp" ? "XP" : "Rubis"}
+                          </span>{" "}
+                          <span className="text-ink-soft">{e.source}</span>
+                        </span>
+                        <span className="shrink-0 text-ink-soft tabular-nums">{dataBR(e.created_at)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </Cartao>
+          )}
           <Cartao titulo="Atividade" icone={MessageSquare} dica="Conteúdo que já está no site novo.">
             <dl className="divide-y divide-line">
               <Par rotulo="Comentários nas matérias">{fmt.format(f.atividade.comentarios)}</Par>

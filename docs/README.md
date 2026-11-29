@@ -148,7 +148,16 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   (só senha, só Google, senha e Google, não confirmados, suspensos no antigo, equipe), 25 por página; ficha
   `/admin/users/:id` com Conta, Perfil (capa, seguidores, bio, "dados extras" do `legado`), Atividade (comentários e blog)
   e o histórico de bonificações do painel antigo. Sem ações (Parte B). Código em `app/server/admin/usuarios.server.ts`.
-  Os cartões de Economia e Coleção entram nas entregas 4 e 5. **Próximo: entrega 4 (Economia, migration 019).**
+  **Entrega 4 feita em 2026-11-29:** migration **019** (`wallets` com os saldos que ficavam em `profiles` + 18 espelhos:
+  check-ins, sequência, extratos de XP e Rubis, compras, ativações de Premium, recompensas de nível, baús, giros, volta,
+  convites, ganhos de criador; FK de dono em toda coluna `user_id`; `rubi_purchases` sem os códigos PIX/QR antigos) e
+  etapa **Economia** (`app/server/importacao/etapas/economia.server.ts`) com conferência por soma de AP Coins, Rubis e
+  XP nas carteiras e da soma dos extratos. Tela Usuários: nível e AP Coins na lista, filtro Premium, ordem por AP Coins e
+  por nível; ficha com números (Nível, AP Coins, Rubis, Sequência, Premium) e cartão Economia (totais, check-ins,
+  compras, últimos lançamentos). Ensaio local com o pacote real: 171 carteiras (6.473.717 AP Coins, 860 Rubis, 2.613.703
+  XP), 854 check-ins, 837 + 350 lançamentos, sem saldo negativo, 4 Premium ativos, 6 compras não concluídas; 14 linhas
+  de contas que já não existiam ficaram de fora. **Falta o dono rodar na produção.**
+  **Próximo: entrega 5 (Coleção, cosméticos, conquistas e missões, migration 020).**
   Testes no Windows: rodar o Vitest a partir de `C:\` maiúsculo (com `c:\` minúsculo ele falha com "reading 'config'").
 - **Depois (Parte B do mesmo plano), quando todos os menus e telas estiverem 100%:** ações na tela Usuários, login de todos,
   e-mails, perfil, abertura, cadastro novo + Segurança, Google.

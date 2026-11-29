@@ -135,7 +135,7 @@ describe("etapa Contas", () => {
   it("perfis não roda antes das contas; importar não roda sem ensaio", async () => {
     expect(await motivoRecusa("perfis", "ensaio", "0123456789abcdef@2026-11-29T00:00:00Z")).toMatch(/Importe antes a etapa Contas/);
     expect(await motivoRecusa("contas", "aplicar", "0123456789abcdef@2026-11-29T00:00:00Z")).toMatch(/ensaio antes/);
-    expect(await motivoRecusa("economia", "ensaio", "x")).toMatch(/próxima entrega/);
+    expect(await motivoRecusa("colecao", "ensaio", "x")).toMatch(/próxima entrega/);
   });
 
   it("ensaio não grava nada, mas registra conflitos e o resumo", async () => {
@@ -253,5 +253,73 @@ describe("etapa Perfis", () => {
     const [r] = await query<{ status: string; erro: string }>("SELECT status, erro FROM import_runs WHERE id = ?", [insertId]);
     expect(r.status).toBe("erro");
     expect(await n("SELECT COUNT(*) n FROM profiles")).toBe(4);
+  });
+});
+
+describe("etapa Economia", () => {
+  beforeAll(() => {
+    const vazias = ["user_streaks", "streak_rewards_log", "streak_milestones_config", "premium_rubi_activations", "level_rewards", "level_reward_claims",
+      "user_welcome_chests", "user_lucky_spins", "comeback_state", "comeback_rewards", "referral_codes", "referrer_progress", "creator_earnings"];
+    for (const t of vazias) jsonl(`public.${t}`, []);
+    jsonl("public.check_ins", [
+      { id: id(70), user_id: id(1), check_in_date: "2026-11-14", streak_day: 3, coins_earned: 10, xp_earned: 5, created_at: "2026-11-14T10:00:00+00:00", chest_tier: null, chest_coins: 0, chest_xp: 0, chest_rubis: 0 },
+      { id: id(71), user_id: id(99), check_in_date: "2026-11-14", streak_day: 1, coins_earned: 10, xp_earned: 5, created_at: "2026-11-14T10:00:00+00:00", chest_tier: null, chest_coins: 0, chest_xp: 0, chest_rubis: 0 },
+    ]);
+    jsonl("public.xp_ledger", [
+      { id: 1, user_id: id(1), delta: 50, xp_after: 50, source: "checkin", created_at: "2026-11-01T10:00:00+00:00" },
+      { id: 2, user_id: id(1), delta: -5, xp_after: 45, source: "ajuste", created_at: "2026-11-02T10:00:00+00:00" },
+      { id: 3, user_id: id(99), delta: 9, xp_after: 9, source: "checkin", created_at: "2026-11-02T10:00:00+00:00" },
+    ]);
+    jsonl("public.rubi_ledger", [{ id: 1, user_id: id(2), delta: 30, balance_after: 30, source: "compra", created_at: "2026-11-03T10:00:00+00:00" }]);
+    jsonl("public.rubi_purchases", [
+      { id: id(80), user_id: id(2), kind: "pack", price_id: "p1", description: null, amount_cents: 990, currency: "brl", rubis_credited: 30, rubis_remaining: 0, status: "paid", environment: "live",
+        refunded_amount_cents: 0, created_at: "2026-11-03T10:00:00+00:00", updated_at: "2026-11-03T10:00:00+00:00", mp_payment_id: "mp1", mp_qr_code_base64: "AAAA" },
+      { id: id(81), user_id: id(2), kind: "pack", price_id: "p1", description: null, amount_cents: 990, currency: "brl", rubis_credited: 0, rubis_remaining: 0, status: "pending", environment: "live",
+        refunded_amount_cents: 0, created_at: "2026-11-04T10:00:00+00:00", updated_at: "2026-11-04T10:00:00+00:00" },
+    ]);
+    jsonl("public.referrals", [
+      { referred_user_id: id(2), referrer_user_id: id(1), code_used: "ANA", status: "rewarded", created_at: "2026-10-01T10:00:00+00:00" },
+      { referred_user_id: id(99), referrer_user_id: id(1), code_used: "ANA", status: "pending", created_at: "2026-10-01T10:00:00+00:00" },
+    ]);
+    // saldos no profiles do antigo (as linhas de perfis já existem; reescreve com saldos)
+    jsonl("public.profiles", [
+      { id: id(1), username: "Animeprofile", ap_coins: 120, rubis: 0, xp: 45, level: 3, streak_days: 3, max_streak_days: 9, premium_until: "2099-01-01T00:00:00+00:00", premium_plan: "mensal", created_at: "2026-01-01T10:00:00+00:00" },
+      { id: id(2), username: "João Silva", ap_coins: -5, rubis: 30, xp: 0, level: null, created_at: "2026-01-01T10:00:00+00:00" },
+      { id: id(4), username: "dupla", ap_coins: 0, rubis: 0, xp: 0, level: 1, premium_until: "2020-01-01T00:00:00+00:00", created_at: "2026-01-01T10:00:00+00:00" },
+      { id: id(6), username: "Dupla", ap_coins: 7, rubis: 1, xp: 2, level: 1, created_at: "2026-01-01T10:00:00+00:00" },
+      { id: id(99), username: "orfao", ap_coins: 1000, rubis: 1000, xp: 1000, level: 50, created_at: "2026-01-01T10:00:00+00:00" },
+    ]);
+  });
+
+  it("ensaio e importação: carteiras, somas conferidas, espelhos e órfãos", async () => {
+    const e = await rodar("economia", "ensaio");
+    expect(e.erro).toBeNull();
+    expect(await n("SELECT COUNT(*) n FROM wallets")).toBe(0);
+    expect(e.resumo.extras).toMatchObject({ soma_ap_coins: 122, soma_rubis: 31, soma_xp: 47, saldo_negativo: 1, premium_ativo: 1, premium_vencido: 1 });
+    expect((await listarConflitos("pendentes")).filter((c) => c.etapa === "economia").map((c) => c.tipo)).toEqual(["saldo_negativo"]);
+
+    const r = await rodar("economia", "aplicar");
+    expect(r.erro).toBeNull();
+    const w = await query<{ user_id: string; ap_coins: number; level: number; premium_plan: string | null; streak_days: number }>("SELECT user_id, ap_coins, level, premium_plan, streak_days FROM wallets ORDER BY user_id");
+    expect(w.map((x) => [x.user_id, Number(x.ap_coins), Number(x.level)])).toEqual([[id(1), 120, 3], [id(2), -5, 1], [id(4), 0, 1], [id(6), 7, 1]]);
+    expect(w[0]).toMatchObject({ premium_plan: "mensal" });
+    expect(r.resumo.tabelas.check_ins).toMatchObject({ origem: 2, criar: 1, orfaos: 1 });
+    expect(r.resumo.tabelas.xp_ledger).toMatchObject({ origem: 3, criar: 2, orfaos: 1 });
+    expect(r.resumo.tabelas.referrals).toMatchObject({ origem: 2, criar: 1, orfaos: 1 });
+    expect(r.resumo.extras.compras_nao_concluidas).toBe(1);
+    expect(await n("SELECT SUM(delta) n FROM xp_ledger")).toBe(45);
+
+    await rodar("economia", "ensaio");
+    const r2 = await rodar("economia", "aplicar");
+    expect(r2.erro).toBeNull();
+    expect(r2.resumo.tabelas.wallets).toMatchObject({ criar: 0, atualizar: 4 });
+    expect(await n("SELECT COUNT(*) n FROM xp_ledger")).toBe(2);
+  });
+
+  it("saldo editado no site novo não é sobrescrito e a soma ainda passa", async () => {
+    await exec("UPDATE wallets SET ap_coins = 999, edited_at = UTC_TIMESTAMP(3) WHERE user_id = ?", [id(1)]);
+    await rodar("economia", "ensaio");
+    expect((await rodar("economia", "aplicar")).erro).toBeNull();
+    expect(await n("SELECT ap_coins n FROM wallets WHERE user_id = ?", [id(1)])).toBe(999);
   });
 });

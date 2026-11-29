@@ -98,6 +98,8 @@ const EXTRAS: Record<string, string> = {
   com_senha: "só senha", so_google: "só Google", senha_e_google: "senha e Google", sem_forma_de_entrar: "sem forma de entrar",
   nao_confirmados: "e-mail não confirmado", suspensos: "suspensos", fotos_storage_ok: "fotos do site antigo", fotos_google: "fotos do Google",
   fotos_sem_arquivo: "fotos sem arquivo", fotos_falha_download: "fotos do Google que falharam", fotos_invalida: "fotos inválidas",
+  soma_ap_coins: "AP Coins no total", soma_rubis: "Rubis no total", soma_xp: "XP no total", saldo_negativo: "saldos negativos",
+  premium_ativo: "Premium ativo", premium_vencido: "Premium vencido", compras_nao_concluidas: "compras de Rubis não concluídas",
 };
 
 /** Consulta o andamento enquanto roda; no fim, recarrega a tela. */
@@ -283,6 +285,7 @@ function descreverConflito(c: Conflito) {
     : c.tipo === "email_ja_existe" ? "Já existe uma conta do site novo com este e-mail."
     : c.tipo === "sem_forma_de_entrar" ? "Sem senha do site antigo e sem Google: vai precisar criar senha pelo e-mail na abertura."
     : c.tipo === "banido" ? `Suspenso no antigo até ${d.ate ? dataBR(String(d.ate)) : "?"}; entra como suspenso.`
+    : c.tipo === "saldo_negativo" ? `AP Coins ${d.ap_coins}, Rubis ${d.rubis}, XP ${d.xp}: entra como estava.`
     : c.tipo === "admin_ausente" ? "A conta do e-mail do administrador não tem papel de admin. Ok dá o papel."
     : `${d.motivo ?? ""}${d.sugestao ? ` · sugestão @${d.sugestao}` : ""}`;
   return { quem, det };
