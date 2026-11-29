@@ -184,7 +184,11 @@ O conteúdo já importado (posts, blog, quizzes, catálogos de figurinhas e anim
 | 4 | Migration 019 + etapa **Economia** (conferência por soma) | M |
 | 5 | Migration 020 + etapa **Coleção, cosméticos, conquistas e missões** (com as imagens dos catálogos) | M |
 | 6 | Migration 021 + etapa **Social e atividade** | M |
-| 7 | Etapa **Arquivo** (`legacy_rows`), conferência geral, relatório final e limpeza do pacote | P |
+| 7 | Conferência geral, relatório final e limpeza do pacote (a etapa **Arquivo** saiu na limpeza de 2026-11-29, ver [decisoes.md](decisoes.md)) | P |
+
+**Andamento:** entregas 1 e 2 feitas em 2026-11-29 (a 2 foi ensaiada localmente com o pacote real; falta o dono rodar
+na produção). Diferenças do que estava escrito abaixo: sem etapa Arquivo e sem `legacy_rows` em uso; `onboarding_done_at`
+= data de cadastro para todo importado (as tabelas de onboarding saíram); a sugestão de @ fica em `detalhe.sugestao`.
 | — | **Parte B** (login, e-mails, perfil, cadastro, aviso, Google): só depois que todos os menus e telas estiverem 100% | — |
 
 A ficha do usuário (entrega 3) ganha um cartão novo a cada etapa importada (Economia, Coleção, Atividade).

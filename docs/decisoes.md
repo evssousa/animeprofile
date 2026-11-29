@@ -2,6 +2,19 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-11-29 — Importação enxuta: só o que o site novo usa
+
+O dono pediu "uma limpa" na importação. Saem do pacote (o dump completo continua no PC do dono):
+- **controles técnicos do antigo:** `processed_*`, `checkout_attempts`, `anime_notifications_sent`, `user_push_tokens`
+  (Firebase antigo), `user_session_rewards`, `notification_tags`;
+- **históricos que se recalculam:** `leaderboard_snapshots`, `gacha_pulls` (as figurinhas ficam em `user_stickers`),
+  `post_reads`; notificações só as **não lidas** e sem ligação com feed, fórum ou comunidades (2.848 de 10.557);
+- **tudo o que seria só arquivo:** quarto otaku e pets (o quarto 3D começa do zero), trocas e pedidos de figurinha,
+  clãs, onboarding (todo importado ganha `onboarding_done_at`), `quiz_plays`, `profile_visits`, leituras do blog,
+  `reward_config`/`system_config` do antigo. A etapa "Arquivo" saiu; `legacy_rows` (018) fica sem uso.
+Resultado: 62 tabelas no pacote (eram 116). **Por quê:** menos tabela espelho para manter, e o que sai não aparece
+para o usuário ou se recalcula.
+
 
 ## 2026-11-27 — Parágrafos das matérias de até ~80 palavras
 

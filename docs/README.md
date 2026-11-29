@@ -131,7 +131,16 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   `/srv/sites/animeprofile/importacao/pacote` (116 tabelas, 945 colunas, 176 fotos/emblemas), montado no app em
   `/data/importacao` (`IMPORT_DIR`, só leitura pelas permissões), migrations 016–018 no ar, tela `/admin/importacao`
   (números, abas Etapas e Pacote; botões desativados até a entrega de cada etapa), item "Importação" na barra.
-  Contagens e mapa de colunas no fim do plano. **Próximo: entrega 2** (importador genérico + Contas e Perfis com fotos).
+  Contagens e mapa de colunas no fim do plano.
+  **Limpeza (2026-11-29, [decisoes.md](decisoes.md)):** pacote enxuto, 62 tabelas; sem etapa Arquivo (quarto otaku, trocas,
+  clãs, onboarding e históricos que se recalculam ficaram de fora); notificações só as não lidas.
+  **Entrega 2 feita em 2026-11-29:** importador genérico (`app/server/importacao/`: runner com ensaio por `ROLLBACK`,
+  `copiarTabela`, conflitos, conferência por contagem, log), etapas **Contas** e **Perfis** (fotos do site antigo e do
+  Google viram WebP em `/media/perfil`; @ com sugestão), tela com Ensaiar/Importar, progresso, resultado, abas Conflitos e
+  Log. Ensaio local com o pacote real: Contas 171 sem conflito (57 só senha, 107 só Google, 7 os dois, 7 papéis);
+  Perfis 171, 5 @ com mais de 20 caracteres (resolvidos por "Aceitar sugestões"), 144 fotos (118 avatares, 25 capas),
+  8 "segue" e 5 gostos de contas que já não existiam. **Falta o dono rodar na produção** (ver Pendências suas).
+  **Próximo: entrega 3** (tela Usuários só leitura), depois 4 (Economia).
   Testes no Windows: rodar o Vitest a partir de `C:\` maiúsculo (com `c:\` minúsculo ele falha com "reading 'config'").
 - **Depois (Parte B do mesmo plano), quando todos os menus e telas estiverem 100%:** ações na tela Usuários, login de todos,
   e-mails, perfil, abertura, cadastro novo + Segurança, Google.
@@ -242,9 +251,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** nada bloqueia. Se quiser, responda
-  as perguntas já foram respondidas com as recomendadas (2026-11-29). Se quiser, abra `/admin/importacao` logado e
-  confira as abas Etapas e Pacote.
+- **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A): rodar Contas e Perfis na produção**
+  (o Claude não tem a senha do admin). Em `/admin/importacao` logado: Contas → **Ensaiar** → **Importar**; Perfis →
+  **Ensaiar** → aba Conflitos → **Aceitar sugestões** (5 @ longos) → **Ensaiar** de novo → **Importar**. A importação dos
+  perfis baixa as fotos do Google e leva cerca de 1 minuto.
 - **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
   Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 
