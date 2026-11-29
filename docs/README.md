@@ -139,7 +139,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   Google viram WebP em `/media/perfil`; @ com sugestão), tela com Ensaiar/Importar, progresso, resultado, abas Conflitos e
   Log. Ensaio local com o pacote real: Contas 171 sem conflito (57 só senha, 107 só Google, 7 os dois, 7 papéis);
   Perfis 171, 5 @ com mais de 20 caracteres (resolvidos por "Aceitar sugestões"), 144 fotos (118 avatares, 25 capas),
-  8 "segue" e 5 gostos de contas que já não existiam. **Falta o dono rodar na produção** (ver Pendências suas).
+  8 "segue" e 5 gostos de contas que já não existiam. **Rodado na produção pelo dono em 2026-11-29** (execuções 1 a 4,
+  todas ok; perfis em 16 s): 171 contas, 114 identidades Google, 7 papéis, 20 bonificações, 171 perfis (5 @ renomeados
+  pela sugestão), 118 avatares e 25 capas (143 arquivos, 4,3 MB em `/media/perfil`), 245 "segue", 442 consentimentos,
+  146 links de descadastro, 35 gostos, 128 domínios bloqueados.
   **Entrega 3 feita em 2026-11-29:** tela **Usuários** (`/admin/users`, item da barra marcado como pronto): busca por
   @, nome, e-mail ou ID (com 400 ms de espera), ordem (cadastro, último acesso no antigo, nome), filtros com contagem
   (só senha, só Google, senha e Google, não confirmados, suspensos no antigo, equipe), 25 por página; ficha
@@ -256,10 +259,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A): rodar Contas e Perfis na produção**
-  (o Claude não tem a senha do admin). Em `/admin/importacao` logado: Contas → **Ensaiar** → **Importar**; Perfis →
-  **Ensaiar** → aba Conflitos → **Aceitar sugestões** (5 @ longos) → **Ensaiar** de novo → **Importar**. A importação dos
-  perfis baixa as fotos do Google e leva cerca de 1 minuto.
+- **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** a cada etapa nova (Economia,
+  Coleção, Social), rodar na produção **Ensaiar** → **Importar** em `/admin/importacao` logado (o Claude não tem a senha
+  do admin). Se quiser, conferir algumas fichas em `/admin/users`.
 - **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
   Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 
