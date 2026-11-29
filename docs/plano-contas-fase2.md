@@ -186,9 +186,13 @@ O conteúdo já importado (posts, blog, quizzes, catálogos de figurinhas e anim
 | 6 | Migration 021 + etapa **Social e atividade** | M |
 | 7 | Conferência geral, relatório final e limpeza do pacote (a etapa **Arquivo** saiu na limpeza de 2026-11-29, ver [decisoes.md](decisoes.md)) | P |
 
-**Andamento:** entregas 1 a 4 feitas em 2026-11-29 (Contas e Perfis importados na produção pelo dono; Economia ensaiada
-localmente com o pacote real, falta o dono rodar na produção). Economia sem conflitos que bloqueiam: o único tipo é
-`saldo_negativo`, informativo; compras não concluídas e Premium ativo/vencido só entram como contagens. Diferenças do que estava escrito abaixo: sem etapa Arquivo e sem `legacy_rows` em uso; `onboarding_done_at`
+**Andamento:** entregas 1 a 5 feitas em 2026-11-29 (Contas, Perfis e Economia importados na produção pelo dono;
+Coleção ensaiada localmente com o pacote real, falta o dono rodar na produção). Economia sem conflitos que bloqueiam: o
+único tipo é `saldo_negativo`, informativo. Coleção: imagens dos catálogos copiadas sem conversão para
+`/media/cosmeticos/` a partir de `arquivos/cosmeticos/` do pacote (molduras e eventos vindos de
+`animeprofile-old/public`, emblemas e selos do backup do Storage); 3 conquistas com imagem no Lovable (`/__l5e/...`)
+ficam sem imagem (têm ícone); conflito por item fora do catálogo (`sticker_inexistente`/`item_inexistente`, bloqueia,
+"pular" ou "importar mesmo assim") e `equipado_sem_ter` informativo; `user_equipped` só para quem usava algo. Diferenças do que estava escrito abaixo: sem etapa Arquivo e sem `legacy_rows` em uso; `onboarding_done_at`
 = data de cadastro para todo importado (as tabelas de onboarding saíram); a sugestão de @ fica em `detalhe.sugestao`.
 | — | **Parte B** (login, e-mails, perfil, cadastro, aviso, Google): só depois que todos os menus e telas estiverem 100% | — |
 

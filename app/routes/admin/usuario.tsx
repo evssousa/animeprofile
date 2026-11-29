@@ -1,7 +1,7 @@
 // Ficha de um usuário (/admin/users/:id), só leitura (docs/plano-contas-fase2.md, entrega 3). Cartões de Economia,
 // Coleção e Cosméticos entram quando as etapas forem importadas (entregas 4 e 5); cartão sem dado não aparece.
 import { data, Link } from "react-router";
-import { ArrowLeft, Coins, Gift, MessageSquare, UserRound, Users } from "lucide-react";
+import { Album, ArrowLeft, Award, Coins, Gift, MessageSquare, Sparkles, UserRound, Users } from "lucide-react";
 import type { Route } from "./+types/usuario";
 import { Cartao, Numero, Selo } from "~/components/admin/ui";
 import { Avatar, entraCom } from "~/components/admin/usuario-ui";
@@ -163,6 +163,67 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
                   </ul>
                 </details>
               )}
+            </Cartao>
+          )}
+          {f.colecao && (
+            <Cartao titulo="Coleção" icone={Album} dica={`${fmt.format(f.colecao.distintas)} figurinhas diferentes · ${fmt.format(f.colecao.total)} no total · ${fmt.format(f.colecao.desejos)} na lista de desejos`}>
+              {f.colecao.albuns.length ? (
+                <ul className="space-y-2">
+                  {f.colecao.albuns.map((a) => (
+                    <li key={a.nome} className="text-[0.85rem]">
+                      <div className="flex justify-between gap-3">
+                        <span className="min-w-0 truncate">
+                          {a.nome} {a.completo && <Selo tom="ok">Completo</Selo>}
+                        </span>
+                        <span className="shrink-0 text-ink-soft tabular-nums">
+                          {fmt.format(a.tem)} de {fmt.format(a.total)}
+                        </span>
+                      </div>
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sunken">
+                        <div className="h-full rounded-full bg-brand" style={{ width: `${a.total ? Math.min(100, Math.round((a.tem / a.total) * 100)) : 0}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[0.9rem] text-ink-soft">Nenhuma figurinha.</p>
+              )}
+            </Cartao>
+          )}
+          {f.colecao && (f.colecao.molduras.length > 0 || f.colecao.cores.length > 0 || f.colecao.nicks.length > 0 || f.colecao.emblemas.length > 0) && (
+            <Cartao titulo="Cosméticos" icone={Sparkles}>
+              {(
+                [
+                  ["Molduras", f.colecao.molduras.map((m) => ({ k: m.id, nome: m.nome, emUso: m.emUso, img: null as string | null }))],
+                  ["Cores do nome", f.colecao.cores.map((c) => ({ k: c.id, nome: c.id, emUso: c.emUso, img: null }))],
+                  ["Emblemas de nick", f.colecao.nicks.map((c) => ({ k: c.id, nome: c.id, emUso: c.emUso, img: null }))],
+                  ["Emblemas", f.colecao.emblemas.map((e) => ({ k: e.id, nome: e.nome, emUso: e.emUso, img: e.imagem }))],
+                ] as const
+              )
+                .filter(([, itens]) => itens.length)
+                .map(([rotulo, itens]) => (
+                  <div key={rotulo} className="mt-2 first:mt-0">
+                    <p className="text-[0.7rem] font-bold tracking-[0.08em] text-ink-soft uppercase">{rotulo}</p>
+                    <ul className="mt-1 flex flex-wrap gap-1.5">
+                      {itens.map((i) => (
+                        <li key={i.k} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line px-2.5 text-[0.8rem]">
+                          {i.img && <img src={i.img} alt="" width={18} height={18} className="size-[18px] object-contain" loading="lazy" />}
+                          <span className="[overflow-wrap:anywhere]">{i.nome}</span>
+                          {i.emUso && <Selo tom="ok">Em uso</Selo>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+            </Cartao>
+          )}
+          {f.colecao && (
+            <Cartao titulo="Conquistas e missões" icone={Award}>
+              <dl className="divide-y divide-line">
+                <Par rotulo="Conquistas">{fmt.format(f.colecao.conquistas)}</Par>
+                <Par rotulo="Missões concluídas">{fmt.format(f.colecao.missoes_concluidas)}</Par>
+                <Par rotulo="Vitórias no ranking semanal">{fmt.format(f.colecao.vitorias_ranking)}</Par>
+              </dl>
             </Cartao>
           )}
           <Cartao titulo="Atividade" icone={MessageSquare} dica="Conteúdo que já está no site novo.">

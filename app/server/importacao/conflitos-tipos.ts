@@ -10,6 +10,9 @@ export const ROTULO_CONFLITO: Record<string, string> = {
   username_invalido: "@ inválido",
   username_duplicado: "@ repetido",
   saldo_negativo: "Saldo negativo",
+  sticker_inexistente: "Figurinha inexistente",
+  item_inexistente: "Item inexistente",
+  equipado_sem_ter: "Equipado sem ter",
 };
 
 /** O que cada tipo aceita como resolução. */
@@ -22,4 +25,7 @@ export const RESOLUCOES: Record<string, Resolucao[]> = {
   username_invalido: ["renomear", "pular"],
   username_duplicado: ["renomear", "pular"],
   saldo_negativo: ["aceito"],
+  sticker_inexistente: ["pular", "aceito"],
+  item_inexistente: ["pular", "aceito"],
+  equipado_sem_ter: ["aceito"],
 };

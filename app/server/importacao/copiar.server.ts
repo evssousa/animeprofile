@@ -49,9 +49,26 @@ export async function idsUsuarios(conn: PoolConnection, recarregar = false): Pro
 
 /**
  * Grava `registros` (já com os nomes de coluna do destino) em `destino`, em lotes, com upsert. `chave` = colunas da
- * chave (não são atualizadas). Devolve quantas linhas foram criadas e quantas atualizadas.
+ * chave (não são atualizadas). Devolve quantas linhas foram criadas e quantas atualizadas. Linhas com conjuntos de
+ * colunas diferentes são gravadas em grupos separados (coluna ausente fica com o padrão do banco, não com NULL).
  */
-export async function gravar(
+export async function gravar(ctx: Ctx, destino: string, registros: Record<string, unknown>[], chave: string[], regras: Record<string, string> = {}) {
+  const grupos = new Map<string, Record<string, unknown>[]>();
+  for (const r of registros) {
+    const k = Object.keys(r).sort().join(",");
+    grupos.set(k, [...(grupos.get(k) ?? []), r]);
+  }
+  let criar = 0;
+  let atualizar = 0;
+  for (const g of grupos.values()) {
+    const x = await gravarGrupo(ctx, destino, g, chave, regras);
+    criar += x.criar;
+    atualizar += x.atualizar;
+  }
+  return { criar, atualizar };
+}
+
+async function gravarGrupo(
   ctx: Ctx,
   destino: string,
   registros: Record<string, unknown>[],
@@ -120,7 +137,8 @@ export async function copiarTabela(ctx: Ctx, op: OpcoesCopia): Promise<Contagem>
       continue;
     }
     let linha: Record<string, unknown> | null = {};
-    for (const c of usar) linha[c.coluna] = converter(original[c.coluna], porNome.get(c.coluna)?.udt_name);
+    // coluna que nem veio na linha fica de fora (o banco usa o padrão dela)
+    for (const c of usar) if (c.coluna in original) linha[c.coluna] = converter(original[c.coluna], porNome.get(c.coluna)?.udt_name);
     if (op.transformar) linha = await op.transformar(linha, original);
     if (!linha) {
       cont.pular++;

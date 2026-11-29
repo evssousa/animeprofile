@@ -156,8 +156,17 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   por nível; ficha com números (Nível, AP Coins, Rubis, Sequência, Premium) e cartão Economia (totais, check-ins,
   compras, últimos lançamentos). Ensaio local com o pacote real: 171 carteiras (6.473.717 AP Coins, 860 Rubis, 2.613.703
   XP), 854 check-ins, 837 + 350 lançamentos, sem saldo negativo, 4 Premium ativos, 6 compras não concluídas; 14 linhas
-  de contas que já não existiam ficaram de fora. **Falta o dono rodar na produção.**
-  **Próximo: entrega 5 (Coleção, cosméticos, conquistas e missões, migration 020).**
+  de contas que já não existiam ficaram de fora. **Importada na produção pelo dono em 2026-11-29** (somas iguais ao ensaio).
+  **Entrega 5 feita em 2026-11-29:** migration **020** (16 espelhos: figurinhas de cada um, álbuns completos, lista de
+  desejos, catálogos de molduras, emblemas, conquistas, calendário de eventos e missões, molduras, cores, emblemas de
+  nick e emblemas de cada um, conquistas, missões, vencedores do ranking; + `user_equipped`) e etapa **Coleção**
+  (`etapas/colecao.server.ts`, imagens por `cosmeticos.server.ts`), com conferência da soma de figurinhas. Ficha do
+  usuário ganha Coleção (por álbum), Cosméticos (com "Em uso") e Conquistas e missões. Ensaio local com o pacote real:
+  2.235 figurinhas (17.900 no total), 871 conquistas, 2.008 missões, 49 molduras, 18 emblemas, 50 imagens, 13 contas com
+  algo equipado (2 usando algo que não tinham). Na produção só 1 figurinha está fora do catálogo (`sakura-haruno-orpos`,
+  1 dono): resolver no ensaio. **Falta o dono rodar na produção.**
+  Copiador: coluna ausente da linha agora fica com o padrão do banco (antes ia `NULL`).
+  **Próximo: entrega 6 (Social e atividade, migration 021).**
   Testes no Windows: rodar o Vitest a partir de `C:\` maiúsculo (com `c:\` minúsculo ele falha com "reading 'config'").
 - **Depois (Parte B do mesmo plano), quando todos os menus e telas estiverem 100%:** ações na tela Usuários, login de todos,
   e-mails, perfil, abertura, cadastro novo + Segurança, Google.

@@ -135,7 +135,7 @@ describe("etapa Contas", () => {
   it("perfis não roda antes das contas; importar não roda sem ensaio", async () => {
     expect(await motivoRecusa("perfis", "ensaio", "0123456789abcdef@2026-11-29T00:00:00Z")).toMatch(/Importe antes a etapa Contas/);
     expect(await motivoRecusa("contas", "aplicar", "0123456789abcdef@2026-11-29T00:00:00Z")).toMatch(/ensaio antes/);
-    expect(await motivoRecusa("colecao", "ensaio", "x")).toMatch(/próxima entrega/);
+    expect(await motivoRecusa("social", "ensaio", "x")).toMatch(/próxima entrega/);
   });
 
   it("ensaio não grava nada, mas registra conflitos e o resumo", async () => {
@@ -321,5 +321,94 @@ describe("etapa Economia", () => {
     await rodar("economia", "ensaio");
     expect((await rodar("economia", "aplicar")).erro).toBeNull();
     expect(await n("SELECT ap_coins n FROM wallets WHERE user_id = ?", [id(1)])).toBe(999);
+  });
+});
+
+describe("etapa Coleção", () => {
+  const ALBUM = "aaaaaaaa-0000-4000-8000-00000000000a";
+  beforeAll(async () => {
+    await exec("INSERT INTO sticker_albums (id, slug, name, created_at, updated_at) VALUES (?, 'a', 'Álbum A', NOW(3), NOW(3))", [ALBUM]);
+    await exec("INSERT INTO sticker_catalog (id, album_id, name, rarity, created_at, updated_at) VALUES ('s1', ?, 'S1', 'comum', NOW(3), NOW(3)), ('s2', ?, 'S2', 'raro', NOW(3), NOW(3))", [ALBUM, ALBUM]);
+    const png = await sharp({ create: { width: 8, height: 8, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer();
+    mkdirSync(join(dir, "arquivos", "cosmeticos", "frames", "opt"), { recursive: true });
+    mkdirSync(join(dir, "arquivos", "cosmeticos", "post-images", "emblems"), { recursive: true });
+    writeFileSync(join(dir, "arquivos", "cosmeticos", "frames", "opt", "f1.png"), png);
+    writeFileSync(join(dir, "arquivos", "cosmeticos", "post-images", "emblems", "e1.png"), png);
+    const t = "2026-05-01T10:00:00+00:00";
+    jsonl("public.profile_frames", [
+      { id: "f1", label: "Moldura 1", anime: "", description: "", category: "c", tier: "t", price: 10, currency: "ap", image_url: "/frames/opt/f1.png", created_at: t, updated_at: t },
+      { id: "f2", label: "Moldura 2", anime: "", description: "", category: "c", tier: "t", price: 10, currency: "ap", image_url: "/frames/opt/sumiu.png", created_at: t, updated_at: t },
+    ]);
+    jsonl("public.custom_emblem_templates", [{ id: id(90), name: "Fundador", image_url: `https://x.supabase.co/storage/v1/object/public/post-images/emblems/e1.png`, created_by: id(1) }]);
+    jsonl("public.achievements", [{ id: id(91), slug: "a1", name: "A1", description: "d", category: "c", rarity: "r", icon: "Star", requirement_type: "x", requirement_value: 1, image_url: "/__l5e/assets-v1/abc" }]);
+    jsonl("public.event_achievement_calendar", []);
+    jsonl("public.quest_catalog", []);
+    jsonl("public.user_stickers", [
+      { user_id: id(1), sticker_id: "s1", count: 3, first_obtained_at: t, updated_at: t, stars: 0, fragments: 0, favorite: false },
+      { user_id: id(1), sticker_id: "s9", count: 2, first_obtained_at: t, updated_at: t, stars: 0, fragments: 0, favorite: false }, // fora do catálogo
+      { user_id: id(2), sticker_id: "s2", count: 1, first_obtained_at: t, updated_at: t, stars: 1, fragments: 0, favorite: true },
+      { user_id: id(99), sticker_id: "s1", count: 5, first_obtained_at: t, updated_at: t, stars: 0, fragments: 0, favorite: false }, // sem conta
+    ]);
+    jsonl("public.user_album_completions", []);
+    jsonl("public.wishlist", [{ id: id(92), user_id: id(2), sticker_id: "s1", created_at: t }]);
+    jsonl("public.user_profile_frames", [{ user_id: id(1), frame_id: "f1", price_paid: 10, unlocked_at: t }]);
+    jsonl("public.user_name_colors", [{ user_id: id(1), color_id: "dourado", unlocked_at: t, price_paid: 0 }]);
+    jsonl("public.user_nick_emblems", []);
+    jsonl("public.user_custom_emblems", [{ id: id(93), user_id: id(1), template_id: id(90), granted_at: t, is_equipped: true }]);
+    jsonl("public.user_achievements", [{ id: id(94), user_id: id(2), achievement_id: id(91), earned_at: t }]);
+    jsonl("public.user_quest_slots", []);
+    jsonl("public.quest_progress", []);
+    jsonl("public.ranking_week_winners", [{ week_start: "2026-11-02", rank: 1, user_id: id(1), xp: 500, coins: 100, created_at: t }]);
+    jsonl("public.profiles", [
+      { id: id(1), username: "Animeprofile", equipped_frame_id: "f1", equipped_name_color: "dourado", equipped_nick_emblem: null, equipped_custom_emblem_id: id(90), equipped_custom_emblem_ids: [id(90)], created_at: t },
+      { id: id(2), username: "João Silva", equipped_frame_id: "f2", equipped_custom_emblem_ids: [], created_at: t }, // usa sem ter
+      { id: id(4), username: "dupla", equipped_custom_emblem_ids: [], created_at: t }, // nada equipado
+      { id: id(6), username: "Dupla", created_at: t },
+    ]);
+  });
+
+  it("ensaio aponta a figurinha fora do catálogo; importar exige resolver", async () => {
+    const e = await rodar("colecao", "ensaio");
+    expect(e.erro).toBeNull();
+    expect(await n("SELECT COUNT(*) n FROM user_stickers")).toBe(0);
+    const c = (await listarConflitos("pendentes")).filter((x) => x.etapa === "colecao");
+    expect(c.map((x) => [x.tipo, x.origem_id]).sort()).toEqual([["equipado_sem_ter", id(2)], ["sticker_inexistente", "s9"]]);
+    expect(await motivoRecusa("colecao", "aplicar", "0123456789abcdef@2026-11-29T00:00:00Z")).toMatch(/1 conflito/);
+    await resolver(c.find((x) => x.tipo === "sticker_inexistente")!.id, "pular");
+  });
+
+  it("importar: catálogos com imagens, coleção conferida e equipados", async () => {
+    await rodar("colecao", "ensaio");
+    const r = await rodar("colecao", "aplicar");
+    expect(r.erro).toBeNull();
+    expect(await query("SELECT user_id, sticker_id, `count` FROM user_stickers ORDER BY user_id, sticker_id")).toEqual([
+      { user_id: id(1), sticker_id: "s1", count: 3 },
+      { user_id: id(2), sticker_id: "s2", count: 1 },
+    ]);
+    expect(r.resumo.extras).toMatchObject({ figurinhas_total: 4, imagens_ok: 2, imagens_sem_arquivo: 2 });
+    const f = await query<{ id: string; image_url: string }>("SELECT id, image_url FROM profile_frames ORDER BY id");
+    expect(f).toEqual([{ id: "f1", image_url: "/media/cosmeticos/frames/opt/f1.png" }, { id: "f2", image_url: "/frames/opt/sumiu.png" }]);
+    expect(readdirSync(join(media, "cosmeticos", "frames", "opt"))).toEqual(["f1.png"]);
+    expect((await query<{ image_url: string }>("SELECT image_url FROM custom_emblem_templates"))[0].image_url).toBe("/media/cosmeticos/post-images/emblems/e1.png");
+    expect((await query<{ image_url: string | null }>("SELECT image_url FROM achievements"))[0].image_url).toBeNull();
+    const eq = await query<{ user_id: string; equipped_frame_id: string | null; equipped_custom_emblem_ids: unknown }>("SELECT user_id, equipped_frame_id, equipped_custom_emblem_ids FROM user_equipped ORDER BY user_id");
+    expect(eq.map((x) => [x.user_id, x.equipped_frame_id])).toEqual([[id(1), "f1"], [id(2), "f2"]]);
+    expect(json(eq[0].equipped_custom_emblem_ids, [])).toEqual([id(90)]);
+    expect(await n("SELECT COUNT(*) n FROM wishlist")).toBe(1);
+    expect(await n("SELECT COUNT(*) n FROM ranking_week_winners")).toBe(1);
+
+    await rodar("colecao", "ensaio");
+    expect((await rodar("colecao", "aplicar")).erro).toBeNull();
+    expect(await n("SELECT COUNT(*) n FROM user_stickers")).toBe(2);
+  });
+
+  it("ficha mostra coleção, cosméticos e conquistas", async () => {
+    const { ficha } = await import("~/server/admin/usuarios.server");
+    const a = (await ficha(id(1)))!;
+    expect(a.colecao).toMatchObject({ distintas: 1, total: 3, conquistas: 0, vitorias_ranking: 1 });
+    expect(a.colecao!.albuns).toEqual([{ nome: "Álbum A", tem: 1, total: 2, completo: false }]);
+    expect(a.colecao!.molduras).toEqual([{ id: "f1", nome: "Moldura 1", emUso: true }]);
+    expect(a.colecao!.emblemas[0]).toMatchObject({ nome: "Fundador", emUso: true });
+    expect((await ficha(id(2)))!.colecao).toMatchObject({ conquistas: 1, desejos: 1 });
   });
 });

@@ -100,6 +100,16 @@ export type Ficha = {
   social: { seguidores: number; seguindo: number };
   atividade: { comentarios: number; posts_blog: number; comentarios_blog: number };
   bonificacoes: { kind: string; amount: number | null; reason: string | null; created_at: string }[];
+  /** null antes da etapa Coleção */
+  colecao: {
+    distintas: number; total: number; desejos: number;
+    albuns: { nome: string; tem: number; total: number; completo: boolean }[];
+    molduras: { id: string; nome: string; emUso: boolean }[];
+    cores: { id: string; emUso: boolean }[];
+    nicks: { id: string; emUso: boolean }[];
+    emblemas: { id: string; nome: string; imagem: string | null; emUso: boolean }[];
+    conquistas: number; missoes_concluidas: number; vitorias_ranking: number;
+  } | null;
   /** null antes da etapa Economia (ou se a conta não tinha perfil) */
   economia: {
     ap_coins: number; rubis: number; xp: number; level: number; streak_days: number; max_streak_days: number; streak_saves: number;
@@ -149,7 +159,9 @@ export async function ficha(id: string): Promise<Ficha | null> {
       )
     : [];
   const n = (v: unknown) => Number(v ?? 0);
+  const colecao = await fichaColecao(id);
   return {
+    colecao,
     economia: w
       ? {
           ap_coins: n(w.ap_coins), rubis: n(w.rubis), xp: n(w.xp), level: n(w.level), streak_days: n(w.streak_days), max_streak_days: n(w.max_streak_days),
@@ -164,5 +176,45 @@ export async function ficha(id: string): Promise<Ficha | null> {
     social: { seguidores: Number(s.seguidores), seguindo: Number(s.seguindo) },
     atividade: { comentarios: Number(a.comentarios), posts_blog: Number(a.posts_blog), comentarios_blog: Number(a.comentarios_blog) },
     bonificacoes: bonificacoes.map((b) => ({ ...b, amount: b.amount === null ? null : Number(b.amount) })),
+  };
+}
+
+/** Cartões de Coleção, Cosméticos e Conquistas da ficha (null se a etapa Coleção ainda não foi importada). */
+async function fichaColecao(id: string): Promise<Ficha["colecao"]> {
+  const [imp] = await query<{ n: number }>("SELECT COUNT(*) n FROM import_runs WHERE etapa = 'colecao' AND modo = 'aplicar' AND status = 'ok'");
+  if (!Number(imp.n)) return null;
+  const [t] = await query<{ distintas: number; total: number; desejos: number; conquistas: number; missoes: number; vitorias: number }>(
+    `SELECT (SELECT COUNT(*) FROM user_stickers WHERE user_id = ?) distintas, (SELECT COALESCE(SUM(\`count\`), 0) FROM user_stickers WHERE user_id = ?) total,
+            (SELECT COUNT(*) FROM wishlist WHERE user_id = ?) desejos, (SELECT COUNT(*) FROM user_achievements WHERE user_id = ?) conquistas,
+            (SELECT COUNT(*) FROM user_quest_slots WHERE user_id = ? AND claimed = 1) missoes, (SELECT COUNT(*) FROM ranking_week_winners WHERE user_id = ?) vitorias`,
+    [id, id, id, id, id, id],
+  );
+  const albuns = await query<{ nome: string; tem: number; total: number; completo: number }>(
+    `SELECT a.name nome, COUNT(DISTINCT us.sticker_id) tem, (SELECT COUNT(*) FROM sticker_catalog c2 WHERE c2.album_id = a.id) total,
+            EXISTS (SELECT 1 FROM user_album_completions uc WHERE uc.user_id = ? AND uc.album_id = a.id) completo
+       FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id JOIN sticker_albums a ON a.id = c.album_id
+      WHERE us.user_id = ? GROUP BY a.id, a.name ORDER BY a.sort_order, a.name`,
+    [id, id],
+  );
+  const [eq] = await query<{ equipped_frame_id: string | null; equipped_name_color: string | null; equipped_nick_emblem: string | null; equipped_custom_emblem_id: string | null; equipped_custom_emblem_ids: unknown }>(
+    "SELECT equipped_frame_id, equipped_name_color, equipped_nick_emblem, equipped_custom_emblem_id, equipped_custom_emblem_ids FROM user_equipped WHERE user_id = ?",
+    [id],
+  );
+  const emUsoEmblemas = new Set([eq?.equipped_custom_emblem_id, ...json<string[]>(eq?.equipped_custom_emblem_ids, [])].filter(Boolean));
+  const molduras = await query<{ id: string; nome: string | null }>("SELECT u.frame_id id, f.label nome FROM user_profile_frames u LEFT JOIN profile_frames f ON f.id = u.frame_id WHERE u.user_id = ? ORDER BY u.unlocked_at", [id]);
+  const cores = await query<{ id: string }>("SELECT color_id id FROM user_name_colors WHERE user_id = ? ORDER BY unlocked_at", [id]);
+  const nicks = await query<{ id: string }>("SELECT emblem_id id FROM user_nick_emblems WHERE user_id = ? ORDER BY unlocked_at", [id]);
+  const emblemas = await query<{ id: string; nome: string | null; imagem: string | null }>(
+    "SELECT u.template_id id, t.name nome, t.image_url imagem FROM user_custom_emblems u LEFT JOIN custom_emblem_templates t ON t.id = u.template_id WHERE u.user_id = ? ORDER BY u.granted_at",
+    [id],
+  );
+  return {
+    distintas: Number(t.distintas), total: Number(t.total), desejos: Number(t.desejos),
+    albuns: albuns.map((a) => ({ nome: a.nome, tem: Number(a.tem), total: Number(a.total), completo: !!Number(a.completo) })),
+    molduras: molduras.map((m) => ({ id: m.id, nome: m.nome ?? m.id, emUso: m.id === eq?.equipped_frame_id })),
+    cores: cores.map((c) => ({ id: c.id, emUso: c.id === eq?.equipped_name_color })),
+    nicks: nicks.map((c) => ({ id: c.id, emUso: c.id === eq?.equipped_nick_emblem })),
+    emblemas: emblemas.map((e) => ({ id: e.id, nome: e.nome ?? e.id, imagem: e.imagem, emUso: emUsoEmblemas.has(e.id) })),
+    conquistas: Number(t.conquistas), missoes_concluidas: Number(t.missoes), vitorias_ranking: Number(t.vitorias),
   };
 }

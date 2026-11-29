@@ -99,6 +99,8 @@ const EXTRAS: Record<string, string> = {
   nao_confirmados: "e-mail não confirmado", suspensos: "suspensos", fotos_storage_ok: "fotos do site antigo", fotos_google: "fotos do Google",
   fotos_sem_arquivo: "fotos sem arquivo", fotos_falha_download: "fotos do Google que falharam", fotos_invalida: "fotos inválidas",
   soma_ap_coins: "AP Coins no total", soma_rubis: "Rubis no total", soma_xp: "XP no total", saldo_negativo: "saldos negativos",
+  imagens_ok: "imagens de catálogo", imagens_sem_arquivo: "imagens sem arquivo", itens_inexistentes: "itens fora do catálogo",
+  equipado_sem_ter: "equipados sem ter", figurinhas_total: "figurinhas no total",
   premium_ativo: "Premium ativo", premium_vencido: "Premium vencido", compras_nao_concluidas: "compras de Rubis não concluídas",
 };
 
@@ -251,7 +253,7 @@ function ResolverConflito({ c }: { c: Conflito }) {
     return (
       <div className="flex items-center gap-2">
         <span className="text-[0.85rem] font-semibold text-ok">
-          Resolvido: {c.resolucao === "renomear" ? `@${c.valor}` : { pular: "pular", manter: "manter este", aceito: "ok", renomear: "", pendente: "" }[c.resolucao]}
+          Resolvido: {c.resolucao === "renomear" ? `@${c.valor}` : { pular: "pular", manter: "manter este", aceito: c.tipo.endsWith("_inexistente") ? "importar mesmo assim" : "ok", renomear: "", pendente: "" }[c.resolucao]}
         </span>
         <Botao variante="fantasma" ocupado={f.state !== "idle"} onClick={() => enviar("pendente")}>
           Desfazer
@@ -270,7 +272,11 @@ function ResolverConflito({ c }: { c: Conflito }) {
         )}
         {ops.includes("manter") && <Botao ocupado={f.state !== "idle"} onClick={() => enviar("manter")}>Manter este</Botao>}
         {ops.includes("pular") && <Botao variante="fantasma" ocupado={f.state !== "idle"} onClick={() => enviar("pular")}>Pular</Botao>}
-        {ops.includes("aceito") && <Botao variante="fantasma" ocupado={f.state !== "idle"} onClick={() => enviar("aceito")}>Ok, entendi</Botao>}
+        {ops.includes("aceito") && (
+          <Botao variante="fantasma" ocupado={f.state !== "idle"} onClick={() => enviar("aceito")}>
+            {c.tipo.endsWith("_inexistente") ? "Importar mesmo assim" : "Ok, entendi"}
+          </Botao>
+        )}
       </div>
       {f.data?.erro && <p className="text-[0.8rem] text-brand dark:text-glow">{f.data.erro}</p>}
     </div>
@@ -285,6 +291,9 @@ function descreverConflito(c: Conflito) {
     : c.tipo === "email_ja_existe" ? "Já existe uma conta do site novo com este e-mail."
     : c.tipo === "sem_forma_de_entrar" ? "Sem senha do site antigo e sem Google: vai precisar criar senha pelo e-mail na abertura."
     : c.tipo === "banido" ? `Suspenso no antigo até ${d.ate ? dataBR(String(d.ate)) : "?"}; entra como suspenso.`
+    : c.tipo === "sticker_inexistente" ? `A figurinha ${d.item} não está no catálogo do site novo. Pular tira das coleções; importar guarda para conferir depois.`
+    : c.tipo === "item_inexistente" ? `O item ${d.item} não está no catálogo. Pular tira de quem tinha; importar guarda para conferir depois.`
+    : c.tipo === "equipado_sem_ter" ? `Usava ${d.itens} sem ter na coleção: entra como estava.`
     : c.tipo === "saldo_negativo" ? `AP Coins ${d.ap_coins}, Rubis ${d.rubis}, XP ${d.xp}: entra como estava.`
     : c.tipo === "admin_ausente" ? "A conta do e-mail do administrador não tem papel de admin. Ok dá o papel."
     : `${d.motivo ?? ""}${d.sugestao ? ` · sugestão @${d.sugestao}` : ""}`;
