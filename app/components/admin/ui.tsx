@@ -161,6 +161,25 @@ export function Confirmar({ aberto, titulo, texto, botao, tom = "perigo", onConf
   );
 }
 
+/** Barra de progresso com o rótulo da fase e "1.240 de 2.235 · 55%". */
+export function Progresso({ feitos, total, rotulo }: { feitos: number; total: number; rotulo: string }) {
+  const pct = total > 0 ? Math.min(100, Math.round((feitos / total) * 100)) : 0;
+  const fmt = new Intl.NumberFormat("pt-BR");
+  return (
+    <div>
+      <div className="mb-1 flex justify-between gap-3 text-[0.8rem]">
+        <span className="min-w-0 truncate">{rotulo}</span>
+        <span className="shrink-0 text-ink-soft tabular-nums">
+          {fmt.format(feitos)} de {fmt.format(total)} · {pct}%
+        </span>
+      </div>
+      <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={rotulo} className="h-2 overflow-hidden rounded-full bg-sunken">
+        <div className="h-full rounded-full bg-brand transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
 /** Tabela que nunca rola para o lado: no computador é `table`; abaixo de 640 px vira lista de cartões com "rótulo: valor". */
 export function Tabela({ colunas, linhas, vazio }: { colunas: { rotulo: string; alinhar?: "dir" }[]; linhas: ReactNode[][]; vazio?: ReactNode }) {
   if (!linhas.length) return <>{vazio ?? null}</>;

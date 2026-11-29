@@ -72,6 +72,8 @@ while IFS="$(printf '\t')" read -r T ETAPA DEST; do
     public.user_consents)
       COLS=$($P -d imp -At -c "select string_agg(quote_ident(column_name), ', ' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name='user_consents' and column_name not in ('ip','ip_address','user_agent')")
       SEL="select $COLS from public.user_consents" ;;
+    # Só as não lidas e sem ligação com recursos que saíram (feed, fórum, comunidades).
+    public.notifications) SEL="select id, user_id, actor_id, type, post_id, read_at, created_at, message from public.notifications where read_at is null and feed_post_id is null and forum_thread_id is null and forum_post_id is null and community_id is null and community_topic_id is null and community_reply_id is null and community_poll_id is null and community_testimonial_id is null and community_invite_id is null" ;;
     *) SEL="select * from $T" ;;
   esac
   $P -d imp -At -c "select row_to_json(t)::text from ($SEL) t" -o "/work/pacote/tabelas/$T.jsonl"

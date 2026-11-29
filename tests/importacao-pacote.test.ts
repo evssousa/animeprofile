@@ -12,7 +12,7 @@ beforeAll(() => {
   mkdirSync(join(dir, "tabelas"));
   mkdirSync(join(dir, "arquivos", "profile-media", "u1"), { recursive: true });
   writeFileSync(join(dir, "manifest.json"), JSON.stringify({ versao: 1, dump: "x.backup", dump_sha256: "abcdef0123456789ffff", dump_data: "2026-11-15", gerado_em: "2026-11-29T20:00:00Z" }));
-  writeFileSync(join(dir, "tabelas.txt"), "auth.users\tcontas\timportar\npublic.profiles\tperfis\timportar\npublic.otaku_rooms\tarquivo\tarquivar\n");
+  writeFileSync(join(dir, "tabelas.txt"), "auth.users\tcontas\timportar\npublic.profiles\tperfis\timportar\npublic.chat_pins\tsocial\timportar\n");
   writeFileSync(join(dir, "tabelas", "auth.users.jsonl"), '{"id":"u1","email":"a@example.com"}\n{"id":"u2","email":"b@example.com"}\n');
   writeFileSync(join(dir, "tabelas", "public.profiles.jsonl"), '{"id":"u1","username":"fulano","bio":"linha\\ncom quebra"}\n');
   writeFileSync(join(dir, "arquivos", "profile-media", "u1", "a.webp"), "12345");
@@ -33,7 +33,7 @@ describe("pacote de importação", () => {
     expect(p.tabelas.map((t) => [t.tabela, t.etapa, t.destino, t.linhas])).toEqual([
       ["auth.users", "contas", "importar", 2],
       ["public.profiles", "perfis", "importar", 1],
-      ["public.otaku_rooms", "arquivo", "arquivar", null],
+      ["public.chat_pins", "social", "importar", null],
     ]);
     expect(p.tabelas[1].colunas).toEqual(["id", "username", "bio"]);
     expect(p.buckets).toEqual([{ bucket: "profile-media", arquivos: 1, bytes: 5 }]);

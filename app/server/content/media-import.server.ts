@@ -45,15 +45,17 @@ const OWN_KEY = /^[a-f0-9]{24}$/;
  * Imagens próprias (robô e painel): /media/<pasta>/<24 hex>.webp e <24 hex>-640.webp. O nome vem do sha1 (do endereço da fonte,
  * no robô; do conteúdo, no painel), então repetir não duplica. Devolve o endereço público da imagem principal.
  */
-export async function saveOwnMedia(pasta: "robo" | "painel", key: string, main: Buffer, thumb: Buffer): Promise<string> {
+export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil", key: string, main: Buffer, thumb?: Buffer): Promise<string> {
   if (!OWN_KEY.test(key)) throw new MediaError("chave inválida");
-  for (const b of [main, thumb]) {
+  for (const b of thumb ? [main, thumb] : [main]) {
     if (b.length > MAX_MEDIA_BYTES) throw new MediaError("arquivo grande demais");
     if (b.length < 12 || b.toString("latin1", 0, 4) !== "RIFF" || b.toString("latin1", 8, 12) !== "WEBP") throw new MediaError("não é WebP");
   }
   const dir = join(mediaDir(), pasta);
   await mkdir(dir, { recursive: true });
-  for (const [name, bytes] of [[`${key}.webp`, main], [`${key}-640.webp`, thumb]] as const) {
+  const arquivos: [string, Buffer][] = [[`${key}.webp`, main]];
+  if (thumb) arquivos.push([`${key}-640.webp`, thumb]);
+  for (const [name, bytes] of arquivos) {
     const target = join(dir, name);
     const tmp = `${target}.${randomUUID()}.tmp`;
     await writeFile(tmp, bytes);

@@ -1,64 +1,201 @@
-// Importação do site antigo (/admin/importacao), docs/plano-contas-fase2.md. Entrega 1: só leitura — o que o pacote
-// (cópia de 15/11) traz para cada etapa. Ensaio e importação chegam a partir da entrega 2. Nada aqui mostra dado pessoal.
-import { Check, Download, FlaskConical, PackageOpen } from "lucide-react";
+// Importação do site antigo (/admin/importacao), docs/plano-contas-fase2.md. Cada etapa tem ensaio (roda tudo e desfaz
+// no fim) e importação (grava e confere). Conflitos e log em abas. Nenhum dado pessoal inteiro aparece aqui.
+import { useEffect, useState } from "react";
+import { Link, useFetcher, useRevalidator } from "react-router";
+import { Check, CheckCircle2, Download, FlaskConical, Loader2, PackageOpen, Wand2 } from "lucide-react";
+import { z } from "zod";
 import type { Route } from "./+types/importacao";
-import { Abas, Aviso, Botao, Cabecalho, Cartao, Numero, Selo, Tabela, Vazio } from "~/components/admin/ui";
+import { Abas, Aviso, Botao, Cabecalho, Cartao, Confirmar, Numero, Progresso, Selo, Tabela, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { ETAPAS, type Etapa } from "~/server/importacao/etapas";
+import { aceitarSugestoes, contarConflitos, listarConflitos, resolver, ResolucaoInvalida, type Conflito } from "~/server/importacao/conflitos.server";
+import { RESOLUCOES, ROTULO_CONFLITO } from "~/server/importacao/conflitos-tipos";
+import { ETAPAS, etapaValida, type Etapa, type EtapaId } from "~/server/importacao/etapas";
+import { idCurto } from "~/server/importacao/mascara";
 import { lerPacote, type Pacote } from "~/server/importacao/pacote.server";
 import { resumoImportacao, type ResumoImportacao } from "~/server/importacao/resumo.server";
+import {
+  etapaDisponivel, execucoes, ImportacaoRecusada, iniciar, lerLog, motivoRecusa, rodandoAgora, ultimosResultados,
+  type EstadoExecucao, type Resultado,
+} from "~/server/importacao/runner.server";
 
 export const meta = () => adminMeta("Importação");
 
-const ENTREGA_ATUAL = 1;
+const ABAS = ["etapas", "conflitos", "log", "pacote"] as const;
+type Aba = (typeof ABAS)[number];
+
+const curto = (e: unknown) => String((e as Error)?.message ?? e).replace(/\/[^\s:]+/g, "").slice(0, 160);
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
-  const aba = new URL(request.url).searchParams.get("aba") === "pacote" ? "pacote" : "etapas";
+  const url = new URL(request.url);
+  const aba: Aba = (ABAS as readonly string[]).includes(url.searchParams.get("aba") ?? "") ? (url.searchParams.get("aba") as Aba) : "etapas";
   let pacote: Pacote | null = null;
   let erroPacote: string | null = null;
   try {
     pacote = await lerPacote();
   } catch (e) {
-    erroPacote = String((e as Error)?.message ?? e).replace(/\/[^\s:]+/g, "").slice(0, 160);
+    erroPacote = curto(e);
     console.error(`[importacao] pacote: ${erroPacote}`);
   }
-  let resumo: ResumoImportacao | null = null;
   try {
-    resumo = await resumoImportacao();
+    const [resumo, resultados, rodando, nConflitos] = await Promise.all([resumoImportacao(), ultimosResultados(), rodandoAgora(), contarConflitos()]);
+    const motivos: Partial<Record<EtapaId, { ensaio: string | null; aplicar: string | null }>> = {};
+    for (const e of ETAPAS) {
+      if (!etapaDisponivel(e.id)) continue;
+      motivos[e.id] = { ensaio: await motivoRecusa(e.id, "ensaio", pacote?.id ?? null), aplicar: await motivoRecusa(e.id, "aplicar", pacote?.id ?? null) };
+    }
+    const filtro = (["pendentes", "resolvidos", "todos"] as const).find((f) => f === url.searchParams.get("filtro")) ?? "pendentes";
+    const conflitos = aba === "conflitos" ? await listarConflitos(filtro) : [];
+    const runs = aba === "log" ? await execucoes() : [];
+    const runLog = Number(url.searchParams.get("run")) || runs[0]?.id || 0;
+    const soAvisos = url.searchParams.get("so") === "avisos";
+    const log = aba === "log" && runLog ? await lerLog(runLog, { soAvisos }) : [];
+    return { aba, pacote, erroPacote, resumo, resultados, rodando, nConflitos, motivos, filtro, conflitos, runs, runLog, soAvisos, log, erroBanco: null };
   } catch (e) {
-    console.error(`[importacao] resumo: ${String((e as Error)?.message ?? e).slice(0, 160)}`);
+    console.error(`[importacao] banco: ${curto(e)}`);
+    return { aba, pacote, erroPacote, resumo: null, resultados: {}, rodando: null, nConflitos: { pendentes: 0, resolvidos: 0 }, motivos: {}, filtro: "pendentes" as const, conflitos: [], runs: [], runLog: 0, soAvisos: false, log: [], erroBanco: curto(e) };
   }
-  return { aba, pacote, erroPacote, resumo };
+}
+
+const Acao = z.discriminatedUnion("intent", [
+  z.object({ intent: z.enum(["ensaiar", "importar"]), etapa: z.string().refine(etapaValida) }),
+  z.object({ intent: z.literal("resolver"), id: z.coerce.number().int().positive(), resolucao: z.enum(["pendente", "pular", "renomear", "manter", "aceito"]), valor: z.string().max(40).optional() }),
+  z.object({ intent: z.literal("aceitar_sugestoes") }),
+]);
+
+type Resp = { ok: boolean; erro?: string; runId?: number; msg?: string };
+
+export async function action({ request }: Route.ActionArgs): Promise<Resp> {
+  const viewer = await requireAdmin(request);
+  const p = Acao.safeParse(Object.fromEntries(await request.formData()));
+  if (!p.success) return { ok: false, erro: "Pedido inválido." };
+  const a = p.data;
+  try {
+    if (a.intent === "ensaiar" || a.intent === "importar") return { ok: true, runId: await iniciar(a.etapa as EtapaId, a.intent === "ensaiar" ? "ensaio" : "aplicar", viewer.id) };
+    if (a.intent === "resolver") {
+      await resolver(a.id, a.resolucao, a.valor);
+      return { ok: true };
+    }
+    return { ok: true, msg: `${await aceitarSugestoes()} sugestão(ões) aceita(s).` };
+  } catch (e) {
+    if (e instanceof ImportacaoRecusada || e instanceof ResolucaoInvalida) return { ok: false, erro: e.message };
+    console.error(`[importacao] ação ${a.intent}: ${curto(e)}`);
+    return { ok: false, erro: "Não deu certo agora. Tente de novo." };
+  }
 }
 
 const fmt = new Intl.NumberFormat("pt-BR");
-const dataBR = (iso: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(iso));
-const ddmm = (iso: string) => dataBR(iso).slice(0, 5);
+const brt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("pt-BR", { ...o, timeZone: "America/Sao_Paulo" }).format(new Date(iso.includes("T") ? iso : `${iso.replace(" ", "T")}Z`));
+const dataBR = (iso: string) => brt(iso, { day: "2-digit", month: "2-digit", year: "numeric" });
+const ddmm = (iso: string) => brt(iso, { day: "2-digit", month: "2-digit" });
+const hora = (iso: string) => brt(iso, { hour: "2-digit", minute: "2-digit" });
 const mb = (b: number) => `${fmt.format(Math.round(b / 1048576))} MB`;
+const nomeCurto = (t: string) => t.replace(/^public\./, "");
+const titulo = (id: string) => ETAPAS.find((e) => e.id === id)?.titulo ?? id;
 
-function nomeCurto(tabela: string) {
-  return tabela.replace(/^public\./, "");
+const EXTRAS: Record<string, string> = {
+  com_senha: "só senha", so_google: "só Google", senha_e_google: "senha e Google", sem_forma_de_entrar: "sem forma de entrar",
+  nao_confirmados: "e-mail não confirmado", suspensos: "suspensos", fotos_storage_ok: "fotos do site antigo", fotos_google: "fotos do Google",
+  fotos_sem_arquivo: "fotos sem arquivo", fotos_falha_download: "fotos do Google que falharam", fotos_invalida: "fotos inválidas",
+};
+
+/** Consulta o andamento enquanto roda; no fim, recarrega a tela. */
+function useAndamento(runId: number | null) {
+  const [e, setE] = useState<EstadoExecucao | null>(null);
+  const rev = useRevalidator();
+  useEffect(() => {
+    if (!runId) return;
+    let vivo = true;
+    const t = setInterval(async () => {
+      const r = await fetch(`/admin/importacao/estado?run=${runId}`, { cache: "no-store" }).then((x) => (x.ok ? x.json() : null), () => null);
+      if (!vivo || !r) return;
+      setE(r);
+      if (r.status !== "rodando") {
+        clearInterval(t);
+        rev.revalidate();
+      }
+    }, 1500);
+    return () => {
+      vivo = false;
+      clearInterval(t);
+    };
+  }, [runId]); // eslint-disable-line react-hooks/exhaustive-deps
+  return e;
 }
 
-function EtapaCartao({ etapa, n, pacote, resumo, ultima }: { etapa: Etapa; n: number; pacote: Pacote | null; resumo: ResumoImportacao | null; ultima: boolean }) {
-  const r = resumo?.ultimas[etapa.id];
-  const importada = r?.aplicar?.status === "ok";
+function ResultadoEtapa({ r }: { r: Resultado }) {
+  const linhas = Object.entries(r.tabelas).map(([t, c]) => [t, fmt.format(c.origem), fmt.format(c.criar), fmt.format(c.atualizar), fmt.format(c.pular), fmt.format(c.orfaos), fmt.format(c.conflitos)]);
+  const extras = Object.entries(r.extras).filter(([, v]) => v > 0);
+  const dur = r.finished_at ? Math.max(1, Math.round((new Date(`${r.finished_at.replace(" ", "T")}Z`).getTime() - new Date(`${r.started_at.replace(" ", "T")}Z`).getTime()) / 1000)) : null;
+  return (
+    <details open className="mt-3 border-t border-line pt-3">
+      <summary className="cursor-pointer text-[0.85rem] font-semibold">
+        Último resultado: {r.modo === "ensaio" ? "ensaio" : "importação"}, {ddmm(r.started_at)} {hora(r.started_at)}
+        {dur !== null && `, ${dur} s`}
+      </summary>
+      {r.modo === "ensaio" && r.status === "ok" && <p className="mt-2 text-[0.85rem] text-info">Ensaio: nada foi gravado.</p>}
+      {linhas.length > 0 && (
+        <div className="mt-2">
+          <Tabela
+            colunas={[{ rotulo: "Destino" }, { rotulo: "Origem", alinhar: "dir" }, { rotulo: "Criar", alinhar: "dir" }, { rotulo: "Atualizar", alinhar: "dir" }, { rotulo: "Pular", alinhar: "dir" }, { rotulo: "Órfãos", alinhar: "dir" }, { rotulo: "Conflitos", alinhar: "dir" }]}
+            linhas={linhas}
+          />
+        </div>
+      )}
+      {extras.length > 0 && <p className="mt-2 text-[0.8rem] text-ink-soft">{extras.map(([k, v]) => `${fmt.format(v)} ${EXTRAS[k] ?? k}`).join(" · ")}</p>}
+      {r.status === "ok" ? (
+        r.modo === "aplicar" && (
+          <p className="mt-2 flex items-center gap-1.5 text-[0.85rem] font-semibold text-ok">
+            <CheckCircle2 className="size-4" aria-hidden /> Conferência bateu em todas as tabelas
+          </p>
+        )
+      ) : (
+        <div className="mt-2">
+          <Aviso tom="erro">
+            {r.erro ?? "Erro."}{" "}
+            <Link to={`/admin/importacao?aba=log&run=${r.id}`} className="font-bold underline">
+              Ver no log
+            </Link>
+          </Aviso>
+        </div>
+      )}
+    </details>
+  );
+}
+
+function EtapaCartao({ etapa, n, ultima, pacote, resumo, resultado, motivos, rodando, onRodar, ocupado }: {
+  etapa: Etapa; n: number; ultima: boolean; pacote: Pacote | null; resumo: ResumoImportacao | null; resultado?: Resultado;
+  motivos?: { ensaio: string | null; aplicar: string | null }; rodando: EstadoExecucao | null; onRodar: (e: Etapa, modo: "ensaiar" | "importar") => void; ocupado: boolean;
+}) {
+  const importada = resumo?.ultimas[etapa.id]?.aplicar?.status === "ok";
+  const aqui = rodando?.etapa === etapa.id && rodando.status === "rodando";
   const fontes = pacote?.tabelas.filter((t) => t.etapa === etapa.id) ?? [];
-  const disponivel = etapa.entrega <= ENTREGA_ATUAL;
-  const selo = importada ? (
-    <Selo tom="ok">Importada {ddmm(r!.aplicar!.started_at)}</Selo>
-  ) : !disponivel ? (
+  const ensaioOk = resultado?.modo === "ensaio" && resultado.status === "ok";
+  const comConflito = ensaioOk && Object.values(resultado!.tabelas).some((c) => c.conflitos > 0);
+  const selo = aqui ? (
+    <Selo tom="erro">Rodando</Selo>
+  ) : !motivos ? (
     <Selo>Chega na entrega {etapa.entrega}</Selo>
+  ) : resultado?.status === "erro" ? (
+    <Selo tom="erro">Erro</Selo>
+  ) : importada && resultado?.modo === "aplicar" ? (
+    <Selo tom="ok">Importada {ddmm(resumo!.ultimas[etapa.id]!.aplicar!.started_at)}</Selo>
+  ) : ensaioOk ? (
+    <Selo tom={comConflito ? "aviso" : "info"}>{comConflito ? "Ensaio com conflitos" : "Ensaio ok"}</Selo>
+  ) : importada ? (
+    <Selo tom="ok">Importada {ddmm(resumo!.ultimas[etapa.id]!.aplicar!.started_at)}</Selo>
+  ) : motivos.ensaio?.startsWith("Importe antes") ? (
+    <Selo>Depois de {titulo(etapa.depende!)}</Selo>
   ) : (
     <Selo>Ainda não rodada</Selo>
   );
+  const circulo = aqui ? "bg-brand text-brand-ink" : importada ? "bg-ok text-white" : ensaioOk ? "bg-info-soft text-info" : "bg-sunken text-ink-soft";
   return (
     <li className="relative flex gap-3 sm:gap-4">
       {!ultima && <span aria-hidden className="absolute top-8 bottom-[-1rem] left-[13px] w-0.5 bg-line sm:left-[15px]" />}
-      <span className={`relative grid size-7 shrink-0 place-items-center rounded-full text-[0.9rem] font-extrabold sm:size-8 ${importada ? "bg-ok text-white" : "bg-sunken text-ink-soft"}`}>
-        {importada ? <Check className="size-4" aria-label="importada" /> : n}
+      <span className={`relative grid size-7 shrink-0 place-items-center rounded-full text-[0.9rem] font-extrabold sm:size-8 ${circulo}`}>
+        {aqui ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-label="rodando" /> : importada ? <Check className="size-4" aria-label="importada" /> : n}
       </span>
       <Cartao className="min-w-0 flex-1">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -72,34 +209,100 @@ function EtapaCartao({ etapa, n, pacote, resumo, ultima }: { etapa: Etapa; n: nu
                 {fontes.map((t, i) => (
                   <span key={t.tabela}>
                     {i > 0 && " · "}
-                    <span className={t.linhas === null ? "line-through" : ""} title={t.linhas === null ? "não está no pacote" : t.destino === "arquivar" ? "guardada como veio" : undefined}>
+                    <span className={t.linhas === null ? "line-through" : ""} title={t.linhas === null ? "não está no pacote" : undefined}>
                       {nomeCurto(t.tabela)} {t.linhas === null ? "" : fmt.format(t.linhas)}
-                      {t.destino === "arquivar" && " (arquivo)"}
                     </span>
                   </span>
                 ))}
               </p>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
-            <Botao icone={FlaskConical} disabled title={`Chega na entrega ${etapa.entrega}`}>
-              Ensaiar
-            </Botao>
-            <Botao variante="primario" icone={Download} disabled title={`Chega na entrega ${etapa.entrega}`}>
-              Importar
-            </Botao>
-          </div>
+          {!aqui && (
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+              <Botao icone={FlaskConical} disabled={!motivos || !!motivos.ensaio || ocupado} title={motivos?.ensaio ?? (!motivos ? `Chega na entrega ${etapa.entrega}` : undefined)} onClick={() => onRodar(etapa, "ensaiar")}>
+                Ensaiar
+              </Botao>
+              <Botao variante="primario" icone={Download} disabled={!motivos || !!motivos.aplicar || ocupado} title={motivos?.aplicar ?? (!motivos ? `Chega na entrega ${etapa.entrega}` : undefined)} onClick={() => onRodar(etapa, "importar")}>
+                Importar
+              </Botao>
+            </div>
+          )}
         </div>
+        {aqui && (
+          <div className="mt-3">
+            <Progresso feitos={rodando!.feitos} total={rodando!.total} rotulo={rodando!.fase ?? "Rodando"} />
+            <p className="mt-1.5 text-[0.8rem] text-ink-soft">Pode sair desta tela; a importação continua.</p>
+          </div>
+        )}
+        {!aqui && resultado && <ResultadoEtapa r={resultado} />}
       </Cartao>
     </li>
   );
 }
 
+function ResolverConflito({ c }: { c: Conflito }) {
+  const f = useFetcher<Resp>();
+  const [valor, setValor] = useState(c.valor ?? "");
+  const enviar = (resolucao: string, v?: string) => f.submit({ intent: "resolver", id: String(c.id), resolucao, ...(v !== undefined ? { valor: v } : {}) }, { method: "post" });
+  const ops = RESOLUCOES[c.tipo] ?? [];
+  if (c.resolucao !== "pendente")
+    return (
+      <div className="flex items-center gap-2">
+        <span className="text-[0.85rem] font-semibold text-ok">
+          Resolvido: {c.resolucao === "renomear" ? `@${c.valor}` : { pular: "pular", manter: "manter este", aceito: "ok", renomear: "", pendente: "" }[c.resolucao]}
+        </span>
+        <Botao variante="fantasma" ocupado={f.state !== "idle"} onClick={() => enviar("pendente")}>
+          Desfazer
+        </Botao>
+      </div>
+    );
+  return (
+    <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
+      <div className="flex flex-wrap gap-2">
+        {ops.includes("renomear") && (
+          <form className="flex gap-2" onSubmit={(e) => (e.preventDefault(), enviar("renomear", valor))}>
+            <label className="sr-only" htmlFor={`v${c.id}`}>Novo @</label>
+            <input id={`v${c.id}`} value={valor} onChange={(e) => setValor(e.target.value)} maxLength={20} className="h-10 w-[180px] rounded-full border border-line bg-surface px-3 text-[0.9rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link max-sm:flex-1 max-sm:text-[16px]" />
+            <Botao type="submit" ocupado={f.state !== "idle"}>Usar</Botao>
+          </form>
+        )}
+        {ops.includes("manter") && <Botao ocupado={f.state !== "idle"} onClick={() => enviar("manter")}>Manter este</Botao>}
+        {ops.includes("pular") && <Botao variante="fantasma" ocupado={f.state !== "idle"} onClick={() => enviar("pular")}>Pular</Botao>}
+        {ops.includes("aceito") && <Botao variante="fantasma" ocupado={f.state !== "idle"} onClick={() => enviar("aceito")}>Ok, entendi</Botao>}
+      </div>
+      {f.data?.erro && <p className="text-[0.8rem] text-brand dark:text-glow">{f.data.erro}</p>}
+    </div>
+  );
+}
+
+function descreverConflito(c: Conflito) {
+  const d = c.detalhe as Record<string, string | number | null>;
+  const quem = [d.username ? `@${d.username}` : null, d.email ?? null, `id ${idCurto(c.origem_id)}`].filter(Boolean).join(" · ");
+  const det =
+    c.tipo === "email_duplicado" ? `${d.contas} contas com este e-mail; criada ${d.criada ? ddmm(String(d.criada)) : "?"}, último acesso ${d.ultimo_acesso ? ddmm(String(d.ultimo_acesso)) : "nunca"}`
+    : c.tipo === "email_ja_existe" ? "Já existe uma conta do site novo com este e-mail."
+    : c.tipo === "sem_forma_de_entrar" ? "Sem senha do site antigo e sem Google: vai precisar criar senha pelo e-mail na abertura."
+    : c.tipo === "banido" ? `Suspenso no antigo até ${d.ate ? dataBR(String(d.ate)) : "?"}; entra como suspenso.`
+    : c.tipo === "admin_ausente" ? "A conta do e-mail do administrador não tem papel de admin. Ok dá o papel."
+    : `${d.motivo ?? ""}${d.sugestao ? ` · sugestão @${d.sugestao}` : ""}`;
+  return { quem, det };
+}
+
 export default function Importacao({ loaderData }: Route.ComponentProps) {
-  const { aba, pacote, erroPacote, resumo } = loaderData;
+  const { aba, pacote, erroPacote, resumo, resultados, rodando, nConflitos, motivos, filtro, conflitos, runs, runLog, soAvisos, log, erroBanco } = loaderData;
+  const rodar = useFetcher<Resp>();
+  const sugestoes = useFetcher<Resp>();
+  const [confirmar, setConfirmar] = useState<Etapa | null>(null);
+  const runAtivo = rodar.data?.runId ?? (rodando?.status === "rodando" ? rodando.id : null);
+  const andamento = useAndamento(runAtivo);
+  const atual = andamento ?? rodando;
+  const ocupado = rodar.state !== "idle" || atual?.status === "rodando";
   const feitas = ETAPAS.filter((e) => resumo?.ultimas[e.id]?.aplicar?.status === "ok");
-  const ultimaFeita = feitas.at(-1);
   const contasOrigem = pacote?.tabelas.find((t) => t.tabela === "auth.users")?.linhas ?? null;
+  const conflitosEtapa = ETAPAS.filter((e) => conflitos.some((c) => c.etapa === e.id));
+
+  const onRodar = (e: Etapa, modo: "ensaiar" | "importar") => (modo === "importar" ? setConfirmar(e) : rodar.submit({ intent: "ensaiar", etapa: e.id }, { method: "post" }));
+  const linhasEtapa = (e: Etapa) => pacote?.tabelas.filter((t) => t.etapa === e.id).reduce((s, t) => s + (t.linhas ?? 0), 0) ?? 0;
 
   return (
     <div className="space-y-5">
@@ -109,10 +312,14 @@ export default function Importacao({ loaderData }: Route.ComponentProps) {
       />
 
       {erroPacote && <Aviso tom="erro">Não deu para ler o pacote: {erroPacote}.</Aviso>}
-      {!resumo && <Aviso tom="erro">Não deu para ler o andamento da importação no banco agora.</Aviso>}
+      {erroBanco && <Aviso tom="erro">Não deu para ler o andamento da importação no banco agora.</Aviso>}
+      {rodar.data?.erro && <Aviso tom="erro">{rodar.data.erro}</Aviso>}
       {resumo && resumo.conflitos.bloqueiam > 0 && (
         <Aviso>
-          <strong>{fmt.format(resumo.conflitos.bloqueiam)} conflitos</strong> impedem importar.
+          <strong>{fmt.format(resumo.conflitos.bloqueiam)} conflito(s)</strong> impedem importar.{" "}
+          <Link to="/admin/importacao?aba=conflitos" className="font-bold underline">
+            Resolver
+          </Link>
         </Aviso>
       )}
 
@@ -121,11 +328,12 @@ export default function Importacao({ loaderData }: Route.ComponentProps) {
           escuro
           rotulo="Contas no banco"
           valor={resumo ? fmt.format(resumo.contas.total) : "—"}
-          sub={contasOrigem !== null ? `de ${fmt.format(contasOrigem)} no site antigo` : undefined}
+          sub={resumo && contasOrigem !== null ? `de ${fmt.format(contasOrigem)} · ${fmt.format(resumo.contas.comSenha)} com senha · ${fmt.format(resumo.contas.soGoogle)} só Google` : undefined}
         />
-        <Numero rotulo="Etapas importadas" valor={`${feitas.length} de ${ETAPAS.length}`} sub={ultimaFeita ? `última: ${ultimaFeita.titulo}` : "nenhuma ainda"} />
+        <Numero rotulo="Etapas importadas" valor={`${feitas.length} de ${ETAPAS.length}`} sub={feitas.at(-1) ? `última: ${feitas.at(-1)!.titulo}` : "nenhuma ainda"} />
         <Numero
           rotulo="Conflitos pendentes"
+          href="/admin/importacao?aba=conflitos"
           valor={<span className={resumo && resumo.conflitos.pendentes > 0 ? "text-warn" : ""}>{resumo ? fmt.format(resumo.conflitos.pendentes) : "—"}</span>}
           sub={resumo ? `${fmt.format(resumo.conflitos.bloqueiam)} bloqueiam` : undefined}
         />
@@ -140,51 +348,170 @@ export default function Importacao({ loaderData }: Route.ComponentProps) {
         ativo={aba}
         itens={[
           { id: "etapas", rotulo: "Etapas", href: "/admin/importacao" },
+          { id: "conflitos", rotulo: "Conflitos", href: "/admin/importacao?aba=conflitos", n: nConflitos.pendentes },
+          { id: "log", rotulo: "Log", href: "/admin/importacao?aba=log" },
           { id: "pacote", rotulo: "Pacote", href: "/admin/importacao?aba=pacote", n: pacote?.tabelas.length },
         ]}
       />
 
-      {!pacote && !erroPacote ? (
-        <Cartao>
-          <Vazio icone={PackageOpen} titulo="Nenhum pacote encontrado" texto="O pacote é gerado na VPS a partir da cópia de 15/11 (docs/plano-contas-fase2.md, passos 1.1 e 1.2)." />
-        </Cartao>
-      ) : aba === "etapas" ? (
-        <ol className="space-y-4">
-          {ETAPAS.map((e, i) => (
-            <EtapaCartao key={e.id} etapa={e} n={i + 1} pacote={pacote} resumo={resumo} ultima={i === ETAPAS.length - 1} />
-          ))}
-        </ol>
-      ) : (
-        pacote && (
+      {aba === "etapas" &&
+        (!pacote && !erroPacote ? (
           <Cartao>
-            <Tabela
-              colunas={[{ rotulo: "Tabela do antigo" }, { rotulo: "Etapa" }, { rotulo: "Destino" }, { rotulo: "Linhas", alinhar: "dir" }, { rotulo: "Colunas", alinhar: "dir" }]}
-              linhas={pacote.tabelas.map((t) => [
-                nomeCurto(t.tabela),
-                ETAPAS.find((e) => e.id === t.etapa)?.titulo ?? t.etapa,
-                t.destino === "importar" ? "Importar" : "Arquivar",
-                t.linhas === null ? <span className="text-ink-soft">ausente</span> : fmt.format(t.linhas),
-                t.colunas.length ? (
-                  <details>
-                    <summary className="cursor-pointer tabular-nums">{t.colunas.length}</summary>
-                    <p className="mt-1 text-left text-[0.75rem] text-ink-soft [overflow-wrap:anywhere]">{t.colunas.join(", ")}</p>
-                  </details>
-                ) : (
-                  0
-                ),
-              ])}
-            />
-            <div className="mt-4 space-y-1 border-t border-line pt-3 text-[0.8rem] text-ink-soft">
-              {pacote.buckets.map((b) => (
-                <p key={b.bucket}>
-                  Arquivos em <span className="font-semibold text-ink">{b.bucket}</span>: {fmt.format(b.arquivos)} ({mb(b.bytes)})
-                </p>
-              ))}
-              <p className="font-mono text-[0.75rem] [overflow-wrap:anywhere]">{pacote.id}</p>
-            </div>
+            <Vazio icone={PackageOpen} titulo="Nenhum pacote encontrado" texto="O pacote é gerado na VPS a partir da cópia de 15/11 (docs/plano-contas-fase2.md, passos 1.1 e 1.2)." />
           </Cartao>
-        )
+        ) : (
+          <ol className="space-y-4">
+            {ETAPAS.map((e, i) => (
+              <EtapaCartao
+                key={e.id}
+                etapa={e}
+                n={i + 1}
+                ultima={i === ETAPAS.length - 1}
+                pacote={pacote}
+                resumo={resumo}
+                resultado={(resultados as Partial<Record<EtapaId, Resultado>>)[e.id]}
+                motivos={(motivos as Partial<Record<EtapaId, { ensaio: string | null; aplicar: string | null }>>)[e.id]}
+                rodando={atual}
+                onRodar={onRodar}
+                ocupado={ocupado}
+              />
+            ))}
+          </ol>
+        ))}
+
+      {aba === "conflitos" && (
+        <Cartao
+          acao={
+            conflitos.some((c) => c.resolucao === "pendente" && c.tipo.startsWith("username")) && (
+              <Botao icone={Wand2} ocupado={sugestoes.state !== "idle"} onClick={() => sugestoes.submit({ intent: "aceitar_sugestoes" }, { method: "post" })}>
+                Aceitar sugestões
+              </Botao>
+            )
+          }
+          titulo="Conflitos"
+          dica="Resolvidos valem para as próximas execuções. Depois de resolver, rode o ensaio de novo."
+        >
+          <div className="mb-3 flex flex-wrap gap-2">
+            {(["pendentes", "resolvidos", "todos"] as const).map((f) => (
+              <Link
+                key={f}
+                to={`/admin/importacao?aba=conflitos&filtro=${f}`}
+                aria-current={f === filtro ? "page" : undefined}
+                className={`inline-flex h-9 items-center rounded-full px-3 text-[0.85rem] font-semibold ${f === filtro ? "bg-ink text-paper" : "border border-line text-ink-soft hover:text-ink"}`}
+              >
+                {{ pendentes: `Pendentes ${fmt.format(nConflitos.pendentes)}`, resolvidos: `Resolvidos ${fmt.format(nConflitos.resolvidos)}`, todos: "Todos" }[f]}
+              </Link>
+            ))}
+          </div>
+          {sugestoes.data?.msg && <p className="mb-2 text-[0.85rem] text-ok">{sugestoes.data.msg}</p>}
+          {!conflitos.length ? (
+            <Vazio icone={CheckCircle2} titulo={filtro === "pendentes" ? "Nenhum conflito pendente" : "Nada aqui"} />
+          ) : (
+            conflitosEtapa.map((e) => (
+              <div key={e.id} className="mt-2">
+                <h3 className="text-[0.7rem] font-bold tracking-[0.08em] text-ink-soft uppercase">{e.titulo}</h3>
+                <ul className="divide-y divide-line">
+                  {conflitos.filter((c) => c.etapa === e.id).map((c) => {
+                    const { quem, det } = descreverConflito(c);
+                    return (
+                      <li key={c.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <Selo tom={c.bloqueia && c.resolucao === "pendente" ? "aviso" : "neutro"}>{ROTULO_CONFLITO[c.tipo] ?? c.tipo}</Selo>
+                          <div className="min-w-0">
+                            <p className="font-semibold [overflow-wrap:anywhere]">{quem}</p>
+                            <p className="text-[0.8rem] text-ink-soft">{det}</p>
+                          </div>
+                        </div>
+                        <ResolverConflito c={c} />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
+          )}
+        </Cartao>
       )}
+
+      {aba === "log" && (
+        <Cartao>
+          {!runs.length ? (
+            <Vazio titulo="Nenhuma execução ainda" />
+          ) : (
+            <>
+              <form method="get" className="mb-3 flex flex-wrap items-center gap-3">
+                <input type="hidden" name="aba" value="log" />
+                <label className="sr-only" htmlFor="run">Execução</label>
+                <select id="run" name="run" defaultValue={runLog} onChange={(e) => e.currentTarget.form?.requestSubmit()} className="h-10 rounded-full border border-line bg-surface px-3 text-[0.9rem] max-sm:w-full max-sm:text-[16px]">
+                  {runs.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      #{r.id} {titulo(r.etapa)} · {r.modo === "ensaio" ? "ensaio" : "importação"} · {ddmm(r.started_at)} {hora(r.started_at)} · {r.status}
+                    </option>
+                  ))}
+                </select>
+                <label className="flex items-center gap-2 text-[0.85rem]">
+                  <input type="checkbox" name="so" value="avisos" defaultChecked={soAvisos} onChange={(e) => e.currentTarget.form?.requestSubmit()} /> Só avisos e erros
+                </label>
+              </form>
+              {!log.length ? (
+                <Vazio titulo="Nada no log" />
+              ) : (
+                <ul className="space-y-1 font-mono text-[0.8rem]">
+                  {log.map((l) => (
+                    <li key={l.id} className="flex items-start gap-2">
+                      <span className="shrink-0 text-ink-soft tabular-nums">{brt(l.created_at, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+                      <Selo tom={l.nivel === "erro" ? "erro" : l.nivel === "aviso" ? "aviso" : "neutro"}>{l.nivel}</Selo>
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{l.msg}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </Cartao>
+      )}
+
+      {aba === "pacote" && pacote && (
+        <Cartao>
+          <Tabela
+            colunas={[{ rotulo: "Tabela do antigo" }, { rotulo: "Etapa" }, { rotulo: "Linhas", alinhar: "dir" }, { rotulo: "Colunas", alinhar: "dir" }]}
+            linhas={pacote.tabelas.map((t) => [
+              nomeCurto(t.tabela),
+              titulo(t.etapa),
+              t.linhas === null ? <span className="text-ink-soft">ausente</span> : fmt.format(t.linhas),
+              t.colunas.length ? (
+                <details>
+                  <summary className="cursor-pointer tabular-nums">{t.colunas.length}</summary>
+                  <p className="mt-1 text-left text-[0.75rem] text-ink-soft [overflow-wrap:anywhere]">{t.colunas.join(", ")}</p>
+                </details>
+              ) : (
+                0
+              ),
+            ])}
+          />
+          <div className="mt-4 space-y-1 border-t border-line pt-3 text-[0.8rem] text-ink-soft">
+            {pacote.buckets.map((b) => (
+              <p key={b.bucket}>
+                Arquivos em <span className="font-semibold text-ink">{b.bucket}</span>: {fmt.format(b.arquivos)} ({mb(b.bytes)})
+              </p>
+            ))}
+            <p className="font-mono text-[0.75rem] [overflow-wrap:anywhere]">{pacote.id}</p>
+          </div>
+        </Cartao>
+      )}
+
+      <Confirmar
+        aberto={!!confirmar}
+        titulo={`Importar ${confirmar?.titulo ?? ""}?`}
+        texto={confirmar ? `${fmt.format(linhasEtapa(confirmar))} linhas do pacote. Dá para rodar de novo sem duplicar; o que for editado no site novo não é sobrescrito.` : ""}
+        botao="Importar"
+        tom="primario"
+        onCancelar={() => setConfirmar(null)}
+        onConfirmar={() => {
+          if (confirmar) rodar.submit({ intent: "importar", etapa: confirmar.id }, { method: "post" });
+          setConfirmar(null);
+        }}
+      />
     </div>
   );
 }
