@@ -3,7 +3,8 @@
 // Docs: docs/plano-telas-painel.md (tela 3).
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { data, Link, useBlocker, useFetcher, useNavigate } from "react-router";
-import { AlertTriangle, ArrowLeft, Check, ExternalLink, Eye, Loader2, Lock, Plus, Save, Send, Trash2, Upload, Undo2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, ExternalLink, Eye, Images, Loader2, Lock, Plus, Save, Send, Trash2, Upload, Undo2 } from "lucide-react";
+import { BibliotecaMidias } from "~/components/admin/BibliotecaMidias";
 import type { Route } from "./+types/posts-editar";
 import { Aviso, Botao, Cartao, Confirmar, Selo } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
@@ -114,6 +115,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
   const [confirmarExcluir, setConfirmarExcluir] = useState(false);
   const [restaurar, setRestaurar] = useState<number | null>(null);
   const [enviandoCapa, setEnviandoCapa] = useState(false);
+  const [bibliotecaCapa, setBibliotecaCapa] = useState(false);
   const [erroImagem, setErroImagem] = useState<string | null>(null);
   const checklistRef = useRef<HTMLDivElement>(null);
   const titulo = useRef<HTMLTextAreaElement>(null);
@@ -364,7 +366,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
         </div>
 
         {/* ───────── lateral ───────── */}
-        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
+        <aside aria-label="Opções da matéria" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-10.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:rounded-[14px] lg:p-1 lg:-m-1 lg:[scrollbar-width:thin]">
           <Cartao titulo="Publicação" acao={<Selo tom={status === "published" ? "ok" : status === "scheduled" ? "aviso" : "neutro"}>{status === "published" ? "Publicado" : status === "scheduled" ? "Agendado" : "Rascunho"}</Selo>}>
             <div className="flex flex-col gap-3">
               <label className="block text-[0.8rem] font-semibold">
@@ -418,7 +420,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
             {f.capa ? <img src={f.capa} alt="Capa da matéria" className="aspect-video w-full rounded-lg object-cover" /> : <div className="grid aspect-video w-full place-items-center rounded-lg border-2 border-dashed border-line text-[0.8rem] text-ink-soft">Sem capa</div>}
             <div className="mt-3 flex flex-wrap gap-2">
               <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-line px-3 text-[0.85rem] font-semibold hover:bg-sunken">
-                {enviandoCapa ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Upload className="size-4" aria-hidden />} {enviandoCapa ? "Enviando…" : f.capa ? "Trocar" : "Enviar imagem"}
+                {enviandoCapa ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Upload className="size-4" aria-hidden />} {enviandoCapa ? "Enviando…" : f.capa ? "Enviar outra" : "Enviar imagem"}
                 <input
                   type="file"
                   accept="image/*"
@@ -434,6 +436,9 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
                   }}
                 />
               </label>
+              <Botao icone={Images} onClick={() => setBibliotecaCapa(true)} className="!h-10 !px-3 !text-[0.85rem]">
+                Da biblioteca
+              </Botao>
               {f.capa && <Botao variante="fantasma" onClick={() => setF((x) => ({ ...x, capa: "" }))}>Tirar</Botao>}
             </div>
             <label className="mt-3 block text-[0.75rem] font-semibold text-ink-soft">
@@ -583,6 +588,15 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
       </div>
 
       <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="Há alterações que ainda não foram salvas. Uma cópia fica guardada neste navegador por um tempo." botao="Sair" onCancelar={() => bloqueio.reset?.()} onConfirmar={() => bloqueio.proceed?.()} />
+      <BibliotecaMidias
+        aberto={bibliotecaCapa}
+        titulo="Escolher a capa na biblioteca"
+        onFechar={() => setBibliotecaCapa(false)}
+        onEscolher={(m) => {
+          setF((x) => ({ ...x, capa: m.url }));
+          setBibliotecaCapa(false);
+        }}
+      />
       <Confirmar aberto={restaurar !== null} titulo="Restaurar esta versão?" texto="O texto, o título, o resumo e a capa dessa versão entram no editor. Nada é salvo até você salvar." botao="Restaurar" tom="primario" onCancelar={() => setRestaurar(null)} onConfirmar={() => (post && restaurar !== null && ver.submit({ intent: "versao", post: post.id, versao: String(restaurar) }, { method: "post" }), setRestaurar(null))} />
       <Confirmar
         aberto={confirmarExcluir}

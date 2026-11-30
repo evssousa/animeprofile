@@ -257,6 +257,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     card reconhece também a forma `class="anime-card-embed"` com o link `anime-card-fallback`); anime sem ficha no banco é buscado no AniList; notícia sem `anilist_id` ganha o card do
     anime cujo título é IGUAL à palavra-chave ou a uma tag (só igualdade, sem palpite). Topo do visitante no computador: botão de tema, atalho "Calendário" (≥1280 px) e até 3 assuntos em alta
     (1 a partir de 1400 px, 2 a partir de 1700, 3 a partir de 1900), com dado real de `/api/agora`.
+    **Editor de Posts, ajustes do dono (2026-11-29):** a lateral rola sozinha no computador (entre o topo e a barra de ações); **biblioteca de
+    mídias** (`/admin/posts/midias`, `app/server/admin/midias.server.ts`, diálogo `BibliotecaMidias`) com as imagens já usadas nas notícias e
+    artigos (capa e texto), busca pelo título da matéria e "Carregar mais": serve para trocar a capa ("Da biblioteca", além de enviar arquivo) e
+    para inserir imagem no texto (botão de galeria na barra); imagem selecionada ganha **alinhamento** (esquerda, centralizada, largura toda),
+    gravado em `<figure data-align>` e respeitado na matéria pública. **Falta o dono conferir** no navegador.
     **Artigos com IA (`/admin/artigos-ia`): feita em 2026-11-29** (passos 20 a 23 do plano, migration 022 `ai_requests`): pedido por tipo (14 tipos do antigo, sem o quiz),
     busca de anime no catálogo, observações e "Conheço o tema" (marcações ✍️, assina com o autor do dono) ou modo comunidade (sem marcações, autor de IA); ideias de hoje
     (mais vistos da semana no contador de visitas + populares da temporada, sem anime pedido em 30 dias; "Outras" troca o lote); fila com Na fila, Escrevendo, Rascunho pronto

@@ -540,3 +540,9 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
   do banco de imagens do antigo e das cenas da Crunchyroll); a capa é o banner do AniList ou, sem ele, a capa grande de uma matéria do anime.
 - **Fora desta entrega:** o tipo "quiz" (vira a
   tela Quizzes); links inventados são removidos antes de gravar (só ficam os da lista que o robô recebeu).
+
+## 2026-11-29: biblioteca de mídias do editor sem tabela nova
+- A biblioteca do editor de Posts lê as imagens direto de `posts` (capa e `<img>` do texto), sem tabela de mídias. Por quê: é onde
+  estão todas as imagens já usadas, e a tela Mídias (com envio, apagar e organizar) continua na fila do painel; quando ela existir, a
+  biblioteca pode passar a ler da tabela dela. Imagens enviadas no painel e nunca usadas numa matéria não aparecem.
+- Alinhamento da imagem no texto vai em `<figure data-align="center|full">` (o sanitizador já aceitava `data-align`).

@@ -3,6 +3,7 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
+import { listarMidias } from "~/server/admin/midias.server";
 import { apagarPedido, cancelarPedido, categoriasPorTipo, contarParaRevisar, criarPedido, ideiasDeHoje, listarPedidos, processarFila, tentarDeNovo } from "~/server/robot/artigos/pedidos.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
@@ -119,6 +120,16 @@ describe("rodada", () => {
     // Apagar o pedido pronto apaga o rascunho junto.
     expect(await apagarPedido(r.id)).toBe(true);
     expect((await query("SELECT 1 FROM posts WHERE id = ?", [pedido.post_id])).length).toBe(0);
+  });
+
+  it("biblioteca de mídias: capa e imagens do texto das matérias, com busca pelo título", async () => {
+    const todas = await listarMidias({});
+    expect(todas.itens.map((m) => m.url)).toEqual(expect.arrayContaining(["/media/robo/capa-antiga.webp", "/media/robo/cena1.webp", "/media/robo/cena2.webp"]));
+    expect(todas.itens.find((m) => m.url === "/media/robo/capa-antiga.webp")).toMatchObject({ capa: true, materia: "Frieren notícia" });
+    expect(todas.itens.find((m) => m.url === "/media/robo/cena1.webp")?.legenda).toBe("Frieren e Fern");
+    expect((await listarMidias({ q: "frieren" })).itens.length).toBeGreaterThan(0);
+    expect((await listarMidias({ q: "nada-disso" })).itens).toEqual([]);
+    expect((await listarMidias({ anime: 154587 })).itens.length).toBeGreaterThan(0);
   });
 
   it("travado há mais de 30 min volta para a fila", async () => {

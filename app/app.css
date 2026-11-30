@@ -402,6 +402,26 @@ a.anime-news-card:hover,
   color: var(--glow);
 }
 
+/* Imagens do texto das matérias: alinhamento escolhido no editor (<figure data-align>). Sem data-align = à esquerda. */
+.prose-ap figure img,
+.ProseMirror figure img {
+  max-width: 100%;
+  height: auto;
+}
+.prose-ap figure[data-align="center"],
+.ProseMirror figure[data-align="center"] {
+  text-align: center;
+}
+.prose-ap figure[data-align="center"] img,
+.ProseMirror figure[data-align="center"] img {
+  display: block;
+  margin-inline: auto;
+}
+.prose-ap figure[data-align="full"] img,
+.ProseMirror figure[data-align="full"] img {
+  width: 100%;
+}
+
 /* Editor de matérias: a imagem, o vídeo e o card selecionados ganham uma borda para mostrar o que está "circulado". */
 .ProseMirror .ProseMirror-selectednode,
 .ProseMirror img.ProseMirror-selectednode {

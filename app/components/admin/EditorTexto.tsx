@@ -8,7 +8,8 @@ import Placeholder from "@tiptap/extension-placeholder";
 import Youtube from "@tiptap/extension-youtube";
 import StarterKit from "@tiptap/starter-kit";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
-import { Bold, Clapperboard, Code2, EyeOff, Heading2, Heading3, Image as ImageIcon, Italic, Link as LinkIcon, List, ListOrdered, Loader2, Minus, Quote, Redo, Search, Strikethrough, Underline as UnderlineIcon, Undo, Video, X } from "lucide-react";
+import { BibliotecaMidias } from "./BibliotecaMidias";
+import { AlignCenter, AlignLeft, Bold, Clapperboard, Code2, EyeOff, Heading2, Heading3, Image as ImageIcon, Images, MoveHorizontal, Italic, Link as LinkIcon, List, ListOrdered, Loader2, Minus, Quote, Redo, Search, Strikethrough, Underline as UnderlineIcon, Undo, Video, X } from "lucide-react";
 
 const YT_RE = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/i;
 
@@ -22,6 +23,8 @@ const Figura = Image.extend({
     return {
       ...this.parent?.(),
       caption: { default: null as string | null, parseHTML: () => null, renderHTML: () => ({}) },
+      /** Alinhamento: null = à esquerda (padrão), "center" = centralizada, "full" = largura toda. Vai em <figure data-align>. */
+      align: { default: null as string | null, parseHTML: () => null, renderHTML: () => ({}) },
     };
   },
   parseHTML() {
@@ -32,7 +35,8 @@ const Figura = Image.extend({
           const fig = el as HTMLElement;
           const img = fig.querySelector("img");
           if (!img) return false;
-          return { src: img.getAttribute("src"), alt: img.getAttribute("alt"), caption: fig.querySelector("figcaption")?.textContent?.trim() || null };
+          const a = fig.getAttribute("data-align");
+          return { src: img.getAttribute("src"), alt: img.getAttribute("alt"), caption: fig.querySelector("figcaption")?.textContent?.trim() || null, align: a === "center" || a === "full" ? a : null };
         },
       },
       { tag: "img[src]" },
@@ -40,14 +44,17 @@ const Figura = Image.extend({
   },
   renderHTML({ HTMLAttributes, node }) {
     const caption = (node.attrs.caption as string | null) ?? null;
+    const align = (node.attrs.align as string | null) ?? null;
     const img = mergeAttributes(HTMLAttributes);
     delete (img as Record<string, unknown>).caption;
-    return ["figure", {}, ["img", img], ...(caption ? [["figcaption", {}, caption]] : [])] as never;
+    delete (img as Record<string, unknown>).align;
+    return ["figure", align ? { "data-align": align } : {}, ["img", img], ...(caption ? [["figcaption", {}, caption]] : [])] as never;
   },
   addNodeView() {
     return ({ node, getPos, editor }) => {
       const dom = document.createElement("figure");
       dom.className = "my-4";
+      if (node.attrs.align) dom.setAttribute("data-align", node.attrs.align as string);
       const img = document.createElement("img");
       img.src = node.attrs.src as string;
       img.alt = (node.attrs.alt as string) ?? "";
@@ -277,10 +284,14 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
   const [verHtml, setVerHtml] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [animeAberto, setAnimeAberto] = useState(false);
+  const [bibliotecaAberta, setBibliotecaAberta] = useState(false);
   const arquivo = useRef<HTMLInputElement>(null);
   const ultimo = useRef(value);
+  // A barra precisa se redesenhar quando só a seleção muda (ex.: clicar numa imagem mostra os botões de alinhamento).
+  const [, setSelecao] = useState(0);
   const editor = useEditor({
     immediatelyRender: false,
+    onSelectionUpdate: () => setSelecao((n) => n + 1),
     editable: !desabilitado,
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: true } }),
@@ -394,6 +405,17 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
         <button type="button" className={botao(false)} onClick={() => arquivo.current?.click()} disabled={enviando} title="Enviar imagem" aria-label="Enviar imagem">
           {enviando ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ImageIcon className="size-4" aria-hidden />}
         </button>
+        <button type="button" className={botao(false)} onClick={() => setBibliotecaAberta(true)} title="Imagem da biblioteca (já usada no site)" aria-label="Imagem da biblioteca"><Images className="size-4" aria-hidden /></button>
+        {editor.isActive("figura") && (
+          <>
+            {divisor}
+            <span className="sr-only">Alinhamento da imagem selecionada:</span>
+            <button type="button" className={botao(!editor.getAttributes("figura").align)} onClick={() => c().updateAttributes("figura", { align: null }).run()} title="Imagem à esquerda" aria-label="Imagem à esquerda" aria-pressed={!editor.getAttributes("figura").align}><AlignLeft className="size-4" aria-hidden /></button>
+            <button type="button" className={botao(editor.getAttributes("figura").align === "center")} onClick={() => c().updateAttributes("figura", { align: "center" }).run()} title="Centralizar imagem" aria-label="Centralizar imagem" aria-pressed={editor.getAttributes("figura").align === "center"}><AlignCenter className="size-4" aria-hidden /></button>
+            <button type="button" className={botao(editor.getAttributes("figura").align === "full")} onClick={() => c().updateAttributes("figura", { align: "full" }).run()} title="Imagem na largura toda" aria-label="Imagem na largura toda" aria-pressed={editor.getAttributes("figura").align === "full"}><MoveHorizontal className="size-4" aria-hidden /></button>
+            {divisor}
+          </>
+        )}
         <button type="button" className={botao(false)} onClick={video} title="Vídeo do YouTube" aria-label="Vídeo do YouTube"><Video className="size-4" aria-hidden /></button>
         <button type="button" className={`${botao(false)} !w-auto gap-1 px-2 text-[0.8rem] font-semibold`} onClick={() => setAnimeAberto(true)} title="Card de anime (leva para a página do anime)" aria-label="Card de anime"><Clapperboard className="size-4" aria-hidden /> Anime</button>
         <button type="button" className={botao(editor.isActive("spoiler"))} onClick={() => (editor.isActive("spoiler") ? c().lift("spoiler").run() : c().wrapIn("spoiler").run())} title="Esconder trecho com spoiler (selecione os parágrafos)" aria-label="Spoiler"><EyeOff className="size-4" aria-hidden /></button>
@@ -422,6 +444,15 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
       ) : (
         <EditorContent editor={editor} />
       )}
+      <BibliotecaMidias
+        aberto={bibliotecaAberta}
+        titulo="Inserir imagem da biblioteca"
+        onFechar={() => setBibliotecaAberta(false)}
+        onEscolher={(m) => {
+          editor.chain().focus().insertContent({ type: "figura", attrs: { src: m.url, alt: m.legenda, caption: m.legenda } }).run();
+          setBibliotecaAberta(false);
+        }}
+      />
       <DialogoAnime
         aberto={animeAberto}
         onFechar={() => setAnimeAberto(false)}
