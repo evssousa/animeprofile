@@ -320,6 +320,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   a senha é a mesma); no Search Console, "Testar URL publicada" na home e ver os sitemaps "Sucesso". Guardar
   `projetos\_segredos\animeprofile-vps.env` no gerenciador de senhas (ou apagar) e apagar `projetos\_migracao\animeprofile-final.sql`
   quando quiser (é a cópia do banco no momento da virada).
+- **Artigos com IA (`/admin/artigos-ia`):** pedir um artigo de verdade (de preferência pelo "Pedir este" das ideias), clicar em "Gerar agora"
+  e revisar o rascunho em Posts. Se quiser outro critério de assinatura para os artigos "com opinião", diga (hoje: o autor do seu último post do painel).
 - **Painel de visitas:** entrar em `/admin` logado e ver se os números de hoje batem com o que espera (o Claude conferiu o
   servidor em 2026-11-29, não a tela com login); se quiser, dar uma lida no item 2.5 da Privacidade e na frase dos Cookies (já no ar).
 - **`/login` do administrador ([plano-contas-login.md](plano-contas-login.md)):** nada bloqueia. Se quiser, responda as 3 perguntas do
