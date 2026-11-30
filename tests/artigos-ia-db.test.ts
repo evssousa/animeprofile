@@ -85,6 +85,11 @@ describe("rodada", () => {
         return new Response("nao", { status: 404 });
       }),
     );
+    // Matéria já publicada do mesmo anime: as imagens dela vão para as seções do artigo (e a capa grande vira a capa, sem banner).
+    await exec(
+      "INSERT INTO posts (id, post_type, slug, status, title, content_html, featured_image, image_width, image_height, anilist_id, origin, reading_minutes, published_at, created_at, updated_at) VALUES ('pppppppp-0000-4000-8000-000000000009', 'news', 'frieren-noticia', 'published', 'Frieren notícia', ?, '/media/robo/capa-antiga.webp', 1280, 720, 154587, 'robo', 1, NOW(3), NOW(3), NOW(3))",
+      ['<p>x</p><figure><img src="/media/robo/cena1.webp"><figcaption>Frieren e Fern</figcaption></figure><img src="/media/robo/cena2.webp">'],
+    );
     const r = await criarPedido({ tipo: "ordem", assunto: "Frieren", animeId: 154587, observacoes: "", conheco: false });
     if (!r.ok) throw new Error(r.erro);
     const res = await processarFila(1);
@@ -100,6 +105,12 @@ describe("rodada", () => {
     expect(post.content_html).toContain('data-anime-card="154587"');
     expect(post.content_html).toContain('<a href="/animes/21">One Piece</a>');
     expect(post.content_html).not.toContain("inventado.com");
+    expect(post.content_html).toContain("/media/robo/cena1.webp");
+    expect(post.content_html).toContain("/media/robo/cena2.webp");
+    expect(post.content_html).toContain("Frieren e Fern");
+    const [capa] = await query<{ featured_image: string }>("SELECT featured_image FROM posts WHERE id = ?", [pedido.post_id]);
+    expect(capa.featured_image).toBe("/media/robo/capa-antiga.webp");
+    expect(post.content_html).not.toContain('src="/media/robo/capa-antiga.webp"');
     expect((await query("SELECT 1 FROM post_categories WHERE post_id = ?", [pedido.post_id])).length).toBe(1);
     expect(await contarParaRevisar()).toBe(1);
     expect((await listarPedidos()).find((p) => p.id === r.id)).toMatchObject({ status: "done", postTitulo: artigo.title });

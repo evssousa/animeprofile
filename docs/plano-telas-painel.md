@@ -920,8 +920,9 @@ com `pronto: true` em `admin-nav.ts` e o README atualizado.
 ### Tela 5 — Artigos com IA
 
 ✅ **Feita em 2026-11-29** (passos 20 a 23; migration **022**, não 016). Diferenças do plano: a busca de anime reaproveita
-`/admin/posts/anime`; as imagens do corpo ficam só com trailer, pôster e cards (as imagens das matérias do mesmo anime ficam para
-depois, junto com a tela Mídias); "com opinião" assina com o autor do último post feito no painel por uma pessoa (sem ele, fica sem
+`/admin/posts/anime`; cada seção <h2> ganha uma imagem já usada nas notícias e artigos publicados do mesmo anime (capa e imagens do
+texto, sem repetir e sem a capa do artigo; seção de outro anime sem imagem dele fica sem), e sem banner no AniList a capa vem
+da capa grande de uma matéria publicada do anime; "com opinião" assina com o autor do último post feito no painel por uma pessoa (sem ele, fica sem
 autor e o dono escolhe no editor); a pendência "Artigos para revisar" no Painel espera a tela 1 (`contarParaRevisar()` já existe).
 
 20. **(P) Migration 016** + docs; **colar o SQL no chat**.

@@ -335,11 +335,67 @@ const card = (id: number, title: string) =>
 const MAX_CARDS = 8;
 const texto = (h: string) => h.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
+// ───────────── Imagens das seções (das matérias já publicadas) ─────────────
+
+export type ImagemSecao = { src: string; alt: string; legenda?: string };
+export type AlvoSecao = { titulo: string; animeId: number | null; pular: boolean };
+
+/** As seções <h2> e o anime de cada uma (o linkado no título). Perguntas frequentes não ganham imagem. */
+export function sectionTargets(html: string): AlvoSecao[] {
+  return [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => {
+    const id = m[1].match(/href="\/animes\/(\d+)"/)?.[1];
+    const titulo = texto(m[1]).replace(/^\s*\d+[.)]\s*/, "");
+    return { titulo, animeId: id ? Number(id) : null, pular: /perguntas frequentes|^faq\b/i.test(titulo) };
+  });
+}
+
+const semQuery = (u: string) => u.replace(/[#?].*$/, "");
+
+/**
+ * Imagens já usadas numa matéria: a capa primeiro, depois as do texto (com a legenda da figura, se houver).
+ * Só as nossas (/media/...) ou https; GIF, SVG e ícones ficam de fora.
+ */
+export function imagensDaMateria(m: { capa: string | null; html: string }): { url: string; legenda: string | null }[] {
+  const out: { url: string; legenda: string | null }[] = [];
+  const ok = (u: string) => (u.startsWith("/media/") || /^https:\/\//.test(u)) && !/\.(gif|svg)(\?|$)/i.test(u) && !/emoji|avatar|icon|logo/i.test(u);
+  if (m.capa && ok(m.capa)) out.push({ url: m.capa, legenda: null });
+  for (const f of m.html.matchAll(/<img\b[^>]*src="([^"]+)"[^>]*>(?:[\s\S]{0,40}?<figcaption>([\s\S]*?)<\/figcaption>)?/gi)) {
+    if (ok(f[1])) out.push({ url: f[1], legenda: f[2] ? texto(f[2]).slice(0, 160) || null : null });
+  }
+  return out.filter((x, i, a) => a.findIndex((y) => semQuery(y.url) === semQuery(x.url)) === i);
+}
+
+/**
+ * Uma imagem por seção, do anime da seção (ou do principal), sem repetir e sem usar as de `evitar` (a capa do artigo).
+ * Seção sem imagem disponível fica sem (null).
+ */
+export function distribuirImagens(
+  alvos: AlvoSecao[],
+  banco: Map<number, { url: string; legenda: string | null }[]>,
+  principal: { id: number | null; titulo: string | null },
+  evitar: string[] = [],
+): (ImagemSecao | null)[] {
+  const usadas = new Set(evitar.filter(Boolean).map(semQuery));
+  const pegar = (id: number | null) => {
+    const hit = (id ? (banco.get(id) ?? []) : []).find((x) => !usadas.has(semQuery(x.url)));
+    if (hit) usadas.add(semQuery(hit.url));
+    return hit ?? null;
+  };
+  return alvos.map((a) => {
+    if (a.pular) return null;
+    // Seção de outro anime sem imagem dele fica sem imagem (a do anime principal enganaria o leitor).
+    const hit = pegar(a.animeId ?? principal.id);
+    if (!hit) return null;
+    const alt = (hit.legenda || [principal.titulo && !a.animeId ? principal.titulo : null, a.titulo].filter(Boolean).join(": ")).slice(0, 140) || a.titulo;
+    return { src: hit.url, alt, legenda: hit.legenda ?? undefined };
+  });
+}
+
 /**
  * Mídia que a IA não escreve: trailer depois do 1º parágrafo, pôster antes do 2º <h2>, card do anime no fim de cada
  * seção que linka um anime no título, e o card do anime principal antes das perguntas frequentes (ou no fim).
  */
-export function enrichArticleMedia(html: string, midia: Pick<MidiaArtigo, "mainId" | "mainTitle" | "trailer" | "poster">): string {
+export function enrichArticleMedia(html: string, midia: Pick<MidiaArtigo, "mainId" | "mainTitle" | "trailer" | "poster">, imagensSecao: (ImagemSecao | null)[] = []): string {
   const usados = new Set<number>();
   const cardDe = (h: string) => {
     const m = h.match(/href="\/animes\/(\d+)"[^>]*>([^<]*)</);
@@ -354,11 +410,15 @@ export function enrichArticleMedia(html: string, midia: Pick<MidiaArtigo, "mainI
   let out =
     intro +
     partes
-      .map((sec) => {
+      .map((sec, i) => {
         const fim = sec.search(/<\/h2>/i);
         if (fim < 0) return sec;
-        const c = cardDe(sec.slice(0, fim + 5));
-        return c ? `${sec.replace(/\s+$/, "")}\n${c}\n` : sec;
+        const cabeca = sec.slice(0, fim + 5);
+        const resto = sec.slice(fim + 5);
+        const img = imagensSecao[i];
+        const fig = img ? `\n<figure><img src="${escAttr(img.src)}" alt="${escAttr(img.alt)}" loading="lazy" />${img.legenda ? `<figcaption>${escAttr(img.legenda)}</figcaption>` : ""}</figure>` : "";
+        const c = cardDe(cabeca);
+        return `${cabeca}${fig}${c ? `${resto.replace(/\s+$/, "")}\n${c}\n` : resto}`;
       })
       .join("");
   if (midia.trailer && !/<iframe/i.test(out)) {

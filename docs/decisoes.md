@@ -536,5 +536,7 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - **Migration 022** (o plano dizia 016; 016–021 foram da importação).
 - **Assinatura** (pergunta 6, recomendada): modo comunidade = autor de IA escolhido por `pickAuthor`; com opinião = autor do último post
   feito no painel por uma pessoa (sem ele, sem autor; o dono escolhe no editor).
-- **Fora desta entrega:** imagem em cada seção (vinha do banco de imagens do antigo e das cenas da Crunchyroll); o tipo "quiz" (vira a
+- **Imagens (pedido do dono, 2026-11-29):** cada seção ganha uma imagem já usada nas matérias publicadas do mesmo anime (no lugar
+  do banco de imagens do antigo e das cenas da Crunchyroll); a capa é o banner do AniList ou, sem ele, a capa grande de uma matéria do anime.
+- **Fora desta entrega:** o tipo "quiz" (vira a
   tela Quizzes); links inventados são removidos antes de gravar (só ficam os da lista que o robô recebeu).

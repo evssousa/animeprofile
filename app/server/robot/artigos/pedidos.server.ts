@@ -18,7 +18,7 @@ import { pickAuthor } from "../publish.server";
 import { autoFixArticle } from "../quality";
 import { makeSlug } from "../text";
 import {
-  EVERGREEN_JSON_SCHEMA, articleSlug, buildUserPrompt, enrichArticleMedia, evergreenSystem, fitExcerpt, limparLinks, montarContexto, parseSeasonTopic, problemasGraves, problemasSeo,
+  EVERGREEN_JSON_SCHEMA, articleSlug, buildUserPrompt, distribuirImagens, enrichArticleMedia, imagensDaMateria, sectionTargets, evergreenSystem, fitExcerpt, limparLinks, montarContexto, parseSeasonTopic, problemasGraves, problemasSeo,
   type AniMediaCompleta, type EvergreenArticle, type MateriaParaLinkar,
 } from "./artigo";
 
@@ -309,6 +309,27 @@ async function escrever(req: Linha, chain: ModelChain, log: (m: string) => void,
   return { artigo: melhor.a, midia, anime };
 }
 
+/**
+ * Uma imagem para cada seção, tirada das notícias e artigos já publicados do mesmo anime (a capa e as imagens do texto),
+ * dos mais novos para os mais antigos. Nunca repete e nunca usa a capa do próprio artigo.
+ */
+async function imagensDasSecoes(html: string, midia: ReturnType<typeof montarContexto>["midia"], evitar: string[]) {
+  const alvos = sectionTargets(html);
+  const ids = [...new Set([midia.mainId, ...alvos.map((a) => a.animeId)].filter((x): x is number => !!x))].slice(0, 30);
+  const banco = new Map<number, { url: string; legenda: string | null }[]>();
+  if (ids.length) {
+    const rows = await query<{ anilist_id: number; featured_image: string | null; content_html: string }>(
+      `SELECT anilist_id, featured_image, content_html FROM posts WHERE status = 'published' AND anilist_id IN (${ids.map(() => "?").join(",")}) ORDER BY published_at DESC LIMIT 200`,
+      ids,
+    );
+    for (const r of rows) {
+      const id = Number(r.anilist_id);
+      banco.set(id, [...(banco.get(id) ?? []), ...imagensDaMateria({ capa: r.featured_image, html: r.content_html ?? "" })]);
+    }
+  }
+  return distribuirImagens(alvos, banco, { id: midia.mainId, titulo: midia.mainTitle }, evitar);
+}
+
 async function gravarRascunho(req: Linha, artigo: EvergreenArticle, midia: ReturnType<typeof montarContexto>["midia"], log: (m: string) => void): Promise<string | null> {
   // Cancelado enquanto escrevia: descarta o texto.
   const [st] = await query<{ status: string }>("SELECT status FROM ai_requests WHERE id = ?", [req.id]);
@@ -325,7 +346,17 @@ async function gravarRascunho(req: Linha, artigo: EvergreenArticle, midia: Retur
       break;
     }
   }
-  const html = sanitizePostHtml(limparLinks(enrichArticleMedia(artigo.html, { ...midia, poster: capa?.source === midia.poster ? null : midia.poster }), midia.links));
+  // Sem banner no AniList: a capa (grande) de uma matéria já publicada do anime, a mais nova.
+  if (!capa && req.anilist_id) {
+    const [r] = await query<{ featured_image: string; image_width: number; image_height: number }>(
+      "SELECT featured_image, image_width, image_height FROM posts WHERE status = 'published' AND anilist_id = ? AND featured_image LIKE '/media/%' AND image_width >= 1200 ORDER BY published_at DESC LIMIT 1",
+      [req.anilist_id],
+    );
+    if (r) capa = { url: r.featured_image, width: Number(r.image_width), height: Number(r.image_height), source: r.featured_image };
+  }
+  const imagens = await imagensDasSecoes(artigo.html, midia, [capa?.url, capa?.source].filter((u): u is string => !!u));
+  log(`Imagens nas seções: ${imagens.filter(Boolean).length} de ${imagens.filter((_, i) => !sectionTargets(artigo.html)[i]?.pular).length} (das matérias já publicadas).`);
+  const html = sanitizePostHtml(limparLinks(enrichArticleMedia(artigo.html, { ...midia, poster: capa?.source === midia.poster ? null : midia.poster }, imagens), midia.links));
   const autorId = req.knows_topic ? await autorDoDono() : ((await pickAuthor(await activeAuthors(), artigo))?.id ?? null);
   const [cat] = await query<{ id: string }>("SELECT id FROM categories WHERE slug = ? LIMIT 1", [ARTICLE_KIND_INFO[kind].categorySlug]);
   const base = articleSlug(artigo.title, artigo.focusKeyword) || `artigo-${Date.now().toString(36)}`;
