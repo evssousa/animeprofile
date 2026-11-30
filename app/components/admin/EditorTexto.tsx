@@ -417,7 +417,7 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
           </>
         )}
         <button type="button" className={botao(false)} onClick={video} title="Vídeo do YouTube" aria-label="Vídeo do YouTube"><Video className="size-4" aria-hidden /></button>
-        <button type="button" className={`${botao(false)} !w-auto gap-1 px-2 text-[0.8rem] font-semibold`} onClick={() => setAnimeAberto(true)} title="Card de anime (leva para a página do anime)" aria-label="Card de anime"><Clapperboard className="size-4" aria-hidden /> Anime</button>
+        <button type="button" className={botao(false)} onClick={() => setAnimeAberto(true)} title="Card de anime (leva para a página do anime)" aria-label="Card de anime"><Clapperboard className="size-4" aria-hidden /></button>
         <button type="button" className={botao(editor.isActive("spoiler"))} onClick={() => (editor.isActive("spoiler") ? c().lift("spoiler").run() : c().wrapIn("spoiler").run())} title="Esconder trecho com spoiler (selecione os parágrafos)" aria-label="Spoiler"><EyeOff className="size-4" aria-hidden /></button>
         {divisor}
         <button type="button" className={botao(verHtml)} onClick={() => setVerHtml((v) => !v)} title="Ver o HTML" aria-label="Ver o HTML" aria-pressed={verHtml}><Code2 className="size-4" aria-hidden /></button>
