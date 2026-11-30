@@ -233,7 +233,17 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
           {finish && (
             <div className="flex flex-col gap-5">
               <p className="text-[0.85rem] font-bold text-brand">{knowledge && finish.score != null ? `Você acertou ${finish.score} de ${finish.total}` : "Seu resultado"}</p>
-              {finish.result.image && <FotoQuiz src={finish.result.image} label={finish.result.title} className="aspect-video w-full max-w-[520px] rounded-2xl" />}
+              {/* Imagem do final: a do resultado; sem ela (ex.: faixas do quiz de conhecimento), a capa do quiz. */}
+              {(finish.result.image || quiz.coverUrl) && (
+                <div className="relative w-full max-w-[520px]">
+                  <FotoQuiz src={(finish.result.image || quiz.coverUrl)!} label={finish.result.title} className="aspect-video w-full rounded-2xl" />
+                  {knowledge && finish.score != null && (
+                    <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-[1.1rem] font-extrabold text-white tabular-nums backdrop-blur">
+                      {finish.score}/{finish.total}
+                    </span>
+                  )}
+                </div>
+              )}
               <h2 className="text-[1.8rem] leading-tight font-extrabold tracking-[-0.025em]">{finish.result.title}</h2>
               {finish.result.description && <p className="max-w-[62ch] text-[1.02rem] leading-relaxed text-ink-soft">{finish.result.description}</p>}
               {finish.sharePct != null && <p className="text-[0.9rem] font-semibold">{finish.sharePct}% das pessoas tiveram esse resultado.</p>}
