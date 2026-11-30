@@ -20,6 +20,21 @@ function SafeImg({ src, label, className }: { src?: string | null; label: string
   return <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} className={`${className} object-cover`} />;
 }
 
+/**
+ * Foto da pergunta e do resultado: a imagem inteira, sem esticar nem cortar (as fotos de personagem do AniList são pequenas e
+ * em pé; esticadas na faixa larga ficavam borradas). O fundo da faixa é a própria imagem desfocada.
+ */
+function FotoQuiz({ src, label, className }: { src: string; label: string; className: string }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return <SafeImg src={null} label={label} className={className} />;
+  return (
+    <div className={`${className} relative overflow-hidden bg-sunken`}>
+      <img src={src} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-2xl" />
+      <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} className="relative mx-auto h-full w-auto max-w-full object-contain" />
+    </div>
+  );
+}
+
 export function QuizCard({ quiz }: { quiz: QuizCardData }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-[18px] border border-line bg-surface">
@@ -155,7 +170,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
             </span>
           </div>
           <h2 className="mt-6 text-[1.35rem] leading-snug font-extrabold sm:text-[1.6rem]">{quiz.questions[step].text}</h2>
-          {quiz.questions[step].image && <SafeImg src={quiz.questions[step].image} label={quiz.questions[step].text} className="mt-5 aspect-video w-full rounded-2xl" />}
+          {quiz.questions[step].image && <FotoQuiz src={quiz.questions[step].image} label={quiz.questions[step].text} className="mt-5 aspect-video w-full rounded-2xl" />}
           <ul className={`mt-6 grid gap-3 ${quiz.questions[step].options.some((o) => o.image) ? "grid-cols-2 sm:grid-cols-3" : ""}`}>
             {quiz.questions[step].options.map((o) => {
               const state = fb ? (o.id === fb.correta ? "certa" : o.id === picked ? "errada" : "neutra") : o.id === picked ? "marcada" : "livre";
@@ -218,7 +233,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
           {finish && (
             <div className="flex flex-col gap-5">
               <p className="text-[0.85rem] font-bold text-brand">{knowledge && finish.score != null ? `Você acertou ${finish.score} de ${finish.total}` : "Seu resultado"}</p>
-              {finish.result.image && <SafeImg src={finish.result.image} label={finish.result.title} className="aspect-video w-full max-w-[520px] rounded-2xl" />}
+              {finish.result.image && <FotoQuiz src={finish.result.image} label={finish.result.title} className="aspect-video w-full max-w-[520px] rounded-2xl" />}
               <h2 className="text-[1.8rem] leading-tight font-extrabold tracking-[-0.025em]">{finish.result.title}</h2>
               {finish.result.description && <p className="max-w-[62ch] text-[1.02rem] leading-relaxed text-ink-soft">{finish.result.description}</p>}
               {finish.sharePct != null && <p className="text-[0.9rem] font-semibold">{finish.sharePct}% das pessoas tiveram esse resultado.</p>}
