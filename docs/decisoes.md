@@ -528,3 +528,13 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
   ao `/api/v`. Fica a dimensão **idioma do navegador** (resposta recomendada da pergunta 3). Base de IP → país (DB-IP
   Lite) fica de fora: daria trabalho de atualização mensal por um dado que o Google Analytics já mostra.
 - Módulo pronto para os irmãos: guia de instalação em `app/visitas/README.md`.
+
+## 2026-11-29: Artigos com IA no cron do site (tela 5 do painel)
+- **Gerador portado do worker antigo** para `app/server/robot/artigos/` e roda na tarefa `pedidos-ia` (minuto 50 de cada hora, até 2
+  pedidos). Usa a mesma fila de modelos e a mesma contagem de uso do robô de notícias, mas só chama o Gemini com **10 chamadas de sobra**
+  no dia por modelo (pergunta 7, recomendada). Por quê: a cota grátis é a mesma e as notícias são o que traz visita.
+- **Migration 022** (o plano dizia 016; 016–021 foram da importação).
+- **Assinatura** (pergunta 6, recomendada): modo comunidade = autor de IA escolhido por `pickAuthor`; com opinião = autor do último post
+  feito no painel por uma pessoa (sem ele, sem autor; o dono escolhe no editor).
+- **Fora desta entrega:** imagem em cada seção (vinha do banco de imagens do antigo e das cenas da Crunchyroll); o tipo "quiz" (vira a
+  tela Quizzes); links inventados são removidos antes de gravar (só ficam os da lista que o robô recebeu).

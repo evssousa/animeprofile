@@ -4,11 +4,11 @@ import { ADMIN_NAV, adminAtivo, adminItem, adminNavVisivel } from "~/lib/admin-n
 const todos = ADMIN_NAV.flatMap((g) => g.items);
 
 describe("barra lateral do painel", () => {
-  it("tem os grupos do antigo, endereços únicos em /admin e Painel, Métricas, Posts, Notícias IA, Importação e Usuários prontos", () => {
+  it("tem os grupos do antigo, endereços únicos em /admin e Painel, Métricas, Posts, Notícias IA, Artigos com IA, Importação e Usuários prontos", () => {
     expect(ADMIN_NAV.map((g) => g.label)).toEqual(["Visão geral", "Conteúdo", "Moderação", "Usuários", "Economia e gamificação", "Financeiro", "Sistema"]);
     expect(new Set(todos.map((i) => i.href)).size).toBe(todos.length);
     expect(todos.every((i) => i.href === "/admin" || i.href.startsWith("/admin/"))).toBe(true);
-    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Importação", "Usuários"]);
+    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Artigos com IA", "Importação", "Usuários"]);
     expect(todos).toHaveLength(27);
   });
 

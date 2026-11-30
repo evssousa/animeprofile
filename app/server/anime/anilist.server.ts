@@ -43,7 +43,7 @@ const MEDIA = `id title { romaji english native userPreferred } coverImage { ext
 const CHARACTERS = `characters(sort: [ROLE, RELEVANCE], perPage: 12) { edges { role
   node { id name { full } image { large } } voiceActors(language: JAPANESE) { name { full } image { large } } } }`;
 
-async function gql<T>(query: string, variables: Record<string, unknown> = {}, attempt = 0): Promise<T> {
+export async function gql<T>(query: string, variables: Record<string, unknown> = {}, attempt = 0): Promise<T> {
   const res = await fetch(URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },

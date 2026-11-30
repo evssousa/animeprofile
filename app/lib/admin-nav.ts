@@ -53,7 +53,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { label: "Posts", href: "/admin/posts", icon: Newspaper, desc: "Notícias e artigos: escrever, agendar e publicar.", papeis: ["admin", "author"], pronto: true },
       { label: "Notícias IA", href: "/admin/ai-news", icon: Bot, desc: "Motor de notícias por IA, autores e desempenho.", papeis: ADMIN, pronto: true },
-      { label: "Artigos com IA", href: "/admin/artigos-ia", icon: PenLine, desc: "Rascunhos de artigos evergreen para revisar e publicar.", papeis: ADMIN },
+      { label: "Artigos com IA", href: "/admin/artigos-ia", icon: PenLine, desc: "Rascunhos de artigos evergreen para revisar e publicar.", papeis: ADMIN, pronto: true },
       { label: "Quizzes", href: "/admin/quizzes", icon: Puzzle, desc: "Quiz de personalidade e de conhecimento, com página própria em /quiz.", papeis: ADMIN },
       { label: "Títulos no Google", href: "/admin/titulos-google", icon: SearchCheck, desc: "Páginas com poucos cliques no Google: títulos novos e o antes e depois.", papeis: ADMIN },
       { label: "Quarto otaku", href: "/admin/quarto", icon: Sofa, desc: "Móveis da loja do quarto: imagem, tamanho, preço e teste no quarto.", papeis: ADMIN },

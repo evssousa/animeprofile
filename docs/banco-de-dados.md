@@ -20,6 +20,7 @@ que devolve JSON como texto (o helper `json()` trata os dois casos).
 | `008_otaku_tv.sql` | `post_videos`: vídeos do YouTube dentro das matérias (a tarefa `videos-materias` e a importação refazem a tabela) | automática no deploy |
 | `011_figurinhas.sql` | `sticker_albums`, `sticker_catalog` (raridade, imagem original e miniatura em `/media/figurinhas`) e `weekly_featured_album` (álbum da semana) | automática no deploy |
 | `010_blog.sql` | `blog_posts` (Markdown + HTML limpo), `blog_categories`, `blog_tags`, ligações e `blog_post_comments` (só leitura; reações e salvos ficam para as contas) | automática no deploy |
+| `022_pedidos_ia.sql` | `ai_requests`: fila dos pedidos ao robô feitos no painel (Artigos com IA; depois, quizzes): tipo, assunto, anime, observações, modo (com opinião ou comunidade), status, tentativas, erro e o rascunho gerado (`post_id`) | automática no deploy |
 | `009_quiz.sql` | `quizzes` (perguntas/resultados em JSON, gabarito só no servidor), `quiz_result_counts` (contagem por resultado, antiga + nova) e `quiz_plays` (partidas, sem conta, por hash de IP) | automática no deploy |
 
 - **Produção:** são aplicadas automaticamente quando o app inicia (`db/migrate.mjs`), registradas em

@@ -257,6 +257,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     card reconhece também a forma `class="anime-card-embed"` com o link `anime-card-fallback`); anime sem ficha no banco é buscado no AniList; notícia sem `anilist_id` ganha o card do
     anime cujo título é IGUAL à palavra-chave ou a uma tag (só igualdade, sem palpite). Topo do visitante no computador: botão de tema, atalho "Calendário" (≥1280 px) e até 3 assuntos em alta
     (1 a partir de 1400 px, 2 a partir de 1700, 3 a partir de 1900), com dado real de `/api/agora`.
+    **Artigos com IA (`/admin/artigos-ia`): feita em 2026-11-29** (passos 20 a 23 do plano, migration 022 `ai_requests`): pedido por tipo (14 tipos do antigo, sem o quiz),
+    busca de anime no catálogo, observações e "Conheço o tema" (marcações ✍️, assina com o autor do dono) ou modo comunidade (sem marcações, autor de IA); ideias de hoje
+    (mais vistos da semana no contador de visitas + populares da temporada, sem anime pedido em 30 dias; "Outras" troca o lote); fila com Na fila, Escrevendo, Rascunho pronto
+    (Revisar abre o editor de Posts), Falhou, Cancelado e Travado; Gerar agora, Cancelar, Tentar de novo e Apagar (apaga o rascunho junto). A tarefa `pedidos-ia` (minuto 50)
+    escreve até 2 por rodada com AniList + Gemini, até 3 versões por texto (checagens de tamanho, seções, marcações, nomes traduzidos e SEO), e só usa o Gemini com 10+
+    chamadas de sobra no dia (as notícias têm prioridade). Código em `app/server/robot/artigos/` e `app/lib/artigos-ia.ts`. **Falta o dono conferir** (pedir um artigo
+    de verdade e revisar o rascunho).
     **Notícias IA (`/admin/ai-news`): feita em 2026-11-19** (passos 16 a 19 do plano): submenu com 9 abas (Visão geral com modo, "Ensaio agora" e "Rodada agora", hoje x/teto, horários, Gemini 24 h,
     motivos de descarte e últimas rodadas; Aprovação dos rascunhos do robô; Candidatos por status com prévia e ensaio de endereço; Histórico; Fontes com "Testar"; Tópicos e bloqueios; Horários e limites;
     Autores IA; Configurações com modelo, imagens, limites e guia editorial). Código em `app/server/robot/painel.server.ts` (o `/api/robo/*` passou a usar `statusRobo` e `previewHtml` de lá, sem mudar o

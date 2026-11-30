@@ -6,6 +6,7 @@ import { rebuildPostVideos } from "../tv/tv.server";
 import { exec } from "../db.server";
 import { limparVisitas } from "~/visitas/server/limpeza.server";
 import { runRobot } from "../robot/run.server";
+import { processarFila } from "../robot/artigos/pedidos.server";
 import { gravarRetrato, ultimaSemanaCompleta } from "../admin/metricas.server";
 import { publicarAgendados } from "../admin/posts-edit.server";
 import { diaBrasilia } from "~/visitas/core/dia";
@@ -44,6 +45,17 @@ export const JOBS: Job[] = [
     schedule: "20 * * * *",
     leaseMinutes: 15,
     run: () => runRobot({}),
+  },
+  {
+    // Artigos com IA (/admin/artigos-ia): escreve até 2 pedidos da fila. Minuto 50: longe do robô de notícias (:20). Só usa o
+    // Gemini se sobrarem 10+ chamadas do dia no modelo (as notícias têm prioridade).
+    name: "pedidos-ia",
+    schedule: "50 * * * *",
+    leaseMinutes: 15,
+    async run() {
+      const r = await processarFila();
+      return { escritos: r.escritos, falhas: r.falhas, ...(r.motivo ? { motivo: r.motivo } : {}) };
+    },
   },
   {
     // Vídeos do YouTube dentro das matérias (Otaku TV). A importação também refaz a tabela.
