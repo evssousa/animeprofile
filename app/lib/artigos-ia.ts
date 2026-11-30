@@ -344,3 +344,25 @@ export const isArticleKind = (k: unknown): k is ArticleKind => typeof k === "str
 export const STATUS_PEDIDO = ["pending", "generating", "done", "failed", "canceled"] as const;
 export type StatusPedido = (typeof STATUS_PEDIDO)[number];
 export const TRAVADO_MIN = 30;
+
+/**
+ * Título sugerido para uma ideia (tipo + anime), sem chamar a IA. Vai nas observações do pedido como sugestão: o robô pode
+ * ajustar para caber nas regras de SEO (40 a 65 caracteres, palavra-chave no começo).
+ */
+export function tituloSugerido(tipo: ArticleKind, anime: string): string {
+  const a = anime.trim();
+  const t: Partial<Record<ArticleKind, string>> = {
+    ordem: `Ordem para assistir ${a}: o guia sem pular nada`,
+    "nova-temporada": `${a} vai ter nova temporada? O que já se sabe`,
+    parecidos: `Animes parecidos com ${a} para assistir depois`,
+    "onde-assistir": `Onde assistir ${a} dublado e legendado`,
+    temporada: `Guia da temporada: as estreias que valem a pena`,
+    personagem: `Os personagens de ${a} explicados`,
+    curiosidades: `Curiosidades de ${a} que até fã antigo não conhece`,
+    review: `${a} vale a pena? Review sem spoilers`,
+    indicacoes: `Indicações para quem gostou de ${a}`,
+    lista: `${a}: os momentos mais marcantes`,
+    guia: `Guia de ${a} para quem vai começar agora`,
+  };
+  return t[tipo] ?? `${ARTICLE_KIND_INFO[tipo].label}: ${a}`;
+}

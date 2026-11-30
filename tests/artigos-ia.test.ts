@@ -1,6 +1,6 @@
 // Artigos com IA: núcleo puro do gerador (prompt, contexto, checagens, mídia) — sem rede nem banco.
 import { describe, expect, it } from "vitest";
-import { ARTICLE_KINDS, ARTICLE_KIND_INFO } from "~/lib/artigos-ia";
+import { ARTICLE_KINDS, ARTICLE_KIND_INFO, tituloSugerido } from "~/lib/artigos-ia";
 import {
   articleSlug, buildUserPrompt, distribuirImagens, enrichArticleMedia, imagensDaMateria, sectionTargets, evergreenSystem, fitExcerpt, limparLinks, montarContexto, parseSeasonTopic, problemasGraves, problemasSeo, translatedNameIssues, type AniMediaCompleta, type EvergreenArticle,
 } from "~/server/robot/artigos/artigo";
@@ -35,6 +35,14 @@ describe("tipos de artigo", () => {
       expect(ARTICLE_KIND_INFO[k].label).toBeTruthy();
       expect(ARTICLE_KIND_INFO[k].titleAngles.length).toBeGreaterThan(5);
     }
+  });
+});
+
+describe("título sugerido das ideias", () => {
+  it("um título por tipo, com o nome do anime", () => {
+    expect(tituloSugerido("ordem", "Frieren")).toBe("Ordem para assistir Frieren: o guia sem pular nada");
+    expect(tituloSugerido("parecidos", "Dandadan")).toContain("Dandadan");
+    for (const k of ARTICLE_KINDS) expect(tituloSugerido(k, "Frieren").length).toBeGreaterThan(10);
   });
 });
 

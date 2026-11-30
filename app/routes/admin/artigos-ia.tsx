@@ -6,7 +6,7 @@ import { Lightbulb, Loader2, PenLine, Play, Plus, RefreshCw, Repeat, RotateCcw, 
 import type { Route } from "./+types/artigos-ia";
 import { Aviso, Botao, Cabecalho, Cartao, Confirmar, Selo, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
-import { ARTICLE_KINDS, ARTICLE_KIND_INFO, type ArticleKind } from "~/lib/artigos-ia";
+import { ARTICLE_KINDS, ARTICLE_KIND_INFO, tituloSugerido, type ArticleKind } from "~/lib/artigos-ia";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { apagarPedido, cancelarPedido, categoriasPorTipo, criarPedido, recriarPedido, gerarAgora, ideiasDeHoje, listarPedidos, tentarDeNovo, type Ideia, type Pedido } from "~/server/robot/artigos/pedidos.server";
 
@@ -87,7 +87,7 @@ function useAtualizarSe(ativo: boolean) {
   }, [ativo]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-type Rascunho = { tipo: ArticleKind; assunto: string; anime: { id: number; titulo: string; info?: string } | null };
+type Rascunho = { tipo: ArticleKind; assunto: string; anime: { id: number; titulo: string; info?: string } | null; observacoes?: string };
 
 // ───────────── página ─────────────
 
@@ -99,7 +99,7 @@ export default function ArtigosIA({ loaderData: d }: Route.ComponentProps) {
   const [preenchido, setPreenchido] = useState<Rascunho | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const usarIdeia = (i: Ideia) => {
-    setPreenchido({ tipo: i.tipo, assunto: i.assunto, anime: { id: i.animeId, titulo: i.animeTitulo } });
+    setPreenchido({ tipo: i.tipo, assunto: i.assunto, anime: { id: i.animeId, titulo: i.animeTitulo }, observacoes: `Título sugerido: ${tituloSugerido(i.tipo, i.animeTitulo)}` });
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -108,31 +108,29 @@ export default function ArtigosIA({ loaderData: d }: Route.ComponentProps) {
       <Cabecalho
         titulo="Artigos com IA"
         desc="Peça artigos que valem por anos. O robô escreve um rascunho com os fatos do AniList; você revisa e publica em Posts."
-        acoes={
-          <gerar.Form method="post" className="w-full sm:w-auto">
-            <input type="hidden" name="intent" value="gerar" />
-            <Botao type="submit" variante="primario" icone={Play} ocupado={gerar.state !== "idle"} disabled={!naFila || escrevendo} className="w-full sm:w-auto">
-              Gerar agora{naFila ? ` (${Math.min(naFila, 2)})` : ""}
-            </Botao>
-          </gerar.Form>
-        }
       />
       {!d.chave && <Aviso>Falta a chave do Gemini no servidor (GEMINI_API_KEY): os pedidos ficam na fila até ela existir.</Aviso>}
-      {gerar.data && <Aviso tom={gerar.data.ok ? "ok" : "erro"}>{gerar.data.msg}</Aviso>}
       {d.erro && (
         <Aviso tom="erro">
           Não deu para ler a fila agora. <Link to="/admin/artigos-ia" reloadDocument className="font-bold underline">Tentar de novo</Link>
         </Aviso>
       )}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div ref={formRef} className="scroll-mt-20 lg:col-span-7">
-          <NovoPedido key={preenchido ? `${preenchido.anime?.id}-${preenchido.tipo}` : "novo"} inicial={preenchido} categorias={d.categorias} />
-        </div>
-        <div className="lg:col-span-5">
-          <Ideias ideias={d.ideias} lote={d.lote} categorias={d.categorias} onUsar={usarIdeia} />
-        </div>
+      <div ref={formRef} className="scroll-mt-20">
+        <NovoPedido key={preenchido ? `${preenchido.anime?.id}-${preenchido.tipo}` : "novo"} inicial={preenchido} categorias={d.categorias} />
       </div>
-      <Fila pedidos={d.pedidos} />
+      <Ideias ideias={d.ideias} lote={d.lote} categorias={d.categorias} onUsar={usarIdeia} />
+      <Fila
+        pedidos={d.pedidos}
+        gerar={
+          <gerar.Form method="post">
+            <input type="hidden" name="intent" value="gerar" />
+            <Botao type="submit" variante="primario" icone={Play} ocupado={gerar.state !== "idle"} disabled={!naFila || escrevendo} className="!h-9">
+              Gerar agora{naFila ? ` (${Math.min(naFila, 2)})` : ""}
+            </Botao>
+          </gerar.Form>
+        }
+        avisoGerar={gerar.data}
+      />
     </div>
   );
 }
@@ -214,7 +212,7 @@ function NovoPedido({ inicial, categorias }: { inicial: Rascunho | null; categor
         </div>
         <label className={rot}>
           Observações <span className="font-normal text-ink-soft">(opcional)</span>
-          <textarea name="observacoes" rows={2} maxLength={1000} placeholder="Ex.: focar na ordem para quem só viu o anime" className={`${campo} py-2`} />
+          <textarea name="observacoes" rows={2} maxLength={1000} defaultValue={inicial?.observacoes ?? ""} placeholder="Ex.: focar na ordem para quem só viu o anime" className={`${campo} py-2`} />
         </label>
         <label className="flex items-start gap-3 text-[0.9rem]">
           <input type="checkbox" checked={conheco} onChange={(e) => setConheco(e.target.checked)} className="mt-1 size-4 accent-brand" />
@@ -338,12 +336,11 @@ function TipoECategoria({ tipo, categorias }: { tipo: ArticleKind; categorias: C
 }
 
 function Ideias({ ideias, lote, categorias, onUsar }: { ideias: Ideia[]; lote: number; categorias: Categorias; onUsar: (i: Ideia) => void }) {
-  const [rec, ...resto] = ideias;
   return (
     <Cartao
       titulo="Ideias de hoje"
       icone={Lightbulb}
-      dica="Dos animes mais vistos no site nesta semana e dos mais populares da temporada."
+      dica="Dos animes mais vistos no site nesta semana e dos mais populares da temporada. O título é uma sugestão: o robô pode ajustá-lo."
       acao={
         ideias.length > 0 ? (
           <Link to={`/admin/artigos-ia?lote=${lote + 1}`} preventScrollReset className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[0.8rem] font-semibold hover:bg-sunken">
@@ -352,40 +349,31 @@ function Ideias({ ideias, lote, categorias, onUsar }: { ideias: Ideia[]; lote: n
         ) : undefined
       }
     >
-      {!rec ? (
+      {ideias.length === 0 ? (
         <p className="text-[0.9rem] text-ink-soft">Sem ideias novas agora. Volte amanhã.</p>
       ) : (
-        <div className="flex flex-col">
-          <div className="rounded-xl border border-brand/30 bg-brand-soft/50 p-3">
-            <p className="flex items-center gap-1 text-[0.7rem] font-bold tracking-[0.1em] text-brand uppercase dark:text-glow">
-              <Star className="size-3.5" aria-hidden /> Recomendada
-            </p>
-            <p className="mt-1 font-bold">{rec.animeTitulo}</p>
-            <div className="mt-1.5">
-              <TipoECategoria tipo={rec.tipo} categorias={categorias} />
-            </div>
-            <p className="mt-1.5 text-[0.8rem] text-ink-soft">Por quê: {rec.porque}</p>
-            <Botao icone={Plus} onClick={() => onUsar(rec)} className="mt-2 !h-9">
-              Pedir este
-            </Botao>
-          </div>
-          <ul className="mt-2 divide-y divide-line">
-            {resto.map((i) => (
-              <li key={`${i.animeId}-${i.tipo}`} className="flex items-center gap-3 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[0.9rem] font-semibold">{i.animeTitulo}</p>
-                  <div className="mt-1">
-                    <TipoECategoria tipo={i.tipo} categorias={categorias} />
-                  </div>
-                  <p className="mt-1 truncate text-[0.75rem] text-ink-soft">{i.porque}</p>
-                </div>
-                <button type="button" onClick={() => onUsar(i)} aria-label={`Pedir ${ARTICLE_KIND_INFO[i.tipo].label} de ${i.animeTitulo}`} className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-[0.8rem] font-semibold hover:bg-sunken">
-                  <Plus className="size-3.5" aria-hidden /> Pedir
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {ideias.map((i) => (
+            <li key={`${i.animeId}-${i.tipo}`} className={`flex flex-col rounded-xl border p-3 ${i.recomendada ? "border-brand/40 bg-brand-soft/40" : "border-line"}`}>
+              {i.recomendada && (
+                <p className="mb-1.5 flex items-center gap-1 text-[0.7rem] font-bold tracking-[0.1em] text-brand uppercase dark:text-glow">
+                  <Star className="size-3.5" aria-hidden /> Recomendada
+                </p>
+              )}
+              <TipoECategoria tipo={i.tipo} categorias={categorias} />
+              <p className="mt-2 text-[0.95rem] leading-snug font-bold">{tituloSugerido(i.tipo, i.animeTitulo)}</p>
+              <p className="mt-1 text-[0.78rem] text-ink-soft">
+                Anime: <span className="font-semibold text-ink">{i.animeTitulo}</span>
+              </p>
+              <p className="mt-0.5 text-[0.75rem] text-ink-soft">Por quê: {i.porque}</p>
+              <div className="mt-auto pt-3">
+                <Botao icone={Plus} variante={i.recomendada ? "primario" : "secundario"} onClick={() => onUsar(i)} aria-label={`Pedir: ${tituloSugerido(i.tipo, i.animeTitulo)}`} className="!h-9">
+                  Pedir este
+                </Botao>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </Cartao>
   );
@@ -413,9 +401,14 @@ function seloDe(p: Pedido) {
   }
 }
 
-function Fila({ pedidos }: { pedidos: Pedido[] }) {
+function Fila({ pedidos, gerar, avisoGerar }: { pedidos: Pedido[]; gerar: React.ReactNode; avisoGerar?: Resp }) {
   return (
-    <Cartao titulo="Pedidos" dica="Os artigos publicados saem desta lista. Rascunhos prontos abrem no editor de Posts.">
+    <Cartao titulo="Pedidos" dica="Os artigos publicados saem desta lista. Rascunhos prontos abrem no editor de Posts. O robô também escreve sozinho no minuto 50 de cada hora." acao={gerar}>
+      {avisoGerar && (
+        <div className="mb-3">
+          <Aviso tom={avisoGerar.ok ? "ok" : "erro"}>{avisoGerar.msg}</Aviso>
+        </div>
+      )}
       {pedidos.length === 0 ? (
         <Vazio icone={PenLine} titulo="Nenhum pedido em andamento" texto="Os artigos já publicados saem daqui." />
       ) : (

@@ -384,7 +384,7 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
 
   return (
     <div className="rounded-xl border border-line bg-surface">
-      <div role="toolbar" aria-label="Formatação" className="sticky top-14 z-10 flex items-center gap-0.5 overflow-x-auto rounded-t-xl border-b border-line bg-surface/95 px-2 py-1.5 backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="toolbar" aria-label="Formatação" className="sticky top-14 z-10 flex flex-wrap items-center gap-x-0.5 gap-y-1 rounded-t-xl border-b border-line bg-surface/95 px-2 py-1.5 backdrop-blur">
         <button type="button" className={botao(false)} onClick={() => c().undo().run()} title="Desfazer" aria-label="Desfazer"><Undo className="size-4" aria-hidden /></button>
         <button type="button" className={botao(false)} onClick={() => c().redo().run()} title="Refazer" aria-label="Refazer"><Redo className="size-4" aria-hidden /></button>
         {divisor}

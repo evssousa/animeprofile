@@ -261,12 +261,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     mídias** (`/admin/posts/midias`, `app/server/admin/midias.server.ts`, diálogo `BibliotecaMidias`) com as imagens já usadas nas notícias e
     artigos (capa e texto), busca pelo título da matéria e "Carregar mais": serve para trocar a capa ("Da biblioteca", além de enviar arquivo) e
     para inserir imagem no texto (botão de galeria na barra); imagem selecionada ganha **alinhamento** (esquerda, centralizada, largura toda),
-    gravado em `<figure data-align>` e respeitado na matéria pública. **Falta o dono conferir** no navegador.
+    gravado em `<figure data-align>` e respeitado na matéria pública. A barra de ferramentas do texto quebra em mais linhas em vez de rolar de lado
+    (as últimas ferramentas ficavam inacessíveis). **Falta o dono conferir** no navegador.
     **Artigos com IA (`/admin/artigos-ia`): feita em 2026-11-29** (passos 20 a 23 do plano, migration 022 `ai_requests`): pedido por tipo (14 tipos do antigo, sem o quiz),
     busca de anime no catálogo, observações e "Conheço o tema" (marcações ✍️, assina com o autor do dono) ou modo comunidade (sem marcações, autor de IA); ideias de hoje
     (mais vistos da semana no contador de visitas + populares da temporada, sem anime pedido em 30 dias; "Outras" troca o lote); fila com Na fila, Escrevendo, Rascunho pronto
-    (Revisar abre o editor de Posts), Falhou, Cancelado e Travado; Gerar agora, Cancelar, Tentar de novo, Recriar (rascunho pronto ainda não publicado: apaga o rascunho e volta à fila, com "o que mudar desta vez" opcional nas observações) e Apagar (apaga o rascunho junto). A tarefa `pedidos-ia` (minuto 50)
-    escreve até 2 por rodada com AniList + Gemini (cada seção ganha uma imagem já usada nas matérias publicadas do mesmo anime; ideias e formulário mostram o tipo e a categoria), até 3 versões por texto (checagens de tamanho, seções, marcações, nomes traduzidos e SEO), e só usa o Gemini com 10+
+    (Revisar abre o editor de Posts), Falhou, Cancelado e Travado; Gerar agora (no quadro Pedidos), Cancelar, Tentar de novo, Recriar (rascunho pronto ainda não publicado: apaga o rascunho e volta à fila, com "o que mudar desta vez" opcional nas observações) e Apagar (apaga o rascunho junto). A tarefa `pedidos-ia` (minuto 50)
+    escreve até 2 por rodada com AniList + Gemini (cada seção ganha uma imagem já usada nas matérias publicadas do mesmo anime; ideias e formulário mostram o tipo e a categoria; as ideias, em grade abaixo do Novo pedido, mostram um título sugerido que vai para as observações), até 3 versões por texto (checagens de tamanho, seções, marcações, nomes traduzidos e SEO), e só usa o Gemini com 10+
     chamadas de sobra no dia (as notícias têm prioridade). Código em `app/server/robot/artigos/` e `app/lib/artigos-ia.ts`. **Falta o dono conferir** (pedir um artigo
     de verdade e revisar o rascunho).
     **Notícias IA (`/admin/ai-news`): feita em 2026-11-19** (passos 16 a 19 do plano): submenu com 9 abas (Visão geral com modo, "Ensaio agora" e "Rodada agora", hoje x/teto, horários, Gemini 24 h,
