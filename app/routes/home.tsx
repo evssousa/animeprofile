@@ -32,7 +32,8 @@ export async function loader() {
   const dayStart = new Date(`${brDay(new Date())}T00:00:00-03:00`);
   const [news, articles, topArticles, topAll, tags, airing, trending, season, tv, quizzes, blog, teaser] = await Promise.all([
     latestPosts({ type: "news", excludeIds: exclude }, 8),
-    latestPosts({ type: "article", excludeIds: exclude }, 5),
+    // Artigos sem tirar os da capa: um artigo novo vai para a capa grande e, se fosse tirado daqui, sumiria da seção Artigos.
+    latestPosts({ type: "article" }, 5),
     mostRead(5, "article"),
     mostRead(4),
     trendingTags(14),

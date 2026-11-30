@@ -242,7 +242,10 @@ export function Sidebar({ blocks, label, anuncio = false }: { blocks: SideBlockD
   return (
     <aside aria-label={label} className="flex flex-col gap-6">
       {free.map(wrap)}
-      {fixed.length > 0 && <div className="flex flex-col gap-6 lg:sticky lg:top-[92px]">{fixed.map(wrap)}</div>}
+      {/* Fixos: acompanham a leitura e, se forem mais altos que a tela, rolam por conta própria (senão o fim só aparecia no fim da página). */}
+      {fixed.length > 0 && (
+        <div className="flex flex-col gap-6 lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-108px)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-[18px] lg:[scrollbar-width:thin]">{fixed.map(wrap)}</div>
+      )}
       {anuncio && <AdSlot slot="sidebar" className="hidden lg:block" />}
     </aside>
   );
