@@ -2,13 +2,13 @@
 // os fatos do AniList e grava em Posts. Aqui ficam o pedido, as ideias de hoje e a fila. Docs: docs/plano-telas-painel.md, tela 5.
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useFetcher, useRevalidator } from "react-router";
-import { Lightbulb, Loader2, PenLine, Play, Plus, RefreshCw, RotateCcw, Search, Sparkles, Star, Trash2, X } from "lucide-react";
+import { Lightbulb, Loader2, PenLine, Play, Plus, RefreshCw, Repeat, RotateCcw, Search, Sparkles, Star, Trash2, X } from "lucide-react";
 import type { Route } from "./+types/artigos-ia";
 import { Aviso, Botao, Cabecalho, Cartao, Confirmar, Selo, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { ARTICLE_KINDS, ARTICLE_KIND_INFO, type ArticleKind } from "~/lib/artigos-ia";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { apagarPedido, cancelarPedido, categoriasPorTipo, criarPedido, gerarAgora, ideiasDeHoje, listarPedidos, tentarDeNovo, type Ideia, type Pedido } from "~/server/robot/artigos/pedidos.server";
+import { apagarPedido, cancelarPedido, categoriasPorTipo, criarPedido, recriarPedido, gerarAgora, ideiasDeHoje, listarPedidos, tentarDeNovo, type Ideia, type Pedido } from "~/server/robot/artigos/pedidos.server";
 
 export const meta = () => adminMeta("Artigos com IA");
 
@@ -53,6 +53,10 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp> {
         return (await cancelarPedido(id)) ? { ok: true, msg: "Pedido cancelado." } : { ok: false, msg: "Esse pedido não está mais na fila." };
       case "tentar":
         return (await tentarDeNovo(id)) ? { ok: true, msg: "Voltou para a fila." } : { ok: false, msg: "Esse pedido não pode voltar para a fila agora." };
+      case "recriar": {
+        const r = await recriarPedido(id, String(f.get("mudar") ?? ""));
+        return r.ok ? { ok: true, msg: "Voltou para a fila: o robô escreve de novo na próxima rodada (ou use “Gerar agora”)." } : { ok: false, msg: r.erro };
+      }
       case "apagar":
         return (await apagarPedido(id)) ? { ok: true, msg: "Apagado." } : { ok: false, msg: "Não dá para apagar um pedido na fila ou escrevendo (cancele antes)." };
     }
@@ -428,7 +432,9 @@ function Fila({ pedidos }: { pedidos: Pedido[] }) {
 function LinhaPedido({ p }: { p: Pedido }) {
   const f = useFetcher<Resp>();
   const [confirmar, setConfirmar] = useState(false);
-  const enviar = (intent: string) => f.submit({ intent, id: String(p.id) }, { method: "post" });
+  const [recriar, setRecriar] = useState(false);
+  const [mudar, setMudar] = useState("");
+  const enviar = (intent: string, extra: Record<string, string> = {}) => f.submit({ intent, id: String(p.id), ...extra }, { method: "post" });
   const ocupado = f.state !== "idle";
   const detalhe =
     p.status === "generating" && !p.travado
@@ -448,12 +454,17 @@ function LinhaPedido({ p }: { p: Pedido }) {
         <p className="text-[0.75rem] text-ink-soft">{detalhe}</p>
         {p.travado && <p className="mt-1 text-[0.75rem] text-warn">Sem notícia do robô há mais de 30 min.</p>}
         {p.erro && (p.status === "failed" || p.status === "pending") && <p className="mt-1 text-[0.75rem] text-brand dark:text-glow">{p.erro}</p>}
-        {f.data && !f.data.ok && <p className="mt-1 text-[0.75rem] text-brand dark:text-glow">{f.data.msg}</p>}
+        {f.data && <p className={`mt-1 text-[0.75rem] ${f.data.ok ? "text-ok" : "text-brand dark:text-glow"}`}>{f.data.msg}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         {p.status === "done" && p.postId && (
           <Botao href={`/admin/posts/${p.postId}`} variante="primario" icone={PenLine} className="!h-9">
             Revisar
+          </Botao>
+        )}
+        {p.status === "done" && (
+          <Botao icone={Repeat} ocupado={ocupado} onClick={() => setRecriar(true)} className="!h-9">
+            Recriar
           </Botao>
         )}
         {(p.status === "failed" || p.status === "canceled" || p.travado) && (
@@ -472,6 +483,27 @@ function LinhaPedido({ p }: { p: Pedido }) {
           </button>
         )}
       </div>
+      <Confirmar
+        aberto={recriar}
+        titulo="Recriar este artigo?"
+        tom="primario"
+        botao="Recriar"
+        texto={
+          <>
+            <p>O rascunho atual é apagado (com o que você já editou nele) e o robô escreve outro, com o mesmo tipo, assunto e anime.</p>
+            <label className="mt-3 block text-[0.8rem] font-semibold text-ink">
+              O que mudar desta vez <span className="font-normal text-ink-soft">(opcional)</span>
+              <textarea value={mudar} onChange={(e) => setMudar(e.target.value)} rows={3} maxLength={500} placeholder="Ex.: título menos genérico; falar mais dos filmes" className="mt-1 w-full rounded-[10px] border border-line bg-surface px-3 py-2 text-[0.9rem] font-normal focus:outline-none" />
+            </label>
+          </>
+        }
+        onConfirmar={() => {
+          setRecriar(false);
+          enviar("recriar", { mudar });
+          setMudar("");
+        }}
+        onCancelar={() => setRecriar(false)}
+      />
       <Confirmar
         aberto={confirmar}
         titulo="Apagar este pedido?"

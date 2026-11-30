@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { listarMidias } from "~/server/admin/midias.server";
+import { recriarPedido } from "~/server/robot/artigos/pedidos.server";
 import { apagarPedido, cancelarPedido, categoriasPorTipo, contarParaRevisar, criarPedido, ideiasDeHoje, listarPedidos, processarFila, tentarDeNovo } from "~/server/robot/artigos/pedidos.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
@@ -116,6 +117,22 @@ describe("rodada", () => {
     expect(await contarParaRevisar()).toBe(1);
     expect((await listarPedidos()).find((p) => p.id === r.id)).toMatchObject({ status: "done", postTitulo: artigo.title });
     expect((await query<{ n: number }>("SELECT COUNT(*) AS n FROM ai_news_usage"))[0].n).toBeGreaterThan(0);
+
+    // Recriar: o rascunho sai e o pedido volta à fila com o que mudar nas observações; depois escreve de novo.
+    expect(await recriarPedido(r.id, "título menos genérico")).toEqual({ ok: true });
+    expect((await query("SELECT 1 FROM posts WHERE id = ?", [pedido.post_id])).length).toBe(0);
+    const [volta] = await query<{ status: string; post_id: string | null; notes: string; attempts: number }>("SELECT status, post_id, notes, attempts FROM ai_requests WHERE id = ?", [r.id]);
+    expect(volta).toMatchObject({ status: "pending", post_id: null, attempts: 0 });
+    expect(volta.notes).toContain("Ao recriar: título menos genérico");
+    expect(await recriarPedido(r.id)).toMatchObject({ ok: false });
+    expect((await processarFila(1)).escritos).toBe(1);
+    const [nova] = await query<{ status: string; post_id: string }>("SELECT status, post_id FROM ai_requests WHERE id = ?", [r.id]);
+    expect(nova.status).toBe("done");
+    // Publicado não recria.
+    await exec("UPDATE posts SET status = 'published', published_at = NOW(3) WHERE id = ?", [nova.post_id]);
+    expect(await recriarPedido(r.id)).toEqual({ ok: false, erro: expect.stringMatching(/publicado/) });
+    await exec("UPDATE posts SET status = 'draft', published_at = NULL WHERE id = ?", [nova.post_id]);
+    pedido.post_id = nova.post_id;
 
     // Apagar o pedido pronto apaga o rascunho junto.
     expect(await apagarPedido(r.id)).toBe(true);

@@ -120,23 +120,47 @@ export const tentarDeNovo = async (id: number) =>
     )
   ).affected > 0;
 
+type Conn = Parameters<Parameters<typeof tx>[0]>[0];
+
+/** Apaga o rascunho do pedido se ele ainda não foi publicado (agendado ou publicado nunca é apagado). */
+async function apagarRascunho(conn: Conn, postId: string): Promise<"apagado" | "publicado" | "sumiu"> {
+  const [[p]] = (await conn.query("SELECT status FROM posts WHERE id = ? FOR UPDATE", [postId])) as unknown as [{ status: string }[]];
+  if (!p) return "sumiu";
+  if (p.status !== "draft") return "publicado";
+  await conn.query("DELETE FROM post_categories WHERE post_id = ?", [postId]);
+  await conn.query("DELETE FROM post_tags WHERE post_id = ?", [postId]);
+  await conn.query("DELETE FROM post_revisions WHERE post_id = ?", [postId]);
+  await conn.query("DELETE FROM posts WHERE id = ? AND status = 'draft'", [postId]);
+  return "apagado";
+}
+
 /** Apagar: tira o pedido da lista; se o rascunho ainda não foi publicado, apaga o rascunho junto. */
 export async function apagarPedido(id: number): Promise<boolean> {
   return tx(async (conn) => {
     const [rows] = (await conn.query("SELECT status, post_id FROM ai_requests WHERE id = ? AND kind = 'artigo' FOR UPDATE", [id])) as unknown as [{ status: string; post_id: string | null }[]];
     const r = rows[0];
     if (!r || r.status === "generating" || r.status === "pending") return false;
-    if (r.post_id) {
-      const [[p]] = (await conn.query("SELECT status FROM posts WHERE id = ?", [r.post_id])) as unknown as [{ status: string }[]];
-      if (p?.status === "draft") {
-        await conn.query("DELETE FROM post_categories WHERE post_id = ?", [r.post_id]);
-        await conn.query("DELETE FROM post_tags WHERE post_id = ?", [r.post_id]);
-        await conn.query("DELETE FROM post_revisions WHERE post_id = ?", [r.post_id]);
-        await conn.query("DELETE FROM posts WHERE id = ? AND status = 'draft'", [r.post_id]);
-      }
-    }
+    if (r.post_id) await apagarRascunho(conn, r.post_id);
     await conn.query("DELETE FROM ai_requests WHERE id = ?", [id]);
     return true;
+  });
+}
+
+/**
+ * Recriar: o rascunho pronto (ainda não publicado) é apagado e o pedido volta à fila com os mesmos dados, para o robô escrever de
+ * novo. `mudar` (opcional) entra nas observações como o que mudar desta vez. Edições feitas no rascunho se perdem.
+ */
+export async function recriarPedido(id: number, mudar = ""): Promise<{ ok: true } | { ok: false; erro: string }> {
+  const extra = mudar.trim().slice(0, 500);
+  return tx(async (conn) => {
+    const [rows] = (await conn.query("SELECT status, post_id, notes FROM ai_requests WHERE id = ? AND kind = 'artigo' FOR UPDATE", [id])) as unknown as [{ status: string; post_id: string | null; notes: string | null }[]];
+    const r = rows[0];
+    if (!r || r.status !== "done") return { ok: false as const, erro: "Só dá para recriar um rascunho pronto." };
+    if (r.post_id && (await apagarRascunho(conn, r.post_id)) === "publicado") return { ok: false as const, erro: "Esse artigo já foi publicado ou agendado; não dá para recriar." };
+    const base = (r.notes ?? "").replace(/\n?Ao recriar: [\s\S]*$/, "").trim();
+    const notas = extra ? [base, `Ao recriar: ${extra}`].filter(Boolean).join("\n").slice(0, 1000) : r.notes;
+    await conn.query("UPDATE ai_requests SET status = 'pending', attempts = 0, error = NULL, post_id = NULL, started_at = NULL, notes = ?, created_at = UTC_TIMESTAMP(3) WHERE id = ?", [notas, id]);
+    return { ok: true as const };
   });
 }
 
