@@ -7,6 +7,7 @@ import { exec } from "../db.server";
 import { limparVisitas } from "~/visitas/server/limpeza.server";
 import { runRobot } from "../robot/run.server";
 import { processarFila } from "../robot/artigos/pedidos.server";
+import { processarFilaQuiz } from "../robot/quizzes/pedidos-quiz.server";
 import { gravarRetrato, ultimaSemanaCompleta } from "../admin/metricas.server";
 import { publicarAgendados } from "../admin/posts-edit.server";
 import { diaBrasilia } from "~/visitas/core/dia";
@@ -47,14 +48,16 @@ export const JOBS: Job[] = [
     run: () => runRobot({}),
   },
   {
-    // Artigos com IA (/admin/artigos-ia): escreve até 2 pedidos da fila. Minuto 50: longe do robô de notícias (:20). Só usa o
+    // Artigos com IA (/admin/artigos-ia) e quizzes com IA (/admin/quizzes): escreve até 2 artigos e 1 quiz da fila. Minuto 50: longe do robô de notícias (:20). Só usa o
     // Gemini se sobrarem 10+ chamadas do dia no modelo (as notícias têm prioridade).
     name: "pedidos-ia",
     schedule: "50 * * * *",
     leaseMinutes: 15,
     async run() {
       const r = await processarFila();
-      return { escritos: r.escritos, falhas: r.falhas, ...(r.motivo ? { motivo: r.motivo } : {}) };
+      // Depois dos artigos, até 1 quiz (tela Quizzes), se a cota ainda deixar.
+      const q = r.motivo === "cota do Gemini" ? { montados: 0, falhas: 0, motivo: "cota do Gemini" } : await processarFilaQuiz(1);
+      return { escritos: r.escritos, falhas: r.falhas, quizzes: q.montados, falhasQuiz: q.falhas, ...(r.motivo ? { motivo: r.motivo } : {}) };
     },
   },
   {

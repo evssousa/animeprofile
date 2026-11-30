@@ -263,6 +263,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     para inserir imagem no texto (botão de galeria na barra); imagem selecionada ganha **alinhamento** (esquerda, centralizada, largura toda),
     gravado em `<figure data-align>` e respeitado na matéria pública. A barra de ferramentas do texto quebra em mais linhas em vez de rolar de lado
     (as últimas ferramentas ficavam inacessíveis). **Falta o dono conferir** no navegador.
+    **Quizzes (`/admin/quizzes`): feita em 2026-11-29** (passos 24 a 28 do plano, sem migration): lista com abas e partidas, "falta N para publicar",
+    apagar só rascunho; editor (`/admin/quizzes/novo` e `/:id`) com dados, capa, anime, resultados (faixa de acertos no conhecimento), perguntas e opções
+    (certa ou resultado), imagens por envio ou biblioteca, ↑ ↓, "Para publicar" ao vivo (`app/lib/quiz-regras.ts`), endereço e tipo travados depois de
+    publicado, resultado com partidas não sai; **Testar** (`/:id/testar`) com o jogador público e sem contar partida; **Pedir quiz à IA** (personalidade ou
+    conhecimento, anime do AniList, observações) na fila `ai_requests.kind = 'quiz'`, montado pela tarefa `pedidos-ia` (até 1 por rodada) como rascunho.
+    Código em `app/server/admin/quizzes.server.ts` e `app/server/robot/quizzes/`. **Falta o dono conferir** (pedir um quiz, testar e publicar).
     **Artigos com IA (`/admin/artigos-ia`): feita em 2026-11-29** (passos 20 a 23 do plano, migration 022 `ai_requests`): pedido por tipo (14 tipos do antigo, sem o quiz),
     busca de anime no catálogo, observações e "Conheço o tema" (marcações ✍️, assina com o autor do dono) ou modo comunidade (sem marcações, autor de IA); ideias de hoje
     (mais vistos da semana no contador de visitas + populares da temporada, sem anime pedido em 30 dias; "Outras" troca o lote); fila com Na fila, Escrevendo, Rascunho pronto
@@ -328,6 +334,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   quando quiser (é a cópia do banco no momento da virada).
 - **Editor de Posts:** abrir uma matéria e conferir a lateral rolando sozinha, "Da biblioteca" na capa, o botão de galeria na barra do texto e
   os botões de alinhar ao clicar numa imagem (e a imagem centralizada na matéria publicada).
+- **Quizzes (`/admin/quizzes`):** pedir um quiz à IA, revisar no editor, "Testar" e publicar; conferir um quiz antigo abrindo no editor.
 - **Artigos com IA (`/admin/artigos-ia`):** pedir um artigo de verdade (de preferência pelo "Pedir este" das ideias), clicar em "Gerar agora"
   e revisar o rascunho em Posts. Se quiser outro critério de assinatura para os artigos "com opinião", diga (hoje: o autor do seu último post do painel).
 - **Painel de visitas:** entrar em `/admin` logado e ver se os números de hoje batem com o que espera (o Claude conferiu o

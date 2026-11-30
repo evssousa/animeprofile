@@ -935,6 +935,12 @@ autor e o dono escolhe no editor); a pendência "Artigos para revisar" no Painel
 
 ### Tela 6 — Quizzes
 
+✅ **Feita em 2026-11-29** (passos 24 a 28). Diferenças do plano: regras puras em `app/lib/quiz-regras.ts` (também
+`faltaParaPublicar`, que soma a capa); imagens do quiz aceitam as nossas (`/media/...`) além de https; envio e biblioteca de
+mídias em capa, resultados, perguntas e opções; "Testar" usa a versão **salva**; o pedido à IA não tem campo de número de
+perguntas (padrão 10; outro número vai nas observações); a tarefa `pedidos-ia` monta até 1 quiz por rodada, depois dos artigos;
+"Quizzes para revisar" no Painel espera a tela 1.
+
 24. **(P) `app/lib/quiz-regras.ts`** (mover `quizProblems` e `normalizeQuizData`; `rules.server.ts` reexporta) e
     `quizzes.server.ts` (listar, salvar, publicar, despublicar, apagar rascunho) com testes.
 25. **(M) Lista** com o pedido à IA (`ai_requests.kind = 'quiz'`).

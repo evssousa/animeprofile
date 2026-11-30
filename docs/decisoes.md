@@ -546,3 +546,11 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
   estão todas as imagens já usadas, e a tela Mídias (com envio, apagar e organizar) continua na fila do painel; quando ela existir, a
   biblioteca pode passar a ler da tabela dela. Imagens enviadas no painel e nunca usadas numa matéria não aparecem.
 - Alinhamento da imagem no texto vai em `<figure data-align="center|full">` (o sanitizador já aceitava `data-align`).
+
+## 2026-11-29: tela Quizzes (tela 6 do painel) e ajustes do site público
+- **Quizzes:** regras puras em `app/lib/quiz-regras.ts` (o editor mostra "Para publicar" com a mesma regra que o servidor confere);
+  imagens do quiz passam a aceitar `/media/...` (antes só https, e as enviadas no painel seriam descartadas). Pedido à IA na mesma fila
+  dos artigos (`kind = 'quiz'`), até 1 quiz por rodada depois dos artigos, com a mesma reserva de cota das notícias.
+- **Home:** a seção Artigos deixou de pular os artigos que estão na capa grande (um artigo novo ia para a capa e sumia da seção).
+- **Matéria:** a parte fixa da lateral (a partir de "Em alta") rola sozinha quando é mais alta que a tela; o texto dividido para o anúncio
+  do meio ganhou espaço entre os blocos (sem anúncio, o 1º parágrafo ficava colado no 2º).
