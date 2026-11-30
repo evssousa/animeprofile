@@ -153,6 +153,14 @@ export async function gerarAgora(): Promise<{ ok: true; n: number } | { ok: fals
   return { ok: true, n: Math.min(n, 2) };
 }
 
+/** Nome da categoria de cada tipo (pelo slug em ARTICLE_KIND_INFO); null = a categoria ainda não existe no site. */
+export async function categoriasPorTipo(): Promise<Record<ArticleKind, string | null>> {
+  const slugs = [...new Set(ARTICLE_KINDS.map((k) => ARTICLE_KIND_INFO[k].categorySlug))];
+  const rows = await query<{ slug: string; name: string }>(`SELECT slug, name FROM categories WHERE slug IN (${slugs.map(() => "?").join(",")})`, slugs);
+  const nomes = new Map(rows.map((r) => [r.slug, r.name]));
+  return Object.fromEntries(ARTICLE_KINDS.map((k) => [k, nomes.get(ARTICLE_KIND_INFO[k].categorySlug) ?? null])) as Record<ArticleKind, string | null>;
+}
+
 // ───────────── Ideias de hoje ─────────────
 
 export type Ideia = { tipo: ArticleKind; assunto: string; animeId: number; animeTitulo: string; porque: string; recomendada: boolean };

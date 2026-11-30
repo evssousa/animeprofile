@@ -8,19 +8,21 @@ import { Aviso, Botao, Cabecalho, Cartao, Confirmar, Selo, Vazio } from "~/compo
 import { adminMeta } from "~/lib/admin-meta";
 import { ARTICLE_KINDS, ARTICLE_KIND_INFO, type ArticleKind } from "~/lib/artigos-ia";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { apagarPedido, cancelarPedido, criarPedido, gerarAgora, ideiasDeHoje, listarPedidos, tentarDeNovo, type Ideia, type Pedido } from "~/server/robot/artigos/pedidos.server";
+import { apagarPedido, cancelarPedido, categoriasPorTipo, criarPedido, gerarAgora, ideiasDeHoje, listarPedidos, tentarDeNovo, type Ideia, type Pedido } from "~/server/robot/artigos/pedidos.server";
 
 export const meta = () => adminMeta("Artigos com IA");
+
+type Categorias = Partial<Record<ArticleKind, string | null>>;
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const lote = Math.max(0, Math.min(50, Number(new URL(request.url).searchParams.get("lote")) || 0));
   try {
-    const [pedidos, ideias] = await Promise.all([listarPedidos(), ideiasDeHoje(lote).catch(() => [] as Ideia[])]);
-    return { erro: false as const, pedidos, ideias, lote, chave: Boolean(process.env.GEMINI_API_KEY) };
+    const [pedidos, ideias, categorias] = await Promise.all([listarPedidos(), ideiasDeHoje(lote).catch(() => [] as Ideia[]), categoriasPorTipo().catch(() => ({}) as Categorias)]);
+    return { erro: false as const, pedidos, ideias, categorias, lote, chave: Boolean(process.env.GEMINI_API_KEY) };
   } catch (e) {
     console.error(`[artigos-ia] não consegui ler a fila: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
-    return { erro: true as const, pedidos: [] as Pedido[], ideias: [] as Ideia[], lote, chave: Boolean(process.env.GEMINI_API_KEY) };
+    return { erro: true as const, pedidos: [] as Pedido[], ideias: [] as Ideia[], categorias: {} as Categorias, lote, chave: Boolean(process.env.GEMINI_API_KEY) };
   }
 }
 
@@ -120,10 +122,10 @@ export default function ArtigosIA({ loaderData: d }: Route.ComponentProps) {
       )}
       <div className="grid gap-5 lg:grid-cols-12">
         <div ref={formRef} className="scroll-mt-20 lg:col-span-7">
-          <NovoPedido key={preenchido ? `${preenchido.anime?.id}-${preenchido.tipo}` : "novo"} inicial={preenchido} />
+          <NovoPedido key={preenchido ? `${preenchido.anime?.id}-${preenchido.tipo}` : "novo"} inicial={preenchido} categorias={d.categorias} />
         </div>
         <div className="lg:col-span-5">
-          <Ideias ideias={d.ideias} lote={d.lote} onUsar={usarIdeia} />
+          <Ideias ideias={d.ideias} lote={d.lote} categorias={d.categorias} onUsar={usarIdeia} />
         </div>
       </div>
       <Fila pedidos={d.pedidos} />
@@ -133,7 +135,7 @@ export default function ArtigosIA({ loaderData: d }: Route.ComponentProps) {
 
 // ───────────── Novo pedido ─────────────
 
-function NovoPedido({ inicial }: { inicial: Rascunho | null }) {
+function NovoPedido({ inicial, categorias }: { inicial: Rascunho | null; categorias: Categorias }) {
   const f = useFetcher<Resp>();
   const [tipo, setTipo] = useState<ArticleKind>(inicial?.tipo ?? "ordem");
   const [assunto, setAssunto] = useState(inicial?.assunto ?? "");
@@ -175,6 +177,9 @@ function NovoPedido({ inicial }: { inicial: Rascunho | null }) {
             ))}
           </div>
           <p className="mt-2 text-[0.8rem] text-ink-soft">{info.brief.split(/(?<=\.)\s/)[0]}</p>
+          <p className="mt-1 text-[0.8rem]">
+            <span className="text-ink-soft">Vai para a categoria:</span> <CategoriaTexto nome={categorias[tipo]} />
+          </p>
         </fieldset>
         <label className={rot}>
           Assunto
@@ -311,7 +316,24 @@ function BuscaAnime({ onEscolher }: { onEscolher: (a: Achado) => void }) {
 
 // ───────────── Ideias de hoje ─────────────
 
-function Ideias({ ideias, lote, onUsar }: { ideias: Ideia[]; lote: number; onUsar: (i: Ideia) => void }) {
+function CategoriaTexto({ nome }: { nome: string | null | undefined }) {
+  return nome ? <span className="font-semibold">{nome}</span> : <span className="text-warn">sem categoria (escolha no editor)</span>;
+}
+
+/** Tipo e categoria da ideia, em selos. */
+function TipoECategoria({ tipo, categorias }: { tipo: ArticleKind; categorias: Categorias }) {
+  const cat = categorias[tipo];
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <Selo tom="info">{ARTICLE_KIND_INFO[tipo].label}</Selo>
+      <span className="inline-flex h-6 items-center rounded-full border border-line px-2 text-[0.7rem] font-semibold text-ink-soft" title="Categoria em que o artigo vai entrar">
+        {cat ? `Categoria: ${cat}` : "Sem categoria"}
+      </span>
+    </span>
+  );
+}
+
+function Ideias({ ideias, lote, categorias, onUsar }: { ideias: Ideia[]; lote: number; categorias: Categorias; onUsar: (i: Ideia) => void }) {
   const [rec, ...resto] = ideias;
   return (
     <Cartao
@@ -334,10 +356,11 @@ function Ideias({ ideias, lote, onUsar }: { ideias: Ideia[]; lote: number; onUsa
             <p className="flex items-center gap-1 text-[0.7rem] font-bold tracking-[0.1em] text-brand uppercase dark:text-glow">
               <Star className="size-3.5" aria-hidden /> Recomendada
             </p>
-            <p className="mt-1 font-bold">
-              {ARTICLE_KIND_INFO[rec.tipo].label} · {rec.animeTitulo}
-            </p>
-            <p className="mt-0.5 text-[0.8rem] text-ink-soft">Por quê: {rec.porque}</p>
+            <p className="mt-1 font-bold">{rec.animeTitulo}</p>
+            <div className="mt-1.5">
+              <TipoECategoria tipo={rec.tipo} categorias={categorias} />
+            </div>
+            <p className="mt-1.5 text-[0.8rem] text-ink-soft">Por quê: {rec.porque}</p>
             <Botao icone={Plus} onClick={() => onUsar(rec)} className="mt-2 !h-9">
               Pedir este
             </Botao>
@@ -347,9 +370,10 @@ function Ideias({ ideias, lote, onUsar }: { ideias: Ideia[]; lote: number; onUsa
               <li key={`${i.animeId}-${i.tipo}`} className="flex items-center gap-3 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[0.9rem] font-semibold">{i.animeTitulo}</p>
-                  <p className="truncate text-[0.75rem] text-ink-soft">
-                    {ARTICLE_KIND_INFO[i.tipo].label} · {i.porque}
-                  </p>
+                  <div className="mt-1">
+                    <TipoECategoria tipo={i.tipo} categorias={categorias} />
+                  </div>
+                  <p className="mt-1 truncate text-[0.75rem] text-ink-soft">{i.porque}</p>
                 </div>
                 <button type="button" onClick={() => onUsar(i)} aria-label={`Pedir ${ARTICLE_KIND_INFO[i.tipo].label} de ${i.animeTitulo}`} className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-[0.8rem] font-semibold hover:bg-sunken">
                   <Plus className="size-3.5" aria-hidden /> Pedir

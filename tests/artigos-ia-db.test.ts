@@ -3,7 +3,7 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
-import { apagarPedido, cancelarPedido, contarParaRevisar, criarPedido, ideiasDeHoje, listarPedidos, processarFila, tentarDeNovo } from "~/server/robot/artigos/pedidos.server";
+import { apagarPedido, cancelarPedido, categoriasPorTipo, contarParaRevisar, criarPedido, ideiasDeHoje, listarPedidos, processarFila, tentarDeNovo } from "~/server/robot/artigos/pedidos.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 const AUTOR = "aaaaaaaa-0000-4000-8000-000000000001";
@@ -47,6 +47,13 @@ describe("fila", () => {
   it("ideias: o mais popular da temporada, sem anime já pedido", async () => {
     const ideias = await ideiasDeHoje();
     expect(Array.isArray(ideias)).toBe(true);
+  });
+
+  it("categoria de cada tipo: nome quando existe, null quando não", async () => {
+    const c = await categoriasPorTipo();
+    expect(c["onde-assistir"]).toBe("Onde assistir");
+    expect(c.ordem).toBe("Onde assistir");
+    expect(c.review).toBeNull();
   });
 });
 
