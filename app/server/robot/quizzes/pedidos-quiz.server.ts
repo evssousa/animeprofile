@@ -4,6 +4,9 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { TRAVADO_MIN, type StatusPedido } from "~/lib/artigos-ia";
 import { slugify } from "~/lib/post-editor";
+import { SEASON_PT, currentSeason } from "~/lib/anime";
+import { chaveAssunto, montarIdeiasQuiz, type CandidatoIdeia, type FonteIdeia, type IdeiaQuiz } from "~/lib/quiz-ideias";
+import { diaBrasilia } from "~/visitas/core/dia";
 import type { QuizKind } from "~/lib/quiz";
 import type { QuizData } from "~/lib/quiz-regras";
 import { gql } from "../../anime/anilist.server";
@@ -97,6 +100,67 @@ export async function gerarAgoraQuiz(): Promise<{ ok: true } | { ok: false; erro
   if (!Number(r?.pend ?? 0)) return { ok: false, erro: "Não há pedido de quiz na fila." };
   trackRun("pedidos-quiz-painel", () => processarFilaQuiz()).catch((e) => console.error("[quizzes-ia] rodada do painel falhou:", e));
   return { ok: true };
+}
+
+// ───────────── Ideias de quizzes para hoje ─────────────
+
+/**
+ * Candidatos de cada fonte, só com dado nosso: mais vistos no contador de visitas (páginas de anime e matérias com anime),
+ * animes com mais notícias em 7 dias, populares da temporada, "em alta" do AniList e os clássicos do catálogo.
+ */
+async function candidatosIdeias(): Promise<Partial<Record<FonteIdeia, CandidatoIdeia[]>>> {
+  const fmt = new Intl.NumberFormat("pt-BR");
+  const { season, year } = currentSeason();
+  const [visitas, noticias, temporada, emalta, catalogo] = await Promise.all([
+    query<{ id: number; titulo: string; v: number }>(
+      `SELECT x.id, c.title AS titulo, SUM(x.v) AS v FROM (
+         SELECT CAST(SUBSTRING_INDEX(path, '/', -1) AS UNSIGNED) AS id, SUM(views) AS v FROM visit_pages WHERE kind = 'anime' AND day >= CURDATE() - INTERVAL 7 DAY GROUP BY path
+         UNION ALL
+         SELECT p.anilist_id AS id, SUM(vp.views) AS v FROM visit_pages vp JOIN posts p ON vp.path IN (CONCAT('/noticias/', p.slug), CONCAT('/artigos/', p.slug))
+          WHERE vp.kind = 'materia' AND vp.day >= CURDATE() - INTERVAL 7 DAY AND p.anilist_id IS NOT NULL GROUP BY p.anilist_id
+       ) x JOIN anime_catalog c ON c.anilist_id = x.id AND c.is_adult = 0 GROUP BY x.id, c.title ORDER BY v DESC LIMIT 20`,
+    ).catch(() => []),
+    query<{ id: number; titulo: string; n: number }>(
+      `SELECT p.anilist_id AS id, c.title AS titulo, COUNT(*) AS n FROM posts p JOIN anime_catalog c ON c.anilist_id = p.anilist_id AND c.is_adult = 0
+        WHERE p.status = 'published' AND p.published_at >= UTC_TIMESTAMP(3) - INTERVAL 7 DAY GROUP BY p.anilist_id, c.title ORDER BY n DESC LIMIT 20`,
+    ),
+    query<{ id: number; titulo: string; pop: number }>("SELECT anilist_id AS id, title AS titulo, popularity AS pop FROM anime_catalog WHERE season = ? AND season_year = ? AND is_adult = 0 ORDER BY popularity DESC LIMIT 20", [season, year]),
+    query<{ id: number; titulo: string; r: number }>("SELECT anilist_id AS id, title AS titulo, trending_rank AS r FROM anime_catalog WHERE trending_rank IS NOT NULL AND is_adult = 0 ORDER BY trending_rank LIMIT 20"),
+    query<{ id: number; titulo: string; pop: number }>("SELECT anilist_id AS id, title AS titulo, popularity AS pop FROM anime_catalog WHERE is_adult = 0 ORDER BY popularity DESC LIMIT 40"),
+  ]);
+  return {
+    visitas: visitas.map((r) => ({ anilistId: Number(r.id), titulo: r.titulo, sinal: Number(r.v), motivo: `${fmt.format(Number(r.v))} visitas na semana` })),
+    noticias: noticias.map((r) => ({ anilistId: Number(r.id), titulo: r.titulo, sinal: Number(r.n), motivo: `${r.n} notícia${Number(r.n) === 1 ? "" : "s"} em 7 dias` })),
+    temporada: temporada.map((r, i) => ({ anilistId: Number(r.id), titulo: r.titulo, sinal: Number(r.pop), motivo: `${i + 1}º mais popular de ${SEASON_PT[season]} ${year}` })),
+    emalta: emalta.map((r) => ({ anilistId: Number(r.id), titulo: r.titulo, sinal: 30 - Number(r.r), motivo: `${r.r}º em alta no AniList` })),
+    catalogo: catalogo.map((r) => ({ anilistId: Number(r.id), titulo: r.titulo, sinal: Number(r.pop), motivo: "um dos mais populares de todos os tempos" })),
+  };
+}
+
+/** Ideias do dia (mudam a cada dia; `lote` troca o sorteio, como "Outras ideias"). Some o que já foi pedido ou publicado. */
+export async function ideiasDeQuiz(lote = 0): Promise<IdeiaQuiz[]> {
+  const [fontes, pedidos, quizzes] = await Promise.all([
+    candidatosIdeias(),
+    query<{ anilist_id: number | null; subkind: string; topic: string; recente: number }>(
+      "SELECT anilist_id, subkind, topic, created_at >= UTC_TIMESTAMP(3) - INTERVAL 5 DAY AS recente FROM ai_requests WHERE kind = 'quiz' AND status <> 'canceled'",
+    ),
+    query<{ anilist_id: number | null; kind: string; title: string }>("SELECT anilist_id, kind, title FROM quizzes"),
+  ]);
+  const feitos = new Set<string>();
+  const assuntosFeitos = new Set<string>();
+  const recentes = new Set<number>();
+  for (const r of pedidos) {
+    assuntosFeitos.add(chaveAssunto(r.topic));
+    if (!r.anilist_id) continue;
+    feitos.add(`${r.anilist_id}:${r.subkind}`);
+    if (Number(r.recente)) recentes.add(Number(r.anilist_id));
+  }
+  for (const q of quizzes) {
+    assuntosFeitos.add(chaveAssunto(q.title));
+    if (q.anilist_id) feitos.add(`${q.anilist_id}:${q.kind}`);
+  }
+  const dia = diaBrasilia();
+  return montarIdeiasQuiz({ fontes, feitos, assuntosFeitos, recentes, semente: `${dia}:${lote}`, mes: Number(dia.slice(5, 7)) });
 }
 
 // ───────────── Rodada ─────────────

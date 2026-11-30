@@ -2,15 +2,16 @@
 // O editor fica em /admin/quizzes/novo e /admin/quizzes/:id; o teste em /admin/quizzes/:id/testar. Docs: plano-telas-painel.md, tela 6.
 import { useEffect, useRef, useState } from "react";
 import { Link, useFetcher, useRevalidator } from "react-router";
-import { Brain, ExternalLink, Loader2, Pencil, Play, Plus, Puzzle, RotateCcw, Sparkles, Trash2, Users, X } from "lucide-react";
+import { Brain, ExternalLink, Lightbulb, Loader2, Pencil, Play, Plus, Puzzle, RefreshCw, RotateCcw, Sparkles, Star, Trash2, Users, X } from "lucide-react";
 import type { Route } from "./+types/quizzes";
 import { BuscaAnime } from "~/components/admin/BuscaAnime";
 import { Abas, Aviso, Botao, Cabecalho, Cartao, Confirmar, Selo, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { QUIZ_KIND_INFO, quizPath, type QuizKind } from "~/lib/quiz";
+import { FONTES_IDEIA, type IdeiaQuiz } from "~/lib/quiz-ideias";
 import { apagarQuiz, listarQuizzes, type FiltroQuiz, type LinhaQuiz } from "~/server/admin/quizzes.server";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { apagarPedidoQuiz, cancelarPedidoQuiz, criarPedidoQuiz, gerarAgoraQuiz, listarPedidosQuiz, tentarPedidoQuiz, type PedidoQuiz } from "~/server/robot/quizzes/pedidos-quiz.server";
+import { apagarPedidoQuiz, cancelarPedidoQuiz, criarPedidoQuiz, gerarAgoraQuiz, ideiasDeQuiz, listarPedidosQuiz, tentarPedidoQuiz, type PedidoQuiz } from "~/server/robot/quizzes/pedidos-quiz.server";
 
 export const meta = () => adminMeta("Quizzes");
 
@@ -18,14 +19,16 @@ const FILTROS: FiltroQuiz[] = ["todos", "published", "draft"];
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
-  const pedido = new URL(request.url).searchParams.get("status");
+  const sp = new URL(request.url).searchParams;
+  const pedido = sp.get("status");
   const filtro: FiltroQuiz = FILTROS.includes(pedido as FiltroQuiz) ? (pedido as FiltroQuiz) : "todos";
+  const lote = Math.max(0, Math.min(50, Number(sp.get("lote")) || 0));
   try {
-    const [lista, pedidos] = await Promise.all([listarQuizzes(filtro), listarPedidosQuiz()]);
-    return { erro: false as const, filtro, ...lista, pedidos, chave: Boolean(process.env.GEMINI_API_KEY) };
+    const [lista, pedidos, ideias] = await Promise.all([listarQuizzes(filtro), listarPedidosQuiz(), ideiasDeQuiz(lote).catch(() => [] as IdeiaQuiz[])]);
+    return { erro: false as const, filtro, ...lista, pedidos, ideias, lote, chave: Boolean(process.env.GEMINI_API_KEY) };
   } catch (e) {
     console.error(`[quizzes] não consegui listar: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
-    return { erro: true as const, filtro, itens: [] as LinhaQuiz[], contagem: { todos: 0, published: 0, draft: 0 }, pedidos: [] as PedidoQuiz[], chave: Boolean(process.env.GEMINI_API_KEY) };
+    return { erro: true as const, filtro, itens: [] as LinhaQuiz[], contagem: { todos: 0, published: 0, draft: 0 }, pedidos: [] as PedidoQuiz[], ideias: [] as IdeiaQuiz[], lote, chave: Boolean(process.env.GEMINI_API_KEY) };
   }
 }
 
@@ -41,6 +44,10 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp> {
       case "pedir": {
         const r = await criarPedidoQuiz({ tipo: String(f.get("tipo")), assunto: String(f.get("assunto") ?? ""), animeId: f.get("animeId") ? Number(f.get("animeId")) : null, observacoes: String(f.get("observacoes") ?? "") });
         return r.ok ? { ok: true, msg: "Pedido na fila. O robô monta na próxima rodada (minuto 50 de cada hora), ou use “Gerar agora”." } : { ok: false, msg: r.erro };
+      }
+      case "pedir-ideia": {
+        const r = await criarPedidoQuiz({ tipo: String(f.get("tipo")), assunto: String(f.get("assunto") ?? ""), animeId: f.get("animeId") ? Number(f.get("animeId")) : null, observacoes: "" });
+        return r.ok ? { ok: true, msg: "Pedido na fila. Sai na próxima rodada do robô (ou use “Gerar agora” em Pedir quiz à IA)." } : { ok: false, msg: r.erro };
       }
       case "gerar": {
         const r = await gerarAgoraQuiz();
@@ -94,6 +101,7 @@ export default function Quizzes({ loaderData: d }: Route.ComponentProps) {
         }
       />
       {d.erro && <Aviso tom="erro">Não deu para ler os quizzes agora. Recarregue a página.</Aviso>}
+      <IdeiasQuiz ideias={d.ideias} lote={d.lote} />
       <PedirIA pedidos={d.pedidos} aberto={d.contagem.todos === 0 || d.pedidos.length > 0} chave={d.chave} />
       <Abas
         ativo={d.filtro}
@@ -171,6 +179,73 @@ function LinhaQuizItem({ q }: { q: LinhaQuiz }) {
         onConfirmar={() => (setConfirmar(false), f.submit({ intent: "apagar-quiz", quiz: q.id }, { method: "post" }))}
         onCancelar={() => setConfirmar(false)}
       />
+    </li>
+  );
+}
+
+// ───────────── Ideias de quizzes para hoje ─────────────
+
+function IdeiasQuiz({ ideias, lote }: { ideias: IdeiaQuiz[]; lote: number }) {
+  const ordenadas = [...ideias].sort((a, b) => Number(!!b.recomendada) - Number(!!a.recomendada));
+  return (
+    <Cartao
+      titulo="Ideias de quizzes para hoje"
+      icone={Lightbulb}
+      dica="Animes que trazem visitas agora (mais vistos no site, notícias, temporada, em alta) e temas da época, cada um com o tipo de quiz que mais rende. Some o que já foi pedido ou publicado; a lista muda todo dia."
+      acao={
+        <Link to={`/admin/quizzes?lote=${lote + 1}`} preventScrollReset className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[0.8rem] font-semibold hover:bg-sunken">
+          <RefreshCw className="size-3.5" aria-hidden /> Outras ideias
+        </Link>
+      }
+    >
+      {ordenadas.length === 0 ? (
+        <p className="text-[0.9rem] text-ink-soft">Sem ideias novas agora. Tente “Outras ideias” ou volte amanhã.</p>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {ordenadas.map((i) => (
+            <CartaoIdeia key={`${i.animeId ?? "tema"}-${i.assunto}`} i={i} />
+          ))}
+        </ul>
+      )}
+    </Cartao>
+  );
+}
+
+function CartaoIdeia({ i }: { i: IdeiaQuiz }) {
+  const f = useFetcher<Resp>();
+  const Icone = ICONE[i.tipo];
+  const pedido = f.data?.ok === true;
+  return (
+    <li className={`flex flex-col rounded-xl border p-3 ${i.recomendada ? "border-brand/40 bg-brand-soft/40" : "border-line"}`}>
+      {i.recomendada && (
+        <p className="mb-1.5 flex items-center gap-1 text-[0.7rem] font-bold tracking-[0.1em] text-brand uppercase dark:text-glow">
+          <Star className="size-3.5" aria-hidden /> Recomendada
+        </p>
+      )}
+      <span className="flex flex-wrap items-center gap-1.5">
+        <Selo tom="info">
+          <Icone className="size-3" aria-hidden /> {ROTULO_TIPO[i.tipo]}
+        </Selo>
+        <span className="inline-flex h-6 items-center rounded-full border border-line px-2 text-[0.7rem] font-semibold text-ink-soft">{i.fonte === "tema" ? "Tema da época e geral" : FONTES_IDEIA[i.fonte].rotulo}</span>
+      </span>
+      <p className="mt-2 text-[0.95rem] leading-snug font-bold">{i.assunto}</p>
+      <p className="mt-1 text-[0.75rem] text-ink-soft">Por quê: {i.porque ?? i.motivo}</p>
+      {f.data && !f.data.ok && <p className="mt-1 text-[0.75rem] text-brand dark:text-glow">{f.data.msg}</p>}
+      <div className="mt-auto pt-3">
+        {pedido ? (
+          <p className="text-[0.8rem] font-semibold text-ok">Pedido na fila.</p>
+        ) : (
+          <f.Form method="post">
+            <input type="hidden" name="intent" value="pedir-ideia" />
+            <input type="hidden" name="tipo" value={i.tipo} />
+            <input type="hidden" name="assunto" value={i.assunto} />
+            <input type="hidden" name="animeId" value={i.animeId ?? ""} />
+            <Botao type="submit" icone={Plus} variante={i.recomendada ? "primario" : "secundario"} ocupado={f.state !== "idle"} className="!h-9" aria-label={`Pedir o quiz: ${i.assunto}`}>
+              Pedir este quiz
+            </Botao>
+          </f.Form>
+        )}
+      </div>
     </li>
   );
 }

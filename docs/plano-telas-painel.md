@@ -716,7 +716,7 @@ CREATE TABLE IF NOT EXISTS ai_requests (
 | Editor: dados, resultados primeiro, perguntas, imagens, certa/resultado por opção, explicação | **Entra igual**, sobre o `data` JSON que a migration 009 já tem; regras de `quizProblems()` |
 | "Testar" | **Entra**: `/admin/quizzes/:id/testar` usa o mesmo componente da página pública com os dados do rascunho; a pontuação roda numa `action` do admin com `quizOutcome()` **sem gravar partida** |
 | Pedido à IA (`QuizAiPanel`) | **Entra** na mesma fila da tela 5 (`ai_requests.kind = 'quiz'`), portando `worker/quizzes.ts`; o resultado vira quiz em rascunho |
-| Ideias de quiz (`QuizIdeas`) | **Sai nesta entrega** (as ideias da tela 5 já cobrem animes em alta); volta se o dono sentir falta |
+| Ideias de quiz (`QuizIdeas`) | **Entra** (pedido do dono, 2026-11-29): `app/lib/quiz-ideias.ts` com as fontes do site novo (visitas, notícias, temporada, em alta, catálogo; sem Google e feed) |
 | Endereço editável | só enquanto nunca publicado (como em Posts) |
 
 ### Wireframes

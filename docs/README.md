@@ -267,7 +267,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     apagar só rascunho; editor (`/admin/quizzes/novo` e `/:id`) com dados, capa, anime, resultados (faixa de acertos no conhecimento), perguntas e opções
     (certa ou resultado), imagens por envio ou biblioteca, ↑ ↓, "Para publicar" ao vivo (`app/lib/quiz-regras.ts`), endereço e tipo travados depois de
     publicado, resultado com partidas não sai; **Testar** (`/:id/testar`) com o jogador público e sem contar partida; **Pedir quiz à IA** (personalidade ou
-    conhecimento, anime do AniList, observações) na fila `ai_requests.kind = 'quiz'`, montado pela tarefa `pedidos-ia` (até 1 por rodada) como rascunho.
+    conhecimento, anime do AniList, observações) na fila `ai_requests.kind = 'quiz'`, montado pela tarefa `pedidos-ia` (até 1 por rodada) como rascunho;
+    **Ideias de quizzes para hoje** como no antigo (`app/lib/quiz-ideias.ts`): animes mais vistos no site, nas notícias, da temporada, em alta e clássicos, com o
+    tipo que mais rende, temas da época e gerais, uma recomendada, "Outras ideias" e pedido com um clique.
     Código em `app/server/admin/quizzes.server.ts` e `app/server/robot/quizzes/`. **Falta o dono conferir** (pedir um quiz, testar e publicar).
     **Artigos com IA (`/admin/artigos-ia`): feita em 2026-11-29** (passos 20 a 23 do plano, migration 022 `ai_requests`): pedido por tipo (14 tipos do antigo, sem o quiz),
     busca de anime no catálogo, observações e "Conheço o tema" (marcações ✍️, assina com o autor do dono) ou modo comunidade (sem marcações, autor de IA); ideias de hoje

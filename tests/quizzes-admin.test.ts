@@ -3,9 +3,10 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { faltaParaPublicar, normalizeQuizData, type QuizData } from "~/lib/quiz-regras";
+import { assuntoQuiz, chaveAssunto, montarIdeiasQuiz } from "~/lib/quiz-ideias";
 import { apagarQuiz, carregarQuiz, finalizarTeste, listarQuizzes, quizParaTestar, responderTeste, salvarQuiz } from "~/server/admin/quizzes.server";
 import { createPool, exec, query, setPool } from "~/server/db.server";
-import { cancelarPedidoQuiz, criarPedidoQuiz, listarPedidosQuiz, processarFilaQuiz } from "~/server/robot/quizzes/pedidos-quiz.server";
+import { cancelarPedidoQuiz, criarPedidoQuiz, ideiasDeQuiz, listarPedidosQuiz, processarFilaQuiz } from "~/server/robot/quizzes/pedidos-quiz.server";
 import { buildQuizUserPrompt, cleanAniText, montarContextoQuiz, toQuizData, type QuizBruto } from "~/server/robot/quizzes/quiz-ia";
 
 const conhecimento = (): QuizData => ({
@@ -33,6 +34,31 @@ describe("regras (puras)", () => {
   it("falta para publicar inclui a capa", () => {
     expect(faltaParaPublicar({ titulo: "Quanto você sabe?", slug: "quanto", tipo: "conhecimento", capa: "", data: conhecimento() })).toEqual(["Imagem de capa."]);
     expect(faltaParaPublicar({ titulo: "Quanto você sabe?", slug: "quanto", tipo: "conhecimento", capa: "/media/x.webp", data: conhecimento() })).toEqual([]);
+  });
+});
+
+describe("ideias de quizzes para hoje (puro)", () => {
+  const c = (anilistId: number, titulo: string, sinal = 100) => ({ anilistId, titulo, motivo: "em alta", sinal });
+  const fontes = { visitas: [c(1, "Frieren", 900), c(2, "One Piece", 500)], temporada: [c(3, "Dandadan", 800), c(1, "Frieren", 700)], emalta: [c(4, "Jujutsu Kaisen", 50)], catalogo: [c(5, "Naruto", 9000)] };
+  const base = { fontes, feitos: new Set<string>(), assuntosFeitos: new Set<string>(), recentes: new Set<number>(), semente: "2026-10-25:0", mes: 10 };
+
+  it("um quiz por anime, com o tipo que mais rende na fonte, temas da época e uma recomendada", () => {
+    const ideias = montarIdeiasQuiz(base);
+    const animes = ideias.filter((i) => i.animeId);
+    expect(new Set(animes.map((i) => i.animeId)).size).toBe(animes.length);
+    expect(ideias.find((i) => i.animeId === 1)).toMatchObject({ tipo: "conhecimento", assunto: "Quanto você sabe de Frieren?", fonte: "visitas" });
+    expect(ideias.find((i) => i.animeId === 3)).toMatchObject({ tipo: "personalidade", assunto: "Qual personagem de Dandadan você seria?" });
+    expect(ideias.filter((i) => i.fonte === "tema").map((i) => i.assunto)).toEqual(expect.arrayContaining(["Qual monstro de anime você seria?", "Quanto você sabe de animes de terror?"]));
+    expect(ideias.filter((i) => i.recomendada)).toHaveLength(1);
+    expect(ideias.find((i) => i.recomendada)!.porque).toBeTruthy();
+  });
+
+  it("some o que já foi pedido ou publicado; se só um tipo existe, sugere o outro; recente descansa", () => {
+    const ideias = montarIdeiasQuiz({ ...base, feitos: new Set(["1:conhecimento"]), assuntosFeitos: new Set([chaveAssunto("Qual monstro de anime você seria?")]) });
+    expect(ideias.find((i) => i.animeId === 1)).toMatchObject({ tipo: "personalidade", assunto: assuntoQuiz("personalidade", "Frieren") });
+    expect(ideias.some((i) => i.assunto === "Qual monstro de anime você seria?")).toBe(false);
+    expect(montarIdeiasQuiz({ ...base, feitos: new Set(["1:conhecimento", "1:personalidade"]) }).some((i) => i.animeId === 1)).toBe(false);
+    expect(montarIdeiasQuiz({ ...base, recentes: new Set([3]) }).some((i) => i.animeId === 3)).toBe(false);
   });
 });
 
@@ -190,5 +216,13 @@ describe("fila de quizzes da IA", () => {
     expect(q.data.results[0].image).toBe("https://img.anilist.co/f.jpg"); // a cópia local falhou (404 no teste): fica a original
     expect(q.data.questions).toHaveLength(4);
     expect(await cancelarPedidoQuiz(p.id)).toBe(false);
+  });
+
+  it("ideias do dia com dados do banco: o anime já pedido não volta como personalidade", async () => {
+    await exec("INSERT INTO anime_catalog (anilist_id, title, popularity, trending_rank) VALUES (154587, 'Sousou no Frieren', 500000, 1), (21, 'One Piece', 900000, 2)");
+    const ideias = await ideiasDeQuiz();
+    expect(ideias.length).toBeGreaterThan(0);
+    expect(ideias.some((i) => i.animeId === 154587 && i.tipo === "personalidade")).toBe(false);
+    expect(ideias.some((i) => i.animeId === 21)).toBe(true);
   });
 });
