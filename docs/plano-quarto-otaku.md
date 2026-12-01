@@ -1178,6 +1178,10 @@ ALTER TABLE avatars
 
 #### Fatia B: peças compartilhadas, sem mudança visível (passos 69 a 71)
 
+**Feita em 2026-12-01 de outro jeito:** em vez de quebrar o `EditorLugar` em três peças, ele ganhou a prop `usuario` (gaveta
+"Meus itens" com cópias livres, pílula de salvar no palco, "Guardar", sem botões de painel, salvar em `acao` sem id de lugar,
+abre em Passear). O painel continua igual; menos arquivos e menos risco. O provador segue o mesmo caminho na fatia D.
+
 69. **Quebrar `EditorLugar.tsx`** em `app/components/mundo/useEditorLugar.ts` (hook com tudo que hoje é estado e ação: `estado`,
     `mudar`, `desfazer`, `refazer`, `colocar`, `moverPeca`, `tirar`, `girar`, `mudarTamanho`, `enviar`, teclado, `beforeunload`,
     `useBlocker`, `?item=`), `PalcoLugar.tsx` (o `Palco` com as sobreposições, o `Quarto3D` lazy e a barra "Colocando"; props para

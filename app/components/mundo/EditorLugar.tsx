@@ -3,7 +3,7 @@
 // foto do palco. As rotas cuidam do loader e do action ("salvar"). docs/plano-quarto-otaku.md, Tela 4 e entrega 4 (fatia B).
 import { lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useBlocker, useFetcher, useSearchParams } from "react-router";
-import { ArrowLeft, Crosshair, Eye, Footprints, Hand, Moon, Pencil, Redo2, RotateCcw, RotateCw, Save, Search, Sofa, Sun, Sunset, Trash2, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, Check, Loader2, PackageOpen, Crosshair, Eye, Footprints, Hand, Moon, Pencil, Redo2, RotateCcw, RotateCw, Save, Search, Sofa, Sun, Sunset, Trash2, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Aviso, Botao, Cabecalho, Confirmar, Selo } from "~/components/admin/ui";
 import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
@@ -47,9 +47,12 @@ export type PropsEditorLugar = {
   comMeta?: boolean;
   /** Tira a foto do palco depois de salvar (quarto-modelo). */
   fotografar?: boolean;
+  /** Modo usuário ("Meu quarto", entrega 5): gaveta só com o que ele tem (`qtd` null = kit inicial, sem limite), pílula de
+   * salvar no palco, sem botões de painel, salvar em `acao` (sem id de lugar), abre em Passear. */
+  usuario?: { qtd: Record<number, number | null>; acao: string; avisoBoneco?: string | null };
 };
 
-export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtras, comMeta = false, fotografar = false }: PropsEditorLugar) {
+export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtras, comMeta = false, fotografar = false, usuario }: PropsEditorLugar) {
   const [sp] = useSearchParams();
   const walls = useMemo(() => superficiesDe(d.lugar.walls), [d.lugar.walls]);
   const itens = useMemo(() => new Map<number, Movel>([...d.moveis, ...d.escondidos].map((m) => [m.id, m])), [d.moveis, d.escondidos]);
@@ -62,7 +65,9 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const [version, setVersion] = useState(d.lugar.version);
   const [sujo, setSujo] = useState(false);
   const [salvoEm, setSalvoEm] = useState<string | null>(null);
-  const [modo, setModo] = useState<"decorar" | "passear">("decorar");
+  const [modo, setModo] = useState<"decorar" | "passear">(usuario ? "passear" : "decorar");
+  const [semAvisoBoneco, setSemAvisoBoneco] = useState(false);
+  const [salvouAgora, setSalvouAgora] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
   const [mao, setMao] = useState<Mao | null>(null);
   const [acenar, setAcenar] = useState(0);
@@ -74,6 +79,14 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const salvar = useFetcher<Resp>();
   const [limpo, setLimpo] = useState(false);
   const [erroFoto, setErroFoto] = useState(false);
+
+  /** Cópias livres de um item (modo usuário): kit inicial sem limite; o resto, o que tem menos o que já está no quarto. */
+  const livres = (id: number): number => {
+    if (!usuario) return Infinity;
+    const q = usuario.qtd[id];
+    if (q === null) return Infinity;
+    return (q ?? 0) - estado.pecas.filter((p) => p.item === id).length;
+  };
 
   /** Toda mudança passa por aqui: entra no desfazer (50 passos) e marca "não salvo". */
   const mudar = useCallback((fn: (e: Estado) => Estado) => {
@@ -117,10 +130,15 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   };
 
   const colocar = useCallback((p: PecaLugar) => {
+    if (livres(p.item) <= 0) {
+      setMao(null);
+      setAviso("Todas as suas cópias desse item já estão no quarto. Guarde uma para pôr de novo.");
+      return;
+    }
     mudar((e) => ({ ...e, pecas: [...e.pecas, p] }));
     setSel(estado.pecas.length);
     setMao(null);
-  }, [mudar, estado.pecas.length]);
+  }, [mudar, estado.pecas.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const moverPeca = useCallback((i: number, p: PecaLugar) => mudar((e) => ({ ...e, pecas: levarOsDeCima(e.pecas, grade, i, p) })), [mudar, grade]);
   const tirar = (i: number) => {
     const r = tirarComOsDeCima(estado.pecas, grade, i);
@@ -145,6 +163,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
 
   // ?item=ID: abre em Decorar com o item na mão
   useEffect(() => {
+    if (usuario) return;
     const id = Number(sp.get("item"));
     if (itens.has(id)) {
       setModo("decorar");
@@ -158,6 +177,11 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     setVersion(r.version);
     setSujo(false);
     setSalvoEm(new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+    if (usuario) {
+      setSalvouAgora(true);
+      const t = setTimeout(() => setSalvouAgora(false), 2000);
+      return () => clearTimeout(t);
+    }
     if (!fotografar) return;
     let vivo = true;
     const tirar = async () => {
@@ -190,6 +214,10 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const enviar = () => {
     if (salvar.state !== "idle") return;
     const { meta, ...layout } = estado;
+    if (usuario) {
+      salvar.submit({ intent: "salvar", version: String(version), layout: JSON.stringify(layout) }, { method: "post", action: usuario.acao });
+      return;
+    }
     salvar.submit({ intent: "salvar", lugar: String(d.lugar.id), version: String(version), layout: JSON.stringify(layout), ...(meta ? { meta: JSON.stringify(meta) } : {}) }, { method: "post" });
   };
 
@@ -240,38 +268,8 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   }, [sujo]);
   const bloqueio = useBlocker(({ currentLocation, nextLocation }) => sujo && currentLocation.pathname !== nextLocation.pathname);
 
-  const escolhida = sel !== null ? estado.pecas[sel] : null;
-  const itemEscolhido = escolhida ? itens.get(escolhida.item) : undefined;
-  const luz = estado.estilo.luz;
-
-  return (
-    <div className="flex flex-col gap-4">
-      {voltar && (
-        <Link to={voltar.href} className="inline-flex items-center gap-1 self-start text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
-          <ArrowLeft className="size-4" aria-hidden /> {voltar.rotulo}
-        </Link>
-      )}
-      <Cabecalho
-        titulo={titulo}
-        desc={desc}
-        acoes={
-          <>
-            <Botao variante="primario" icone={Save} ocupado={salvar.state !== "idle"} onClick={enviar}>
-              Salvar
-            </Botao>
-            <Botao icone={Undo2} onClick={desfazer} disabled={!historia.current.antes.length} aria-label="Desfazer (Ctrl+Z)">
-              Desfazer
-            </Botao>
-            <Botao icone={Redo2} onClick={refazer} disabled={!historia.current.depois.length} aria-label="Refazer (Ctrl+Shift+Z)">
-              Refazer
-            </Botao>
-            <Botao icone={Trash2} onClick={() => setEsvaziar(true)} disabled={!estado.pecas.length}>
-              Esvaziar
-            </Botao>
-            {acoesExtras?.({ sujo })}
-          </>
-        }
-      />
+  const avisos = (
+    <>
       {salvar.data && !salvar.data.ok && (
         <Aviso tom="erro">
           {salvar.data.msg}{" "}
@@ -293,16 +291,52 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
           </span>
         </Aviso>
       )}
-      {!d.moveis.length && (
+    </>
+  );
+
+  const escolhida = sel !== null ? estado.pecas[sel] : null;
+  const itemEscolhido = escolhida ? itens.get(escolhida.item) : undefined;
+  const luz = estado.estilo.luz;
+
+  return (
+    <div className="flex flex-col gap-4">
+      {!usuario && voltar && (
+        <Link to={voltar.href} className="inline-flex items-center gap-1 self-start text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+          <ArrowLeft className="size-4" aria-hidden /> {voltar.rotulo}
+        </Link>
+      )}
+      {!usuario && <Cabecalho
+        titulo={titulo}
+        desc={desc}
+        acoes={
+          <>
+            <Botao variante="primario" icone={Save} ocupado={salvar.state !== "idle"} onClick={enviar}>
+              Salvar
+            </Botao>
+            <Botao icone={Undo2} onClick={desfazer} disabled={!historia.current.antes.length} aria-label="Desfazer (Ctrl+Z)">
+              Desfazer
+            </Botao>
+            <Botao icone={Redo2} onClick={refazer} disabled={!historia.current.depois.length} aria-label="Refazer (Ctrl+Shift+Z)">
+              Refazer
+            </Botao>
+            <Botao icone={Trash2} onClick={() => setEsvaziar(true)} disabled={!estado.pecas.length}>
+              Esvaziar
+            </Botao>
+            {acoesExtras?.({ sujo })}
+          </>
+        }
+      />}
+      {!usuario && avisos}
+      {!usuario && !d.moveis.length && (
         <Aviso tom="info">
           Ainda não há móveis no catálogo. <Link to="/admin/quarto" className="font-semibold underline">Importe o kit de móveis</Link> para decorar.
         </Aviso>
       )}
 
-      <div className={`grid gap-4 ${modo === "decorar" && gaveta ? "min-[1280px]:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
+      <div className={`grid gap-4 ${modo === "decorar" && gaveta ? "min-[1280px]:grid-cols-[minmax(0,1fr)_300px]" : ""} ${usuario ? "relative z-[1] -mt-12 [&>*:last-child]:min-[1280px]:mt-12" : ""}`}>
         <div className="flex min-w-0 flex-col gap-2">
           <Palco
-            className="h-[60dvh] min-h-[360px] lg:h-[calc(100dvh-240px)] lg:min-h-[520px]"
+            className={usuario ? "h-[64dvh] min-h-[380px] lg:h-[calc(100dvh-260px)] lg:min-h-[560px]" : "h-[60dvh] min-h-[360px] lg:h-[calc(100dvh-240px)] lg:min-h-[520px]"}
             sobre={
               <>
                 <Sobreposicao className="top-3 left-3 !px-3 text-[0.78rem] font-semibold">
@@ -335,7 +369,28 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                 </Sobreposicao>
                 {modo === "decorar" && !gaveta && (
                   <Sobreposicao className="right-14 bottom-3">
-                    <button type="button" onClick={() => setGaveta(true)} className="h-8 rounded-full px-3 text-[0.78rem] font-semibold text-white/85 hover:bg-white/10">Catálogo</button>
+                    <button type="button" onClick={() => setGaveta(true)} className="h-8 rounded-full px-3 text-[0.78rem] font-semibold text-white/85 hover:bg-white/10">{usuario ? "Meus itens" : "Catálogo"}</button>
+                  </Sobreposicao>
+                )}
+                {usuario && (modo === "decorar" || sujo || salvouAgora) && (
+                  <Sobreposicao className="bottom-14 left-1/2 -translate-x-1/2 sm:bottom-3">
+                    <BotaoPalco rotulo="Desfazer (Ctrl+Z)" onClick={desfazer}><Undo2 className="size-4" /></BotaoPalco>
+                    <BotaoPalco rotulo="Refazer (Ctrl+Shift+Z)" onClick={refazer}><Redo2 className="size-4" /></BotaoPalco>
+                    {sujo && <span className="px-1 text-[0.78rem] whitespace-nowrap">Mudanças não salvas</span>}
+                    {salvouAgora && !sujo ? (
+                      <span className="inline-flex h-8 items-center gap-1 px-3 text-[0.8rem] font-bold text-[#8ff0bf]"><Check className="size-4" aria-hidden /> Salvo</span>
+                    ) : (
+                      <button type="button" onClick={enviar} disabled={!sujo || salvar.state !== "idle"} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand px-4 text-[0.8rem] font-bold text-white disabled:opacity-50">
+                        {salvar.state !== "idle" && <Loader2 className="size-3.5 animate-spin" aria-hidden />} Salvar
+                      </button>
+                    )}
+                  </Sobreposicao>
+                )}
+                {usuario?.avisoBoneco && !semAvisoBoneco && (
+                  <Sobreposicao className="top-24 left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2 !px-3 text-[0.78rem] sm:top-14">
+                    <span>Seu boneco está com o visual padrão.</span>
+                    <Link to={usuario.avisoBoneco} className="font-semibold whitespace-nowrap underline">Montar meu avatar</Link>
+                    <button type="button" aria-label="Fechar" onClick={() => setSemAvisoBoneco(true)} className="grid size-7 place-items-center rounded-full hover:bg-white/10"><X className="size-3.5" /></button>
                   </Sobreposicao>
                 )}
                 {mao && (
@@ -385,12 +440,19 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                 </div>
               )}
               {(escolhida.surface === "chao" || escolhida.surface === "sobre") && <Botao icone={RotateCw} className="!h-9" onClick={() => girar(sel!)}>Girar</Botao>}
-              <Botao icone={Trash2} className="!h-9" onClick={() => tirar(sel!)}>Tirar do quarto</Botao>
-              <Botao icone={Pencil} className="!h-9" href={`/admin/quarto/${itemEscolhido.id}`}>Abrir no montador</Botao>
+              {usuario ? (
+                <Botao icone={PackageOpen} className="!h-9" onClick={() => tirar(sel!)}>Guardar</Botao>
+              ) : (
+                <>
+                  <Botao icone={Trash2} className="!h-9" onClick={() => tirar(sel!)}>Tirar do quarto</Botao>
+                  <Botao icone={Pencil} className="!h-9" href={`/admin/quarto/${itemEscolhido.id}`}>Abrir no montador</Botao>
+                </>
+              )}
             </div>
           )}
 
-          <section aria-label="Quarto" className="flex flex-wrap items-start gap-x-8 gap-y-3 rounded-[14px] border border-line bg-surface p-3.5">
+          <section aria-label="Quarto" className={`flex flex-wrap items-start gap-x-8 gap-y-3 border border-line bg-surface ${usuario ? "rounded-2xl p-4" : "rounded-[14px] p-3.5"}`}>
+            {usuario && <h2 className="w-full text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">Estilo do quarto</h2>}
             {estado.meta && (
               <CamposModelo meta={estado.meta} onChange={(m) => mudar((e) => ({ ...e, meta: { ...e.meta!, ...m } }))} />
             )}
@@ -407,13 +469,23 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                 </button>
               ))}
             </Grupo>
-            <span className="ml-auto self-center text-[0.8rem] text-ink-soft">{sujo ? <Selo tom="aviso">Alterações não salvas</Selo> : salvoEm ? `Salvo às ${salvoEm}` : "Ctrl+S salva"}</span>
+            {!usuario && <span className="ml-auto self-center text-[0.8rem] text-ink-soft">{sujo ? <Selo tom="aviso">Alterações não salvas</Selo> : salvoEm ? `Salvo às ${salvoEm}` : "Ctrl+S salva"}</span>}
           </section>
         </div>
 
-        {modo === "decorar" && gaveta && <Gaveta moveis={d.moveis} mao={mao} onEscolher={(id) => setMao(mao?.item === id ? null : { item: id, variant: 0, rot: 0 })} onFechar={() => setGaveta(false)} />}
+        {modo === "decorar" && gaveta && (
+          <Gaveta
+            moveis={d.moveis}
+            mao={mao}
+            titulo={usuario ? "Meus itens" : "Catálogo"}
+            livres={usuario ? livres : undefined}
+            onEscolher={(id) => setMao(mao?.item === id ? null : livres(id) > 0 ? { item: id, variant: 0, rot: 0 } : mao)}
+            onFechar={() => setGaveta(false)}
+          />
+        )}
       </div>
 
+      {usuario && avisos}
       <Confirmar aberto={esvaziar} titulo="Esvaziar o quarto?" texto="Todas as peças saem (Ctrl+Z desfaz enquanto não salvar)." botao="Esvaziar" onConfirmar={() => { setEsvaziar(false); mudar((e) => ({ ...e, pecas: [] })); setSel(null); }} onCancelar={() => setEsvaziar(false)} />
       <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças do quarto se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
     </div>
@@ -434,16 +506,18 @@ function Cor({ cor, ativa, onClick }: { cor: string; ativa: boolean; onClick: ()
 }
 
 /** Gaveta do catálogo: busca e categorias; clicar põe o item na mão. Lateral no computador, faixa embaixo no celular. */
-function Gaveta({ moveis, mao, onEscolher, onFechar }: { moveis: Movel[]; mao: Mao | null; onEscolher: (id: number) => void; onFechar: () => void }) {
+function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar }: { moveis: Movel[]; mao: Mao | null; titulo: string; livres?: (id: number) => number; onEscolher: (id: number) => void; onFechar: () => void }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const usadas = useMemo(() => new Set(moveis.map((m) => m.category)), [moveis]);
   const lista = moveis.filter((m) => (!cat || (cat === "pequenos" ? m.small : m.category === cat)) && (!q.trim() || m.name.toLowerCase().includes(q.trim().toLowerCase())));
   return (
-    <section aria-label="Catálogo" className="flex min-w-0 flex-col gap-2.5 rounded-[14px] border border-line bg-surface p-3 min-[1280px]:max-h-[calc(100dvh-240px)] min-[1280px]:min-h-[520px]">
+    <section aria-label={titulo} className={`flex min-w-0 flex-col gap-2.5 border border-line bg-surface p-3 min-[1280px]:max-h-[calc(100dvh-240px)] min-[1280px]:min-h-[520px] ${livres ? "rounded-2xl" : "rounded-[14px]"}`}>
       <header className="flex items-center justify-between">
-        <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">Catálogo</h2>
-        <button type="button" onClick={onFechar} aria-label="Fechar catálogo" className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken"><X className="size-4" /></button>
+        <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">
+          {titulo} <span className="tabular-nums opacity-70">{moveis.length}</span>
+        </h2>
+        <button type="button" onClick={onFechar} aria-label={`Fechar ${titulo.toLowerCase()}`} className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken"><X className="size-4" /></button>
       </header>
       <label className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
@@ -459,16 +533,20 @@ function Gaveta({ moveis, mao, onEscolher, onFechar }: { moveis: Movel[]; mao: M
       <ul className="flex gap-2 overflow-x-auto pb-1 min-[1280px]:grid min-[1280px]:grid-cols-3 min-[1280px]:overflow-x-visible min-[1280px]:overflow-y-auto">
         {lista.map((m) => {
           const ativo = mao?.item === m.id;
+          const n = livres ? livres(m.id) : Infinity;
+          const esgotado = n <= 0 && !ativo;
           return (
             <li key={m.id} className="shrink-0">
-              <button type="button" title={`${m.name} · ${rotuloCategoria(m.category)}`} aria-pressed={ativo} onClick={() => onEscolher(m.id)} className={`relative grid size-20 place-items-center overflow-hidden rounded-xl border-2 bg-sunken min-[1280px]:size-auto min-[1280px]:aspect-square min-[1280px]:w-full ${ativo ? "border-brand" : "border-line hover:border-brand/40"}`} style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }}>
+              <button type="button" title={esgotado ? "Todas as suas cópias já estão no quarto. Guarde uma para mover." : `${m.name} · ${rotuloCategoria(m.category)}`} aria-pressed={ativo} aria-disabled={esgotado || undefined} onClick={() => !esgotado && onEscolher(m.id)} className={`relative grid size-20 place-items-center overflow-hidden rounded-xl border-2 bg-sunken min-[1280px]:size-auto min-[1280px]:aspect-square min-[1280px]:w-full ${ativo ? "border-brand" : "border-line hover:border-brand/40"} ${esgotado ? "cursor-not-allowed opacity-45" : ""}`} style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }}>
                 {m.thumbUrl ? <img src={m.thumbUrl} alt={m.name} loading="lazy" className="size-full object-contain p-1" /> : <span className="px-1 text-center text-[0.65rem] font-semibold">{m.name}</span>}
+                {Number.isFinite(n) && <span className="absolute top-1 right-1 rounded-full bg-ink/75 px-1.5 text-[0.65rem] font-bold text-surface tabular-nums">{n > 0 ? `×${n}` : "no quarto"}</span>}
               </button>
             </li>
           );
         })}
-        {!lista.length && <li className="text-[0.8rem] text-ink-soft">Nada com esse filtro.</li>}
+        {!lista.length && <li className="text-[0.8rem] text-ink-soft">{moveis.length ? "Nada com esse filtro." : "Seus itens aparecem aqui."}</li>}
       </ul>
+      {livres && <p className="text-[0.75rem] text-ink-soft">Itens novos chegam com a loja, em breve.</p>}
     </section>
   );
 }

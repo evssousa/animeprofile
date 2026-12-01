@@ -8,6 +8,9 @@ import { Avatar, entraCom } from "~/components/admin/usuario-ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { ficha } from "~/server/admin/usuarios.server";
 import { requireAdmin } from "~/server/auth/viewer.server";
+import { CartaoMundo, type DadosCartaoMundo } from "~/components/admin/CartaoMundo";
+import { itensParaDar } from "~/server/mundo/catalogo.server";
+import { darItem, resumoMundo, tirarItem } from "~/server/mundo/usuario.server";
 
 export const meta = () => adminMeta("Usuário");
 
@@ -17,7 +20,38 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const f = await ficha(params.id);
   if (!f) throw data("Não encontrado", { status: 404 });
   const voltar = new URL(request.url).searchParams.get("voltar") ?? "";
-  return { f, voltar: /^[\w=&%.+-]*$/.test(voltar) ? voltar : "" };
+  // mundo otaku: falhar aqui não derruba a ficha
+  let mundo: { m: DadosCartaoMundo; paraDar: { id: number; name: string; kind: "movel" | "vestivel" }[] } | null = null;
+  try {
+    const [m, paraDar] = await Promise.all([resumoMundo(params.id), itensParaDar()]);
+    mundo = { m, paraDar: paraDar.map((i) => ({ id: i.id, name: i.name, kind: i.kind })) };
+  } catch (e) {
+    console.error(`[mundo] resumo da ficha falhou: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+  }
+  return { f, voltar: /^[\w=&%.+-]*$/.test(voltar) ? voltar : "", mundo };
+}
+
+/** Dar e tirar itens do mundo otaku (o usuário vem só da URL). */
+export async function action({ request, params }: Route.ActionArgs) {
+  await requireAdmin(request);
+  if (!/^[0-9a-f-]{36}$/.test(params.id)) throw data("Não encontrado", { status: 404 });
+  const f = await request.formData();
+  const intent = String(f.get("intent") ?? "");
+  const item = Number(f.get("item"));
+  if (!Number.isInteger(item) || item <= 0) return { ok: false, msg: "Escolha um item." };
+  try {
+    if (intent === "dar-item") {
+      const qtd = Math.min(20, Math.max(1, Math.floor(Number(f.get("qtd")) || 1)));
+      const r = await darItem(params.id, item, qtd);
+      if (r.ok) console.log(`[mundo] admin deu ${qtd}× item ${item} a ${params.id}`);
+      return r.ok ? { ok: true, msg: qtd === 1 ? "Item dado." : `${qtd} cópias dadas.` } : { ok: false, msg: r.erro };
+    }
+    if (intent === "tirar-item") return (await tirarItem(params.id, item)) ? { ok: true, msg: "Tirada 1 cópia." } : { ok: false, msg: "Esse item não está no inventário." };
+    return { ok: false, msg: "Ação desconhecida." };
+  } catch (e) {
+    console.error(`[mundo] ${intent} falhou: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+    return { ok: false, msg: "Não deu para concluir agora. Tente de novo." };
+  }
 }
 
 const fmt = new Intl.NumberFormat("pt-BR");
@@ -34,7 +68,7 @@ function Par({ rotulo, children }: { rotulo: string; children: React.ReactNode }
 }
 
 export default function Usuario({ loaderData }: Route.ComponentProps) {
-  const { f, voltar } = loaderData;
+  const { f, voltar, mundo } = loaderData;
   const { conta, perfil } = f;
   const nome = perfil?.display_name || perfil?.username || conta.email;
   const legado = Object.entries(perfil?.legado ?? {});
@@ -226,6 +260,7 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
               </dl>
             </Cartao>
           )}
+          {mundo && <CartaoMundo userId={conta.id} nome={nome} m={mundo.m} paraDar={mundo.paraDar} />}
           <Cartao titulo="Atividade" icone={MessageSquare} dica="Conteúdo que já está no site novo.">
             <dl className="divide-y divide-line">
               <Par rotulo="Comentários nas matérias">{fmt.format(f.atividade.comentarios)}</Par>
