@@ -1,7 +1,7 @@
 // Canvas do mundo: câmera ortográfica, luzes de dia/tarde/noite e controles de órbita com limites.
 // Só entra por lazy (via Palco). docs/plano-quarto-otaku.md, "Câmera" e "Desempenho".
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { type OrthographicCamera, Vector3, type WebGLRenderer } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Luz } from "~/lib/mundo/categorias";
@@ -138,14 +138,38 @@ export type PropsCena = {
   controle?: Ref<ControleCena>;
   onPerdeuContexto?: () => void;
   onClickVazio?: () => void;
+  /** Primeiro toque/clique no palco (o provador para de girar sozinho). */
+  onTocar?: () => void;
 };
 
-export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz = "tarde", giroLivre = false, inicio = [6, 5, 6], foto = false, sempre = false, controle, onPerdeuContexto, onClickVazio }: PropsCena) {
+/** Visível = aba aberta e palco na tela (com boneco animado, fora disso a GPU para). */
+function useVisivel(ref: RefObject<HTMLDivElement | null>, ligado: boolean): boolean {
+  const [aba, setAba] = useState(true);
+  const [tela, setTela] = useState(true);
+  useEffect(() => {
+    if (!ligado) return;
+    const mudou = () => setAba(document.visibilityState !== "hidden");
+    document.addEventListener("visibilitychange", mudou);
+    const el = ref.current;
+    const io = el && "IntersectionObserver" in window ? new IntersectionObserver(([e]) => setTela(e.isIntersecting)) : null;
+    if (el) io?.observe(el);
+    return () => {
+      document.removeEventListener("visibilitychange", mudou);
+      io?.disconnect();
+    };
+  }, [ligado, ref]);
+  return aba && tela;
+}
+
+export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz = "tarde", giroLivre = false, inicio = [6, 5, 6], foto = false, sempre = false, controle, onPerdeuContexto, onClickVazio, onTocar }: PropsCena) {
   const largura = typeof window !== "undefined" ? window.innerWidth : 1280;
+  const caixa = useRef<HTMLDivElement>(null);
+  const visivel = useVisivel(caixa, sempre);
   return (
+    <div ref={caixa} style={{ width: "100%", height: "100%" }} onPointerDown={onTocar}>
     <Canvas
       orthographic
-      frameloop={sempre ? "always" : "demand"}
+      frameloop={sempre ? (visivel ? "always" : "never") : "demand"}
       dpr={largura < 768 ? [1, 1.5] : [1, 2]}
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: foto }}
       camera={{ position: [alvo[0] + inicio[0], alvo[1] + inicio[1], alvo[2] + inicio[2]], zoom: 100, near: -100, far: 200 }}
@@ -162,5 +186,6 @@ export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz =
       <Controles alvo={alvo} extensao={extensao} giroLivre={giroLivre} inicio={inicio} controle={controle} />
       {children}
     </Canvas>
+    </div>
   );
 }

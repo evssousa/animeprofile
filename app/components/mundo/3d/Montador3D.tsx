@@ -1,10 +1,17 @@
-// Palco do montador de móveis: o item parte por parte sobre o piso das suas células, com os pontos de interação.
+// Palco do montador: o móvel parte por parte sobre o piso das suas células, com os pontos de interação; ou a roupa
+// vestida num manequim cinza (cada parte dentro do seu osso), com as animações para conferir o caimento.
 // Também tira a foto da miniatura (sem piso, fundo transparente). docs/plano-quarto-otaku.md, Tela 2.
 import { useMemo, type Ref } from "react";
-import { caixaDoModelo, CELULA, type Modelo, type Ponto } from "~/lib/mundo/modelo";
+import { caixaDoModelo, CELULA, type Modelo, type ParteDoCorpo, type Ponto } from "~/lib/mundo/modelo";
+import { lookPadrao } from "~/lib/mundo/avatar";
+import type { Anim } from "~/lib/mundo/animacoes";
 import type { Luz } from "~/lib/mundo/categorias";
+import Avatar from "./Avatar";
 import Cena, { type ControleCena } from "./Cena";
 import { ItemEditavel, Piso, PontoFantasma } from "./Item";
+import { enquadreRoupa, Pedestal, PufeProvador } from "./Provador3D";
+
+export type RoupaNoMontador = { slot: string | null; esconde: ParteDoCorpo[]; anim: Anim };
 
 export type PropsMontador3D = {
   modelo: Modelo;
@@ -20,10 +27,32 @@ export type PropsMontador3D = {
   luz?: Luz;
   semPiso?: boolean;
   controle?: Ref<ControleCena>;
+  roupa?: RoupaNoMontador;
 };
 
-export default function Montador3D({ modelo, variante, selecionada, onEscolher, w, d, h, parede, imagem, pontos, luz = "tarde", semPiso, controle }: PropsMontador3D) {
+const VAZIO = new Map();
+const LOOK = lookPadrao();
+
+export default function Montador3D({ modelo, variante, selecionada, onEscolher, w, d, h, parede, imagem, pontos, luz = "tarde", semPiso, controle, roupa }: PropsMontador3D) {
   const c = useMemo(() => caixaDoModelo(modelo), [modelo]);
+  if (roupa) {
+    const e = enquadreRoupa(modelo, roupa.slot);
+    return (
+      <Cena alvo={e.alvo} extensao={e.extensao} luz={luz} giroLivre inicio={[2.6, 1.5, 7.4]} sempre foto controle={controle} onClickVazio={() => onEscolher(null)}>
+        {!semPiso && <Pedestal />}
+        {!semPiso && roupa.anim === "sentar" && <PufeProvador />}
+        <Avatar
+          look={LOOK}
+          itens={VAZIO}
+          manequim
+          anim={semPiso ? "parado" : roupa.anim}
+          congelado={semPiso}
+          esconderTambem={roupa.esconde}
+          porOsso={(o) => <ItemEditavel osso={o} modelo={modelo} variante={variante} selecionada={selecionada} onEscolher={onEscolher} />}
+        />
+      </Cena>
+    );
+  }
   const alvo: [number, number, number] = [0, Math.max(0.2, (c.max[1] + Math.min(0, c.min[1])) / 2), parede ? 0.3 : 0];
   const alcancePontos = Math.max(0, ...(pontos ?? []).map((p) => Math.max(Math.abs(p.p[0]), Math.abs(p.p[2])) * 2 + 0.3));
   const extensao = Math.max(w * CELULA, parede ? 1.2 : d * CELULA, c.max[1] - Math.min(0, c.min[1]), alcancePontos, 1) * 1.45;

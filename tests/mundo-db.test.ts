@@ -3,7 +3,10 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
-import { apagarItem, duplicarItem, importarKitMoveis, listarItens, mudarStatus, obterItem, salvarItem, salvarMiniatura } from "~/server/mundo/catalogo.server";
+import { apagarItem, duplicarItem, importarKitMoveis, importarKitVestiveis, listarItens, mudarStatus, obterItem, salvarItem, salvarMiniatura } from "~/server/mundo/catalogo.server";
+import { obterBonecoTeste, salvarBonecoTeste } from "~/server/mundo/avatares.server";
+import { lookPadrao, vestir } from "~/lib/mundo/avatar";
+import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 
 let server: Awaited<ReturnType<typeof createDB>>;
@@ -70,5 +73,35 @@ describe("catálogo do mundo", () => {
     expect(await apagarItem(copia!)).toBe(true);
     expect(await mudarStatus(orig.id, "hidden")).toBe(true);
     expect((await obterItem(orig.id))?.status).toBe("hidden");
+  });
+});
+
+describe("roupas e boneco de teste", () => {
+  it("importa o kit de roupas uma vez só", async () => {
+    expect(await importarKitVestiveis()).toBe(KIT_VESTIVEIS.length);
+    expect(await importarKitVestiveis()).toBe(0);
+    const r = await listarItens({ tipo: "vestivel", categoria: "cabelo" });
+    expect(r.itens).toHaveLength(7);
+    expect(r.porTipo.vestivel).toBe(30);
+  });
+
+  it("recusa roupa com parte solta", async () => {
+    const roupa = { ...novo({ slug: "laco-teste", kind: "vestivel", slot: "cabeca", category: "cabeca", placement: null }) };
+    expect(await salvarItem(roupa)).toMatchObject({ ok: false, erro: expect.stringMatching(/osso/) });
+    const presa = { ...roupa, model: { v: 1, variantes: [{ nome: "A", cor1: "#4fb3e8" }], partes: [{ f: "esfera", p: [0, 0.45, 0], s: [0.1, 0.1, 0.1], c: "cor1", osso: "cabeca" }] } };
+    expect(await salvarItem(presa)).toMatchObject({ ok: true });
+  });
+
+  it("salva o boneco de teste com versão e avisa conflito", async () => {
+    expect(await obterBonecoTeste()).toEqual({ look: lookPadrao(), version: 0 });
+    const [cabelo] = await query<{ id: number }>("SELECT id FROM world_items WHERE slug = 'cabelo-longo-liso'");
+    const look = vestir(lookPadrao(), "cabelo", { item: Number(cabelo.id), variante: 0 });
+    expect(await salvarBonecoTeste(look, 0)).toEqual({ ok: true, version: 1 });
+    expect(await salvarBonecoTeste(look, 0)).toMatchObject({ ok: false, conflito: true });
+    expect(await salvarBonecoTeste(vestir(look, "baixo", { item: Number(cabelo.id), variante: 0 }), 1)).toMatchObject({ ok: false, erro: expect.stringMatching(/slot/) });
+    expect(await obterBonecoTeste()).toEqual({ look, version: 1 });
+    // item vestido não pode ser apagado (mesmo se virar rascunho)
+    await mudarStatus(Number(cabelo.id), "draft");
+    expect(await apagarItem(Number(cabelo.id))).toBe(false);
   });
 });

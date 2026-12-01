@@ -64,31 +64,25 @@ export function contornoDaParte(p: Parte, detalhe = 1): BufferGeometry {
   return casca(g);
 }
 
-const cache = new Map<string, Compilado>();
-
-export function compilar(modelo: Modelo, variante: number, chave?: string, extra: { pele?: string; cabelo?: string; cores?: string[] } = {}): Compilado {
-  const k = chave ? `${chave}:${variante}:${extra.pele ?? ""}:${extra.cabelo ?? ""}:${(extra.cores ?? []).join(",")}` : "";
-  if (k) {
-    const ja = cache.get(k);
-    if (ja) return ja;
-  }
-  let v = modelo.variantes[variante] ?? modelo.variantes[0];
-  if (extra.cores?.length) v = { ...v, cor1: extra.cores[0] ?? v.cor1, cor2: extra.cores[1] ?? v.cor2, cor3: extra.cores[2] ?? v.cor3 };
+/** Funde partes já com a cor final: uma geometria por acabamento, uma do contorno e os planos à parte. */
+export function fundir(lista: { parte: Parte; cor: string }[], detalhe = 1): Compilado {
   const porAcab = new Map<Acabamento, BufferGeometry[]>();
   const cascas: BufferGeometry[] = [];
   const planos: Compilado["planos"] = [];
-  for (const p of modelo.partes) {
+  for (const { parte: p, cor } of lista) {
     if (p.f === "plano") {
       const g = geometriaDaParte(p);
       g.applyMatrix4(matrizDaParte(p));
-      planos.push({ geo: g, cor: corDaParte(p.c, v, extra), img: Boolean(p.img) });
+      planos.push({ geo: g, cor, img: Boolean(p.img) });
       continue;
     }
     const a = p.a ?? "toon";
-    const lista = porAcab.get(a) ?? [];
-    lista.push(normalizar(parteGeo(p, v, extra), true));
-    porAcab.set(a, lista);
-    if (p.sc !== false && a !== "luz" && a !== "vidro") cascas.push(contornoDaParte(p));
+    const g = geometriaDaParte(p, detalhe);
+    g.applyMatrix4(matrizDaParte(p));
+    const doGrupo = porAcab.get(a) ?? [];
+    doGrupo.push(normalizar(pintar(g, cor), true));
+    porAcab.set(a, doGrupo);
+    if (p.sc !== false && a !== "luz" && a !== "vidro") cascas.push(contornoDaParte(p, detalhe));
   }
   const grupos: Compilado["grupos"] = [];
   for (const [acabamento, geos] of porAcab) {
@@ -100,7 +94,20 @@ export function compilar(modelo: Modelo, variante: number, chave?: string, extra
   }
   const contorno = cascas.length ? mergeGeometries(cascas) : null;
   contorno?.computeBoundingSphere();
-  const out = { grupos, contorno, planos };
+  return { grupos, contorno, planos };
+}
+
+const cache = new Map<string, Compilado>();
+
+export function compilar(modelo: Modelo, variante: number, chave?: string, extra: { pele?: string; cabelo?: string; cores?: string[] } = {}): Compilado {
+  const k = chave ? `${chave}:${variante}:${extra.pele ?? ""}:${extra.cabelo ?? ""}:${(extra.cores ?? []).join(",")}` : "";
+  if (k) {
+    const ja = cache.get(k);
+    if (ja) return ja;
+  }
+  let v = modelo.variantes[variante] ?? modelo.variantes[0];
+  if (extra.cores?.length) v = { ...v, cor1: extra.cores[0] ?? v.cor1, cor2: extra.cores[1] ?? v.cor2, cor3: extra.cores[2] ?? v.cor3 };
+  const out = fundir(modelo.partes.map((parte) => ({ parte, cor: corDaParte(parte.c, v, extra) })));
   if (k) {
     if (cache.size > 400) cache.clear();
     cache.set(k, out);

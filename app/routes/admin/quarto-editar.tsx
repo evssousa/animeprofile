@@ -1,29 +1,41 @@
 // Montador de itens do mundo otaku (/admin/quarto/novo?tipo=movel e /admin/quarto/:id). Três colunas: dados do item,
 // palco 3D (parte por parte, clique escolhe) e lista de partes com as propriedades da escolhida. Ao salvar, valida,
-// grava e tira a foto da miniatura (sem piso, fundo transparente). Roupas entram na entrega 2.
-// docs/plano-quarto-otaku.md, Tela 2.
+// grava e tira a foto da miniatura (sem piso, fundo transparente). Roupa: vestida num manequim, cada parte presa a um
+// osso, com as animações para conferir o caimento. docs/plano-quarto-otaku.md, Tela 2.
 import { lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { data, Link, redirect, useBlocker, useFetcher, useNavigate } from "react-router";
-import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, Copy, Home, ImagePlus, Minus, Moon, Plus, RotateCcw, RotateCw, Save, Sun, Sunset, Trash2, X, ZoomIn, ZoomOut, Crosshair } from "lucide-react";
+import { AlertTriangle, Armchair, ArrowDown, ArrowLeft, ArrowUp, Copy, Footprints, Home, ImagePlus, Minus, Moon, PersonStanding, Plus, RotateCcw, RotateCw, Save, Shirt, Sun, Sunset, Trash2, X, ZoomIn, ZoomOut, Crosshair } from "lucide-react";
 import type { Route } from "./+types/quarto-editar";
 import { Aviso, Botao, Confirmar, Selo } from "~/components/admin/ui";
 import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
 import { adminMeta } from "~/lib/admin-meta";
-import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, STATUS_ITEM, type Luz, type StatusItem } from "~/lib/mundo/categorias";
-import { ACABAMENTOS, DESENHOS, FORMAS, foraDoTamanho, lerModelo, type Forma, type Modelo, type Parte, type Ponto } from "~/lib/mundo/modelo";
+import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, SLOTS, STATUS_ITEM, type Luz, type StatusItem } from "~/lib/mundo/categorias";
+import { ACABAMENTOS, DESENHOS, FORMAS, OSSOS, PARTES_DO_CORPO, foraDoTamanho, lerModelo, type Forma, type Modelo, type Osso, type Parte, type ParteDoCorpo, type Ponto } from "~/lib/mundo/modelo";
+import { ossoPadrao, problemaDaRoupa } from "~/lib/mundo/avatar";
+import type { Anim } from "~/lib/mundo/animacoes";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { duplicarItem, obterItem, salvarItem, type ItemMundo } from "~/server/mundo/catalogo.server";
 
 const Montador3D = lazy(() => import("~/components/mundo/3d/Montador3D"));
 
-export const meta = ({ params }: Route.MetaArgs) => adminMeta(params.id ? "Editar item · Quarto otaku" : "Novo móvel · Quarto otaku");
+export const meta = ({ params, location }: Route.MetaArgs) => adminMeta(params.id ? "Editar item · Quarto otaku" : location.search.includes("vestivel") ? "Nova roupa · Quarto otaku" : "Novo móvel · Quarto otaku");
 
 type Dados = Omit<ItemMundo, "id" | "updatedAt" | "model" | "thumbUrl"> & { id: number | null };
 
 const NOVO: Dados = {
   id: null, slug: "", name: "", kind: "movel", slot: null, category: "decoracao", collection: null, placement: "chao", w: 1, d: 1, h: 2,
   freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false,
+};
+const NOVA_ROUPA: Dados = { ...NOVO, kind: "vestivel", slot: "cabeca", category: "cabeca", placement: null, h: 1 };
+const MODELO_ROUPA: Modelo = {
+  v: 1,
+  variantes: [{ nome: "Vermelho", cor1: "#c2352b" }, { nome: "Rosa", cor1: "#ff6f91" }],
+  partes: [
+    { f: "esfera", p: [0.09, 0.46, -0.04], s: [0.14, 0.1, 0.06], r: [0, 0, -20], c: "cor1", osso: "cabeca" },
+    { f: "esfera", p: [-0.09, 0.46, -0.04], s: [0.14, 0.1, 0.06], r: [0, 0, 20], c: "cor1", osso: "cabeca" },
+    { f: "esfera", p: [0, 0.46, -0.03], s: [0.06, 0.06, 0.06], c: "cor1", osso: "cabeca" },
+  ],
 };
 const MODELO_NOVO: Modelo = {
   v: 1,
@@ -89,7 +101,26 @@ const ROTULO_DESENHO: Record<string, string> = { estrela: "Estrela", coracao: "C
 const ROTULO_ACAB: Record<string, string> = { toon: "Desenho", brilho: "Brilho", metal: "Metal", vidro: "Vidro", luz: "Luz (brilha no escuro)" };
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
-function parteNova(f: Forma): Parte {
+const ROTULO_OSSO: Record<Osso, string> = {
+  raiz: "Raiz (chão)", quadril: "Quadril", tronco: "Tronco", cabeca: "Cabeça", braco_e: "Braço esquerdo", braco_d: "Braço direito",
+  mao_e: "Mão esquerda", mao_d: "Mão direita", perna_e: "Perna esquerda", perna_d: "Perna direita", pe_e: "Pé esquerdo", pe_d: "Pé direito",
+};
+const ROTULO_CORPO: Record<ParteDoCorpo, string> = { cabeca: "Cabeça", tronco: "Tronco", bracos: "Braços", pernas: "Pernas", pes: "Pés" };
+
+/** Onde uma parte nova aparece em cada osso (à vista, fora do corpo). */
+const POS_NOVA: Partial<Record<Osso, [number, number, number]>> = {
+  cabeca: [0, 0.45, 0], tronco: [0, 0.11, 0.13], quadril: [0, -0.02, 0.13], braco_e: [0, -0.09, 0.07], braco_d: [0, -0.09, 0.07],
+  mao_e: [0, -0.07, 0], mao_d: [0, -0.07, 0], perna_e: [0, -0.14, 0.08], perna_d: [0, -0.14, 0.08], pe_e: [0, 0, 0.12], pe_d: [0, 0, 0.12],
+};
+
+function parteNova(f: Forma, osso?: Osso): Parte {
+  const n = parteBase(f);
+  if (!osso) return n;
+  const pequena: [number, number, number] = f === "forma" ? [0.1, 0.1, 0.03] : f === "plano" ? [0.12, 0.12, 0.01] : [0.1, 0.1, 0.1];
+  return { ...n, osso, p: POS_NOVA[osso] ?? [0, 0.1, 0], ...(f === "perfil" ? { s: [0.5, 0.5, 0.5] as [number, number, number] } : { s: pequena }) };
+}
+
+function parteBase(f: Forma): Parte {
   const base = { p: [0, 0.25, 0] as [number, number, number], c: "cor1" };
   switch (f) {
     case "caixa":
@@ -109,8 +140,10 @@ function parteNova(f: Forma): Parte {
 
 export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
   const inicial = loaderData.item;
-  const [dados, setDados] = useState<Dados>(() => (inicial ? { ...inicial, id: inicial.id } : NOVO));
-  const [modelo, setModelo] = useState<Modelo>(() => inicial?.model ?? MODELO_NOVO);
+  const roupa = loaderData.roupa;
+  const [dados, setDados] = useState<Dados>(() => (inicial ? { ...inicial, id: inicial.id } : roupa ? NOVA_ROUPA : NOVO));
+  const [modelo, setModelo] = useState<Modelo>(() => inicial?.model ?? (roupa ? MODELO_ROUPA : MODELO_NOVO));
+  const [anim, setAnim] = useState<Anim>("parado");
   const [sel, setSel] = useState<number | null>(null);
   const [variante, setVariante] = useState(0);
   const [luz, setLuz] = useState<Luz>("tarde");
@@ -135,7 +168,7 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
   const mudarParte = (i: number, p: Partial<Parte>) => mudarModelo((m) => ({ ...m, partes: m.partes.map((q, k) => (k === i ? ({ ...q, ...p } as Parte) : q)) }));
 
   const validacao = useMemo(() => lerModelo(modelo), [modelo]);
-  const fora = useMemo(() => (validacao.ok && dados.placement ? foraDoTamanho(modelo, { w: dados.w, d: dados.d, h: dados.h, placement: dados.placement }) : null), [validacao, modelo, dados.w, dados.d, dados.h, dados.placement]);
+  const fora = useMemo(() => (validacao.ok && roupa ? problemaDaRoupa(modelo) : validacao.ok && dados.placement ? foraDoTamanho(modelo, { w: dados.w, d: dados.d, h: dados.h, placement: dados.placement }) : null), [validacao, modelo, roupa, dados.w, dados.d, dados.h, dados.placement]);
   const problema = !validacao.ok ? validacao.erro : fora;
 
   // Depois de salvar: foto da miniatura (sem piso) e, se for novo, vai para o endereço do item.
@@ -199,28 +232,18 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
   }, [sujo]);
   const bloqueio = useBlocker(({ currentLocation, nextLocation }) => sujo && currentLocation.pathname !== nextLocation.pathname);
 
-  if (loaderData.roupa) {
-    return (
-      <div className="flex flex-col gap-4">
-        <Link to="/admin/quarto?tipo=vestivel" className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
-          <ArrowLeft className="size-4" aria-hidden /> Catálogo
-        </Link>
-        <Aviso tom="info">O montador de roupas e acessórios chega na próxima entrega, junto com o boneco e o provador.</Aviso>
-      </div>
-    );
-  }
-
   const parte = sel !== null ? modelo.partes[sel] : null;
+  const limite = roupa ? 40 : 80;
   const parede = dados.placement === "parede";
   const v = modelo.variantes[variante] ?? modelo.variantes[0];
 
   return (
     <div className="flex flex-col gap-4 pb-24">
       <div className="flex flex-wrap items-center gap-3">
-        <Link to="/admin/quarto" className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+        <Link to={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"} className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Catálogo
         </Link>
-        <h1 className="text-[1.5rem] leading-tight font-extrabold tracking-[-0.02em]">{dados.name || "Novo móvel"}</h1>
+        <h1 className="text-[1.5rem] leading-tight font-extrabold tracking-[-0.02em]">{dados.name || (roupa ? "Nova roupa" : "Novo móvel")}</h1>
         <Selo tom={dados.status === "active" ? "ok" : dados.status === "hidden" ? "aviso" : "neutro"}>{ROTULO_STATUS[dados.status]}</Selo>
       </div>
       <p className="text-[0.8rem] text-ink-soft min-[1100px]:hidden">Fica melhor no computador.</p>
@@ -251,6 +274,13 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
                   <BotaoPalco rotulo="Afastar" onClick={() => controle.current?.zoom(1 / 1.2)}><ZoomOut className="size-4" /></BotaoPalco>
                   <BotaoPalco rotulo="Centralizar" onClick={() => controle.current?.centralizar()}><Crosshair className="size-4" /></BotaoPalco>
                 </Sobreposicao>
+                {roupa && (
+                  <Sobreposicao className="right-14 bottom-3">
+                    <BotaoPalco rotulo="Parado" ativo={anim === "parado"} onClick={() => setAnim("parado")}><PersonStanding className="size-4" /></BotaoPalco>
+                    <BotaoPalco rotulo="Ver andando" ativo={anim === "andar"} onClick={() => setAnim("andar")}><Footprints className="size-4" /></BotaoPalco>
+                    <BotaoPalco rotulo="Ver sentado" ativo={anim === "sentar"} onClick={() => setAnim("sentar")}><Armchair className="size-4" /></BotaoPalco>
+                  </Sobreposicao>
+                )}
                 {problema && (
                   <div role="alert" className="absolute right-3 bottom-16 left-3 z-10 flex items-center gap-2 rounded-xl bg-[#ff5a4f]/90 px-3 py-2 text-[0.82rem] font-semibold text-white">
                     <AlertTriangle className="size-4 shrink-0" aria-hidden /> {problema}
@@ -260,10 +290,10 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
             }
           >
             {validacao.ok && (
-              <Montador3D modelo={validacao.modelo} variante={variante} selecionada={sel} onEscolher={setSel} w={dados.w} d={dados.d} h={dados.h} parede={parede} imagem={dados.imageUrl} pontos={modelo.pontos} luz={luz} semPiso={semPiso} controle={controle} />
+              <Montador3D modelo={validacao.modelo} variante={variante} selecionada={sel} onEscolher={setSel} w={dados.w} d={dados.d} h={dados.h} parede={parede} imagem={dados.imageUrl} pontos={modelo.pontos} luz={luz} semPiso={semPiso} controle={controle} roupa={roupa ? { slot: dados.slot, esconde: modelo.esconde ?? [], anim } : undefined} />
             )}
           </Palco>
-          <p className="text-[0.75rem] text-ink-soft">Clique numa parte para editar. Arraste para girar; role para aproximar.</p>
+          <p className="text-[0.75rem] text-ink-soft">Clique numa parte para editar. Arraste para girar; role para aproximar.{roupa ? " Cada parte é medida a partir do osso dela." : ""}</p>
         </div>
 
         {/* Item */}
@@ -275,33 +305,62 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
             <Campo rotulo="Endereço">
               <input value={dados.slug} maxLength={60} onChange={(e) => (setSlugManual(true), mudar({ slug: slugDe(e.target.value) }))} className={`${INPUT} font-mono text-[0.8rem]`} />
             </Campo>
-            <Campo rotulo="Categoria">
-              <select value={dados.category} onChange={(e) => mudar({ category: e.target.value })} className={INPUT}>
-                {CATEGORIAS_MOVEL.map((c) => <option key={c.id} value={c.id}>{c.rotulo}</option>)}
-              </select>
-            </Campo>
-            <Campo rotulo="Colocação">
-              <div className="flex gap-1">
-                {(["chao", "parede"] as const).map((p) => (
-                  <button key={p} type="button" aria-pressed={dados.placement === p} onClick={() => mudar({ placement: p, ...(p === "parede" ? { d: 1, h: Math.max(dados.h, 4) } : {}) })} className={`h-9 flex-1 rounded-full border text-[0.82rem] font-semibold ${dados.placement === p ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft"}`}>
-                    {p === "chao" ? "Chão" : "Parede"}
-                  </button>
-                ))}
-              </div>
-            </Campo>
-            <div className="grid grid-cols-3 gap-2">
-              <Passo rotulo="Largura" valor={dados.w} min={1} max={8} onChange={(w) => mudar({ w })} />
-              {!parede && <Passo rotulo="Fundo" valor={dados.d} min={1} max={8} onChange={(d) => mudar({ d })} />}
-              <Passo rotulo={parede ? "Níveis" : "Altura"} valor={dados.h} min={1} max={12} onChange={(h) => mudar({ h })} />
-            </div>
-            <p className="text-[0.72rem] text-ink-soft">{parede ? "Na parede: largura em células de 0,5 m e altura em níveis de 0,25 m." : "Células de 0,5 m."}</p>
+            {roupa ? (
+              <>
+                <Campo rotulo="Onde veste (slot)">
+                  <select value={dados.slot ?? ""} onChange={(e) => mudar({ slot: e.target.value, category: e.target.value })} className={INPUT}>
+                    {SLOTS.map((c) => <option key={c.id} value={c.id}>{c.rotulo}</option>)}
+                  </select>
+                </Campo>
+                <fieldset className="flex flex-col gap-1">
+                  <legend className="mb-1 text-[0.75rem] font-semibold text-ink-soft">Esconde do corpo</legend>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PARTES_DO_CORPO.map((c) => {
+                      const marcado = (modelo.esconde ?? []).includes(c);
+                      return (
+                        <button key={c} type="button" aria-pressed={marcado} onClick={() => mudarModelo((m) => ({ ...m, esconde: alternar(m.esconde ?? [], c) }))} className={`h-8 rounded-full border px-2.5 text-[0.75rem] font-semibold ${marcado ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft"}`}>
+                          {ROTULO_CORPO[c]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[0.7rem] text-ink-soft">Camiseta esconde o tronco; calça, as pernas. Assim o corpo não aparece através da roupa.</p>
+                </fieldset>
+                <label className="flex items-center gap-2 text-[0.85rem]">
+                  <input type="checkbox" checked={dados.freeColors} onChange={(e) => mudar({ freeColors: e.target.checked })} className="size-4 accent-[var(--brand)]" /> Cores livres (o usuário pinta as cores 1 a 3)
+                </label>
+              </>
+            ) : (
+              <>
+                <Campo rotulo="Categoria">
+                  <select value={dados.category} onChange={(e) => mudar({ category: e.target.value })} className={INPUT}>
+                    {CATEGORIAS_MOVEL.map((c) => <option key={c.id} value={c.id}>{c.rotulo}</option>)}
+                  </select>
+                </Campo>
+                <Campo rotulo="Colocação">
+                  <div className="flex gap-1">
+                    {(["chao", "parede"] as const).map((p) => (
+                      <button key={p} type="button" aria-pressed={dados.placement === p} onClick={() => mudar({ placement: p, ...(p === "parede" ? { d: 1, h: Math.max(dados.h, 4) } : {}) })} className={`h-9 flex-1 rounded-full border text-[0.82rem] font-semibold ${dados.placement === p ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft"}`}>
+                        {p === "chao" ? "Chão" : "Parede"}
+                      </button>
+                    ))}
+                  </div>
+                </Campo>
+                <div className="grid grid-cols-3 gap-2">
+                  <Passo rotulo="Largura" valor={dados.w} min={1} max={8} onChange={(w) => mudar({ w })} />
+                  {!parede && <Passo rotulo="Fundo" valor={dados.d} min={1} max={8} onChange={(d) => mudar({ d })} />}
+                  <Passo rotulo={parede ? "Níveis" : "Altura"} valor={dados.h} min={1} max={12} onChange={(h) => mudar({ h })} />
+                </div>
+                <p className="text-[0.72rem] text-ink-soft">{parede ? "Na parede: largura em células de 0,5 m e altura em níveis de 0,25 m." : "Células de 0,5 m."}</p>
+              </>
+            )}
             <Campo rotulo="Coleção">
               <select value={dados.collection ?? ""} onChange={(e) => mudar({ collection: e.target.value || null })} className={INPUT}>
                 <option value="">Nenhuma</option>
                 {COLECOES.map((c) => <option key={c.id} value={c.id}>{c.rotulo}</option>)}
               </select>
             </Campo>
-            <ImagemPoster url={dados.imageUrl} onChange={(imageUrl) => mudar({ imageUrl })} />
+            {!roupa && <ImagemPoster url={dados.imageUrl} onChange={(imageUrl) => mudar({ imageUrl })} />}
           </Bloco>
           <Bloco titulo="Loja">
             <div className="grid grid-cols-[1fr_auto] gap-2">
@@ -326,24 +385,28 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
             </Campo>
           </Bloco>
           <Variantes modelo={modelo} ativa={variante} onAtiva={setVariante} onChange={mudarModelo} />
-          <Pontos pontos={modelo.pontos ?? []} onChange={(pontos) => mudarModelo((m) => ({ ...m, pontos: pontos.length ? pontos : undefined }))} />
+          {!roupa && <Pontos pontos={modelo.pontos ?? []} onChange={(pontos) => mudarModelo((m) => ({ ...m, pontos: pontos.length ? pontos : undefined }))} />}
         </div>
 
         {/* Partes */}
         <div className="flex flex-col gap-3 min-[1100px]:order-3">
-          <Bloco titulo={`Partes (${modelo.partes.length}/80)`}>
+          <Bloco titulo={`Partes (${modelo.partes.length}/${limite})`}>
             <ul className="flex max-h-[300px] flex-col gap-0.5 overflow-y-auto">
               {modelo.partes.map((p, i) => (
                 <li key={i}>
                   <button type="button" onClick={() => setSel(i)} aria-pressed={sel === i} className={`flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-[0.82rem] ${sel === i ? "bg-brand-soft font-semibold" : "hover:bg-sunken"}`}>
                     <span className="size-4 shrink-0 rounded-full border border-line" style={{ background: corVisivel(p.c, v) }} />
-                    <span className="min-w-0 flex-1 truncate">{i + 1}. {ROTULO_FORMA[p.f]}{p.f === "forma" && p.d ? ` · ${ROTULO_DESENHO[p.d]}` : ""}</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      {i + 1}. {ROTULO_FORMA[p.f]}
+                      {p.f === "forma" && p.d ? ` · ${ROTULO_DESENHO[p.d]}` : ""}
+                      {roupa && p.osso ? <span className="text-ink-soft"> · {ROTULO_OSSO[p.osso]}</span> : null}
+                    </span>
                     {p.a && p.a !== "toon" && <span className="text-[0.7rem] text-ink-soft">{ROTULO_ACAB[p.a].split(" ")[0]}</span>}
                   </button>
                 </li>
               ))}
             </ul>
-            <NovaParte desabilitada={modelo.partes.length >= 80} onEscolher={(f) => { mudarModelo((m) => ({ ...m, partes: [...m.partes, parteNova(f)] })); setSel(modelo.partes.length); }} />
+            <NovaParte desabilitada={modelo.partes.length >= limite} onEscolher={(f) => { mudarModelo((m) => ({ ...m, partes: [...m.partes, parteNova(f, roupa ? (parte?.osso ?? ossoPadrao(dados.slot)) : undefined)] })); setSel(modelo.partes.length); }} />
           </Bloco>
           {parte && sel !== null && (
             <Bloco
@@ -352,12 +415,12 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
                 <div className="flex gap-0.5">
                   <Icone rotulo="Subir" disabled={sel === 0} onClick={() => { mudarModelo((m) => ({ ...m, partes: trocar(m.partes, sel, sel - 1) })); setSel(sel - 1); }}><ArrowUp className="size-4" /></Icone>
                   <Icone rotulo="Descer" disabled={sel === modelo.partes.length - 1} onClick={() => { mudarModelo((m) => ({ ...m, partes: trocar(m.partes, sel, sel + 1) })); setSel(sel + 1); }}><ArrowDown className="size-4" /></Icone>
-                  <Icone rotulo="Duplicar parte" disabled={modelo.partes.length >= 80} onClick={() => { mudarModelo((m) => ({ ...m, partes: [...m.partes.slice(0, sel + 1), { ...parte, p: [r3(parte.p[0] + 0.05), parte.p[1], parte.p[2]] }, ...m.partes.slice(sel + 1)] })); setSel(sel + 1); }}><Copy className="size-4" /></Icone>
+                  <Icone rotulo="Duplicar parte" disabled={modelo.partes.length >= limite} onClick={() => { mudarModelo((m) => ({ ...m, partes: [...m.partes.slice(0, sel + 1), { ...parte, p: [r3(parte.p[0] + 0.05), parte.p[1], parte.p[2]] }, ...m.partes.slice(sel + 1)] })); setSel(sel + 1); }}><Copy className="size-4" /></Icone>
                   <Icone rotulo="Apagar parte" disabled={modelo.partes.length <= 1} onClick={() => { mudarModelo((m) => ({ ...m, partes: m.partes.filter((_, k) => k !== sel) })); setSel(null); }}><Trash2 className="size-4" /></Icone>
                 </div>
               }
             >
-              <Propriedades parte={parte} onChange={(p) => mudarParte(sel, p)} />
+              <Propriedades parte={parte} roupa={roupa} onChange={(p) => mudarParte(sel, p)} />
             </Bloco>
           )}
         </div>
@@ -371,14 +434,18 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
           </Botao>
           {dados.id && (
             <>
-              <Botao icone={Home} href={`/admin/quarto/teste?item=${dados.id}`}>Testar no quarto</Botao>
+              {roupa ? (
+                <Botao icone={Shirt} href={`/admin/quarto/avatar?item=${dados.id}`}>Testar no provador</Botao>
+              ) : (
+                <Botao icone={Home} href={`/admin/quarto/teste?item=${dados.id}`}>Testar no quarto</Botao>
+              )}
               <dup.Form method="post">
                 <input type="hidden" name="intent" value="duplicar" />
                 <Botao icone={Copy} type="submit" ocupado={dup.state !== "idle"}>Duplicar</Botao>
               </dup.Form>
             </>
           )}
-          <Botao href="/admin/quarto">Voltar</Botao>
+          <Botao href={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"}>Voltar</Botao>
           <span className="ml-auto text-[0.8rem] text-ink-soft">{sujo ? <Selo tom="aviso">Alterações não salvas</Selo> : salvoEm ? `Salvo às ${salvoEm}` : "Ctrl+S salva"}</span>
         </div>
       </div>
@@ -494,8 +561,18 @@ function Trio({ rotulo, valor, onChange, passo, min, max }: { rotulo: string; va
 }
 
 const CORES_RAPIDAS = ["cor1", "cor2", "cor3"] as const;
+const CORES_ROUPA = ["cor1", "cor2", "cor3", "pele", "cabelo"] as const;
+const ROTULO_COR: Record<string, string> = { cor1: "Cor 1", cor2: "Cor 2", cor3: "Cor 3", pele: "Pele", cabelo: "Cabelo" };
 
-function Propriedades({ parte, onChange }: { parte: Parte; onChange: (p: Partial<Parte>) => void }) {
+/** Liga/desliga uma parte do corpo na lista "esconde" (na ordem padrão; vazia vira undefined). */
+function alternar(lista: ParteDoCorpo[], c: ParteDoCorpo): ParteDoCorpo[] | undefined {
+  const e = new Set(lista);
+  if (e.has(c)) e.delete(c);
+  else e.add(c);
+  return e.size ? PARTES_DO_CORPO.filter((x) => e.has(x)) : undefined;
+}
+
+function Propriedades({ parte, roupa, onChange }: { parte: Parte; roupa: boolean; onChange: (p: Partial<Parte>) => void }) {
   const hex = parte.c.startsWith("#") ? parte.c : null;
   const maxRr = Math.min(...parte.s) / 2;
   return (
@@ -519,15 +596,23 @@ function Propriedades({ parte, onChange }: { parte: Parte; onChange: (p: Partial
         </label>
       )}
       {parte.f === "perfil" && <EditorPerfil pts={parte.pts ?? []} onChange={(pts) => onChange({ pts })} />}
+      {roupa && (
+        <Campo rotulo="Presa ao osso">
+          <select value={parte.osso ?? ""} onChange={(e) => onChange({ osso: e.target.value as Osso })} className={INPUT}>
+            {!parte.osso && <option value="">Escolha</option>}
+            {OSSOS.map((o) => <option key={o} value={o}>{ROTULO_OSSO[o]}</option>)}
+          </select>
+        </Campo>
+      )}
       <Trio rotulo="Posição (m)" valor={parte.p} min={-3} max={3} onChange={(p) => onChange({ p })} />
       <Trio rotulo={parte.f === "perfil" ? "Escala" : "Tamanho (m)"} valor={parte.s} min={0.005} max={3} onChange={(s) => onChange({ s })} />
       <Trio rotulo="Giro (graus)" valor={parte.r ?? [0, 0, 0]} passo={5} min={-360} max={360} onChange={(r) => onChange({ r: r.every((q) => q === 0) ? undefined : r })} />
       <div className="flex flex-col gap-1">
         <span className="text-[0.75rem] font-semibold text-ink-soft">Cor</span>
         <div className="flex flex-wrap items-center gap-1.5">
-          {CORES_RAPIDAS.map((c) => (
+          {(roupa ? CORES_ROUPA : CORES_RAPIDAS).map((c) => (
             <button key={c} type="button" aria-pressed={parte.c === c} onClick={() => onChange({ c })} className={`h-8 rounded-full border px-2.5 text-[0.75rem] font-semibold ${parte.c === c ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft"}`}>
-              {c.replace("cor", "Cor ")}
+              {ROTULO_COR[c]}
             </button>
           ))}
           <label className={`flex h-8 items-center gap-1.5 rounded-full border px-2 text-[0.75rem] font-semibold ${hex ? "border-brand" : "border-line"} text-ink-soft`}>
@@ -535,7 +620,7 @@ function Propriedades({ parte, onChange }: { parte: Parte; onChange: (p: Partial
             Fixa
           </label>
         </div>
-        <p className="text-[0.7rem] text-ink-soft">Cor 1 a 3 mudam com a variante; “Fixa” é sempre a mesma.</p>
+        <p className="text-[0.7rem] text-ink-soft">Cor 1 a 3 mudam com a variante; “Fixa” é sempre a mesma.{roupa ? " Pele e Cabelo seguem o boneco." : ""}</p>
       </div>
       <Campo rotulo="Acabamento">
         <select value={parte.a ?? "toon"} onChange={(e) => onChange({ a: e.target.value === "toon" ? undefined : (e.target.value as Parte["a"]) })} className={INPUT}>

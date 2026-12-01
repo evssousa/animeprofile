@@ -1,4 +1,4 @@
-// Quarto otaku (/admin/quarto): catálogo do mundo otaku (móveis e, na entrega 2, roupas). Lista com abas de tipo e de
+// Quarto otaku (/admin/quarto): catálogo do mundo otaku (móveis e roupas). Lista com abas de tipo e de
 // status, busca, filtros por categoria e coleção, importar o kit, duplicar, esconder/pôr à venda e apagar rascunho.
 // Miniaturas que faltam são fotografadas no navegador (3D por lazy). docs/plano-quarto-otaku.md, Tela 1.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -9,7 +9,7 @@ import { Abas, Aviso, Botao, Cabecalho, Confirmar, Selo, Vazio } from "~/compone
 import { adminMeta } from "~/lib/admin-meta";
 import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, SLOTS, rotuloCategoria, rotuloColecao, rotuloSlot, type StatusItem } from "~/lib/mundo/categorias";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { apagarItem, duplicarItem, importarKitMoveis, listarItens, mudarStatus, type ItemMundo, type TipoItem } from "~/server/mundo/catalogo.server";
+import { apagarItem, duplicarItem, importarKitMoveis, importarKitVestiveis, listarItens, mudarStatus, type ItemMundo, type TipoItem } from "~/server/mundo/catalogo.server";
 import type { ItemParaFoto } from "~/components/mundo/3d/Fotografo3D";
 
 export const meta = () => adminMeta("Quarto otaku");
@@ -46,6 +46,10 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp> {
   try {
     switch (intent) {
       case "importar-kit": {
+        if (f.get("tipo") === "vestivel") {
+          const n = await importarKitVestiveis();
+          return { ok: true, novos: n, msg: n ? `${n} roupas e acessórios do kit entraram no catálogo.` : "0 novos: o kit de roupas já está todo no catálogo." };
+        }
         const n = await importarKitMoveis();
         return { ok: true, novos: n, msg: n ? `${n} móveis do kit entraram no catálogo.` : "0 novos: o kit já está todo no catálogo." };
       }
@@ -100,7 +104,7 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
 
   const comecarFotos = useCallback(() => {
     setFeitas(0);
-    setFotografando(semFoto.map((i) => ({ id: i.id, modelo: i.model, parede: i.placement === "parede", imagem: i.imageUrl })));
+    setFotografando(semFoto.map((i) => ({ id: i.id, modelo: i.model, parede: i.placement === "parede", imagem: i.imageUrl, slot: i.kind === "vestivel" ? i.slot : null })));
   }, [semFoto]);
 
   // Depois de importar o kit, as miniaturas são tiradas na hora.
@@ -130,8 +134,8 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
         desc="Móveis, objetos e roupas do mundo otaku. Os preços valem quando a loja abrir."
         acoes={
           <>
-            <Botao variante="primario" icone={Plus} href="/admin/quarto/novo?tipo=movel">
-              Novo móvel
+            <Botao variante="primario" icone={Plus} href={d.tipo === "vestivel" ? "/admin/quarto/novo?tipo=vestivel" : "/admin/quarto/novo?tipo=movel"}>
+              {d.tipo === "vestivel" ? "Nova roupa" : "Novo móvel"}
             </Botao>
             <Botao icone={Shirt} href="/admin/quarto/avatar">
               Provador
@@ -232,6 +236,7 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
               <div className="flex flex-wrap justify-center gap-2">
                 <kit.Form method="post">
                   <input type="hidden" name="intent" value="importar-kit" />
+                  <input type="hidden" name="tipo" value="movel" />
                   <Botao variante="primario" icone={Download} ocupado={kit.state !== "idle"} type="submit">
                     Importar kit
                   </Botao>
@@ -243,7 +248,25 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
             }
           />
         ) : (
-          <Vazio icone={Shirt} titulo="Nenhuma roupa ainda" texto="As roupas e acessórios do boneco chegam na próxima entrega, junto com o provador." />
+          <Vazio
+            icone={Shirt}
+            titulo="Nenhuma roupa ainda"
+            texto="Comece pelo kit otaku (30 roupas e acessórios) ou monte a primeira."
+            acao={
+              <div className="flex flex-wrap justify-center gap-2">
+                <kit.Form method="post">
+                  <input type="hidden" name="intent" value="importar-kit" />
+                  <input type="hidden" name="tipo" value="vestivel" />
+                  <Botao variante="primario" icone={Download} ocupado={kit.state !== "idle"} type="submit">
+                    Importar kit
+                  </Botao>
+                </kit.Form>
+                <Botao icone={Plus} href="/admin/quarto/novo?tipo=vestivel">
+                  Nova roupa
+                </Botao>
+              </div>
+            }
+          />
         )
       ) : (
         <>
@@ -252,9 +275,10 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
               <CartaoItem key={i.id} i={i} />
             ))}
           </ul>
-          {movel && !filtrado && (
+          {!filtrado && (
             <kit.Form method="post" className="self-start">
               <input type="hidden" name="intent" value="importar-kit" />
+              <input type="hidden" name="tipo" value={d.tipo} />
               <Botao icone={Download} ocupado={kit.state !== "idle"} type="submit">
                 Importar o que faltar do kit
               </Botao>

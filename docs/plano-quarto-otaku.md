@@ -469,6 +469,12 @@ principal (Salvar, Colocar, Vestir), (3) propriedades e filtros.
 
 ### Entrega 2: avatar e roupas
 
+**Feita em 2026-12-01.** Diferenças do plano: o rosto é uma casca na frente da cabeça com UV de projeção frontal (uma
+textura por visual, aberta e fechada, trocadas no piscar), não planos por olho; o cabelo é uma calota deslocada para trás
+(deixa testa e rosto livres) + mechas em "folha"; as mãos nunca somem (manga comprida esconde só os braços); perfil girado
+descrito de cima para baixo é invertido ao desenhar (saia e yukata). O montador de roupa enquadra itens da cabeça pela caixa
+do item (chapéu alto, hashi) e usa o mesmo enquadre na miniatura.
+
 18. `app/lib/mundo/avatar.ts`: ossos e pivôs, corpo base em JSON, partes do corpo, slots (com `inteiro` ocupando
     `cima`+`baixo`), `lookSchema`, `lookPadrao`, `sortearLook` + testes (look inválido, slot errado, inteiro limpa cima/baixo).
 19. `3d/Avatar.tsx`: monta os ossos, compila por osso o corpo base + itens vestidos (respeitando `esconde`), rosto em

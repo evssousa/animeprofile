@@ -1,9 +1,11 @@
-// Catálogo do mundo otaku (world_items): móveis e, na entrega 2, roupas. Sem regra de admin aqui dentro: as rotas
+// Catálogo do mundo otaku (world_items): móveis e roupas. Sem regra de admin aqui dentro: as rotas
 // conferem (a entrega 5 reaproveita para o usuário). docs/plano-quarto-otaku.md.
 import { z } from "zod";
 import { exec, query, tx } from "~/server/db.server";
 import { CATEGORIAS_MOVEL, COLECOES, SLOTS, STATUS_ITEM, type StatusItem } from "~/lib/mundo/categorias";
 import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
+import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
+import { problemaDaRoupa } from "~/lib/mundo/avatar";
 import { foraDoTamanho, lerModelo, type Modelo } from "~/lib/mundo/modelo";
 
 export type TipoItem = "movel" | "vestivel";
@@ -142,6 +144,10 @@ export function validarItem(dados: unknown): { ok: true; item: DadosItem; modelo
     const fora = foraDoTamanho(m.modelo, { w: r.data.w, d: r.data.d, h: r.data.h, placement: r.data.placement });
     if (fora) return { ok: false, erro: fora };
   }
+  if (r.data.kind === "vestivel") {
+    const roupa = problemaDaRoupa(m.modelo);
+    if (roupa) return { ok: false, erro: roupa };
+  }
   return { ok: true, item: r.data, modelo: m.modelo };
 }
 
@@ -220,6 +226,23 @@ export async function importarKitMoveis(): Promise<number> {
     await exec(
       "INSERT INTO world_items (slug, name, kind, category, collection, placement, w, d, h, model, price, currency, status, starter, sort_order) VALUES (?, ?, 'movel', ?, ?, ?, ?, ?, ?, ?, ?, 'coins', 'active', ?, ?)",
       [k.slug, k.name, k.category, k.collection, k.placement, k.w, k.d, k.h, JSON.stringify(k.model), k.price, k.starter ? 1 : 0, ordem],
+    );
+    novos++;
+  }
+  return novos;
+}
+
+/** Importa o kit de roupas por slug (o que já existe fica como está). Devolve quantas entraram. */
+export async function importarKitVestiveis(): Promise<number> {
+  const existentes = new Set((await query<{ slug: string }>("SELECT slug FROM world_items")).map((r) => r.slug));
+  let novos = 0;
+  let ordem = 0;
+  for (const k of KIT_VESTIVEIS) {
+    ordem++;
+    if (existentes.has(k.slug)) continue;
+    await exec(
+      "INSERT INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, price, currency, status, starter, sort_order) VALUES (?, ?, 'vestivel', ?, ?, ?, NULL, 1, 1, 1, ?, ?, ?, 'coins', 'active', ?, ?)",
+      [k.slug, k.name, k.slot, k.slot, k.collection, k.freeColors ? 1 : 0, JSON.stringify(k.model), k.price, k.starter ? 1 : 0, ordem],
     );
     novos++;
   }

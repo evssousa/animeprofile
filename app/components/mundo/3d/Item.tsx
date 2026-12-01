@@ -3,7 +3,7 @@
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import { CanvasTexture, Color, DoubleSide, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader } from "three";
-import { CELULA, NIVEL_PAREDE, corDaParte, type Modelo, type Parte } from "~/lib/mundo/modelo";
+import { CELULA, NIVEL_PAREDE, corDaParte, type Modelo, type Osso, type Parte } from "~/lib/mundo/modelo";
 import { CONTORNO_SELECIONADO } from "~/lib/mundo/categorias";
 import { compilar, contornoDaParte, parteGeo } from "./compilar";
 import { materialContorno, materialDe } from "./materiais";
@@ -78,14 +78,15 @@ function ParteEditavel({ parte, indice, variante, selecionada, imagem, onEscolhe
   );
 }
 
-/** Item parte por parte, para o montador (clique escolhe a parte; a escolhida ganha contorno rosa). */
-export function ItemEditavel({ modelo, variante = 0, selecionada, imagem, onEscolher }: { modelo: Modelo; variante?: number; selecionada: number | null; imagem?: string | null; onEscolher?: (i: number) => void }) {
+/** Item parte por parte, para o montador (clique escolhe a parte; a escolhida ganha contorno rosa). Roupa: só as
+ * partes presas ao `osso` dado (o montador põe um ItemEditavel dentro de cada osso do manequim). */
+export function ItemEditavel({ modelo, variante = 0, selecionada, imagem, onEscolher, osso }: { modelo: Modelo; variante?: number; selecionada: number | null; imagem?: string | null; onEscolher?: (i: number) => void; osso?: Osso }) {
   const v = modelo.variantes[variante] ?? modelo.variantes[0];
   return (
     <group>
-      {modelo.partes.map((p, i) => (
-        <ParteEditavel key={i} parte={p} indice={i} variante={v} selecionada={selecionada === i} imagem={imagem} onEscolher={onEscolher} />
-      ))}
+      {modelo.partes.map((p, i) =>
+        osso && (p.osso ?? "raiz") !== osso ? null : <ParteEditavel key={i} parte={p} indice={i} variante={v} selecionada={selecionada === i} imagem={imagem} onEscolher={onEscolher} />,
+      )}
     </group>
   );
 }

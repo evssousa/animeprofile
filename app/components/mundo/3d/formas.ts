@@ -185,7 +185,10 @@ export function geometriaDaParte(p: Parte, detalhe = 1): BufferGeometry {
       return g;
     }
     case "perfil": {
-      const g = new LatheGeometry((p.pts ?? [[0, 0], [0.1, 0.1]]).map(([r, y]) => new Vector2(Math.max(r, 0.0001), y)), q(20));
+      // o giro só fica com as faces para fora com o contorno de baixo para cima; descrito de cima para baixo, inverte
+      const pts = p.pts ?? [[0, 0], [0.1, 0.1]];
+      const ordem = pts[0][1] > pts[pts.length - 1][1] ? [...pts].reverse() : pts;
+      const g = new LatheGeometry(ordem.map(([r, y]) => new Vector2(Math.max(r, 0.0001), y)), q(20));
       g.scale(sx, sy, sz);
       return g;
     }
