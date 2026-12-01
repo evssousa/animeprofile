@@ -279,7 +279,7 @@ export default function Quarto3D(props: PropsQuarto3D) {
       {ghost && !limpo && (
         <>
           <group position={ghost.b.pos} rotation={[0, ghost.b.rotY, 0]}>
-            <ItemSolto modelo={ghost.item.model} variante={ghost.peca.variant} chave={`m${ghost.item.id}`} imagem={ghost.item.imageUrl} cores={ghost.peca.colors} contorno={valido ? ROSA : VERMELHO} />
+            <ItemSolto modelo={ghost.item.model} variante={ghost.peca.variant} chave={`m${ghost.item.id}`} imagem={ghost.item.imageUrl} cores={ghost.peca.colors} contorno={valido ? ROSA : VERMELHO} url={ghost.item.modelUrl} />
           </group>
           <Celulas peca={ghost.peca} item={ghost.item} altura={alturaAlvo} cor={valido ? VERDE : VERMELHO} />
         </>
@@ -300,7 +300,7 @@ function Destaque({ peca, item, altura, onDown }: { peca: PecaLugar; item: ItemQ
   });
   return (
     <group ref={g} position={b.pos} rotation={[0, b.rotY, 0]} onPointerDown={onDown}>
-      <ItemSolto modelo={item.model} variante={peca.variant} chave={`m${item.id}`} imagem={item.imageUrl} cores={peca.colors} contorno={ROSA} />
+      <ItemSolto modelo={item.model} variante={peca.variant} chave={`m${item.id}`} imagem={item.imageUrl} cores={peca.colors} contorno={ROSA} url={item.modelUrl} />
     </group>
   );
 }

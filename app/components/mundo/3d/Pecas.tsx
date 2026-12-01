@@ -7,7 +7,7 @@ import { type InstancedMesh, Matrix4, Quaternion, Vector3 } from "three";
 import { posicaoDaPeca, type PecaLugar } from "~/lib/mundo/lugar";
 import { alturasSobre } from "~/lib/mundo/tampo";
 import type { Modelo } from "~/lib/mundo/modelo";
-import { compilar } from "./compilar";
+import { useCompilado } from "./glb";
 import { ItemSolto } from "./Item";
 import { materialContorno, materialDe } from "./materiais";
 
@@ -26,6 +26,8 @@ export type ItemQuarto = {
   surfaceH?: number | null;
   tampo?: [number, number][] | null;
   small?: boolean;
+  /** Arquivo .glb (entrega 4); null = item de partes. */
+  modelUrl?: string | null;
 };
 
 export type ToquePeca = (indice: number, e: ThreeEvent<PointerEvent | MouseEvent>, tipo: "down" | "click") => void;
@@ -61,7 +63,7 @@ function Instancias({ geo, material, matrizes, clicavel, onToque }: { geo: impor
 }
 
 function Grupo({ item, variante, cores, indices, pecas, alturas, onToque }: { item: ItemQuarto; variante: number; cores?: string[]; indices: number[]; pecas: PecaLugar[]; alturas: Map<number, number>; onToque?: ToquePeca }) {
-  const c = useMemo(() => compilar(item.model, variante, `m${item.id}`, { cores }), [item, variante, cores]);
+  const { c } = useCompilado(item.model, variante, `m${item.id}`, cores, item.modelUrl);
   const matrizes = useMemo(() => indices.map((i) => matrizDe(pecas[i], item, alturas.get(i))), [indices, pecas, item, alturas]);
   const toque = onToque ? (k: number, e: ThreeEvent<PointerEvent | MouseEvent>, tipo: "down" | "click") => onToque(indices[k], e, tipo) : undefined;
   if (c.planos.length) {
@@ -72,7 +74,7 @@ function Grupo({ item, variante, cores, indices, pecas, alturas, onToque }: { it
           const b = posicaoDaPeca(pecas[i], item, alturas.get(i));
           return (
             <group key={i} position={b.pos} rotation={[0, b.rotY, 0]} onPointerDown={onToque ? (e) => onToque(i, e, "down") : undefined} onClick={onToque ? (e) => onToque(i, e, "click") : undefined}>
-              <ItemSolto modelo={item.model} variante={variante} chave={`m${item.id}`} imagem={item.imageUrl} cores={cores} />
+              <ItemSolto modelo={item.model} variante={variante} chave={`m${item.id}`} imagem={item.imageUrl} cores={cores} url={item.modelUrl} />
             </group>
           );
         })}

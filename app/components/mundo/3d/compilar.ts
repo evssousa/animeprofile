@@ -18,7 +18,7 @@ export function matrizDaParte(p: Parte): Matrix4 {
   return new Matrix4().compose(new Vector3(...p.p), new Quaternion().setFromEuler(new Euler(r[0] * RAD, r[1] * RAD, r[2] * RAD, "XYZ")), new Vector3(1, 1, 1));
 }
 
-function pintar(g: BufferGeometry, cor: string): BufferGeometry {
+export function pintar(g: BufferGeometry, cor: string): BufferGeometry {
   const c = new Color(cor);
   const n = g.getAttribute("position").count;
   const arr = new Float32Array(n * 3);
@@ -32,7 +32,7 @@ function pintar(g: BufferGeometry, cor: string): BufferGeometry {
 }
 
 /** Só position + normal (+ color), não indexado: o formato que o mergeGeometries aceita para tudo junto. */
-function normalizar(g: BufferGeometry, comCor: boolean): BufferGeometry {
+export function normalizar(g: BufferGeometry, comCor: boolean): BufferGeometry {
   const base = g.index ? g.toNonIndexed() : g;
   const out = new BufferGeometry();
   out.setAttribute("position", base.getAttribute("position"));
@@ -42,7 +42,7 @@ function normalizar(g: BufferGeometry, comCor: boolean): BufferGeometry {
 }
 
 /** Casca do contorno: vértices soldados e normais suaves, para a casca não abrir nas quinas. */
-function casca(g: BufferGeometry): BufferGeometry {
+export function casca(g: BufferGeometry): BufferGeometry {
   const s = new BufferGeometry();
   s.setAttribute("position", g.getAttribute("position").clone());
   if (g.index) s.setIndex(g.index.clone());

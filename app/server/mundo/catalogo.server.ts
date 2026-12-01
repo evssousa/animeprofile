@@ -7,6 +7,9 @@ import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { problemaDaRoupa } from "~/lib/mundo/avatar";
 import { problemaDoTampo } from "~/lib/mundo/tampo";
+import { lerGlb } from "~/lib/mundo/glb";
+import { caminhoDoModelo } from "~/server/content/media-import.server";
+import { readFile } from "node:fs/promises";
 import { foraDoTamanho, lerModelo, type Modelo } from "~/lib/mundo/modelo";
 
 export type TipoItem = "movel" | "vestivel";
@@ -35,16 +38,19 @@ export type ItemMundo = {
   surfaceH: number | null;
   surfaceCells: string | null;
   small: boolean;
+  /** Formato (entrega 4): partes por código ou arquivo .glb em `modelUrl`. */
+  format: "partes" | "glb";
+  modelUrl: string | null;
   updatedAt: string;
 };
 
 type Linha = {
   id: number; slug: string; name: string; kind: string; slot: string | null; category: string; collection: string | null; placement: string | null;
   w: number; d: number; h: number; free_colors: number; model: string; image_url: string | null; thumb_url: string | null; price: number; currency: string;
-  status: string; starter: number; updated_at: string; surface_h: string | number | null; surface_cells: string | null; small: number;
+  status: string; starter: number; updated_at: string; surface_h: string | number | null; surface_cells: string | null; small: number; format: string; model_url: string | null;
 };
 
-const COLUNAS = "id, slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, updated_at, surface_h, surface_cells, small";
+const COLUNAS = "id, slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, updated_at, surface_h, surface_cells, small, format, model_url";
 
 function deLinha(l: Linha): ItemMundo | null {
   const m = lerModelo(l.model);
@@ -58,6 +64,7 @@ function deLinha(l: Linha): ItemMundo | null {
     imageUrl: l.image_url, thumbUrl: l.thumb_url, price: l.price, currency: l.currency === "rubis" ? "rubis" : "coins",
     status: (STATUS_ITEM as readonly string[]).includes(l.status) ? (l.status as StatusItem) : "draft", starter: Boolean(l.starter), updatedAt: l.updated_at,
     surfaceH: l.surface_h === null || l.surface_h === undefined ? null : Number(l.surface_h), surfaceCells: l.surface_cells ?? null, small: Boolean(l.small),
+    format: l.format === "glb" ? "glb" : "partes", modelUrl: l.model_url ?? null,
   };
 }
 
@@ -131,10 +138,15 @@ export const itemSchema = z
     surfaceH: z.number().min(0.1).max(2.4).nullable().default(null),
     surfaceCells: z.string().regex(/^\d,\d(;\d,\d)*$/, "Células do tampo inválidas.").max(255).nullable().default(null),
     small: z.boolean().default(false),
+    format: z.enum(["partes", "glb"]).default("partes"),
+    modelUrl: z.string().regex(/^\/media\/mundo\/[a-f0-9]{24}\.glb$/, "Arquivo 3D inválido.").nullable().default(null),
   })
   .superRefine((i, ctx) => {
     const tampo = problemaDoTampo({ kind: i.kind, placement: i.placement, category: i.category, w: i.w, d: i.d, h: i.h, surfaceH: i.surfaceH, surfaceCells: i.surfaceCells, small: i.small });
     if (tampo) ctx.addIssue({ code: "custom", path: ["surfaceH"], message: tampo });
+    if (i.format === "glb" && i.kind !== "movel") ctx.addIssue({ code: "custom", path: ["format"], message: "Arquivo 3D só para móveis." });
+    if (i.format === "glb" && !i.modelUrl) ctx.addIssue({ code: "custom", path: ["modelUrl"], message: "Envie o arquivo 3D." });
+    if (i.format === "partes" && i.modelUrl) ctx.addIssue({ code: "custom", path: ["modelUrl"], message: "Item de partes não tem arquivo 3D." });
     if (i.kind === "movel") {
       if (!i.placement) ctx.addIssue({ code: "custom", path: ["placement"], message: "Escolha chão ou parede." });
       if (!CATEGORIAS_MOVEL.some((c) => c.id === i.category)) ctx.addIssue({ code: "custom", path: ["category"], message: "Categoria inválida." });
@@ -152,6 +164,7 @@ export function validarItem(dados: unknown): { ok: true; item: DadosItem; modelo
   }
   const m = lerModelo(r.data.model);
   if (!m.ok) return { ok: false, erro: m.erro };
+  if ((r.data.format === "glb") !== Boolean(m.modelo.glb)) return { ok: false, erro: r.data.format === "glb" ? "Falta o encaixe do arquivo 3D." : "Item de partes não leva arquivo 3D." };
   if (r.data.kind === "movel" && r.data.placement) {
     const fora = foraDoTamanho(m.modelo, { w: r.data.w, d: r.data.d, h: r.data.h, placement: r.data.placement });
     if (fora) return { ok: false, erro: fora };
@@ -163,27 +176,48 @@ export function validarItem(dados: unknown): { ok: true; item: DadosItem; modelo
   return { ok: true, item: r.data, modelo: m.modelo };
 }
 
+/** Relê o .glb do disco e troca triângulos e tamanho pelos do servidor (não confia no navegador). */
+async function conferirArquivo(url: string, modelo: Modelo): Promise<{ ok: true; modelo: Modelo } | { ok: false; erro: string }> {
+  const caminho = caminhoDoModelo(url);
+  if (!caminho || !modelo.glb) return { ok: false, erro: "Arquivo 3D inválido." };
+  let bytes: Buffer;
+  try {
+    bytes = await readFile(caminho);
+  } catch {
+    return { ok: false, erro: "Envie o arquivo 3D de novo." };
+  }
+  const r = lerGlb(new Uint8Array(bytes));
+  if (!r.ok) return { ok: false, erro: r.erro };
+  return { ok: true, modelo: { ...modelo, glb: { ...modelo.glb, tris: r.info.tris, bytes: r.info.bytes } } };
+}
+
 export async function salvarItem(dados: unknown, id?: number): Promise<{ ok: true; id: number } | { ok: false; erro: string }> {
   const v = validarItem(dados);
   if (!v.ok) return v;
   const i = v.item;
+  if (i.format === "glb" && i.modelUrl) {
+    const c = await conferirArquivo(i.modelUrl, v.modelo);
+    if (!c.ok) return c;
+    v.modelo = c.modelo;
+  }
   const [repetido] = await query<{ id: number }>("SELECT id FROM world_items WHERE slug = ? AND id <> ?", [i.slug, id ?? 0]);
   if (repetido) return { ok: false, erro: "Já existe um item com esse endereço." };
   const movel = i.kind === "movel";
   const campos = [
     i.slug, i.name, i.kind, movel ? null : i.slot, i.category, i.collection, movel ? i.placement : null, i.w, i.d, i.h, i.freeColors ? 1 : 0, JSON.stringify(v.modelo), i.imageUrl, i.price, i.currency, i.status, i.starter ? 1 : 0,
     movel && i.surfaceH !== null ? Math.round(i.surfaceH * 100) / 100 : null, movel && i.surfaceH !== null ? i.surfaceCells : null, movel && i.small ? 1 : 0,
+    movel ? i.format : "partes", movel && i.format === "glb" ? i.modelUrl : null,
   ];
   if (id) {
     const thumb = i.thumbUrl !== undefined ? ", thumb_url = ?" : "";
     const r = await exec(
-      `UPDATE world_items SET slug = ?, name = ?, kind = ?, slot = ?, category = ?, collection = ?, placement = ?, w = ?, d = ?, h = ?, free_colors = ?, model = ?, image_url = ?, price = ?, currency = ?, status = ?, starter = ?, surface_h = ?, surface_cells = ?, small = ?${thumb} WHERE id = ?`,
+      `UPDATE world_items SET slug = ?, name = ?, kind = ?, slot = ?, category = ?, collection = ?, placement = ?, w = ?, d = ?, h = ?, free_colors = ?, model = ?, image_url = ?, price = ?, currency = ?, status = ?, starter = ?, surface_h = ?, surface_cells = ?, small = ?, format = ?, model_url = ?${thumb} WHERE id = ?`,
       thumb ? [...campos, i.thumbUrl, id] : [...campos, id],
     );
     return r.affected ? { ok: true, id } : { ok: false, erro: "Item não encontrado." };
   }
   const r = await exec(
-    "INSERT INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, price, currency, status, starter, surface_h, surface_cells, small, thumb_url, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(t.sort_order), 0) + 1 FROM world_items t))",
+    "INSERT INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, price, currency, status, starter, surface_h, surface_cells, small, format, model_url, thumb_url, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(t.sort_order), 0) + 1 FROM world_items t))",
     [...campos, i.thumbUrl ?? null],
   );
   return { ok: true, id: r.insertId };
@@ -210,8 +244,8 @@ export async function duplicarItem(id: number): Promise<number | null> {
     let n = 2;
     while (usados.has(`${raiz}-${n}`)) n++;
     const r = await exec(
-      "INSERT INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, surface_h, surface_cells, small, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', 0, ?, ?, ?, ?)",
-      [`${raiz}-${n}`.slice(0, 60), `${l.name} (cópia)`.slice(0, 80), l.kind, l.slot, l.category, l.collection, l.placement, l.w, l.d, l.h, l.free_colors, l.model, l.image_url, l.thumb_url, l.price, l.currency, l.surface_h, l.surface_cells, l.small, l.sort_order],
+      "INSERT INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, surface_h, surface_cells, small, format, model_url, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', 0, ?, ?, ?, ?, ?, ?)",
+      [`${raiz}-${n}`.slice(0, 60), `${l.name} (cópia)`.slice(0, 80), l.kind, l.slot, l.category, l.collection, l.placement, l.w, l.d, l.h, l.free_colors, l.model, l.image_url, l.thumb_url, l.price, l.currency, l.surface_h, l.surface_cells, l.small, l.format, l.model_url, l.sort_order],
       conn,
     );
     return r.insertId;

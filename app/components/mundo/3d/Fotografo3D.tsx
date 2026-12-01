@@ -11,7 +11,7 @@ import Cena, { type ControleCena } from "./Cena";
 import { ItemSolto } from "./Item";
 import { enquadreRoupa } from "./Provador3D";
 
-export type ItemParaFoto = { id: number; modelo: Modelo; parede: boolean; imagem?: string | null; slot?: string | null };
+export type ItemParaFoto = { id: number; modelo: Modelo; parede: boolean; imagem?: string | null; slot?: string | null; url?: string | null };
 
 /** Espera alguns quadros desenhados (texturas carregadas) e avisa. */
 function Pronto({ onPronto }: { onPronto: () => void }) {
@@ -37,6 +37,7 @@ function Vestido({ item }: { item: ItemParaFoto }) {
 
 export default function Fotografo3D({ itens, onFoto, onFim }: { itens: ItemParaFoto[]; onFoto: (id: number, png: string) => Promise<void>; onFim: () => void }) {
   const [i, setI] = useState(0);
+  const [carregado, setCarregado] = useState<number | null>(null);
   const controle = useRef<ControleCena>(null);
   const item = itens[i];
   const roupa = Boolean(item?.slot);
@@ -60,14 +61,14 @@ export default function Fotografo3D({ itens, onFoto, onFim }: { itens: ItemParaF
   return (
     <div aria-hidden style={{ position: "fixed", left: 0, top: 0, width: 512, height: 512, opacity: 0, pointerEvents: "none", zIndex: -1 }}>
       <Cena key={item.id} alvo={quadro.centro} extensao={quadro.ext} inicio={roupa ? [2.6, 1.5, 7.4] : item.parede ? [2.5, 1.2, 8] : [6, 4.5, 6]} giroLivre foto sempre controle={controle}>
-        {roupa ? <Vestido item={item} /> : <ItemSolto modelo={item.modelo} chave={`foto-${item.id}`} imagem={item.imagem} />}
-        <Pronto
+        {roupa ? <Vestido item={item} /> : <ItemSolto modelo={item.modelo} chave={`foto-${item.id}`} imagem={item.imagem} url={item.url} onPronto={() => setCarregado(item.id)} />}
+        {(roupa || carregado === item.id) && <Pronto
           onPronto={async () => {
             const png = controle.current?.foto();
             if (png) await onFoto(item.id, png).catch(() => {});
             setI((n) => n + 1);
           }}
-        />
+        />}
       </Cena>
     </div>
   );

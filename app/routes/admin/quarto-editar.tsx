@@ -4,14 +4,14 @@
 // osso, com as animações para conferir o caimento. docs/plano-quarto-otaku.md, Tela 2.
 import { lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { data, Link, redirect, useBlocker, useFetcher, useNavigate } from "react-router";
-import { AlertTriangle, Armchair, ArrowDown, ArrowLeft, ArrowUp, Copy, Footprints, Home, ImagePlus, Minus, Moon, PersonStanding, Plus, RotateCcw, RotateCw, Save, Shirt, Sun, Sunset, Trash2, X, ZoomIn, ZoomOut, Crosshair } from "lucide-react";
+import { AlertTriangle, Armchair, Box, Loader2, Maximize2, RefreshCw, ArrowDown, ArrowLeft, ArrowUp, Copy, Footprints, Home, ImagePlus, Minus, Moon, PersonStanding, Plus, RotateCcw, RotateCw, Save, Shirt, Sun, Sunset, Trash2, X, ZoomIn, ZoomOut, Crosshair } from "lucide-react";
 import type { Route } from "./+types/quarto-editar";
 import { Aviso, Botao, Confirmar, Selo } from "~/components/admin/ui";
 import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
 import { adminMeta } from "~/lib/admin-meta";
 import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, SLOTS, STATUS_ITEM, type Luz, type StatusItem } from "~/lib/mundo/categorias";
-import { ACABAMENTOS, DESENHOS, FORMAS, OSSOS, PARTES_DO_CORPO, caixaDoModelo, foraDoTamanho, lerModelo, type Forma, type Modelo, type Osso, type Parte, type ParteDoCorpo, type Ponto } from "~/lib/mundo/modelo";
+import { ACABAMENTOS, CELULA, DESENHOS, FORMAS, NIVEL_PAREDE, OSSOS, PARTES_DO_CORPO, caixaDoGlb, caixaDoModelo, foraDoTamanho, type Glb, lerModelo, type Forma, type Modelo, type Osso, type Parte, type ParteDoCorpo, type Ponto } from "~/lib/mundo/modelo";
 import { ossoPadrao, problemaDaRoupa } from "~/lib/mundo/avatar";
 import { escreverCelulasTampo, lerCelulasTampo, problemaDoTampo } from "~/lib/mundo/tampo";
 import type { Anim } from "~/lib/mundo/animacoes";
@@ -26,7 +26,7 @@ type Dados = Omit<ItemMundo, "id" | "updatedAt" | "model" | "thumbUrl"> & { id: 
 
 const NOVO: Dados = {
   id: null, slug: "", name: "", kind: "movel", slot: null, category: "decoracao", collection: null, placement: "chao", w: 1, d: 1, h: 2,
-  freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false, surfaceH: null, surfaceCells: null, small: false,
+  freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false, surfaceH: null, surfaceCells: null, small: false, format: "partes", modelUrl: null,
 };
 const NOVA_ROUPA: Dados = { ...NOVO, kind: "vestivel", slot: "cabeca", category: "cabeca", placement: null, h: 1 };
 const MODELO_ROUPA: Modelo = {
@@ -171,7 +171,8 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
   const validacao = useMemo(() => lerModelo(modelo), [modelo]);
   const fora = useMemo(() => (validacao.ok && roupa ? problemaDaRoupa(modelo) : validacao.ok && dados.placement ? foraDoTamanho(modelo, { w: dados.w, d: dados.d, h: dados.h, placement: dados.placement }) : null), [validacao, modelo, roupa, dados.w, dados.d, dados.h, dados.placement]);
   const tampoErro = roupa ? null : problemaDoTampo({ kind: dados.kind, placement: dados.placement, category: dados.category, w: dados.w, d: dados.d, h: dados.h, surfaceH: dados.surfaceH, surfaceCells: dados.surfaceCells, small: dados.small });
-  const problema = !validacao.ok ? validacao.erro : (fora ?? tampoErro);
+  const glb = !roupa && dados.format === "glb";
+  const problema = glb && !modelo.glb ? "Envie o arquivo 3D (.glb)." : !validacao.ok ? validacao.erro : (fora ?? tampoErro);
 
   // Depois de salvar: foto da miniatura (sem piso) e, se for novo, vai para o endereço do item.
   useEffect(() => {
@@ -292,7 +293,7 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
             }
           >
             {validacao.ok && (
-              <Montador3D modelo={validacao.modelo} variante={variante} selecionada={sel} onEscolher={setSel} w={dados.w} d={dados.d} h={dados.h} parede={parede} imagem={dados.imageUrl} pontos={modelo.pontos} luz={luz} semPiso={semPiso} controle={controle} tampo={!roupa && dados.placement === "chao" && dados.surfaceH !== null ? { h: dados.surfaceH, celulas: lerCelulasTampo(dados.surfaceCells, dados.w, dados.d) } : undefined} roupa={roupa ? { slot: dados.slot, esconde: modelo.esconde ?? [], anim } : undefined} />
+              <Montador3D modelo={validacao.modelo} variante={variante} selecionada={sel} onEscolher={setSel} w={dados.w} d={dados.d} h={dados.h} parede={parede} imagem={dados.imageUrl} pontos={modelo.pontos} luz={luz} semPiso={semPiso} controle={controle} url={glb ? dados.modelUrl : null} tampo={!roupa && dados.placement === "chao" && dados.surfaceH !== null ? { h: dados.surfaceH, celulas: lerCelulasTampo(dados.surfaceCells, dados.w, dados.d) } : undefined} roupa={roupa ? { slot: dados.slot, esconde: modelo.esconde ?? [], anim } : undefined} />
             )}
           </Palco>
           <p className="text-[0.75rem] text-ink-soft">Clique numa parte para editar. Arraste para girar; role para aproximar.{roupa ? " Cada parte é medida a partir do osso dela." : ""}</p>
@@ -307,6 +308,29 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
             <Campo rotulo="Endereço">
               <input value={dados.slug} maxLength={60} onChange={(e) => (setSlugManual(true), mudar({ slug: slugDe(e.target.value) }))} className={`${INPUT} font-mono text-[0.8rem]`} />
             </Campo>
+            {!roupa && !dados.id && (
+              <Campo rotulo="Formato">
+                <div className="flex gap-1">
+                  {(["partes", "glb"] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      aria-pressed={dados.format === f}
+                      onClick={() => {
+                        if (dados.format === f) return;
+                        mudar({ format: f, modelUrl: null });
+                        setSel(null);
+                        setVariante(0);
+                        setModelo(f === "glb" ? { v: 1, partes: [], variantes: [{ nome: "Original", cor1: "#ffffff" }], pontos: modelo.pontos } : MODELO_NOVO);
+                      }}
+                      className={`h-9 flex-1 rounded-full border text-[0.82rem] font-semibold ${dados.format === f ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft"}`}
+                    >
+                      {f === "partes" ? "Formas" : "Arquivo 3D (.glb)"}
+                    </button>
+                  ))}
+                </div>
+              </Campo>
+            )}
             {roupa ? (
               <>
                 <Campo rotulo="Onde veste (slot)">
@@ -393,12 +417,25 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
               </select>
             </Campo>
           </Bloco>
-          <Variantes modelo={modelo} ativa={variante} onAtiva={setVariante} onChange={mudarModelo} />
+          {!glb && <Variantes modelo={modelo} ativa={variante} onAtiva={setVariante} onChange={mudarModelo} />}
           {!roupa && <Pontos pontos={modelo.pontos ?? []} onChange={(pontos) => mudarModelo((m) => ({ ...m, pontos: pontos.length ? pontos : undefined }))} />}
         </div>
 
-        {/* Partes */}
+        {/* Partes (ou o arquivo 3D) */}
         <div className="flex flex-col gap-3 min-[1100px]:order-3">
+          {glb ? (
+            <ArquivoGlb
+              modelo={modelo}
+              url={dados.modelUrl}
+              alvo={{ w: dados.w, d: dados.d, h: dados.h, parede }}
+              onArquivo={(url, g) => {
+                mudar({ modelUrl: url });
+                mudarModelo((m) => ({ ...m, partes: [], variantes: [{ nome: "Original", cor1: "#ffffff" }], glb: g }));
+              }}
+              onGlb={(g) => mudarModelo((m) => (m.glb ? { ...m, glb: { ...m.glb, ...g } } : m))}
+            />
+          ) : (
+          <>
           <Bloco titulo={`Partes (${modelo.partes.length}/${limite})`}>
             <ul className="flex max-h-[300px] flex-col gap-0.5 overflow-y-auto">
               {modelo.partes.map((p, i) => (
@@ -431,6 +468,8 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
             >
               <Propriedades parte={parte} roupa={roupa} onChange={(p) => mudarParte(sel, p)} />
             </Bloco>
+          )}
+          </>
           )}
         </div>
       </div>
@@ -863,5 +902,129 @@ function Tampo({ dados, topo, onChange }: { dados: Dados; topo: number; onChange
         Item pequeno (vai em cima de mesas e estantes)
       </label>
     </div>
+  );
+}
+
+/** Escala e deslocamento para a caixa do arquivo caber nas células (base no chão, centro na pegada; parede: costas na parede). */
+function ajustarGlb(g: Glb, t: { w: number; d: number; h: number; parede: boolean }): Pick<Glb, "escala" | "desloc"> {
+  const c = caixaDoGlb({ ...g, escala: 1, desloc: [0, 0, 0] });
+  const tam = [c.max[0] - c.min[0], c.max[1] - c.min[1], c.max[2] - c.min[2]].map((x) => Math.max(x, 1e-6));
+  const alvo = [t.w * CELULA - 0.04, t.parede ? t.h * NIVEL_PAREDE - 0.02 : t.h * CELULA - 0.02, t.d * CELULA - (t.parede ? 0.02 : 0.04)];
+  const escala = Math.min(20, Math.max(0.01, Math.floor(Math.min(alvo[0] / tam[0], alvo[1] / tam[1], alvo[2] / tam[2]) * 1000) / 1000));
+  const c2 = caixaDoGlb({ ...g, escala, desloc: [0, 0, 0] });
+  const desloc: [number, number, number] = [r3(-(c2.min[0] + c2.max[0]) / 2), r3(-c2.min[1]), r3(t.parede ? -c2.min[2] : -(c2.min[2] + c2.max[2]) / 2)];
+  return { escala, desloc };
+}
+
+function Medidor({ rotulo, valor, max, unidade }: { rotulo: string; valor: number; max: number; unidade?: string }) {
+  const k = Math.min(1, valor / max);
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex justify-between text-[0.75rem] font-semibold text-ink-soft">
+        <span>{rotulo}</span>
+        <span className="tabular-nums">
+          {valor.toLocaleString("pt-BR")} / {max.toLocaleString("pt-BR")}
+          {unidade ? ` ${unidade}` : ""}
+        </span>
+      </div>
+      <div className="h-1.5 rounded-full bg-sunken">
+        <div className={`h-full rounded-full ${k > 0.8 ? "bg-warn" : "bg-ok"}`} style={{ width: `${k * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/** Bloco "Arquivo 3D": enviar o .glb (conferido no servidor), medidores, encaixe no tamanho em células. */
+function ArquivoGlb({ modelo, url, alvo, onArquivo, onGlb }: { modelo: Modelo; url: string | null; alvo: { w: number; d: number; h: number; parede: boolean }; onArquivo: (url: string, g: Glb) => void; onGlb: (g: Partial<Glb>) => void }) {
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [nome, setNome] = useState<string | null>(null);
+  const [arrastando, setArrastando] = useState(false);
+  const g = modelo.glb;
+
+  const enviar = async (arquivo: File) => {
+    setEnviando(true);
+    setErro(null);
+    try {
+      const fd = new FormData();
+      fd.set("arquivo", arquivo);
+      const r = await fetch("/admin/quarto/arquivo", { method: "POST", body: fd });
+      const j = (await r.json()) as { url?: string; info?: { tris: number; bytes: number }; erro?: string };
+      if (!j.url || !j.info) {
+        setErro(j.erro ?? "Não deu para enviar.");
+        return;
+      }
+      // o navegador abre o arquivo para medir a caixa (o 3D vem por lazy)
+      const { carregarGlb } = await import("~/components/mundo/3d/glb");
+      const bruto = await carregarGlb(j.url);
+      const novo: Glb = { tris: j.info.tris, bytes: j.info.bytes, caixa: { min: bruto.caixa.min.map(r3) as [number, number, number], max: bruto.caixa.max.map(r3) as [number, number, number] }, escala: 1, desloc: [0, 0, 0], giro: 0, contorno: true };
+      onArquivo(j.url, { ...novo, ...ajustarGlb(novo, alvo) });
+      setNome(arquivo.name);
+    } catch {
+      setErro("Não consegui abrir este .glb no navegador.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const zona = (
+    <label
+      onDragOver={(e) => (e.preventDefault(), setArrastando(true))}
+      onDragLeave={() => setArrastando(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setArrastando(false);
+        const a = e.dataTransfer.files?.[0];
+        if (a) void enviar(a);
+      }}
+      className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-5 text-center ${arrastando ? "border-brand/60 bg-brand-soft" : "border-line bg-sunken"}`}
+    >
+      {enviando ? <Loader2 className="size-8 animate-spin text-ink-soft" aria-hidden /> : <Box className="size-8 text-ink-soft" aria-hidden />}
+      <span className="text-[0.85rem]">{enviando ? "Conferindo o arquivo…" : <>Solte o .glb aqui ou <b className="underline">escolha um arquivo</b></>}</span>
+      <input type="file" accept=".glb,model/gltf-binary" className="sr-only" disabled={enviando} onChange={(e) => { const a = e.target.files?.[0]; if (a) void enviar(a); e.target.value = ""; }} />
+    </label>
+  );
+
+  return (
+    <Bloco titulo="Arquivo 3D">
+      {!g || !url ? (
+        <>
+          {zona}
+          <p className="text-[0.72rem] text-ink-soft">Até 300 KB e 6.000 triângulos, sem animação e sem textura (as cores vêm dos materiais). Prepare no gltf.report com compressão meshopt.</p>
+        </>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 text-[0.82rem]">
+            <span className="min-w-0 flex-1 truncate font-semibold">{nome ?? url.split("/").pop()}</span>
+            <label className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-line px-2.5 text-[0.75rem] font-semibold text-ink-soft hover:text-ink">
+              {enviando ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <RefreshCw className="size-3.5" aria-hidden />} Trocar
+              <input type="file" accept=".glb,model/gltf-binary" className="sr-only" disabled={enviando} onChange={(e) => { const a = e.target.files?.[0]; if (a) void enviar(a); e.target.value = ""; }} />
+            </label>
+          </div>
+          <Medidor rotulo="Tamanho" valor={Math.round(g.bytes / 1024)} max={300} unidade="KB" />
+          <Medidor rotulo="Triângulos" valor={g.tris} max={6000} />
+          <Botao icone={Maximize2} className="!h-9 w-full" onClick={() => onGlb(ajustarGlb(g, alvo))}>
+            Ajustar ao tamanho
+          </Botao>
+          <div className="grid grid-cols-[1fr_auto] items-end gap-2">
+            <Num rotulo="Escala" valor={g.escala} min={0.01} max={20} onChange={(escala) => onGlb({ escala })} />
+            <Botao icone={RotateCw} className="!h-8" onClick={() => onGlb({ giro: (g.giro + 1) % 4 })}>
+              Girar 90°
+            </Botao>
+          </div>
+          <Trio rotulo="Deslocamento (m)" valor={g.desloc} min={-3} max={3} onChange={(desloc) => onGlb({ desloc })} />
+          <label className="flex items-center gap-2 text-[0.85rem]">
+            <input type="checkbox" checked={g.contorno} onChange={(e) => onGlb({ contorno: e.target.checked })} className="size-4 accent-[var(--brand)]" /> Contorno de desenho
+          </label>
+          <p className="text-[0.72rem] text-ink-soft tabular-nums">
+            {(() => {
+              const c = caixaDoGlb(g);
+              return `${[c.max[0] - c.min[0], c.max[1] - c.min[1], c.max[2] - c.min[2]].map((x) => x.toFixed(2).replace(".", ",")).join(" × ")} m`;
+            })()}
+          </p>
+        </>
+      )}
+      {erro && <Aviso tom="erro">{erro}</Aviso>}
+    </Bloco>
   );
 }

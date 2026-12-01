@@ -8,7 +8,7 @@ import type { Anim } from "~/lib/mundo/animacoes";
 import type { Luz } from "~/lib/mundo/categorias";
 import Avatar from "./Avatar";
 import Cena, { type ControleCena } from "./Cena";
-import { ItemEditavel, Piso, PontoFantasma } from "./Item";
+import { ItemEditavel, ItemSolto, Piso, PontoFantasma } from "./Item";
 import { enquadreRoupa, Pedestal, PufeProvador } from "./Provador3D";
 
 export type RoupaNoMontador = { slot: string | null; esconde: ParteDoCorpo[]; anim: Anim };
@@ -28,6 +28,8 @@ export type PropsMontador3D = {
   semPiso?: boolean;
   controle?: Ref<ControleCena>;
   roupa?: RoupaNoMontador;
+  /** Arquivo .glb do item (entrega 4): desenhado inteiro, sem clique por parte. */
+  url?: string | null;
   /** Tampo do móvel (entrega 4): altura e células locais, desenhadas em verde. */
   tampo?: { h: number; celulas: [number, number][] };
 };
@@ -35,7 +37,7 @@ export type PropsMontador3D = {
 const VAZIO = new Map();
 const LOOK = lookPadrao();
 
-export default function Montador3D({ modelo, variante, selecionada, onEscolher, w, d, h, parede, imagem, pontos, luz = "tarde", semPiso, controle, roupa, tampo }: PropsMontador3D) {
+export default function Montador3D({ modelo, variante, selecionada, onEscolher, w, d, h, parede, imagem, pontos, luz = "tarde", semPiso, controle, roupa, tampo, url }: PropsMontador3D) {
   const c = useMemo(() => caixaDoModelo(modelo), [modelo]);
   if (roupa) {
     const e = enquadreRoupa(modelo, roupa.slot);
@@ -61,7 +63,7 @@ export default function Montador3D({ modelo, variante, selecionada, onEscolher, 
   return (
     <Cena alvo={alvo} extensao={extensao} luz={luz} giroLivre={!parede} inicio={parede ? [3, 2.2, 8] : [6, 5, 6]} foto controle={controle} onClickVazio={() => onEscolher(null)}>
       {!semPiso && <Piso w={w} d={d} h={h} parede={parede} />}
-      <ItemEditavel modelo={modelo} variante={variante} selecionada={selecionada} imagem={imagem} onEscolher={onEscolher} />
+      {modelo.glb ? <ItemSolto modelo={modelo} url={url} chave="montador-glb" /> : <ItemEditavel modelo={modelo} variante={variante} selecionada={selecionada} imagem={imagem} onEscolher={onEscolher} />}
       {!semPiso && pontos?.map((p, i) => <PontoFantasma key={i} p={p.p} r={p.r} tipo={p.tipo} />)}
       {!semPiso &&
         tampo?.celulas.map(([i, j]) => (

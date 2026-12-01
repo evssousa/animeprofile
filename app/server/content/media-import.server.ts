@@ -64,5 +64,25 @@ export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil" | "mundo"
   return `/media/${pasta}/${key}.webp`;
 }
 
+/** Arquivo 3D do mundo otaku: /media/mundo/<24 hex>.glb (nome pelo conteúdo). Confere só a mágica "glTF"; o resto
+ * (tamanho, triângulos, extensões) é conferido antes por `lerGlb`. */
+export async function saveOwnModel(key: string, bytes: Buffer): Promise<string> {
+  if (!OWN_KEY.test(key)) throw new MediaError("chave inválida");
+  if (bytes.length < 12 || bytes.toString("latin1", 0, 4) !== "glTF") throw new MediaError("não é .glb");
+  const dir = join(mediaDir(), "mundo");
+  await mkdir(dir, { recursive: true });
+  const target = join(dir, `${key}.glb`);
+  const tmp = `${target}.${randomUUID()}.tmp`;
+  await writeFile(tmp, bytes);
+  await rename(tmp, target);
+  return `/media/mundo/${key}.glb`;
+}
+
+/** Caminho no disco de um .glb do mundo (a partir do endereço público), ou null se o endereço não é desse formato. */
+export function caminhoDoModelo(url: string): string | null {
+  const m = /^\/media\/mundo\/([a-f0-9]{24})\.glb$/.exec(url);
+  return m ? join(mediaDir(), "mundo", `${m[1]}.glb`) : null;
+}
+
 /** Imagens das matérias do robô (/media/robo). */
 export const saveRobotMedia = (key: string, main: Buffer, thumb: Buffer) => saveOwnMedia("robo", key, main, thumb);

@@ -105,7 +105,7 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
 
   const comecarFotos = useCallback(() => {
     setFeitas(0);
-    setFotografando(semFoto.map((i) => ({ id: i.id, modelo: i.model, parede: i.placement === "parede", imagem: i.imageUrl, slot: i.kind === "vestivel" ? i.slot : null })));
+    setFotografando(semFoto.map((i) => ({ id: i.id, modelo: i.model, parede: i.placement === "parede", imagem: i.imageUrl, slot: i.kind === "vestivel" ? i.slot : null, url: i.format === "glb" ? i.modelUrl : null })));
   }, [semFoto]);
 
   // Depois de importar o kit, as miniaturas são tiradas na hora.
@@ -317,7 +317,7 @@ function CartaoItem({ i }: { i: ItemMundo }) {
     setMenu(false);
     f.submit({ ...dados, id: String(i.id) }, { method: "post" });
   };
-  const tamanho = i.kind === "movel" ? `${i.placement === "parede" ? `${i.w}×${i.h} na parede` : `${i.w}×${i.d}`}${i.surfaceH !== null ? " · tampo" : ""}${i.small ? " · pequeno" : ""}` : rotuloSlot(i.slot);
+  const tamanho = i.kind === "movel" ? `${i.placement === "parede" ? `${i.w}×${i.h} na parede` : `${i.w}×${i.d}`}${i.surfaceH !== null ? " · tampo" : ""}${i.small ? " · pequeno" : ""}${i.model.glb ? ` · ${fmt.format(i.model.glb.tris)} triângulos` : ""}` : rotuloSlot(i.slot);
   const Moeda = i.currency === "rubis" ? Gem : Coins;
   const ocupado = f.state !== "idle";
   return (
@@ -347,6 +347,7 @@ function CartaoItem({ i }: { i: ItemMundo }) {
           </span>
           <Selo tom={TOM_STATUS[i.status]}>{ROTULO_STATUS[i.status]}</Selo>
           {i.starter && <Selo tom="info">Kit inicial</Selo>}
+          {i.format === "glb" && <Selo tom="info">3D</Selo>}
         </div>
         <div className="flex gap-1" aria-label="Variantes">
           {i.model.variantes.map((v) => (

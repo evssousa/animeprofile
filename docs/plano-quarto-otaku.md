@@ -770,6 +770,9 @@ UPDATE world_items SET small = 1 WHERE slug IN ('maneki-neko', 'bonsai') AND sma
 
 #### Fatia C: `.glb` para itens especiais (passos 52 a 62)
 
+**Feita em 2026-12-01 no recorte mínimo** (sem textura: arquivo com imagem é recusado). Entraram mesmo assim "Ajustar ao
+tamanho" e emissivo → "luz". Falta, se o dono quiser: malhas com textura (`texturizados`, `materialToonComMapa`).
+
 52. **`app/lib/mundo/glb.ts`** (puro, sem three, roda no servidor e nos testes): `lerGlb(bytes: Uint8Array): { ok: true; info:
     { tris: number; bytes: number; texturas: number; malhas: number } } | { ok: false; erro: string }`.
     - Cabeçalho: mágica `0x46546C67` ("glTF"), versão 2, comprimento = tamanho do arquivo; 1º bloco JSON (`0x4E4F534A`), 2º BIN

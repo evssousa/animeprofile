@@ -64,13 +64,32 @@ export const varianteSchema = z.object({
 });
 export type Variante = z.infer<typeof varianteSchema>;
 
-export const modeloSchema = z.object({
-  v: z.literal(1),
-  partes: z.array(parteSchema).min(1).max(80),
-  variantes: z.array(varianteSchema).min(1).max(6),
-  pontos: z.array(pontoSchema).max(8).optional(),
-  esconde: z.array(z.enum(PARTES_DO_CORPO)).optional(),
+/** Item feito de arquivo .glb (entrega 4): números conferidos no servidor e o encaixe no tamanho em células. */
+export const glbSchema = z.object({
+  tris: z.number().int().min(1).max(6000),
+  bytes: z.number().int().min(1).max(300 * 1024),
+  caixa: z.object({ min: vec3, max: vec3 }),
+  escala: z.number().min(0.01).max(20),
+  desloc: vec3,
+  giro: z.number().int().min(0).max(3),
+  contorno: z.boolean(),
 });
+export type Glb = z.infer<typeof glbSchema>;
+
+export const modeloSchema = z
+  .object({
+    v: z.literal(1),
+    partes: z.array(parteSchema).max(80),
+    variantes: z.array(varianteSchema).min(1).max(6),
+    pontos: z.array(pontoSchema).max(8).optional(),
+    esconde: z.array(z.enum(PARTES_DO_CORPO)).optional(),
+    glb: glbSchema.optional(),
+  })
+  .superRefine((m, ctx) => {
+    if (!m.glb && m.partes.length === 0) ctx.addIssue({ code: "custom", path: ["partes"], message: "O item precisa de pelo menos uma parte." });
+    if (m.glb && m.partes.length) ctx.addIssue({ code: "custom", path: ["partes"], message: "Item de arquivo 3D não tem partes." });
+    if (m.glb && m.variantes.length !== 1) ctx.addIssue({ code: "custom", path: ["variantes"], message: "Item de arquivo 3D tem uma variante só." });
+  });
 export type Modelo = z.infer<typeof modeloSchema>;
 
 /** Valida um modelo vindo do banco ou do editor. */
@@ -132,8 +151,30 @@ function centroLocal(p: Parte): [number, number, number] {
 
 const RAD = Math.PI / 180;
 
+/** Caixa do arquivo .glb já com giro (× 90° em Y), escala e deslocamento. */
+export function caixaDoGlb(g: Pick<Glb, "caixa" | "escala" | "desloc" | "giro">): Caixa {
+  const { min: a, max: b } = g.caixa;
+  const min: [number, number, number] = [Infinity, a[1] * g.escala + g.desloc[1], Infinity];
+  const max: [number, number, number] = [-Infinity, b[1] * g.escala + g.desloc[1], -Infinity];
+  const ang = (g.giro * Math.PI) / 2;
+  const c = Math.round(Math.cos(ang));
+  const s = Math.round(Math.sin(ang));
+  for (const x of [a[0], b[0]])
+    for (const z of [a[2], b[2]]) {
+      // mesmo giro do three em Y: x' = x cos + z sen; z' = −x sen + z cos
+      const rx = (x * c + z * s) * g.escala + g.desloc[0];
+      const rz = (-x * s + z * c) * g.escala + g.desloc[2];
+      min[0] = Math.min(min[0], rx);
+      max[0] = Math.max(max[0], rx);
+      min[2] = Math.min(min[2], rz);
+      max[2] = Math.max(max[2], rz);
+    }
+  return { min, max };
+}
+
 /** Caixa envolvente (aproximada: a da caixa girada de cada parte) do modelo inteiro, em metros. */
-export function caixaDoModelo(m: Pick<Modelo, "partes">): Caixa {
+export function caixaDoModelo(m: { partes: Parte[]; glb?: Glb }): Caixa {
+  if (m.glb) return caixaDoGlb(m.glb);
   const min: [number, number, number] = [Infinity, Infinity, Infinity];
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
   for (const p of m.partes) {
@@ -162,7 +203,7 @@ export const NIVEL_PAREDE = 0.25; // metros
 export const FOLGA = 0.05;
 
 /** Confere se o modelo de um móvel cabe no tamanho declarado (células). Devolve a mensagem do problema, ou null. */
-export function foraDoTamanho(m: Pick<Modelo, "partes">, t: { w: number; d: number; h: number; placement: "chao" | "parede" }): string | null {
+export function foraDoTamanho(m: { partes: Parte[]; glb?: Glb }, t: { w: number; d: number; h: number; placement: "chao" | "parede" }): string | null {
   const c = caixaDoModelo(m);
   const lx = (t.w * CELULA) / 2 + FOLGA;
   if (c.min[0] < -lx || c.max[0] > lx) return `Passa da largura (${t.w} células).`;

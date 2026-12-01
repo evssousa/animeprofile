@@ -10,6 +10,7 @@ const paraMovel = (i: ItemMundo): Movel => ({
   id: i.id, name: i.name, w: i.w, d: i.d, h: i.h, placement: i.placement ?? "chao", category: i.category, model: i.model,
   imageUrl: i.imageUrl, freeColors: i.freeColors, thumbUrl: i.thumbUrl, collection: i.collection,
   surfaceH: i.surfaceH, tampo: i.surfaceH !== null ? lerCelulasTampo(i.surfaceCells, i.w, i.d) : null, small: i.small,
+  modelUrl: i.format === "glb" ? i.modelUrl : null,
 });
 
 export async function dadosDoEditor(lugar: LugarSalvo): Promise<DadosEditor> {

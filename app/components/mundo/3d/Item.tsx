@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { CanvasTexture, Color, DoubleSide, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader } from "three";
 import { CELULA, NIVEL_PAREDE, corDaParte, type Modelo, type Osso, type Parte } from "~/lib/mundo/modelo";
 import { CONTORNO_SELECIONADO } from "~/lib/mundo/categorias";
-import { compilar, contornoDaParte, parteGeo } from "./compilar";
+import { contornoDaParte, parteGeo } from "./compilar";
+import { useCompilado } from "./glb";
 import { materialContorno, materialDe } from "./materiais";
 import { geometriaDaParte } from "./formas";
 import { matrizDaParte } from "./compilar";
@@ -38,9 +39,13 @@ function Plano({ geo, cor, img, imagem }: { geo: PlaneGeometry | import("three")
   return <mesh geometry={geo} material={mat} />;
 }
 
-/** Item inteiro (geometrias fundidas por acabamento + contorno). */
-export function ItemSolto({ modelo, variante = 0, chave, imagem, cores, contorno }: { modelo: Modelo; variante?: number; chave?: string; imagem?: string | null; cores?: string[]; contorno?: string }) {
-  const c = useMemo(() => compilar(modelo, variante, chave, { cores }), [modelo, variante, chave, cores]);
+/** Item inteiro (geometrias fundidas por acabamento + contorno). Item de arquivo .glb: `url`, desenhado depois de carregar
+ * (`onPronto` avisa, para a foto esperar). */
+export function ItemSolto({ modelo, variante = 0, chave, imagem, cores, contorno, url, onPronto }: { modelo: Modelo; variante?: number; chave?: string; imagem?: string | null; cores?: string[]; contorno?: string; url?: string | null; onPronto?: () => void }) {
+  const { c, pronto } = useCompilado(modelo, variante, chave, cores, url);
+  useEffect(() => {
+    if (pronto) onPronto?.();
+  }, [pronto]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <group>
       {c.grupos.map((g) => (

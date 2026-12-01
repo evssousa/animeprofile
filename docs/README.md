@@ -70,7 +70,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Menus de quem está logado no formato do antigo: lateral, navbar, menu do usuário e barra lateral do `/admin` ([plano](plano-menus-logado.md)) | ⏳ plano pronto em 2026-11-19; 4 entregas na ordem; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Topo (navbar) mais rico para visitante e logado: busca com sugestões, "Agora", instalar o app, pílulas da equipe ([plano](plano-navbar.md)) | ⏳ plano pronto em 2026-11-19; 3 entregas, 15 passos, sem migration; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Telas reais do painel `/admin`: Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes; depois Agendamentos, Categorias e tags, Mídias ([plano](plano-telas-painel.md)) | ⏳ plano pronto em 2026-11-19: etapa 0 (segurança dos loaders do painel, **fazer primeiro**) + 6 telas, 29 passos, migrations 014–016; 10 perguntas ao dono (nenhuma bloqueia) |
-| 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | 🚧 **entregas 1, 2 e 3 feitas em 2026-12-01** (motor 3D, migration 023, catálogo, montador de móveis e roupas, kit de 24 móveis e 30 roupas, boneco chibi com rosto e animações, provador, quarto de teste com o boneco andando, sentando e deitando). Painel pronto; o `/quarto` dos usuários espera as contas (entrega 5). Perguntas 1 a 3 respondidas: as recomendadas. **Entrega 4 planejada em 2026-12-01** (passos 32 a 62, migration 024): fatia A tampos → B quartos-modelo → C `.glb`; 3 perguntas, nenhuma bloqueia (seguidas as recomendadas). **Fatias A e B feitas em 2026-12-01** (tampos e itens pequenos, migration 024, 4 pequenos novos no kit; quartos-modelo com foto) |
+| 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | 🚧 **entregas 1, 2 e 3 feitas em 2026-12-01** (motor 3D, migration 023, catálogo, montador de móveis e roupas, kit de 24 móveis e 30 roupas, boneco chibi com rosto e animações, provador, quarto de teste com o boneco andando, sentando e deitando). Painel pronto; o `/quarto` dos usuários espera as contas (entrega 5). Perguntas 1 a 3 respondidas: as recomendadas. **Entrega 4 planejada em 2026-12-01** (passos 32 a 62, migration 024): fatia A tampos → B quartos-modelo → C `.glb`; 3 perguntas, nenhuma bloqueia (seguidas as recomendadas). **Entrega 4 feita em 2026-12-01** (A: tampos e itens pequenos, migration 024, 4 pequenos novos no kit; B: quartos-modelo com foto; C: móveis de arquivo `.glb` no recorte mínimo, sem textura) |
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | Economia e coleção: check-in, missões, níveis, figurinhas, loja, Premium | 💤 |
@@ -131,7 +131,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   → ~~B. quartos-modelo~~ (**feita em 2026-12-01**: `/admin/quarto/modelos` com fotos, editor `/admin/quarto/modelos/:id` =
   `app/components/mundo/EditorLugar.tsx` (o mesmo do quarto de teste), nome/descrição/Pronto, foto do palco ao salvar,
   duplicar, copiar para o teste, "Salvar como modelo" no quarto de teste; o salvar do quarto de teste só aceita o id do teste)
-  → **C. `.glb`** (próxima) (passos 43 a 51: lista `/admin/quarto/modelos` com fotos, editor igual ao quarto de teste,
+  → ~~C. `.glb`~~ (**feita em 2026-12-01, recorte mínimo do plano**: sem textura; leitor próprio `app/lib/mundo/glb.ts` confere no
+  servidor até 300 KB e 6.000 triângulos, sem esqueleto/animação/arquivo externo/Draco/KTX2; `POST /admin/quarto/arquivo` grava em
+  `/media/mundo/<sha1>.glb`; o salvar do item relê o arquivo; montador com Formato "Formas | Arquivo 3D", medidores, "Ajustar ao
+  tamanho", escala, deslocamento, girar 90° e contorno; desenho toon + contorno, emissivo vira "luz", instâncias no quarto;
+  `GLTFLoader` e meshopt só por import dinâmico). **Próximo:** textura nos `.glb` (passo 56 completo), se o dono quiser. (passos 43 a 51: lista `/admin/quarto/modelos` com fotos, editor igual ao quarto de teste,
   duplicar, copiar para o teste; inclui a correção de segurança do salvar do quarto de teste) → **C. `.glb` para itens especiais**
   (passos 52 a 62: envio no montador, validação no servidor sem dependência nova, traço toon + contorno, carregamento sob demanda).
   Ajustes de visual pelo retorno do dono entram entre as fatias. O `/quarto` dos usuários (entrega 5) só com as contas (Parte B).
@@ -368,8 +372,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   (pilha de mangás, luminária de cogumelo, figure de maga, despertador de gato) e as miniaturas deles; no Quarto de teste, pôr
   itens pequenos em cima do kotatsu, da escrivaninha e da estante, mover e girar a mesa (vão junto). As 3 perguntas seguiram as
   recomendadas. Fatia B no ar: em **Quartos-modelo** (botão no catálogo), criar 2 modelos, decorar e salvar (a foto aparece na
-  lista), duplicar, marcar como pronto, copiar para o teste, apagar a cópia. Para a fatia C, se tiver um `.glb` que queira ver
-  no quarto (CC0 ou seu), mande.
+  lista), duplicar, marcar como pronto, copiar para o teste, apagar a cópia. Fatia C no ar: "Novo móvel" → Formato "Arquivo 3D",
+  enviar um `.glb` **sem textura** (CC0 ou seu, passado no gltf.report com meshopt), ajustar, salvar e pôr 3 no quarto de teste.
+  Dizer se vale fazer a parte com textura.
 - **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
   Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 
