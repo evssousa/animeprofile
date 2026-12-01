@@ -566,3 +566,22 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - **three.js só nas rotas do quarto** (`lazy`, checagem de WebGL no navegador, `frameloop="demand"`), conferido no manifesto do build.
 - **Fora do começo:** pets (voltam como móvel animado, sem fome) e toda a economia do quarto antigo (energia, água, plantas, produção,
   concursos), que o dono reavalia na fase da economia.
+
+## 2026-12-01 (mais tarde): quarto otaku revisto com a visão do dono
+- **Visão do dono:** tudo voltado a anime e cultura otaku; nada "quadradão" (formas arredondadas, chibi/brinquedo); um **avatar**
+  com roupas e acessórios trocáveis é a peça central; a arquitetura não pode impedir um futuro "metaverso" (praça, eventos, lojas).
+- **O que mudou no plano** ([plano-quarto-otaku.md](plano-quarto-otaku.md)), substituindo as recomendações da entrada anterior:
+  - **Formato:** sai "blocos retos como o QG"; entra **primitivas arredondadas em JSON** (caixa e cilindro arredondados, cápsula,
+    esfera, toro, perfil girado, formas extrudadas prontas) com **traço de anime** (material toon de 3 tons + contorno). `.glb` só
+    para itens especiais, na entrega 4. Por quê: é o único caminho realista sem modelador 3D em que móveis, roupas e boneco ficam
+    no mesmo estilo, e continua leve (~2–4 KB por item, geometria fundida por item).
+  - **Avatar:** boneco chibi de 2,5 cabeças com 12 ossos (grupos que giram, sem esqueleto com pesos), rosto desenhado em textura,
+    10 slots de itens + escolhas grátis de base (pele, olhos, cabelo), animações por código (parado, andar, sentar, deitar, acenar).
+  - **Base do "metaverso":** cena genérica de "lugar" (o quarto é um tipo), **catálogo único** (`world_items`, móveis e roupas),
+    **avatar independente do quarto** (`avatars`), estado do boneco serializável e campo reservado de "porta". Fora: multijogador,
+    chat no lugar, NPCs, eventos ao vivo, mapas grandes.
+  - **Migration 023** passa a se chamar `023_mundo.sql` (`world_items`, `places`, `place_pieces`, `avatars`) no lugar de `room_*`.
+  - **Entregas:** 1 motor + catálogo + montador de móveis; 2 avatar + provador; 3 quarto de teste com o boneco; 4 opcional
+    (`.glb`, tampos, modelos); 5 em diante dependem de contas/economia.
+- Perguntas que bloqueiam: formato (recomendado: formas por código), traço (recomendado: desenho animado com contorno) e, antes do
+  avatar, proporção (recomendado: chibi).

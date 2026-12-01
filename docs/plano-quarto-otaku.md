@@ -1,505 +1,604 @@
-# Plano (temporário): Quarto otaku em 3D (painel `/admin/quarto` primeiro)
+# Plano (temporário): Quarto otaku em 3D com avatar (painel `/admin/quarto` primeiro)
 
-Planejado em 2026-12-01 (planejador). Tela 7 da ordem do dono (README, 3b3): "Quarto otaku (refazer com three.js, como o QG)".
+Planejado em 2026-12-01 (planejador) e **revisto no mesmo dia** com a visão nova do dono: tema 100% otaku, visual
+arredondado (chibi/brinquedo, nada "quadradão"), **avatar personalizável como peça central** e a arquitetura pronta
+para um futuro "metaverso" otaku. Tela 7 da ordem do dono (README, 3b3).
 
 ## Objetivo
 
-Recriar o quarto otaku em 3D de blocos, no estilo do QG do site antigo, começando pelo painel: catálogo de móveis
-3D (`/admin/quarto`), um montador de móveis e um quarto de teste do admin. Tudo o que depende de contas e economia
-(quarto de cada usuário, loja, visitas) fica desenhado no banco, mas só abre depois.
+Criar um motor de cena 3D leve (three.js) com um catálogo único de itens (móveis e roupas) e um avatar chibi
+personalizável, e usá-lo primeiro no painel: catálogo, montador de itens, provador do avatar e quarto de teste.
+O quarto de cada usuário, a loja e, um dia, outros lugares (praça, eventos, lojas) usam as mesmas peças.
 
 ## Contexto
 
-- **O que existia no antigo** (`../animeprofile-old`): quarto **2D isométrico** com imagens PNG recortadas
-  (`src/lib/room/geometry.ts`: grade 10×10 desenhada sobre `room-base.png`, imagem com enquadramento, espelhar), um
-  jogo inteiro em volta (`src/lib/room/economy.ts`: ~60 regras de energia, água, plantas que morrem, produção de
-  moedas, cofre, conjuntos, concursos, ajudas, loja rotativa, pets com fome) e um painel com 8 abas (`src/routes/admin.quarto.tsx`:
-  Móveis, Quartos, Configurações, Conjuntos, Concursos, Economia, Membros, Denúncias).
-- **O QG** (`src/components/admin/office/Office3D.tsx` e `OfficeStage.tsx`): tudo desenhado por código com caixas,
-  cilindros, cones e esferas (`@react-three/fiber` + `drei`), câmera **ortográfica** com `MapControls`, peças iguais
-  desenhadas de uma vez com `<Instances>`, botões de câmera sobrepostos, `lazy(() => import("./Office3D"))` e checagem
-  de WebGL antes de montar. É esse o "jeito" a seguir.
-- **Decisões já tomadas** ([decisoes.md](decisoes.md)): o quarto 3D começa do zero; nenhuma tabela `room_*` nem pet
-  foi importada (limpeza de 2026-11-29). Os dados antigos continuam só no `.backup` do PC do dono.
-- **Site novo hoje:** sem three.js no `package.json`; banco **MySQL/MariaDB** (`mysql2`, migrations em `db/migrations/`,
-  a última é `022_pedidos_ia.sql`; JSON gravado como **texto**, nada de `CAST(? AS JSON)`); envio de imagem do painel
-  em `app/routes/admin/posts-imagem.ts` + `saveOwnMedia` (`app/server/content/media-import.server.ts`, só WebP, pastas
-  `robo|painel|perfil`); kit visual do painel em `app/components/admin/ui.tsx`; item da barra em `app/lib/admin-nav.ts`
-  (sem `pronto`); `/quarto` público está em `ACCOUNT_PENDING` (`app/routes.ts`) e no menu como `soon`+`auth` (`app/lib/nav.ts`).
-- **Contas e economia não existem ainda** (topo mostra 0 em `app/server/economia-topo.server.ts`). Por isso o escopo
-  se divide assim:
+- **O que existia no antigo** (`../animeprofile-old`): quarto **2D isométrico** com imagens PNG (`src/lib/room/geometry.ts`),
+  um jogo inteiro em volta (`src/lib/room/economy.ts`: energia, água, plantas que morrem, produção de moedas, concursos,
+  pets com fome) e um painel com 8 abas (`src/routes/admin.quarto.tsx`). **Não havia avatar no quarto.**
+- **O QG** (`src/components/admin/office/Office3D.tsx` e `OfficeStage.tsx`): cena feita por código com primitivas
+  (`@react-three/fiber` + `drei`), câmera ortográfica, peças repetidas com `<Instances>`, bonecos de blocos com
+  animação por código (`Person3D`: andar, sentar, caminho com desvio), `lazy` + checagem de WebGL. Fica o **jeito de
+  fazer** (primitivas em código, animação procedural, instâncias, carregamento sob demanda); muda o **visual**: o
+  dono não quer caixas retas.
+- **Decisões anteriores** ([decisoes.md](decisoes.md)): o quarto 3D começa do zero; nenhuma tabela `room_*` nem pet foi
+  importada. Os dados antigos estão só no `.backup` do PC do dono.
+- **Site novo hoje:** sem three.js; banco MySQL/MariaDB (`mysql2`, `db/migrations/`, última `022_pedidos_ia.sql`,
+  JSON guardado como **texto**); envio de imagem em `app/routes/admin/posts-imagem.ts` + `saveOwnMedia`
+  (`app/server/content/media-import.server.ts`, só WebP, pastas `robo|painel|perfil`); kit do painel em
+  `app/components/admin/ui.tsx`; item "Quarto otaku" sem `pronto` em `app/lib/admin-nav.ts`; `/quarto` público em
+  `ACCOUNT_PENDING` (`app/routes.ts`) e `soon`+`auth` em `app/lib/nav.ts`.
+- **Contas e economia ainda não existem** (topo mostra 0 em `app/server/economia-topo.server.ts`).
 
-| Entrega | O que é | Depende de contas/economia? | Quando |
-|---|---|---|---|
-| **1** | Base 3D + migration 023 + catálogo `/admin/quarto` + montador de móveis + kit inicial | Não | **Agora** |
-| **2** | Quarto de teste do admin `/admin/quarto/teste` (colocar, girar, cores, salvar, dia/noite) | Não | **Agora** |
-| 3 | Itens em cima de tampos (abajur na escrivaninha) e quartos-modelo (vitrine feita pelo admin) | Não | Logo depois, se o dono quiser |
-| 4 | `/quarto` do usuário: editor do próprio quarto com o kit inicial grátis, inventário (`room_inventory`) | **Contas** | Parte B das contas |
-| 5 | Visitar quartos (`/u/:username` aba Quarto), curtidas, vitrine dos melhores | Contas | Depois da 4 |
-| 6 | Loja (comprar com AP Coins/Rubis), preços valendo, itens limitados, compensação aos antigos | **Economia** | Fase de economia |
+## Formato dos itens: reavaliação (visual arredondado, sem modelador na equipe)
 
-Este plano detalha as entregas **1 e 2**; as outras ficam como fichas no fim.
+| Opção | Como é | Para quem não tem modelador 3D | Peso na web | Estilo único com o avatar |
+|---|---|---|---|---|
+| **A. Primitivas arredondadas em JSON + traço de anime (recomendada)** | Cada item é uma lista de partes: caixa arredondada, cápsula, esfera, cilindro arredondado, toro, **perfil girado** (vaso, abajur, xícara), **forma extrudada** de uma lista pronta (estrela, coração, gota, lua, nuvem, folha, onigiri, pétala), plano com imagem. Desenhado com material "toon" (3 tons) e **contorno escuro**, como desenho animado | **Sim:** o executor (IA) escreve o JSON; o dono ajusta no montador do painel, sem programa externo | ~2–4 KB por item; geometria montada no navegador | Sim: móveis, roupas e boneco saem do mesmo "lápis" |
+| B. Modelos `.glb` (pacotes CC0 tipo Quaternius/KayKit, Blender ou gerados por IA) | Arquivo 3D pronto por item | Depende de achar pacote no estilo certo ou de gerar com IA (qualidade irregular, polígonos demais, serviços pagos ou com limite) | 50–500 KB por item; precisa compressão e limite de triângulos | Difícil: cada pacote tem um estilo; roupa de `.glb` exige esqueleto e pesos, que só um modelador faz |
+| C. Sprites (imagens planas) | Imagem em pé no 3D | Sim | Leve | Não: some ao girar; é o 2D que se quer deixar |
 
-## Formato dos móveis (decisão central)
+**Recomendação: A como base de tudo (móveis, objetos, roupas e o próprio boneco)**, com dois reforços:
 
-| Opção | Como é | Prós | Contras |
-|---|---|---|---|
-| **A. Blocos (recomendada)** | Cada móvel é um JSON com até 60 "partes" (caixa, cilindro, esfera, cone, plano) com posição, tamanho, giro, cor e acabamento, como o QG | Mesmo visual do QG; o móvel pesa ~2 KB; sem arquivo para hospedar nem licença; cores trocáveis (variantes); desenha centenas de peças em ~10 chamadas de GPU com instâncias; o dono cria móvel novo no painel sem programa externo | Alguém tem que "montar" cada móvel (o kit inicial é escrito pelo executor) |
-| B. Modelos glTF (`.glb`) | Arquivo 3D por móvel (ex.: pacotes CC0 da Kenney) | Muito conteúdo pronto, formas curvas | Visual misturado com o QG, envio e validação de arquivo, peso de 50–500 KB por móvel, cor fixa, sem instâncias fáceis, cuidar de licença |
-| C. Sprites (imagens planas) | Imagem em pé dentro do 3D | Reusa a ideia do antigo | Some ao girar a câmera; parece "papel recortado"; é o que se quer deixar para trás |
+1. **Traço de anime:** `MeshToonMaterial` com gradiente de 3 tons (luz, meio, sombra, filtro `Nearest`) + **contorno**
+   por "casca invertida" (segunda malha com o lado de trás, empurrada 1,2 cm ao longo da normal, cor `#3a2a3a`). Com
+   cantos arredondados, isso dá a cara de brinquedo/chibi sem modelar nada.
+2. **Porta aberta para `.glb`** em itens especiais (uma figure detalhada, um mascote), na entrega 4: coluna `format`
+   (`partes` | `glb`), limite de 300 KB e 6 mil triângulos, compressão meshopt, sem esqueleto (`.glb` não vira roupa).
 
-**Recomendação: A.** O banco já nasce com a coluna `format` (`blocos` | `gltf`) e `model_url`, para a opção B entrar
-depois sem migration nova, se algum dia fizer falta. **Sprites: descartados.** Imagens entram só como **textura de
-pôster/quadro/tela** (parte `plano` com `img: true`), que é o que mais dá "cara de otaku" ao quarto.
+**Sprites: descartados.** Imagem entra só como textura de pôster, quadro e tela.
 
-### Formato do JSON (`model`, versão 1)
+### O formato JSON (versão 1, `app/lib/mundo/modelo.ts`)
 
 ```ts
-// app/lib/quarto/modelo.ts (puro, sem three; validado com zod no servidor e no navegador)
-type Forma = "caixa" | "cilindro" | "esfera" | "cone" | "plano";
-type Acabamento = "fosco" | "brilho" | "metal" | "vidro" | "luz"; // luz = emissivo, não recebe sombra
+type Forma =
+  | "caixa"      // caixa arredondada: "rr" = raio do canto em metros (0 a metade do menor lado)
+  | "capsula" | "esfera" | "toro" | "cone"
+  | "cilindro"   // "rr" arredonda as bordas de cima e de baixo
+  | "perfil"     // giro de um contorno: "pts" = até 16 pontos [raio, altura]
+  | "forma"      // extrusão de um desenho pronto: "d" = estrela | coracao | gota | lua | nuvem | folha | onigiri | petala | raio
+  | "plano";     // "img: true" usa a image_url do item
+type Acabamento = "toon" | "brilho" | "metal" | "vidro" | "luz"; // luz = brilha no escuro, sem sombra nem contorno
 type Parte = {
-  f: Forma;
-  p: [number, number, number];   // centro da parte, em metros, a partir da origem do móvel
-  s: [number, number, number];   // tamanho em metros (cilindro/cone: [diâmetro, altura, diâmetro]; esfera: [diâmetro x3]; plano: [largura, altura, 0])
-  r?: [number, number, number];  // giro em graus (passo de 5°)
-  c: string;                     // "#rrggbb" ou "cor1" | "cor2" | "cor3" (vem da variante escolhida)
-  a?: Acabamento;                // padrão "fosco"
-  img?: true;                    // só em "plano": usa a image_url do item como textura
+  f: Forma; p: [number, number, number]; s: [number, number, number]; r?: [number, number, number];
+  rr?: number; pts?: [number, number][]; d?: string; c: string /* "#rrggbb" | "cor1" | "cor2" | "cor3" | "pele" | "cabelo" */;
+  a?: Acabamento; sc?: false /* sem contorno */; img?: true;
+  osso?: Osso;   // só em roupas: em qual osso do boneco a parte vai presa
 };
-type Modelo = { v: 1; partes: Parte[]; variantes: { nome: string; cor1: string; cor2?: string; cor3?: string }[] };
+type Ponto = { tipo: "sentar" | "deitar" | "usar"; p: [number, number, number]; r: number }; // móveis: onde o boneco senta/deita
+type Modelo = {
+  v: 1; partes: Parte[];
+  variantes: { nome: string; cor1: string; cor2?: string; cor3?: string }[];
+  pontos?: Ponto[];
+  esconde?: ParteDoCorpo[];   // roupas: partes do corpo base que somem (ex.: camiseta esconde "tronco")
+};
 ```
 
-- **Origem:** móvel de chão = centro da base, no chão (y = 0); móvel de parede = centro da base, encostado na parede
-  (z = 0 é a face da parede, o móvel cresce para +z).
-- **Limites (zod):** 1 a 60 partes; cada coordenada entre −3 e 3 m; tamanhos entre 0,01 e 3 m; cores `#rrggbb`;
-  1 a 6 variantes; a caixa envolvente das partes tem que caber no "tamanho no chão" do item com folga de 5 cm (o
-  montador avisa em vermelho, o servidor recusa).
-- **Unidade de grade:** **1 célula = 0,5 m** no chão; na parede, 0,5 m na horizontal e **0,25 m** por nível na vertical.
+- Origem: chão = centro da base em y = 0; parede = centro da base com z = 0 na face da parede; roupa = coordenadas
+  **relativas ao osso** indicado em `osso`.
+- Limites (zod): 1 a 80 partes (roupa: 40); coordenadas entre −3 e 3 m; tamanhos de 0,005 a 3 m; até 6 variantes.
+  Móvel: a caixa envolvente cabe no tamanho em células com folga de 5 cm (o montador avisa, o servidor recusa).
+- **Compilação** (`3d/compilar.ts`): cada item + variante vira **uma geometria só** por acabamento (as partes são
+  fundidas com `mergeGeometries` do `three/examples/jsm/utils/BufferGeometryUtils`, com cor por vértice). Guardada em
+  cache por `id:variante:hash`. Assim um quarto com 60 móveis de 25 tipos faz ~50 chamadas de GPU (com contorno), e o
+  boneco ~25.
+
+## Avatar (peça central)
+
+### Corpo e ossos
+
+- **Proporção chibi de 2,5 cabeças:** altura 1,10 m (pouco mais de 2 células de 0,5 m), cabeça com 0,44 m de diâmetro.
+- **Ossos** (grupos do three, sem esqueleto com pesos: cada parte gira inteira, como o `Person3D` do QG, só que com
+  formas arredondadas): `raiz` → `quadril` → `tronco` → `cabeca`; `tronco` → `braco_e`/`braco_d` → `mao_e`/`mao_d`;
+  `quadril` → `perna_e`/`perna_d` → `pe_e`/`pe_d`. 12 ossos com pivôs fixos em `app/lib/mundo/avatar.ts`.
+- **Corpo base** (JSON no código, não no catálogo): cabeça (esfera levemente achatada), tronco (cápsula), braços e
+  pernas (cápsulas), mãos (esferas), pés (caixa arredondada). Partes do corpo nomeadas (`cabeca`, `tronco`, `bracos`,
+  `pernas`, `pes`) para as roupas esconderem.
+- **Rosto:** olhos são planos com textura desenhada em `CanvasTexture` (forma anime: íris grande, 2 brilhos), 6 formatos;
+  sobrancelha (4), boca (5 expressões), bochecha rosada (liga/desliga). Piscar = escala Y dos olhos.
+
+### Escolhas grátis (base) e slots de itens
+
+- **Base** (grátis, sempre trocável): tom de pele (12 tons), formato e cor dos olhos, sobrancelha, boca, bochecha,
+  **cor do cabelo** (paleta de 24 + seletor livre).
+- **Slots de itens do catálogo** (`kind = 'vestivel'`), cada um com 0 ou 1 item:
+
+| Slot | Exemplos | Ossos |
+|---|---|---|
+| `cabelo` | curto espetado, longo liso, maria-chiquinha, coque, franja reta, rabo de cavalo, cacheado volumoso | cabeca |
+| `cabeca` | orelhas de gato, headphone de gato, laço grande, chapéu de bruxa, faixa ninja (sem símbolo) | cabeca |
+| `rosto` | óculos redondos, tapa-olho, máscara | cabeca |
+| `cima` | camiseta, moletom com capuz, uniforme marinheiro, gakuran, haori | tronco, braços |
+| `baixo` | saia pregueada, shorts, calça | quadril, pernas |
+| `inteiro` | yukata, roupa de piloto de mecha, roupa ninja (ocupa `cima` + `baixo`) | vários |
+| `calcado` | tênis, botas, geta | pés |
+| `pescoco` | cachecol longo, colar de magatama | tronco |
+| `costas` | mochila randoseru, asinhas, capa | tronco |
+| `mao` | espada de madeira, varinha de estrela, microfone de idol | mao_d |
+
+- Roupa com `cores_livres` deixa o usuário pintar `cor1..cor3` com a paleta (mais tempo personalizando, sem custo de conteúdo).
+- **Visual guardado** (`look`, JSON): `{ v:1, base:{pele, olhos, corOlhos, sobrancelha, boca, bochecha, corCabelo}, slots:{ cabelo:{item, variante, cores?}, ... } }`, validado por zod.
+
+### Animações (por código, sem arquivos)
+
+| Animação | Como | Quando |
+|---|---|---|
+| Parado | tronco "respira" (escala 1,00–1,02 em 3 s), piscar a cada 3–6 s, cabeça balança 2° | sempre que não faz outra coisa |
+| Andar | pernas ±25°, braços ∓20°, quique de 3 cm, 2 passos/s, 1,2 m/s | clicar no chão do quarto |
+| Sentar | anda até o ponto `sentar` do móvel, gira, quadril desce, pernas a 90° | clicar numa cadeira/sofá/pufe/kotatsu |
+| Deitar | anda até o ponto `deitar`, raiz deita de lado, olhos fechados | clicar na cama/futon |
+| Acenar | braço direito sobe e balança 3 vezes | botão, e ao abrir o quarto |
+
+Transições de 200 ms (interpolação). O caminho usa A* na grade do lugar (`app/lib/mundo/caminho.ts`), desviando dos
+móveis; tapete não bloqueia. Pontos de interação vêm de `pontos` no modelo do móvel.
+
+## Pronto para o "metaverso" (sem fazer agora)
+
+**Peças reaproveitáveis desde já:**
+
+1. **Cena genérica de "lugar"** (`app/components/mundo/3d/Lugar.tsx`): recebe a definição de um lugar (tamanho da grade,
+   paredes, chão, luz, câmera, peças) e desenha. O quarto é só `kind = 'quarto'`. Uma praça seria `kind = 'publico'`
+   com outro tamanho, sem paredes e câmera que segue o boneco.
+2. **Catálogo único** (`world_items`): móveis, objetos de parede e roupas na mesma tabela, com `kind` e `slot`.
+   Uma loja no metaverso vende os mesmos itens; um evento dá itens do mesmo catálogo.
+3. **Avatar independente** (`avatars`, um por usuário): não pertence ao quarto; qualquer lugar carrega o mesmo `look`.
+4. **Estado do boneco serializável** (`{ celula, direcao, animacao }`): hoje só local; no futuro pode ir para outros
+   jogadores sem mudar o desenho.
+5. **Portas:** campo reservado `acao` nos pontos do modelo (`{ ir: "praca" }`), ignorado por enquanto.
+
+**Fica de fora (e por quê):** multijogador em tempo real (WebSocket, presença, sincronizar movimento), chat dentro do
+lugar, NPCs, eventos ao vivo, mapas grandes com carregamento por partes, física, voz e moderação de lugares públicos.
+É outro projeto; o desenho acima só garante que não será preciso refazer catálogo, avatar nem motor.
 
 ## Grade e colocação
 
-- **Quarto padrão:** 10 × 10 células (5 × 5 m), com **duas paredes** (fundo, em z = 0, e esquerda, em x = 0) de 2,75 m
-  e 0,12 m de espessura, rodapé de 8 cm. As outras duas ficam abertas, como no antigo (visão de casinha de boneca).
-  Tamanho guardado em `rooms.w`/`rooms.d` (mínimo 6, máximo 16).
-- **Chão:** peça ocupa `w × d` células a partir de `(x, y)` (canto de menor x e y). Giro `rot` em 0..3 (×90°); com
-  giro ímpar, `w` e `d` trocam. Não pode sair do quarto nem sobrepor outra peça de chão (mapa de ocupação).
-  Tapetes (`category = 'tapete'`) ficam numa camada própria: só colidem com outros tapetes.
-- **Parede:** `surface = 'parede_fundo' | 'parede_esq'`, `x` = posição ao longo da parede (células), `y` = nível
-  (0..10, de 0,25 m). Ocupa `w` células × `h` níveis; não sobrepõe outra peça da mesma parede; precisa caber na parede.
-- **Em cima de tampo (entrega 3):** item com `small = 1` pode ir em célula coberta por um item com `surface_h` (altura
-  do tampo, ex.: escrivaninha 0,75). `surface = 'sobre'`, a altura vem do móvel de baixo. Colunas já criadas na 023.
-- **Regras num só lugar:** `app/lib/quarto/grade.ts` (puro): `pegada(item, rot)`, `cabe(quarto, pecas, nova)`,
-  `primeiroLivre(...)`, `celulaDoPonto(...)`. O servidor reaproveita `cabe` para recusar layout inválido. Testes em
-  `app/lib/quarto/grade.test.ts`.
+- **Célula = 0,5 m.** Quarto padrão 10 × 10 (5 × 5 m), **duas paredes** (fundo z = 0 e esquerda x = 0, 2,75 m,
+  espessura 0,14 m com topo arredondado), como o quarto antigo. `places.w/d` de 6 a 16 (lugares públicos até 40, no futuro).
+- **Chão:** peça ocupa `w × d` a partir de `(x, y)`; `rot` 0..3 (giro ímpar troca w e d); não sai do lugar nem sobrepõe;
+  **tapetes** colidem só com tapetes. **Parede:** `parede_fundo | parede_esq`, `x` ao longo da parede, `y` em níveis
+  de 0,25 m. **Em cima de tampo** (entrega 4): `surface_h` e `small`, colunas já na 023.
+- O boneco ocupa 1 célula e não entra em célula de móvel (salvo o ponto de interação).
+- Regras puras em `app/lib/mundo/grade.ts` (o servidor usa a mesma `cabe` para recusar layout inválido).
 
 ## Câmera
 
-- **Ortográfica**, como o QG (`<Canvas orthographic camera={{ position: [12, 11, 12], zoom: 60, near: -100, far: 200 }}>`),
-  olhando para o centro do chão.
-- `OrbitControls` do drei com limites: azimute entre **10° e 80°** (sempre de frente para as duas paredes; nunca por
-  trás delas), ângulo vertical entre **0,45 e 1,15 rad**, zoom de **0,6× a 2,5×** do ajuste inicial, **sem arrastar
-  para os lados** (`enablePan={false}`), `enableDamping`.
-- Zoom inicial calculado pela largura do palco (como o `fit()` do QG): o quarto inteiro cabe com 8% de margem.
-- Botões sobrepostos (canto superior direito, coluna): girar à esquerda (Q), girar à direita (E), aproximar (+),
-  afastar (−), **centralizar** (0), **visão de cima** (T, liga/desliga, para posicionar com precisão).
-- Enquanto arrasta uma peça, os controles ficam desligados (`controls.enabled = false` no `pointerdown` da peça).
-  No toque: um dedo no chão vazio gira; um dedo na peça arrasta; dois dedos aproximam.
+- Ortográfica, posição inicial `[12, 11, 12]` olhando o centro do chão; `OrbitControls` com azimute **10° a 80°**,
+  vertical **0,45 a 1,15 rad**, zoom de 0,6× a 2,5× do ajuste inicial (calculado pela largura do palco, como o `fit()`
+  do QG), **sem arrastar para os lados**, amortecimento ligado.
+- Botões sobrepostos: girar (Q/E), aproximar/afastar (+/−), centralizar (0), visão de cima (T), **seguir o boneco** (F).
+- No provador e no montador: câmera em órbita livre só no eixo vertical (gira o item/boneco em volta), zoom limitado.
+- Durante o arraste de uma peça os controles se desligam. Toque: um dedo no chão gira, um dedo na peça arrasta, dois dedos aproximam.
 
 ## Desempenho
 
-1. **three só na rota do quarto:** o 3D vive em `app/components/quarto/3d/*` e só é importado por `lazy(() => import(...))`
-   dentro das rotas `/admin/quarto/*`. A rota e o `quarto.server.ts` usam apenas `import type` dessas pastas.
-   Nenhum arquivo fora de `components/quarto/3d/` importa `three`, `@react-three/*`.
-2. **Só no navegador:** igual ao `OfficeStage`, estado `gl: boolean | null` começa `null`, vira `hasWebGL()` num
-   `useEffect`; só com `true` monta `<Suspense><Palco3D/></Suspense>`. No servidor sai só a moldura (fundo escuro e
-   o carregando). Sem WebGL: cartão "Este aparelho não consegue mostrar o 3D".
-3. **`frameloop="demand"`:** só desenha quando algo muda (`invalidate()` ao mover, girar câmera, trocar cor). Parado = 0% de GPU.
-4. **Instâncias:** o quarto agrupa todas as partes de todas as peças por `forma|acabamento` e desenha cada grupo
-   com um `InstancedMesh` (geometria unitária escalada, cor por `setColorAt`). Resultado: ~10–12 chamadas de GPU
-   com qualquer número de móveis. Só os planos com textura (pôsteres) são meshes soltos.
-5. `dpr={[1, 2]}` no computador e `[1, 1.5]` abaixo de 768 px; sombras só a partir de 1024 px de largura (uma luz
-   direcional, `shadow-mapSize` 1024).
-6. **Miniaturas em imagem:** a grade do catálogo nunca abre um `<Canvas>` por móvel. O montador tira a "foto" do
-   móvel ao salvar (PNG transparente → WebP em `/media/quarto/`) e o catálogo mostra `<img>`.
-7. Evitar `Text`/`Html` do drei (puxam fontes e trabalho extra); rótulo em 3D, se precisar, com `CanvasTexture` como o `SectorSign` do QG.
+1. **three só nas rotas do mundo:** todo código 3D em `app/components/mundo/3d/*`, importado só por
+   `lazy(() => import(...))`. As rotas e o servidor usam apenas `import type` de lá.
+2. **Só no navegador:** `gl: boolean | null` começa `null`, vira `hasWebGL()` no `useEffect` (padrão do `OfficeStage`).
+3. **Quando desenhar:** sem boneco na tela (montador de móveis), `frameloop="demand"` (parado = GPU parada). Com boneco,
+   `frameloop="always"`, mas **pausa** (`"never"`) quando a aba fica oculta (`visibilitychange`) ou o palco sai da
+   tela (`IntersectionObserver`).
+4. **Geometria fundida por item** (seção "Compilação") + `InstancedMesh` por item/variante no quarto.
+5. `dpr` `[1, 2]` no computador e `[1, 1.5]` abaixo de 768 px; sombra só a partir de 1024 px (uma luz, mapa de 1024);
+   abaixo de 768 px o contorno continua (é a identidade), a sombra vira uma "bolinha" escura sob o boneco e os móveis.
+6. **Miniaturas em imagem:** catálogo e gavetas mostram `<img>` (foto tirada no montador ao salvar), nunca um Canvas por item.
+7. Nada de `Text`/`Html` do drei; rótulo 3D, se precisar, com `CanvasTexture`.
 
-## O que reaproveitar e o que descartar do antigo
-
-| Do antigo | Destino |
-|---|---|
-| Estilo de blocos, `Box`, `Instances`, câmera ortográfica, botões de câmera sobrepostos, checagem de WebGL, `lazy` (QG) | **Reaproveitar** (reescrever no site novo, não copiar o arquivo inteiro) |
-| Ideias do `geometry.ts`: grade 10×10, `footprint` com giro, `canPlace`, `firstFreeSpot`, superfícies chão/parede | **Reaproveitar a lógica**, em metros/células 3D |
-| Campos do catálogo: nome, categoria, chão/parede, tamanho, preço, moeda, ativo, ordem, kit inicial (`starter`), estoque | **Reaproveitar** (estoque fica para a loja) |
-| Imagens PNG dos móveis, recorte de transparência (`trim.ts`), enquadramento, espelhar, tipos de quarto desenhados | **Descartar** (2D) |
-| Economia do quarto: energia, água, plantas que secam/morrem, produção e cofre, manutenção e níveis de móvel, ajuda de visitante, conjuntos com bônus, concursos automáticos, loja rotativa, presentes | **Descartar agora**; o dono decide na fase da economia se algo volta (pergunta 4) |
-| Pets com fome/felicidade e folhas de sprites (`pet-sprites.ts`, `PetActors.tsx`) | **Não agora** (ver "Pets") |
-| Abas Membros e Denúncias do painel antigo | Ficam para a entrega 5 (social) |
-
-## Pets
-
-**Recomendação: não no MVP.** No antigo, pet era parte do jogo (fome, felicidade, moedas de visitante) e isso
-depende de contas e economia. Quando voltar, o caminho barato é o do QG (`PetMesh`): pet como **móvel de blocos com
-animação simples** (balançar a cabeça, respirar), sem necessidades. Para isso o formato ganha `anim` por parte numa
-versão 2 do JSON, e o palco liga `frameloop="always"` só quando houver peça animada. Nada disso entra nas entregas 1 e 2.
-
-## Banco: migration 023 (`db/migrations/023_quarto.sql`)
+## Banco: migration 023 (`db/migrations/023_mundo.sql`)
 
 ```sql
--- 023: quarto otaku 3D (docs/plano-quarto-otaku.md). Catálogo de móveis de blocos, quartos e peças colocadas.
-CREATE TABLE IF NOT EXISTS room_items (
+-- 023: quarto otaku 3D, avatar e base do "mundo" (docs/plano-quarto-otaku.md).
+CREATE TABLE IF NOT EXISTS world_items (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   slug VARCHAR(60) NOT NULL,
   name VARCHAR(80) NOT NULL,
-  category VARCHAR(20) NOT NULL,                    -- cama | mesa | cadeira | sofa | estante | armario | tapete | luz | planta | eletronico | decoracao | poster | parede
-  placement VARCHAR(8) NOT NULL DEFAULT 'chao',     -- chao | parede
-  w TINYINT UNSIGNED NOT NULL DEFAULT 1,            -- células (0,5 m) na largura
-  d TINYINT UNSIGNED NOT NULL DEFAULT 1,            -- células na profundidade (parede: sempre 1)
-  h TINYINT UNSIGNED NOT NULL DEFAULT 1,            -- parede: níveis de 0,25 m; chão: só informativo
-  surface_h DECIMAL(4,2) NULL,                      -- altura do tampo, se aceita itens em cima (entrega 3)
-  small TINYINT(1) NOT NULL DEFAULT 0,              -- pode ir em cima de tampo (entrega 3)
-  format VARCHAR(8) NOT NULL DEFAULT 'blocos',      -- blocos | gltf (gltf: reservado)
-  model MEDIUMTEXT NOT NULL,                        -- JSON do modelo (texto; validado por zod)
-  model_url VARCHAR(500) NULL,                      -- reservado para gltf
-  image_url VARCHAR(500) NULL,                      -- textura de pôster/quadro/tela
-  thumb_url VARCHAR(500) NULL,                      -- miniatura gerada pelo montador
+  kind VARCHAR(10) NOT NULL,                        -- movel | vestivel (depois: emote, pet)
+  slot VARCHAR(10) NULL,                            -- vestivel: cabelo | cabeca | rosto | cima | baixo | inteiro | calcado | pescoco | costas | mao
+  category VARCHAR(20) NOT NULL,                    -- movel: cama | mesa | cadeira | sofa | estante | colecao | tapete | luz | planta | eletronico | decoracao | poster | parede
+  collection VARCHAR(40) NULL,                      -- tema otaku: escola | ninja | festival | idol | mecha | magia | cafe | ...
+  placement VARCHAR(8) NULL,                        -- movel: chao | parede
+  w TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  d TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  h TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  surface_h DECIMAL(4,2) NULL,
+  small TINYINT(1) NOT NULL DEFAULT 0,
+  free_colors TINYINT(1) NOT NULL DEFAULT 0,        -- o usuário pinta cor1..cor3
+  format VARCHAR(8) NOT NULL DEFAULT 'partes',      -- partes | glb (glb: entrega 4)
+  model MEDIUMTEXT NOT NULL,                        -- JSON (texto)
+  model_url VARCHAR(500) NULL,
+  image_url VARCHAR(500) NULL,
+  thumb_url VARCHAR(500) NULL,
   price INT UNSIGNED NOT NULL DEFAULT 0,
   currency VARCHAR(6) NOT NULL DEFAULT 'coins',     -- coins | rubis
   status VARCHAR(8) NOT NULL DEFAULT 'draft',       -- draft | active | hidden
-  starter TINYINT(1) NOT NULL DEFAULT 0,            -- faz parte do kit inicial grátis (entrega 4)
+  starter TINYINT(1) NOT NULL DEFAULT 0,
   sort_order INT NOT NULL DEFAULT 0,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-  UNIQUE KEY uq_room_items_slug (slug),
-  KEY idx_room_items_lista (status, category, sort_order)
+  UNIQUE KEY uq_world_items_slug (slug),
+  KEY idx_world_items_lista (kind, status, category, sort_order),
+  KEY idx_world_items_slot (kind, slot, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS rooms (
+CREATE TABLE IF NOT EXISTS places (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  user_id CHAR(36) CHARACTER SET ascii NULL,        -- NULL = quarto do painel (teste ou modelo)
-  kind VARCHAR(8) NOT NULL DEFAULT 'usuario',       -- teste | modelo | usuario
+  user_id CHAR(36) CHARACTER SET ascii NULL,        -- NULL = lugar do painel (teste, modelo, público)
+  kind VARCHAR(8) NOT NULL DEFAULT 'quarto',        -- quarto | teste | modelo | publico
+  slug VARCHAR(60) NULL,                            -- só lugares públicos (futuro)
   name VARCHAR(60) NOT NULL DEFAULT 'Meu quarto',
   w TINYINT UNSIGNED NOT NULL DEFAULT 10,
   d TINYINT UNSIGNED NOT NULL DEFAULT 10,
-  floor_color CHAR(7) NOT NULL DEFAULT '#c9a27a',
-  wall_color CHAR(7) NOT NULL DEFAULT '#efe3d3',
-  version INT UNSIGNED NOT NULL DEFAULT 0,          -- sobe a cada salvamento (aviso de conflito entre abas)
+  walls VARCHAR(20) NOT NULL DEFAULT 'fundo,esq',
+  style TEXT NULL,                                  -- JSON: cores do chão e das paredes, luz (dia/tarde/noite)
+  version INT UNSIGNED NOT NULL DEFAULT 0,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-  KEY idx_rooms_user (user_id),
-  KEY idx_rooms_kind (kind),
-  CONSTRAINT fk_rooms_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  UNIQUE KEY uq_places_slug (slug),
+  KEY idx_places_user (user_id, kind),
+  CONSTRAINT fk_places_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS room_pieces (
+CREATE TABLE IF NOT EXISTS place_pieces (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  room_id BIGINT UNSIGNED NOT NULL,
+  place_id BIGINT UNSIGNED NOT NULL,
   item_id BIGINT UNSIGNED NOT NULL,
   surface VARCHAR(12) NOT NULL DEFAULT 'chao',      -- chao | parede_fundo | parede_esq | sobre
   x TINYINT UNSIGNED NOT NULL,
   y TINYINT UNSIGNED NOT NULL,
-  rot TINYINT UNSIGNED NOT NULL DEFAULT 0,          -- 0..3 (×90°); parede: sempre 0
-  variant TINYINT UNSIGNED NOT NULL DEFAULT 0,      -- índice em model.variantes
-  KEY idx_room_pieces_room (room_id),
-  KEY idx_room_pieces_item (item_id),
-  CONSTRAINT fk_room_pieces_room FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE,
-  CONSTRAINT fk_room_pieces_item FOREIGN KEY (item_id) REFERENCES room_items(id) ON DELETE RESTRICT
+  rot TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  variant TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  colors VARCHAR(30) NULL,                          -- "#rrggbb,#rrggbb,#rrggbb" quando free_colors
+  KEY idx_place_pieces_place (place_id),
+  KEY idx_place_pieces_item (item_id),
+  CONSTRAINT fk_place_pieces_place FOREIGN KEY (place_id) REFERENCES places(id) ON DELETE CASCADE,
+  CONSTRAINT fk_place_pieces_item FOREIGN KEY (item_id) REFERENCES world_items(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS avatars (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id CHAR(36) CHARACTER SET ascii NULL,        -- NULL = boneco de teste do painel
+  look TEXT NOT NULL,                               -- JSON do visual (base + slots)
+  version INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_avatars_user (user_id),
+  CONSTRAINT fk_avatars_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-- `users(id)` existe desde a 016. O inventário do usuário (`room_inventory`) e o extrato de compras ficam para as
-  entregas 4 e 6 (migration própria).
-- Conferir antes que nenhuma tabela `room_items`/`rooms`/`room_pieces` existe (`grep` em `db/migrations` deu vazio em 2026-12-01).
-- Salvar o quarto = transação: confere `version`, apaga as peças do quarto, insere as novas, `version = version + 1`.
+- O inventário (`user_items`, móveis e roupas juntos) e o extrato de compras entram com as contas/economia (migration própria).
+- `UNIQUE (user_id)` em `avatars` aceita vários `NULL`; o painel usa só um (o primeiro com `user_id NULL`).
+- Salvar lugar ou avatar = transação que confere `version` e soma 1 (aviso de conflito entre abas).
+
+## Entregas (nova ordem)
+
+| Entrega | O que é | Depende de | Quando |
+|---|---|---|---|
+| **1** | Motor (cena, traço toon + contorno, compilação), migration 023, catálogo `/admin/quarto` (Móveis e Roupas), montador de **móveis**, kit otaku de 24 móveis | nada | **agora** |
+| **2** | **Avatar:** corpo chibi, ossos, rosto, animações, montador de **roupas** (com manequim), provador `/admin/quarto/avatar`, kit de 30 vestíveis | entrega 1 | **agora** |
+| **3** | **Quarto de teste com o boneco:** colocar móveis, cores do quarto, dia/tarde/noite, boneco anda, senta, deita e acena | 1 e 2 | **agora** |
+| 4 | Itens em cima de tampos, `.glb` para itens especiais, quartos-modelo (vitrine do painel) | 3 | opcional, logo depois |
+| 5 | `/quarto` e "Meu avatar" do usuário, inventário, kit inicial grátis, avatar no perfil (foto do rosto gerada) | **contas** | Parte B das contas |
+| 6 | Visitar quartos, curtidas, vitrine dos melhores | contas | depois da 5 |
+| 7 | Loja (AP Coins/Rubis), coleções por temporada, compensação aos antigos | **economia** | fase da economia |
+| 8 | "Metaverso": praça, eventos, lojas, outros jogadores | tudo acima | futuro, plano próprio |
+
+Este plano detalha as entregas **1 a 3**.
 
 ## Arquivos afetados
 
 Novos:
-- `db/migrations/023_quarto.sql`
-- `app/lib/quarto/modelo.ts` (tipos + zod + `caixaDoModelo`), `app/lib/quarto/grade.ts` (+ `grade.test.ts`, `modelo.test.ts`),
-  `app/lib/quarto/categorias.ts` (rótulo e ícone lucide de cada categoria), `app/lib/quarto/kit-inicial.ts` (os 24 móveis)
-- `app/server/admin/quarto.server.ts` (listar, obter, salvar, duplicar, status, apagar, importar kit, quarto de teste)
-- `app/routes/admin/quarto.tsx` (catálogo), `app/routes/admin/quarto-editar.tsx` (montador, ids `quarto-novo`/`quarto-editar`),
-  `app/routes/admin/quarto-teste.tsx`, `app/routes/admin/quarto-imagem.ts` (envio de textura/miniatura)
-- `app/components/quarto/Palco.tsx` (moldura sem three: WebGL, `lazy`, carregando, botões de câmera em HTML)
-- `app/components/quarto/3d/Cena.tsx` (Canvas, luzes, câmera, controles), `3d/QuartoBase.tsx` (chão, paredes, grade),
-  `3d/Pecas.tsx` (instâncias), `3d/Movel.tsx` (um móvel solto: montador e "fantasma"), `3d/Colocar.tsx` (arrastar/colocar),
-  `3d/foto.ts` (miniatura)
+- `db/migrations/023_mundo.sql`
+- `app/lib/mundo/modelo.ts` (+ `modelo.test.ts`), `grade.ts` (+ `grade.test.ts`), `caminho.ts` (+ teste), `avatar.ts`
+  (ossos, pivôs, slots, corpo base, `look` com zod, + teste), `categorias.ts`, `paletas.ts`, `kit-moveis.ts`,
+  `kit-vestiveis.ts` (+ teste que valida os dois kits)
+- `app/server/mundo/catalogo.server.ts`, `lugares.server.ts`, `avatares.server.ts` (sem regra de admin dentro: as rotas
+  conferem; a entrega 5 reaproveita para o usuário)
+- `app/routes/admin/quarto.tsx` (catálogo), `quarto-editar.tsx` (ids `quarto-novo`/`quarto-editar`), `quarto-avatar.tsx`,
+  `quarto-teste.tsx`, `quarto-imagem.ts`
+- `app/components/mundo/Palco.tsx` (moldura sem three)
+- `app/components/mundo/3d/`: `Cena.tsx` (Canvas, luzes, câmera), `materiais.ts` (toon, gradiente, contorno),
+  `compilar.ts`, `Lugar.tsx` (chão, paredes, grade), `Pecas.tsx` (instâncias), `Item.tsx` (um item solto),
+  `Avatar.tsx`, `animacoes.ts`, `Colocar.tsx`, `foto.ts`
 
-Alterados:
-- `package.json` (`three`, `@react-three/fiber`, `@react-three/drei`; dev: `@types/three`)
-- `app/routes.ts` (rotas `quarto`, `quarto/novo`, `quarto/teste`, `quarto/imagem`, `quarto/:id` dentro de `admin`, **antes** do `*`)
-- `app/lib/admin-nav.ts` (`pronto: true` e nova `desc` no item Quarto otaku; tirar "Quarto otaku" do comentário de reavaliar)
-- `app/server/content/media-import.server.ts` (pasta `"quarto"` no tipo de `saveOwnMedia`)
-- `docs/README.md`, `docs/decisoes.md`, `docs/banco-de-dados.md` (tabelas da 023)
+Alterados: `package.json`, `app/routes.ts` (rotas dentro de `admin`, antes do `*`), `app/lib/admin-nav.ts` (`pronto`,
+`desc`), `app/server/content/media-import.server.ts` (pasta `"mundo"`), `docs/README.md`, `docs/decisoes.md`,
+`docs/banco-de-dados.md`.
 
 ## Design
 
 ### Direção visual
 
-Quarto **aconchegante de blocos**, luz quente de fim de tarde, como o QG: cores de madeira, tecidos e pôsteres
-saturados de anime, contornos limpos, nada de realismo nem de neon gamer exagerado. O painel em volta segue o kit
-claro/escuro do site (cartões brancos, vermelho só em ação); o **palco 3D é sempre escuro** (como o QG), para o
-quarto "acender" no meio da tela. Hierarquia: (1) o móvel/quarto no palco, (2) a ação principal (Salvar / Colocar),
-(3) propriedades e filtros.
+**Quarto de anime ao entardecer, em versão brinquedo:** formas gordinhas e arredondadas, traço de contorno como em
+desenho animado, sombras em 2 ou 3 tons chapados, cores pastel nas paredes e saturadas nos objetos otaku (pôsteres,
+figures, lanternas). Referência de clima: cenas de "slice of life" e brinquedos de vinil chibi. Evitar: caixas de
+canto vivo, realismo, neon gamer, texturas fotográficas. O painel em volta segue o kit claro/escuro do site; o
+**palco é sempre um céu de anoitecer** para o quarto "acender". Hierarquia: (1) boneco/quarto no palco, (2) ação
+principal (Salvar, Colocar, Vestir), (3) propriedades e filtros.
 
 ### Tokens
 
-- Painel: os tokens do site (`app/app.css`): `--surface`, `--sunken`, `--line`, `--ink`, `--ink-soft`, `--brand #c2352b`,
-  `--ok`, `--warn`. Fonte Sora. Cartões `rounded-[14px]` (kit `Cartao`).
-- Palco (claro e escuro iguais): fundo `radial-gradient(ellipse at 50% 35%, #2a2230 0%, #16121a 70%)`, borda
-  `border-line`, `rounded-[14px]`, `overflow-hidden`.
-- Sobreposições do palco (iguais ao QG): `rounded-lg border border-white/10 bg-zinc-900/85 text-white/80 backdrop-blur`,
-  botões 32 × 32 px (`h-8 w-8`), hover `text-white`, foco `ring-2 ring-[#ff9a90] ring-offset-0`.
-- Quarto: chão `#c9a27a`, linhas da grade `#ffffff` 18% (só no modo editar), paredes `#efe3d3` (fundo) e `#e6d6c3`
-  (esquerda, um tom abaixo para dar volume), rodapé `#8a5d36`, borda superior da parede `#d9c7b0`.
-- Colocação: célula livre `#4cc98f` 40%, ocupada/fora `#ff5a4f` 45%, peça selecionada com contorno `#c2352b`
-  (linhas `Edges` do drei, 2 px) e o "fantasma" com 60% de opacidade.
-- Luz: `ambientLight 0.55`, `hemisphereLight ["#fff7e6", "#3b2f25", 0.35]`, `directionalLight` em `[8, 12, 10]`,
-  intensidade 1, cor `#fff3e0`. **Noite** (botão): ambiente 0,18, hemisfério 0,12, direcional 0,25 cor `#c7d2fe`;
-  peças com acabamento `luz` brilham (material básico, `toneMapped={false}`).
-- Microanimações: troca de aba e de filtro sem animação; peça colocada faz um "pulo" de 120 ms (escala 1 → 1,04 → 1);
-  selo "Alterações não salvas" entra com fade de 150 ms. Respeitar `prefers-reduced-motion` (sem o pulo).
+- Painel: tokens de `app/app.css` (`--surface`, `--sunken`, `--line`, `--ink`, `--ink-soft`, `--brand #c2352b`,
+  `--ok`, `--warn`), Sora, `Cartao` com `rounded-[14px]`.
+- Palco (igual nos dois temas): `background: linear-gradient(180deg, #2b2147 0%, #4a2f5e 55%, #c9798a 100%)`,
+  `rounded-[14px] border border-line overflow-hidden`.
+- Sobreposições do palco: `rounded-xl border border-white/15 bg-[#1c1528]/80 text-white/85 backdrop-blur`, botões
+  `h-9 w-9 rounded-full`, hover `bg-white/10 text-white`, foco `ring-2 ring-[#ff9a90]`.
+- Traço: contorno `#3a2a3a`, espessura 0,012 m (itens) e 0,015 m (boneco); gradiente toon `[0.45, 0.75, 1]`.
+- Quarto padrão: chão `#e8c9a0` (madeira clara) com tábuas em listras de 2 tons (`#e8c9a0`/`#dfbd92`, textura gerada em
+  `CanvasTexture`), parede do fundo `#fbe3ea`, esquerda `#f4d4de`, rodapé `#b07a54`, topo da parede `#ffffff`.
+  Paletas prontas: chão `#e8c9a0`, `#b07a54`, `#f1e4d0`, `#9aa5b1`, `#c8e6c9`, `#3f2a3a`; paredes `#fbe3ea`,
+  `#dbeafe`, `#e0f2e9`, `#fff3c4`, `#e9ddff`, `#2b2147`.
+- Pele (12): `#ffe3d3 #fcd5bf #f7c6a3 #eab38a #dca27a #c98e64 #b57a52 #9c6644 #845436 #6b432b #ffe9e0 #f2d0c4`.
+  Cabelo (24, anime): `#2b2b2b #5a3b2a #8b5a2b #d9a066 #f2d16b #fff1a8 #f4a6c1 #e75480 #c2352b #ff8c42 #7ac74f #2e8b57 #4fb3e8 #2f5fd0 #6a4fc4 #b388eb #ffffff #c0c0c0 #9aa5b1 #ff6f91 #00b8a9 #ffd166 #3a2a3a #8ecae6`.
+- Seleção e colocação: célula livre `#4cc98f` 40%, ocupada `#ff5a4f` 45%, contorno da peça selecionada passa de
+  `#3a2a3a` para `#ff9a90` e pulsa 1,2 s.
+- Luz: dia (`ambient 0.6`, direcional `#fff3e0` 0,9), **tarde** (padrão: ambient 0,5, direcional `#ffc9a3` 0,8 vindo
+  da janela), noite (ambient 0,15, direcional `#aab8ff` 0,25; acabamento `luz` brilha).
+- Microanimações: item colocado "quica" (escala 1 → 1,08 → 1, 180 ms); trocar roupa = item novo "pousa" (de 1,15 para
+  1 em 160 ms) e o boneco faz meio aceno; botões com `transition-colors 150ms`. `prefers-reduced-motion`: sem quiques.
 
 ### Tela 1: Catálogo `/admin/quarto`
 
-Ordem de cima para baixo:
-1. `Cabecalho` título "Quarto otaku", desc "Móveis 3D do quarto. Os preços valem quando a loja abrir.";
-   ações: `Botao` primário "Novo móvel" (ícone `Plus`, vai a `/admin/quarto/novo`) e secundário "Quarto de teste" (ícone `Box`).
-2. `Abas` (por `?status=`): Todos · À venda · Rascunhos · Escondidos, com contagem.
-3. Linha de filtros: busca por nome (`input` com espera de 300 ms, `?q=`) e chips de categoria com ícone (rolagem
-   lateral própria no celular, `overflow-x-auto`, sem empurrar a página). Chip ativo: `bg-brand text-brand-ink`.
-4. Grade de cartões: 2 colunas (< 640), 3 (≥ 640), 4 (≥ 1024), `gap-4`. Cartão:
-   - miniatura quadrada (`aspect-square`) sobre `bg-sunken` com um piso discreto (gradiente radial `#00000010` embaixo),
-     `object-contain p-3`; sem miniatura: ícone da categoria 40 px em `text-ink-soft/50`;
-   - nome (1 linha, `font-bold`), linha pequena `text-ink-soft`: categoria · "2 × 4" (ou "parede 2 × 3");
-   - preço com ícone (`Coins` âmbar `#d99a1e` para AP Coins, `Gem` `#c2352b` para Rubis) e `Selo` do status
-     (À venda `ok`, Rascunho `neutro`, Escondido `aviso`); "Kit inicial" como `Selo info` quando `starter`;
-   - bolinhas das variantes de cor (até 6, 10 px, borda branca);
-   - hover: borda `border-brand/40` e sombra `0 4px 14px rgba(28,20,20,.08)`; o cartão inteiro leva ao montador;
-     menu de 3 pontos (Duplicar, Testar no quarto → `/admin/quarto/teste?item=ID`, Esconder/Pôr à venda, Apagar só rascunho com `Confirmar`).
-5. Vazio (sem nenhum item): `Vazio` com ícone `Sofa`, título "Nenhum móvel ainda", texto "Comece pelo kit inicial
-   (24 móveis prontos) ou monte o primeiro.", ações "Importar kit inicial" (primário) e "Novo móvel".
-   Com filtro e sem resultado: "Nada com esse filtro." + "Limpar filtros".
-6. Erro de banco: `Aviso tom="erro"` "Não consegui carregar o catálogo agora." (padrão das outras telas).
+1. `Cabecalho` "Quarto otaku", desc "Móveis, objetos e roupas do mundo otaku. Os preços valem quando a loja abrir.";
+   ações: "Novo item" (primário, menu: Móvel / Roupa ou acessório), "Provador" (`Shirt`), "Quarto de teste" (`Home`).
+2. `Abas` de tipo: **Móveis** · **Roupas e acessórios** (`?tipo=`), e abaixo segmentado de status: Todos · À venda ·
+   Rascunhos · Escondidos (com contagem).
+3. Filtros: busca (`?q=`, 300 ms), chips de categoria (móveis) ou de slot (roupas) com ícone e chips de **coleção**
+   (Escola, Ninja, Festival, Idol, Mecha, Magia, Café), em rolagem lateral própria no celular. Chip ativo `bg-brand text-brand-ink`.
+4. Grade: 2 / 3 / 4 colunas (< 640 / ≥ 640 / ≥ 1024), `gap-4`. Cartão: miniatura quadrada sobre `bg-sunken` com
+   gradiente radial claro atrás (`radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)`), nome, linha
+   `text-ink-soft` (categoria/slot · tamanho · coleção), preço com `Coins` (`#d99a1e`) ou `Gem` (`#c2352b`), `Selo` de status
+   (À venda `ok`, Rascunho `neutro`, Escondido `aviso`), "Kit inicial" `Selo info`, bolinhas das variantes. Hover: borda
+   `border-brand/40`, sombra `0 6px 18px rgba(28,20,20,.10)`, miniatura sobe 2 px. Menu de 3 pontos: Duplicar, Testar
+   (no quarto ou no provador), Esconder/Pôr à venda, Apagar (só rascunho sem uso, com `Confirmar`).
+5. Vazio: `Vazio` com ícone `Sofa` (ou `Shirt`), "Nenhum item ainda", "Comece pelo kit otaku (24 móveis / 30 roupas e
+   acessórios) ou monte o primeiro.", botões "Importar kit" e "Novo item". Filtro sem resultado: "Nada com esse filtro." + "Limpar filtros".
+6. Erro de banco: `Aviso tom="erro"`.
 
-### Tela 2: Montador `/admin/quarto/novo` e `/admin/quarto/:id`
+### Tela 2: Montador `/admin/quarto/novo?tipo=movel|vestivel` e `/admin/quarto/:id`
 
-Computador (≥ 1100 px, conteúdo de até 1200): 3 colunas `grid-cols-[260px_minmax(0,1fr)_290px] gap-4`.
-- **Esquerda, cartão "Móvel":** nome; endereço (`slug`, gerado do nome, editável até existir em algum quarto);
-  categoria (select com ícone); colocação (Chão | Parede, segmentado); tamanho em células (Largura, Profundidade ou
-  Altura em níveis, `input number` com − / +, 1 a 8); "Aceita itens em cima" + altura do tampo (só chão, entrega 3:
-  campo visível mas com nota "vale na entrega 3"); preço + moeda (segmentado AP Coins | Rubis) com dica "vale quando
-  a loja abrir"; "Kit inicial" (interruptor); status (Rascunho | À venda | Escondido). Variantes de cor: lista de
-  linhas "nome + 3 bolinhas de cor (`input type=color`)", "+ Variante" (máx. 6).
-- **Centro, palco** (altura 520 px; tela cheia com o botão `Maximize2`): o móvel sozinho sobre um piso de células do
-  tamanho dele (linhas da grade) e, para itens de parede, um pedaço de parede atrás. Clique numa parte seleciona (pisca
-  o contorno vermelho). Em cima à esquerda, sobreposição com a variante em uso (bolinhas clicáveis). Em cima à direita,
-  os botões de câmera. Embaixo, pílula de aviso quando a caixa do modelo sai do tamanho: "Sai 12 cm do tamanho no
-  chão" em `bg-[#ff5a4f]/90 text-white`.
-- **Direita, cartão "Partes":** lista com ícone da forma, nome curto ("Caixa 3") e cor; botões por linha: subir,
-  descer, duplicar (`Copy`), apagar (`Trash2`). "+ Parte" abre um menu das 5 formas. Abaixo, **propriedades da parte
-  selecionada**: forma; posição X/Y/Z; tamanho X/Y/Z; giro X/Y/Z; cor (`input type=color` + atalhos "cor1/cor2/cor3"
-  da variante); acabamento (segmentado fosco/brilho/metal/vidro/luz); "usar imagem" (só plano). Campos numéricos com
-  passo 0,05 m (Shift = 0,01; giro 5°) e setas do teclado; as mudanças aparecem no palco na hora.
-- **Barra de ações fixa no rodapé do conteúdo** (como o editor de Posts): "Salvar" primário (Ctrl+S), "Testar no
-  quarto", "Duplicar", "Voltar ao catálogo"; texto "Salvo às 14:32" ou selo "Alterações não salvas".
-- Imagem (pôster): campo "Imagem" no cartão Móvel com envio (`/admin/quarto/imagem`), prévia 64 px e "Remover".
-- Ao salvar: valida no navegador (zod) → tira a foto do palco (ângulo fixo 35°/45°, fundo transparente, 512 × 512)
-  → envia junto com o formulário (multipart) → o servidor grava a miniatura em `/media/quarto/` e o item.
-- Celular/tablet (< 1100): palco em cima (altura 320 px, 420 a partir de 640), depois "Partes" e por último "Móvel",
-  um embaixo do outro. Aviso pequeno no topo: "Fica melhor no computador."
-- Estados: carregando o 3D (palco com `Loader2` girando no centro, `text-white/60`); sem WebGL (cartão de aviso no
-  lugar do palco, o resto do formulário funciona); erro ao salvar (`Aviso erro` acima da barra, com a mensagem do servidor).
+- Computador (≥ 1100 px): `grid-cols-[260px_minmax(0,1fr)_300px] gap-4`.
+- **Esquerda, "Item":** nome, endereço (slug), tipo (fixo depois de criado); móvel: categoria, colocação
+  (Chão | Parede), tamanho em células com − / +, "aceita itens em cima" (nota "entrega 4"); roupa: **slot**, "esconde"
+  (caixas: tronco, braços, pernas, pés), "cores livres"; coleção; imagem (pôster); preço e moeda ("vale quando a loja
+  abrir"); "Kit inicial"; status; variantes (nome + 3 cores, máx. 6). Móvel: lista de **pontos de interação** (sentar,
+  deitar, usar) com posição e giro, mostrados no palco como bonequinhos fantasmas translúcidos.
+- **Centro, palco** (520 px, tela cheia com `Maximize2`): móvel sobre o piso das suas células (e um pedaço de parede
+  se for de parede), ou a roupa **vestida num manequim** (boneco base cinza `#d9d4dc`, pose parada; botão "ver em
+  andar/sentar"). Clique seleciona a parte (contorno `#ff9a90`). Sobreposição em cima à esquerda: variantes em
+  bolinhas. Embaixo: aviso vermelho quando sai do tamanho.
+- **Direita, "Partes":** lista (ícone da forma, nome, cor), subir/descer/duplicar/apagar; "+ Parte" com as 9 formas
+  (miniaturas desenhadas em SVG simples). Propriedades da parte: forma; para `caixa`/`cilindro`, controle "arredondado"
+  (slider 0 → máximo); `perfil`: editor de até 16 pontos (lista de raio/altura com prévia SVG de 120 px ao lado);
+  `forma`: escolha do desenho; posição/tamanho/giro (passo 0,01 m com Shift 0,005, giro 5°); osso (roupa); cor (`input
+  color` + atalhos cor1/cor2/cor3/pele/cabelo); acabamento; "sem contorno".
+- **Barra de ações fixa no rodapé** (como o editor de Posts): "Salvar" (Ctrl+S), "Testar" (quarto ou provador),
+  "Duplicar", "Voltar"; "Salvo às 14:32" ou selo "Alterações não salvas".
+- Ao salvar: zod no navegador → foto do palco (512 × 512, fundo transparente; roupa: enquadra o slot: cabeça para
+  cabelo/cabeça/rosto, corpo para o resto) → multipart para o `action` → miniatura em `/media/mundo/` e item gravado.
+- < 1100 px: palco (320/420 px) → Partes → Item, empilhados; aviso "Fica melhor no computador".
+- Estados: carregando (spinner `Loader2` no palco), sem WebGL (cartão no lugar do palco), erro ao salvar (`Aviso erro`).
 
-### Tela 3: Quarto de teste `/admin/quarto/teste`
+### Tela 3: Provador `/admin/quarto/avatar`
 
-- `Cabecalho` "Quarto de teste", desc "Monte um quarto com os móveis do catálogo, como o usuário vai fazer. Só você vê."
-  Ações: "Salvar" (primário, Ctrl+S), "Desfazer"/"Refazer" (ícones, Ctrl+Z / Ctrl+Shift+Z, 50 passos), "Esvaziar" (com `Confirmar`).
-- **Palco grande:** `h-[calc(100dvh-220px)] min-h-[480px]`, largura toda. Sobreposições:
-  - em cima à esquerda: pílula "Quarto de teste · 23 peças" e, se houver, selo "Alterações não salvas";
-  - em cima à direita: coluna de botões de câmera + "Dia/Noite" (`Sun`/`Moon`) + "Grade" (`Grid3x3`) + tela cheia;
-  - embaixo, centralizada, **barra da peça selecionada** (aparece só com seleção): nome, bolinhas das variantes,
-    girar (`RotateCw`, R), "Tirar do quarto" (`Trash2`, Delete), "Abrir no montador" (`Pencil`);
-  - à direita, **gaveta "Catálogo"** de 300 px (abre/fecha pelo botão `Sofa`; aberta por padrão ≥ 1280): busca,
-    chips de categoria, grade de 3 colunas de miniaturas 80 px com nome embaixo; mostra itens `active` e `draft`
-    (rascunho com selo pequeno). Clicar numa miniatura põe o móvel "na mão" (fantasma segue o ponteiro, células
-    verdes/vermelhas); clique coloca; Esc solta; R gira antes de colocar. Também aceita arrastar da gaveta para o palco.
-- Interações no quarto: clique seleciona; arrastar move (mantém a posição antiga se soltar em lugar inválido, com um
-  tremor de 150 ms no fantasma); setas movem 1 célula; R gira; Delete tira; duplo clique abre a variante seguinte.
-- Cores do quarto: no cartão abaixo do palco, "Chão" e "Paredes" com 6 bolinhas prontas cada (chão: `#c9a27a`,
-  `#8a5d36`, `#d8cfc4`, `#6b7280`, `#e8d5b9`, `#3f2a1d`; paredes: `#efe3d3`, `#f6d5dc`, `#cfe3f2`, `#d9ead3`, `#2b2d42`, `#f4f1ea`) e "Tamanho" (8, 10, 12).
-- `?item=ID` (vindo do catálogo/montador): abre com esse móvel na mão.
-- Conflito: se outra aba salvou antes (`version` diferente), `Aviso` "Este quarto mudou em outra aba. Recarregar?" sem perder o que está na tela.
-- Sair com alterações não salvas: `beforeunload` + aviso no `useBlocker` do React Router.
-- Celular: palco `h-[60dvh]`; gaveta vira faixa inferior com miniaturas em rolagem horizontal (altura 104 px);
-  barra da peça selecionada acima da faixa.
+- `Cabecalho` "Provador", desc "O boneco que representa o usuário. Aqui você testa o corpo, as roupas e as animações.";
+  ações "Salvar boneco de teste" (primário), "Sortear visual" (`Shuffle`), "Tirar tudo".
+- Computador: `grid-cols-[minmax(0,1fr)_380px] gap-4`.
+  - **Palco** (altura `calc(100dvh-220px)`, mín. 520): boneco sobre um **pedestal redondo** (cilindro arredondado
+    `#f4a6c1` com borda `#ffffff`), girando devagar até ser tocado; arrastar gira; rolar aproxima até o rosto. Embaixo,
+    barra de animações: Parado · Andar (anda no lugar) · Sentar (aparece um pufe) · Deitar · Acenar. Em cima à direita:
+    "Rosto" (aproxima a câmera da cabeça) e "Corpo".
+  - **Lateral "Vestir":** fileira de 11 ícones redondos de 40 px (Base, Cabelo, Cabeça, Rosto, Cima, Baixo, Inteiro,
+    Calçado, Pescoço, Costas, Mão), o ativo com `bg-brand text-white`; abaixo, grade de 3 colunas de miniaturas 96 px
+    (primeiro quadrado "Nada" com ícone `Ban`), item vestido com borda `border-brand` 2 px e ✓; abaixo, as variantes e,
+    se `cores livres`, a paleta de 24 bolinhas de 22 px + seletor livre. Aba **Base**: tons de pele (12), olhos
+    (6 formatos + cor), sobrancelha, boca, bochecha, cor do cabelo, cada um como fileira de opções clicáveis.
+- Celular: palco `h-[55dvh]`, a lateral vira painel embaixo com os ícones em rolagem horizontal.
+- `?item=ID` veste o item ao abrir (vindo do catálogo/montador). Rascunhos aparecem com selo pequeno.
+
+### Tela 4: Quarto de teste `/admin/quarto/teste`
+
+- `Cabecalho` "Quarto de teste", desc "Monte um quarto e passeie com o boneco, como o usuário vai fazer. Só você vê.";
+  ações "Salvar" (Ctrl+S), Desfazer/Refazer (Ctrl+Z / Ctrl+Shift+Z, 50 passos), "Esvaziar" (`Confirmar`).
+- **Dois modos** em segmentado no topo do palco: **Decorar** (`Sofa`) e **Passear** (`Footprints`).
+  - Decorar: grade visível; gaveta "Catálogo" de 300 px à direita (aberta por padrão ≥ 1280; busca, chips de categoria
+    e coleção, grade de 3 colunas de 80 px); clicar põe o item na mão (fantasma 60%, células verde/vermelho); clique
+    coloca; arrastar move; R gira; Delete tira; setas movem; Esc solta. Barra da peça selecionada embaixo: nome,
+    variantes, girar, "Tirar do quarto" (`Trash2`), "Abrir no montador" (`Pencil`). O boneco fica parado num canto livre.
+  - Passear: grade some; clique no chão → boneco anda (marca de destino: anel `#ff9a90` que encolhe); clique em
+    móvel com ponto de interação → anda e senta/deita; botão "Acenar"; câmera pode seguir o boneco (F).
+- Sobreposições: em cima à esquerda pílula "Quarto de teste · 23 peças" + "Alterações não salvas"; em cima à direita
+  botões de câmera e Dia/Tarde/Noite (`Sun`/`Sunset`/`Moon`).
+- Abaixo do palco, cartão "Quarto": cores do chão e das paredes (paletas acima) e tamanho (8, 10, 12).
+- `?item=ID` abre no modo Decorar com o item na mão. Conflito de `version`: `Aviso` "Este quarto mudou em outra aba.
+  Recarregar?". Sair sem salvar: `beforeunload` + `useBlocker`.
+- Celular: palco `h-[60dvh]`, gaveta vira faixa inferior de 104 px com rolagem horizontal.
 
 ### Reuso
 
-- `app/components/admin/ui.tsx`: `Cabecalho`, `Cartao`, `Abas`, `Botao`, `Selo`, `Vazio`, `Aviso`, `Confirmar`.
-- `app/lib/admin-meta.ts` (`adminMeta("Quarto otaku")`), `requireAdmin` (`app/server/auth/viewer.server.ts`).
-- Envio de imagem: copiar o padrão de `app/routes/admin/posts-imagem.ts` (limites, `isImageBytes`, `sharp` → WebP),
-  mantendo a **transparência** (`webp({ quality: 85, alphaQuality: 90 })`) e salvando com `saveOwnMedia("quarto", ...)`.
-- Padrão de `lazy` + `Suspense` do editor de Posts (`app/routes/admin/posts-editar.tsx`) e de checagem de WebGL do
-  `OfficeStage` antigo.
-- Ícones `lucide-react` (já no projeto).
+- `app/components/admin/ui.tsx` (`Cabecalho`, `Cartao`, `Abas`, `Botao`, `Selo`, `Vazio`, `Aviso`, `Confirmar`),
+  `adminMeta`, `requireAdmin`.
+- Envio de imagem: padrão de `app/routes/admin/posts-imagem.ts`, com transparência (`webp({ quality: 85, alphaQuality: 90 })`)
+  e `saveOwnMedia("mundo", ...)`.
+- `lazy` + `Suspense` do editor de Posts (`app/routes/admin/posts-editar.tsx`); checagem de WebGL, botões de câmera,
+  caminho com desvio e animação por código do QG antigo (ler `Office3D.tsx`: `CameraRig`, `Person3D`, `PetMesh`).
+- Ícones `lucide-react`.
 
 ### Critério de pronto (visual)
 
-- 1440 px: catálogo em 4 colunas com miniaturas reais; montador em 3 colunas sem rolagem lateral; quarto de teste
-  com gaveta aberta, palco ocupando a altura da tela.
-- 390 px: nenhuma tela rola para o lado (regra de 2026-11-28); chips e faixa de miniaturas rolam só dentro delas.
-- Tema escuro: cartões e textos do painel trocam; o palco continua igual.
-- No quarto, girar a câmera até os limites nunca mostra o "lado de trás" das paredes.
-- Com 60 peças no quarto de teste, girar a câmera continua liso no computador do dono (e o DevTools mostra a GPU parada quando nada mexe).
+- Nenhum item do kit tem canto vivo visível a 1× de zoom; todos têm contorno; o boneco lê como "chibi" (cabeça grande,
+  olhos de anime) a 390 px.
+- 1440 px: catálogo em 4 colunas com miniaturas reais; montador em 3 colunas; provador com palco grande e lateral de
+  380 px; quarto de teste com gaveta aberta.
+- 390 px: nenhuma tela rola para o lado (regra de 2026-11-28).
+- Tema escuro: painel troca, palco igual.
+- Girar até os limites nunca mostra o lado de trás das paredes.
+- Quarto de teste com 60 peças + boneco andando: liso no computador do dono; aba oculta = GPU parada.
 
 ## Passos
 
-### Entrega 1: base, banco, catálogo e montador
+### Entrega 1: motor, banco, catálogo e montador de móveis
 
-1. **Dependências.** `npm i three @react-three/fiber @react-three/drei` e `npm i -D @types/three`. Conferir com
-   `npm view @react-three/fiber peerDependencies` que a versão aceita React 19.2 (fiber 9.x; drei 10.x). `npm run build`
-   ainda passa e nenhuma página muda.
-2. **Migration 023** com o SQL acima. Aplicar no banco local (`npm run db:migrate`), conferir `SHOW CREATE TABLE` das 3.
-3. **`app/lib/quarto/modelo.ts`**: tipos, esquema zod `modeloSchema`, `caixaDoModelo(modelo)` (caixa envolvente
-   considerando giro), `corDaParte(parte, variante)`. Testes em `modelo.test.ts` (modelo válido, 61 partes recusado,
-   cor inválida recusada, caixa de um cilindro girado).
-4. **`app/lib/quarto/grade.ts`**: `pegada`, `ocupacao`, `cabe` (chão, tapete em camada própria, parede), `primeiroLivre`,
-   `celulaDoPonto`. Testes em `grade.test.ts` (giro troca w/d, borda do quarto, sobreposição, tapete sob cama permitido,
-   parede fora da altura). Rodar `npm test` a partir de `C:\` maiúsculo.
-5. **`app/lib/quarto/categorias.ts`** e **`kit-inicial.ts`**: 24 móveis (lista abaixo), todos em `status 'draft'`,
-   `starter` marcado nos 10 indicados. Um teste confere que todos passam no `modeloSchema` e cabem no próprio tamanho.
-6. **`app/server/admin/quarto.server.ts`**: `listarItens(filtro, q, categoria)` com contagens, `obterItem(id)`,
-   `salvarItem(dados)` (zod; slug único; `JSON.stringify` do modelo), `duplicarItem`, `mudarStatus`, `apagarItem`
-   (só rascunho e sem peça em nenhum quarto), `importarKit()` (insere por `slug`, ignora os que já existem; devolve quantos entraram).
-7. **`saveOwnMedia`** aceita a pasta `"quarto"`; **rota `app/routes/admin/quarto-imagem.ts`** (POST, admin, até 4 MB,
-   PNG/JPG/WebP, sem animação, WebP com transparência, 1024 px + miniatura 256 px; nome pelo sha1).
-8. **Rotas** em `app/routes.ts` dentro de `admin`, antes do `*`: `quarto`, `quarto/novo` (id `quarto-novo`),
-   `quarto/teste`, `quarto/imagem`, `quarto/:id` (id `quarto-editar`). Lembrar: os loaders são chamados por
-   `routePath` com sufixo `.data` ao navegar pelo painel; conferir que cada loader chama `requireAdmin`.
-9. **Tela Catálogo** (`app/routes/admin/quarto.tsx`) conforme "Tela 1", com as ações `importar-kit`, `duplicar`,
-   `status`, `apagar` no `action` (mesmo formato `{ ok, msg }` de Quizzes).
-10. **Palco sem three** (`app/components/quarto/Palco.tsx`): moldura escura, `hasWebGL` no `useEffect`, `lazy` da
-    `Cena`, carregando, aviso sem WebGL, botões de câmera em HTML que chamam uma API (`ref`) da cena, tela cheia (Esc sai).
-11. **Cena 3D base** (`3d/Cena.tsx`, `3d/QuartoBase.tsx`): Canvas ortográfico, `frameloop="demand"`, luzes, câmera com
-    os limites da seção "Câmera", ajuste de zoom pela largura, chão e duas paredes, grade opcional.
-12. **Móvel solto** (`3d/Movel.tsx`): desenha um modelo (partes como meshes simples; aqui não precisa de instâncias),
-    variante escolhida, seleção de parte por clique com contorno, textura do pôster.
-13. **Foto** (`3d/foto.ts`): câmera fixa, fundo transparente, `gl.domElement.toBlob("image/png")` de 512 px.
-    O Canvas do montador usa `gl={{ preserveDrawingBuffer: true, alpha: true }}`.
-14. **Tela Montador** (`app/routes/admin/quarto-editar.tsx`) conforme "Tela 2": estado local do item, lista de partes,
-    propriedades, Ctrl+S, salvar com foto (multipart para o `action`, que valida, grava a miniatura e o item).
-15. **Barra do painel:** `pronto: true` e `desc: "Móveis 3D do quarto: montar, preço, kit inicial e quarto de teste."`.
-16. **Conferir o chunk:** `npm run build`; em `build/client/assets` o código do three (procure `WebGLRenderer`) está
-    num arquivo que **só** aparece em `dynamicImports` das rotas `quarto*` no `build/client/.vite/manifest.json`; abrir
-    `/admin/posts` com a aba Rede do DevTools e ver que nenhum arquivo do three é baixado.
-17. Commit, push, migration 023 aplicada no deploy (log do Coolify), conferir `/admin/quarto` em produção: importar o kit,
-    abrir 3 móveis, salvar um (miniatura aparece no catálogo).
+1. `npm i three @react-three/fiber @react-three/drei` e `npm i -D @types/three`; conferir `npm view @react-three/fiber peerDependencies`
+   (React 19: fiber 9.x, drei 10.x). `npm run build` passa sem mudar nenhuma página.
+2. Migration 023 (SQL acima); aplicar local (`npm run db:migrate`); `SHOW CREATE TABLE` das 4.
+3. `app/lib/mundo/modelo.ts` (tipos, zod, `caixaDoModelo`, `corDaParte`) + testes (válido, partes demais, cor inválida,
+   `perfil` com 17 pontos recusado, caixa de cápsula girada).
+4. `grade.ts` (pegada, ocupação, `cabe` com camada de tapete e paredes, `primeiroLivre`, `celulaDoPonto`) + testes.
+5. `categorias.ts`, `paletas.ts`, `kit-moveis.ts` (24 itens, tabela abaixo) + teste que valida o kit no zod e no tamanho.
+6. `app/server/mundo/catalogo.server.ts`: listar (tipo, status, categoria/slot, coleção, busca, contagens), obter, salvar,
+   duplicar, mudar status, apagar (só rascunho sem uso em `place_pieces` nem em `avatars.look`), importar kit (por slug, idempotente).
+7. `saveOwnMedia` aceita `"mundo"`; rota `quarto-imagem.ts` (POST, admin, até 4 MB, WebP com transparência, 1024 + 256 px).
+8. Rotas em `app/routes.ts`, dentro de `admin` e antes do `*`: `quarto`, `quarto/novo` (`quarto-novo`), `quarto/avatar`,
+   `quarto/teste`, `quarto/imagem`, `quarto/:id` (`quarto-editar`). Cada loader e action chama `requireAdmin`
+   (os loaders são pedidos por `routePath` com `.data` ao navegar).
+9. Tela Catálogo (Tela 1), ações `importar-kit`, `duplicar`, `status`, `apagar` no formato `{ ok, msg }` de Quizzes.
+10. `Palco.tsx` (moldura, WebGL, `lazy`, carregando, sem WebGL, botões em HTML ligados por `ref`, tela cheia com Esc).
+11. `3d/materiais.ts` (toon com gradiente de 3 tons; contorno por casca invertida via `onBeforeCompile`, que funciona
+    também em `InstancedMesh`; `luz` com `MeshBasicMaterial toneMapped={false}`; `vidro` transparente 0,35) e
+    `3d/compilar.ts` (partes → geometrias → fusão por acabamento com cor por vértice; cache). Conferir à vista: uma
+    caixa com `rr` 0,05 e uma cápsula com contorno sem falhas nas emendas.
+12. `3d/Cena.tsx` + `3d/Lugar.tsx` (Canvas ortográfico, luzes dia/tarde/noite, câmera com limites, chão com tábuas,
+    paredes arredondadas no topo, grade opcional) e `3d/Item.tsx` (um item solto, seleção de parte, textura de pôster,
+    fantasmas dos pontos de interação).
+13. `3d/foto.ts` (Canvas do montador com `gl={{ preserveDrawingBuffer: true, alpha: true }}`, câmera fixa, PNG 512).
+14. Tela Montador (Tela 2) para **móveis**: estado local, partes, propriedades, editor de perfil, pontos, Ctrl+S, salvar com foto.
+15. `admin-nav.ts`: `pronto: true`, `desc: "Mundo otaku: móveis, roupas do boneco, provador e quarto de teste."`.
+16. Conferir o chunk: `npm run build`; o código do three (procure `WebGLRenderer` em `build/client/assets`) só aparece
+    em `dynamicImports` das rotas `quarto*` no `build/client/.vite/manifest.json`; `/admin/posts` não baixa o three (aba Rede).
+17. Commit, push, migration 023 no deploy (log do Coolify), conferir em produção: importar o kit, abrir 3 móveis, salvar um.
 
-### Entrega 2: quarto de teste
+### Entrega 2: avatar e roupas
 
-18. **Servidor:** `obterQuartoTeste()` (cria `rooms` com `kind 'teste'`, `user_id NULL` se não existir) devolve quarto
-    + peças + itens usados; `salvarQuartoTeste({ version, pecas, w, d, floor_color, wall_color })` valida cada peça com
-    `cabe`, confere `version` e grava na transação. Itens `hidden` não podem ser colocados (os já colocados continuam).
-19. **Peças com instâncias** (`3d/Pecas.tsx`): agrupa partes de todas as peças por `forma|acabamento`, um
-    `InstancedMesh` por grupo (geometrias unitárias criadas uma vez), cor por instância, matriz = peça (posição da
-    célula + giro) × parte. Mapa `instanceId → peça` para o clique. Pôsteres como meshes soltos.
-20. **Colocar e mover** (`3d/Colocar.tsx`): plano invisível do chão e das duas paredes para o raio do ponteiro;
-    fantasma com `Movel` translúcido; células verdes/vermelhas; clique coloca; arrastar move; R, Delete, setas, Esc;
-    desliga os controles durante o arraste; `invalidate()` a cada mudança.
-21. **Tela Quarto de teste** (`app/routes/admin/quarto-teste.tsx`) conforme "Tela 3": gaveta do catálogo, barra da
-    peça, desfazer/refazer (pilha de layouts), cores e tamanho do quarto, dia/noite, `?item=`, aviso de conflito,
-    aviso ao sair sem salvar.
-22. Conferir desempenho: colocar 60 peças, girar e aproximar; com o painel Rendering do DevTools ("Frame rendering stats")
-    ver a GPU parada quando nada mexe. Conferir 390 px e 1440 px, claro e escuro.
-23. Commit, push, conferir em produção, atualizar `docs/README.md` (status, Próximos passos, Pendências suas) e
-    `docs/banco-de-dados.md`.
+18. `app/lib/mundo/avatar.ts`: ossos e pivôs, corpo base em JSON, partes do corpo, slots (com `inteiro` ocupando
+    `cima`+`baixo`), `lookSchema`, `lookPadrao`, `sortearLook` + testes (look inválido, slot errado, inteiro limpa cima/baixo).
+19. `3d/Avatar.tsx`: monta os ossos, compila por osso o corpo base + itens vestidos (respeitando `esconde`), rosto em
+    `CanvasTexture` (6 olhos, 4 sobrancelhas, 5 bocas, bochecha), cores de pele/cabelo/olhos.
+20. `3d/animacoes.ts`: parado, andar, sentar, deitar, acenar, com transição de 200 ms; pausa com aba oculta/palco fora da tela.
+21. Montador aceita **roupas**: manequim, campo osso, slot, esconde, cores livres, foto enquadrada no slot.
+22. `kit-vestiveis.ts` (30 itens, tabela abaixo) + teste; importar pelo catálogo (aba Roupas).
+23. `app/server/mundo/avatares.server.ts` (obter/salvar o boneco de teste, `version`) e Tela Provador (Tela 3).
+24. Commit, push, conferir em produção (390 e 1440 px, claro e escuro).
 
-### Kit inicial (passo 5)
+### Entrega 3: quarto de teste com o boneco
 
-Medidas em células (0,5 m). `*` = `starter`. Estilo: blocos simples, 4 a 25 partes cada, cores quentes, sempre com
-pelo menos uma variante a mais.
+25. `app/server/mundo/lugares.server.ts`: `obterLugarTeste()` (cria `places` `kind 'teste'` se não houver), `salvarLugar`
+    (valida cada peça com `cabe`, confere `version`, transação; itens `hidden` não entram de novo).
+26. `3d/Pecas.tsx`: `InstancedMesh` por item/variante (e por cor livre), mapa `instanceId → peça` para clique; pôsteres soltos.
+27. `3d/Colocar.tsx`: planos invisíveis de chão e paredes, fantasma, células verde/vermelho, arrastar, teclado, `invalidate()`.
+28. `app/lib/mundo/caminho.ts` (A* em 8 direções sem cortar quina de móvel) + testes; boneco anda, senta e deita pelos `pontos`.
+29. Tela Quarto de teste (Tela 4): modos Decorar/Passear, gaveta, desfazer/refazer, cores e tamanho, dia/tarde/noite,
+    seguir o boneco, `?item=`, conflito, aviso ao sair.
+30. Desempenho: 60 peças + boneco andando; DevTools "Frame rendering stats"; aba oculta pausa.
+31. Commit, push, conferir em produção; atualizar `docs/README.md` (status, Próximos passos, Pendências suas) e `docs/banco-de-dados.md`.
 
-| # | Móvel | Categoria | Colocação | Tamanho | Partes principais |
-|---|---|---|---|---|---|
-| 1 | Cama de solteiro* | cama | chão | 2 × 4 | estrado, colchão, travesseiro, cabeceira, edredom (cor1) dobrado no pé |
-| 2 | Cama de casal | cama | chão | 4 × 4 | igual, dois travesseiros |
-| 3 | Futon | cama | chão | 2 × 4 | colchão baixo, travesseiro, cobertor (cor1) |
-| 4 | Escrivaninha* | mesa | chão | 3 × 2 | tampo a 0,75 m (`surface_h 0.75`), 2 laterais, gaveteiro |
-| 5 | Cadeira gamer* | cadeira | chão | 1 × 1 | base em cruz, pistão, assento e encosto (cor1 + faixa cor2) |
-| 6 | Mesa kotatsu | mesa | chão | 2 × 2 | tampo, cobertor que cai até o chão (cor1), almofadas |
-| 7 | Mesa de centro | mesa | chão | 2 × 1 | tampo e 4 pés |
-| 8 | Sofá* | sofa | chão | 4 × 2 | assento, encosto, braços (cor1), 2 almofadas (cor2) |
-| 9 | Pufe | sofa | chão | 1 × 1 | esfera achatada (cor1), como o pufe do QG |
-| 10 | Almofada de chão (zabuton) | sofa | chão | 1 × 1 | caixa baixa com borda |
-| 11 | Estante de mangás* | estante | chão | 3 × 1 | móvel, 3 prateleiras, lombadas coloridas (como a estante do QG) |
-| 12 | Vitrine de figures | estante | chão | 2 × 1 | móvel de vidro (`vidro`), 3 bonequinhos de blocos |
-| 13 | Guarda-roupa | armario | chão | 3 × 2 | corpo, 2 portas, puxadores `metal` |
-| 14 | Rack com TV* | eletronico | chão | 3 × 1 | rack, TV fina, tela `luz` azul |
-| 15 | Setup de PC | eletronico | chão | 1 × 1 | gabinete com faixa `luz` (cor2) — fica ao lado da escrivaninha |
-| 16 | Videogame com controle | eletronico | chão | 1 × 1 | console baixo e controle (pode ir em cima na entrega 3: `small`) |
-| 17 | Tapete redondo* | tapete | chão | 4 × 4 | cilindro de 1 cm (cor1) com anel (cor2) |
-| 18 | Tapete retangular | tapete | chão | 4 × 3 | caixa de 1 cm com borda |
-| 19 | Luminária de chão* | luz | chão | 1 × 1 | base, haste `metal`, cúpula `luz` |
-| 20 | Lanterna japonesa (chōchin) | luz | chão | 1 × 1 | cilindro vermelho `luz` com faixas pretas, pendurada num suporte |
-| 21 | Planta em vaso* | planta | chão | 1 × 1 | vaso (cilindro) e copa (cone), como a planta do QG |
-| 22 | Pôster de anime* | poster | parede | 2 × 6 níveis | moldura fina + plano com `img` (imagem enviada pelo dono; sem imagem, cor1) |
-| 23 | Prateleira de parede | parede | parede | 3 × 2 níveis | tábua, mãos-francesas, 3 mangás e 1 figure |
-| 24 | Janela com cortina noren* | parede | parede | 3 × 6 níveis | moldura, vidro `luz` céu `#9ed8f5`, cortina curta (cor1) |
+### Kit otaku de móveis (passo 5)
 
-Exemplo do formato (pufe, 1 × 1):
+Medidas em células (0,5 m). `*` = kit inicial grátis. Tudo arredondado (`rr` ≥ 0,03 em toda caixa), 6 a 40 partes,
+pelo menos 2 variantes. Nada de logotipo, nome ou símbolo de anime real.
+
+| # | Item | Categoria · coleção | Tamanho | Ideia |
+|---|---|---|---|---|
+| 1 | Cama com edredom de onigiri* | cama · cafe | 2 × 4 | colchão fofo, edredom branco com "alga" (cor1), travesseiro; pontos deitar |
+| 2 | Futon* | cama · escola | 2 × 4 | colchão baixo, cobertor xadrez em 2 cores; deitar |
+| 3 | Kotatsu | mesa · festival | 2 × 2 | tampo, cobertor que cai, tangerinas (esferas laranja); 4 pontos sentar |
+| 4 | Escrivaninha de estudos* | mesa · escola | 3 × 2 | tampo a 0,75 m, gaveteiro, pilha de mangás |
+| 5 | Cadeira gamer de orelhinhas* | cadeira · idol | 1 × 1 | encosto com orelhas de gato (cor1/cor2); sentar |
+| 6 | Mesa de centro com ramen | mesa · cafe | 2 × 1 | tigela (`perfil`), hashis, ovo cortado |
+| 7 | Sofá de nuvem* | sofa · magia | 4 × 2 | assento de `forma: nuvem` extrudada; 2 pontos sentar |
+| 8 | Pufe de slime | sofa · magia | 1 × 1 | esfera achatada com olhinhos e brilho; sentar |
+| 9 | Zabuton | sofa · festival | 1 × 1 | almofada de chão com borla; sentar |
+| 10 | Estante de mangás* | estante · escola | 3 × 1 | lombadas de cores variadas, 3 prateleiras |
+| 11 | Vitrine de figures | colecao · mecha | 2 × 1 | vidro, 3 figures chibi genéricas (ninja, maga, piloto) |
+| 12 | Máquina de gashapon | colecao · festival | 1 × 1 | globo de vidro com cápsulas coloridas, manivela |
+| 13 | Maquete de robô gigante | colecao · mecha | 1 × 1 | robô chibi genérico em pose |
+| 14 | TV de tubo retrô* | eletronico · escola | 2 × 1 | TV arredondada, tela `luz`, console embaixo |
+| 15 | Setup de PC com LED | eletronico · idol | 1 × 1 | gabinete com faixa `luz` (cor2) |
+| 16 | Tapete de sakura* | tapete · festival | 4 × 4 | `forma: petala` grande com pétalas menores |
+| 17 | Tapete de controle de videogame | tapete · escola | 4 × 3 | contorno arredondado com botões |
+| 18 | Luminária de lua* | luz · magia | 1 × 1 | `forma: lua` `luz` sobre haste |
+| 19 | Lanterna chōchin | luz · festival | 1 × 1 | `perfil` vermelho `luz` com faixas pretas |
+| 20 | Bonsai | planta · festival | 1 × 1 | vaso raso, tronco torto, copas em esferas |
+| 21 | Árvore de sakura em vaso* | planta · festival | 1 × 1 | copa de esferas rosas, pétalas no chão |
+| 22 | Maneki-neko | decoracao · cafe | 1 × 1 | gato da sorte acenando (animação vem depois) |
+| 23 | Pôster de anime* | poster | parede 2 × 6 níveis | moldura arredondada + `plano` com `img` |
+| 24 | Janela com noren e vista da cidade* | parede · cafe | parede 3 × 6 níveis | céu `luz` `#ffb38a`, silhuetas de prédios, cortina noren (cor1) |
+
+Exemplo (pufe de slime):
 
 ```json
-{ "v": 1, "variantes": [{ "nome": "Roxo", "cor1": "#7c3aed" }, { "nome": "Rosa", "cor1": "#ec4899" }, { "nome": "Laranja", "cor1": "#f97316" }],
-  "partes": [{ "f": "esfera", "p": [0, 0.2, 0], "s": [0.46, 0.4, 0.46], "c": "cor1" },
-             { "f": "cilindro", "p": [0, 0.39, 0], "s": [0.2, 0.02, 0.2], "c": "#ffffff", "a": "brilho" }] }
+{ "v": 1, "variantes": [{ "nome": "Azul", "cor1": "#4fb3e8" }, { "nome": "Rosa", "cor1": "#f4a6c1" }, { "nome": "Verde", "cor1": "#7ac74f" }],
+  "pontos": [{ "tipo": "sentar", "p": [0, 0.32, 0], "r": 0 }],
+  "partes": [
+    { "f": "esfera", "p": [0, 0.2, 0], "s": [0.46, 0.38, 0.46], "c": "cor1", "a": "brilho" },
+    { "f": "esfera", "p": [-0.08, 0.27, 0.2], "s": [0.06, 0.08, 0.03], "c": "#3a2a3a", "sc": false },
+    { "f": "esfera", "p": [0.08, 0.27, 0.2], "s": [0.06, 0.08, 0.03], "c": "#3a2a3a", "sc": false },
+    { "f": "esfera", "p": [0.1, 0.33, 0.14], "s": [0.07, 0.05, 0.03], "c": "#ffffff", "a": "luz", "sc": false }
+  ] }
 ```
+
+### Kit de vestíveis (passo 22)
+
+30 itens, todos com variantes ou cores livres: **cabelo** (7): curto espetado, longo liso, maria-chiquinha, coque
+com hashi, franja reta (hime), rabo de cavalo alto, cacheado volumoso · **cabeça** (5): orelhas de gato, headphone
+de gato, laço grande, chapéu de bruxa, faixa ninja lisa · **rosto** (3): óculos redondos, tapa-olho, máscara ·
+**cima** (5): camiseta, moletom com capuz e orelhinhas, uniforme marinheiro, gakuran, haori · **baixo** (3): saia
+pregueada, shorts, calça · **inteiro** (2): yukata, roupa de piloto de mecha · **calçado** (3): tênis, botas, geta ·
+**pescoço** (1): cachecol longo · **costas** (1): mochila randoseru · **mão** (0 no kit; a espada de madeira, a varinha
+e o microfone ficam para a loja). Kit inicial grátis (`starter`): 3 cabelos, camiseta, shorts, calça, tênis.
 
 ## Riscos e cuidados
 
-- **three no servidor/no pacote principal:** qualquer `import` não-`type` de `components/quarto/3d` fora do `lazy`
-  leva ~600 KB para todas as páginas do painel ou quebra o SSR. O passo 16 é obrigatório.
-- **React 19.2 + Vite 8:** usar as versões de fiber/drei que declaram React 19; se o `npm i` reclamar de peer, parar e
-  anotar a versão em vez de usar `--force`.
-- **Loaders do painel usam `routePath` com `.data`** ao navegar: cada rota nova do quarto confere `requireAdmin` no
-  loader e no action. `npm run build` antes do push (regra do projeto).
-- **MariaDB:** JSON como texto (`JSON.stringify`), nada de `CAST(? AS JSON)` nem colunas `JSON` com funções.
-- **Migration 023 é imutável depois de aplicada:** qualquer ajuste vira 024. Rodar no deploy e conferir no log do Coolify (permissão do dono de 2026-11-28).
-- **Miniatura transparente:** sem `alpha: true` e `preserveDrawingBuffer: true` no Canvas do montador a foto sai preta.
-- **Toque no celular:** sem `touch-action: none` no Canvas a página rola junto com o arraste da peça.
-- **Celular sem rolagem lateral:** chips e faixa de miniaturas com rolagem própria; nunca largura fixa maior que a tela.
-- **Testes:** rodar o Vitest a partir de `C:\` maiúsculo.
-- **Não mexer no `/quarto` público** nestas entregas (continua em `ACCOUNT_PENDING`).
+- **three fora do lugar:** import não-`type` de `components/mundo/3d` fora do `lazy` leva ~600 KB a todo o painel ou
+  quebra o SSR. Passo 16 obrigatório.
+- **Contorno por casca invertida:** em formas muito finas (planos, folhas) fica feio; usar `sc: false` nelas. Em
+  `InstancedMesh`, o empurrão pela normal precisa vir antes da matriz da instância (`onBeforeCompile` em `#include <begin_vertex>`).
+- **Fusão de geometrias:** todas as partes precisam dos mesmos atributos (`position`, `normal`, `color`; `uv` só no plano
+  com imagem, que fica fora da fusão). Converter tudo para não indexado ou tudo indexado antes do `mergeGeometries`.
+- **Boneco animado gasta GPU contínua:** respeitar a pausa por aba oculta e palco fora da tela.
+- **Direitos autorais (tema otaku):** nada de logotipos, nomes, símbolos (ex.: bandana de vila) ou personagens de anime
+  reais nos itens e no kit; roupas e figures são "no estilo de". Pôster com imagem: só arte própria ou com licença
+  (pergunta 5).
+- **React 19.2 + Vite 8:** usar fiber/drei com React 19; conflito de dependência → parar e anotar, sem `--force`.
+- **MariaDB:** JSON como texto, sem `CAST(? AS JSON)`.
+- **Migration 023 imutável** depois de aplicada; ajustes viram 024. Aplicada no deploy e conferida no log do Coolify.
+- **Miniatura transparente** exige `alpha` + `preserveDrawingBuffer` no Canvas do montador.
+- **Toque:** `touch-action: none` no Canvas; celular sem rolagem lateral.
+- **Testes:** Vitest a partir de `C:\` maiúsculo. `npm run build` antes do push.
+- `/quarto` público continua em `ACCOUNT_PENDING` até a entrega 5.
 
 ## Como verificar
 
-- `npm test` (C:\ maiúsculo): `modelo.test.ts`, `grade.test.ts`, teste do kit inicial verdes.
-- `npm run typecheck` e `npm run build` sem erro; passo 16 (chunk do three só nas rotas do quarto).
-- Local, logado como admin: `/admin/quarto` vazio mostra "Importar kit inicial"; importar → 24 cartões; importar de
-  novo → "0 novos". Abrir o pufe, trocar a cor, salvar → miniatura nova no catálogo. Aumentar uma parte além do tamanho
-  → aviso vermelho e o servidor recusa.
-- `/admin/quarto/teste`: colocar cama, tapete por baixo, escrivaninha, cadeira, pôster na parede do fundo, janela na
-  esquerda; tentar sobrepor → vermelho; salvar, recarregar → igual; abrir em outra aba, salvar nas duas → aviso de conflito.
-- Larguras 390 e 1440, tema claro e escuro (critério de pronto acima).
-- Produção: migration 023 no log do Coolify, `/admin/quarto` responde, `/admin/posts` não baixa o three.
+- `npm test` (C:\ maiúsculo): `modelo`, `grade`, `caminho`, `avatar` e os dois kits verdes.
+- `npm run typecheck` e `npm run build`; passo 16.
+- Entrega 1: catálogo vazio → "Importar kit" → 24 móveis com miniatura; de novo → "0 novos"; pufe: trocar variante,
+  arredondar, salvar → miniatura nova; parte fora do tamanho → aviso e recusa do servidor.
+- Entrega 2: provador: vestir cabelo, yukata (some a camiseta e o shorts), tênis; mudar pele e cor do cabelo; cada
+  animação; "Sortear"; salvar e recarregar → igual.
+- Entrega 3: decorar (cama, tapete de sakura sob o kotatsu, pôster, janela), sobrepor → vermelho; passear: clicar no
+  chão (anda desviando), na cadeira (senta), na cama (deita); noite (luminária e TV brilham); salvar, recarregar; duas abas → aviso.
+- 390 e 1440 px, claro e escuro; produção: migration no log do Coolify, `/admin/posts` sem three.
 
 ## Perguntas em aberto (para o dono)
 
 Bloqueiam o começo:
 
-1. **Formato dos móveis:** blocos desenhados por código, como o QG (A), ou modelos 3D prontos `.glb` (B)?
-   **Recomendado: A** (o banco já aceita B depois, sem migration).
-2. **Formato do quarto:** duas paredes (fundo e esquerda), câmera girando só pela frente, como o antigo
-   (**recomendado**), ou quatro paredes com a câmera dando a volta (paredes da frente somem)?
-3. **Kit inicial:** o executor monta os 24 móveis da tabela e você só ajusta (**recomendado**), ou você prefere montar
-   tudo pelo montador?
+1. **Como fazer os itens:** formas arredondadas montadas por código (o executor cria, você ajusta no montador) ou
+   modelos 3D prontos `.glb` (pacotes grátis ou gerados por IA)? **Recomendado: formas arredondadas por código**, com
+   `.glb` só para itens especiais depois (entrega 4). É o único caminho em que móveis, roupas e boneco ficam no mesmo
+   estilo sem um modelador.
+2. **Traço:** (a) **desenho animado**, com contorno escuro e sombras chapadas em 3 tons (**recomendado**: lê como anime
+   em qualquer tamanho); ou (b) **brinquedo de vinil**, sem contorno, sombra suave e um leve brilho.
 
-Não bloqueiam (decidir até a fase de contas/economia):
+Bloqueia só a entrega 2 (avatar):
 
-4. **O quarto volta como jogo?** O antigo tinha energia, água, plantas que morrem, produção de moedas, concursos.
-   **Recomendado:** só decoração + social (visitar, curtir, vitrine); prêmios, se houver, por missões gerais.
-5. **Pets:** **recomendado** voltar depois como móvel animado de blocos, sem fome/felicidade.
-6. **Quem tinha móveis no antigo:** os dados ficaram só no `.backup`. **Recomendado:** compensar em AP Coins (valor
-   pago somado, calculado do backup) quando a loja abrir, em vez de converter móvel a móvel.
-7. **Quantos quartos por usuário:** **recomendado** 1 grátis, outros comprados (como o antigo), definido na entrega 6.
+3. **Proporção do boneco:** (a) **chibi, 2,5 cabeças** (**recomendado**: fofo, rosto visível mesmo de longe, roupas
+   simples de fazer); ou (b) "anime jovem", 4 cabeças (mais elegante, rosto pequeno de longe, roupas mais trabalhosas).
+
+Não bloqueiam (até a fase de contas/economia):
+
+4. Quarto de **duas paredes** com câmera só pela frente (recomendado) ou quatro paredes?
+5. **Pôsteres:** só arte própria/licenciada (recomendado) ou permitir a capa do anime do catálogo (AniList), com risco de direitos?
+6. **O quarto volta como jogo** (energia, plantas, produção de moedas)? Recomendado: só decoração, avatar e social.
+7. **Pets:** recomendado voltarem depois como item animado, sem fome/felicidade.
+8. **Quem tinha móveis no antigo:** recomendado compensar em AP Coins (valor pago, calculado do backup) quando a loja abrir.
+9. Quantos quartos por usuário: recomendado 1 grátis e outros comprados (entrega 7).
