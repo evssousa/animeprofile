@@ -240,7 +240,7 @@ function useVisivel(ref: RefObject<HTMLDivElement | null>, ligado: boolean): boo
 }
 
 /** Tamanho do "pixel" na tela, em px CSS: a cena é desenhada nessa fração da resolução e ampliada sem suavizar (visual pixelado). */
-const PIXEL = 3;
+const PIXEL = 4;
 
 export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz = "tarde", giroLivre = false, inicio = [10, 10.9, 10], foto = false, sempre = false, controle, onPerdeuContexto, onClickVazio, onTocar, travado, seguir }: PropsCena) {
   const largura = typeof window !== "undefined" ? window.innerWidth : 1280;
