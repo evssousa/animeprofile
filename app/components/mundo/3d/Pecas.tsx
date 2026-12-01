@@ -1,5 +1,5 @@
 // Peças de um lugar com InstancedMesh: uma instância por peça, agrupadas por item + variante (+ cores livres), cada
-// grupo com as geometrias fundidas por acabamento e o contorno. Itens com imagem (pôster) saem um a um.
+// grupo com as geometrias fundidas por acabamento (com sombra). Itens com imagem (pôster) saem um a um.
 // O clique devolve o índice da peça pelo instanceId. docs/plano-quarto-otaku.md, "Desempenho".
 import { type ThreeEvent } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
@@ -9,7 +9,7 @@ import { alturasSobre } from "~/lib/mundo/tampo";
 import type { Modelo } from "~/lib/mundo/modelo";
 import { useCompilado } from "./glb";
 import { ItemSolto } from "./Item";
-import { materialContorno, materialDe } from "./materiais";
+import { materialDe, projetaSombra, recebeSombra } from "./materiais";
 
 export type ItemQuarto = {
   id: number;
@@ -40,7 +40,7 @@ function matrizDe(p: PecaLugar, item: ItemQuarto, altura = 0): Matrix4 {
   return new Matrix4().compose(new Vector3(...b.pos), new Quaternion().setFromAxisAngle(Y, b.rotY), UM);
 }
 
-function Instancias({ geo, material, matrizes, clicavel, onToque }: { geo: import("three").BufferGeometry; material: import("three").Material; matrizes: Matrix4[]; clicavel: boolean; onToque?: (i: number, e: ThreeEvent<PointerEvent | MouseEvent>, tipo: "down" | "click") => void }) {
+function Instancias({ geo, material, matrizes, clicavel, sombra, onToque }: { geo: import("three").BufferGeometry; material: import("three").Material; matrizes: Matrix4[]; clicavel: boolean; sombra: [boolean, boolean]; onToque?: (i: number, e: ThreeEvent<PointerEvent | MouseEvent>, tipo: "down" | "click") => void }) {
   const ref = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = ref.current;
@@ -55,6 +55,8 @@ function Instancias({ geo, material, matrizes, clicavel, onToque }: { geo: impor
       ref={ref}
       args={[geo, material, matrizes.length]}
       frustumCulled={false}
+      castShadow={sombra[0]}
+      receiveShadow={sombra[1]}
       raycast={clicavel ? undefined : () => null}
       onPointerDown={clicavel && onToque ? (e) => e.instanceId !== undefined && onToque(e.instanceId, e, "down") : undefined}
       onClick={clicavel && onToque ? (e) => e.instanceId !== undefined && onToque(e.instanceId, e, "click") : undefined}
@@ -84,9 +86,8 @@ function Grupo({ item, variante, cores, indices, pecas, alturas, onToque }: { it
   return (
     <>
       {c.grupos.map((g) => (
-        <Instancias key={g.acabamento} geo={g.geo} material={materialDe(g.acabamento)} matrizes={matrizes} clicavel onToque={toque} />
+        <Instancias key={g.acabamento} geo={g.geo} material={materialDe(g.acabamento)} matrizes={matrizes} clicavel sombra={[projetaSombra(g.acabamento), recebeSombra(g.acabamento)]} onToque={toque} />
       ))}
-      {c.contorno && <Instancias geo={c.contorno} material={materialContorno()} matrizes={matrizes} clicavel={false} />}
     </>
   );
 }

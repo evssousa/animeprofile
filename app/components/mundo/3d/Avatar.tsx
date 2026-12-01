@@ -3,13 +3,14 @@
 // docs/plano-quarto-otaku.md, "Avatar".
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
-import { type Group, type Mesh, MeshToonMaterial } from "three";
+import { type Group, type Mesh, MeshStandardMaterial } from "three";
 import { ALTURA_BONECO, CORPO_BASE, COR_MANEQUIM, ORDEM_OSSOS, PAI, PIVO, escondidas, type ItemVestivel, type Look } from "~/lib/mundo/avatar";
 import { DURACAO_ACENO, TRANSICAO, misturar, olhosFechados, pose, type Anim, type Pose } from "~/lib/mundo/animacoes";
 import { corDaParte, type Osso, type Parte, type ParteDoCorpo } from "~/lib/mundo/modelo";
 import { fundir, type Compilado } from "./compilar";
-import { gradienteToon, materialContorno, materialDe } from "./materiais";
+import { materialDe, projetaSombra, recebeSombra } from "./materiais";
 import { geometriaRosto, texturaRosto } from "./rosto";
+import { comSombra } from "./Cena";
 
 const FILHOS: Record<Osso, Osso[]> = Object.fromEntries(ORDEM_OSSOS.map((o) => [o, ORDEM_OSSOS.filter((f) => PAI[f] === o)])) as Record<Osso, Osso[]>;
 
@@ -53,9 +54,8 @@ function Malha({ c }: { c: Compilado }) {
   return (
     <>
       {c.grupos.map((g) => (
-        <mesh key={g.acabamento} geometry={g.geo} material={materialDe(g.acabamento)} />
+        <mesh key={g.acabamento} geometry={g.geo} material={materialDe(g.acabamento)} castShadow={projetaSombra(g.acabamento)} receiveShadow={recebeSombra(g.acabamento)} />
       ))}
-      {c.contorno && <mesh geometry={c.contorno} material={materialContorno()} />}
     </>
   );
 }
@@ -71,7 +71,7 @@ export default function Avatar({ look, itens, anim = "parado", manequim = false,
   const rosto = useRef<Mesh>(null);
   const texAberto = useMemo(() => (comRosto ? texturaRosto(look.base, false) : null), [comRosto, look.base]);
   const texFechado = useMemo(() => (comRosto ? texturaRosto(look.base, true) : null), [comRosto, look.base]);
-  const matRosto = useMemo(() => new MeshToonMaterial({ gradientMap: gradienteToon(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, map: texAberto }), [texAberto]);
+  const matRosto = useMemo(() => new MeshStandardMaterial({ roughness: 0.8, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, map: texAberto }), [texAberto]);
 
   // estado da animação, fora do React (muda a cada quadro)
   const estado = useRef({ anim, t: 0, de: null as Pose | null, ultima: pose(anim, 0), avisou: false, piscaEm: 2 + Math.random() * 3, piscando: 0 });
@@ -132,7 +132,7 @@ export default function Avatar({ look, itens, anim = "parado", manequim = false,
   return (
     <group>
       {montar("raiz")}
-      <Sombra deitado={anim === "deitar"} />
+      {!comSombra() && <Sombra deitado={anim === "deitar"} />}
     </group>
   );
 }

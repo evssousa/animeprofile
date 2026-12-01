@@ -8,7 +8,7 @@ import { lookPadrao, vestir, type ItemVestivel } from "~/lib/mundo/avatar";
 import type { Slot } from "~/lib/mundo/categorias";
 import Avatar from "./Avatar";
 import Cena, { type ControleCena } from "./Cena";
-import { ItemSolto } from "./Item";
+import { ApanhaSombra, ItemSolto } from "./Item";
 import { enquadreRoupa } from "./Provador3D";
 
 export type ItemParaFoto = { id: number; modelo: Modelo; parede: boolean; imagem?: string | null; slot?: string | null; url?: string | null };
@@ -61,6 +61,7 @@ export default function Fotografo3D({ itens, onFoto, onFim }: { itens: ItemParaF
   return (
     <div aria-hidden style={{ position: "fixed", left: 0, top: 0, width: 512, height: 512, opacity: 0, pointerEvents: "none", zIndex: -1 }}>
       <Cena key={item.id} alvo={quadro.centro} extensao={quadro.ext} inicio={roupa ? [2.6, 1.5, 7.4] : item.parede ? [2.5, 1.2, 8] : [6, 4.5, 6]} giroLivre foto sempre controle={controle}>
+        {!item.parede && <ApanhaSombra />}
         {roupa ? <Vestido item={item} /> : <ItemSolto modelo={item.modelo} chave={`foto-${item.id}`} imagem={item.imagem} url={item.url} onPronto={() => setCarregado(item.id)} />}
         {(roupa || carregado === item.id) && <Pronto
           onPronto={async () => {

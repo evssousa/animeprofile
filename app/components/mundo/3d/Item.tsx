@@ -1,13 +1,13 @@
-// Um item do mundo desenhado com o traço de anime: inteiro (catálogo, foto, quarto) ou parte por parte (montador,
-// com clique para escolher a parte). docs/plano-quarto-otaku.md, Tela 2.
-import { useThree, type ThreeEvent } from "@react-three/fiber";
+// Um item do mundo desenhado no visual do QG (blocos com luz e sombra): inteiro (catálogo, foto, quarto) ou parte por
+// parte (montador, com clique para escolher a parte). docs/plano-quarto-visual-qg.md.
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
-import { CanvasTexture, Color, DoubleSide, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader } from "three";
+import { CanvasTexture, Color, DoubleSide, EdgesGeometry, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader } from "three";
 import { CELULA, NIVEL_PAREDE, corDaParte, type Modelo, type Osso, type Parte } from "~/lib/mundo/modelo";
-import { CONTORNO_SELECIONADO } from "~/lib/mundo/categorias";
-import { contornoDaParte, parteGeo } from "./compilar";
+import { COR_SELECAO } from "~/lib/mundo/categorias";
+import { parteGeo } from "./compilar";
 import { useCompilado } from "./glb";
-import { materialContorno, materialDe, materialToonComMapa } from "./materiais";
+import { materialComMapa, materialDe, materialDestaque, projetaSombra, recebeSombra } from "./materiais";
 import { geometriaDaParte } from "./formas";
 import { matrizDaParte } from "./compilar";
 
@@ -36,27 +36,34 @@ function useTextura(url: string | null | undefined): Texture | null {
 function Plano({ geo, cor, img, imagem }: { geo: PlaneGeometry | import("three").BufferGeometry; cor: string; img: boolean; imagem?: string | null }) {
   const tex = useTextura(img ? imagem : null);
   const mat = useMemo(() => new MeshBasicMaterial({ color: tex ? new Color("#ffffff") : new Color(cor), map: tex, toneMapped: false, side: DoubleSide }), [tex, cor]);
-  return <mesh geometry={geo} material={mat} />;
+  return <mesh geometry={geo} material={mat} receiveShadow />;
 }
 
-/** Item inteiro (geometrias fundidas por acabamento + contorno). Item de arquivo .glb: `url`, desenhado depois de carregar
- * (`onPronto` avisa, para a foto esperar). */
-export function ItemSolto({ modelo, variante = 0, chave, imagem, cores, contorno, url, onPronto }: { modelo: Modelo; variante?: number; chave?: string; imagem?: string | null; cores?: string[]; contorno?: string; url?: string | null; onPronto?: () => void }) {
+const semMovimento = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** Item inteiro (geometrias fundidas por acabamento). `destaque` = brilho na cor dada (peça escolhida, fantasma), pulsando
+ * com `pulsar`. Item de arquivo .glb: `url`, desenhado depois de carregar (`onPronto` avisa, para a foto esperar). */
+export function ItemSolto({ modelo, variante = 0, chave, imagem, cores, destaque, pulsar, url, onPronto }: { modelo: Modelo; variante?: number; chave?: string; imagem?: string | null; cores?: string[]; destaque?: string; pulsar?: boolean; url?: string | null; onPronto?: () => void }) {
   const { c, pronto } = useCompilado(modelo, variante, chave, cores, url);
   useEffect(() => {
     if (pronto) onPronto?.();
   }, [pronto]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mats = c.grupos.map((g) => (destaque ? materialDestaque(g.acabamento, destaque) : materialDe(g.acabamento)));
+  useFrame(({ clock }) => {
+    if (!destaque || !pulsar || semMovimento()) return;
+    const k = 0.35 + Math.sin(clock.elapsedTime * ((2 * Math.PI) / 1.2)) * 0.15;
+    for (const m of mats) if (m instanceof MeshStandardMaterial) m.emissiveIntensity = k;
+  });
   return (
     <group>
-      {c.grupos.map((g) => (
-        <mesh key={g.acabamento} geometry={g.geo} material={materialDe(g.acabamento)} />
+      {c.grupos.map((g, i) => (
+        <mesh key={g.acabamento} geometry={g.geo} material={mats[i]} castShadow={projetaSombra(g.acabamento)} receiveShadow={recebeSombra(g.acabamento)} />
       ))}
-      {c.contorno && <mesh geometry={c.contorno} material={contorno ? materialContorno(contorno, 0.018) : materialContorno()} />}
       {c.planos.map((p, i) => (
         <Plano key={i} geo={p.geo} cor={p.cor} img={p.img} imagem={imagem} />
       ))}
       {c.texturizados?.map((t, i) => (
-        <mesh key={`t${i}`} geometry={t.geo} material={materialToonComMapa(t.mapa, t.luz)} />
+        <mesh key={`t${i}`} geometry={t.geo} material={materialComMapa(t.mapa, t.luz)} castShadow={!t.luz} receiveShadow={!t.luz} />
       ))}
     </group>
   );
@@ -65,7 +72,7 @@ export function ItemSolto({ modelo, variante = 0, chave, imagem, cores, contorno
 function ParteEditavel({ parte, indice, variante, selecionada, imagem, onEscolher }: { parte: Parte; indice: number; variante: Modelo["variantes"][number]; selecionada: boolean; imagem?: string | null; onEscolher?: (i: number) => void }) {
   const chave = JSON.stringify(parte);
   const geo = useMemo(() => (parte.f === "plano" ? null : parteGeo(parte, variante)), [chave, variante]); // eslint-disable-line react-hooks/exhaustive-deps
-  const casca = useMemo(() => (parte.f === "plano" || (parte.sc === false && !selecionada) ? null : contornoDaParte(parte)), [chave, selecionada]); // eslint-disable-line react-hooks/exhaustive-deps
+  const arestas = useMemo(() => (geo && selecionada ? new EdgesGeometry(geo, 30) : null), [geo, selecionada]);
   const plano = useMemo(() => {
     if (parte.f !== "plano") return null;
     const g = geometriaDaParte(parte);
@@ -79,14 +86,18 @@ function ParteEditavel({ parte, indice, variante, selecionada, imagem, onEscolhe
   };
   return (
     <group onClick={clique}>
-      {geo && <mesh geometry={geo} material={materialDe(parte.a ?? "toon")} />}
+      {geo && <mesh geometry={geo} material={selecionada ? materialDestaque(parte.a ?? "toon", COR_SELECAO) : materialDe(parte.a ?? "toon")} castShadow={projetaSombra(parte.a ?? "toon")} receiveShadow={recebeSombra(parte.a ?? "toon")} />}
       {plano && <Plano geo={plano} cor={corDaParte(parte.c, variante)} img={Boolean(parte.img)} imagem={imagem} />}
-      {casca && <mesh geometry={casca} material={selecionada ? materialContorno(CONTORNO_SELECIONADO, 0.016) : materialContorno()} />}
+      {arestas && (
+        <lineSegments geometry={arestas} raycast={() => null}>
+          <lineBasicMaterial color={COR_SELECAO} />
+        </lineSegments>
+      )}
     </group>
   );
 }
 
-/** Item parte por parte, para o montador (clique escolhe a parte; a escolhida ganha contorno rosa). Roupa: só as
+/** Item parte por parte, para o montador (clique escolhe a parte; a escolhida ganha brilho e arestas rosa). Roupa: só as
  * partes presas ao `osso` dado (o montador põe um ItemEditavel dentro de cada osso do manequim). */
 export function ItemEditavel({ modelo, variante = 0, selecionada, imagem, onEscolher, osso }: { modelo: Modelo; variante?: number; selecionada: number | null; imagem?: string | null; onEscolher?: (i: number) => void; osso?: Osso }) {
   const v = modelo.variantes[variante] ?? modelo.variantes[0];
@@ -145,9 +156,9 @@ export function Piso({ w, d, h, parede }: { w: number; d: number; h: number; par
   const alturaParede = Math.max(h * NIVEL_PAREDE + 0.3, 1.2);
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, parede ? prof / 2 : 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, parede ? prof / 2 : 0]} receiveShadow>
         <planeGeometry args={[larg, prof]} />
-        <meshToonMaterial map={tex} />
+        <meshStandardMaterial map={tex} roughness={0.85} />
       </mesh>
       <lineSegments>
         <bufferGeometry>
@@ -156,12 +167,22 @@ export function Piso({ w, d, h, parede }: { w: number; d: number; h: number; par
         <lineBasicMaterial color="#b07a54" transparent opacity={0.35} />
       </lineSegments>
       {parede && (
-        <mesh position={[0, alturaParede / 2, -0.07]}>
+        <mesh position={[0, alturaParede / 2, -0.07]} receiveShadow>
           <boxGeometry args={[larg + 0.3, alturaParede, 0.14]} />
-          <meshToonMaterial color="#fbe3ea" />
+          <meshStandardMaterial color="#c9c9d1" roughness={0.85} />
         </mesh>
       )}
     </group>
+  );
+}
+
+/** Chão invisível que só mostra a sombra (miniaturas e montador), para o item não flutuar. */
+export function ApanhaSombra({ y = 0 }: { y?: number }) {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} receiveShadow raycast={() => null}>
+      <planeGeometry args={[3, 3]} />
+      <shadowMaterial opacity={0.18} />
+    </mesh>
   );
 }
 

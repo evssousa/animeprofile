@@ -8,7 +8,7 @@ import type { Anim } from "~/lib/mundo/animacoes";
 import type { Luz } from "~/lib/mundo/categorias";
 import Avatar from "./Avatar";
 import Cena, { type ControleCena } from "./Cena";
-import { ItemEditavel, ItemSolto, Piso, PontoFantasma } from "./Item";
+import { ApanhaSombra, ItemEditavel, ItemSolto, Piso, PontoFantasma } from "./Item";
 import { enquadreRoupa, Pedestal, PufeProvador } from "./Provador3D";
 
 export type RoupaNoMontador = { slot: string | null; esconde: ParteDoCorpo[]; anim: Anim };
@@ -63,6 +63,7 @@ export default function Montador3D({ modelo, variante, selecionada, onEscolher, 
   return (
     <Cena alvo={alvo} extensao={extensao} luz={luz} giroLivre={!parede} inicio={parede ? [3, 2.2, 8] : [6, 5, 6]} foto controle={controle} onClickVazio={() => onEscolher(null)}>
       {!semPiso && <Piso w={w} d={d} h={h} parede={parede} />}
+      {semPiso && !parede && <ApanhaSombra />}
       {modelo.glb ? <ItemSolto modelo={modelo} url={url} chave="montador-glb" /> : <ItemEditavel modelo={modelo} variante={variante} selecionada={selecionada} imagem={imagem} onEscolher={onEscolher} />}
       {!semPiso && pontos?.map((p, i) => <PontoFantasma key={i} p={p.p} r={p.r} tipo={p.tipo} />)}
       {!semPiso &&

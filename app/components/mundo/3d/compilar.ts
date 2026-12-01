@@ -1,13 +1,12 @@
-// Modelo (lista de partes) + variante → geometrias prontas: uma por acabamento (partes fundidas, cor por vértice) e uma
-// do contorno. Guardado em cache por item, variante e modelo. docs/plano-quarto-otaku.md, "Compilação".
+// Modelo (lista de partes) + variante → geometrias prontas: uma por acabamento (partes fundidas, cor por vértice).
+// Guardado em cache por item, variante e modelo. Visual do QG: sem contorno (docs/plano-quarto-visual-qg.md).
 import { BufferAttribute, BufferGeometry, Color, Euler, Matrix4, Quaternion, type Texture, Vector3 } from "three";
-import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { corDaParte, type Acabamento, type Modelo, type Parte, type Variante } from "~/lib/mundo/modelo";
 import { geometriaDaParte } from "./formas";
 
 export type Compilado = {
   grupos: { acabamento: Acabamento; geo: BufferGeometry }[];
-  contorno: BufferGeometry | null;
   planos: { geo: BufferGeometry; cor: string; img: boolean }[];
   /** Malhas de .glb com textura: uma a uma (cada uma com a sua imagem), com uv e cor por vértice. */
   texturizados?: { geo: BufferGeometry; mapa: Texture; luz: boolean }[];
@@ -43,16 +42,6 @@ export function normalizar(g: BufferGeometry, comCor: boolean): BufferGeometry {
   return out;
 }
 
-/** Casca do contorno: vértices soldados e normais suaves, para a casca não abrir nas quinas. */
-export function casca(g: BufferGeometry): BufferGeometry {
-  const s = new BufferGeometry();
-  s.setAttribute("position", g.getAttribute("position").clone());
-  if (g.index) s.setIndex(g.index.clone());
-  const soldada = mergeVertices(s, 1e-4);
-  soldada.computeVertexNormals();
-  return normalizar(soldada, false);
-}
-
 /** Geometria de uma parte já posicionada, pintada com a cor final. */
 export function parteGeo(p: Parte, v: Variante, extra: { pele?: string; cabelo?: string } = {}, detalhe = 1): BufferGeometry {
   const g = geometriaDaParte(p, detalhe);
@@ -60,16 +49,9 @@ export function parteGeo(p: Parte, v: Variante, extra: { pele?: string; cabelo?:
   return pintar(g, corDaParte(p.c, v, extra));
 }
 
-export function contornoDaParte(p: Parte, detalhe = 1): BufferGeometry {
-  const g = geometriaDaParte(p, detalhe);
-  g.applyMatrix4(matrizDaParte(p));
-  return casca(g);
-}
-
-/** Funde partes já com a cor final: uma geometria por acabamento, uma do contorno e os planos à parte. */
+/** Funde partes já com a cor final: uma geometria por acabamento e os planos à parte. */
 export function fundir(lista: { parte: Parte; cor: string }[], detalhe = 1): Compilado {
   const porAcab = new Map<Acabamento, BufferGeometry[]>();
-  const cascas: BufferGeometry[] = [];
   const planos: Compilado["planos"] = [];
   for (const { parte: p, cor } of lista) {
     if (p.f === "plano") {
@@ -84,7 +66,6 @@ export function fundir(lista: { parte: Parte; cor: string }[], detalhe = 1): Com
     const doGrupo = porAcab.get(a) ?? [];
     doGrupo.push(normalizar(pintar(g, cor), true));
     porAcab.set(a, doGrupo);
-    if (p.sc !== false && a !== "luz" && a !== "vidro") cascas.push(contornoDaParte(p, detalhe));
   }
   const grupos: Compilado["grupos"] = [];
   for (const [acabamento, geos] of porAcab) {
@@ -94,9 +75,7 @@ export function fundir(lista: { parte: Parte; cor: string }[], detalhe = 1): Com
       grupos.push({ acabamento, geo });
     }
   }
-  const contorno = cascas.length ? mergeGeometries(cascas) : null;
-  contorno?.computeBoundingSphere();
-  return { grupos, contorno, planos };
+  return { grupos, planos };
 }
 
 const cache = new Map<string, Compilado>();

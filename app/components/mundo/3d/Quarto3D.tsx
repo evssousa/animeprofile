@@ -234,7 +234,7 @@ export default function Quarto3D(props: PropsQuarto3D) {
   const ghost = naMao && itemNaMao && alvo ? { peca: alvo, item: itemNaMao, b: posicaoDaPeca(alvo, itemNaMao, alturaAlvo) } : null;
 
   return (
-    <Cena alvo={[L / 2, 0.6, P / 2]} extensao={Math.max(L, P) * 1.12} luz={estilo.luz} inicio={[8, 7, 8]} sempre foto={foto} controle={controle} travado={arrasto !== null} seguir={seguirRef}>
+    <Cena alvo={[L / 2, 1.1, P / 2]} extensao={Math.max(L, P) * 1.3} luz={estilo.luz} inicio={[10, 10.9, 10]} sempre foto={foto} controle={controle} travado={arrasto !== null} seguir={seguirRef}>
       <Lugar w={w} d={d} chao={estilo.chao} parede={estilo.parede} grade={modo === "decorar" && !limpo} />
 
       {/* planos de clique: chão e paredes */}
@@ -279,7 +279,7 @@ export default function Quarto3D(props: PropsQuarto3D) {
       {ghost && !limpo && (
         <>
           <group position={ghost.b.pos} rotation={[0, ghost.b.rotY, 0]}>
-            <ItemSolto modelo={ghost.item.model} variante={ghost.peca.variant} chave={`m${ghost.item.id}`} imagem={ghost.item.imageUrl} cores={ghost.peca.colors} contorno={valido ? ROSA : VERMELHO} url={ghost.item.modelUrl} />
+            <ItemSolto modelo={ghost.item.model} variante={ghost.peca.variant} chave={`m${ghost.item.id}`} imagem={ghost.item.imageUrl} cores={ghost.peca.colors} destaque={valido ? VERDE : VERMELHO} url={ghost.item.modelUrl} />
           </group>
           <Celulas peca={ghost.peca} item={ghost.item} altura={alturaAlvo} cor={valido ? VERDE : VERMELHO} />
         </>
@@ -291,16 +291,13 @@ export default function Quarto3D(props: PropsQuarto3D) {
   );
 }
 
-/** Peça escolhida: desenhada à parte com contorno rosa pulsando; segurar arrasta. */
+/** Peça escolhida: desenhada à parte com brilho rosa pulsando; segurar arrasta. */
 function Destaque({ peca, item, altura, onDown }: { peca: PecaLugar; item: ItemQuarto; altura: number; onDown: (e: ThreeEvent<PointerEvent>) => void }) {
   const b = posicaoDaPeca(peca, item, altura);
   const g = useRef<Group>(null);
-  useFrame(({ clock }) => {
-    if (g.current) g.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * Math.PI * 1.6) * 0.012);
-  });
   return (
     <group ref={g} position={b.pos} rotation={[0, b.rotY, 0]} onPointerDown={onDown}>
-      <ItemSolto modelo={item.model} variante={peca.variant} chave={`m${item.id}`} imagem={item.imageUrl} cores={peca.colors} contorno={ROSA} url={item.modelUrl} />
+      <ItemSolto modelo={item.model} variante={peca.variant} chave={`m${item.id}`} imagem={item.imageUrl} cores={peca.colors} destaque={ROSA} pulsar url={item.modelUrl} />
     </group>
   );
 }

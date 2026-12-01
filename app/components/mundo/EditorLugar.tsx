@@ -336,6 +336,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
       <div className={`grid gap-4 ${modo === "decorar" && gaveta ? "min-[1280px]:grid-cols-[minmax(0,1fr)_300px]" : ""} ${usuario ? "relative z-[1] -mt-12 [&>*:last-child]:min-[1280px]:mt-12" : ""}`}>
         <div className="flex min-w-0 flex-col gap-2">
           <Palco
+            noite={luz === "noite"}
             className={usuario ? "h-[64dvh] min-h-[380px] lg:h-[calc(100dvh-260px)] lg:min-h-[560px]" : "h-[60dvh] min-h-[360px] lg:h-[calc(100dvh-240px)] lg:min-h-[520px]"}
             sobre={
               <>

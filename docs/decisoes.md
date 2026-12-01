@@ -618,3 +618,38 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
   não tem foto.
 - **Quarto antigo:** não há o que converter (a importação enxuta de 2026-11-29 não trouxe `room_*`); a compensação da entrega 7 lê o
   `.backup` do PC do dono. Visitar quartos de outros fica para a entrega 6.
+
+## 2026-12-01 (noite): entrega 6 do quarto otaku planejada (planejador)
+- **Mesma linha da 5:** visitas, curtidas e vitrine prontas atrás do login fechado (constante `VISITAS_ABERTAS = false`, vira `true` na B5)
+  e testáveis pelo painel em `/admin/quarto/vitrine/ver[/:username]?como=<usuário>` (curtir e denunciar gravam como aquele usuário).
+  Plano na seção "Entrega 6" do [plano-quarto-otaku.md](plano-quarto-otaku.md), passos 92 a 124, migration 026, 7 fatias.
+- **Endereços:** visita em `/u/:username/quarto` (mora dentro do perfil da B4; `/quarto/:username` colidiria com `/quarto/avatar`) e vitrine
+  em `/quartos`. As duas com `no-store` + `noindex` (regex do `server-app.js`), fora dos sitemaps, com Open Graph para compartilhar. Por quê:
+  conteúdo de usuário, fino e com nome de pessoa; sem CDN na VPS, `no-store` não custa desempenho e libera o loader para ler quem olha.
+- **Privacidade:** "Todos podem visitar" (padrão, recomendado) ou "Só eu"; "só amigos" depois (sem tela de seguir). Privado, escondido,
+  conta inativa e `@` inexistente dão a mesma página 404, para não revelar se o quarto existe.
+- **Curtidas:** uma por usuário e quarto, sem contador em coluna (`COUNT` em `place_likes`, para não mexer no `updated_at` do lugar),
+  60 por hora por usuário, nenhuma moeda (gancho para a entrega 7).
+- **Vitrine:** entra quarto público, não escondido, com foto e pelo menos 5 peças; "Escolhidos pela equipe" + abas Em alta (7 dias), Mais
+  curtidos e Novos (pela data da foto).
+- **Foto do quarto do usuário:** tirada num palco escondido (como o retrato) depois de cada salvar, com espera de 5 s; o palco principal
+  continua sem `preserveDrawingBuffer`.
+- **Visitante só olha:** boneco do dono acenando, câmera livre e nome do móvel ao tocar. Passear com o próprio boneco é da entrega 8.
+- **Moderação:** admin destaca e esconde (com motivo que o dono vê, registrado em `admin_log`); denúncias numa tabela genérica `reports`
+  (quarto agora; comentários, blog e perfil depois) e tela `/admin/denuncias`. Nada automático.
+
+## 2026-12-01 (noite): quarto otaku troca para o visual do QG (pedido do dono; plano do planejador)
+- **O quê:** o dono não gostou do traço chibi ("o boneco e tudo deve ser no formato do QG ... parecido com o habbo hotel, mas o formato do QG é
+  melhor"). Tudo passa a ser desenhado como o QG do site antigo: blocos (caixas, cunhas, cilindros de poucos lados), `MeshStandardMaterial`
+  com luz e sombra real, sem contorno nem toon, câmera ortográfica na diagonal (45°, ~37,6°), palco escuro e quente, boneco de blocos de
+  ~1,80 m (pivôs e medidas do `Person3D`) com rosto em pixels 16 × 16 e as animações do QG. Plano em [plano-quarto-visual-qg.md](plano-quarto-visual-qg.md).
+- **O que não muda:** motor (Cena, Lugar, instâncias, Quarto3D), regras (grade, caminho, tampos, posse), banco, `lookSchema`, rig de 12 ossos,
+  slots de roupa e o JSON v1 dos itens (ganha só a forma `cunha` e o número de lados `n`; as formas arredondadas ficam em "Mais formas").
+- **Kits:** redesenhados em blocos com os mesmos slugs, ids, pegadas, alturas, tampos, slots, variantes e pontos. Os móveis já estavam em escala
+  real; quem era pequeno era o boneco chibi, então nada de tamanho precisa mudar.
+- **Produção sem migration:** botão "Atualizar kit para o visual novo" troca só o `model` dos itens iguais ao kit antigo (cópia congelada
+  `kit-*-v1.ts`), apaga a miniatura e as fotos se refazem no navegador; itens editados no montador são listados e só trocam se o dono pedir.
+  Por quê: mudar o id quebraria quartos, looks e inventários salvos.
+- **Ordem:** antes das fatias B–G da entrega 6 (pausadas; a A, só dados, fica), porque a foto do quarto e a vitrine dependem do visual. O
+  `FotoQuarto3D` (passo 98 da entrega 6) nasce neste plano, para refazer as fotos dos quartos-modelo.
+- **Habbo é só referência de gênero** (sala na diagonal com bonecos); nenhum nome, arte ou elemento dele. O estilo é o do QG, do próprio dono.

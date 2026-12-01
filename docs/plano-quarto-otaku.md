@@ -4,6 +4,11 @@ Planejado em 2026-12-01 (planejador) e **revisto no mesmo dia** com a visão nov
 arredondado (chibi/brinquedo, nada "quadradão"), **avatar personalizável como peça central** e a arquitetura pronta
 para um futuro "metaverso" otaku. Tela 7 da ordem do dono (README, 3b3).
 
+> **Visual trocado em 2026-12-01 (noite), a pedido do dono:** o traço chibi (formas arredondadas, toon, contorno, boneco de 1,10 m) dá
+> lugar ao **formato do QG** (blocos, luz e sombra, sem contorno, boneco de ~1,80 m). Veja [plano-quarto-visual-qg.md](plano-quarto-visual-qg.md):
+> ele substitui as partes visuais deste plano ("Formato dos itens", corpo do avatar, "Design › Direção visual/Tokens", critério visual).
+> Regras, banco, telas e entregas continuam valendo daqui. A entrega 6 (fatias B a G) espera o visual novo.
+
 ## Objetivo
 
 Criar um motor de cena 3D leve (three.js) com um catálogo único de itens (móveis e roupas) e um avatar chibi

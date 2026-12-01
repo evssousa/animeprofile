@@ -1,9 +1,11 @@
-// Moldura do palco 3D (sem three): céu de anoitecer, checagem de WebGL, carregando e tela cheia. O conteúdo 3D vem
-// por lazy, então o three só é baixado nas telas do mundo. docs/plano-quarto-otaku.md, "Desempenho" e "Tokens".
+// Moldura do palco 3D (sem three): fundo escuro e quente do QG, checagem de WebGL, carregando e tela cheia. O conteúdo
+// 3D vem por lazy, então o three só é baixado nas telas do mundo. docs/plano-quarto-visual-qg.md, "Tokens › Palco".
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Loader2, Maximize2, Minimize2, MonitorX } from "lucide-react";
 
-export const CEU = "linear-gradient(180deg, #2b2147 0%, #4a2f5e 55%, #c9798a 100%)";
+/** Fundo do palco (e das fotos dos quartos): escuro e quente, como o QG. Igual nos temas claro e escuro. */
+export const CEU = "radial-gradient(ellipse 120% 90% at 50% 30%, #2b221c 0%, #1a1410 60%, #110d0a 100%)";
+export const CEU_NOITE = "radial-gradient(ellipse 120% 90% at 50% 30%, #1a1626 0%, #0c0a14 65%, #07060c 100%)";
 
 function temWebGL(): boolean {
   try {
@@ -33,7 +35,7 @@ export function Sobreposicao({ className = "", children }: { className?: string;
   return <div className={`absolute z-10 flex items-center gap-1 rounded-xl border border-white/15 bg-[#1c1528]/80 p-1 text-white/85 backdrop-blur ${className}`}>{children}</div>;
 }
 
-export function Palco({ children, className = "h-[520px]", sobre }: { children: ReactNode; className?: string; sobre?: ReactNode }) {
+export function Palco({ children, className = "h-[520px]", sobre, noite = false }: { children: ReactNode; className?: string; sobre?: ReactNode; noite?: boolean }) {
   const [gl, setGl] = useState<boolean | null>(null);
   const [cheia, setCheia] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
@@ -57,7 +59,7 @@ export function Palco({ children, className = "h-[520px]", sobre }: { children: 
   );
 
   return (
-    <div ref={caixa} className={`relative overflow-hidden rounded-[14px] border border-line ${cheia ? "!h-screen rounded-none" : className}`} style={{ background: CEU }}>
+    <div ref={caixa} className={`relative overflow-hidden rounded-[14px] border border-line ${cheia ? "!h-screen rounded-none" : className}`} style={{ background: noite ? CEU_NOITE : CEU }}>
       {gl === null && carregando}
       {gl === false && (
         <div className="grid h-full place-items-center p-6 text-center text-white/85">

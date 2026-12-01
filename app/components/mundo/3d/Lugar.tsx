@@ -1,14 +1,15 @@
-// Casca de um lugar: chão de tábuas na cor do estilo, paredes do fundo (z = 0) e da esquerda (x = 0) com rodapé e
-// topo arredondado, e a grade de células (modo Decorar). Serve ao quarto de teste e, depois, ao quarto de cada usuário.
-// docs/plano-quarto-otaku.md, "Grade e colocação" e "Tokens".
+// Casca de um lugar no visual do QG: chão em laje (0,12 m de espessura, tábuas na cor do estilo), paredes retas do fundo
+// (z = 0) e da esquerda (x = 0) com tampa e rodapé, e a grade de células (modo Decorar). Tudo com luz e sombra.
+// docs/plano-quarto-visual-qg.md, "Tokens › Quarto".
 import { useMemo } from "react";
 import { CanvasTexture, Color, RepeatWrapping, SRGBColorSpace } from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { ALTURA_PAREDE, ESPESSURA_PAREDE } from "~/lib/mundo/lugar";
 import { CELULA } from "~/lib/mundo/modelo";
-import { gradienteToon, materialContorno } from "./materiais";
 
 const cacheTabuas = new Map<string, CanvasTexture>();
+const LAJE = 0.12;
+const TAMPA = 0.04;
+const RODAPE = 0.1;
 
 /** Tábuas em dois tons da cor do chão (textura gerada). */
 function tabuasDe(cor: string): CanvasTexture {
@@ -25,7 +26,7 @@ function tabuasDe(cor: string): CanvasTexture {
     x.fillStyle = `#${(i % 2 ? escura : base).getHexString()}`;
     x.fillRect(0, i * 32, 128, 32);
     x.fillStyle = `#${linha.getHexString()}`;
-    x.globalAlpha = 0.45;
+    x.globalAlpha = 0.25;
     x.fillRect(0, i * 32, 128, 1);
     x.fillRect(((i * 53) % 96) + 16, i * 32, 1, 32);
     x.globalAlpha = 1;
@@ -38,6 +39,8 @@ function tabuasDe(cor: string): CanvasTexture {
   return t;
 }
 
+const tom = (cor: string, l: number) => `#${new Color(cor).offsetHSL(0, 0, l).getHexString()}`;
+
 export function Lugar({ w, d, chao, parede, grade }: { w: number; d: number; chao: string; parede: string; grade: boolean }) {
   const L = w * CELULA;
   const P = d * CELULA;
@@ -49,64 +52,65 @@ export function Lugar({ w, d, chao, parede, grade }: { w: number; d: number; cha
     t.needsUpdate = true;
     return t;
   }, [chao, L, P]);
-  const esq = useMemo(() => `#${new Color(parede).offsetHSL(0, 0, -0.035).getHexString()}`, [parede]);
+  const cores = useMemo(
+    () => ({
+      lado: tom(chao, -0.25),
+      esq: tom(parede, -0.035),
+      tampa: tom(parede, 0.06),
+      rodape: tom(parede, -0.3),
+    }),
+    [chao, parede],
+  );
   const linhas = useMemo(() => {
     const pts: number[] = [];
     for (let i = 0; i <= w; i++) pts.push(i * CELULA, 0.003, 0, i * CELULA, 0.003, P);
     for (let j = 0; j <= d; j++) pts.push(0, 0.003, j * CELULA, L, 0.003, j * CELULA);
     return new Float32Array(pts);
   }, [w, d, L, P]);
-  const topoFundo = useMemo(() => new RoundedBoxGeometry(L + T + 0.04, 0.09, T + 0.04, 3, 0.04), [L, T]);
-  const topoEsq = useMemo(() => new RoundedBoxGeometry(T + 0.04, 0.09, P + 0.04, 3, 0.04), [P, T]);
-  const contorno = materialContorno();
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[L / 2, 0, P / 2]}>
+      {/* laje do chão: topo com tábuas, lados escuros */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[L / 2, 0, P / 2]} receiveShadow>
         <planeGeometry args={[L, P]} />
-        <meshToonMaterial map={tex} gradientMap={gradienteToon()} />
+        <meshStandardMaterial map={tex} roughness={0.85} />
+      </mesh>
+      <mesh position={[(L - T) / 2, -LAJE / 2 - 0.001, (P - T) / 2]} receiveShadow>
+        <boxGeometry args={[L + T, LAJE, P + T]} />
+        <meshStandardMaterial color={cores.lado} roughness={0.9} />
       </mesh>
       {grade && (
-        <lineSegments>
+        <lineSegments raycast={() => null}>
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[linhas, 3]} />
           </bufferGeometry>
-          <lineBasicMaterial color="#7a5238" transparent opacity={0.5} />
+          <lineBasicMaterial color="#000000" transparent opacity={0.12} />
         </lineSegments>
       )}
-      {/* parede do fundo */}
-      <mesh position={[(L - T) / 2, H / 2, -T / 2]}>
+      {/* parede do fundo, com tampa e rodapé */}
+      <mesh position={[(L - T) / 2, H / 2, -T / 2]} castShadow receiveShadow>
         <boxGeometry args={[L + T, H, T]} />
-        <meshToonMaterial color={parede} gradientMap={gradienteToon()} />
+        <meshStandardMaterial color={parede} roughness={0.85} />
       </mesh>
-      <mesh position={[L / 2, 0.05, 0.012]}>
-        <boxGeometry args={[L, 0.1, 0.024]} />
-        <meshToonMaterial color="#b07a54" gradientMap={gradienteToon()} />
+      <mesh position={[(L - T) / 2, H + TAMPA / 2, -T / 2]} castShadow receiveShadow>
+        <boxGeometry args={[L + T, TAMPA, T + 0.02]} />
+        <meshStandardMaterial color={cores.tampa} roughness={0.85} />
       </mesh>
-      <mesh geometry={topoFundo} position={[(L - T) / 2, H, -T / 2]}>
-        <meshToonMaterial color="#ffffff" gradientMap={gradienteToon()} />
+      <mesh position={[L / 2, RODAPE / 2, 0.012]} receiveShadow>
+        <boxGeometry args={[L, RODAPE, 0.024]} />
+        <meshStandardMaterial color={cores.rodape} roughness={0.85} />
       </mesh>
-      <mesh geometry={topoFundo} position={[(L - T) / 2, H, -T / 2]} material={contorno} />
-      {/* parede da esquerda */}
-      <mesh position={[-T / 2, H / 2, P / 2]}>
+      {/* parede da esquerda (um tom mais escura) */}
+      <mesh position={[-T / 2, H / 2, P / 2]} castShadow receiveShadow>
         <boxGeometry args={[T, H, P]} />
-        <meshToonMaterial color={esq} gradientMap={gradienteToon()} />
+        <meshStandardMaterial color={cores.esq} roughness={0.85} />
       </mesh>
-      <mesh position={[0.012, 0.05, P / 2]}>
-        <boxGeometry args={[0.024, 0.1, P]} />
-        <meshToonMaterial color="#b07a54" gradientMap={gradienteToon()} />
+      <mesh position={[-T / 2, H + TAMPA / 2, P / 2]} castShadow receiveShadow>
+        <boxGeometry args={[T + 0.02, TAMPA, P]} />
+        <meshStandardMaterial color={cores.tampa} roughness={0.85} />
       </mesh>
-      <mesh geometry={topoEsq} position={[-T / 2, H, P / 2]}>
-        <meshToonMaterial color="#ffffff" gradientMap={gradienteToon()} />
-      </mesh>
-      <mesh geometry={topoEsq} position={[-T / 2, H, P / 2]} material={contorno} />
-      {/* borda do chão (frente e direita), para o quarto não "flutuar" */}
-      <mesh position={[L / 2, -0.06, P + 0.02]}>
-        <boxGeometry args={[L + 0.04, 0.12, 0.04]} />
-        <meshToonMaterial color="#8a5a3c" gradientMap={gradienteToon()} />
-      </mesh>
-      <mesh position={[L + 0.02, -0.06, P / 2]}>
-        <boxGeometry args={[0.04, 0.12, P + 0.08]} />
-        <meshToonMaterial color="#8a5a3c" gradientMap={gradienteToon()} />
+      <mesh position={[0.012, RODAPE / 2, P / 2]} receiveShadow>
+        <boxGeometry args={[0.024, RODAPE, P]} />
+        <meshStandardMaterial color={cores.rodape} roughness={0.85} />
       </mesh>
     </group>
   );

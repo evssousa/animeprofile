@@ -1,12 +1,12 @@
-// Itens de arquivo .glb com o traço do site: cada malha vira toon de 3 tons (cor do material, vezes a cor por vértice) ou
-// "luz" (material com emissive), fundidas numa geometria só por acabamento, com contorno por casca. O GLTFLoader e o
+// Itens de arquivo .glb com o visual do site: cada malha vira material fosco com sombra (cor do material, vezes a cor por
+// vértice) ou "luz" (material com emissive), fundidas numa geometria só por acabamento (sem contorno: visual do QG). O GLTFLoader e o
 // decodificador meshopt só são baixados na primeira vez que um .glb aparece. docs/plano-quarto-otaku.md, entrega 4, fatia C.
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import { Box3, BufferAttribute, BufferGeometry, Color, type Material, Matrix4, type Mesh, Quaternion, type Texture, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Caixa, Glb, Modelo } from "~/lib/mundo/modelo";
-import { casca, compilar, normalizar, type Compilado } from "./compilar";
+import { compilar, normalizar, type Compilado } from "./compilar";
 
 type ParteGlb = { geo: BufferGeometry; luz: boolean; mapa?: Texture };
 export type GlbBruto = { partes: ParteGlb[]; caixa: Caixa };
@@ -76,15 +76,14 @@ export function carregarGlb(url: string): Promise<GlbBruto> {
 
 const compilados = new Map<string, Compilado>();
 
-/** Aplica o encaixe (giro, escala, deslocamento) e funde por acabamento, com contorno. */
+/** Aplica o encaixe (giro, escala, deslocamento) e funde por acabamento. */
 export function compilarGlb(url: string, bruto: GlbBruto, g: Glb): Compilado {
-  const chave = `${url}:${g.escala}:${g.giro}:${g.desloc.join(",")}:${g.contorno}`;
+  const chave = `${url}:${g.escala}:${g.giro}:${g.desloc.join(",")}`;
   const ja = compilados.get(chave);
   if (ja) return ja;
   const m = new Matrix4().compose(new Vector3(...g.desloc), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), (g.giro * Math.PI) / 2), new Vector3(g.escala, g.escala, g.escala));
   const toon: BufferGeometry[] = [];
   const luz: BufferGeometry[] = [];
-  const cascas: BufferGeometry[] = [];
   const texturizados: NonNullable<Compilado["texturizados"]> = [];
   for (const p of bruto.partes) {
     const geo = p.geo.clone().applyMatrix4(m);
@@ -92,7 +91,6 @@ export function compilarGlb(url: string, bruto: GlbBruto, g: Glb): Compilado {
       geo.computeBoundingSphere();
       texturizados.push({ geo, mapa: p.mapa, luz: p.luz });
     } else (p.luz ? luz : toon).push(normalizar(geo, true));
-    if (g.contorno && !p.luz) cascas.push(casca(geo));
   }
   const grupos: Compilado["grupos"] = [];
   for (const [acabamento, lista] of [["toon", toon], ["luz", luz]] as const) {
@@ -103,15 +101,13 @@ export function compilarGlb(url: string, bruto: GlbBruto, g: Glb): Compilado {
       grupos.push({ acabamento, geo });
     }
   }
-  const contorno = cascas.length ? mergeGeometries(cascas) : null;
-  contorno?.computeBoundingSphere();
-  const out: Compilado = { grupos, contorno, planos: [], ...(texturizados.length ? { texturizados } : {}) };
+  const out: Compilado = { grupos, planos: [], ...(texturizados.length ? { texturizados } : {}) };
   if (compilados.size > 100) compilados.clear();
   compilados.set(chave, out);
   return out;
 }
 
-const VAZIO: Compilado = { grupos: [], contorno: null, planos: [] };
+const VAZIO: Compilado = { grupos: [], planos: [] };
 
 /** O item pronto para desenhar: partes (na hora) ou .glb (depois de carregar; até lá, vazio). */
 export function useCompilado(modelo: Modelo, variante: number, chave: string | undefined, cores: string[] | undefined, url: string | null | undefined): { c: Compilado; pronto: boolean } {
