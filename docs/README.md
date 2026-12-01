@@ -240,7 +240,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     **Falta:** o dono conferir em produção logado.
 3b3. **Telas do painel, na ordem do dono (2026-11-19).** Primeiro o que o recebimento de usuários exige, depois o resto. Para cada tela, olhar antes
     como era no `animeprofile-old` (`src/routes/admin*.tsx`). Ordem: Painel (feito: Visitas) · Métricas · Posts · Notícias IA · Artigos com IA ·
-    Quizzes · Títulos no Google (idem) · Quarto otaku (refazer com three.js, como o QG) · Redes sociais ·
+    Quizzes · ~~Títulos no Google~~ (retirado pelo dono em 2026-12-01) · Quarto otaku (refazer com three.js, como o QG) · Redes sociais ·
     Blog dos usuários · Categorias e tags · Mídias · Denúncias · Bug reports · Eventos · Usuários · Segurança · Molduras · Emblemas · Figurinhas ·
     Níveis · Custos · Receita · Sistemas (provavelmente não precisa mais) · Agendamentos (talvez não) · E-mails.
     Código da barra em `app/lib/admin-nav.ts` (campo `pronto` marca as telas feitas).

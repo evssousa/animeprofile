@@ -1,7 +1,7 @@
 // Barra lateral do painel /admin, nos grupos e na ordem do site antigo (components/admin/AdminLayout.tsx).
 // `pronto`: a tela existe. As demais abrem uma página "em construção" (rota coringa do painel) até serem feitas, na ordem
 // combinada com o dono (docs/plano-menus-logado.md): primeiro o que o recebimento de usuários exige, depois o resto.
-// Itens a reavaliar com o dono: Títulos no Google, Sistemas, Agendamentos (talvez não façam mais sentido) e
+// Títulos no Google saiu (dono, 2026-12-01). Itens a reavaliar com o dono: Sistemas, Agendamentos (talvez não façam mais sentido) e
 // Quarto otaku (será refeito com three.js).
 import {
   Activity,
@@ -24,7 +24,6 @@ import {
   PenLine,
   Power,
   Puzzle,
-  SearchCheck,
   Share2,
   ShieldAlert,
   SlidersHorizontal,
@@ -55,7 +54,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: "Notícias IA", href: "/admin/ai-news", icon: Bot, desc: "Motor de notícias por IA, autores e desempenho.", papeis: ADMIN, pronto: true },
       { label: "Artigos com IA", href: "/admin/artigos-ia", icon: PenLine, desc: "Rascunhos de artigos evergreen para revisar e publicar.", papeis: ADMIN, pronto: true },
       { label: "Quizzes", href: "/admin/quizzes", icon: Puzzle, desc: "Quiz de personalidade e de conhecimento, com página própria em /quiz.", papeis: ADMIN, pronto: true },
-      { label: "Títulos no Google", href: "/admin/titulos-google", icon: SearchCheck, desc: "Páginas com poucos cliques no Google: títulos novos e o antes e depois.", papeis: ADMIN },
       { label: "Quarto otaku", href: "/admin/quarto", icon: Sofa, desc: "Móveis da loja do quarto: imagem, tamanho, preço e teste no quarto.", papeis: ADMIN },
       { label: "Redes sociais", href: "/admin/redes-sociais", icon: Share2, desc: "Carrossel, imagem vertical e legenda de cada notícia para Instagram e TikTok.", papeis: ADMIN },
       { label: "Blog dos usuários", href: "/admin/blog", icon: BookOpen, desc: "Posts de blog que podem virar artigos oficiais.", papeis: ADMIN },
