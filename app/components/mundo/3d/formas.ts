@@ -1,6 +1,6 @@
 // Geometria de cada forma do modelo (caixa arredondada, cápsula, perfil girado, desenho extrudado...). Só no navegador
 // (importado apenas pelos componentes 3D, que entram por lazy). docs/plano-quarto-otaku.md, "O formato JSON".
-import { BoxGeometry, BufferGeometry, CapsuleGeometry, ConeGeometry, ExtrudeGeometry, LatheGeometry, PlaneGeometry, Shape, SphereGeometry, TorusGeometry, Vector2 } from "three";
+import { BoxGeometry, BufferGeometry, CapsuleGeometry, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, LatheGeometry, PlaneGeometry, Shape, SphereGeometry, TorusGeometry, Vector2 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { Desenho, Parte } from "~/lib/mundo/modelo";
 
@@ -147,6 +147,26 @@ function cilindroArredondado(raio: number, altura: number, rr: number, seg = 24)
   return new LatheGeometry(pts, seg);
 }
 
+/** Cunha (prisma triangular) dentro da caixa s: fundo e face de trás (−z) inteiros, rampa da aresta de cima de trás até a
+ * aresta de baixo da frente. Normais planas (visual de bloco). */
+function cunha(sx: number, sy: number, sz: number): BufferGeometry {
+  const x = sx / 2, y = sy / 2, z = sz / 2;
+  const A = [-x, -y, -z], B = [x, -y, -z], C = [x, -y, z], D = [-x, -y, z], E = [-x, y, -z], F = [x, y, -z];
+  const tris = [A, B, C, A, C, D, A, E, F, A, F, B, E, D, C, E, C, F, A, D, E, B, F, C];
+  const g = new BufferGeometry();
+  g.setAttribute("position", new Float32BufferAttribute(tris.flat(), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Faces planas (cada triângulo com a própria normal): cilindro e cone de poucos lados viram blocos. */
+function facetado(g: BufferGeometry): BufferGeometry {
+  const s = g.index ? g.toNonIndexed() : g;
+  s.deleteAttribute("normal");
+  s.computeVertexNormals();
+  return s;
+}
+
 /** Geometria da parte em coordenadas locais (sem posição nem giro; o tamanho já aplicado). */
 export function geometriaDaParte(p: Parte, detalhe = 1): BufferGeometry {
   const [sx, sy, sz] = p.s;
@@ -169,14 +189,19 @@ export function geometriaDaParte(p: Parte, detalhe = 1): BufferGeometry {
       return g;
     }
     case "cilindro": {
+      if (p.n && !p.rr) {
+        const g = new CylinderGeometry(0.5, 0.5, 1, p.n);
+        g.scale(sx, sy, sz);
+        return p.n <= 12 ? facetado(g) : g;
+      }
       const g = cilindroArredondado(sx / 2, sy, p.rr ?? 0, q(24));
       g.scale(1, 1, sz / sx);
       return g;
     }
     case "cone": {
-      const g = new ConeGeometry(0.5, 1, q(16));
+      const g = new ConeGeometry(0.5, 1, p.n ?? q(16));
       g.scale(sx, sy, sz);
-      return g;
+      return p.n && p.n <= 12 ? facetado(g) : g;
     }
     case "toro": {
       const tubo = Math.min(sz / 2, sx / 4);
@@ -202,5 +227,7 @@ export function geometriaDaParte(p: Parte, detalhe = 1): BufferGeometry {
     }
     case "plano":
       return new PlaneGeometry(sx, sy);
+    case "cunha":
+      return cunha(sx, sy, sz);
   }
 }

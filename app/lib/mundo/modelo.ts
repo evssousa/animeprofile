@@ -3,7 +3,8 @@
 // Puro (sem three): o servidor usa para validar, o 3D para desenhar.
 import { z } from "zod";
 
-export const FORMAS = ["caixa", "capsula", "esfera", "toro", "cone", "cilindro", "perfil", "forma", "plano"] as const;
+// "cunha" entrou no fim (visual do QG): a ordem não muda o que está salvo.
+export const FORMAS = ["caixa", "capsula", "esfera", "toro", "cone", "cilindro", "perfil", "forma", "plano", "cunha"] as const;
 export type Forma = (typeof FORMAS)[number];
 
 export const DESENHOS = ["estrela", "coracao", "gota", "lua", "nuvem", "folha", "onigiri", "petala", "raio"] as const;
@@ -33,6 +34,8 @@ export const parteSchema = z
     s: z.tuple([tamanho, tamanho, tamanho]),
     r: z.tuple([z.number(), z.number(), z.number()]).optional(), // graus
     rr: z.number().min(0).max(1.5).optional(),
+    /** Número de lados do cilindro e do cone (3 a 32; sem: 24, redondo). Ignorado nas outras formas. */
+    n: z.number().int().min(3).max(32).optional(),
     pts: z.array(z.tuple([z.number().min(0).max(3), z.number().min(-3).max(3)])).min(2).max(16).optional(),
     d: z.enum(DESENHOS).optional(),
     c: cor,

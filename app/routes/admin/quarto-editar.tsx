@@ -97,9 +97,12 @@ const slugDe = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
-const ROTULO_FORMA: Record<Forma, string> = { caixa: "Caixa", capsula: "Cápsula", esfera: "Esfera", toro: "Anel", cone: "Cone", cilindro: "Cilindro", perfil: "Perfil girado", forma: "Desenho", plano: "Plano (imagem)" };
+const ROTULO_FORMA: Record<Forma, string> = { caixa: "Bloco", capsula: "Cápsula", esfera: "Esfera", toro: "Anel", cone: "Cone", cilindro: "Cilindro", perfil: "Perfil girado", forma: "Desenho", plano: "Imagem (plano)", cunha: "Cunha" };
+/** Formas do visual do QG (botões grandes); as arredondadas ficam em "Mais formas". */
+const FORMAS_BLOCO: Forma[] = ["caixa", "cilindro", "cunha", "plano"];
+const FORMAS_MAIS: Forma[] = ["esfera", "capsula", "cone", "toro", "perfil", "forma"];
 const ROTULO_DESENHO: Record<string, string> = { estrela: "Estrela", coracao: "Coração", gota: "Gota", lua: "Lua", nuvem: "Nuvem", folha: "Folha", onigiri: "Onigiri", petala: "Pétala", raio: "Raio" };
-const ROTULO_ACAB: Record<string, string> = { toon: "Desenho", brilho: "Brilho", metal: "Metal", vidro: "Vidro", luz: "Luz (brilha no escuro)" };
+const ROTULO_ACAB: Record<string, string> = { toon: "Fosco", brilho: "Acetinado", metal: "Metal", vidro: "Vidro", luz: "Luz (brilha no escuro)" };
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
 const ROTULO_OSSO: Record<Osso, string> = {
@@ -117,7 +120,7 @@ const POS_NOVA: Partial<Record<Osso, [number, number, number]>> = {
 function parteNova(f: Forma, osso?: Osso): Parte {
   const n = parteBase(f);
   if (!osso) return n;
-  const pequena: [number, number, number] = f === "forma" ? [0.1, 0.1, 0.03] : f === "plano" ? [0.12, 0.12, 0.01] : [0.1, 0.1, 0.1];
+  const pequena: [number, number, number] = f === "forma" ? [0.1, 0.1, 0.03] : f === "plano" ? [0.12, 0.12, 0.01] : f === "caixa" ? [0.2, 0.2, 0.2] : [0.1, 0.1, 0.1];
   return { ...n, osso, p: POS_NOVA[osso] ?? [0, 0.1, 0], ...(f === "perfil" ? { s: [0.5, 0.5, 0.5] as [number, number, number] } : { s: pequena }) };
 }
 
@@ -125,9 +128,11 @@ function parteBase(f: Forma): Parte {
   const base = { p: [0, 0.25, 0] as [number, number, number], c: "cor1" };
   switch (f) {
     case "caixa":
-      return { f, ...base, s: [0.3, 0.3, 0.3], rr: 0.05 };
+      return { f, ...base, p: [0, 0.1, 0], s: [0.2, 0.2, 0.2] };
     case "cilindro":
-      return { f, ...base, s: [0.3, 0.3, 0.3], rr: 0.03 };
+      return { f, ...base, s: [0.3, 0.3, 0.3], n: 8 };
+    case "cunha":
+      return { f, ...base, p: [0, 0.1, 0], s: [0.3, 0.2, 0.3] };
     case "perfil":
       return { f, ...base, p: [0, 0, 0], s: [1, 1, 1], pts: [[0, 0], [0.12, 0.02], [0.15, 0.2], [0.1, 0.3]] };
     case "forma":
@@ -637,7 +642,15 @@ function Propriedades({ parte, roupa, onChange }: { parte: Parte; roupa: boolean
           </select>
         </Campo>
       )}
-      {(parte.f === "caixa" || parte.f === "cilindro") && (
+      {(parte.f === "cilindro" || parte.f === "cone") && (
+        <Campo rotulo="Lados">
+          <select value={parte.n ?? 0} onChange={(e) => onChange({ n: Number(e.target.value) || undefined, ...(Number(e.target.value) ? { rr: undefined } : {}) })} className={INPUT}>
+            <option value={0}>Redondo</option>
+            {[3, 4, 5, 6, 8, 10, 12, 16, 24, 32].map((n) => <option key={n} value={n}>{n} lados</option>)}
+          </select>
+        </Campo>
+      )}
+      {(parte.f === "caixa" || parte.f === "cilindro") && (parte.rr ?? 0) > 0 && (
         <label className="flex flex-col gap-1 text-[0.75rem] font-semibold text-ink-soft">
           Arredondado: {Math.round((parte.rr ?? 0) * 100)} cm
           <input type="range" min={0} max={Math.max(0.005, maxRr)} step={0.005} value={Math.min(parte.rr ?? 0, maxRr)} onChange={(e) => onChange({ rr: r3(Number(e.target.value)) })} className="accent-[var(--brand)]" />
@@ -675,9 +688,6 @@ function Propriedades({ parte, roupa, onChange }: { parte: Parte; roupa: boolean
           {ACABAMENTOS.map((a) => <option key={a} value={a}>{ROTULO_ACAB[a]}</option>)}
         </select>
       </Campo>
-      <label className="flex items-center gap-2 text-[0.85rem]">
-        <input type="checkbox" checked={parte.sc === false} onChange={(e) => onChange({ sc: e.target.checked ? false : undefined })} className="size-4 accent-[var(--brand)]" /> Sem contorno (peças finas e detalhes)
-      </label>
       {parte.f === "plano" && (
         <label className="flex items-center gap-2 text-[0.85rem]">
           <input type="checkbox" checked={Boolean(parte.img)} onChange={(e) => onChange({ img: e.target.checked ? true : undefined })} className="size-4 accent-[var(--brand)]" /> Mostra a imagem do item
@@ -724,19 +734,24 @@ function EditorPerfil({ pts, onChange }: { pts: [number, number][]; onChange: (p
 
 function NovaParte({ onEscolher, desabilitada }: { onEscolher: (f: Forma) => void; desabilitada: boolean }) {
   const [aberto, setAberto] = useState(false);
+  const botao = (f: Forma, grande: boolean) => (
+    <button key={f} type="button" onClick={() => (setAberto(false), onEscolher(f))} className={`flex flex-col items-center gap-1 rounded-lg border border-line text-[0.7rem] font-semibold text-ink-soft hover:border-brand/50 hover:text-ink ${grande ? "p-2" : "p-1.5"}`}>
+      <IconeForma f={f} />
+      {ROTULO_FORMA[f].split(" ")[0]}
+    </button>
+  );
   return (
     <div>
       <Botao icone={Plus} disabled={desabilitada} onClick={() => setAberto((a) => !a)} className="!h-9 w-full" aria-expanded={aberto}>
         Parte
       </Botao>
       {aberto && (
-        <div className="mt-2 grid grid-cols-3 gap-1.5">
-          {FORMAS.map((f) => (
-            <button key={f} type="button" onClick={() => (setAberto(false), onEscolher(f))} className="flex flex-col items-center gap-1 rounded-lg border border-line p-1.5 text-[0.7rem] font-semibold text-ink-soft hover:border-brand/50 hover:text-ink">
-              <IconeForma f={f} />
-              {ROTULO_FORMA[f].split(" ")[0]}
-            </button>
-          ))}
+        <div className="mt-2 flex flex-col gap-2">
+          <div className="grid grid-cols-4 gap-1.5">{FORMAS_BLOCO.map((f) => botao(f, true))}</div>
+          <details className="rounded-lg border border-line px-2 py-1.5">
+            <summary className="cursor-pointer text-[0.72rem] font-semibold text-ink-soft">Mais formas (arredondadas)</summary>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">{FORMAS_MAIS.map((f) => botao(f, false))}</div>
+          </details>
         </div>
       )}
     </div>
@@ -747,15 +762,16 @@ function IconeForma({ f }: { f: Forma }) {
   const st = { fill: "#f4a6c1", stroke: "#3a2a3a", strokeWidth: 2 };
   return (
     <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
-      {f === "caixa" && <rect x="6" y="8" width="20" height="16" rx="5" {...st} />}
+      {f === "caixa" && <><path d="M6 11 L16 6 L26 11 L16 16 Z" {...st} strokeLinejoin="round" /><path d="M6 11 V22 L16 27 V16 Z" {...st} fill="#e58fae" strokeLinejoin="round" /><path d="M26 11 V22 L16 27 V16 Z" {...st} fill="#c97597" strokeLinejoin="round" /></>}
+      {f === "cunha" && <><path d="M5 24 L16 28 L27 24 L27 10 Z" {...st} fill="#c97597" strokeLinejoin="round" /><path d="M5 24 L27 10 L16 6 Z" {...st} strokeLinejoin="round" /></>}
       {f === "capsula" && <rect x="11" y="4" width="10" height="24" rx="5" {...st} />}
       {f === "esfera" && <circle cx="16" cy="16" r="10" {...st} />}
       {f === "toro" && <><circle cx="16" cy="16" r="10" {...st} /><circle cx="16" cy="16" r="4" fill="white" stroke="#3a2a3a" strokeWidth="2" /></>}
       {f === "cone" && <path d="M16 5 L26 26 H6 Z" {...st} strokeLinejoin="round" />}
-      {f === "cilindro" && <><rect x="8" y="7" width="16" height="18" rx="3" {...st} /><ellipse cx="16" cy="8" rx="8" ry="3" {...st} /></>}
+      {f === "cilindro" && <><path d="M8 9 L12 6 H20 L24 9 V23 L20 26 H12 L8 23 Z" {...st} strokeLinejoin="round" /><path d="M8 9 L12 12 H20 L24 9" fill="none" stroke="#3a2a3a" strokeWidth="2" strokeLinejoin="round" /></>}
       {f === "perfil" && <path d="M10 26 Q8 18 12 12 Q14 8 12 6 H20 Q18 8 20 12 Q24 18 22 26 Z" {...st} />}
       {f === "forma" && <path d="M16 4 L19 12 L27 12 L21 17 L23 26 L16 21 L9 26 L11 17 L5 12 L13 12 Z" {...st} strokeLinejoin="round" />}
-      {f === "plano" && <rect x="7" y="5" width="18" height="22" rx="2" {...st} fill="#8ecae6" />}
+      {f === "plano" && <><rect x="6" y="7" width="20" height="18" rx="2" {...st} fill="#8ecae6" /><path d="M8 23 L14 15 L18 20 L21 17 L24 23 Z" fill="#4c8a5f" /></>}
     </svg>
   );
 }
@@ -1016,9 +1032,6 @@ function ArquivoGlb({ modelo, url, alvo, onArquivo, onGlb }: { modelo: Modelo; u
             </Botao>
           </div>
           <Trio rotulo="Deslocamento (m)" valor={g.desloc} min={-3} max={3} onChange={(desloc) => onGlb({ desloc })} />
-          <label className="flex items-center gap-2 text-[0.85rem]">
-            <input type="checkbox" checked={g.contorno} onChange={(e) => onGlb({ contorno: e.target.checked })} className="size-4 accent-[var(--brand)]" /> Contorno de desenho
-          </label>
           <p className="text-[0.72rem] text-ink-soft tabular-nums">
             {(() => {
               const c = caixaDoGlb(g);

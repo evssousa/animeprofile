@@ -104,3 +104,17 @@ describe("kit de móveis", () => {
     }
   });
 });
+
+describe("formas do visual do QG", () => {
+  const base = { v: 1, variantes: [{ nome: "A", cor1: "#ffffff" }] };
+  it("cunha é válida e ocupa a caixa", () => {
+    const r = lerModelo(JSON.stringify({ ...base, partes: [{ f: "cunha", p: [0, 0.1, 0], s: [0.3, 0.2, 0.4], c: "cor1" }] }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(caixaDoModelo(r.modelo)).toEqual({ min: [-0.15, 0, -0.2], max: [0.15, 0.2, 0.2] });
+  });
+  it("número de lados: 3 a 32", () => {
+    expect(lerModelo(JSON.stringify({ ...base, partes: [{ f: "cilindro", p: [0, 0, 0], s: [0.2, 0.2, 0.2], c: "cor1", n: 8 }] })).ok).toBe(true);
+    expect(lerModelo(JSON.stringify({ ...base, partes: [{ f: "cilindro", p: [0, 0, 0], s: [0.2, 0.2, 0.2], c: "cor1", n: 2 }] })).ok).toBe(false);
+    expect(lerModelo(JSON.stringify({ ...base, partes: [{ f: "caixa", p: [0, 0, 0], s: [0.2, 0.2, 0.2], c: "cor1", n: 6 }] })).ok).toBe(true);
+  });
+});
