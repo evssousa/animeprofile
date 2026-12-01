@@ -1,0 +1,726 @@
+// Montador de itens do mundo otaku (/admin/quarto/novo?tipo=movel e /admin/quarto/:id). Três colunas: dados do item,
+// palco 3D (parte por parte, clique escolhe) e lista de partes com as propriedades da escolhida. Ao salvar, valida,
+// grava e tira a foto da miniatura (sem piso, fundo transparente). Roupas entram na entrega 2.
+// docs/plano-quarto-otaku.md, Tela 2.
+import { lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { data, Link, redirect, useBlocker, useFetcher, useNavigate } from "react-router";
+import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, Copy, Home, ImagePlus, Minus, Moon, Plus, RotateCcw, RotateCw, Save, Sun, Sunset, Trash2, X, ZoomIn, ZoomOut, Crosshair } from "lucide-react";
+import type { Route } from "./+types/quarto-editar";
+import { Aviso, Botao, Confirmar, Selo } from "~/components/admin/ui";
+import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
+import type { ControleCena } from "~/components/mundo/3d/Cena";
+import { adminMeta } from "~/lib/admin-meta";
+import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, STATUS_ITEM, type Luz, type StatusItem } from "~/lib/mundo/categorias";
+import { ACABAMENTOS, DESENHOS, FORMAS, foraDoTamanho, lerModelo, type Forma, type Modelo, type Parte, type Ponto } from "~/lib/mundo/modelo";
+import { requireAdmin } from "~/server/auth/viewer.server";
+import { duplicarItem, obterItem, salvarItem, type ItemMundo } from "~/server/mundo/catalogo.server";
+
+const Montador3D = lazy(() => import("~/components/mundo/3d/Montador3D"));
+
+export const meta = ({ params }: Route.MetaArgs) => adminMeta(params.id ? "Editar item · Quarto otaku" : "Novo móvel · Quarto otaku");
+
+type Dados = Omit<ItemMundo, "id" | "updatedAt" | "model" | "thumbUrl"> & { id: number | null };
+
+const NOVO: Dados = {
+  id: null, slug: "", name: "", kind: "movel", slot: null, category: "decoracao", collection: null, placement: "chao", w: 1, d: 1, h: 2,
+  freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false,
+};
+const MODELO_NOVO: Modelo = {
+  v: 1,
+  variantes: [{ nome: "Rosa", cor1: "#f4a6c1", cor2: "#ffffff" }],
+  partes: [
+    { f: "caixa", p: [0, 0.2, 0], s: [0.42, 0.4, 0.42], rr: 0.08, c: "cor1" },
+    { f: "esfera", p: [0, 0.48, 0], s: [0.26, 0.2, 0.26], c: "cor2" },
+  ],
+};
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
+  if (!params.id) {
+    const tipo = new URL(request.url).searchParams.get("tipo");
+    return { item: null, roupa: tipo === "vestivel" };
+  }
+  const id = Number(params.id);
+  const item = Number.isInteger(id) && id > 0 ? await obterItem(id).catch(() => null) : null;
+  if (!item) throw data("Item não encontrado", { status: 404 });
+  return { item, roupa: item.kind === "vestivel" };
+}
+
+type Resp = { ok: boolean; msg: string; id?: number };
+
+export async function action({ request, params }: Route.ActionArgs): Promise<Resp | Response> {
+  await requireAdmin(request);
+  const f = await request.formData();
+  const intent = String(f.get("intent") ?? "");
+  try {
+    if (intent === "salvar") {
+      let dados: unknown;
+      try {
+        dados = JSON.parse(String(f.get("dados") ?? ""));
+      } catch {
+        return { ok: false, msg: "Envio inválido." };
+      }
+      const id = params.id ? Number(params.id) : undefined;
+      const r = await salvarItem(dados, id);
+      return r.ok ? { ok: true, msg: "Salvo.", id: r.id } : { ok: false, msg: r.erro };
+    }
+    if (intent === "duplicar" && params.id) {
+      const novo = await duplicarItem(Number(params.id));
+      return novo ? redirect(`/admin/quarto/${novo}`) : { ok: false, msg: "Item não encontrado." };
+    }
+    return { ok: false, msg: "Ação desconhecida." };
+  } catch (e) {
+    console.error(`[quarto] montador ${intent} falhou: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+    return { ok: false, msg: "Não deu para salvar agora. Tente de novo." };
+  }
+}
+
+const slugDe = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+
+const ROTULO_FORMA: Record<Forma, string> = { caixa: "Caixa", capsula: "Cápsula", esfera: "Esfera", toro: "Anel", cone: "Cone", cilindro: "Cilindro", perfil: "Perfil girado", forma: "Desenho", plano: "Plano (imagem)" };
+const ROTULO_DESENHO: Record<string, string> = { estrela: "Estrela", coracao: "Coração", gota: "Gota", lua: "Lua", nuvem: "Nuvem", folha: "Folha", onigiri: "Onigiri", petala: "Pétala", raio: "Raio" };
+const ROTULO_ACAB: Record<string, string> = { toon: "Desenho", brilho: "Brilho", metal: "Metal", vidro: "Vidro", luz: "Luz (brilha no escuro)" };
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
+
+function parteNova(f: Forma): Parte {
+  const base = { p: [0, 0.25, 0] as [number, number, number], c: "cor1" };
+  switch (f) {
+    case "caixa":
+      return { f, ...base, s: [0.3, 0.3, 0.3], rr: 0.05 };
+    case "cilindro":
+      return { f, ...base, s: [0.3, 0.3, 0.3], rr: 0.03 };
+    case "perfil":
+      return { f, ...base, p: [0, 0, 0], s: [1, 1, 1], pts: [[0, 0], [0.12, 0.02], [0.15, 0.2], [0.1, 0.3]] };
+    case "forma":
+      return { f, ...base, s: [0.3, 0.3, 0.06], d: "estrela" };
+    case "plano":
+      return { f, ...base, p: [0, 0.5, 0.05], s: [0.4, 0.5, 0.01], img: true, sc: false };
+    default:
+      return { f, ...base, s: [0.25, 0.25, 0.25] };
+  }
+}
+
+export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
+  const inicial = loaderData.item;
+  const [dados, setDados] = useState<Dados>(() => (inicial ? { ...inicial, id: inicial.id } : NOVO));
+  const [modelo, setModelo] = useState<Modelo>(() => inicial?.model ?? MODELO_NOVO);
+  const [sel, setSel] = useState<number | null>(null);
+  const [variante, setVariante] = useState(0);
+  const [luz, setLuz] = useState<Luz>("tarde");
+  const [semPiso, setSemPiso] = useState(false);
+  const [sujo, setSujo] = useState(false);
+  const [salvoEm, setSalvoEm] = useState<string | null>(null);
+  const [erroFoto, setErroFoto] = useState(false);
+  const [slugManual, setSlugManual] = useState(Boolean(inicial));
+  const controle = useRef<ControleCena>(null);
+  const salvar = useFetcher<Resp>();
+  const dup = useFetcher<Resp>();
+  const navigate = useNavigate();
+
+  const mudar = (p: Partial<Dados>) => {
+    setDados((d) => ({ ...d, ...p }));
+    setSujo(true);
+  };
+  const mudarModelo = (fn: (m: Modelo) => Modelo) => {
+    setModelo((m) => fn(m));
+    setSujo(true);
+  };
+  const mudarParte = (i: number, p: Partial<Parte>) => mudarModelo((m) => ({ ...m, partes: m.partes.map((q, k) => (k === i ? ({ ...q, ...p } as Parte) : q)) }));
+
+  const validacao = useMemo(() => lerModelo(modelo), [modelo]);
+  const fora = useMemo(() => (validacao.ok && dados.placement ? foraDoTamanho(modelo, { w: dados.w, d: dados.d, h: dados.h, placement: dados.placement }) : null), [validacao, modelo, dados.w, dados.d, dados.h, dados.placement]);
+  const problema = !validacao.ok ? validacao.erro : fora;
+
+  // Depois de salvar: foto da miniatura (sem piso) e, se for novo, vai para o endereço do item.
+  useEffect(() => {
+    const r = salvar.data;
+    if (salvar.state !== "idle" || !r?.ok || !r.id) return;
+    const id = r.id;
+    setSujo(false);
+    setSalvoEm(new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+    setSemPiso(true);
+    setSel(null);
+    let vivo = true;
+    const tirar = async () => {
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      controle.current?.centralizar();
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const png = controle.current?.foto();
+      if (vivo) setSemPiso(false);
+      if (png) {
+        try {
+          const blob = await (await fetch(png)).blob();
+          const fd = new FormData();
+          fd.set("arquivo", blob, `item-${id}.png`);
+          fd.set("tipo", "miniatura");
+          fd.set("id", String(id));
+          const resp = await fetch("/admin/quarto/imagem", { method: "POST", body: fd });
+          if (vivo) setErroFoto(!resp.ok);
+        } catch {
+          if (vivo) setErroFoto(true);
+        }
+      }
+      if (!dados.id) navigate(`/admin/quarto/${id}`, { replace: true });
+    };
+    void tirar();
+    return () => {
+      vivo = false;
+    };
+  }, [salvar.state, salvar.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const enviar = () => {
+    if (problema || salvar.state !== "idle") return;
+    salvar.submit({ intent: "salvar", dados: JSON.stringify({ ...dados, model: modelo, thumbUrl: undefined }) }, { method: "post" });
+  };
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        enviar();
+      }
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  });
+
+  useEffect(() => {
+    if (!sujo) return;
+    const aviso = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", aviso);
+    return () => window.removeEventListener("beforeunload", aviso);
+  }, [sujo]);
+  const bloqueio = useBlocker(({ currentLocation, nextLocation }) => sujo && currentLocation.pathname !== nextLocation.pathname);
+
+  if (loaderData.roupa) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Link to="/admin/quarto?tipo=vestivel" className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+          <ArrowLeft className="size-4" aria-hidden /> Catálogo
+        </Link>
+        <Aviso tom="info">O montador de roupas e acessórios chega na próxima entrega, junto com o boneco e o provador.</Aviso>
+      </div>
+    );
+  }
+
+  const parte = sel !== null ? modelo.partes[sel] : null;
+  const parede = dados.placement === "parede";
+  const v = modelo.variantes[variante] ?? modelo.variantes[0];
+
+  return (
+    <div className="flex flex-col gap-4 pb-24">
+      <div className="flex flex-wrap items-center gap-3">
+        <Link to="/admin/quarto" className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+          <ArrowLeft className="size-4" aria-hidden /> Catálogo
+        </Link>
+        <h1 className="text-[1.5rem] leading-tight font-extrabold tracking-[-0.02em]">{dados.name || "Novo móvel"}</h1>
+        <Selo tom={dados.status === "active" ? "ok" : dados.status === "hidden" ? "aviso" : "neutro"}>{ROTULO_STATUS[dados.status]}</Selo>
+      </div>
+      <p className="text-[0.8rem] text-ink-soft min-[1100px]:hidden">Fica melhor no computador.</p>
+      {salvar.data && !salvar.data.ok && <Aviso tom="erro">{salvar.data.msg}</Aviso>}
+      {erroFoto && <Aviso tom="aviso">Salvo, mas a miniatura não foi enviada. Salve de novo para tentar outra vez.</Aviso>}
+
+      <div className="grid gap-4 min-[1100px]:grid-cols-[260px_minmax(0,1fr)_300px]">
+        {/* Palco */}
+        <div className="flex flex-col gap-2 min-[1100px]:order-2">
+          <Palco
+            className="h-[320px] sm:h-[420px] min-[1100px]:h-[520px]"
+            sobre={
+              <>
+                <Sobreposicao className="top-3 left-3">
+                  {modelo.variantes.map((vv, i) => (
+                    <button key={i} type="button" title={vv.nome} aria-label={`Variante ${vv.nome}`} aria-pressed={variante === i} onClick={() => setVariante(i)} className={`size-7 rounded-full border-2 ${variante === i ? "border-white" : "border-transparent"}`} style={{ background: vv.cor2 ? `linear-gradient(135deg, ${vv.cor1} 50%, ${vv.cor2} 50%)` : vv.cor1 }} />
+                  ))}
+                </Sobreposicao>
+                <Sobreposicao className="top-3 right-3">
+                  <BotaoPalco rotulo="Dia" ativo={luz === "dia"} onClick={() => setLuz("dia")}><Sun className="size-4" /></BotaoPalco>
+                  <BotaoPalco rotulo="Tarde" ativo={luz === "tarde"} onClick={() => setLuz("tarde")}><Sunset className="size-4" /></BotaoPalco>
+                  <BotaoPalco rotulo="Noite" ativo={luz === "noite"} onClick={() => setLuz("noite")}><Moon className="size-4" /></BotaoPalco>
+                </Sobreposicao>
+                <Sobreposicao className="bottom-3 left-3">
+                  <BotaoPalco rotulo="Girar para a esquerda (Q)" onClick={() => controle.current?.girar(-30)}><RotateCcw className="size-4" /></BotaoPalco>
+                  <BotaoPalco rotulo="Girar para a direita (E)" onClick={() => controle.current?.girar(30)}><RotateCw className="size-4" /></BotaoPalco>
+                  <BotaoPalco rotulo="Aproximar" onClick={() => controle.current?.zoom(1.2)}><ZoomIn className="size-4" /></BotaoPalco>
+                  <BotaoPalco rotulo="Afastar" onClick={() => controle.current?.zoom(1 / 1.2)}><ZoomOut className="size-4" /></BotaoPalco>
+                  <BotaoPalco rotulo="Centralizar" onClick={() => controle.current?.centralizar()}><Crosshair className="size-4" /></BotaoPalco>
+                </Sobreposicao>
+                {problema && (
+                  <div role="alert" className="absolute right-3 bottom-16 left-3 z-10 flex items-center gap-2 rounded-xl bg-[#ff5a4f]/90 px-3 py-2 text-[0.82rem] font-semibold text-white">
+                    <AlertTriangle className="size-4 shrink-0" aria-hidden /> {problema}
+                  </div>
+                )}
+              </>
+            }
+          >
+            {validacao.ok && (
+              <Montador3D modelo={validacao.modelo} variante={variante} selecionada={sel} onEscolher={setSel} w={dados.w} d={dados.d} h={dados.h} parede={parede} imagem={dados.imageUrl} pontos={modelo.pontos} luz={luz} semPiso={semPiso} controle={controle} />
+            )}
+          </Palco>
+          <p className="text-[0.75rem] text-ink-soft">Clique numa parte para editar. Arraste para girar; role para aproximar.</p>
+        </div>
+
+        {/* Item */}
+        <div className="flex flex-col gap-3 min-[1100px]:order-1">
+          <Bloco titulo="Item">
+            <Campo rotulo="Nome">
+              <input value={dados.name} maxLength={80} onChange={(e) => mudar({ name: e.target.value, ...(slugManual ? {} : { slug: slugDe(e.target.value) }) })} className={INPUT} />
+            </Campo>
+            <Campo rotulo="Endereço">
+              <input value={dados.slug} maxLength={60} onChange={(e) => (setSlugManual(true), mudar({ slug: slugDe(e.target.value) }))} className={`${INPUT} font-mono text-[0.8rem]`} />
+            </Campo>
+            <Campo rotulo="Categoria">
+              <select value={dados.category} onChange={(e) => mudar({ category: e.target.value })} className={INPUT}>
+                {CATEGORIAS_MOVEL.map((c) => <option key={c.id} value={c.id}>{c.rotulo}</option>)}
+              </select>
+            </Campo>
+            <Campo rotulo="Colocação">
+              <div className="flex gap-1">
+                {(["chao", "parede"] as const).map((p) => (
+                  <button key={p} type="button" aria-pressed={dados.placement === p} onClick={() => mudar({ placement: p, ...(p === "parede" ? { d: 1, h: Math.max(dados.h, 4) } : {}) })} className={`h-9 flex-1 rounded-full border text-[0.82rem] font-semibold ${dados.placement === p ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft"}`}>
+                    {p === "chao" ? "Chão" : "Parede"}
+                  </button>
+                ))}
+              </div>
+            </Campo>
+            <div className="grid grid-cols-3 gap-2">
+              <Passo rotulo="Largura" valor={dados.w} min={1} max={8} onChange={(w) => mudar({ w })} />
+              {!parede && <Passo rotulo="Fundo" valor={dados.d} min={1} max={8} onChange={(d) => mudar({ d })} />}
+              <Passo rotulo={parede ? "Níveis" : "Altura"} valor={dados.h} min={1} max={12} onChange={(h) => mudar({ h })} />
+            </div>
+            <p className="text-[0.72rem] text-ink-soft">{parede ? "Na parede: largura em células de 0,5 m e altura em níveis de 0,25 m." : "Células de 0,5 m."}</p>
+            <Campo rotulo="Coleção">
+              <select value={dados.collection ?? ""} onChange={(e) => mudar({ collection: e.target.value || null })} className={INPUT}>
+                <option value="">Nenhuma</option>
+                {COLECOES.map((c) => <option key={c.id} value={c.id}>{c.rotulo}</option>)}
+              </select>
+            </Campo>
+            <ImagemPoster url={dados.imageUrl} onChange={(imageUrl) => mudar({ imageUrl })} />
+          </Bloco>
+          <Bloco titulo="Loja">
+            <div className="grid grid-cols-[1fr_auto] gap-2">
+              <Campo rotulo="Preço">
+                <input type="number" min={0} max={1000000} value={dados.price} onChange={(e) => mudar({ price: Math.max(0, Math.round(Number(e.target.value) || 0)) })} className={INPUT} />
+              </Campo>
+              <Campo rotulo="Moeda">
+                <select value={dados.currency} onChange={(e) => mudar({ currency: e.target.value as Dados["currency"] })} className={INPUT}>
+                  <option value="coins">AP Coins</option>
+                  <option value="rubis">Rubis</option>
+                </select>
+              </Campo>
+            </div>
+            <p className="text-[0.72rem] text-ink-soft">Vale quando a loja abrir.</p>
+            <label className="flex items-center gap-2 text-[0.85rem]">
+              <input type="checkbox" checked={dados.starter} onChange={(e) => mudar({ starter: e.target.checked })} className="size-4 accent-[var(--brand)]" /> Kit inicial (grátis para todos)
+            </label>
+            <Campo rotulo="Status">
+              <select value={dados.status} onChange={(e) => mudar({ status: e.target.value as StatusItem })} className={INPUT}>
+                {STATUS_ITEM.map((s) => <option key={s} value={s}>{ROTULO_STATUS[s]}</option>)}
+              </select>
+            </Campo>
+          </Bloco>
+          <Variantes modelo={modelo} ativa={variante} onAtiva={setVariante} onChange={mudarModelo} />
+          <Pontos pontos={modelo.pontos ?? []} onChange={(pontos) => mudarModelo((m) => ({ ...m, pontos: pontos.length ? pontos : undefined }))} />
+        </div>
+
+        {/* Partes */}
+        <div className="flex flex-col gap-3 min-[1100px]:order-3">
+          <Bloco titulo={`Partes (${modelo.partes.length}/80)`}>
+            <ul className="flex max-h-[300px] flex-col gap-0.5 overflow-y-auto">
+              {modelo.partes.map((p, i) => (
+                <li key={i}>
+                  <button type="button" onClick={() => setSel(i)} aria-pressed={sel === i} className={`flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-[0.82rem] ${sel === i ? "bg-brand-soft font-semibold" : "hover:bg-sunken"}`}>
+                    <span className="size-4 shrink-0 rounded-full border border-line" style={{ background: corVisivel(p.c, v) }} />
+                    <span className="min-w-0 flex-1 truncate">{i + 1}. {ROTULO_FORMA[p.f]}{p.f === "forma" && p.d ? ` · ${ROTULO_DESENHO[p.d]}` : ""}</span>
+                    {p.a && p.a !== "toon" && <span className="text-[0.7rem] text-ink-soft">{ROTULO_ACAB[p.a].split(" ")[0]}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <NovaParte desabilitada={modelo.partes.length >= 80} onEscolher={(f) => { mudarModelo((m) => ({ ...m, partes: [...m.partes, parteNova(f)] })); setSel(modelo.partes.length); }} />
+          </Bloco>
+          {parte && sel !== null && (
+            <Bloco
+              titulo={`Parte ${sel + 1}`}
+              acao={
+                <div className="flex gap-0.5">
+                  <Icone rotulo="Subir" disabled={sel === 0} onClick={() => { mudarModelo((m) => ({ ...m, partes: trocar(m.partes, sel, sel - 1) })); setSel(sel - 1); }}><ArrowUp className="size-4" /></Icone>
+                  <Icone rotulo="Descer" disabled={sel === modelo.partes.length - 1} onClick={() => { mudarModelo((m) => ({ ...m, partes: trocar(m.partes, sel, sel + 1) })); setSel(sel + 1); }}><ArrowDown className="size-4" /></Icone>
+                  <Icone rotulo="Duplicar parte" disabled={modelo.partes.length >= 80} onClick={() => { mudarModelo((m) => ({ ...m, partes: [...m.partes.slice(0, sel + 1), { ...parte, p: [r3(parte.p[0] + 0.05), parte.p[1], parte.p[2]] }, ...m.partes.slice(sel + 1)] })); setSel(sel + 1); }}><Copy className="size-4" /></Icone>
+                  <Icone rotulo="Apagar parte" disabled={modelo.partes.length <= 1} onClick={() => { mudarModelo((m) => ({ ...m, partes: m.partes.filter((_, k) => k !== sel) })); setSel(null); }}><Trash2 className="size-4" /></Icone>
+                </div>
+              }
+            >
+              <Propriedades parte={parte} onChange={(p) => mudarParte(sel, p)} />
+            </Bloco>
+          )}
+        </div>
+      </div>
+
+      {/* Barra de ações */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 py-3">
+          <Botao variante="primario" icone={Save} ocupado={salvar.state !== "idle" || semPiso} disabled={Boolean(problema)} onClick={enviar}>
+            Salvar
+          </Botao>
+          {dados.id && (
+            <>
+              <Botao icone={Home} href={`/admin/quarto/teste?item=${dados.id}`}>Testar no quarto</Botao>
+              <dup.Form method="post">
+                <input type="hidden" name="intent" value="duplicar" />
+                <Botao icone={Copy} type="submit" ocupado={dup.state !== "idle"}>Duplicar</Botao>
+              </dup.Form>
+            </>
+          )}
+          <Botao href="/admin/quarto">Voltar</Botao>
+          <span className="ml-auto text-[0.8rem] text-ink-soft">{sujo ? <Selo tom="aviso">Alterações não salvas</Selo> : salvoEm ? `Salvo às ${salvoEm}` : "Ctrl+S salva"}</span>
+        </div>
+      </div>
+
+      <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças deste item se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
+    </div>
+  );
+}
+
+const INPUT = "h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-[0.85rem] outline-none focus:border-ink-soft";
+
+function trocar<T>(lista: T[], a: number, b: number): T[] {
+  const n = [...lista];
+  [n[a], n[b]] = [n[b], n[a]];
+  return n;
+}
+
+function corVisivel(c: string, v: Modelo["variantes"][number]) {
+  if (c === "cor1") return v.cor1;
+  if (c === "cor2") return v.cor2 ?? v.cor1;
+  if (c === "cor3") return v.cor3 ?? v.cor2 ?? v.cor1;
+  if (c === "pele") return "#f7c6a3";
+  if (c === "cabelo") return "#3a2a3a";
+  return c;
+}
+
+function Bloco({ titulo, acao, children }: { titulo: string; acao?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2.5 rounded-[14px] border border-line bg-surface p-3.5">
+      <header className="flex items-center justify-between gap-2">
+        <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">{titulo}</h2>
+        {acao}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1 text-[0.75rem] font-semibold text-ink-soft">
+      {rotulo}
+      {children}
+    </label>
+  );
+}
+
+function Icone({ rotulo, children, ...resto }: { rotulo: string; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button type="button" title={rotulo} aria-label={rotulo} {...resto} className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken hover:text-ink disabled:opacity-35">
+      {children}
+    </button>
+  );
+}
+
+function Passo({ rotulo, valor, min, max, onChange }: { rotulo: string; valor: number; min: number; max: number; onChange: (n: number) => void }) {
+  return (
+    <div className="flex flex-col gap-1 text-[0.75rem] font-semibold text-ink-soft">
+      {rotulo}
+      <div className="flex h-9 items-center justify-between rounded-lg border border-line">
+        <button type="button" aria-label={`Menos ${rotulo.toLowerCase()}`} disabled={valor <= min} onClick={() => onChange(valor - 1)} className="grid h-full w-7 place-items-center disabled:opacity-30"><Minus className="size-3.5" /></button>
+        <span className="text-[0.9rem] text-ink tabular-nums">{valor}</span>
+        <button type="button" aria-label={`Mais ${rotulo.toLowerCase()}`} disabled={valor >= max} onClick={() => onChange(valor + 1)} className="grid h-full w-7 place-items-center disabled:opacity-30"><Plus className="size-3.5" /></button>
+      </div>
+    </div>
+  );
+}
+
+/** Número com passo de 1 cm (Shift: 0,5 cm). */
+function Num({ rotulo, valor, onChange, passo = 0.01, min, max }: { rotulo: string; valor: number; onChange: (n: number) => void; passo?: number; min?: number; max?: number }) {
+  const [texto, setTexto] = useState(String(valor));
+  useEffect(() => setTexto(String(valor)), [valor]);
+  const aplicar = (n: number) => {
+    if (!Number.isFinite(n)) return;
+    const lim = Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
+    onChange(r3(lim));
+  };
+  return (
+    <label className="flex min-w-0 flex-col gap-0.5 text-[0.7rem] font-semibold text-ink-soft">
+      {rotulo}
+      <input
+        type="number"
+        step={passo}
+        value={texto}
+        onChange={(e) => {
+          setTexto(e.target.value);
+          const n = Number(e.target.value.replace(",", "."));
+          if (e.target.value !== "" && Number.isFinite(n)) aplicar(n);
+        }}
+        onKeyDown={(e) => {
+          if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.shiftKey) {
+            e.preventDefault();
+            aplicar(valor + (e.key === "ArrowUp" ? 1 : -1) * passo * 0.5);
+          }
+        }}
+        className="h-8 w-full min-w-0 rounded-md border border-line bg-surface px-1.5 text-[0.8rem] text-ink tabular-nums outline-none focus:border-ink-soft"
+      />
+    </label>
+  );
+}
+
+function Trio({ rotulo, valor, onChange, passo, min, max }: { rotulo: string; valor: [number, number, number]; onChange: (v: [number, number, number]) => void; passo?: number; min?: number; max?: number }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-[0.75rem] font-semibold text-ink-soft">{rotulo}</span>
+      <div className="grid grid-cols-3 gap-1.5">
+        {(["x", "y", "z"] as const).map((eixo, i) => (
+          <Num key={eixo} rotulo={eixo} valor={valor[i]} passo={passo} min={min} max={max} onChange={(n) => onChange(valor.map((q, k) => (k === i ? n : q)) as [number, number, number])} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const CORES_RAPIDAS = ["cor1", "cor2", "cor3"] as const;
+
+function Propriedades({ parte, onChange }: { parte: Parte; onChange: (p: Partial<Parte>) => void }) {
+  const hex = parte.c.startsWith("#") ? parte.c : null;
+  const maxRr = Math.min(...parte.s) / 2;
+  return (
+    <div className="flex flex-col gap-3">
+      <Campo rotulo="Forma">
+        <select value={parte.f} onChange={(e) => { const f = e.target.value as Forma; const n = parteNova(f); onChange({ f, ...(f === "perfil" ? { pts: n.pts, s: [1, 1, 1] } : {}), ...(f === "forma" ? { d: parte.d ?? "estrela" } : {}), ...(f === "plano" ? { img: true } : {}) }); }} className={INPUT}>
+          {FORMAS.map((f) => <option key={f} value={f}>{ROTULO_FORMA[f]}</option>)}
+        </select>
+      </Campo>
+      {parte.f === "forma" && (
+        <Campo rotulo="Desenho">
+          <select value={parte.d ?? "estrela"} onChange={(e) => onChange({ d: e.target.value as Parte["d"] })} className={INPUT}>
+            {DESENHOS.map((d) => <option key={d} value={d}>{ROTULO_DESENHO[d]}</option>)}
+          </select>
+        </Campo>
+      )}
+      {(parte.f === "caixa" || parte.f === "cilindro") && (
+        <label className="flex flex-col gap-1 text-[0.75rem] font-semibold text-ink-soft">
+          Arredondado: {Math.round((parte.rr ?? 0) * 100)} cm
+          <input type="range" min={0} max={Math.max(0.005, maxRr)} step={0.005} value={Math.min(parte.rr ?? 0, maxRr)} onChange={(e) => onChange({ rr: r3(Number(e.target.value)) })} className="accent-[var(--brand)]" />
+        </label>
+      )}
+      {parte.f === "perfil" && <EditorPerfil pts={parte.pts ?? []} onChange={(pts) => onChange({ pts })} />}
+      <Trio rotulo="Posição (m)" valor={parte.p} min={-3} max={3} onChange={(p) => onChange({ p })} />
+      <Trio rotulo={parte.f === "perfil" ? "Escala" : "Tamanho (m)"} valor={parte.s} min={0.005} max={3} onChange={(s) => onChange({ s })} />
+      <Trio rotulo="Giro (graus)" valor={parte.r ?? [0, 0, 0]} passo={5} min={-360} max={360} onChange={(r) => onChange({ r: r.every((q) => q === 0) ? undefined : r })} />
+      <div className="flex flex-col gap-1">
+        <span className="text-[0.75rem] font-semibold text-ink-soft">Cor</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {CORES_RAPIDAS.map((c) => (
+            <button key={c} type="button" aria-pressed={parte.c === c} onClick={() => onChange({ c })} className={`h-8 rounded-full border px-2.5 text-[0.75rem] font-semibold ${parte.c === c ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft"}`}>
+              {c.replace("cor", "Cor ")}
+            </button>
+          ))}
+          <label className={`flex h-8 items-center gap-1.5 rounded-full border px-2 text-[0.75rem] font-semibold ${hex ? "border-brand" : "border-line"} text-ink-soft`}>
+            <input type="color" value={hex ?? "#ffffff"} onChange={(e) => onChange({ c: e.target.value })} className="size-5 cursor-pointer rounded-full border-0 bg-transparent p-0" aria-label="Cor fixa" />
+            Fixa
+          </label>
+        </div>
+        <p className="text-[0.7rem] text-ink-soft">Cor 1 a 3 mudam com a variante; “Fixa” é sempre a mesma.</p>
+      </div>
+      <Campo rotulo="Acabamento">
+        <select value={parte.a ?? "toon"} onChange={(e) => onChange({ a: e.target.value === "toon" ? undefined : (e.target.value as Parte["a"]) })} className={INPUT}>
+          {ACABAMENTOS.map((a) => <option key={a} value={a}>{ROTULO_ACAB[a]}</option>)}
+        </select>
+      </Campo>
+      <label className="flex items-center gap-2 text-[0.85rem]">
+        <input type="checkbox" checked={parte.sc === false} onChange={(e) => onChange({ sc: e.target.checked ? false : undefined })} className="size-4 accent-[var(--brand)]" /> Sem contorno (peças finas e detalhes)
+      </label>
+      {parte.f === "plano" && (
+        <label className="flex items-center gap-2 text-[0.85rem]">
+          <input type="checkbox" checked={Boolean(parte.img)} onChange={(e) => onChange({ img: e.target.checked ? true : undefined })} className="size-4 accent-[var(--brand)]" /> Mostra a imagem do item
+        </label>
+      )}
+    </div>
+  );
+}
+
+function EditorPerfil({ pts, onChange }: { pts: [number, number][]; onChange: (pts: [number, number][]) => void }) {
+  const maxR = Math.max(0.05, ...pts.map((p) => p[0]));
+  const ys = pts.map((p) => p[1]);
+  const y0 = Math.min(...ys, 0);
+  const y1 = Math.max(...ys, 0.05);
+  const esc = 100 / Math.max(maxR * 2, y1 - y0);
+  const caminho = (lado: 1 | -1) => pts.map(([r, y], i) => `${i ? "L" : "M"}${60 + lado * r * esc},${110 - (y - y0) * esc}`).join(" ");
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[0.75rem] font-semibold text-ink-soft">Contorno (raio, altura em m), de baixo para cima</span>
+      <div className="flex gap-2">
+        <svg viewBox="0 0 120 120" className="size-[120px] shrink-0 rounded-lg border border-line bg-sunken" aria-hidden>
+          <line x1="60" y1="0" x2="60" y2="120" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="3 3" />
+          <path d={caminho(1)} fill="none" stroke="#c2352b" strokeWidth="2" />
+          <path d={caminho(-1)} fill="none" stroke="#c2352b" strokeWidth="2" strokeOpacity="0.4" />
+        </svg>
+        <ol className="flex max-h-[120px] min-w-0 flex-1 flex-col gap-1 overflow-y-auto">
+          {pts.map(([r, y], i) => (
+            <li key={i} className="flex items-end gap-1">
+              <Num rotulo="r" valor={r} min={0} max={3} onChange={(n) => onChange(pts.map((p, k) => (k === i ? [n, p[1]] : p)))} />
+              <Num rotulo="y" valor={y} min={-3} max={3} onChange={(n) => onChange(pts.map((p, k) => (k === i ? [p[0], n] : p)))} />
+              <button type="button" aria-label={`Tirar ponto ${i + 1}`} disabled={pts.length <= 2} onClick={() => onChange(pts.filter((_, k) => k !== i))} className="grid size-8 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-sunken disabled:opacity-30">
+                <X className="size-3.5" />
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <Botao icone={Plus} disabled={pts.length >= 16} onClick={() => { const [r, y] = pts[pts.length - 1] ?? [0.1, 0]; onChange([...pts, [r, r3(y + 0.05)]]); }} className="!h-8 self-start">
+        Ponto
+      </Botao>
+    </div>
+  );
+}
+
+function NovaParte({ onEscolher, desabilitada }: { onEscolher: (f: Forma) => void; desabilitada: boolean }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <div>
+      <Botao icone={Plus} disabled={desabilitada} onClick={() => setAberto((a) => !a)} className="!h-9 w-full" aria-expanded={aberto}>
+        Parte
+      </Botao>
+      {aberto && (
+        <div className="mt-2 grid grid-cols-3 gap-1.5">
+          {FORMAS.map((f) => (
+            <button key={f} type="button" onClick={() => (setAberto(false), onEscolher(f))} className="flex flex-col items-center gap-1 rounded-lg border border-line p-1.5 text-[0.7rem] font-semibold text-ink-soft hover:border-brand/50 hover:text-ink">
+              <IconeForma f={f} />
+              {ROTULO_FORMA[f].split(" ")[0]}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function IconeForma({ f }: { f: Forma }) {
+  const st = { fill: "#f4a6c1", stroke: "#3a2a3a", strokeWidth: 2 };
+  return (
+    <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
+      {f === "caixa" && <rect x="6" y="8" width="20" height="16" rx="5" {...st} />}
+      {f === "capsula" && <rect x="11" y="4" width="10" height="24" rx="5" {...st} />}
+      {f === "esfera" && <circle cx="16" cy="16" r="10" {...st} />}
+      {f === "toro" && <><circle cx="16" cy="16" r="10" {...st} /><circle cx="16" cy="16" r="4" fill="white" stroke="#3a2a3a" strokeWidth="2" /></>}
+      {f === "cone" && <path d="M16 5 L26 26 H6 Z" {...st} strokeLinejoin="round" />}
+      {f === "cilindro" && <><rect x="8" y="7" width="16" height="18" rx="3" {...st} /><ellipse cx="16" cy="8" rx="8" ry="3" {...st} /></>}
+      {f === "perfil" && <path d="M10 26 Q8 18 12 12 Q14 8 12 6 H20 Q18 8 20 12 Q24 18 22 26 Z" {...st} />}
+      {f === "forma" && <path d="M16 4 L19 12 L27 12 L21 17 L23 26 L16 21 L9 26 L11 17 L5 12 L13 12 Z" {...st} strokeLinejoin="round" />}
+      {f === "plano" && <rect x="7" y="5" width="18" height="22" rx="2" {...st} fill="#8ecae6" />}
+    </svg>
+  );
+}
+
+function Variantes({ modelo, ativa, onAtiva, onChange }: { modelo: Modelo; ativa: number; onAtiva: (i: number) => void; onChange: (fn: (m: Modelo) => Modelo) => void }) {
+  const mudarV = (i: number, p: Partial<Modelo["variantes"][number]>) => onChange((m) => ({ ...m, variantes: m.variantes.map((v, k) => (k === i ? { ...v, ...p } : v)) }));
+  return (
+    <Bloco
+      titulo={`Variantes (${modelo.variantes.length}/6)`}
+      acao={
+        <Icone rotulo="Nova variante" disabled={modelo.variantes.length >= 6} onClick={() => { onChange((m) => ({ ...m, variantes: [...m.variantes, { ...m.variantes[m.variantes.length - 1], nome: `Cor ${m.variantes.length + 1}` }] })); onAtiva(modelo.variantes.length); }}>
+          <Plus className="size-4" />
+        </Icone>
+      }
+    >
+      {modelo.variantes.map((v, i) => (
+        <div key={i} className={`flex items-center gap-1.5 rounded-lg p-1 ${ativa === i ? "bg-sunken" : ""}`}>
+          <input value={v.nome} maxLength={30} onFocus={() => onAtiva(i)} onChange={(e) => mudarV(i, { nome: e.target.value })} aria-label={`Nome da variante ${i + 1}`} className="h-8 min-w-0 flex-1 rounded-md border border-line bg-surface px-2 text-[0.8rem] outline-none" />
+          {(["cor1", "cor2", "cor3"] as const).map((c) => (
+            <input key={c} type="color" value={v[c] ?? v.cor2 ?? v.cor1} onChange={(e) => (onAtiva(i), mudarV(i, { [c]: e.target.value }))} aria-label={`${c.replace("cor", "Cor ")} da variante ${v.nome}`} className="size-7 shrink-0 cursor-pointer rounded-full border border-line bg-transparent p-0" />
+          ))}
+          <button type="button" aria-label={`Tirar a variante ${v.nome}`} disabled={modelo.variantes.length <= 1} onClick={() => { onChange((m) => ({ ...m, variantes: m.variantes.filter((_, k) => k !== i) })); onAtiva(0); }} className="grid size-7 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-surface disabled:opacity-30">
+            <X className="size-3.5" />
+          </button>
+        </div>
+      ))}
+    </Bloco>
+  );
+}
+
+const ROTULO_PONTO: Record<Ponto["tipo"], string> = { sentar: "Sentar", deitar: "Deitar", usar: "Usar" };
+
+function Pontos({ pontos, onChange }: { pontos: Ponto[]; onChange: (p: Ponto[]) => void }) {
+  return (
+    <Bloco
+      titulo="Onde o boneco interage"
+      acao={
+        <Icone rotulo="Novo ponto" disabled={pontos.length >= 8} onClick={() => onChange([...pontos, { tipo: "sentar", p: [0, 0.4, 0], r: 0 }])}>
+          <Plus className="size-4" />
+        </Icone>
+      }
+    >
+      {pontos.length === 0 && <p className="text-[0.75rem] text-ink-soft">Nenhum. Camas, cadeiras e sofás precisam de um ponto para o boneco deitar ou sentar.</p>}
+      {pontos.map((p, i) => (
+        <div key={i} className="flex flex-col gap-1.5 rounded-lg border border-line p-2">
+          <div className="flex items-center gap-1.5">
+            <select value={p.tipo} onChange={(e) => onChange(pontos.map((q, k) => (k === i ? { ...q, tipo: e.target.value as Ponto["tipo"] } : q)))} className={`${INPUT} !h-8`} aria-label="Tipo do ponto">
+              {(["sentar", "deitar", "usar"] as const).map((t) => <option key={t} value={t}>{ROTULO_PONTO[t]}</option>)}
+            </select>
+            <button type="button" aria-label={`Tirar ponto ${i + 1}`} onClick={() => onChange(pontos.filter((_, k) => k !== i))} className="grid size-8 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-sunken">
+              <X className="size-3.5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-4 gap-1">
+            {(["x", "y", "z"] as const).map((eixo, k) => (
+              <Num key={eixo} rotulo={eixo} valor={p.p[k]} min={-3} max={3} onChange={(n) => onChange(pontos.map((q, j) => (j === i ? { ...q, p: q.p.map((c, m) => (m === k ? n : c)) as Ponto["p"] } : q)))} />
+            ))}
+            <Num rotulo="giro" valor={p.r} passo={15} min={-180} max={180} onChange={(n) => onChange(pontos.map((q, j) => (j === i ? { ...q, r: n } : q)))} />
+          </div>
+        </div>
+      ))}
+    </Bloco>
+  );
+}
+
+function ImagemPoster({ url, onChange }: { url: string | null; onChange: (u: string | null) => void }) {
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const enviar = async (arquivo: File) => {
+    setEnviando(true);
+    setErro(null);
+    try {
+      const fd = new FormData();
+      fd.set("arquivo", arquivo);
+      fd.set("tipo", "poster");
+      const r = await fetch("/admin/quarto/imagem", { method: "POST", body: fd });
+      const j = (await r.json()) as { url?: string; erro?: string };
+      if (j.url) onChange(j.url);
+      else setErro(j.erro ?? "Não deu para enviar.");
+    } catch {
+      setErro("Não deu para enviar.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+  return (
+    <div className="flex flex-col gap-1 text-[0.75rem] font-semibold text-ink-soft">
+      Imagem (pôster, quadro, tela)
+      <div className="flex items-center gap-2">
+        {url ? <img src={url} alt="" className="size-12 rounded-md border border-line object-cover" /> : <span className="grid size-12 place-items-center rounded-md border border-dashed border-line"><ImagePlus className="size-5" aria-hidden /></span>}
+        <label className={`inline-flex h-8 cursor-pointer items-center rounded-full border border-line px-3 text-[0.78rem] text-ink hover:bg-sunken ${enviando ? "opacity-50" : ""}`}>
+          {enviando ? "Enviando…" : url ? "Trocar" : "Enviar"}
+          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={enviando} onChange={(e) => { const a = e.target.files?.[0]; if (a) void enviar(a); e.target.value = ""; }} />
+        </label>
+        {url && <button type="button" onClick={() => onChange(null)} className="text-[0.75rem] text-ink-soft underline">Tirar</button>}
+      </div>
+      <p className="font-normal">Só arte própria ou com licença.</p>
+      {erro && <p className="text-brand dark:text-glow">{erro}</p>}
+    </div>
+  );
+}

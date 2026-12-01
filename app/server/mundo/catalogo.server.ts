@@ -1,0 +1,232 @@
+// Catálogo do mundo otaku (world_items): móveis e, na entrega 2, roupas. Sem regra de admin aqui dentro: as rotas
+// conferem (a entrega 5 reaproveita para o usuário). docs/plano-quarto-otaku.md.
+import { z } from "zod";
+import { exec, query, tx } from "~/server/db.server";
+import { CATEGORIAS_MOVEL, COLECOES, SLOTS, STATUS_ITEM, type StatusItem } from "~/lib/mundo/categorias";
+import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
+import { foraDoTamanho, lerModelo, type Modelo } from "~/lib/mundo/modelo";
+
+export type TipoItem = "movel" | "vestivel";
+
+export type ItemMundo = {
+  id: number;
+  slug: string;
+  name: string;
+  kind: TipoItem;
+  slot: string | null;
+  category: string;
+  collection: string | null;
+  placement: "chao" | "parede" | null;
+  w: number;
+  d: number;
+  h: number;
+  freeColors: boolean;
+  model: Modelo;
+  imageUrl: string | null;
+  thumbUrl: string | null;
+  price: number;
+  currency: "coins" | "rubis";
+  status: StatusItem;
+  starter: boolean;
+  updatedAt: string;
+};
+
+type Linha = {
+  id: number; slug: string; name: string; kind: string; slot: string | null; category: string; collection: string | null; placement: string | null;
+  w: number; d: number; h: number; free_colors: number; model: string; image_url: string | null; thumb_url: string | null; price: number; currency: string;
+  status: string; starter: number; updated_at: string;
+};
+
+const COLUNAS = "id, slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, updated_at";
+
+function deLinha(l: Linha): ItemMundo | null {
+  const m = lerModelo(l.model);
+  if (!m.ok) {
+    console.error(`[mundo] item ${l.id} com modelo inválido: ${m.erro}`);
+    return null;
+  }
+  return {
+    id: Number(l.id), slug: l.slug, name: l.name, kind: l.kind as TipoItem, slot: l.slot, category: l.category, collection: l.collection,
+    placement: (l.placement as ItemMundo["placement"]) ?? null, w: l.w, d: l.d, h: l.h, freeColors: Boolean(l.free_colors), model: m.modelo,
+    imageUrl: l.image_url, thumbUrl: l.thumb_url, price: l.price, currency: l.currency === "rubis" ? "rubis" : "coins",
+    status: (STATUS_ITEM as readonly string[]).includes(l.status) ? (l.status as StatusItem) : "draft", starter: Boolean(l.starter), updatedAt: l.updated_at,
+  };
+}
+
+export type FiltroCatalogo = { tipo: TipoItem; status?: StatusItem | "todos"; categoria?: string; colecao?: string; q?: string };
+
+export async function listarItens(f: FiltroCatalogo): Promise<{ itens: ItemMundo[]; contagem: Record<StatusItem | "todos", number>; porTipo: Record<TipoItem, number> }> {
+  const onde = ["kind = ?"];
+  const params: unknown[] = [f.tipo];
+  if (f.categoria) {
+    onde.push(f.tipo === "movel" ? "category = ?" : "slot = ?");
+    params.push(f.categoria);
+  }
+  if (f.colecao) {
+    onde.push("collection = ?");
+    params.push(f.colecao);
+  }
+  if (f.q?.trim()) {
+    onde.push("(name LIKE ? OR slug LIKE ?)");
+    const like = `%${f.q.trim().replace(/[%_\\]/g, "\\$&")}%`;
+    params.push(like, like);
+  }
+  const base = onde.join(" AND ");
+  const contas = await query<{ status: string; n: number }>(`SELECT status, COUNT(*) AS n FROM world_items WHERE ${base} GROUP BY status`, params);
+  const contagem = { todos: 0, draft: 0, active: 0, hidden: 0 } as Record<StatusItem | "todos", number>;
+  for (const c of contas) {
+    contagem[c.status as StatusItem] = Number(c.n);
+    contagem.todos += Number(c.n);
+  }
+  const tipos = await query<{ kind: string; n: number }>("SELECT kind, COUNT(*) AS n FROM world_items GROUP BY kind");
+  const porTipo = { movel: 0, vestivel: 0 } as Record<TipoItem, number>;
+  for (const t of tipos) if (t.kind === "movel" || t.kind === "vestivel") porTipo[t.kind] = Number(t.n);
+  const sts = f.status && f.status !== "todos" ? " AND status = ?" : "";
+  const linhas = await query<Linha>(`SELECT ${COLUNAS} FROM world_items WHERE ${base}${sts} ORDER BY sort_order, id LIMIT 500`, sts ? [...params, f.status] : params);
+  return { itens: linhas.map(deLinha).filter((i): i is ItemMundo => i !== null), contagem, porTipo };
+}
+
+export async function obterItem(id: number): Promise<ItemMundo | null> {
+  const [l] = await query<Linha>(`SELECT ${COLUNAS} FROM world_items WHERE id = ?`, [id]);
+  return l ? deLinha(l) : null;
+}
+
+/** Itens ativos e rascunhos de um tipo, para o montador e o quarto de teste (o painel vê rascunhos). */
+export async function itensParaTeste(tipo: TipoItem): Promise<ItemMundo[]> {
+  const linhas = await query<Linha>(`SELECT ${COLUNAS} FROM world_items WHERE kind = ? AND status <> 'hidden' ORDER BY sort_order, id`, [tipo]);
+  return linhas.map(deLinha).filter((i): i is ItemMundo => i !== null);
+}
+
+const slugRe = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const itemSchema = z
+  .object({
+    slug: z.string().trim().min(2).max(60).regex(slugRe, "Endereço só com letras minúsculas, números e hífens."),
+    name: z.string().trim().min(2, "Dê um nome ao item.").max(80),
+    kind: z.enum(["movel", "vestivel"]),
+    slot: z.enum(SLOTS.map((s) => s.id) as [string, ...string[]]).nullable(),
+    category: z.string().trim().min(1).max(20),
+    collection: z.enum(COLECOES.map((c) => c.id) as [string, ...string[]]).nullable(),
+    placement: z.enum(["chao", "parede"]).nullable(),
+    w: z.number().int().min(1).max(8),
+    d: z.number().int().min(1).max(8),
+    h: z.number().int().min(1).max(12),
+    freeColors: z.boolean(),
+    model: z.unknown(),
+    imageUrl: z.string().max(500).nullable(),
+    thumbUrl: z.string().max(500).nullable().optional(),
+    price: z.number().int().min(0).max(1_000_000),
+    currency: z.enum(["coins", "rubis"]),
+    status: z.enum(STATUS_ITEM),
+    starter: z.boolean(),
+  })
+  .superRefine((i, ctx) => {
+    if (i.kind === "movel") {
+      if (!i.placement) ctx.addIssue({ code: "custom", path: ["placement"], message: "Escolha chão ou parede." });
+      if (!CATEGORIAS_MOVEL.some((c) => c.id === i.category)) ctx.addIssue({ code: "custom", path: ["category"], message: "Categoria inválida." });
+    } else if (!i.slot) ctx.addIssue({ code: "custom", path: ["slot"], message: "Escolha onde a roupa vai (slot)." });
+    for (const u of [i.imageUrl, i.thumbUrl]) if (u && !u.startsWith("/media/")) ctx.addIssue({ code: "custom", path: ["imageUrl"], message: "Imagem precisa ser do próprio site." });
+  });
+export type DadosItem = z.infer<typeof itemSchema>;
+
+/** Valida tudo (campos, modelo e tamanho). Devolve o modelo já lido. */
+export function validarItem(dados: unknown): { ok: true; item: DadosItem; modelo: Modelo } | { ok: false; erro: string } {
+  const r = itemSchema.safeParse(dados);
+  if (!r.success) {
+    const i = r.error.issues[0];
+    return { ok: false, erro: i.message };
+  }
+  const m = lerModelo(r.data.model);
+  if (!m.ok) return { ok: false, erro: m.erro };
+  if (r.data.kind === "movel" && r.data.placement) {
+    const fora = foraDoTamanho(m.modelo, { w: r.data.w, d: r.data.d, h: r.data.h, placement: r.data.placement });
+    if (fora) return { ok: false, erro: fora };
+  }
+  return { ok: true, item: r.data, modelo: m.modelo };
+}
+
+export async function salvarItem(dados: unknown, id?: number): Promise<{ ok: true; id: number } | { ok: false; erro: string }> {
+  const v = validarItem(dados);
+  if (!v.ok) return v;
+  const i = v.item;
+  const [repetido] = await query<{ id: number }>("SELECT id FROM world_items WHERE slug = ? AND id <> ?", [i.slug, id ?? 0]);
+  if (repetido) return { ok: false, erro: "Já existe um item com esse endereço." };
+  const campos = [i.slug, i.name, i.kind, i.kind === "vestivel" ? i.slot : null, i.category, i.collection, i.kind === "movel" ? i.placement : null, i.w, i.d, i.h, i.freeColors ? 1 : 0, JSON.stringify(v.modelo), i.imageUrl, i.price, i.currency, i.status, i.starter ? 1 : 0];
+  if (id) {
+    const thumb = i.thumbUrl !== undefined ? ", thumb_url = ?" : "";
+    const r = await exec(
+      `UPDATE world_items SET slug = ?, name = ?, kind = ?, slot = ?, category = ?, collection = ?, placement = ?, w = ?, d = ?, h = ?, free_colors = ?, model = ?, image_url = ?, price = ?, currency = ?, status = ?, starter = ?${thumb} WHERE id = ?`,
+      thumb ? [...campos, i.thumbUrl, id] : [...campos, id],
+    );
+    return r.affected ? { ok: true, id } : { ok: false, erro: "Item não encontrado." };
+  }
+  const r = await exec(
+    "INSERT INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, price, currency, status, starter, thumb_url, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(t.sort_order), 0) + 1 FROM world_items t))",
+    [...campos, i.thumbUrl ?? null],
+  );
+  return { ok: true, id: r.insertId };
+}
+
+/** Grava só a miniatura (depois da foto tirada no navegador). */
+export async function salvarMiniatura(id: number, url: string): Promise<boolean> {
+  if (!url.startsWith("/media/")) return false;
+  return (await exec("UPDATE world_items SET thumb_url = ? WHERE id = ?", [url, id])).affected > 0;
+}
+
+export async function mudarStatus(id: number, status: StatusItem): Promise<boolean> {
+  if (!STATUS_ITEM.includes(status)) return false;
+  return (await exec("UPDATE world_items SET status = ? WHERE id = ?", [status, id])).affected > 0;
+}
+
+/** Cópia como rascunho, com endereço livre ("-2", "-3"...). */
+export async function duplicarItem(id: number): Promise<number | null> {
+  return tx(async (conn) => {
+    const [l] = await query<Linha & { sort_order: number }>(`SELECT ${COLUNAS}, sort_order FROM world_items WHERE id = ? FOR UPDATE`, [id], conn);
+    if (!l) return null;
+    const raiz = l.slug.replace(/-\d+$/, "");
+    const usados = new Set((await query<{ slug: string }>("SELECT slug FROM world_items WHERE slug LIKE ?", [`${raiz}%`], conn)).map((r) => r.slug));
+    let n = 2;
+    while (usados.has(`${raiz}-${n}`)) n++;
+    const r = await exec(
+      "INSERT INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', 0, ?)",
+      [`${raiz}-${n}`.slice(0, 60), `${l.name} (cópia)`.slice(0, 80), l.kind, l.slot, l.category, l.collection, l.placement, l.w, l.d, l.h, l.free_colors, l.model, l.image_url, l.thumb_url, l.price, l.currency, l.sort_order],
+      conn,
+    );
+    return r.insertId;
+  });
+}
+
+/** Só rascunho que nenhum lugar usa (e nenhum boneco veste). */
+export async function apagarItem(id: number): Promise<boolean> {
+  return tx(async (conn) => {
+    const [l] = await query<{ status: string }>("SELECT status FROM world_items WHERE id = ? FOR UPDATE", [id], conn);
+    if (!l || l.status !== "draft") return false;
+    const [uso] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM place_pieces WHERE item_id = ?", [id], conn);
+    if (Number(uso?.n) > 0) return false;
+    const [veste] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM avatars WHERE look LIKE ?", [`%"item":${id},%`], conn);
+    if (Number(veste?.n) > 0) return false;
+    return (await exec("DELETE FROM world_items WHERE id = ?", [id], conn)).affected > 0;
+  });
+}
+
+/** Importa o kit de móveis por slug (o que já existe fica como está). Devolve quantos entraram. */
+export async function importarKitMoveis(): Promise<number> {
+  const existentes = new Set((await query<{ slug: string }>("SELECT slug FROM world_items")).map((r) => r.slug));
+  let novos = 0;
+  let ordem = 0;
+  for (const k of KIT_MOVEIS) {
+    ordem++;
+    if (existentes.has(k.slug)) continue;
+    await exec(
+      "INSERT INTO world_items (slug, name, kind, category, collection, placement, w, d, h, model, price, currency, status, starter, sort_order) VALUES (?, ?, 'movel', ?, ?, ?, ?, ?, ?, ?, ?, 'coins', 'active', ?, ?)",
+      [k.slug, k.name, k.category, k.collection, k.placement, k.w, k.d, k.h, JSON.stringify(k.model), k.price, k.starter ? 1 : 0, ordem],
+    );
+    novos++;
+  }
+  return novos;
+}
+
+/** Itens sem miniatura (o montador tira as fotos em lote no navegador). */
+export async function semMiniatura(tipo: TipoItem): Promise<number[]> {
+  return (await query<{ id: number }>("SELECT id FROM world_items WHERE kind = ? AND thumb_url IS NULL ORDER BY sort_order, id", [tipo])).map((r) => Number(r.id));
+}

@@ -2,7 +2,7 @@
 // `pronto`: a tela existe. As demais abrem uma página "em construção" (rota coringa do painel) até serem feitas, na ordem
 // combinada com o dono (docs/plano-menus-logado.md): primeiro o que o recebimento de usuários exige, depois o resto.
 // Títulos no Google saiu (dono, 2026-12-01). Itens a reavaliar com o dono: Sistemas, Agendamentos (talvez não façam mais sentido) e
-// Quarto otaku (será refeito com three.js).
+// Quarto otaku: refeito em 3D (docs/plano-quarto-otaku.md).
 import {
   Activity,
   Album,
@@ -54,7 +54,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: "Notícias IA", href: "/admin/ai-news", icon: Bot, desc: "Motor de notícias por IA, autores e desempenho.", papeis: ADMIN, pronto: true },
       { label: "Artigos com IA", href: "/admin/artigos-ia", icon: PenLine, desc: "Rascunhos de artigos evergreen para revisar e publicar.", papeis: ADMIN, pronto: true },
       { label: "Quizzes", href: "/admin/quizzes", icon: Puzzle, desc: "Quiz de personalidade e de conhecimento, com página própria em /quiz.", papeis: ADMIN, pronto: true },
-      { label: "Quarto otaku", href: "/admin/quarto", icon: Sofa, desc: "Móveis da loja do quarto: imagem, tamanho, preço e teste no quarto.", papeis: ADMIN },
+      { label: "Quarto otaku", href: "/admin/quarto", icon: Sofa, desc: "Mundo otaku: móveis, roupas do boneco, provador e quarto de teste.", papeis: ADMIN, pronto: true },
       { label: "Redes sociais", href: "/admin/redes-sociais", icon: Share2, desc: "Carrossel, imagem vertical e legenda de cada notícia para Instagram e TikTok.", papeis: ADMIN },
       { label: "Blog dos usuários", href: "/admin/blog", icon: BookOpen, desc: "Posts de blog que podem virar artigos oficiais.", papeis: ADMIN },
       { label: "Categorias e tags", href: "/admin/categories", icon: FolderTree, desc: "Organização das notícias e artigos.", papeis: ADMIN },

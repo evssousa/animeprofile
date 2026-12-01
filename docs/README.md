@@ -70,7 +70,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Menus de quem está logado no formato do antigo: lateral, navbar, menu do usuário e barra lateral do `/admin` ([plano](plano-menus-logado.md)) | ⏳ plano pronto em 2026-11-19; 4 entregas na ordem; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Topo (navbar) mais rico para visitante e logado: busca com sugestões, "Agora", instalar o app, pílulas da equipe ([plano](plano-navbar.md)) | ⏳ plano pronto em 2026-11-19; 3 entregas, 15 passos, sem migration; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Telas reais do painel `/admin`: Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes; depois Agendamentos, Categorias e tags, Mídias ([plano](plano-telas-painel.md)) | ⏳ plano pronto em 2026-11-19: etapa 0 (segurança dos loaders do painel, **fazer primeiro**) + 6 telas, 29 passos, migrations 014–016; 10 perguntas ao dono (nenhuma bloqueia) |
-| 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | ❓ plano revisto em 2026-12-01 com a visão nova do dono: entregas 1 a 3 (31 passos, migration 023); perguntas 1 e 2 bloqueiam o começo, a 3 bloqueia o avatar |
+| 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | 🚧 **entrega 1 feita em 2026-12-01** (motor 3D, migration 023, catálogo, montador de móveis, kit de 24 móveis); faltam a 2 (avatar e provador) e a 3 (quarto de teste). Perguntas 1 a 3 respondidas: as recomendadas |
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | Economia e coleção: check-in, missões, níveis, figurinhas, loja, Premium | 💤 |
@@ -125,6 +125,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Quarto otaku: entrega 2 (avatar chibi e provador) e depois entrega 3 (quarto de teste)**, seguindo o
+  [plano-quarto-otaku.md](plano-quarto-otaku.md), passos 18 a 31. Antes, ver o retorno do dono sobre o visual da entrega 1.
 - **Importação dos usuários: FEITA em 2026-11-29** (as 5 etapas importadas na produção pelo dono e conferidas pelo
   relatório: 15.005 linhas do antigo, 14.576 gravadas, 330 puladas de propósito, 99 de contas que já não existiam; nenhuma
   tabela com diferença). **Única pendência: a limpeza da VPS em 2026-12-06** (procedimento em
@@ -242,14 +244,21 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     **Falta:** o dono conferir em produção logado.
 3b3. **Telas do painel, na ordem do dono (2026-11-19).** Primeiro o que o recebimento de usuários exige, depois o resto. Para cada tela, olhar antes
     como era no `animeprofile-old` (`src/routes/admin*.tsx`). Ordem: Painel (feito: Visitas) · Métricas · Posts · Notícias IA · Artigos com IA ·
-    Quizzes · ~~Títulos no Google~~ (retirado pelo dono em 2026-12-01) · Quarto otaku (refazer com three.js, como o QG) · Redes sociais ·
+    Quizzes · ~~Títulos no Google~~ (retirado pelo dono em 2026-12-01) · Quarto otaku (entrega 1 feita em 2026-12-01) · Redes sociais ·
     Blog dos usuários · Categorias e tags · Mídias · Denúncias · Bug reports · Eventos · Usuários · Segurança · Molduras · Emblemas · Figurinhas ·
     Níveis · Custos · Receita · Sistemas (provavelmente não precisa mais) · Agendamentos (talvez não) · E-mails.
     Código da barra em `app/lib/admin-nav.ts` (campo `pronto` marca as telas feitas).
     **Quarto otaku: plano revisto em 2026-12-01 ([plano-quarto-otaku.md](plano-quarto-otaku.md))** com a visão nova do dono (tema
     otaku, nada quadradão, avatar central, base para "metaverso"): entrega 1 (motor com traço de anime, migration 023, catálogo único,
     montador, kit de 24 móveis otaku), entrega 2 (avatar chibi com 10 slots, animações e provador, kit de 30 roupas) e entrega 3
-    (quarto de teste com o boneco andando, sentando e deitando). Começa depois das respostas 1 e 2 do dono (ou com as recomendadas).
+    (quarto de teste com o boneco andando, sentando e deitando). O dono respondeu "seguir com as recomendadas" (formas por código, desenho
+    animado, chibi). **Entrega 1 feita em 2026-12-01** (passos 1 a 17): three + @react-three/fiber (sem drei: OrbitControls e RoundedBox vêm de
+    `three/examples`); migration 023 (`world_items`, `places`, `place_pieces`, `avatars`); `app/lib/mundo/` (formato com zod, grade, categorias,
+    kit de 24 móveis, testes em `tests/mundo*.test.ts`); motor em `app/components/mundo/3d/` (formas arredondadas, desenhos extrudados, toon de 3 tons,
+    contorno por casca, partes fundidas por acabamento); catálogo `/admin/quarto` (abas, status, busca, categoria e coleção, importar kit, duplicar,
+    esconder/pôr à venda, apagar rascunho; miniaturas tiradas no navegador e salvas em `/media/mundo`); montador `/admin/quarto/novo` e `/:id`
+    (partes, propriedades, perfil girado, variantes, pontos de interação, imagem de pôster, Ctrl+S, aviso de sair sem salvar). O three só baixa nas
+    telas do quarto (~950 KB sem compressão). Provador e Quarto de teste ainda mostram "em construção" (entregas 2 e 3).
     **Posts (`/admin/posts`): feito em 2026-11-19** (passos 9 a 15 do plano): lista paginada com abas, filtros e exclusão de rascunhos; **editor completo**
     (`/admin/posts/novo` e `/admin/posts/:id`: Tiptap com título, H2/H3, negrito, itálico, sublinhado, link, listas, citação, imagem com legenda, YouTube, spoiler e "Ver HTML";
     capa e imagens enviadas para `/media/painel`; categorias e tags; palavra-chave e 4 checagens de SEO; checklist "Para publicar"; marcações ✍️; salvar rascunho, publicar,
@@ -327,10 +336,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** nada pendente (as 5 etapas
   foram importadas). Se quiser, conferir a aba **Relatório** em `/admin/importacao` e algumas fichas em `/admin/users`.
   Em 2026-12-06 o Claude apaga o pacote da VPS (o `.backup` do seu PC fica).
-- **Quarto otaku ([plano-quarto-otaku.md](plano-quarto-otaku.md)), antes de começar:** responder as perguntas 1 e 2 do fim do
-  plano (itens com formas arredondadas montadas por código ou modelos `.glb`; traço de desenho animado com contorno ou de brinquedo
-  de vinil) e, antes do avatar, a 3 (boneco chibi de 2,5 cabeças ou de 4). Sem resposta, sigo com as recomendadas (formas por
-  código, desenho animado, chibi).
+- **Quarto otaku, entrega 1:** em `/admin/quarto`, clicar em "Importar kit", esperar as miniaturas e abrir alguns móveis no
+  montador (trocar variante, mexer numa parte, salvar). Dizer o que mudar no visual antes de eu seguir para o boneco (entrega 2).
 - **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
   Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 

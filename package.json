@@ -17,6 +17,7 @@
     "@react-router/dev": "^8.5.1",
     "@react-router/express": "^8.5.1",
     "@react-router/node": "^8.5.1",
+    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.2.2",
     "@tiptap/extension-image": "^3.34.0",
     "@tiptap/extension-placeholder": "^3.34.0",
@@ -39,6 +40,7 @@
     "sanitize-html": "^2.18.2",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.2.2",
+    "three": "^0.187.0",
     "typescript": "^5.9.3",
     "vite": "^8.0.3",
     "zod": "^4.6.7"
@@ -51,6 +53,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@types/sanitize-html": "^2.16.2",
+    "@types/three": "^0.187.0",
     "image-size": "^2.1.0",
     "mysql-memory-server": "^1.13.0",
     "vitest": "^5.1.0"
