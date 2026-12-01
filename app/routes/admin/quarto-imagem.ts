@@ -7,6 +7,7 @@ import type { Route } from "./+types/quarto-imagem";
 import { isImageBytes, MediaError, saveOwnMedia } from "~/server/content/media-import.server";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { salvarMiniatura } from "~/server/mundo/catalogo.server";
+import { salvarFotoLugar } from "~/server/mundo/lugares.server";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -20,7 +21,8 @@ export async function action({ request }: Route.ActionArgs) {
     return falha("Envio inválido.");
   }
   const arquivo = form.get("arquivo");
-  const tipo = form.get("tipo") === "miniatura" ? "miniatura" : "poster";
+  const t = form.get("tipo");
+  const tipo = t === "miniatura" || t === "lugar" ? t : "poster";
   const id = Number(form.get("id")) || 0;
   if (!(arquivo instanceof File)) return falha("Escolha uma imagem.");
   if (arquivo.size > MAX_BYTES) return falha("Imagem muito grande: até 4 MB.", 413);
@@ -31,7 +33,13 @@ export async function action({ request }: Route.ActionArgs) {
     if ((meta.pages ?? 1) > 1) return falha("Imagem animada não é aceita aqui.");
     const chave = createHash("sha1").update(bytes).digest("hex").slice(0, 24);
     let url: string;
-    if (tipo === "miniatura") {
+    if (tipo === "lugar") {
+      // foto do quarto-modelo: 960 px (e 640 px), transparente em volta do quarto
+      const principal = await sharp(bytes).resize({ width: 960, height: 960, fit: "inside", withoutEnlargement: true }).webp({ quality: 82, alphaQuality: 85 }).toBuffer();
+      const mini = await sharp(bytes).resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: true }).webp({ quality: 78, alphaQuality: 80 }).toBuffer();
+      url = await saveOwnMedia("mundo", chave, principal, mini);
+      if (!id || !(await salvarFotoLugar(id, url))) return falha("Quarto-modelo não encontrado.", 404);
+    } else if (tipo === "miniatura") {
       const principal = await sharp(bytes).resize({ width: 512, height: 512, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 85, alphaQuality: 90 }).toBuffer();
       url = await saveOwnMedia("mundo", chave, principal);
       if (id && !(await salvarMiniatura(id, url))) return falha("Item não encontrado.", 404);

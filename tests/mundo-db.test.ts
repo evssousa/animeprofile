@@ -5,7 +5,7 @@ import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { apagarItem, duplicarItem, importarKitMoveis, importarKitVestiveis, listarItens, mudarStatus, obterItem, salvarItem, salvarMiniatura } from "~/server/mundo/catalogo.server";
 import { obterBonecoTeste, salvarBonecoTeste } from "~/server/mundo/avatares.server";
-import { obterLugarTeste, salvarLugar } from "~/server/mundo/lugares.server";
+import { apagarModelo, copiarLugar, criarModelo, listarModelos, mudarStatusModelo, obterLugarPainel, obterLugarTeste, salvarFotoLugar, salvarLugar } from "~/server/mundo/lugares.server";
 import { ESTILO_PADRAO } from "~/lib/mundo/lugar";
 import { lookPadrao, vestir } from "~/lib/mundo/avatar";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
@@ -130,5 +130,42 @@ describe("quarto de teste", () => {
     const [lua] = await query<{ id: number }>("SELECT id FROM world_items WHERE slug = 'luminaria-lua'");
     await mudarStatus(Number(lua.id), "hidden");
     expect(await salvarLugar(l.id, { w: 12, d: 10, estilo, pecas: [...pecas, { item: Number(lua.id), surface: "chao", x: 9, y: 9, rot: 0, variant: 0 }] }, 1)).toMatchObject({ ok: false });
+  });
+});
+
+describe("quartos-modelo", () => {
+  it("cria, salva com nome, copia do teste, duplica, muda estado e apaga", async () => {
+    const teste = await obterLugarTeste();
+    expect(await obterLugarPainel(teste.id, "modelo")).toBeNull(); // o teste não é modelo
+    const id = await criarModelo();
+    const m = await obterLugarPainel(id, "modelo");
+    expect(m).toMatchObject({ kind: "modelo", status: "draft", w: 10, version: 0, pecas: [] });
+    expect(await obterLugarPainel(id, "teste")).toBeNull();
+    // salvar com meta: nome curto é recusado, nome bom grava junto
+    const lay = { w: 8, d: 8, estilo: ESTILO_PADRAO, pecas: [] };
+    expect(await salvarLugar(id, lay, 0, { name: "x", description: null, status: "active" })).toMatchObject({ ok: false });
+    expect(await salvarLugar(id, lay, 0, { name: "Quarto da maga", description: "Com estrelas", status: "active" })).toEqual({ ok: true, version: 1 });
+    expect(await obterLugarPainel(id, "modelo")).toMatchObject({ name: "Quarto da maga", description: "Com estrelas", status: "active", w: 8 });
+    // a partir do quarto de teste (que tem peças)
+    const n = teste.pecas.length;
+    expect(n).toBeGreaterThan(0);
+    const doTeste = await copiarLugar(teste.id, { kind: "modelo", name: "Modelo de teste" });
+    expect((await obterLugarPainel(doTeste!, "modelo"))?.pecas).toHaveLength(n);
+    // copiar um modelo para o teste substitui o teste e sobe a versão
+    await copiarLugar(id, teste.id);
+    const t2 = await obterLugarTeste();
+    expect(t2.pecas).toHaveLength(0);
+    expect(t2.w).toBe(8);
+    expect(t2.version).toBe(teste.version + 1);
+    expect(await salvarFotoLugar(id, "/media/mundo/q.webp")).toBe(true);
+    expect(await salvarFotoLugar(teste.id, "/media/mundo/q.webp")).toBe(false);
+    expect(await mudarStatusModelo(doTeste!, "active")).toBe(true);
+    const lista = await listarModelos();
+    expect(lista.map((x) => x.name)).toEqual(["Quarto da maga", "Modelo de teste"]);
+    expect(lista[1]).toMatchObject({ status: "active", pecas: n });
+    expect(lista[0].thumbUrl).toBe("/media/mundo/q.webp");
+    expect(await apagarModelo(doTeste!)).toBe(true);
+    expect(await apagarModelo(teste.id)).toBe(false); // o teste não se apaga por aqui
+    expect(await listarModelos()).toHaveLength(1);
   });
 });

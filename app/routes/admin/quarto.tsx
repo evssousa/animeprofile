@@ -3,7 +3,7 @@
 // Miniaturas que faltam são fotografadas no navegador (3D por lazy). docs/plano-quarto-otaku.md, Tela 1.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Form, Link, useFetcher, useRevalidator, useSearchParams } from "react-router";
-import { Camera, Coins, Copy, Download, EyeOff, Gem, Home, Loader2, MoreVertical, Pencil, Plus, Search, Shirt, ShoppingBag, Sofa, Trash2 } from "lucide-react";
+import { Camera, Coins, LayoutGrid, Copy, Download, EyeOff, Gem, Home, Loader2, MoreVertical, Pencil, Plus, Search, Shirt, ShoppingBag, Sofa, Trash2 } from "lucide-react";
 import type { Route } from "./+types/quarto";
 import { Abas, Aviso, Botao, Cabecalho, Confirmar, Selo, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
@@ -143,6 +143,9 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
             </Botao>
             <Botao icone={Home} href="/admin/quarto/teste">
               Quarto de teste
+            </Botao>
+            <Botao icone={LayoutGrid} href="/admin/quarto/modelos">
+              Quartos-modelo
             </Botao>
           </>
         }

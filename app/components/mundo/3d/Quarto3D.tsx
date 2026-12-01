@@ -38,6 +38,10 @@ export type PropsQuarto3D = {
   acenar: number;
   seguir: boolean;
   controle?: Ref<ControleCena>;
+  /** Canvas que pode ser fotografado (quarto-modelo). */
+  foto?: boolean;
+  /** Só o quarto e as peças (sem grade, fantasma, destaque, marca nem boneco), para a foto. */
+  limpo?: boolean;
 };
 
 const VERDE = "#4cc98f";
@@ -47,7 +51,7 @@ const ROSA = "#ff9a90";
 type Ordem = { id: number; passos: [number, number][]; fim?: { pos: [number, number, number]; rotY: number; anim: Anim } };
 
 export default function Quarto3D(props: PropsQuarto3D) {
-  const { w, d, walls, estilo, itens, pecas, modo, sel, mao, onColocar, onMover, onSelecionar, look, vestiveis, acenar, seguir, controle } = props;
+  const { w, d, walls, estilo, itens, pecas, modo, sel, mao, onColocar, onMover, onSelecionar, look, vestiveis, acenar, seguir, controle, foto = false, limpo = false } = props;
   const L = w * CELULA;
   const P = d * CELULA;
   const grade = useMemo(() => new Map<number, ItemGrade>([...itens].map(([id, i]) => [id, i])), [itens]);
@@ -230,8 +234,8 @@ export default function Quarto3D(props: PropsQuarto3D) {
   const ghost = naMao && itemNaMao && alvo ? { peca: alvo, item: itemNaMao, b: posicaoDaPeca(alvo, itemNaMao, alturaAlvo) } : null;
 
   return (
-    <Cena alvo={[L / 2, 0.6, P / 2]} extensao={Math.max(L, P) * 1.12} luz={estilo.luz} inicio={[8, 7, 8]} sempre controle={controle} travado={arrasto !== null} seguir={seguirRef}>
-      <Lugar w={w} d={d} chao={estilo.chao} parede={estilo.parede} grade={modo === "decorar"} />
+    <Cena alvo={[L / 2, 0.6, P / 2]} extensao={Math.max(L, P) * 1.12} luz={estilo.luz} inicio={[8, 7, 8]} sempre foto={foto} controle={controle} travado={arrasto !== null} seguir={seguirRef}>
+      <Lugar w={w} d={d} chao={estilo.chao} parede={estilo.parede} grade={modo === "decorar" && !limpo} />
 
       {/* planos de clique: chão e paredes */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[L / 2, 0.001, P / 2]} onPointerMove={mover("chao")} onClick={cliqueChao}>
@@ -268,11 +272,11 @@ export default function Quarto3D(props: PropsQuarto3D) {
 
       <Pecas pecas={pecas} itens={itens} pular={pular} onToque={toquePeca} />
 
-      {escolhida && itemEscolhido && (
+      {escolhida && itemEscolhido && !limpo && (
         <Destaque peca={escolhida} item={itemEscolhido} altura={alturaEscolhida} onDown={(e) => toquePeca(sel!, e, "down")} />
       )}
 
-      {ghost && (
+      {ghost && !limpo && (
         <>
           <group position={ghost.b.pos} rotation={[0, ghost.b.rotY, 0]}>
             <ItemSolto modelo={ghost.item.model} variante={ghost.peca.variant} chave={`m${ghost.item.id}`} imagem={ghost.item.imageUrl} cores={ghost.peca.colors} contorno={valido ? ROSA : VERMELHO} />
@@ -281,8 +285,8 @@ export default function Quarto3D(props: PropsQuarto3D) {
         </>
       )}
 
-      <Passeante look={look} vestiveis={vestiveis} ordem={ordem} pos={pos} acenar={acenar} bloq={bloq} w={w} d={d} modo={modo} />
-      {marca && modo === "passear" && <Marca key={marca.id} x={marca.x} z={marca.z} />}
+      {!limpo && <Passeante look={look} vestiveis={vestiveis} ordem={ordem} pos={pos} acenar={acenar} bloq={bloq} w={w} d={d} modo={modo} />}
+      {marca && modo === "passear" && !limpo && <Marca key={marca.id} x={marca.x} z={marca.z} />}
     </Cena>
   );
 }
