@@ -766,6 +766,11 @@ Migrations com os próximos números livres.
 | B6 | Cadastro novo + Segurança + Turnstile | `/cadastro` com confirmação de e-mail; Turnstile no cadastro e no "esqueci"; tela Segurança (cadastros suspeitos, `blocked_email_domains`, tentativas, registro do painel) e tela E-mails |
 | B7 | Google (fase 3) | OAuth com PKCE; reconhece pelo `sub` de `user_identities`, depois pelo e-mail confirmado; cliente OAuth do dono |
 
+**Quarto otaku já pronto atrás do login (entrega 5 do [plano-quarto-otaku.md](plano-quarto-otaku.md), 2026-12-01):** na B2,
+`obterUsuarioLogado` (`app/server/auth/usuario.server.ts`, hoje `return null`) passa a ler a sessão, e `/quarto` e `/quarto/avatar`
+começam a funcionar (já estão em `no-store`); na B4, o perfil usa `avatars.face_url` (rosto do boneco) para quem não tem foto; na B5,
+tirar o `soon` do "Quarto Otaku" em `app/lib/nav.ts` e pôr "Meu avatar" (`/quarto/avatar`) no `USER_MENU` (atualizar `tests/nav.test.ts`).
+
 **Regras de cache da Parte B (não esquecer):** nenhuma página pública chama `getViewer`; as rotas de conta (`aceite`,
 `perfil`, `configuracoes`, `esqueci-senha`, `redefinir-senha`, `confirmar-email`, `cadastro`) entram na regex
 `no-store` + `noindex` do `server-app.js` **antes** de ganhar `loader` com sessão.

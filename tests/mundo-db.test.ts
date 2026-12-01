@@ -7,6 +7,9 @@ import { apagarItem, duplicarItem, importarKitMoveis, importarKitVestiveis, list
 import { obterBonecoTeste, salvarBonecoTeste } from "~/server/mundo/avatares.server";
 import { apagarModelo, copiarLugar, criarModelo, listarModelos, mudarStatusModelo, obterLugarPainel, obterLugarTeste, salvarFotoLugar, salvarLugar } from "~/server/mundo/lugares.server";
 import { ESTILO_PADRAO } from "~/lib/mundo/lugar";
+import { criarQuartoDoUsuario, darItem, inventarioDoUsuario, obterQuartoDoUsuario, opcoesIniciais, resumoMundo, salvarQuartoDoUsuario, tirarItem, usuarioParaPrevia } from "~/server/mundo/usuario.server";
+import { obterBonecoDoUsuario, salvarBonecoDoUsuario, salvarRostoDoUsuario } from "~/server/mundo/avatares.server";
+import { itensParaUsuario } from "~/server/mundo/catalogo.server";
 import { lookPadrao, vestir } from "~/lib/mundo/avatar";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
@@ -167,5 +170,82 @@ describe("quartos-modelo", () => {
     expect(await apagarModelo(doTeste!)).toBe(true);
     expect(await apagarModelo(teste.id)).toBe(false); // o teste não se apaga por aqui
     expect(await listarModelos()).toHaveLength(1);
+  });
+});
+
+describe("mundo do usuário", () => {
+  const U = "11111111-2222-3333-4444-555555555555";
+  const slug = async (s: string) => Number((await query<{ id: number }>("SELECT id FROM world_items WHERE slug = ?", [s]))[0].id);
+
+  it("prévia só com usuário existente e não excluído", async () => {
+    await exec("INSERT INTO users (id, email) VALUES (?, 'a@b.c'), ('99999999-2222-3333-4444-555555555555', 'x@b.c')", [U]);
+    await exec("INSERT INTO profiles (id, username, display_name) VALUES (?, 'sakura', 'Sakura')", [U]);
+    await exec("UPDATE users SET status = 'excluido' WHERE id = '99999999-2222-3333-4444-555555555555'");
+    expect(await usuarioParaPrevia(U)).toMatchObject({ id: U, nome: "Sakura", username: "sakura" });
+    expect(await usuarioParaPrevia("99999999-2222-3333-4444-555555555555")).toBeNull();
+    expect(await usuarioParaPrevia("nao-e-id")).toBeNull();
+    expect(JSON.stringify(await usuarioParaPrevia(U))).not.toContain("@");
+  });
+
+  it("primeira visita: quarto pronto só com itens do kit; um quarto por usuário", async () => {
+    // modelo pronto com só item do kit inicial
+    const cama = await slug("cama-onigiri");
+    const pufe = await slug("pufe-slime");
+    const m1 = await criarModelo();
+    await salvarLugar(m1, { w: 10, d: 10, estilo: ESTILO_PADRAO, pecas: [{ item: cama, surface: "chao", x: 0, y: 0, rot: 0, variant: 0 }] }, 0, { name: "Só kit", description: null, status: "active" });
+    const m2 = await criarModelo();
+    await salvarLugar(m2, { w: 10, d: 10, estilo: ESTILO_PADRAO, pecas: [{ item: pufe, surface: "chao", x: 0, y: 0, rot: 0, variant: 0 }] }, 0, { name: "Com loja", description: null, status: "active" });
+    const ops = (await opcoesIniciais()).map((o) => o.id);
+    expect(ops).toContain(m1);
+    expect(ops).not.toContain(m2);
+    expect(await obterQuartoDoUsuario(U)).toBeNull();
+    expect(await criarQuartoDoUsuario(U, m2)).toMatchObject({ ok: false });
+    const r = await criarQuartoDoUsuario(U, m1);
+    expect(r.ok).toBe(true);
+    expect(await criarQuartoDoUsuario(U, null)).toEqual(r); // não cria outro
+    const q = await obterQuartoDoUsuario(U);
+    expect(q).toMatchObject({ kind: "quarto", w: 10 });
+    expect(q?.pecas).toHaveLength(1);
+  });
+
+  it("salvar o quarto respeita posse, tamanho e versão", async () => {
+    const cama = await slug("cama-onigiri");
+    const pufe = await slug("pufe-slime");
+    const P = (item: number, x: number) => ({ item, surface: "chao", x, y: 6, rot: 0, variant: 0 });
+    const base = { w: 10, d: 10, estilo: ESTILO_PADRAO };
+    expect(await salvarQuartoDoUsuario(U, { ...base, pecas: [P(pufe, 0)] }, 0)).toEqual({ ok: false, erro: "Você não tem “Pufe de slime”." });
+    expect(await salvarQuartoDoUsuario(U, { ...base, w: 14, d: 14, pecas: [] }, 0)).toMatchObject({ ok: false, erro: expect.stringMatching(/Tamanho/) });
+    expect(await darItem(U, pufe, 2)).toEqual({ ok: true });
+    expect(await darItem(U, cama)).toMatchObject({ ok: false, erro: expect.stringMatching(/kit inicial/) });
+    expect(await salvarQuartoDoUsuario(U, { ...base, pecas: [P(pufe, 0), P(pufe, 1), P(pufe, 2)] }, 0)).toEqual({ ok: false, erro: "Você tem 2 de “Pufe de slime” e o quarto usa 3." });
+    expect(await salvarQuartoDoUsuario(U, { ...base, pecas: [P(pufe, 0), P(pufe, 1), P(cama, 3), P(cama, 6)] }, 0)).toEqual({ ok: true, version: 1 });
+    // tirar do inventário não arranca o que está posto
+    expect(await tirarItem(U, pufe)).toBe(true);
+    expect(await tirarItem(U, pufe)).toBe(true);
+    expect(await inventarioDoUsuario(U)).toEqual([]);
+    expect(await salvarQuartoDoUsuario(U, { ...base, pecas: [P(pufe, 0), P(pufe, 1)] }, 1)).toEqual({ ok: true, version: 2 });
+    expect(await salvarQuartoDoUsuario(U, { ...base, pecas: [P(pufe, 0), P(pufe, 1), P(pufe, 2)] }, 2)).toMatchObject({ ok: false });
+    expect(await salvarQuartoDoUsuario(U, { ...base, pecas: [] }, 1)).toMatchObject({ ok: false, conflito: true });
+    // a gaveta do usuário: kit sem limite e o que ele tem
+    await darItem(U, pufe);
+    const gaveta = await itensParaUsuario("movel", U);
+    expect(gaveta.find((i) => i.id === pufe)?.qtd).toBe(1);
+    expect(gaveta.find((i) => i.id === cama)?.qtd).toBeNull();
+  });
+
+  it("boneco do usuário com posse, versão e retrato", async () => {
+    const camiseta = await slug("camiseta");
+    const yukata = await slug("yukata");
+    expect(await obterBonecoDoUsuario(U)).toMatchObject({ version: 0, faceUrl: null });
+    expect(await salvarBonecoDoUsuario(U, vestir(lookPadrao(), "inteiro", { item: yukata, variante: 0 }), 0)).toEqual({ ok: false, erro: "Você não tem “Yukata”." });
+    const look = vestir(lookPadrao(), "cima", { item: camiseta, variante: 1 });
+    expect(await salvarBonecoDoUsuario(U, look, 0)).toEqual({ ok: true, version: 1 });
+    expect(await salvarBonecoDoUsuario(U, look, 0)).toMatchObject({ ok: false, conflito: true });
+    expect(await salvarRostoDoUsuario(U, "/media/mundo/rosto.webp")).toBe(true);
+    expect(await salvarRostoDoUsuario(U, "https://x/y.webp")).toBe(false);
+    const r = await resumoMundo(U);
+    expect(r.boneco?.faceUrl).toBe("/media/mundo/rosto.webp");
+    expect(r.quarto).toMatchObject({ w: 10, pecas: 2 });
+    expect(r.inventario.map((i) => i.qty)).toEqual([1]);
   });
 });

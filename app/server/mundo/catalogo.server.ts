@@ -7,6 +7,7 @@ import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { problemaDaRoupa } from "~/lib/mundo/avatar";
 import { problemaDoTampo } from "~/lib/mundo/tampo";
+import type { InfoPosse } from "~/lib/mundo/posse";
 import { lerGlb } from "~/lib/mundo/glb";
 import { caminhoDoModelo } from "~/server/content/media-import.server";
 import { readFile } from "node:fs/promises";
@@ -261,6 +262,8 @@ export async function apagarItem(id: number): Promise<boolean> {
     if (Number(uso?.n) > 0) return false;
     const [veste] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM avatars WHERE look LIKE ?", [`%"item":${id},%`], conn);
     if (Number(veste?.n) > 0) return false;
+    const [tem] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM world_inventory WHERE item_id = ?", [id], conn);
+    if (Number(tem?.n) > 0) return false;
     return (await exec("DELETE FROM world_items WHERE id = ?", [id], conn)).affected > 0;
   });
 }
@@ -297,6 +300,33 @@ export async function importarKitVestiveis(): Promise<number> {
     novos++;
   }
   return novos;
+}
+
+/** Itens que o usuário pode usar: kit inicial ativo (sem limite: `qtd` null) e os do inventário dele (com a `qtd`). */
+export async function itensParaUsuario(tipo: TipoItem, userId: string): Promise<(ItemMundo & { qtd: number | null })[]> {
+  const linhas = await query<Linha & { qty: number | null }>(
+    `SELECT ${COLUNAS.split(", ").map((c) => `w.${c}`).join(", ")}, inv.qty FROM world_items w LEFT JOIN world_inventory inv ON inv.item_id = w.id AND inv.user_id = ? WHERE w.kind = ? AND w.status = 'active' AND (w.starter = 1 OR inv.qty IS NOT NULL) ORDER BY w.sort_order, w.id`,
+    [userId, tipo],
+  );
+  return linhas.flatMap((l) => {
+    const i = deLinha(l);
+    return i ? [{ ...i, qtd: i.starter ? null : Number(l.qty ?? 0) }] : [];
+  });
+}
+
+/** Nome, kit inicial e status dos itens (para a regra de posse). */
+export async function infoPosse(ids: number[]): Promise<Map<number, InfoPosse>> {
+  const m = new Map<number, InfoPosse>();
+  if (!ids.length) return m;
+  const linhas = await query<{ id: number; name: string; starter: number; status: string }>(`SELECT id, name, starter, status FROM world_items WHERE id IN (${ids.map(() => "?").join(",")})`, ids);
+  for (const l of linhas) m.set(Number(l.id), { nome: l.name, starter: Boolean(l.starter), status: (STATUS_ITEM as readonly string[]).includes(l.status) ? (l.status as StatusItem) : "draft" });
+  return m;
+}
+
+/** Itens que dá para "dar" a um usuário pelo painel (à venda e fora do kit inicial). */
+export async function itensParaDar(): Promise<{ id: number; name: string; kind: TipoItem; thumbUrl: string | null }[]> {
+  const linhas = await query<{ id: number; name: string; kind: string; thumb_url: string | null }>("SELECT id, name, kind, thumb_url FROM world_items WHERE status = 'active' AND starter = 0 ORDER BY kind, sort_order, id");
+  return linhas.map((l) => ({ id: Number(l.id), name: l.name, kind: l.kind === "vestivel" ? "vestivel" : "movel", thumbUrl: l.thumb_url }));
 }
 
 /** Itens sem miniatura (o montador tira as fotos em lote no navegador). */

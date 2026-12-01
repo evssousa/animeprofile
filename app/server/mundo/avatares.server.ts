@@ -3,7 +3,8 @@
 // docs/plano-quarto-otaku.md, "Avatar" e Tela 3.
 import { exec, query, tx } from "~/server/db.server";
 import { conferirLook, lerLook, lookPadrao, type Look } from "~/lib/mundo/avatar";
-import { itensParaTeste } from "./catalogo.server";
+import { conferirPosseLook } from "~/lib/mundo/posse";
+import { infoPosse, itensParaTeste, obterItem, type ItemMundo } from "./catalogo.server";
 
 export type Boneco = { look: Look; version: number };
 
@@ -37,4 +38,54 @@ export async function salvarBonecoTeste(valor: unknown, version: number): Promis
     await exec("UPDATE avatars SET look = ?, version = version + 1 WHERE id = ?", [json, atual.id], conn);
     return { ok: true, version: version + 1 };
   });
+}
+
+// ---------- Boneco de cada usuário (entrega 5) ----------
+
+/** Boneco do usuário; sem linha ainda (ou visual inválido), o padrão na versão 0. */
+export async function obterBonecoDoUsuario(userId: string): Promise<Boneco & { faceUrl: string | null }> {
+  const [l] = await query<{ look: string; version: number; face_url: string | null }>("SELECT look, version, face_url FROM avatars WHERE user_id = ?", [userId]);
+  if (!l) return { look: lookPadrao(), version: 0, faceUrl: null };
+  const r = lerLook(l.look);
+  if (!r.ok) console.error(`[mundo] boneco de ${userId} com visual inválido: ${r.erro}`);
+  return { look: r.ok ? r.look : lookPadrao(), version: Number(l.version), faceUrl: l.face_url };
+}
+
+/** Grava o visual do usuário: confere slots e variantes (como o de teste) e a posse (o que já estava vestido continua valendo). */
+export async function salvarBonecoDoUsuario(userId: string, valor: unknown, version: number): Promise<ResultadoSalvar> {
+  const r = lerLook(valor);
+  if (!r.ok) return { ok: false, erro: r.erro };
+  const antes = (await obterBonecoDoUsuario(userId)).look;
+  const usados = [...new Set([...Object.values(r.look.slots), ...Object.values(antes.slots)].flatMap((p) => (p ? [p.item] : [])))];
+  const catalogo = await itensParaTeste("vestivel");
+  const extras = (await Promise.all(usados.filter((id) => !catalogo.some((c) => c.id === id)).map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "vestivel");
+  const problema = conferirLook(r.look, [...catalogo, ...extras]);
+  if (problema) return { ok: false, erro: problema };
+  const posse = new Map((await query<{ item_id: number; qty: number }>("SELECT item_id, qty FROM world_inventory WHERE user_id = ?", [userId])).map((x) => [Number(x.item_id), Number(x.qty)]));
+  const semPosse = conferirPosseLook(r.look, await infoPosse(usados), posse, antes);
+  if (semPosse) return { ok: false, erro: semPosse };
+  const json = JSON.stringify(r.look);
+  const conflito = { ok: false as const, erro: "Este boneco mudou em outra aba. Recarregue a página.", conflito: true };
+  try {
+    return await tx(async (conn) => {
+      const [atual] = await query<{ id: number; version: number }>("SELECT id, version FROM avatars WHERE user_id = ? FOR UPDATE", [userId], conn);
+      if (!atual) {
+        if (version !== 0) return conflito;
+        await exec("INSERT INTO avatars (user_id, look, version) VALUES (?, ?, 1)", [userId, json], conn);
+        return { ok: true as const, version: 1 };
+      }
+      if (Number(atual.version) !== version) return conflito;
+      await exec("UPDATE avatars SET look = ?, version = version + 1 WHERE id = ?", [json, atual.id], conn);
+      return { ok: true as const, version: version + 1 };
+    });
+  } catch (e) {
+    if ((e as { code?: string })?.code === "ER_DUP_ENTRY") return conflito;
+    throw e;
+  }
+}
+
+/** Retrato do rosto do boneco (tirado no navegador ao salvar). */
+export async function salvarRostoDoUsuario(userId: string, url: string): Promise<boolean> {
+  if (!url.startsWith("/media/mundo/")) return false;
+  return (await exec("UPDATE avatars SET face_url = ? WHERE user_id = ?", [url, userId])).affected > 0;
 }

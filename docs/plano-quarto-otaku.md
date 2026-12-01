@@ -276,12 +276,13 @@ CREATE TABLE IF NOT EXISTS avatars (
 | **2** | **Avatar:** corpo chibi, ossos, rosto, animações, montador de **roupas** (com manequim), provador `/admin/quarto/avatar`, kit de 30 vestíveis | entrega 1 | **agora** |
 | **3** | **Quarto de teste com o boneco:** colocar móveis, cores do quarto, dia/tarde/noite, boneco anda, senta, deita e acena | 1 e 2 | **agora** |
 | **4** | Itens em cima de tampos, `.glb` para itens especiais, quartos-modelo (vitrine do painel) | 3 | **agora** (pedido do dono em 2026-12-01; 3 fatias: tampos → quartos-modelo → `.glb`) |
-| 5 | `/quarto` e "Meu avatar" do usuário, inventário, kit inicial grátis, avatar no perfil (foto do rosto gerada) | **contas** | Parte B das contas |
+| 5 | `/quarto` e "Meu avatar" do usuário, inventário, kit inicial grátis, avatar no perfil (foto do rosto gerada) | contas **importadas** (já estão); o login só para abrir ao público | **agora, com prévia no painel** (decisão do dono em 2026-12-01: tudo pronto atrás do login fechado + "ver como" no `/admin`; 5 fatias, passos 63 a 91) |
 | 6 | Visitar quartos, curtidas, vitrine dos melhores | contas | depois da 5 |
 | 7 | Loja (AP Coins/Rubis), coleções por temporada, compensação aos antigos | **economia** | fase da economia |
 | 8 | "Metaverso": praça, eventos, lojas, outros jogadores | tudo acima | futuro, plano próprio |
 
-Este plano detalha as entregas **1 a 4** (a 4 na seção "Entrega 4: tampos, .glb e quartos-modelo", passos 32 a 62).
+Este plano detalha as entregas **1 a 5** (a 4 na seção "Entrega 4: tampos, .glb e quartos-modelo", passos 32 a 62; a 5 na
+seção "Entrega 5: quarto e boneco do usuário (com prévia no painel)", passos 63 a 91).
 
 ## Arquivos afetados
 
@@ -986,6 +987,463 @@ Nenhuma bloqueia; sem resposta, o executor segue com a recomendada.
    (**recomendado**: nada de dependência nova no servidor) ou (b) o servidor comprime sozinho (mais uma dependência e mais CPU na VPS)?
 3. **Quartos-modelo "Prontos":** servem só de vitrine no painel por enquanto (**recomendado**); na entrega 5 decidimos se o usuário
    pode "começar com um quarto pronto" a partir deles.
+
+### Entrega 5: quarto e boneco do usuário (com prévia no painel)
+
+Planejada em 2026-12-01 (planejador). **Decisão do dono (2026-12-01): "Fazer agora, com prévia".** O login de usuários
+continua fechado (decisão de 2026-11-29, Parte B do [plano-contas-fase2.md](plano-contas-fase2.md)); esta entrega deixa o
+quarto e o boneco de cada usuário **prontos atrás do login fechado** e dá ao administrador uma **prévia "ver como"** no painel,
+que grava de verdade no quarto e no boneco do usuário escolhido. Quando a Parte B abrir o login, as rotas públicas já funcionam.
+
+#### Objetivo
+
+Cada um dos 171 usuários importados passa a ter (sob demanda) um quarto otaku, um boneco e um inventário. O admin abre a ficha
+de qualquer usuário em `/admin/users/:id`, entra em "Ver quarto como ele" / "Ver avatar como ele" e usa **as mesmas telas que o
+usuário vai usar**, com as mesmas regras do servidor (só itens que ele tem).
+
+#### Contexto (o que existe e o que muda)
+
+- **Contas:** `users` (016), `profiles` (017, `avatar_url` = foto importada), `wallets` (019) estão no banco. O administrador
+  entra pelas variáveis `ADMIN_*` e **não tem linha em `users`**: `getViewer` devolve `{ id: "admin" }`
+  (`app/server/auth/viewer.server.ts`). Nenhum usuário consegue entrar hoje.
+- **Mundo:** `places` (`user_id` nulo = painel; `kind` `teste|modelo`), `place_pieces`, `avatars` (`UNIQUE user_id`, o de teste
+  tem `user_id NULL`), `world_items.starter` (kit inicial: 12 móveis e 7 roupas). Servidor sem regra de admin dentro
+  (`app/server/mundo/*.server.ts`); editor de lugar em `app/components/mundo/EditorLugar.tsx`; provador em
+  `app/routes/admin/quarto-avatar.tsx`.
+- **Quarto do site antigo: não existe no banco novo.** A importação enxuta (decisão de 2026-11-29 em [decisoes.md](decisoes.md))
+  deixou de fora `otaku_rooms`, `room_*` e pets; `legacy_rows` ficou sem uso. Os dados só estão no `.backup` do PC do dono.
+  Consequência: nesta entrega **não há nada a converter nem a mostrar** do quarto antigo; a compensação em AP Coins (entrega 7)
+  terá de ler o `.backup` (anotado nos riscos).
+- **Rotas públicas:** `/quarto` está em `ACCOUNT_PENDING` (`app/routes.ts`) → "volta em breve" (200, `noindex`, cache de 60 s
+  da CDN). `/u/:username` e `/perfil` também (o perfil público é a entrega B4 da Parte B).
+- **Cache:** `server-app.js` põe `no-store` + `noindex` só em `/admin`, `/api`, `/login`, `/sair` (com `.data`). Regra da Parte B:
+  rota que lê sessão entra nessa regex **antes** de ganhar loader com sessão.
+
+#### Decisões desta entrega (recomendadas; o dono costuma aceitar)
+
+**Dados por usuário**
+
+- **Quarto:** `places` com `user_id = <id>`, `kind = 'quarto'`, nome "Meu quarto". **Um por usuário nesta entrega** (os extras
+  são da entrega 7), garantido no servidor (transação com `SELECT ... FROM users WHERE id = ? FOR UPDATE` antes de criar), sem
+  `UNIQUE` no banco (a 7 vai permitir vários).
+- **Criado na primeira visita, com escolha:** se ainda não há quarto, a tela mostra "Escolha como começar": até 3
+  **quartos-modelo "Prontos" que só usam itens do kit inicial ativos** (calculado no servidor; um modelo com item comprável não
+  aparece) + "Começar do zero". Se nenhum modelo serve, o quarto vazio é criado direto, sem a tela. Resolve a pergunta 3 da
+  entrega 4 ("começar com um quarto pronto").
+- **Tamanho do quarto do usuário:** só 8, 10 ou 12 (quadrado), paredes `fundo,esq` fixas. Os três grátis (pergunta 2).
+- **Boneco:** `avatars.user_id = <id>`; sem linha = visual padrão na versão 0; o primeiro salvar cria a linha (corrida entre
+  abas → erro de chave única vira "mudou em outra aba").
+- **Inventário: tabela nova agora (migration 025, `world_inventory`)**, mesmo sem loja. Por quê: a regra de posse precisa
+  existir desde o primeiro salvar do usuário (senão a entrega 7 teria de reabrir tudo), e o admin precisa testar a posse com
+  itens que não são do kit. Uma linha por usuário e item, com `qty` (móveis podem ter várias cópias; roupa usa 1). O kit inicial
+  **não** entra na tabela: é sempre disponível, sem limite de cópias.
+- **Regra de posse (servidor, função pura em `app/lib/mundo/posse.ts`):** para cada item usado, conta as cópias `n` e exige
+  `n ≤ limite`, onde `limite = ∞` se o item é `starter` e `active`; senão `limite = max(qty no inventário, cópias que já estavam
+  salvas neste quarto)`. Item `draft` nunca entra (só fica se já estava, até `antes`). Assim: tirar um item do kit inicial ou do
+  inventário **não arranca** o que o usuário já tinha posto; só impede pôr mais. Boneco: a mesma regra com `n = 1` por slot e
+  `antes` = o item que já estava vestido naquele slot.
+- **Dar e tirar itens pelo painel:** a ficha do usuário ganha "Dar item" (origem `painel`) e "Tirar 1". Serve para testar agora,
+  para suporte e, na entrega 7, para a compensação. Tirar não mexe no quarto (regra acima).
+- **Foto do rosto:** ao salvar o boneco, o navegador tira um **retrato** (Canvas escondido de 512 px, rosto de frente, fundo
+  transparente) e envia; o servidor grava WebP 256 px + 96 px em `/media/mundo/` e guarda em `avatars.face_url` (coluna nova da
+  025). Uso agora: ficha do usuário no painel e a tela "Meu avatar". Uso na B4: o perfil público mostra a foto importada
+  (`profiles.avatar_url`) e, **quem não tem foto, o rosto do boneco**; a escolha "usar meu boneco como foto" vai para
+  `/configuracoes` (pergunta 3).
+- **Sem foto do quarto do usuário nesta entrega** (`preserveDrawingBuffer` custa GPU e só a vitrine da entrega 6 precisa).
+
+**Rotas do usuário (atrás do login fechado)**
+
+- `/quarto` = **Meu quarto** (decorar e passear, gaveta "Meus itens" só com o que ele tem) e `/quarto/avatar` = **Meu avatar**
+  (provador só com o que ele tem). Mesmo prefixo para uma regra só de cache.
+- **Visitar o quarto de outro usuário fica para a entrega 6** (junto com curtidas e vitrine; precisa decidir privacidade,
+  denúncia e endereço). Nada de `/u/:username/quarto` agora.
+- **Comportamento hoje:** as duas rotas saem de `ACCOUNT_PENDING` e ganham módulos próprios. O loader chama
+  `obterUsuarioLogado(request)` (arquivo novo `app/server/auth/usuario.server.ts`), que **hoje devolve sempre `null`** (o comentário
+  diz que a B2 passa a ler a sessão). Sem usuário: a página mostra o mesmo conteúdo do "volta em breve" de hoje (status 200,
+  `noindex`), e, se quem abriu é o admin das variáveis, um aviso a mais com link para `/admin/users`. Action sem usuário: 403.
+- **Cache:** `quarto` entra na regex de `no-store` + `noindex` do `server-app.js` no mesmo commit em que o loader passa a chamar
+  `getViewer` (`/quarto`, `/quarto.data`, `/quarto/avatar`, `/quarto/avatar.data`). Perde-se o cache de 60 s da CDN numa página
+  `noindex`: sem custo de SEO.
+- **Menus:** nada muda agora (o item "Quarto Otaku" continua `soon` + `auth`; o teste `tests/nav.test.ts` continua passando).
+  Na B5 (abertura): tirar o `soon` e pôr "Meu avatar" no `USER_MENU` (anotado no plano das contas).
+
+**Prévia do admin ("ver como")**
+
+- Rotas dentro de `admin`: `/admin/users/:id/quarto` e `/admin/users/:id/avatar`. Cada loader e action: `requireAdmin` primeiro;
+  depois `usuarioParaPrevia(params.id)` (id no formato `^[0-9a-f-]{36}$` e existente em `users`; senão 404; conta `excluido` → 404
+  "Conta excluída: sem prévia"). **O id do usuário vem só da URL**; o formulário nunca diz de quem é o quarto, e o id do lugar
+  vindo do formulário é ignorado (o servidor acha o quarto pelo `user_id`).
+- Sem sessão de usuário, sem cookie novo, sem tocar no login. O admin continua sendo `{ id: "admin" }`.
+- As telas da prévia renderizam **os mesmos componentes da página pública** (`QuartoDoUsuario`, `AvatarDoUsuario`), dentro do
+  painel, com uma faixa de aviso "Prévia: você está vendo como <nome>" acima. O que se testa é o que o usuário vai ver.
+- Cada gravação pela prévia escreve uma linha no log do servidor (`[mundo] admin salvou o quarto de <id>`); o registro em tabela
+  (`admin_log`) vem com a B1.
+
+**Reuso**
+
+- `EditorLugar` é quebrado em 3 peças reutilizáveis **sem mudar nada visível no painel**: `useEditorLugar` (estado, desfazer,
+  colocar/mover/tirar/girar, tamanho, teclado, salvar, aviso ao sair), `PalcoLugar` (palco + sobreposições + `Quarto3D` + barra
+  "Colocando") e `GavetaItens` (gaveta com posse opcional). O painel continua com `EditorLugar`; o usuário ganha `QuartoDoUsuario`.
+- O provador é quebrado em `Vestir.tsx` (abas, grade, Base, Ajustes) usado pelo provador do painel e por `AvatarDoUsuario`.
+- Servidor: núcleo de gravação de layout extraído de `salvarLugar` (`gravarLayout`); funções de usuário num arquivo novo
+  `app/server/mundo/usuario.server.ts` (sem regra de quem pode: as rotas conferem, como no resto do mundo).
+
+#### Migration 025 (`db/migrations/025_mundo_inventario.sql`)
+
+```sql
+-- 025: quarto otaku, entrega 5 (docs/plano-quarto-otaku.md): inventário do mundo e retrato do boneco.
+-- O kit inicial (world_items.starter = 1) não entra aqui: é sempre disponível, sem limite de cópias.
+CREATE TABLE IF NOT EXISTS world_inventory (
+  user_id CHAR(36) CHARACTER SET ascii NOT NULL,
+  item_id BIGINT UNSIGNED NOT NULL,
+  qty SMALLINT UNSIGNED NOT NULL DEFAULT 1,           -- cópias que o usuário tem (roupa: 1)
+  source VARCHAR(12) NOT NULL DEFAULT 'painel',       -- última origem: painel | loja | evento | compensacao
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (user_id, item_id),
+  KEY idx_world_inventory_item (item_id),
+  CONSTRAINT fk_world_inventory_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_world_inventory_item FOREIGN KEY (item_id) REFERENCES world_items(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE avatars
+  ADD COLUMN face_url VARCHAR(500) NULL AFTER look;   -- retrato do rosto (/media/mundo/...), tirado ao salvar o boneco
+```
+
+- `user_id` com `CHARACTER SET ascii`, igual a `users.id` e a `places.user_id` (FK exige o mesmo conjunto de caracteres).
+- Linha com `qty = 0` não deve existir: "Tirar 1" na última cópia apaga a linha.
+- O extrato de compras (quem deu/comprou, quando, por quanto) vem com a economia (entrega 7); `source` guarda só a última origem.
+- 023 e 024 continuam intocadas. Atualizar `docs/banco-de-dados.md` (tabela nova + coluna).
+
+#### Fatia A: dados e regras do usuário, sem tela (passos 63 a 68)
+
+63. **Migration 025** (SQL acima); `npm run db:migrate` local; `SHOW CREATE TABLE world_inventory` e `avatars`.
+
+64. **`app/lib/mundo/posse.ts`** (novo, puro):
+    - `type InfoPosse = { nome: string; starter: boolean; status: "draft" | "active" | "hidden" }`.
+    - `limiteDe(info, qty, antes): number` com a regra da seção de decisões (`Infinity` para kit inicial ativo).
+    - `contar(itens: number[]): Map<number, number>`.
+    - `conferirPosseLayout(pecas: { item: number }[], info: Map<number, InfoPosse>, posse: Map<number, number>, antes: Map<number, number>): string | null`.
+      Mensagens: item sem info → "Um item do quarto não existe mais."; `limite = 0` → "Você não tem “<nome>”."; acima do
+      limite → "Você tem <qty> de “<nome>” e o quarto usa <n>.".
+    - `conferirPosseLook(look: Look, info, posse, antes: Look | null): string | null` (cada slot conta 1; `antes` conta o item do
+      mesmo slot no visual salvo). Mensagem: "Você não tem “<nome>”."
+    - `problemaDoTamanhoUsuario(w, d): string | null` (`w === d` e em `TAMANHOS_QUARTO`; senão "Tamanho de quarto inválido.").
+    - **Testes** `tests/mundo-posse.test.ts` (rodar de `C:\` maiúsculo): kit inicial ativo com 30 cópias passa; kit inicial
+      `hidden` só até `antes`; item com `qty 2` e 3 cópias recusa com a mensagem certa; item sem posse e sem `antes` recusa; item
+      sem posse com `antes = 1` e 1 cópia passa (regra "não arranca"); `draft` novo recusa; `draft` com `antes` passa; look com
+      roupa do kit passa; look com roupa sem posse recusa; look com roupa sem posse que já estava vestida no mesmo slot passa;
+      tamanho 10×10 passa, 10×8 e 14×14 recusam.
+
+65. **`catalogo.server.ts`:**
+    - `itensParaUsuario(tipo, userId): Promise<(ItemMundo & { qtd: number | null })[]>`: `status = 'active' AND (starter = 1 OR id IN
+      (SELECT item_id FROM world_inventory WHERE user_id = ?))`, `LEFT JOIN world_inventory` para a `qty`; `qtd = null` quando
+      `starter = 1` (sem limite), senão a `qty`. Ordem `sort_order, id`.
+    - `infoPosse(ids: number[]): Promise<Map<number, InfoPosse>>` (um `SELECT id, name, starter, status ... WHERE id IN (...)`).
+    - `itensParaDar(): Promise<{ id; name; kind; thumbUrl }[]>` (`status = 'active' AND starter = 0`).
+    - `apagarItem` também recusa item que está em algum `world_inventory` (antes do `DELETE`; a FK `RESTRICT` daria erro feio).
+
+66. **`lugares.server.ts`:** extrair o miolo de `salvarLugar` para `gravarLayout(conn, linhaLugar, layout, opcoes: { meta?: MetaLugar;
+    posse?: { info; posse; antes } })` (valida itens, cores livres, `conferirLayout`, e, se `posse`, `conferirPosseLayout`; grava). `salvarLugar`
+    do painel passa a chamar `gravarLayout` **sem mudar o comportamento** (os testes e o quarto de teste continuam iguais). Exportar
+    também `copiarPecas(conn, origem, alvo)` (o `INSERT ... SELECT` que hoje está dentro de `copiarLugar`) e `montarLugar` (o `montar`
+    de hoje), e aceitar `kind: "quarto"` no tipo `LugarSalvo`.
+
+67. **`app/server/mundo/usuario.server.ts`** (novo; sem regra de quem pode, as rotas conferem):
+    - `usuarioParaPrevia(id: string): Promise<{ id; nome; username; avatarUrl; status } | null>` (`users` + `profiles`; `nome` =
+      `display_name || username || "Usuário"`; nunca devolve e-mail para as telas do mundo).
+    - `obterQuartoDoUsuario(userId): Promise<LugarSalvo | null>` (`WHERE user_id = ? AND kind = 'quarto' ORDER BY id LIMIT 1`).
+    - `opcoesIniciais(): Promise<ModeloResumo[]>`: modelos `active` cujas peças são **todas** de itens `starter = 1 AND status =
+      'active'` (`NOT EXISTS (SELECT 1 FROM place_pieces pp JOIN world_items wi ON wi.id = pp.item_id WHERE pp.place_id = p.id AND
+      (wi.starter = 0 OR wi.status <> 'active'))`), no máximo 3, `ORDER BY sort_order, id`, e só com `w = d` em 8/10/12.
+    - `criarQuartoDoUsuario(userId, modeloId: number | null): Promise<number>` em transação: trava a linha do usuário
+      (`SELECT id FROM users WHERE id = ? FOR UPDATE`); se já tem quarto, devolve o id dele (duas abas não criam dois); se
+      `modeloId`, confere que está em `opcoesIniciais()` (senão erro "Esse quarto pronto não está disponível."), cria o lugar com
+      `w, d, walls, style` do modelo e chama `copiarPecas`; senão cria vazio 10 × 10 com `ESTILO_PADRAO`.
+    - `salvarQuartoDoUsuario(userId, layout, version)`: em transação, `SELECT ... FROM places WHERE user_id = ? AND kind = 'quarto'
+      ORDER BY id LIMIT 1 FOR UPDATE` (o id do formulário não é usado), `problemaDoTamanhoUsuario`, monta `posse` (`world_inventory`
+      do usuário), `antes` (contagem das peças salvas deste lugar) e `info` (`infoPosse`), e chama `gravarLayout` com `posse`.
+    - `inventarioDoUsuario(userId)` (itens com nome, tipo, miniatura, `qty`, `source`, `updated_at`), `darItem(userId, itemId, qty)`
+      (`INSERT ... ON DUPLICATE KEY UPDATE qty = LEAST(qty + VALUES(qty), 999), source = 'painel'`; recusa item `starter` ou não
+      `active`: "Esse item já é do kit inicial." / "Item indisponível."), `tirarItem(userId, itemId)` (`qty - 1`; chegando a 0, `DELETE`).
+    - `resumoMundo(userId)`: `{ quarto: { w, d, pecas, updatedAt } | null; boneco: { faceUrl, updatedAt } | null; inventario; kit: { moveis, roupas } }`.
+
+68. **`avatares.server.ts`:** `obterBonecoDoUsuario(userId): Promise<Boneco & { faceUrl: string | null }>` e
+    `salvarBonecoDoUsuario(userId, look, version)` (lê o visual salvo para o `antes`, `conferirLook` com os itens do usuário +
+    os já vestidos, `conferirPosseLook`, `version` como no de teste; `INSERT` na primeira vez com `user_id`; erro `ER_DUP_ENTRY` →
+    conflito), `salvarRostoDoUsuario(userId, url)` (`UPDATE avatars SET face_url = ? WHERE user_id = ?`, só `/media/mundo/`).
+    `editor-lugar.server.ts`: `dadosDoQuartoUsuario(userId, lugar)` = móveis de `itensParaUsuario("movel")` (com `qtd`) + os que já
+    estão no quarto e saíram da lista (como `escondidos`), roupas de `itensParaUsuario("vestivel")` + as vestidas, boneco do usuário.
+    `npm test`, `npm run typecheck`, `npm run build`; commit e push; migration 025 no log do Coolify. Nada visível muda.
+
+#### Fatia B: peças compartilhadas, sem mudança visível (passos 69 a 71)
+
+69. **Quebrar `EditorLugar.tsx`** em `app/components/mundo/useEditorLugar.ts` (hook com tudo que hoje é estado e ação: `estado`,
+    `mudar`, `desfazer`, `refazer`, `colocar`, `moverPeca`, `tirar`, `girar`, `mudarTamanho`, `enviar`, teclado, `beforeunload`,
+    `useBlocker`, `?item=`), `PalcoLugar.tsx` (o `Palco` com as sobreposições, o `Quarto3D` lazy e a barra "Colocando"; props para
+    esconder botões: `botoesCamera: "todos" | "basicos"`, `pilula`, `extraSobre?: ReactNode`) e `GavetaItens.tsx` (a `Gaveta` de hoje
+    com `titulo` ("Catálogo" | "Meus itens"), `posse?: Map<number, { qtd: number | null; usados: number }>` e `rodape?: ReactNode`).
+    O hook aceita `podeColocar?: (item) => boolean` (no usuário: ainda há cópia livre). `EditorLugar` fica só montando as três peças.
+70. **Quebrar o provador:** `app/components/mundo/Vestir.tsx` com `Vestir({ roupas, look, onChange, mostrarRascunho, vazio })`
+    (abas, grade, "Nada", Base, Ajustes, Bolinha, Chip, CorLivre, ícones) e `quarto-avatar.tsx` passa a usá-lo.
+    `Palco.tsx` ganha `semWebGL?: ReactNode` (texto do cartão sem WebGL; padrão o de hoje).
+71. Conferir lado a lado, antes e depois, `/admin/quarto/teste`, um modelo e `/admin/quarto/avatar` a 1440 e 390 px (decorar, passear,
+    gaveta, desfazer, salvar, provador). `npm test`, typecheck, build; commit e push.
+
+#### Fatia C: prévia do quarto do usuário no painel (passos 72 a 78)
+
+72. **Componentes do usuário** em `app/components/mundo/usuario/` (sem three no topo): `CabecalhoMundo.tsx`, `QuartoDoUsuario.tsx`,
+    `PrimeiraVisita.tsx`, `PilulaSalvar.tsx` (desenho abaixo). `QuartoDoUsuario({ dados, acao, linkAvatar, emPainel })`: usa
+    `useEditorLugar` + `PalcoLugar` + `GavetaItens` (título "Meus itens", `posse` calculada de `qtd` e das peças do estado), **sem**
+    "Abrir no montador", "Esvaziar", rascunhos e `?item=`. "Tirar do quarto" vira **"Guardar"** (`PackageOpen`). Salvar manda
+    `{ intent: "salvar", version, layout }` para `acao` (sem id de lugar).
+73. **Rota `app/routes/admin/usuario-quarto.tsx`** (`/admin/users/:id/quarto`): loader `requireAdmin` → `usuarioParaPrevia` (404) →
+    `obterQuartoDoUsuario`; sem quarto: `opcoesIniciais()`; se vazia, `criarQuartoDoUsuario(id, null)` e segue; devolve
+    `{ alvo, dados | null, opcoes }`. Action (`requireAdmin` + `usuarioParaPrevia` de novo): `criar` (`modelo` = número ou vazio) →
+    `redirect` para a mesma página; `salvar` → `salvarQuartoDoUsuario(params.id, ...)` no formato `{ ok, msg, version?, conflito? }`.
+    `meta`: `adminMeta("Quarto de <nome> · prévia")`.
+74. **Faixa da prévia** `app/components/admin/FaixaPrevia.tsx` (desenho abaixo), no topo das duas rotas da prévia.
+75. **Ficha do usuário** (`usuario.tsx`): loader soma `resumoMundo(id)` e `itensParaDar()` (em `try`; falha não derruba a ficha);
+    cartão **"Mundo otaku"** (desenho abaixo) na coluna da direita, logo acima de "Atividade"; `action` nova com `requireAdmin`,
+    id da URL, intents `dar-item` (`item`, `qtd` 1 a 20) e `tirar-item` (`item`), formato `{ ok, msg }`.
+76. **Rotas** em `app/routes.ts`, dentro de `admin`, **antes de `users/:id`**: `route("users/:id/quarto", "routes/admin/usuario-quarto.tsx")`,
+    `route("users/:id/avatar", "routes/admin/usuario-avatar.tsx")` (a da fatia D; criar o arquivo com um loader 404 provisório ou
+    adicionar a rota só na fatia D).
+77. **Segurança, à mão (DevTools):** no `fetch` do salvar da prévia, mandar um `lugar` de outro quarto (é ignorado); trocar o
+    `:id` da URL por um id inexistente → 404; pôr no layout um item não-kit sem dar → "Você não tem “…”."; dar 1 cópia → passa
+    com 1, recusa com 2; tirar a cópia → o quarto salvo continua com 1 (não arranca), mas não aceita pôr de novo depois de guardar.
+78. `npm test`, typecheck, build; conferir no `build/client/.vite/manifest.json` que o chunk de `routes/admin/usuario` (a ficha) não
+    importa o three (só `usuario-quarto` por `dynamicImports`); commit, push; em produção: abrir 2 usuários, escolher um quarto pronto
+    num e "do zero" no outro, decorar, salvar, recarregar.
+
+#### Fatia D: avatar do usuário e retrato (passos 79 a 84)
+
+79. **`app/components/mundo/3d/Retrato3D.tsx`** (no molde do `Fotografo3D`): `div` fixa escondida de 512 × 512, `Cena` com `foto`,
+    `sempre`, `giroLivre`, `alvo = [0, 0.86, 0]`, `extensao = 0.62`, `inicio = [0.9, 1.0, 7.6]` (de frente, um pouco à direita),
+    `Avatar` com o `look`, `congelado` (parado, olhos abertos), espera 4 quadros (`Pronto`) → `controle.foto()` → `onFoto(png)`.
+80. **`app/components/mundo/usuario/AvatarDoUsuario.tsx`** (`{ dados, acao, linkQuarto, emPainel }`): `CabecalhoMundo` + palco do
+    `Provador3D` + `Vestir` (só roupas do usuário, `mostrarRascunho = false`, texto de slot vazio) + `PilulaSalvar` + cartão "Seu
+    retrato". Depois de salvar com sucesso: monta `Retrato3D` (lazy) → envia `FormData { intent: "rosto", arquivo }` para `acao`
+    → mostra o rosto novo. "Sortear" sorteia **só entre o que ele tem** (`sortearLook(roupasDoUsuario, ...)`).
+81. **`app/server/mundo/rosto.server.ts`:** `processarRosto(bytes: Buffer): Promise<string>`: até 1 MB, `isImageBytes`, sem animação,
+    `sharp` → 256 × 256 `fit: "contain"` fundo transparente, WebP `quality 85, alphaQuality 90` + mini 96 px, chave sha1 de 24,
+    `saveOwnMedia("mundo", chave, principal, mini)`. Erros com `MediaError` como em `quarto-imagem.ts`.
+82. **Rota `app/routes/admin/usuario-avatar.tsx`** (`/admin/users/:id/avatar`): loader `requireAdmin` → `usuarioParaPrevia` →
+    roupas do usuário + boneco; action com intents `salvar` (`salvarBonecoDoUsuario(params.id, ...)`) e `rosto` (multipart: arquivo →
+    `processarRosto` → `salvarRostoDoUsuario(params.id, url)` → `{ ok, faceUrl }`; sem boneco salvo → "Salve o avatar primeiro.").
+83. Cartão "Mundo otaku" da ficha mostra o retrato (`face_url`) ou o marcador vazio.
+84. `npm test`, typecheck, build; commit, push; em produção: vestir um usuário com o kit, salvar, ver o retrato na tela e na ficha;
+    tentar vestir (DevTools) uma roupa fora do kit sem dar → recusa; dar a roupa → aparece na aba e salva.
+
+#### Fatia E: rotas públicas atrás do login fechado (passos 85 a 90)
+
+85. **`app/server/auth/usuario.server.ts`** (novo): `type UsuarioLogado = { userId: string; nome: string; username: string | null }`;
+    `obterUsuarioLogado(request): Promise<UsuarioLogado | null>` → **`return null`** com o comentário "Parte B (B2): ler a sessão do
+    banco. Até lá ninguém entra como usuário; o admin das variáveis não é usuário."; `exigirUsuario(request)`: se `null`, `throw
+    data("Login fechado", { status: 403 })`; em POST confere `sameOrigin` (como `requireAdmin`).
+86. **`server-app.js`:** a regex da linha 54 vira `/^\/(admin|api|login|sair|quarto)(\.data)?(\/|$)/` (mesmo commit do passo 87).
+87. **Rotas públicas:** extrair o corpo de `contas-em-breve.tsx` para `app/components/ContasEmBreveConteudo.tsx` (`{ label, invite }`),
+    sem mudar o visual. `app/routes/quarto.tsx` e `app/routes/quarto-avatar.tsx`: loader → `obterUsuarioLogado`; `null` →
+    `{ fechado: true, label: "Quarto Otaku" | "Meu avatar", admin: hasRole(await getViewer(request), "admin") }`; com usuário →
+    os mesmos dados da prévia (fatias C e D) com `userId` da sessão. Component: fechado → `ContasEmBreveConteudo` + (admin) `Notice
+    tone="ok"` "Você entrou como administrador, que não é uma conta de usuário. Para ver o quarto de alguém, abra a ficha em Usuários." com
+    link `/admin/users`; aberto → `QuartoDoUsuario` / `AvatarDoUsuario` com `acao` = `/quarto` / `/quarto/avatar`. Actions:
+    `exigirUsuario` e as mesmas funções da prévia com `u.userId`. `meta`: título + `robots noindex` sempre.
+88. `app/routes.ts`: tirar `"quarto"` de `ACCOUNT_PENDING`; `route("quarto", "routes/quarto.tsx")` e `route("quarto/avatar",
+    "routes/quarto-avatar.tsx")` antes do `...ACCOUNT_PENDING.map`. Conferir que nenhum sitemap lista `/quarto`.
+89. Conferir: `curl -sI https://animeprofile.com.br/quarto` e `/quarto.data` e `/quarto/avatar` → 200, `Cache-Control: no-store`,
+    `X-Robots-Tag: noindex, nofollow`; janela anônima mostra o "volta em breve" igual ao de hoje; logado como admin aparece o aviso;
+    `POST /quarto` (DevTools) → 403. No manifesto, o chunk de `routes/quarto` não contém `WebGLRenderer`.
+90. `npm test`, typecheck, build; commit, push.
+
+#### Fatia F: fechamento (passo 91)
+
+91. `docs/README.md` (status, Próximos passos, Pendências suas), `docs/banco-de-dados.md` (025), `docs/decisoes.md` (diferenças do
+    plano, se houver) e, no [plano-contas-fase2.md](plano-contas-fase2.md), conferir a nota da Parte B (B2 troca o `return null` de
+    `obterUsuarioLogado`; B4 usa `face_url`; B5 tira o `soon` do Quarto Otaku e põe "Meu avatar" no menu do usuário).
+
+#### Design da entrega 5
+
+**Direção visual:** as telas do usuário são **do site público**, não do painel: faixa escura do topo (`bg-night`, como o
+`PageHeader`) que "abraça" o palco de anoitecer, cartões claros `rounded-2xl` e botões do site (`rounded-[9px]`). O clima é "entrar no
+seu cantinho": o palco é grande e vem primeiro; tudo o mais é discreto. Evitar: cara de painel (selos, tabelas, cabeçalho branco com
+muitos botões), texto técnico ("layout", "versão", "slot"). Hierarquia: (1) o quarto/boneco no palco, (2) o "Salvar" quando há
+mudança e o seletor Decorar/Passear, (3) gaveta, estilo e retrato.
+
+**Tokens** (de `app/app.css`, claro/escuro automáticos; nada de cor nova fora do palco):
+
+- Página: `bg-paper`; container `mx-auto max-w-[1328px] px-4 sm:px-8 lg:px-14`.
+- Faixa: `bg-night text-night-ink`, brilho `bg-[radial-gradient(620px_320px_at_85%_0%,rgba(194,53,43,.38),rgba(13,13,16,0)_70%)]`,
+  `rounded-b-[28px]` (no painel, `emPainel`: `rounded-[18px]`), sombra `shadow-[0_24px_50px_rgba(60,20,20,.16)]`.
+- Palco: `CEU` (`#2b2147 → #4a2f5e → #c9798a`), igual nos dois temas, sobreposições do kit do palco (`bg-[#1c1528]/80`, foco `ring-[#ff9a90]`).
+- Cartões: `rounded-2xl border border-line bg-surface p-4`; títulos de cartão `text-[0.8rem] font-bold tracking-[0.08em] uppercase text-ink-soft`.
+- Botões: primário `h-11 rounded-[9px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110`; secundário `h-11 rounded-[9px]
+  border border-line bg-surface px-5 font-semibold hover:bg-sunken`; pequeno `h-9 px-3 text-[0.85rem]`. Foco `focus-visible:ring-2 ring-brand/50`.
+- Destaques do mundo (já usados): livre `#4cc98f`, seleção `#ff9a90`. Retrato: círculo com `background: CEU` e `ring-4 ring-paper`.
+- Fonte: Sora (a do site). Microanimações: cartões `transition 150ms`, pílula de salvar entra de baixo (`translate-y-2 → 0`,
+  `opacity 0 → 1`, 180 ms); `prefers-reduced-motion`: sem deslocamento.
+
+**`CabecalhoMundo`** (`{ aba: "quarto" | "avatar", titulo, texto, linkQuarto, linkAvatar, emPainel }`):
+
+- Faixa com `pt-6 pb-16 sm:pt-8 sm:pb-20` (o palco sobe `-mt-12` sobre ela, `relative z-[1]`).
+- Esquerda: rótulo `text-[0.85rem] font-bold text-glow` "Quarto Otaku"; `h1` `text-[1.9rem] sm:text-[2.4rem] font-extrabold
+  tracking-[-0.03em] leading-[1.05]` "Meu quarto" / "Meu avatar"; texto `mt-2 text-[0.95rem] text-white/75 max-w-[52ch]`: quarto
+  "Decore do seu jeito e passeie com o seu boneco."; avatar "Monte o boneco que representa você no Anime Profile."
+- Direita (abaixo no celular, `mt-4`): abas em pílula `inline-flex rounded-full bg-white/10 p-1`, dois links `h-9 rounded-full px-4
+  text-[0.85rem] font-semibold` com ícone (`Home` "Meu quarto", `Shirt` "Meu avatar"); ativo `bg-white text-[#1c1414]`, inativo
+  `text-white/80 hover:bg-white/10`; `aria-current="page"` no ativo.
+
+**Tela "Meu quarto"** (`/quarto` e `/admin/users/:id/quarto`):
+
+1. `CabecalhoMundo` (aba quarto).
+2. **Palco** `-mt-12`, `h-[64dvh] min-h-[380px] lg:h-[calc(100dvh-260px)] lg:min-h-[560px]`. Ao abrir: modo **Passear** e o boneco
+   acena (pergunta 1). Sobreposições:
+   - em cima à esquerda: pílula "Meu quarto · 12 peças";
+   - em cima ao centro (≥ 640 px; abaixo, embaixo da pílula): Decorar (`Sofa`) | Passear (`Footprints`);
+   - em cima à direita: Dia/Tarde/Noite;
+   - embaixo à esquerda: ≥ 640 px todos os botões de câmera do painel; < 640 px só Centralizar e Seguir (girar e aproximar são com os dedos);
+     em Passear, "Acenar" (`Hand`);
+   - embaixo à direita: tela cheia (já do `Palco`);
+   - embaixo ao centro: **`PilulaSalvar`** (abaixo);
+   - boneco ainda no visual padrão (nunca salvo): faixa `Sobreposicao` em cima ao centro, abaixo do seletor, "Seu boneco está com o
+     visual padrão." + link `font-semibold underline` "Montar meu avatar"; botão `X` fecha (só nesta visita).
+   - sem WebGL: "Seu navegador não mostra 3D. Tente outro navegador ou ative a aceleração de hardware."
+3. **`PilulaSalvar`** (mesma no avatar): `Sobreposicao` `bottom-3 left-1/2 -translate-x-1/2` (< 640 px: `bottom-14`), aparece em Decorar
+   sempre e em Passear só com mudança. Conteúdo: Desfazer (`Undo2`) e Refazer (`Redo2`) como `BotaoPalco`; texto `text-[0.78rem]`
+   "Mudanças não salvas" (quando há); botão "Salvar" `h-8 rounded-full bg-brand px-4 text-[0.8rem] font-bold text-white`
+   (`Loader2` girando enquanto salva; desabilitado sem mudança). Depois de salvar: "Salvo" com `Check` por 2 s e a pílula volta ao
+   estado sem mudança (em Passear, some). Ctrl+S salva. Erro: `Notice tone="erro"` (`app/components/form.tsx`) acima do palco com a mensagem; conflito com o
+   botão "Recarregar".
+4. **Barra da peça escolhida** (Decorar), cartão `rounded-2xl ... px-4 py-2.5 flex flex-wrap items-center gap-2`: nome `font-bold`
+   (+ "Em cima de: …"), bolinhas das variantes (28 px), botões pequenos secundários "Girar" (`RotateCw`) e "Guardar" (`PackageOpen`).
+5. **Gaveta "Meus itens"** (Decorar): ≥ 1280 px coluna de 300 px à direita do palco (mesma altura); < 1280 px faixa abaixo do palco com
+   rolagem horizontal própria (cards de 80 px). Cabeçalho "Meus itens" + contagem; busca; chips (Tudo, Pequenos, categorias que ele
+   tem). Card: miniatura sobre `bg-sunken` com o brilho radial branco, borda `border-line`, hover `border-brand/40`, na mão
+   `border-brand`. Selo no canto (`rounded-full bg-ink/75 px-1.5 text-[0.65rem] font-bold text-surface`): itens com limite mostram
+   as cópias livres ("×2"); kit inicial não mostra nada. Sem cópia livre: `opacity-45`, `cursor-not-allowed`, selo "no quarto",
+   `title` "Todas as suas cópias já estão no quarto. Guarde uma para mover." Rodapé `text-[0.75rem] text-ink-soft` "Itens novos
+   chegam com a loja, em breve." Vazio (não deveria acontecer, o kit existe): "Seus itens aparecem aqui."
+6. **Cartão "Estilo do quarto"** abaixo: Chão, Paredes (as paletas do painel, bolinhas de 32 px) e Tamanho (8 × 8, 10 × 10,
+   12 × 12, pílulas `h-9`; ativa `bg-brand text-brand-ink`). Mudar tamanho que tira peças: aviso `rounded-xl border border-line bg-sunken px-3 py-2 text-[0.85rem]` com `X` para fechar, "N peças foram guardadas por falta
+   de espaço (Ctrl+Z desfaz)."
+7. Sair com mudança: confirmação no estilo do site (`role="dialog"`, cartão `rounded-2xl bg-surface p-5 max-w-sm`, "Sair sem salvar?",
+   "As mudanças do quarto se perdem.", botões "Continuar aqui" (secundário) e "Sair" (primário)).
+8. Carregando: o `Loader2` do palco. Erro ao carregar (loader): cartão `rounded-2xl` com `Notice tone="erro"` "Não consegui abrir o seu
+   quarto agora. Tente recarregar." no lugar do palco.
+
+**`PrimeiraVisita`** (sem quarto e com modelos que servem): no lugar do palco, a mesma moldura `CEU` `rounded-[14px] -mt-12 p-5 sm:p-8`,
+texto branco centrado: ícone `Sparkles` `size-8 text-[#ffd166]`, `h2` `text-[1.5rem] font-extrabold` "Seu quarto otaku está te
+esperando", `p text-white/75` "Escolha um começo. Depois você muda tudo do seu jeito." Grade `mt-6 grid gap-4 sm:grid-cols-2
+lg:grid-cols-4` (até 3 modelos + "do zero"). Card de modelo: `button` `rounded-2xl border border-white/15 bg-white/10 p-3 text-left
+transition hover:bg-white/15 hover:-translate-y-0.5 focus-visible:ring-2 ring-[#ff9a90]`, foto `aspect-[16/10] object-contain`, nome
+`font-bold`, descrição `text-[0.85rem] text-white/70 line-clamp-2`, rodapé "Começar com este →" `text-[0.85rem] font-semibold
+text-[#ffd0cb]`. Card "Começar do zero": `border-dashed border-white/30 bg-transparent`, ícone `Plus` `size-8` no lugar da foto, texto
+"Um quarto vazio de 10 × 10 para montar peça por peça." Escolhido: o card mostra `Loader2` e os outros ficam `opacity-50
+pointer-events-none`. Erro: `Notice tone="erro"` abaixo da grade. 390 px: 1 coluna.
+
+**Tela "Meu avatar"** (`/quarto/avatar` e `/admin/users/:id/avatar`):
+
+1. `CabecalhoMundo` (aba avatar).
+2. `-mt-12 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]`: palco do provador (`h-[55dvh] min-h-[340px] lg:h-[calc(100dvh-260px)]
+   lg:min-h-[560px]`, pedestal, Corpo/Rosto em cima à direita, animações embaixo à esquerda, `PilulaSalvar` embaixo ao centro).
+3. Cartão "Vestir" (`rounded-2xl`, `lg:max-h-[calc(100dvh-260px)] lg:overflow-y-auto`):
+   - no topo, bloco **"Seu retrato"**: círculo de 56 px (`CEU` de fundo, `ring-4 ring-paper`, imagem `object-cover`), título
+     `font-bold` "Seu retrato", texto `text-[0.8rem] text-ink-soft` "Aparece no seu perfil. Muda quando você salva o avatar."
+     Sem retrato: ícone `UserRound` branco no círculo e "Salve o avatar para gerar o seu retrato." Gerando: `Loader2` sobre o
+     círculo. Falhou: texto `text-brand dark:text-glow` "O retrato não foi atualizado. Salve de novo para tentar."
+   - ações pequenas à direita do título "Vestir": "Sortear" (`Shuffle`) e "Tirar tudo" (`Eraser`), botões pequenos secundários;
+   - `Vestir` com as 11 abas (as vazias continuam clicáveis) e a grade de 3 colunas; aba sem item: "Você ainda não tem itens de
+     <rótulo>. Novos itens chegam com a loja." Nenhum selo "Rascunho".
+4. Celular: palco em cima, cartão embaixo, abas em rolagem horizontal; nada rola para o lado da página.
+
+**`FaixaPrevia`** (só no painel, acima do `CabecalhoMundo`): `flex flex-wrap items-center gap-3 rounded-[14px] border border-warn/40
+bg-warn/10 px-4 py-3 text-[0.9rem]`; ícone `Eye` `text-warn`; retrato ou foto de 28 px (`Avatar` de `usuario-ui`); texto "**Prévia:**
+você está vendo como **<nome>** (@user). O que salvar aqui vale para a conta dele, que ainda não consegue entrar."; à direita links
+`font-semibold` "Quarto" · "Avatar" (o atual sem link) e "← Voltar à ficha". Em 390 px quebra em linhas.
+
+**Cartão "Mundo otaku" da ficha** (kit do painel: `Cartao titulo="Mundo otaku" icone={Sofa}`):
+
+- Linha de cima: retrato 64 px (círculo `CEU`; sem retrato, `UserRound` branco) + `dl` curta: "Quarto" → "10 × 10 · 12 peças · salvo em
+  01/12" ou "Ainda não criado"; "Avatar" → "salvo em 01/12" ou "visual padrão".
+- Botões: `Botao icone={Home} href=".../quarto"` "Ver quarto como <primeiro nome>" e `Botao icone={Shirt}` "Ver avatar como <primeiro nome>".
+- **Inventário**: subtítulo `text-[0.7rem] font-bold tracking-[0.08em] uppercase text-ink-soft`; texto fixo `text-[0.8rem] text-ink-soft`
+  "Kit inicial: 12 móveis e 7 roupas, sempre disponíveis."; lista `divide-y divide-line` de linhas `flex items-center gap-2 py-1.5`:
+  miniatura 36 px `rounded-lg bg-sunken`, nome (`[overflow-wrap:anywhere]`), "× 2" `tabular-nums`, `Selo` com a origem (Painel `neutro`,
+  Loja `info`, Evento `ok`, Compensação `aviso`), botão "Tirar 1" (`Minus`, `!h-8`). Vazio: "Nenhum item além do kit inicial."
+- **Dar item**: `form` em linha (`flex flex-wrap gap-2`): `select` nativo `h-9 rounded-lg border border-line bg-surface` com `optgroup`
+  Móveis/Roupas (só ativos fora do kit), número `w-20` (1 a 20), `Botao variante="primario" icone={Gift}` "Dar". Resposta em `Aviso`
+  `ok`/`erro` curto abaixo. Nota `text-[0.75rem] text-ink-soft`: "Tirar do inventário não tira do quarto: o item fica até a pessoa guardá-lo."
+
+**Critério de pronto (visual)**
+
+- 1440 px, tema claro e escuro: faixa escura com o título e as abas, o palco subindo sobre ela, gaveta "Meus itens" de 300 px à direita
+  em Decorar; no avatar, palco + cartão de 380 px com o retrato no topo.
+- 390 px: faixa, palco de ~64% da altura, pílula de salvar acima dos botões de baixo sem encostar, gaveta como faixa horizontal; nenhuma
+  rolagem lateral da página.
+- A gaveta do usuário nunca mostra rascunho nem item que ele não tem; item com limite mostra "×N" e apaga quando acaba.
+- A prévia no painel mostra a faixa amarela em cima e, abaixo, exatamente a tela pública.
+- Retrato: rosto inteiro dentro do círculo, de frente, olhos abertos, sem cortar o cabelo de cima nos 7 cabelos do kit.
+
+#### Arquivos afetados (entrega 5)
+
+Novos: `db/migrations/025_mundo_inventario.sql`; `app/lib/mundo/posse.ts`; `tests/mundo-posse.test.ts`; `app/server/mundo/usuario.server.ts`,
+`rosto.server.ts`; `app/server/auth/usuario.server.ts`; `app/components/mundo/useEditorLugar.ts`, `PalcoLugar.tsx`, `GavetaItens.tsx`,
+`Vestir.tsx`; `app/components/mundo/usuario/CabecalhoMundo.tsx`, `QuartoDoUsuario.tsx`, `AvatarDoUsuario.tsx`, `PrimeiraVisita.tsx`,
+`PilulaSalvar.tsx`; `app/components/mundo/3d/Retrato3D.tsx`; `app/components/admin/FaixaPrevia.tsx`; `app/components/ContasEmBreveConteudo.tsx`;
+`app/routes/admin/usuario-quarto.tsx`, `usuario-avatar.tsx`; `app/routes/quarto.tsx`, `quarto-avatar.tsx`.
+
+Alterados: `app/server/mundo/catalogo.server.ts`, `lugares.server.ts`, `avatares.server.ts`, `editor-lugar.server.ts`;
+`app/components/mundo/EditorLugar.tsx`, `Palco.tsx`; `app/routes/admin/quarto-avatar.tsx`, `usuario.tsx`; `app/routes/contas-em-breve.tsx`;
+`app/routes.ts`; `server-app.js`; `docs/README.md`, `docs/decisoes.md`, `docs/banco-de-dados.md`, `docs/plano-contas-fase2.md`.
+
+#### Riscos e cuidados (entrega 5)
+
+- **Vazar edição de usuário para fora do admin:** as rotas da prévia chamam `requireAdmin` **no loader e no action** (os loaders são
+  pedidos por `routePath` com `.data` ao navegar); o id do usuário vem só de `params.id`; `salvarQuartoDoUsuario` acha o lugar pelo
+  `user_id` e nunca usa id de lugar do formulário; as rotas públicas só gravam com `exigirUsuario` (hoje sempre 403). Os componentes do
+  usuário não podem ter link para o montador nem mostrar rascunhos: os dados já chegam filtrados do servidor.
+- **`salvarLugar` do painel não pode gravar quarto de usuário:** o quarto de teste confere `obterLugarPainel(id, "teste")` (passo 44)
+  e o modelo usa `params.id` com `user_id IS NULL`. Não mudar isso ao extrair `gravarLayout`.
+- **Cache/CDN:** o commit que faz o loader de `/quarto` chamar `getViewer` tem que trazer junto a regex do `server-app.js` (passo 86).
+  Sem isso, a CDN guardaria por 60 s a página com o aviso do admin e a serviria a visitantes. Conferir com `curl -sI` (passo 89),
+  inclusive `/quarto.data`.
+- **three no público:** `QuartoDoUsuario` e `AvatarDoUsuario` só importam o 3D por `lazy`; `Retrato3D` também. Conferir no manifesto.
+- **Regra "não arranca":** tirar um item do kit inicial ou do inventário deixa o que já estava posto/vestido. É de propósito (ninguém
+  perde o quarto por mudança no catálogo), mas significa que a contagem `antes` vem **do banco**, nunca do navegador.
+- **Dois quartos por corrida:** criação sempre com a linha do usuário travada (`FOR UPDATE`) e conferência dentro da transação.
+- **Retrato:** um segundo contexto WebGL durante a foto (o palco continua aberto); celulares fracos podem perder contexto: se a foto
+  falhar, o boneco já foi salvo e só o retrato fica para depois (mensagem do cartão). Retratos antigos ficam em `/media/mundo`
+  (anotar para a limpeza de mídias).
+- **Quarto antigo:** não está no banco (importação enxuta de 2026-11-29). A compensação da entrega 7 lê o `.backup` do PC do dono;
+  não apagar esse arquivo.
+- **Usuário suspenso:** a prévia funciona (é o admin); o que o usuário suspenso pode fazer é regra da B2.
+- **Migration 025 imutável depois de aplicada**; ajustes viram 026. Aplicada no deploy, conferida no log do Coolify.
+- **`npm run build` antes do push**; Vitest a partir de `C:\` maiúsculo.
+
+#### Como verificar (entrega 5)
+
+- `npm test` (`C:\` maiúsculo): `mundo-posse` e os testes antigos do mundo verdes; `npm run typecheck`; `npm run build`.
+- Fatia A: `SHOW CREATE TABLE`; o quarto de teste e um modelo continuam salvando igual.
+- Fatia B: comparação lado a lado do painel (passo 71).
+- Fatia C: passos 77 e 78; `/admin/users/<id inexistente>/quarto` → 404; abrir a mesma prévia em 2 abas, salvar nas duas → "mudou em
+  outra aba"; primeira visita em 2 abas → um quarto só (`SELECT COUNT(*) FROM places WHERE user_id = ? AND kind = 'quarto'` = 1).
+- Fatia D: passo 84; o arquivo do retrato abre em `/media/mundo/...webp` e tem 256 × 256.
+- Fatia E: passo 89.
+- 390 e 1440 px, claro e escuro, em todas as telas novas e na ficha.
+
+#### Perguntas em aberto (entrega 5)
+
+Nenhuma bloqueia; sem resposta, o executor segue com a recomendada.
+
+1. **Ao abrir o quarto:** (a) **modo Passear, com o boneco acenando** (**recomendado**: o usuário "chega em casa"; decorar é um clique)
+   ou (b) modo Decorar, como no painel?
+2. **Tamanho do quarto:** (a) **8, 10 e 12 grátis para todos** (**recomendado**: simples; a loja vende quartos extras e itens, não
+   metros) ou (b) 12 × 12 só pela loja (entrega 7)?
+3. **Rosto do boneco no perfil (B4):** (a) **a foto do perfil continua a principal; quem não tem foto mostra o rosto do boneco; em
+   `/configuracoes`, a opção "usar meu boneco como foto"** (**recomendado**) ou (b) o rosto do boneco sempre substitui a foto?
+4. **Quarto inicial:** (a) **escolher entre até 3 quartos-modelo "Prontos" feitos só com o kit inicial, ou começar do zero**
+   (**recomendado**; você controla quais aparecem marcando os modelos como Prontos) ou (b) sempre começar vazio?
+5. **Visitar o quarto dos outros:** fica para a entrega 6 (**recomendado**), junto com curtidas e a vitrine?
 
 ### Kit otaku de móveis (passo 5)
 

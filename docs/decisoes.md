@@ -600,3 +600,21 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
   descrição, status, foto e ordem a `places`. Cópia de lugar genérica (`copiarLugar`) já serve à entrega 5.
 - **Segurança achada ao planejar:** o salvar do quarto de teste aceitava qualquer id de lugar vindo do formulário; passa a conferir
   que é o lugar do painel (fatia B, passo 44).
+
+## 2026-12-01 (noite): entrega 5 do quarto otaku planejada, com prévia no painel
+- **Decisão do dono:** "Fazer agora, com prévia": o quarto e o boneco de cada usuário ficam prontos **atrás do login fechado** (o login
+  segue fechado até todos os menus e telas estarem 100%, decisão de 2026-11-29) e o admin testa pela ficha do usuário ("ver como").
+  Plano na seção "Entrega 5" do [plano-quarto-otaku.md](plano-quarto-otaku.md), passos 63 a 91, 5 fatias que vão ao ar separadas.
+- **Inventário agora (migration 025, `world_inventory`, com `qty`)**, mesmo sem loja: a regra de posse vale desde o primeiro salvar e o
+  admin pode dar/tirar itens para testar (origem `painel`). O kit inicial não entra na tabela: sempre disponível, sem limite de cópias.
+- **Regra "não arranca":** o limite de cada item é `max(cópias no inventário, cópias já salvas no quarto)` (kit inicial ativo: sem
+  limite). Tirar algo do kit ou do inventário não tira do quarto nem do boneco; só impede pôr mais. Por quê: ninguém perde o quarto por
+  mudança no catálogo.
+- **Prévia sem sessão de usuário:** rotas `/admin/users/:id/quarto` e `/avatar` com `requireAdmin`; o usuário vem só da URL; o lugar é
+  achado pelo `user_id` (id do formulário ignorado). As telas da prévia são os mesmos componentes da página pública.
+- **Rotas públicas fechadas:** `/quarto` e `/quarto/avatar` saem do "volta em breve" genérico para módulos próprios que, sem usuário
+  (hoje sempre), mostram o mesmo "volta em breve"; `quarto` entra na regex de `no-store` + `noindex` do `server-app.js` no mesmo commit.
+- **Retrato do boneco** (`avatars.face_url`, WebP 256 px) tirado no navegador ao salvar; no perfil (B4), recomendado mostrar para quem
+  não tem foto.
+- **Quarto antigo:** não há o que converter (a importação enxuta de 2026-11-29 não trouxe `room_*`); a compensação da entrega 7 lê o
+  `.backup` do PC do dono. Visitar quartos de outros fica para a entrega 6.

@@ -3,7 +3,8 @@
 import type { DadosEditor, Movel } from "~/components/mundo/EditorLugar";
 import { lerCelulasTampo } from "~/lib/mundo/tampo";
 import { obterBonecoTeste } from "./avatares.server";
-import { itensParaTeste, obterItem, type ItemMundo } from "./catalogo.server";
+import { itensParaTeste, itensParaUsuario, obterItem, type ItemMundo } from "./catalogo.server";
+import { obterBonecoDoUsuario } from "./avatares.server";
 import type { LugarSalvo } from "./lugares.server";
 
 const paraMovel = (i: ItemMundo): Movel => ({
@@ -25,5 +26,24 @@ export async function dadosDoEditor(lugar: LugarSalvo): Promise<DadosEditor> {
     escondidos: extras.map(paraMovel),
     vestiveis: vestiveis.map((v) => ({ id: v.id, slot: v.slot, freeColors: v.freeColors, model: v.model })),
     boneco,
+  };
+}
+
+/** Dados do quarto do usuário: a gaveta só com o que ele pode usar (`qtd` = cópias, null = kit inicial sem limite), os que já
+ * estão no quarto e saíram da lista (como `escondidos`), as roupas dele e o boneco dele. Entrega 5. */
+export async function dadosDoQuartoUsuario(userId: string, lugar: LugarSalvo): Promise<DadosEditor & { qtd: Record<number, number | null> }> {
+  const [moveis, vestiveis, boneco] = await Promise.all([itensParaUsuario("movel", userId), itensParaUsuario("vestivel", userId), obterBonecoDoUsuario(userId)]);
+  const naGaveta = new Set(moveis.map((m) => m.id));
+  const faltam = [...new Set(lugar.pecas.map((p) => p.item))].filter((id) => !naGaveta.has(id));
+  const extras = (await Promise.all(faltam.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "movel");
+  const vestidos = Object.values(boneco.look.slots).flatMap((p) => (p && !vestiveis.some((v) => v.id === p.item) ? [p.item] : []));
+  const roupasExtras = (await Promise.all(vestidos.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "vestivel");
+  return {
+    lugar: { id: lugar.id, w: lugar.w, d: lugar.d, walls: lugar.walls, estilo: lugar.estilo, version: lugar.version, pecas: lugar.pecas, name: lugar.name, description: lugar.description, status: lugar.status },
+    moveis: moveis.map(paraMovel),
+    escondidos: extras.map(paraMovel),
+    vestiveis: [...vestiveis, ...roupasExtras].map((v) => ({ id: v.id, slot: v.slot, freeColors: v.freeColors, model: v.model })),
+    boneco: { look: boneco.look, version: boneco.version },
+    qtd: Object.fromEntries(moveis.map((m) => [m.id, m.qtd])),
   };
 }
