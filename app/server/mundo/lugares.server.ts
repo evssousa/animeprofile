@@ -3,6 +3,7 @@
 // docs/plano-quarto-otaku.md, entrega 3.
 import { exec, query, tx } from "~/server/db.server";
 import type { ItemGrade } from "~/lib/mundo/grade";
+import { lerCelulasTampo } from "~/lib/mundo/tampo";
 import { conferirLayout, ESTILO_PADRAO, estiloSchema, layoutSchema, superficiesDe, type Estilo, type PecaLugar } from "~/lib/mundo/lugar";
 
 export type LugarSalvo = { id: number; w: number; d: number; walls: string; estilo: Estilo; version: number; pecas: PecaLugar[] };
@@ -39,7 +40,7 @@ export async function obterLugarTeste(): Promise<LugarSalvo> {
 
 export type ResultadoLugar = { ok: true; version: number } | { ok: false; erro: string; conflito?: boolean };
 
-type LinhaItem = { id: number; w: number; d: number; h: number; placement: string | null; category: string; kind: string; status: string; free_colors: number };
+type LinhaItem = { id: number; w: number; d: number; h: number; placement: string | null; category: string; kind: string; status: string; free_colors: number; surface_h: string | number | null; surface_cells: string | null; small: number };
 
 /** Grava o layout inteiro se a versão bate. Cada peça passa pela mesma regra de grade do 3D; item escondido só fica se já estava. */
 export async function salvarLugar(lugarId: number, valor: unknown, version: number): Promise<ResultadoLugar> {
@@ -51,13 +52,17 @@ export async function salvarLugar(lugarId: number, valor: unknown, version: numb
     if (!l) return { ok: false, erro: "Lugar não encontrado." };
     if (Number(l.version) !== version) return { ok: false, erro: "Este quarto mudou em outra aba. Recarregue a página.", conflito: true };
     const ids = [...new Set(lay.pecas.map((p) => p.item))];
-    const linhas = ids.length ? await query<LinhaItem>(`SELECT id, w, d, h, placement, category, kind, status, free_colors FROM world_items WHERE id IN (${ids.map(() => "?").join(",")})`, ids, conn) : [];
+    const linhas = ids.length ? await query<LinhaItem>(`SELECT id, w, d, h, placement, category, kind, status, free_colors, surface_h, surface_cells, small FROM world_items WHERE id IN (${ids.map(() => "?").join(",")})`, ids, conn) : [];
     const antes = new Set((await query<{ item_id: number }>("SELECT DISTINCT item_id FROM place_pieces WHERE place_id = ?", [lugarId], conn)).map((x) => Number(x.item_id)));
     const itens = new Map<number, ItemGrade>();
     for (const i of linhas) {
       if (i.kind !== "movel" || !i.placement) continue;
       if (i.status === "hidden" && !antes.has(Number(i.id))) continue;
-      itens.set(Number(i.id), { id: Number(i.id), w: i.w, d: i.d, h: i.h, placement: i.placement as ItemGrade["placement"], category: i.category });
+      const surfaceH = i.surface_h === null ? null : Number(i.surface_h);
+      itens.set(Number(i.id), {
+        id: Number(i.id), w: i.w, d: i.d, h: i.h, placement: i.placement as ItemGrade["placement"], category: i.category,
+        surfaceH, tampo: surfaceH !== null ? lerCelulasTampo(i.surface_cells, i.w, i.d) : null, small: Boolean(i.small),
+      });
     }
     for (const p of lay.pecas) if (p.colors && !linhas.find((i) => Number(i.id) === p.item)?.free_colors) return { ok: false, erro: "Um item sem cores livres veio com cores." };
     const problema = conferirLayout({ w: lay.w, d: lay.d, walls: superficiesDe(l.walls) }, lay.pecas, itens);

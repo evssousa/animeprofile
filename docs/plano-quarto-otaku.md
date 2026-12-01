@@ -155,7 +155,7 @@ lugar, NPCs, eventos ao vivo, mapas grandes com carregamento por partes, física
   espessura 0,14 m com topo arredondado), como o quarto antigo. `places.w/d` de 6 a 16 (lugares públicos até 40, no futuro).
 - **Chão:** peça ocupa `w × d` a partir de `(x, y)`; `rot` 0..3 (giro ímpar troca w e d); não sai do lugar nem sobrepõe;
   **tapetes** colidem só com tapetes. **Parede:** `parede_fundo | parede_esq`, `x` ao longo da parede, `y` em níveis
-  de 0,25 m. **Em cima de tampo** (entrega 4): `surface_h` e `small`, colunas já na 023.
+  de 0,25 m. **Em cima de tampo** (entrega 4): `surface_h` e `small` (já na 023) + `surface_cells` (024); peça com `surface = 'sobre'`.
 - O boneco ocupa 1 célula e não entra em célula de móvel (salvo o ponto de interação).
 - Regras puras em `app/lib/mundo/grade.ts` (o servidor usa a mesma `cabe` para recusar layout inválido).
 
@@ -275,13 +275,13 @@ CREATE TABLE IF NOT EXISTS avatars (
 | **1** | Motor (cena, traço toon + contorno, compilação), migration 023, catálogo `/admin/quarto` (Móveis e Roupas), montador de **móveis**, kit otaku de 24 móveis | nada | **agora** |
 | **2** | **Avatar:** corpo chibi, ossos, rosto, animações, montador de **roupas** (com manequim), provador `/admin/quarto/avatar`, kit de 30 vestíveis | entrega 1 | **agora** |
 | **3** | **Quarto de teste com o boneco:** colocar móveis, cores do quarto, dia/tarde/noite, boneco anda, senta, deita e acena | 1 e 2 | **agora** |
-| 4 | Itens em cima de tampos, `.glb` para itens especiais, quartos-modelo (vitrine do painel) | 3 | opcional, logo depois |
+| **4** | Itens em cima de tampos, `.glb` para itens especiais, quartos-modelo (vitrine do painel) | 3 | **agora** (pedido do dono em 2026-12-01; 3 fatias: tampos → quartos-modelo → `.glb`) |
 | 5 | `/quarto` e "Meu avatar" do usuário, inventário, kit inicial grátis, avatar no perfil (foto do rosto gerada) | **contas** | Parte B das contas |
 | 6 | Visitar quartos, curtidas, vitrine dos melhores | contas | depois da 5 |
 | 7 | Loja (AP Coins/Rubis), coleções por temporada, compensação aos antigos | **economia** | fase da economia |
 | 8 | "Metaverso": praça, eventos, lojas, outros jogadores | tudo acima | futuro, plano próprio |
 
-Este plano detalha as entregas **1 a 3**.
+Este plano detalha as entregas **1 a 4** (a 4 na seção "Entrega 4: tampos, .glb e quartos-modelo", passos 32 a 62).
 
 ## Arquivos afetados
 
@@ -501,6 +501,488 @@ saem (Ctrl+Z desfaz); as duas paredes usam a mesma cor (a da esquerda um tom mai
     seguir o boneco, `?item=`, conflito, aviso ao sair.
 30. Desempenho: 60 peças + boneco andando; DevTools "Frame rendering stats"; aba oculta pausa.
 31. Commit, push, conferir em produção; atualizar `docs/README.md` (status, Próximos passos, Pendências suas) e `docs/banco-de-dados.md`.
+
+### Entrega 4: tampos, .glb e quartos-modelo
+
+Planejada em 2026-12-01 (planejador), depois das entregas 1 a 3 no ar. **Três fatias que vão ao ar uma de cada vez**, na
+ordem: **A. tampos** (o que mais muda o quarto, só com código que já existe) → **B. quartos-modelo** (reaproveita o quarto de
+teste) → **C. `.glb`** (a mais arriscada; se apertar, para no recorte mínimo descrito nela). Cada fatia termina com build,
+commit, push e conferência em produção. Uma migration só (**024**), aplicada na fatia A.
+
+#### Decisões desta entrega (recomendadas; o dono costuma aceitar)
+
+**Tampos (fatia A)**
+
+- **Quem tem tampo:** móvel de chão (não tapete, não "pequeno") com `world_items.surface_h` preenchido = altura do tampo em
+  metros (0,10 a 2,40, e no máximo `h × 0,5 + 0,05`). `NULL` = não aceita nada em cima.
+- **Quais células do tampo valem:** coluna nova **`world_items.surface_cells`** (migration 024), texto `"i,j;i,j"` com as
+  células **locais, sem giro** (i ao longo de x a partir do lado esquerdo, j ao longo de z a partir do fundo, como no modelo).
+  `NULL` = todas as células da pegada. Por que coluna e não dentro do JSON do modelo: a migration consegue preencher o kit que
+  já está no banco (o JSON não dá para editar com segurança por SQL no MariaDB) e o servidor lê sem abrir o modelo.
+- **Item pequeno:** `world_items.small = 1`. Só móvel de chão, `w = d = 1`, `h ≤ 2` (até 1 m), não tapete e **sem tampo**
+  (nada de torre). Item pequeno vai no chão como qualquer móvel **ou** em cima de um tampo.
+- **Peça "sobre" no banco:** `place_pieces.surface = 'sobre'`, com `x, y` = **célula do chão** (do quarto) onde ela está, `rot`
+  0..3. **Sem coluna de peça-mãe:** a base é a única peça de chão não-tapete que ocupa aquela célula (peças de chão não se
+  sobrepõem, então nunca há dúvida) e cuja célula local está no tampo. O layout já vai inteiro a cada salvar, então não há
+  referência para ficar órfã. A altura vem do `surface_h` da base.
+- **Regras:** uma peça pequena por célula de tampo; tampo só aceita item pequeno; peças "sobre" só colidem entre si (camada
+  própria, como os tapetes); o boneco não liga para elas (o caminho não muda). **Mover ou girar a base leva os de cima junto**
+  (cada um mantém a sua célula local do tampo e gira junto). **Tirar a base tira os de cima junto**, com aviso e Ctrl+Z.
+  Diminuir o quarto: base que sai leva os de cima.
+- **Desenho:** a peça "sobre" fica em `[(x + 0,5) × 0,5, surface_h da base, (y + 0,5) × 0,5]`, girada `rot × 90°`; instâncias
+  como as outras.
+
+**`.glb` (fatia C)**
+
+- **Recorte:** só **móveis** (chão ou parede; nunca roupa, porque não há esqueleto), **1 variante** ("Original", com as cores
+  do arquivo), sem cores livres. Pode ter tampo e pontos de interação como qualquer móvel.
+- **Limites:** até **300 KB** e **6.000 triângulos**; sem esqueleto (`skins`), sem animação, sem morph targets, sem arquivo
+  externo (tudo dentro do `.glb`); texturas só PNG, JPEG ou WebP embutidas. Aceita `EXT_meshopt_compression`,
+  `KHR_mesh_quantization`, `KHR_texture_transform` e `EXT_texture_webp`; recusa Draco (`KHR_draco_mesh_compression`) e KTX2
+  (`KHR_texture_basisu`) com a mensagem "use compressão meshopt e texturas WebP".
+- **Compressão: o arquivo já chega pronto.** Nenhuma dependência nova no servidor (nada de gltf-transform nem meshoptimizer
+  no Node). O montador mostra como preparar: abrir em **gltf.report** (site, grátis) ou rodar
+  `npx @gltf-transform/cli optimize entrada.glb saida.glb --compress meshopt --texture-compress webp --texture-size 512`
+  (conferir os nomes das opções com `--help` na hora de escrever o texto).
+- **Validação no servidor sem three:** leitor puro de GLB (`app/lib/mundo/glb.ts`) que lê o cabeçalho e o bloco JSON e conta
+  os triângulos pelos `accessors` (o `count` continua no JSON mesmo com meshopt). O navegador também conta (para mostrar), mas
+  quem decide é o servidor. Ao salvar o item, o servidor **relê o arquivo** e recalcula triângulos e tamanho (não confia no
+  que veio do formulário).
+- **Onde fica:** `/media/mundo/<sha1 de 24>.glb` (nome pelo conteúdo, cache de 1 ano como as imagens). O `express.static` já
+  manda `model/gltf-binary`.
+- **Traço do site:** ao carregar, cada malha vira o material toon do site (cor do material do arquivo; textura de cor, se houver,
+  como `map` do `MeshToonMaterial` com o mesmo gradiente de 3 tons), malha com `emissive` vira acabamento `luz`, e ganha o
+  **contorno por casca** como as partes (casca com vértices soldados por posição). Malhas sem textura são fundidas numa
+  geometria só com cor por vértice (vão para as instâncias como qualquer item); malhas com textura saem uma a uma (como o pôster).
+- **Encaixe:** o modelo guarda `glb: { tris, bytes, caixa, escala, desloc, giro, contorno }`. "Ajustar ao tamanho" no montador
+  calcula escala uniforme e deslocamento para a caixa do arquivo caber nas células (base em y = 0, centro na pegada; parede: costas
+  em z = 0). `caixaDoModelo` passa a entender o `.glb`, então `foraDoTamanho` e o aviso vermelho valem igual.
+- **Carregamento sob demanda:** `GLTFLoader` e o `MeshoptDecoder` (`three/examples/jsm/...`) só entram por `import()` dentro de
+  `3d/glb.ts`, na primeira vez que um `.glb` aparece. Quarto sem `.glb` não baixa nada a mais.
+
+**Quartos-modelo (fatia B)**
+
+- `places.kind = 'modelo'`, `user_id NULL`, vários. A migration 024 dá a eles **descrição**, **status** (`draft` = Rascunho,
+  `active` = Pronto para a vitrine), **foto** (`thumb_url`) e **ordem**. A foto é tirada do palco ao salvar (como a miniatura do montador).
+- O editor é o **mesmo do quarto de teste**, extraído para um componente (`EditorLugar`) que as duas rotas usam.
+- Ações: novo (vazio, 10 × 10), salvar o quarto de teste como modelo, duplicar, apagar, **copiar para o quarto de teste**
+  (substitui o teste inteiro, com confirmação). "Quarto pronto para o usuário" fica para a entrega 5, mas a função de copiar um
+  lugar para outro já nasce genérica (`copiarLugar(origem, destino)`).
+- **Segurança (achado ao planejar):** hoje o `action` do quarto de teste grava em `Number(f.get("lugar"))`, qualquer id. Com
+  quartos de usuário (entrega 5) isso vira um buraco. A rota passa a conferir que o lugar é do painel (`user_id IS NULL` e
+  `kind` certo) e a rota de modelo usa o `:id` da URL, nunca o do formulário.
+
+#### Migration 024 (`db/migrations/024_mundo_tampos_modelos.sql`)
+
+```sql
+-- 024: quarto otaku, entrega 4 (docs/plano-quarto-otaku.md): células do tampo e quartos-modelo com foto.
+ALTER TABLE world_items
+  ADD COLUMN surface_cells VARCHAR(255) NULL AFTER surface_h;      -- células do tampo "i,j;i,j" (locais, sem giro); NULL = todas
+
+ALTER TABLE places
+  ADD COLUMN description VARCHAR(200) NULL AFTER name,
+  ADD COLUMN status VARCHAR(8) NOT NULL DEFAULT 'draft' AFTER description,   -- modelo: draft | active
+  ADD COLUMN thumb_url VARCHAR(500) NULL AFTER style,
+  ADD COLUMN sort_order INT NOT NULL DEFAULT 0 AFTER thumb_url,
+  ADD KEY idx_places_painel (kind, user_id, sort_order);
+
+-- Kit que já está no banco: tampos e itens pequenos (só onde o dono ainda não mexeu).
+UPDATE world_items SET surface_h = 0.42 WHERE slug = 'kotatsu' AND surface_h IS NULL;
+UPDATE world_items SET surface_h = 0.76, surface_cells = '0,1;1,1;2,0;2,1' WHERE slug = 'escrivaninha-estudos' AND surface_h IS NULL;
+UPDATE world_items SET surface_h = 0.33, surface_cells = '1,0' WHERE slug = 'mesa-centro-ramen' AND surface_h IS NULL;
+UPDATE world_items SET surface_h = 1.60 WHERE slug = 'estante-mangas' AND surface_h IS NULL;
+UPDATE world_items SET small = 1 WHERE slug IN ('maneki-neko', 'bonsai') AND small = 0;
+```
+
+- Medidas tiradas de `kit-moveis.ts`: kotatsu (tampo em 0,415; as tangerinas ficam no centro e não encostam nos centros das
+  4 células), escrivaninha (tampo em 0,755; livros na célula `0,0` e porta-lápis na `1,0`), mesa de centro (tampo em 0,33;
+  copo na célula `0,0`), estante (topo em 1,60). Na escrivaninha a fileira da frente passa ~2 cm do tampo: aceitável.
+- `places.status` vale só para `kind = 'modelo'` (teste e quarto de usuário ignoram). Sem `IF NOT EXISTS` (estilo da 015).
+- Atualizar `docs/banco-de-dados.md` com as 5 colunas novas.
+
+#### Fatia A: itens em cima de tampos (passos 32 a 42)
+
+32. **Migration 024** (SQL acima); aplicar local (`npm run db:migrate`), `SHOW CREATE TABLE world_items` e `places`, conferir
+    os 5 `UPDATE` com `SELECT slug, surface_h, surface_cells, small FROM world_items WHERE surface_h IS NOT NULL OR small = 1`.
+
+33. **`app/lib/mundo/tampo.ts`** (novo, puro) com:
+    - `lerCelulasTampo(s: string | null, w, d): [number, number][]` (NULL ou vazio = todas; ignora célula fora da pegada) e
+      `escreverCelulasTampo(lista, w, d): string | null` (todas = `null`).
+    - `problemaDoTampo(i: { kind, placement, category, w, d, h, surfaceH, surfaceCells, small }): string | null` com as regras
+      da seção de decisões (mensagens: "Só móvel de chão tem tampo.", "Tapete não tem tampo.", "Altura do tampo entre 0,10 m e a
+      altura do item.", "Marque pelo menos uma célula do tampo.", "Item pequeno ocupa 1 × 1 e tem até 2 de altura.", "Item pequeno
+      não tem tampo."). Usada pelo `itemSchema` (servidor) e pelo montador (aviso).
+    - Giro das células (mesma convenção de `celulaDoPonto` e `posicaoDaPeca`: giro de `rot × 90°` em Y). Local `(i, j)` →
+      deslocamento na pegada `(dx, dy)`: rot 0 → `(i, j)`; rot 1 → `(j, w−1−i)`; rot 2 → `(w−1−i, d−1−j)`; rot 3 → `(d−1−j, i)`.
+      Inverso: rot 0 → `i = dx, j = dy`; rot 1 → `i = w−1−dy, j = dx`; rot 2 → `i = w−1−dx, j = d−1−dy`; rot 3 → `i = dy, j = d−1−dx`.
+      Funções `celulaLocalDoTampo(base, item, x, y)` e `celulaDoMundoNoTampo(base, item, i, j)`.
+    - `baseEm(pecas, itens, x, y, ignorar?: Set<number>): number | null` (índice da peça de chão não-tapete que cobre a célula,
+      se tiver `surfaceH` e a célula local estiver no tampo).
+    - `deCima(pecas, itens, iBase): number[]` (índices das peças "sobre" daquela base).
+    - `levarOsDeCima(pecas, itens, iBase, novaBase): PecaLugar[]` (troca a base e recalcula `x, y` e `rot` de cada peça de cima:
+      célula local pelo giro antigo → célula do mundo pelo giro novo; `rot` de cima soma a diferença de giro). Se alguma não
+      couber (não deveria), sai.
+    - `tirarComOsDeCima(pecas, itens, i): { pecas, junto: number }`.
+    - `alturasSobre(pecas, itens): Map<number, number>` (índice da peça "sobre" → `surfaceH` da base).
+
+34. **`grade.ts` e `lugar.ts`:**
+    - `Superficie` ganha `"sobre"`. `ItemGrade` ganha `surfaceH?: number | null`, `tampo?: [number, number][] | null` (já lido
+      de `surface_cells`) e `small?: boolean`.
+    - `celulas`: peça "sobre" devolve `["sobre:x,y"]`.
+    - `cabe`: se `nova.surface === "sobre"`: item precisa ser `small`; célula dentro do quarto; `baseEm(...)` não nulo
+      (ignorando `ignorar` e as peças "sobre"); nenhuma outra peça "sobre" na mesma célula. Peças "sobre" não colidem com nada de
+      chão nem de parede (pular `oi.placement` quando uma das duas é "sobre"). Item `small` no chão segue a regra de chão de sempre.
+    - `bloqueadas`: **pular `p.surface === "sobre"`** (hoje só olha `placement === "chao"`; sem isso o item em cima viraria
+      obstáculo no chão).
+    - `lugar.ts`: `pecaLugarSchema.surface` aceita `"sobre"`; `posicaoDaPeca(peca, item, alturaTampo = 0)` (para "sobre":
+      `pos = [(x + 0,5) × CELULA, alturaTampo, (y + 0,5) × CELULA]`, `rotY = rot × π/2`); `conferirLayout` em **duas passadas**
+      (primeiro tudo que não é "sobre", depois as "sobre" contra todas as de chão + as "sobre" anteriores), porque a base pode vir
+      depois no array; nova `filtrarQueCabem(lugar, pecas, itens): { ficam, fora }` com as mesmas duas passadas (usada ao mudar o
+      tamanho do quarto).
+    - **Testes** (`tests/mundo-tampo.test.ts`, rodar de `C:\` maiúsculo): ida e volta das células nos 4 giros com a escrivaninha
+      3 × 2; `baseEm` com e sem célula no tampo; `cabe` "sobre" (pequeno em célula livre: sim; item grande: não; célula fora da
+      lista: não; duas na mesma célula: não; célula do chão sem base: não; base tapete: não); pequeno no chão: sim; `bloqueadas`
+      ignora "sobre"; `levarOsDeCima` movendo e girando (rot 0 → 1) a escrivaninha com 2 itens; `tirarComOsDeCima`;
+      `conferirLayout` com a peça "sobre" antes da base no array; `filtrarQueCabem` ao encolher de 12 para 8 com a base fora.
+
+35. **Catálogo no servidor** (`catalogo.server.ts`): `Linha`/`COLUNAS`/`ItemMundo` ganham `surface_h` (`surfaceH: number | null`,
+    converter de DECIMAL/string com `Number`), `surface_cells` (`surfaceCells: string | null`) e `small`; `itemSchema` ganha
+    `surfaceH: z.number().min(0.1).max(2.4).nullable()`, `surfaceCells: z.string().regex(/^\d,\d(;\d,\d)*$/).max(255).nullable()`,
+    `small: z.boolean()`, e o `superRefine` chama `problemaDoTampo`; `salvarItem` (UPDATE e INSERT), `duplicarItem` e
+    `importarKitMoveis` gravam as 3 colunas (arredondar `surfaceH` a 2 casas). Roupa grava sempre `NULL, NULL, 0`.
+
+36. **Kit** (`kit-moveis.ts`): `ItemDoKit` ganha `surfaceH?`, `surfaceCells?`, `small?` com os mesmos valores da migration
+    (kotatsu, escrivaninha, mesa de centro, estante; maneki-neko e bonsai pequenos) e **4 itens pequenos novos** (entram pelo
+    "Importar kit", que só insere slugs novos; as miniaturas saem pelo fotógrafo em lote que já existe):
+
+    | Slug | Nome | Categoria · coleção | Tamanho | Ideia (6 a 15 partes, tudo arredondado, 2 ou 3 variantes) |
+    |---|---|---|---|---|
+    | `pilha-mangas`* | Pilha de mangás | decoracao · escola | 1 × 1 × 1 | 5 caixas 0,18 × 0,035 × 0,26 (`rr` 0,006) empilhadas, cada uma girada ±6° em Y, cores cor1/cor2/`#ffffff`/`#ffd166`/`#3a2a3a`; ~0,2 m |
+    | `luminaria-cogumelo` | Luminária de cogumelo | luz · magia | 1 × 1 × 1 | pé em `perfil` branco, chapéu esfera achatada cor1 com `a: "luz"`, 4 bolinhas brancas `sc: false`; ~0,35 m |
+    | `figure-maga` | Figure chibi de maga | colecao · magia | 1 × 1 × 1 | mesmo desenho do `figura()` da vitrine em escala ~1,6 (base, corpo cor1, cabeça, cabelo cor2), chapéu `cone` cor1, varinha `capsula` + `forma: estrela` `luz`; ~0,42 m |
+    | `despertador-gato` | Despertador de gato | decoracao · escola | 1 × 1 × 1 | corpo `cilindro` deitado (`r: [90, 0, 0]`) cor1, frente branca, ponteiros caixas finas `sc: false`, 2 orelhas `cone`, 2 sinos `esfera` `metal`, pezinhos; ~0,26 m |
+
+    `*` = kit inicial. Preços: 0, 150, 300, 90. O teste do kit (`tests/mundo*.test.ts`) passa a conferir: `problemaDoTampo` nulo em
+    todos; pequenos cabem em 1 × 1 com altura ≤ 0,6 m pela `caixaDoModelo`; células do tampo dentro da pegada. Conferir à vista
+    que o maneki-neko na célula `1,0` da mesa de centro não encosta nos hashis; se encostar, encurtar os hashis no kit (0,28 → 0,2).
+
+37. **Montador** (`quarto-editar.tsx` + `Montador3D.tsx`), só para móvel de chão, no bloco "Item", logo abaixo do tamanho:
+    - Caixa **"Aceita itens em cima (tampo)"**. Marcada: campo "Altura do tampo" (`Num`, metros, passo 0,01, 0,10 a 2,40) com o
+      botão pequeno "Usar o topo do item" (preenche com o `max[1]` da `caixaDoModelo`, arredondado a 2 casas) e a grade
+      **"Células do tampo"**: botões quadrados de 28 px em `w × d` (grid com `grid-template-columns: repeat(w, 28px)`, fundo do
+      lado da parede no alto), ligado `bg-[#4cc98f] border-[#2f9e6c]`, desligado `bg-sunken border-line`, `rounded-md`, `aria-pressed`;
+      legenda `text-[0.72rem] text-ink-soft` "Fundo em cima. Desligue as células onde já há algo no tampo."
+    - Caixa **"Item pequeno (vai em cima de mesas e estantes)"**, desabilitada com dica quando `w ≠ 1`, `d ≠ 1`, `h > 2`,
+      tapete ou com tampo marcado.
+    - No palco: com tampo marcado, planos verdes `#4cc98f` com opacidade 0,35 a `surfaceH + 0,004` sobre as células ligadas
+      (prop nova `tampo?: { h: number; celulas: [number, number][] }` no `Montador3D`), para alinhar a altura com o desenho.
+    - `problemaDoTampo` entra no `problema` (aviso vermelho do palco e Salvar bloqueado), como o `foraDoTamanho`.
+
+38. **Servidor do lugar** (`lugares.server.ts` `salvarLugar`): o `SELECT` dos itens passa a trazer `surface_h, surface_cells,
+    small`; o `ItemGrade` montado ganha `surfaceH`, `tampo` (`lerCelulasTampo`) e `small`. O resto (zod com "sobre",
+    `conferirLayout` em duas passadas) já cobre a validação. `obterLugar*` lê `surface` "sobre" sem mudança.
+
+39. **3D do quarto** (`Quarto3D.tsx`, `Pecas.tsx`):
+    - `ItemQuarto` ganha `surfaceH`, `tampo` e `small` (a rota manda). `Pecas` calcula `alturasSobre` uma vez (`useMemo`) e passa
+      a altura para `matrizDe` e para o caminho do pôster (`posicaoDaPeca(p, item, altura)`).
+    - **Planos de tampo:** só quando o item na mão é `small`, um plano invisível por base com tampo, deitado a `surfaceH + 0,002`,
+      do tamanho da pegada, com `onPointerMove={mover("sobre")}` e `onClick` que coloca. Como ficam acima do chão, o raio do r3f
+      acerta neles primeiro; o `stopPropagation` já existente segura o chão. Sem item pequeno na mão, não são desenhados (não
+      atrapalham clique em peça nem no chão).
+    - `candidato("sobre", ponto)`: célula = `celulaDoMundo(ponto.x, ponto.z)`; devolve `{ surface: "sobre", x, y, rot: mão.rot }`.
+      Item pequeno sobre o chão continua usando `candidato("chao")`.
+    - Fantasma e células: para "sobre", o `ItemSolto` fica na altura do tampo e o quadrado verde/vermelho de 0,48 m vai a
+      `surfaceH + 0,006`. Com item pequeno na mão, as **células livres de todos os tampos** aparecem em verde fraco (`#4cc98f`,
+      opacidade 0,18), para mostrar onde dá para pôr.
+    - `Destaque` da peça "sobre" na altura certa. **Arrastar uma base:** as peças de cima entram no `pular` enquanto arrasta (somem)
+      e reaparecem no lugar novo ao soltar (o `onMover` leva junto). Arrastar uma peça "sobre": mesmo fluxo do item na mão
+      (pode ir para outro tampo ou para o chão).
+    - Passear: clique numa peça "sobre" anda até perto da base (mesmo caminho do clique em móvel sem ponto).
+
+40. **Tela do quarto de teste** (`quarto-teste.tsx`): `moverPeca` e `tentar` (setas, girar) usam `levarOsDeCima` quando a peça
+    tem algo em cima; `tirar` usa `tirarComOsDeCima` e, se `junto > 0`, `setAviso("Saíram também N itens que estavam em cima (Ctrl+Z
+    desfaz).")`; `mudarTamanho` usa `filtrarQueCabem`; "Girar" aparece também para peça "sobre" (`surface !== parede_*`); na barra da
+    peça escolhida, para "sobre", um texto `text-[0.8rem] text-ink-soft` "Em cima de: <nome da base>". Setas numa peça "sobre"
+    movem de célula em célula (só aceita se continuar num tampo). Índices mudam ao tirar: `setSel(null)` como hoje.
+
+41. **Catálogo** (`quarto.tsx`): na linha do cartão, `· tampo` quando `surfaceH` e `· pequeno` quando `small`; chip de filtro
+    "Pequenos" ao lado das categorias (`?pequenos=1`), útil para achar o que vai em cima. Gaveta do quarto de teste: chip "Pequenos".
+
+42. `npm test`, `npm run typecheck`, `npm run build`; commit e push; migration 024 no log do Coolify; em produção: "Importar
+    kit" (4 novos com miniatura), maneki-neko no kotatsu, pilha de mangás na escrivaninha, mover e girar a escrivaninha (os de cima
+    vão junto), tirar (saem junto, Ctrl+Z volta), salvar e recarregar.
+
+#### Fatia B: quartos-modelo (passos 43 a 51)
+
+43. **`lugares.server.ts` generalizado** (sem regra de admin dentro, como hoje):
+    - `LugarSalvo` ganha `kind`, `name`, `description`, `status`, `thumbUrl`.
+    - `obterLugarPainel(id, kind: "teste" | "modelo"): Promise<LugarSalvo | null>` (`WHERE id = ? AND user_id IS NULL AND kind = ?`);
+      `obterLugarTeste()` passa a usá-la por dentro (continua criando o teste na primeira vez).
+    - `listarModelos(): Promise<{ id, name, description, status, w, d, thumbUrl, pecas: number, updatedAt }[]>` (um `SELECT`
+      com `LEFT JOIN` contando `place_pieces`, `ORDER BY sort_order, id`).
+    - `criarModelo(): Promise<number>` (nome "Quarto-modelo N", 10 × 10, `fundo,esq`, `ESTILO_PADRAO`, `status 'draft'`,
+      `sort_order` = máximo + 1).
+    - `copiarLugar(origem, destino: number | { kind: "modelo"; name: string }): Promise<number>` em transação: copia `w, d, walls,
+      style` e todas as peças (`INSERT ... SELECT` de `place_pieces`), soma 1 na `version` do destino; destino novo é criado.
+      Serve a "duplicar", "salvar o teste como modelo" e "copiar para o teste" (e, na entrega 5, "começar com um quarto pronto").
+      Cópia direta no banco: não passa pela regra "item escondido só fica se já estava" (o modelo já era válido).
+    - `apagarModelo(id)` (`DELETE ... WHERE id = ? AND kind = 'modelo' AND user_id IS NULL`; as peças vão pelo `ON DELETE CASCADE`).
+    - `salvarLugar(lugarId, layout, version, meta?: { name, description, status })`: com `meta`, valida (nome 2 a 60, descrição
+      até 200, status `draft|active`) e grava na mesma transação.
+    - `salvarFotoLugar(id, url)` (só `kind = 'modelo'`, `url` começando com `/media/`).
+
+44. **Segurança do quarto de teste** (`quarto-teste.tsx` `action`): antes de `salvarLugar`, conferir com
+    `obterLugarPainel(id, "teste")` que o id do formulário é o quarto de teste; senão `{ ok: false, msg: "Quarto não encontrado." }`.
+
+45. **Extrair o editor** para `app/components/mundo/EditorLugar.tsx` (sem three no topo; o `lazy(() => import(".../Quarto3D"))`
+    vai junto). É o `Tela` de hoje com props: `titulo`, `desc`, `pilula` (texto da pílula do palco), `dados` (lugar, móveis,
+    escondidos, vestíveis, boneco), `acoesExtras?: ReactNode` (botões no `Cabecalho`), `cartaoExtra?: ReactNode` (campos do modelo
+    no cartão "Quarto"), `meta?` (nome/descrição/status, enviados junto no salvar) e `fotografar?: boolean`. `quarto-teste.tsx` fica
+    só com loader, action e `<EditorLugar ... />`, **sem mudar nada visível** (conferir lado a lado antes de seguir).
+
+46. **Foto do quarto:** `Quarto3D` ganha `foto?: boolean` (passa `foto` ao `Cena`, que liga `preserveDrawingBuffer`; o Canvas
+    nasce assim, então o editor de modelo sempre passa `true`) e `limpo?: boolean` (esconde grade, fantasma, destaque, marca e o
+    boneco). Depois de salvar com sucesso, se `fotografar`: `limpo = true` → `controle.centralizar()` → 2 `requestAnimationFrame`
+    → `controle.foto()` → `limpo = false` → envia para `/admin/quarto/imagem` com `tipo=lugar` e `id`. `quarto-imagem.ts` ganha o
+    tipo `"lugar"`: WebP 960 px de largura (`fit: "inside"`, sem aumentar, `quality 82, alphaQuality 85`) + 640 px, `saveOwnMedia("mundo", ...)`,
+    e `salvarFotoLugar`. Falhou a foto: o mesmo aviso do montador ("Salvo, mas a foto não foi enviada...").
+
+47. **Rotas** em `app/routes.ts`, dentro de `admin`, **antes de `quarto/:id`** (o React Router já prefere o segmento fixo, mas fica
+    explícito): `route("quarto/modelos", "routes/admin/quarto-modelos.tsx")` e `route("quarto/modelos/:id", "routes/admin/quarto-modelo.tsx")`.
+    Loaders e actions com `requireAdmin` (pedidos por `routePath` com `.data` ao navegar).
+
+48. **Tela "Quartos-modelo"** (`quarto-modelos.tsx`), desenho abaixo. Action com `intent`: `criar` (→ `redirect` para o editor),
+    `do-teste` (copia o quarto de teste para um modelo novo "Modelo de dd/mm" → `redirect`), `duplicar`, `status`, `apagar`,
+    `para-teste` (→ `redirect("/admin/quarto/teste")`), no formato `{ ok, msg }` do catálogo.
+
+49. **Editor do modelo** (`quarto-modelo.tsx`): loader `obterLugarPainel(Number(params.id), "modelo")` (404 se não achar) + os
+    mesmos dados do teste (móveis, escondidos daquele lugar, vestíveis, boneco). Action `salvar` usa **`params.id`** e manda `meta`.
+    `EditorLugar` com `titulo` = nome do modelo, `desc` "Quarto de exemplo para a vitrine. Mesmo editor do quarto de teste.",
+    `fotografar`, `acoesExtras` (abaixo) e `cartaoExtra` (abaixo).
+
+50. **Ligações:** no `Cabecalho` do catálogo, botão "Quartos-modelo" (`LayoutGrid`) ao lado de "Quarto de teste"; no quarto de teste,
+    botão secundário "Salvar como modelo" (`CopyPlus`, faz o `do-teste` pela rota de modelos; com alterações não salvas, primeiro
+    pede para salvar: `Aviso` "Salve o quarto antes de virar modelo."); `admin-nav.ts` `desc`: "Mundo otaku: móveis, roupas do
+    boneco, provador, quarto de teste e quartos-modelo."
+
+51. Build, commit, push; em produção: criar 2 modelos, decorar um, salvar (foto aparece na lista), duplicar, marcar como pronto,
+    copiar para o teste, apagar a cópia; 390 e 1440 px, claro e escuro.
+
+#### Fatia C: `.glb` para itens especiais (passos 52 a 62)
+
+52. **`app/lib/mundo/glb.ts`** (puro, sem three, roda no servidor e nos testes): `lerGlb(bytes: Uint8Array): { ok: true; info:
+    { tris: number; bytes: number; texturas: number; malhas: number } } | { ok: false; erro: string }`.
+    - Cabeçalho: mágica `0x46546C67` ("glTF"), versão 2, comprimento = tamanho do arquivo; 1º bloco JSON (`0x4E4F534A`), 2º BIN
+      (`0x004E4942`) opcional. Tamanho > 300 × 1024 → "Arquivo maior que 300 KB."
+    - Recusas com mensagem clara: `skins` ("Tem esqueleto: este formato não anima ossos."), `animations` ("Tire as animações
+      antes de enviar."), `targets` em alguma primitiva, `buffers[].uri` ou `images[].uri` ("O .glb precisa trazer tudo dentro
+      dele."), `images[].mimeType` fora de png/jpeg/webp, `extensionsRequired` fora da lista aceita (Draco e KTX2 com a mensagem
+      do meshopt).
+    - Triângulos: percorrer os nós da cena 0 (`scenes[scene ?? 0].nodes`, recursivo em `children`) e, para cada nó com `mesh`,
+      somar as primitivas: modo 4 (padrão) = `count / 3` do `indices` (ou do `POSITION` sem índice); modos 5 e 6 = `count − 2`;
+      modos 0 a 3 (pontos e linhas) = 0. Malha usada por 2 nós conta 2 vezes. Mais de 6.000 → "Tem N triângulos; o limite é 6.000."
+    - **Testes** (`tests/mundo-glb.test.ts`): montar no próprio teste um GLB mínimo (um triângulo: JSON + BIN alinhados a 4 bytes)
+      e variações: certo (1 triângulo), mágica errada, com `skins`, com `animations`, com `uri` externa, com Draco exigido, malha
+      reaproveitada por 2 nós (conta 2), acima de 300 KB (encher o BIN).
+
+53. **`modelo.ts`:** `glbSchema = z.object({ tris: z.number().int().min(1).max(6000), bytes: z.number().int().max(307200), caixa:
+    z.object({ min: vec3, max: vec3 }), escala: z.number().min(0.01).max(20), desloc: vec3, giro: z.number().int().min(0).max(3),
+    contorno: z.boolean() })`; `modeloSchema` ganha `glb: glbSchema.optional()` e `partes` passa a `min(0)` com `superRefine`: sem
+    `glb`, pelo menos 1 parte; com `glb`, `partes` vazio e só 1 variante. `caixaDoModelo`: com `glb`, devolve a `caixa` do arquivo
+    girada `giro × 90°` em Y, multiplicada pela `escala` e somada ao `desloc`. Testes no `modelo.test.ts`: modelo `.glb` válido,
+    `.glb` com partes recusado, caixa com giro 1 e escala 2.
+
+54. **Envio do arquivo:** em `media-import.server.ts`, `saveOwnModel(key, bytes): Promise<string>` (confere a mágica "glTF",
+    grava `/media/mundo/<key>.glb` com o mesmo `tmp` + `rename` do `saveOwnMedia`, devolve o endereço). Rota nova
+    `app/routes/admin/quarto-arquivo.ts` (`POST /admin/quarto/arquivo`, `requireAdmin`, `formData`, arquivo até 300 KB,
+    `lerGlb`, chave = sha1 do conteúdo em 24 hex) → `{ url, info }` ou `{ erro }` com 400/413/422, `Cache-Control: no-store`. Em
+    `routes.ts`, junto de `quarto/imagem`.
+
+55. **Catálogo no servidor:** `Linha`/`COLUNAS`/`ItemMundo` ganham `format` (`"partes" | "glb"`) e `model_url` (`modelUrl`);
+    `itemSchema` ganha `format` e `modelUrl` (`/^\/media\/mundo\/[a-f0-9]{24}\.glb$/` ou `null`); regras: `glb` só para `movel`,
+    exige `modelUrl` e `model.glb`; `partes` exige `modelUrl = null`. `salvarItem` com `glb`: lê o arquivo do disco
+    (`join(mediaDir(), "mundo", nome)`), roda `lerGlb` e **troca** `tris` e `bytes` do modelo pelos do servidor; arquivo sumido →
+    "Envie o arquivo 3D de novo.". `duplicarItem` copia `format` e `model_url`. Os `.glb` enviados e não usados ficam no disco
+    (poucos KB; anotar para a limpeza de mídias do painel, sem fazer agora).
+
+56. **`app/components/mundo/3d/glb.ts`:** `carregarGlb(url): Promise<Compilado>` com cache por `url`. Dentro: `import()` de
+    `three/examples/jsm/loaders/GLTFLoader.js` e `three/examples/jsm/libs/meshopt_decoder.module.js` (`loader.setMeshoptDecoder`),
+    `parseAsync` do `ArrayBuffer`. Para cada `Mesh` da cena (com `updateMatrixWorld`): geometria clonada com a matriz do mundo
+    aplicada; **sem textura** → `pintar` com a cor do material (e multiplica pelo `COLOR_0`, se houver), `normalizar`, vai para o
+    grupo `toon` (ou `luz`, se o material tiver `emissive` diferente de preto); **com textura** → guarda `{ geo (com uv), mapa }` numa
+    lista nova `texturizados` do `Compilado`. Contorno: `casca` de cada malha (função já existente em `compilar.ts`, exportar) se
+    `glb.contorno`. Por fim aplica `escala`, `giro` e `desloc` do modelo em todas as geometrias. Exportar `useCompilado(item,
+    variante, cores)`: `partes` → `compilar` de sempre (síncrono); `glb` → estado que começa `null`, preenche quando carrega e chama
+    `invalidate()`.
+
+57. **Desenho com `.glb`:** `ItemSolto` ganha `url?: string | null` e `onPronto?: () => void` e passa a usar `useCompilado`;
+    `texturizados` viram `<mesh>` com `MeshToonMaterial({ map, gradientMap: gradienteToon() })` (função nova `materialToonComMapa(mapa)`
+    em `materiais.ts`, cache por textura). `Pecas` (`Grupo`): usa `useCompilado`; com `texturizados` vai pelo caminho um a um (como
+    `planos`); sem, instâncias de sempre. `Destaque`, fantasma, `Fotografo3D` (`ItemParaFoto.url`; o `Pronto` só conta quadros
+    depois do `onPronto` do item) e a foto do montador passam a URL. `ItemQuarto` ganha `format` e `modelUrl`.
+
+58. **Montador, modo "Arquivo 3D"** (desenho abaixo): no bloco "Item" de móvel novo, segmentado **Formato: Formas | Arquivo 3D
+    (.glb)** (depois de salvo, fixo, como o tipo). Em "Arquivo 3D", a coluna da direita troca "Partes" pelo bloco "Arquivo 3D"; o
+    bloco "Variantes" some (variante única "Original" criada sozinha); "Cores livres" some; tamanho, tampo, pequeno e pontos ficam.
+    O palco mostra o `ItemSolto` com a URL (sem clique por parte), o piso das células e o aviso vermelho de `foraDoTamanho`.
+    Fluxo: escolher o arquivo → `POST /admin/quarto/arquivo` → com a `url`, o navegador carrega (`carregarGlb` sem escala), mede a
+    caixa com `Box3().setFromObject` (já com as matrizes dos nós) e grava `model.glb = { ...info, caixa, escala: 1, desloc: [0,0,0],
+    giro: 0, contorno: true }` e `modelUrl`; "Ajustar ao tamanho" recalcula `escala` e `desloc` a partir dessa caixa.
+
+59. **Catálogo e gaveta:** `Selo tom="info"` "3D" no cartão de item `.glb`; a linha do cartão mostra `· 4.210 triângulos`.
+
+60. **Conferir o carregamento sob demanda:** `npm run build`; no `build/client/.vite/manifest.json`, o `GLTFLoader` e o
+    `meshopt_decoder` só aparecem como `dynamicImports` do chunk do 3D; na aba Rede, o quarto de teste sem `.glb` não baixa esses
+    arquivos e, ao pôr um item `.glb`, baixa uma vez.
+
+61. **Arquivo de teste:** usar um modelo **CC0** pequeno (Kenney ou Quaternius; guardar a origem e a licença no nome do item ou no
+    commit) passado no gltf.report com meshopt; conferir que chega abaixo de 300 KB e 6.000 triângulos. Não pôr o `.glb` no git
+    (vai pelo envio do montador).
+
+62. `npm test`, `npm run typecheck`, `npm run build`; commit e push; em produção: enviar o `.glb`, ajustar ao tamanho, salvar
+    (miniatura sai), colocar 3 cópias no quarto de teste (instâncias), girar, noite (partes `emissive` brilham); enviar um arquivo
+    com animação e um de 500 KB e ver as mensagens; atualizar `docs/README.md` e `docs/banco-de-dados.md`.
+
+**Recorte mínimo da fatia C, se apertar:** sem textura (arquivo com textura recusado: "Por enquanto, só .glb sem textura: as cores
+vêm dos materiais."), sem `emissive` → `luz`, sem "Ajustar ao tamanho" (escala e deslocamento à mão). Continua valendo: limites,
+validação no servidor, traço toon + contorno, instâncias e carregamento sob demanda.
+
+#### Design da entrega 4
+
+**Direção visual:** nada de identidade nova: tudo segue o kit do painel (`app/components/admin/ui.tsx`) e o palco de anoitecer já
+aprovado. O que é novo precisa parecer "da casa": o tampo usa o mesmo verde/vermelho da colocação; a lista de quartos-modelo é uma
+**vitrine de fotos de quartos** sobre o gradiente do palco (o quarto "acende" no cartão como no editor). Hierarquia na lista: (1) a
+foto do quarto, (2) o nome e o estado (Pronto/Rascunho), (3) números e ações.
+
+**Tokens reaproveitados:** palco `linear-gradient(180deg, #2b2147 0%, #4a2f5e 55%, #c9798a 100%)`; células livre `#4cc98f`, ocupada
+`#ff5a4f`, seleção `#ff9a90`; cartão `rounded-[14px] border border-line bg-surface`, hover `border-brand/40` +
+`shadow-[0_6px_18px_rgba(28,20,20,.10)]`, foto sobe 2 px (`group-hover:-translate-y-0.5`, 150 ms); `Selo` ok/neutro/info;
+`prefers-reduced-motion`: sem o deslocamento.
+
+**Tela "Quartos-modelo" `/admin/quarto/modelos`:**
+
+1. `Link` "← Catálogo" (`ArrowLeft`, `text-[0.85rem] font-semibold text-ink-soft hover:text-ink`, como no montador) acima do
+   `Cabecalho` "Quartos-modelo", desc "Quartos de exemplo montados por você: vitrine e inspiração. Um dia, viram quartos prontos
+   para o usuário."; ações: **"Novo quarto-modelo"** (primário, `Plus`), "Do quarto de teste" (`CopyPlus`, cria um modelo com o que
+   está salvo no teste), "Quarto de teste" (`Home`, link).
+2. Segmentado de status (o mesmo componente/estilo do catálogo): Todos · Prontos · Rascunhos, com contagem (`?status=`). Só aparece
+   com 1 modelo ou mais.
+3. Grade `grid gap-4 sm:grid-cols-2 lg:grid-cols-3` (1 coluna abaixo de 640 px). **Cartão** (`<li>` `group relative flex flex-col`,
+   mesmo acabamento do `CartaoItem`):
+   - Foto: `Link` para o editor com `aspect-[16/10] overflow-hidden rounded-t-[14px]` e o gradiente do palco no fundo; `<img
+     object-contain>` (a foto é transparente em volta do quarto). Sem foto: ícone `Home` `size-10 text-white/60` centrado + "Sem
+     foto ainda" `text-[0.75rem] text-white/70` (a foto sai ao salvar o quarto). No canto de cima à esquerda, sobre a foto, o `Selo`
+     "Pronto" (`ok`) ou "Rascunho" (`neutro`).
+   - Corpo `p-3 flex flex-col gap-1.5`: nome `text-[0.95rem] font-bold leading-snug` (link, `hover:underline`, quebra em vez de
+     cortar); linha `text-[0.75rem] text-ink-soft tabular-nums` "10 × 10 · 23 peças · editado em 01/12"; descrição
+     `text-[0.8rem] text-ink-soft line-clamp-2` (se houver).
+   - Rodapé `mt-auto flex items-center gap-2 pt-1`: `Botao` "Editar" (`Pencil`, `!h-9`, href) e, à direita, o botão de 3 pontos
+     (`MoreVertical`, `size-8 rounded-full`, `Loader2` girando enquanto a ação roda). Menu (`w-56`, mesmo estilo do catálogo):
+     Duplicar (`Copy`), Copiar para o quarto de teste (`Home`), Marcar como pronto (`CheckCircle2`) / Voltar para rascunho
+     (`CircleDashed`), Apagar (`Trash2`, cor `text-brand`).
+   - Erro de ação: `text-[0.75rem] text-brand dark:text-glow` dentro do cartão (como no catálogo).
+   - Foco do teclado: `focus-visible:ring-2 ring-brand/50` no link da foto e no nome.
+4. **Vazio:** `Vazio` com ícone `LayoutGrid`, título "Nenhum quarto-modelo ainda", texto "Monte quartos de exemplo para mostrar o
+   que dá para fazer. Comece do zero ou a partir do quarto de teste.", ações "Novo quarto-modelo" (primário) e "Do quarto de teste".
+   Filtro sem resultado: "Nenhum modelo com esse estado." + "Ver todos".
+5. **Erro de banco:** `Aviso tom="erro"` "Não consegui carregar os quartos-modelo agora. Tente recarregar."
+6. **Confirmações** (`Confirmar`): apagar ("Apagar “<nome>”?", "O quarto e as peças dele saem de vez. Os móveis continuam no
+   catálogo.", tom perigo); copiar para o teste ("Trocar o quarto de teste?", "O quarto de teste atual é substituído por
+   “<nome>”. Se ele tiver algo que você quer guardar, salve-o como modelo antes.", botão "Trocar", tom primário).
+7. **390 px:** 1 coluna, foto inteira, ações do `Cabecalho` quebram em linhas (o `Cabecalho` já faz), menu abre dentro da largura
+   (`right-2`), nada rola para o lado.
+
+**Editor do modelo `/admin/quarto/modelos/:id`:** o editor do quarto de teste com: pílula do palco "<nome> · 23 peças"; ações extras
+no `Cabecalho` (depois de Salvar/Desfazer/Refazer): "Copiar para o teste" (`Home`, com a mesma confirmação) e menu "Mais" com
+Duplicar e Apagar; no cartão "Quarto", antes de Chão/Paredes/Tamanho, um grupo "Modelo" com Nome (`input` `h-9`, máx. 60), Descrição
+(`input`, máx. 200, placeholder "Ex.: quarto de estudante com kotatsu") e o segmentado Rascunho | Pronto. Mudar esses campos marca
+"não salvo" e entra no desfazer como o resto. Depois de salvar, a pílula mostra "Salvo às 14:32" e a foto vai sozinha. "← Quartos-modelo"
+acima do título.
+
+**Montador, tampo (passo 37):** descrito no passo; a grade de células fica num `fieldset` com `legend` "Células do tampo".
+
+**Montador, bloco "Arquivo 3D" (passo 58)**, na coluna da direita (300 px):
+
+- **Sem arquivo:** zona de soltar `rounded-xl border-2 border-dashed border-line bg-sunken p-5 text-center`, ícone `Box` `size-8
+  text-ink-soft`, "Solte o .glb aqui ou **escolha um arquivo**" (o trecho em negrito é o `<label>` do `input type=file accept=".glb,model/gltf-binary"`),
+  e abaixo `text-[0.72rem] text-ink-soft` "Até 300 KB e 6.000 triângulos, sem animação. Prepare no gltf.report com compressão meshopt."
+  Arrastando por cima: `border-brand/60 bg-brand-soft`. Enviando: `Loader2` girando + "Conferindo o arquivo…". Erro: `Aviso tom="erro"`
+  com a mensagem do servidor e a zona continua.
+- **Com arquivo:** linha com nome do arquivo (truncado) e "Trocar" (`RefreshCw`); dois medidores (rótulo `text-[0.75rem]`, valor
+  `tabular-nums` à direita, barra `h-1.5 rounded-full bg-sunken` com preenchimento `bg-ok` até 80% e `bg-warn` de 80% a 100%):
+  "Tamanho 182 / 300 KB" e "Triângulos 4.210 / 6.000"; linha "Texturas: 1" ou "Sem textura".
+- **Encaixe:** botão "Ajustar ao tamanho" (`Maximize2`, largura toda), `Num` Escala (0,01 a 20, passo 0,01), `Trio` Deslocamento (m),
+  botões "Girar 90°" (`RotateCw`), caixa "Contorno de desenho" (ligada por padrão; desligar em modelos muito finos). Embaixo, a caixa
+  do arquivo em metros `text-[0.72rem] text-ink-soft` "0,62 × 0,48 × 0,40 m".
+- **Carregando no palco:** `Loader2` no centro do palco (o mesmo estado de carregando do `Palco`); falha ao carregar no navegador:
+  `Aviso tom="erro"` "Não consegui abrir este .glb no navegador." e Salvar bloqueado.
+
+**Critério de pronto (visual):**
+
+- 1440 px: maneki-neko e pilha de mangás em cima da escrivaninha, apoiados (nem flutuando nem afundando mais que 5 mm), com contorno;
+  com item pequeno na mão, as células livres dos tampos aparecem em verde fraco e a célula sob o mouse em verde forte (ou vermelho).
+- Girar a escrivaninha com 2 itens em cima: os itens continuam nas mesmas células do tampo (o lado das gavetas segue vazio).
+- Lista de quartos-modelo em 3 colunas com fotos reais do quarto sobre o gradiente; 390 px em 1 coluna sem rolagem lateral.
+- Item `.glb` no quarto com o mesmo traço (toon de 3 tons + contorno escuro) dos itens de partes, lado a lado, de dia e de noite.
+- Tema escuro: painel troca, palco e fotos iguais.
+
+#### Arquivos afetados (entrega 4)
+
+Novos: `db/migrations/024_mundo_tampos_modelos.sql`; `app/lib/mundo/tampo.ts`, `app/lib/mundo/glb.ts`; `tests/mundo-tampo.test.ts`,
+`tests/mundo-glb.test.ts`; `app/components/mundo/EditorLugar.tsx`, `app/components/mundo/3d/glb.ts`; `app/routes/admin/quarto-modelos.tsx`,
+`quarto-modelo.tsx`, `quarto-arquivo.ts`.
+
+Alterados: `app/lib/mundo/grade.ts`, `lugar.ts`, `modelo.ts`, `kit-moveis.ts`; `app/server/mundo/catalogo.server.ts`, `lugares.server.ts`;
+`app/server/content/media-import.server.ts` (`saveOwnModel`); `app/components/mundo/3d/Quarto3D.tsx`, `Pecas.tsx`, `Item.tsx`,
+`Montador3D.tsx`, `Fotografo3D.tsx`, `compilar.ts` (exportar `casca`, `pintar`, `normalizar`; `Compilado.texturizados`), `materiais.ts`;
+`app/routes/admin/quarto.tsx`, `quarto-editar.tsx`, `quarto-teste.tsx`, `quarto-imagem.ts`; `app/routes.ts`; `app/lib/admin-nav.ts`;
+os testes do kit e do modelo; `docs/README.md`, `docs/decisoes.md`, `docs/banco-de-dados.md`.
+
+#### Riscos e cuidados (entrega 4)
+
+- **`bloqueadas` e "sobre":** esquecer de pular as peças "sobre" faz o boneco desviar de um maneki-neko que está em cima da mesa.
+  Teste do passo 34 obrigatório.
+- **Ordem no array:** a peça "sobre" pode vir antes da base no array (por exemplo, a mesa foi tirada e posta de novo, ou o item
+  pequeno foi arrastado de um tampo para outro mais antigo). Por isso `conferirLayout` e `filtrarQueCabem` em duas passadas; sem
+  isso o servidor recusaria layouts válidos.
+- **Giro das células:** a convenção tem que ser a mesma de `posicaoDaPeca` (giro em Y de `rot × 90°`). Testar os 4 giros e conferir
+  à vista com a escrivaninha, que é assimétrica.
+- **Planos de tampo e clique:** só desenhar com item pequeno na mão; senão eles roubam o clique das peças (seleção e arraste).
+- **Migration 024 imutável depois de aplicada** (a 023 também segue intocada); ajustes viram 025. Aplicada no deploy, conferir no
+  log do Coolify. `DECIMAL` chega como texto no `mysql2`: converter com `Number()`.
+- **Kit no banco x kit no código:** a 024 preenche o que já está no banco; o `kit-moveis.ts` cobre instalações novas. Os 4 itens novos
+  só entram com "Importar kit" (pendência do dono depois do deploy).
+- **`.glb` e direitos:** só modelos **CC0** ou feitos pelo dono/IA com direito de uso; nada de personagem, logotipo ou símbolo de
+  anime real (mesma regra do kit). Guardar a origem.
+- **`.glb` grande no navegador:** mesmo com 300 KB, textura de 2048 px pesa na GPU; o texto de preparo pede `--texture-size 512`.
+- **Contorno em `.glb`:** malhas finas (folhas, cabelo em planos) ficam com casca feia; daí a caixa "Contorno de desenho".
+- **Quantização:** com `KHR_mesh_quantization` a escala costuma ir para o nó; a caixa usada no encaixe vem do `Box3` do navegador
+  depois de carregar (já com as matrizes), não do JSON.
+- **Rota `quarto/modelos` x `quarto/:id`:** conferir que `/admin/quarto/modelos` abre a lista e não o montador (o loader do
+  montador daria 404 com id `NaN`).
+- **`preserveDrawingBuffer` só no editor de modelo** (custa um pouco de GPU; o quarto de teste segue sem).
+- **Loaders com `routePath` (`.data`) e `npm run build` antes do push**, como sempre. Vitest a partir de `C:\` maiúsculo.
+
+#### Como verificar (entrega 4)
+
+- `npm test` (`C:\` maiúsculo): `mundo-tampo`, `mundo-glb`, modelo e kits verdes; `npm run typecheck`; `npm run build`; passo 60.
+- Fatia A: passos 32 e 42; tentar pôr a cadeira gamer (não pequena) no tampo → vermelho; dois itens na mesma célula → vermelho;
+  passear: o boneco passa ao lado da escrivaninha sem desviar de nada a mais; salvar, recarregar, tudo no mesmo lugar e altura;
+  enviar à mão um layout com "sobre" sem base (DevTools, `fetch` do formulário) → o servidor recusa.
+- Fatia B: passo 51; trocar o `lugar` do formulário do quarto de teste para o id de um modelo (DevTools) → "Quarto não encontrado.";
+  `/admin/quarto/modelos/999` → 404.
+- Fatia C: passo 62; aba Rede (passo 60); um `.glb` com Draco → mensagem do meshopt.
+- 390 e 1440 px, claro e escuro, em todas as telas tocadas.
+
+#### Perguntas em aberto (entrega 4)
+
+Nenhuma bloqueia; sem resposta, o executor segue com a recomendada.
+
+1. **Tirar a base:** os itens de cima (a) **saem junto** (**recomendado**: simples, e Ctrl+Z desfaz) ou (b) caem no chão ao lado?
+2. **Quem faz os `.glb`:** (a) **você escolhe/gera o arquivo (CC0 ou IA) e prepara no gltf.report; o servidor só confere**
+   (**recomendado**: nada de dependência nova no servidor) ou (b) o servidor comprime sozinho (mais uma dependência e mais CPU na VPS)?
+3. **Quartos-modelo "Prontos":** servem só de vitrine no painel por enquanto (**recomendado**); na entrega 5 decidimos se o usuário
+   pode "começar com um quarto pronto" a partir deles.
 
 ### Kit otaku de móveis (passo 5)
 

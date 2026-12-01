@@ -14,7 +14,8 @@ import { adminMeta } from "~/lib/admin-meta";
 import type { ItemVestivel } from "~/lib/mundo/avatar";
 import { CATEGORIAS_MOVEL, PALETA_CHAO, PALETA_PAREDE, rotuloCategoria, type Luz } from "~/lib/mundo/categorias";
 import { cabe, type ItemGrade } from "~/lib/mundo/grade";
-import { superficiesDe, TAMANHOS_QUARTO, type Estilo, type PecaLugar } from "~/lib/mundo/lugar";
+import { filtrarQueCabem, superficiesDe, TAMANHOS_QUARTO, type Estilo, type PecaLugar } from "~/lib/mundo/lugar";
+import { baseEm, lerCelulasTampo, levarOsDeCima, tirarComOsDeCima } from "~/lib/mundo/tampo";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { obterBonecoTeste } from "~/server/mundo/avatares.server";
 import { itensParaTeste, obterItem, type ItemMundo } from "~/server/mundo/catalogo.server";
@@ -29,6 +30,7 @@ type Movel = ItemQuarto & { thumbUrl: string | null; collection: string | null }
 const paraMovel = (i: ItemMundo): Movel => ({
   id: i.id, name: i.name, w: i.w, d: i.d, h: i.h, placement: i.placement ?? "chao", category: i.category, model: i.model,
   imageUrl: i.imageUrl, freeColors: i.freeColors, thumbUrl: i.thumbUrl, collection: i.collection,
+  surfaceH: i.surfaceH, tampo: i.surfaceH !== null ? lerCelulasTampo(i.surfaceCells, i.w, i.d) : null, small: i.small,
 });
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -145,9 +147,10 @@ function Tela({ d }: { d: Dados }) {
   };
 
   const lugar = { w: estado.w, d: estado.d, walls };
+  /** Move ou gira a peça i (a base leva junto o que está em cima). */
   const tentar = (i: number, nova: PecaLugar) => {
     if (!cabe(lugar, estado.pecas, grade, nova, i)) return false;
-    mudar((e) => ({ ...e, pecas: e.pecas.map((p, k) => (k === i ? nova : p)) }));
+    mudar((e) => ({ ...e, pecas: levarOsDeCima(e.pecas, grade, i, nova) }));
     return true;
   };
 
@@ -156,29 +159,26 @@ function Tela({ d }: { d: Dados }) {
     setSel(estado.pecas.length);
     setMao(null);
   }, [mudar, estado.pecas.length]);
-  const moverPeca = useCallback((i: number, p: PecaLugar) => mudar((e) => ({ ...e, pecas: e.pecas.map((q, k) => (k === i ? p : q)) })), [mudar]);
+  const moverPeca = useCallback((i: number, p: PecaLugar) => mudar((e) => ({ ...e, pecas: levarOsDeCima(e.pecas, grade, i, p) })), [mudar, grade]);
   const tirar = (i: number) => {
-    mudar((e) => ({ ...e, pecas: e.pecas.filter((_, k) => k !== i) }));
+    const r = tirarComOsDeCima(estado.pecas, grade, i);
+    mudar((e) => ({ ...e, pecas: tirarComOsDeCima(e.pecas, grade, i).pecas }));
     setSel(null);
+    if (r.junto) setAviso(`${r.junto === 1 ? "Saiu também 1 item que estava" : `Saíram também ${r.junto} itens que estavam`} em cima (Ctrl+Z desfaz).`);
   };
   const girar = (i: number) => {
     const p = estado.pecas[i];
     const it = itens.get(p.item);
-    if (!it || p.surface !== "chao") return;
+    if (!it || (p.surface !== "chao" && p.surface !== "sobre")) return;
     for (const r of [1, 2, 3]) if (tentar(i, { ...p, rot: (p.rot + r) % 4 })) return;
     setAviso("Não há espaço para girar esta peça aqui.");
   };
 
   const mudarTamanho = (t: number) => {
-    const fora: number[] = [];
-    const ficam: PecaLugar[] = [];
-    for (const p of estado.pecas) {
-      if (cabe({ ...lugar, w: t, d: t }, ficam, grade, p)) ficam.push(p);
-      else fora.push(p.item);
-    }
+    const { ficam, fora } = filtrarQueCabem({ ...lugar, w: t, d: t }, estado.pecas, grade);
     mudar((e) => ({ ...e, w: t, d: t, pecas: ficam }));
     setSel(null);
-    setAviso(fora.length ? `${fora.length === 1 ? "1 peça saiu" : `${fora.length} peças saíram`} do quarto por falta de espaço (Ctrl+Z desfaz).` : null);
+    setAviso(fora ? `${fora === 1 ? "1 peça saiu" : `${fora} peças saíram`} do quarto por falta de espaço (Ctrl+Z desfaz).` : null);
   };
 
   // ?item=ID: abre em Decorar com o item na mão
@@ -233,7 +233,7 @@ function Tela({ d }: { d: Dados }) {
           const p = estado.pecas[sel];
           const dx = k === "arrowleft" ? -1 : k === "arrowright" ? 1 : 0;
           const dy = k === "arrowup" ? -1 : k === "arrowdown" ? 1 : 0;
-          const parede = p.surface !== "chao";
+          const parede = p.surface === "parede_fundo" || p.surface === "parede_esq";
           tentar(sel, { ...p, x: p.x + dx, y: p.y + (parede ? -dy : dy) });
         }
       }
@@ -374,7 +374,10 @@ function Tela({ d }: { d: Dados }) {
 
           {escolhida && itemEscolhido && modo === "decorar" && (
             <div className="flex flex-wrap items-center gap-2 rounded-[14px] border border-line bg-surface px-3 py-2">
-              <span className="min-w-0 flex-1 truncate text-[0.9rem] font-bold">{itemEscolhido.name}</span>
+              <span className="min-w-0 flex-1 truncate text-[0.9rem] font-bold">
+                {itemEscolhido.name}
+                {escolhida.surface === "sobre" && <EmCimaDe pecas={estado.pecas} grade={grade} itens={itens} x={escolhida.x} y={escolhida.y} />}
+              </span>
               {itemEscolhido.model.variantes.length > 1 && (
                 <div className="flex gap-1">
                   {itemEscolhido.model.variantes.map((v, i) => (
@@ -382,7 +385,7 @@ function Tela({ d }: { d: Dados }) {
                   ))}
                 </div>
               )}
-              {escolhida.surface === "chao" && <Botao icone={RotateCw} className="!h-9" onClick={() => girar(sel!)}>Girar</Botao>}
+              {(escolhida.surface === "chao" || escolhida.surface === "sobre") && <Botao icone={RotateCw} className="!h-9" onClick={() => girar(sel!)}>Girar</Botao>}
               <Botao icone={Trash2} className="!h-9" onClick={() => tirar(sel!)}>Tirar do quarto</Botao>
               <Botao icone={Pencil} className="!h-9" href={`/admin/quarto/${itemEscolhido.id}`}>Abrir no montador</Botao>
             </div>
@@ -433,7 +436,7 @@ function Gaveta({ moveis, mao, onEscolher, onFechar }: { moveis: Movel[]; mao: M
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const usadas = useMemo(() => new Set(moveis.map((m) => m.category)), [moveis]);
-  const lista = moveis.filter((m) => (!cat || m.category === cat) && (!q.trim() || m.name.toLowerCase().includes(q.trim().toLowerCase())));
+  const lista = moveis.filter((m) => (!cat || (cat === "pequenos" ? m.small : m.category === cat)) && (!q.trim() || m.name.toLowerCase().includes(q.trim().toLowerCase())));
   return (
     <section aria-label="Catálogo" className="flex min-w-0 flex-col gap-2.5 rounded-[14px] border border-line bg-surface p-3 min-[1280px]:max-h-[calc(100dvh-240px)] min-[1280px]:min-h-[520px]">
       <header className="flex items-center justify-between">
@@ -446,6 +449,7 @@ function Gaveta({ moveis, mao, onEscolher, onFechar }: { moveis: Movel[]; mao: M
       </label>
       <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
         <Chip ativo={!cat} onClick={() => setCat("")}>Tudo</Chip>
+        {moveis.some((m) => m.small) && <Chip ativo={cat === "pequenos"} onClick={() => setCat("pequenos")}>Pequenos</Chip>}
         {CATEGORIAS_MOVEL.filter((c) => usadas.has(c.id)).map((c) => (
           <Chip key={c.id} ativo={cat === c.id} onClick={() => setCat(c.id)}>{c.rotulo}</Chip>
         ))}
@@ -473,4 +477,10 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
       {children}
     </button>
   );
+}
+
+function EmCimaDe({ pecas, grade, itens, x, y }: { pecas: PecaLugar[]; grade: Map<number, ItemGrade>; itens: Map<number, Movel>; x: number; y: number }) {
+  const b = baseEm(pecas, grade, x, y);
+  const nome = b !== null ? itens.get(pecas[b].item)?.name : null;
+  return nome ? <span className="ml-2 text-[0.8rem] font-normal text-ink-soft">Em cima de: {nome}</span> : null;
 }

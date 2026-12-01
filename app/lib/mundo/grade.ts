@@ -1,10 +1,24 @@
 // Grade dos lugares (quarto, e no futuro praça e lojas): células de 0,5 m no chão e níveis de 0,25 m nas paredes.
 // Regras puras, usadas pelo 3D (verde/vermelho ao colocar) e pelo servidor (recusa layout inválido).
 // docs/plano-quarto-otaku.md, "Grade e colocação".
+import { baseEm } from "./tampo";
 
-export type Superficie = "chao" | "parede_fundo" | "parede_esq";
+export type Superficie = "chao" | "parede_fundo" | "parede_esq" | "sobre";
 
-export type ItemGrade = { id: number; w: number; d: number; h: number; placement: "chao" | "parede"; category: string };
+export type ItemGrade = {
+  id: number;
+  w: number;
+  d: number;
+  h: number;
+  placement: "chao" | "parede";
+  category: string;
+  /** Altura do tampo (m); null/ausente = não aceita nada em cima. */
+  surfaceH?: number | null;
+  /** Células locais do tampo (sem giro); null/ausente = todas. */
+  tampo?: [number, number][] | null;
+  /** Item pequeno: vai no chão ou em cima de um tampo. */
+  small?: boolean;
+};
 
 export type Peca = { item: number; surface: Superficie; x: number; y: number; rot: number };
 
@@ -21,9 +35,10 @@ export function pegada(item: Pick<ItemGrade, "w" | "d">, rot: number): { w: numb
   return rot % 2 === 1 ? { w: item.d, d: item.w } : { w: item.w, d: item.d };
 }
 
-/** Células ocupadas por uma peça: no chão "x,y"; na parede "superficie:x,nivel". */
+/** Células ocupadas por uma peça: no chão "x,y"; na parede "superficie:x,nivel"; em cima de tampo "sobre:x,y". */
 export function celulas(peca: Peca, item: ItemGrade): string[] {
   const out: string[] = [];
+  if (peca.surface === "sobre") return [`sobre:${peca.x},${peca.y}`];
   if (peca.surface === "chao") {
     const p = pegada(item, peca.rot);
     for (let i = 0; i < p.w; i++) for (let j = 0; j < p.d; j++) out.push(`${peca.x + i},${peca.y + j}`);
@@ -38,6 +53,13 @@ export function cabe(lugar: LugarGrade, pecas: Peca[], itens: Map<number, ItemGr
   const item = itens.get(nova.item);
   if (!item) return false;
   if (!Number.isInteger(nova.x) || !Number.isInteger(nova.y) || nova.x < 0 || nova.y < 0) return false;
+  if (nova.surface === "sobre") {
+    // item pequeno numa célula de tampo livre (só colide com outras peças "sobre")
+    if (!item.small || nova.x >= lugar.w || nova.y >= lugar.d) return false;
+    const fora = new Set<number>(ignorar !== undefined ? [ignorar] : []);
+    if (baseEm(pecas, itens, nova.x, nova.y, fora) === null) return false;
+    return !pecas.some((p, k) => k !== ignorar && p.surface === "sobre" && p.x === nova.x && p.y === nova.y);
+  }
   if (item.placement === "chao") {
     if (nova.surface !== "chao") return false;
     const p = pegada(item, nova.rot);
@@ -53,7 +75,7 @@ export function cabe(lugar: LugarGrade, pecas: Peca[], itens: Map<number, ItemGr
     if (k === ignorar) continue;
     const outra = pecas[k];
     const oi = itens.get(outra.item);
-    if (!oi) continue;
+    if (!oi || outra.surface === "sobre") continue;
     if (oi.placement !== item.placement) continue;
     if (item.placement === "chao" && ehTapete(oi) !== tapete) continue;
     for (const c of celulas(outra, oi)) if (minhas.has(c)) return false;
@@ -87,7 +109,7 @@ export function bloqueadas(pecas: Peca[], itens: Map<number, ItemGrade>): Set<st
   const s = new Set<string>();
   for (const p of pecas) {
     const i = itens.get(p.item);
-    if (!i || i.placement !== "chao" || ehTapete(i)) continue;
+    if (!i || i.placement !== "chao" || ehTapete(i) || p.surface === "sobre") continue;
     for (const c of celulas(p, i)) s.add(c);
   }
   return s;

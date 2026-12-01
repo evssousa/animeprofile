@@ -585,3 +585,18 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
     (`.glb`, tampos, modelos); 5 em diante dependem de contas/economia.
 - Perguntas que bloqueiam: formato (recomendado: formas por código), traço (recomendado: desenho animado com contorno) e, antes do
   avatar, proporção (recomendado: chibi).
+
+## 2026-12-01 (noite): entrega 4 do quarto otaku planejada (planejador)
+- **Pedido do dono:** "pode seguir para a entrega 4". Plano na seção "Entrega 4" do [plano-quarto-otaku.md](plano-quarto-otaku.md),
+  passos 32 a 62, em 3 fatias que vão ao ar separadas: tampos → quartos-modelo → `.glb` (a mais arriscada por último, com recorte mínimo).
+- **Tampos sem coluna de peça-mãe:** a peça em cima (`surface = 'sobre'`) guarda a célula do chão; a base é a única peça de chão
+  não-tapete naquela célula. Por quê: peças de chão nunca se sobrepõem e o layout vai inteiro a cada salvar, então não há ambiguidade
+  nem referência órfã. Células do tampo numa coluna nova (`world_items.surface_cells`, migration 024) e não no JSON do modelo, para a
+  migration poder preencher o kit que já está no banco. Mover/girar a base leva os de cima; tirar a base tira os de cima (Ctrl+Z).
+- **`.glb` sem dependência nova no servidor:** o arquivo chega já comprimido (meshopt, preparado no gltf.report); o servidor confere com
+  um leitor de GLB próprio (tamanho, triângulos pelos accessors, sem esqueleto/animação/arquivo externo) e relê o arquivo ao salvar.
+  Só móveis, 1 variante; desenhado com o mesmo toon + contorno; `GLTFLoader` só por `import()` quando aparece um `.glb`.
+- **Quartos-modelo** reaproveitam o editor do quarto de teste (componente `EditorLugar`); foto do palco ao salvar; a migration 024 dá
+  descrição, status, foto e ordem a `places`. Cópia de lugar genérica (`copiarLugar`) já serve à entrega 5.
+- **Segurança achada ao planejar:** o salvar do quarto de teste aceitava qualquer id de lugar vindo do formulário; passa a conferir
+  que é o lugar do painel (fatia B, passo 44).

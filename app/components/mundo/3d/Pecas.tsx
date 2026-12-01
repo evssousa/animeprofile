@@ -5,6 +5,7 @@ import { type ThreeEvent } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { type InstancedMesh, Matrix4, Quaternion, Vector3 } from "three";
 import { posicaoDaPeca, type PecaLugar } from "~/lib/mundo/lugar";
+import { alturasSobre } from "~/lib/mundo/tampo";
 import type { Modelo } from "~/lib/mundo/modelo";
 import { compilar } from "./compilar";
 import { ItemSolto } from "./Item";
@@ -21,6 +22,10 @@ export type ItemQuarto = {
   model: Modelo;
   imageUrl: string | null;
   freeColors: boolean;
+  /** Tampo (entrega 4). */
+  surfaceH?: number | null;
+  tampo?: [number, number][] | null;
+  small?: boolean;
 };
 
 export type ToquePeca = (indice: number, e: ThreeEvent<PointerEvent | MouseEvent>, tipo: "down" | "click") => void;
@@ -28,8 +33,8 @@ export type ToquePeca = (indice: number, e: ThreeEvent<PointerEvent | MouseEvent
 const Y = new Vector3(0, 1, 0);
 const UM = new Vector3(1, 1, 1);
 
-function matrizDe(p: PecaLugar, item: ItemQuarto): Matrix4 {
-  const b = posicaoDaPeca(p, item);
+function matrizDe(p: PecaLugar, item: ItemQuarto, altura = 0): Matrix4 {
+  const b = posicaoDaPeca(p, item, altura);
   return new Matrix4().compose(new Vector3(...b.pos), new Quaternion().setFromAxisAngle(Y, b.rotY), UM);
 }
 
@@ -55,16 +60,16 @@ function Instancias({ geo, material, matrizes, clicavel, onToque }: { geo: impor
   );
 }
 
-function Grupo({ item, variante, cores, indices, pecas, onToque }: { item: ItemQuarto; variante: number; cores?: string[]; indices: number[]; pecas: PecaLugar[]; onToque?: ToquePeca }) {
+function Grupo({ item, variante, cores, indices, pecas, alturas, onToque }: { item: ItemQuarto; variante: number; cores?: string[]; indices: number[]; pecas: PecaLugar[]; alturas: Map<number, number>; onToque?: ToquePeca }) {
   const c = useMemo(() => compilar(item.model, variante, `m${item.id}`, { cores }), [item, variante, cores]);
-  const matrizes = useMemo(() => indices.map((i) => matrizDe(pecas[i], item)), [indices, pecas, item]);
+  const matrizes = useMemo(() => indices.map((i) => matrizDe(pecas[i], item, alturas.get(i))), [indices, pecas, item, alturas]);
   const toque = onToque ? (k: number, e: ThreeEvent<PointerEvent | MouseEvent>, tipo: "down" | "click") => onToque(indices[k], e, tipo) : undefined;
   if (c.planos.length) {
     // pôster e afins: um a um, cada um com a sua textura
     return (
       <>
         {indices.map((i) => {
-          const b = posicaoDaPeca(pecas[i], item);
+          const b = posicaoDaPeca(pecas[i], item, alturas.get(i));
           return (
             <group key={i} position={b.pos} rotation={[0, b.rotY, 0]} onPointerDown={onToque ? (e) => onToque(i, e, "down") : undefined} onClick={onToque ? (e) => onToque(i, e, "click") : undefined}>
               <ItemSolto modelo={item.model} variante={variante} chave={`m${item.id}`} imagem={item.imageUrl} cores={cores} />
@@ -86,6 +91,7 @@ function Grupo({ item, variante, cores, indices, pecas, onToque }: { item: ItemQ
 
 /** Todas as peças, menos as de `pular` (a escolhida e a que está sendo arrastada saem à parte). */
 export function Pecas({ pecas, itens, pular, onToque }: { pecas: PecaLugar[]; itens: Map<number, ItemQuarto>; pular?: Set<number>; onToque?: ToquePeca }) {
+  const alturas = useMemo(() => alturasSobre(pecas, itens), [pecas, itens]);
   const grupos = useMemo(() => {
     const m = new Map<string, { item: ItemQuarto; variante: number; cores?: string[]; indices: number[] }>();
     pecas.forEach((p, i) => {
@@ -102,7 +108,7 @@ export function Pecas({ pecas, itens, pular, onToque }: { pecas: PecaLugar[]; it
   return (
     <>
       {grupos.map(([k, g]) => (
-        <Grupo key={k} item={g.item} variante={g.variante} cores={g.cores} indices={g.indices} pecas={pecas} onToque={onToque} />
+        <Grupo key={k} item={g.item} variante={g.variante} cores={g.cores} indices={g.indices} pecas={pecas} alturas={alturas} onToque={onToque} />
       ))}
     </>
   );

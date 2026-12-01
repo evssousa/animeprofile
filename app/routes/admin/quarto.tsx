@@ -25,14 +25,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   const st = sp.get("status") as StatusItem | "todos" | null;
   const status = st && STATUS.includes(st) ? st : "todos";
   const categoria = sp.get("cat") ?? "";
+  const pequenos = sp.get("pequenos") === "1" && tipo === "movel";
   const colecao = sp.get("col") ?? "";
   const q = (sp.get("q") ?? "").slice(0, 60);
   try {
-    const r = await listarItens({ tipo, status, categoria: categoria || undefined, colecao: colecao || undefined, q });
-    return { erro: false as const, tipo, status, categoria, colecao, q, ...r };
+    const r = await listarItens({ tipo, status, categoria: categoria || undefined, colecao: colecao || undefined, q, pequenos });
+    return { erro: false as const, tipo, status, categoria, colecao, q, pequenos, ...r };
   } catch (e) {
     console.error(`[quarto] não consegui listar: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
-    return { erro: true as const, tipo, status, categoria, colecao, q, itens: [] as ItemMundo[], contagem: { todos: 0, draft: 0, active: 0, hidden: 0 }, porTipo: { movel: 0, vestivel: 0 } };
+    return { erro: true as const, tipo, status, categoria, colecao, q, pequenos, itens: [] as ItemMundo[], contagem: { todos: 0, draft: 0, active: 0, hidden: 0 }, porTipo: { movel: 0, vestivel: 0 } };
   }
 }
 
@@ -124,7 +125,7 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
   }, [rev]);
 
   const movel = d.tipo === "movel";
-  const filtrado = Boolean(d.q || d.categoria || d.colecao || d.status !== "todos");
+  const filtrado = Boolean(d.q || d.categoria || d.colecao || d.pequenos || d.status !== "todos");
   const chips = movel ? CATEGORIAS_MOVEL : SLOTS;
 
   return (
@@ -204,11 +205,17 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
             {d.status !== "todos" && <input type="hidden" name="status" value={d.status} />}
             {d.categoria && <input type="hidden" name="cat" value={d.categoria} />}
             {d.colecao && <input type="hidden" name="col" value={d.colecao} />}
+            {d.pequenos && <input type="hidden" name="pequenos" value="1" />}
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
             <input name="q" defaultValue={d.q} placeholder="Buscar item" aria-label="Buscar item" className="h-10 w-full rounded-full border border-line bg-surface pr-3 pl-9 text-[0.9rem] outline-none focus:border-ink-soft" />
           </Form>
         </div>
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap">
+          {movel && (
+            <Link to={href(sp, { pequenos: d.pequenos ? null : "1" })} preventScrollReset aria-current={d.pequenos ? "true" : undefined} className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-[0.8rem] font-semibold ${d.pequenos ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft hover:text-ink"}`}>
+              Pequenos
+            </Link>
+          )}
           {chips.map((c) => (
             <Link key={c.id} to={href(sp, { cat: d.categoria === c.id ? null : c.id })} preventScrollReset className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-[0.8rem] font-semibold ${d.categoria === c.id ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft hover:text-ink"}`}>
               {c.rotulo}
@@ -307,7 +314,7 @@ function CartaoItem({ i }: { i: ItemMundo }) {
     setMenu(false);
     f.submit({ ...dados, id: String(i.id) }, { method: "post" });
   };
-  const tamanho = i.kind === "movel" ? (i.placement === "parede" ? `${i.w}×${i.h} na parede` : `${i.w}×${i.d}`) : rotuloSlot(i.slot);
+  const tamanho = i.kind === "movel" ? `${i.placement === "parede" ? `${i.w}×${i.h} na parede` : `${i.w}×${i.d}`}${i.surfaceH !== null ? " · tampo" : ""}${i.small ? " · pequeno" : ""}` : rotuloSlot(i.slot);
   const Moeda = i.currency === "rubis" ? Gem : Coins;
   const ocupado = f.state !== "idle";
   return (

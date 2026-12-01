@@ -89,9 +89,9 @@ describe("grade", () => {
 });
 
 describe("kit de móveis", () => {
-  it("tem 24 itens com slug único, válidos e dentro do tamanho", () => {
-    expect(KIT_MOVEIS).toHaveLength(24);
-    expect(new Set(KIT_MOVEIS.map((i) => i.slug)).size).toBe(24);
+  it("tem 28 itens com slug único, válidos e dentro do tamanho", () => {
+    expect(KIT_MOVEIS).toHaveLength(28);
+    expect(new Set(KIT_MOVEIS.map((i) => i.slug)).size).toBe(28);
     const cats = new Set<string>(CATEGORIAS_MOVEL.map((c) => c.id));
     const cols = new Set<string>(COLECOES.map((c) => c.id));
     for (const i of KIT_MOVEIS) {

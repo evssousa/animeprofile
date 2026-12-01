@@ -28,12 +28,14 @@ export type PropsMontador3D = {
   semPiso?: boolean;
   controle?: Ref<ControleCena>;
   roupa?: RoupaNoMontador;
+  /** Tampo do móvel (entrega 4): altura e células locais, desenhadas em verde. */
+  tampo?: { h: number; celulas: [number, number][] };
 };
 
 const VAZIO = new Map();
 const LOOK = lookPadrao();
 
-export default function Montador3D({ modelo, variante, selecionada, onEscolher, w, d, h, parede, imagem, pontos, luz = "tarde", semPiso, controle, roupa }: PropsMontador3D) {
+export default function Montador3D({ modelo, variante, selecionada, onEscolher, w, d, h, parede, imagem, pontos, luz = "tarde", semPiso, controle, roupa, tampo }: PropsMontador3D) {
   const c = useMemo(() => caixaDoModelo(modelo), [modelo]);
   if (roupa) {
     const e = enquadreRoupa(modelo, roupa.slot);
@@ -61,6 +63,13 @@ export default function Montador3D({ modelo, variante, selecionada, onEscolher, 
       {!semPiso && <Piso w={w} d={d} h={h} parede={parede} />}
       <ItemEditavel modelo={modelo} variante={variante} selecionada={selecionada} imagem={imagem} onEscolher={onEscolher} />
       {!semPiso && pontos?.map((p, i) => <PontoFantasma key={i} p={p.p} r={p.r} tipo={p.tipo} />)}
+      {!semPiso &&
+        tampo?.celulas.map(([i, j]) => (
+          <mesh key={`${i},${j}`} rotation={[-Math.PI / 2, 0, 0]} position={[(i + 0.5 - w / 2) * CELULA, tampo.h + 0.004, (j + 0.5 - d / 2) * CELULA]} raycast={() => null}>
+            <planeGeometry args={[CELULA - 0.04, CELULA - 0.04]} />
+            <meshBasicMaterial color="#4cc98f" transparent opacity={0.35} depthWrite={false} />
+          </mesh>
+        ))}
     </Cena>
   );
 }

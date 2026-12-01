@@ -22,7 +22,7 @@ export const ESTILO_PADRAO: Estilo = { chao: "#e8c9a0", parede: "#fbe3ea", luz: 
 
 export const pecaLugarSchema = z.object({
   item: z.number().int().positive(),
-  surface: z.enum(["chao", "parede_fundo", "parede_esq"]),
+  surface: z.enum(["chao", "parede_fundo", "parede_esq", "sobre"]),
   x: z.number().int().min(0).max(39),
   y: z.number().int().min(0).max(39),
   rot: z.number().int().min(0).max(3),
@@ -51,8 +51,10 @@ export function superficiesDe(walls: string): Superficie[] {
 
 export type ItemLugar = ItemGrade & { pontos?: { tipo: "sentar" | "deitar" | "usar"; p: [number, number, number]; r: number }[] };
 
-/** Onde a origem do modelo da peça fica no mundo e o giro em Y (radianos). Chão: centro da pegada; parede: base na face. */
-export function posicaoDaPeca(peca: Pick<Peca, "surface" | "x" | "y" | "rot">, item: Pick<ItemGrade, "w" | "d" | "h">): { pos: [number, number, number]; rotY: number } {
+/** Onde a origem do modelo da peça fica no mundo e o giro em Y (radianos). Chão: centro da pegada; parede: base na face;
+ * "sobre": centro da célula, na altura do tampo da base. */
+export function posicaoDaPeca(peca: Pick<Peca, "surface" | "x" | "y" | "rot">, item: Pick<ItemGrade, "w" | "d" | "h">, alturaTampo = 0): { pos: [number, number, number]; rotY: number } {
+  if (peca.surface === "sobre") return { pos: [(peca.x + 0.5) * CELULA, alturaTampo, (peca.y + 0.5) * CELULA], rotY: (peca.rot * Math.PI) / 2 };
   if (peca.surface === "chao") {
     const p = pegada(item, peca.rot);
     return { pos: [(peca.x + p.w / 2) * CELULA, 0, (peca.y + p.d / 2) * CELULA], rotY: (peca.rot * Math.PI) / 2 };
@@ -62,8 +64,8 @@ export function posicaoDaPeca(peca: Pick<Peca, "surface" | "x" | "y" | "rot">, i
 }
 
 /** Um ponto local do modelo (sentar, deitar) levado para o mundo, com o giro de quem senta. */
-export function pontoNoMundo(peca: Pick<Peca, "surface" | "x" | "y" | "rot">, item: Pick<ItemGrade, "w" | "d" | "h">, ponto: { p: [number, number, number]; r: number }): { pos: [number, number, number]; rotY: number } {
-  const b = posicaoDaPeca(peca, item);
+export function pontoNoMundo(peca: Pick<Peca, "surface" | "x" | "y" | "rot">, item: Pick<ItemGrade, "w" | "d" | "h">, ponto: { p: [number, number, number]; r: number }, alturaTampo = 0): { pos: [number, number, number]; rotY: number } {
+  const b = posicaoDaPeca(peca, item, alturaTampo);
   const c = Math.cos(b.rotY);
   const s = Math.sin(b.rotY);
   const [px, py, pz] = ponto.p;
@@ -78,13 +80,34 @@ export function celulaDoMundo(x: number, z: number): { x: number; y: number } {
 /** Centro de uma célula no mundo. */
 export const centroDaCelula = (c: { x: number; y: number }): [number, number] => [(c.x + 0.5) * CELULA, (c.y + 0.5) * CELULA];
 
-/** Confere o layout inteiro (cada peça contra as anteriores). Devolve o problema, ou null. */
+/** Confere o layout inteiro em duas passadas (primeiro chão e paredes, depois o que vai em cima de tampos, porque a base
+ * pode vir depois no array). Devolve o problema, ou null. */
 export function conferirLayout(lugar: LugarGrade, pecas: PecaLugar[], itens: Map<number, ItemGrade>): string | null {
-  for (let i = 0; i < pecas.length; i++) {
-    const p = pecas[i];
-    const it = itens.get(p.item);
-    if (!it) return `A peça ${i + 1} usa um item que não existe mais.`;
-    if (!cabe(lugar, pecas.slice(0, i), itens, p)) return `A peça ${i + 1} sai do quarto ou fica em cima de outra.`;
+  const aceitas: PecaLugar[] = [];
+  for (const passada of [false, true]) {
+    for (let i = 0; i < pecas.length; i++) {
+      const p = pecas[i];
+      if ((p.surface === "sobre") !== passada) continue;
+      if (!itens.get(p.item)) return `A peça ${i + 1} usa um item que não existe mais.`;
+      if (!cabe(lugar, aceitas, itens, p)) return `A peça ${i + 1} sai do quarto ou fica em cima de outra.`;
+      aceitas.push(p);
+    }
   }
   return null;
+}
+
+/** As peças que continuam cabendo (ao mudar o tamanho do quarto), na ordem original; base que sai leva os de cima. */
+export function filtrarQueCabem(lugar: LugarGrade, pecas: PecaLugar[], itens: Map<number, ItemGrade>): { ficam: PecaLugar[]; fora: number } {
+  const aceitas: PecaLugar[] = [];
+  const ok = new Set<number>();
+  for (const passada of [false, true])
+    pecas.forEach((p, i) => {
+      if ((p.surface === "sobre") !== passada || !itens.get(p.item)) return;
+      if (cabe(lugar, aceitas, itens, p)) {
+        aceitas.push(p);
+        ok.add(i);
+      }
+    });
+  const ficam = pecas.filter((_, i) => ok.has(i));
+  return { ficam, fora: pecas.length - ficam.length };
 }

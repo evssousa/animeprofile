@@ -36,8 +36,8 @@ describe("catálogo do mundo", () => {
     expect(await importarKitMoveis()).toBe(KIT_MOVEIS.length);
     expect(await importarKitMoveis()).toBe(0);
     const r = await listarItens({ tipo: "movel" });
-    expect(r.contagem.todos).toBe(24);
-    expect(r.porTipo.movel).toBe(24);
+    expect(r.contagem.todos).toBe(28);
+    expect(r.porTipo.movel).toBe(28);
     expect(r.itens.every((i) => i.thumbUrl === null)).toBe(true);
   });
 

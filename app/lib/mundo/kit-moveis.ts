@@ -15,6 +15,11 @@ export type ItemDoKit = {
   starter: boolean;
   price: number;
   model: Modelo;
+  /** Tampo: altura (m) e células locais "i,j;i,j" (sem = todas). Entrega 4. */
+  surfaceH?: number;
+  surfaceCells?: string;
+  /** Item pequeno: vai em cima de tampos. */
+  small?: boolean;
 };
 
 type P = Parte;
@@ -109,7 +114,7 @@ export const KIT_MOVEIS: ItemDoKit[] = [
     },
   },
   {
-    slug: "kotatsu", name: "Kotatsu", category: "mesa", collection: "festival", placement: "chao", w: 2, d: 2, h: 2, starter: false, price: 450,
+    slug: "kotatsu", name: "Kotatsu", category: "mesa", collection: "festival", placement: "chao", w: 2, d: 2, h: 2, starter: false, price: 450, surfaceH: 0.42,
     model: {
       v: 1,
       variantes: [{ nome: "Laranja", cor1: "#ff8c42", cor2: "#b07a54" }, { nome: "Vermelho", cor1: "#c2352b", cor2: "#8b5a2b" }, { nome: "Azul", cor1: "#4fb3e8", cor2: "#e8c9a0" }],
@@ -131,7 +136,7 @@ export const KIT_MOVEIS: ItemDoKit[] = [
     },
   },
   {
-    slug: "escrivaninha-estudos", name: "Escrivaninha de estudos", category: "mesa", collection: "escola", placement: "chao", w: 3, d: 2, h: 2, starter: true, price: 0,
+    slug: "escrivaninha-estudos", name: "Escrivaninha de estudos", category: "mesa", collection: "escola", placement: "chao", w: 3, d: 2, h: 2, starter: true, price: 0, surfaceH: 0.76, surfaceCells: "0,1;1,1;2,0;2,1",
     model: {
       v: 1,
       variantes: [{ nome: "Bétula", cor1: "#e8c9a0", cor2: "#f4a6c1" }, { nome: "Branca", cor1: "#f6f1ea", cor2: "#4fb3e8" }, { nome: "Nogueira", cor1: "#8b5a2b", cor2: "#ffd166" }],
@@ -176,7 +181,7 @@ export const KIT_MOVEIS: ItemDoKit[] = [
     },
   },
   {
-    slug: "mesa-centro-ramen", name: "Mesa de centro com ramen", category: "mesa", collection: "cafe", placement: "chao", w: 2, d: 1, h: 1, starter: false, price: 250,
+    slug: "mesa-centro-ramen", name: "Mesa de centro com ramen", category: "mesa", collection: "cafe", placement: "chao", w: 2, d: 1, h: 1, starter: false, price: 250, surfaceH: 0.33, surfaceCells: "1,0",
     model: {
       v: 1,
       variantes: [{ nome: "Madeira", cor1: "#b07a54", cor2: "#c2352b" }, { nome: "Branca", cor1: "#f6f1ea", cor2: "#2f5fd0" }, { nome: "Preta", cor1: "#3a2a3a", cor2: "#ffd166" }],
@@ -192,8 +197,8 @@ export const KIT_MOVEIS: ItemDoKit[] = [
         esfera([0.04, 0.437, 0.03], [0.03, 0.01, 0.025], "#ffb300", SEM),
         cilindro([-0.045, 0.428, -0.02], [0.05, 0.01, 0.05], "#ffffff", 0, SEM),
         esfera([-0.045, 0.434, -0.02], [0.02, 0.006, 0.02], "#f4a6c1", SEM),
-        capsula([0.06, 0.45, 0], [0.012, 0.28, 0.012], "#e8c9a0", { r: [0, 20, 80], sc: false }),
-        capsula([0.06, 0.45, 0.025], [0.012, 0.28, 0.012], "#e8c9a0", { r: [0, 14, 80], sc: false }),
+        capsula([0.04, 0.45, 0], [0.012, 0.2, 0.012], "#e8c9a0", { r: [0, 20, 80], sc: false }),
+        capsula([0.04, 0.45, 0.025], [0.012, 0.2, 0.012], "#e8c9a0", { r: [0, 14, 80], sc: false }),
         cilindro([-0.32, 0.385, 0.05], [0.08, 0.11, 0.08], "#8ecae6", 0.01, { a: "vidro" }),
       ],
     },
@@ -244,7 +249,7 @@ export const KIT_MOVEIS: ItemDoKit[] = [
     },
   },
   {
-    slug: "estante-mangas", name: "Estante de mangás", category: "estante", collection: "escola", placement: "chao", w: 3, d: 1, h: 4, starter: true, price: 0,
+    slug: "estante-mangas", name: "Estante de mangás", category: "estante", collection: "escola", placement: "chao", w: 3, d: 1, h: 4, starter: true, price: 0, surfaceH: 1.6,
     model: {
       v: 1,
       variantes: [{ nome: "Natural", cor1: "#e8c9a0", cor2: "#d9b48a" }, { nome: "Branca", cor1: "#f6f1ea", cor2: "#fbe3ea" }, { nome: "Escura", cor1: "#5a3b2a", cor2: "#3f2a3a" }],
@@ -440,7 +445,7 @@ export const KIT_MOVEIS: ItemDoKit[] = [
     },
   },
   {
-    slug: "bonsai", name: "Bonsai", category: "planta", collection: "festival", placement: "chao", w: 1, d: 1, h: 2, starter: false, price: 140,
+    slug: "bonsai", name: "Bonsai", category: "planta", collection: "festival", placement: "chao", w: 1, d: 1, h: 2, starter: false, price: 140, small: true,
     model: {
       v: 1,
       variantes: [{ nome: "Azul", cor1: "#2f5fd0", cor2: "#2e8b57" }, { nome: "Terracota", cor1: "#b07a54", cor2: "#7ac74f" }, { nome: "Outono", cor1: "#3a2a3a", cor2: "#ff8c42" }],
@@ -477,7 +482,7 @@ export const KIT_MOVEIS: ItemDoKit[] = [
     },
   },
   {
-    slug: "maneki-neko", name: "Maneki-neko", category: "decoracao", collection: "cafe", placement: "chao", w: 1, d: 1, h: 1, starter: false, price: 120,
+    slug: "maneki-neko", name: "Maneki-neko", category: "decoracao", collection: "cafe", placement: "chao", w: 1, d: 1, h: 1, starter: false, price: 120, small: true,
     model: {
       v: 1,
       variantes: [{ nome: "Branco", cor1: "#ffffff", cor2: "#c2352b" }, { nome: "Dourado", cor1: "#ffd166", cor2: "#c2352b" }, { nome: "Preto", cor1: "#3a2a3a", cor2: "#ff6f91" }],
@@ -535,6 +540,75 @@ export const KIT_MOVEIS: ItemDoKit[] = [
         caixa([0, 1.04, 0.13], [0.36, 0.42, 0.02], "cor1", 0.015),
         caixa([0.4, 1.04, 0.13], [0.36, 0.42, 0.02], "cor1", 0.015),
         cilindro([0, 1.02, 0.143], [0.12, 0.006, 0.12], "#ffffff", 0, { r: [90, 0, 0], sc: false }),
+      ],
+    },
+  },
+  // ---------- Itens pequenos (vão em cima de tampos; entrega 4) ----------
+  {
+    slug: "pilha-mangas", name: "Pilha de mangás", category: "decoracao", collection: "escola", placement: "chao", w: 1, d: 1, h: 1, starter: true, price: 0, small: true,
+    model: {
+      v: 1,
+      variantes: [{ nome: "Shonen", cor1: "#c2352b", cor2: "#2f5fd0" }, { nome: "Shoujo", cor1: "#f4a6c1", cor2: "#b388eb" }, { nome: "Seinen", cor1: "#3a2a3a", cor2: "#7ac74f" }],
+      partes: [
+        caixa([0, 0.018, 0], [0.18, 0.035, 0.26], "cor1", 0.006, { r: [0, 6, 0] }),
+        caixa([0.005, 0.054, 0.004], [0.18, 0.035, 0.26], "cor2", 0.006, { r: [0, -5, 0] }),
+        caixa([-0.004, 0.09, -0.003], [0.18, 0.035, 0.26], "#ffffff", 0.006, { r: [0, 4, 0] }),
+        caixa([0.003, 0.126, 0.002], [0.18, 0.035, 0.26], "#ffd166", 0.006, { r: [0, -7, 0] }),
+        caixa([-0.002, 0.162, 0], [0.18, 0.035, 0.26], "#3a2a3a", 0.006, { r: [0, 9, 0] }),
+        caixa([0.04, 0.182, 0.03], [0.07, 0.006, 0.1], "#ffffff", 0.002, SEM),
+      ],
+    },
+  },
+  {
+    slug: "luminaria-cogumelo", name: "Luminária de cogumelo", category: "luz", collection: "magia", placement: "chao", w: 1, d: 1, h: 1, starter: false, price: 150, small: true,
+    model: {
+      v: 1,
+      variantes: [{ nome: "Vermelho", cor1: "#e2554b" }, { nome: "Rosa", cor1: "#f4a6c1" }, { nome: "Azul", cor1: "#4fb3e8" }],
+      partes: [
+        perfil([[0, 0], [0.08, 0], [0.06, 0.04], [0.045, 0.14], [0.05, 0.19]], [0, 0, 0], "#fff6e8"),
+        esfera([0, 0.23, 0], [0.3, 0.17, 0.3], "cor1", { a: "luz" }),
+        esfera([0.06, 0.3, 0.07], [0.05, 0.03, 0.05], "#ffffff", SEM),
+        esfera([-0.08, 0.28, 0.02], [0.04, 0.025, 0.04], "#ffffff", SEM),
+        esfera([0.0, 0.31, -0.07], [0.045, 0.028, 0.045], "#ffffff", SEM),
+        esfera([0.09, 0.26, -0.06], [0.035, 0.022, 0.035], "#ffffff", SEM),
+      ],
+    },
+  },
+  {
+    slug: "figure-maga", name: "Figure chibi de maga", category: "colecao", collection: "magia", placement: "chao", w: 1, d: 1, h: 1, starter: false, price: 300, small: true,
+    model: {
+      v: 1,
+      variantes: [{ nome: "Lilás", cor1: "#6a4fc4", cor2: "#f2d16b" }, { nome: "Rosa", cor1: "#e75480", cor2: "#ffffff" }, { nome: "Noite", cor1: "#2b2147", cor2: "#4fb3e8" }],
+      partes: [
+        cilindro([0, 0.015, 0], [0.2, 0.03, 0.2], "#ffffff", 0.008, SEM),
+        cone([0, 0.1, 0], [0.13, 0.15, 0.12], "cor1"),
+        esfera([0, 0.23, 0], [0.17, 0.15, 0.15], "#fcd5bf"),
+        esfera([0, 0.26, -0.015], [0.18, 0.12, 0.165], "cor2"),
+        cilindro([0, 0.305, 0], [0.26, 0.012, 0.26], "cor1", 0.004),
+        cone([0, 0.38, -0.01], [0.13, 0.15, 0.13], "cor1", { r: [-12, 0, 0] }),
+        esfera([-0.035, 0.225, 0.07], [0.025, 0.03, 0.01], "#3a2a3a", SEM),
+        esfera([0.035, 0.225, 0.07], [0.025, 0.03, 0.01], "#3a2a3a", SEM),
+        capsula([0.08, 0.12, 0.04], [0.012, 0.17, 0.012], "#8b5a2b", { r: [0, 0, -18], sc: false }),
+        forma("estrela", [0.105, 0.21, 0.04], [0.06, 0.06, 0.016], "#ffd166", { a: "luz", sc: false }),
+      ],
+    },
+  },
+  {
+    slug: "despertador-gato", name: "Despertador de gato", category: "decoracao", collection: "escola", placement: "chao", w: 1, d: 1, h: 1, starter: false, price: 90, small: true,
+    model: {
+      v: 1,
+      variantes: [{ nome: "Rosa", cor1: "#f4a6c1" }, { nome: "Menta", cor1: "#8fe3c8" }, { nome: "Amarelo", cor1: "#ffd166" }],
+      partes: [
+        cilindro([0, 0.12, 0], [0.18, 0.08, 0.18], "cor1", 0.025, { r: [90, 0, 0] }),
+        cilindro([0, 0.12, 0.041], [0.14, 0.006, 0.14], "#ffffff", 0, { r: [90, 0, 0], sc: false }),
+        caixa([0, 0.145, 0.047], [0.01, 0.05, 0.006], "#3a2a3a", 0.002, SEM),
+        caixa([0.017, 0.12, 0.047], [0.035, 0.01, 0.006], "#3a2a3a", 0.002, SEM),
+        cone([0.055, 0.215, 0], [0.05, 0.06, 0.03], "cor1", { r: [0, 0, -25] }),
+        cone([-0.055, 0.215, 0], [0.05, 0.06, 0.03], "cor1", { r: [0, 0, 25] }),
+        esfera([0.035, 0.225, -0.01], [0.04, 0.03, 0.04], "#d9a066", { a: "metal" }),
+        esfera([-0.035, 0.225, -0.01], [0.04, 0.03, 0.04], "#d9a066", { a: "metal" }),
+        esfera([0.05, 0.03, 0], [0.035, 0.04, 0.035], "#3a2a3a"),
+        esfera([-0.05, 0.03, 0], [0.035, 0.04, 0.035], "#3a2a3a"),
       ],
     },
   },

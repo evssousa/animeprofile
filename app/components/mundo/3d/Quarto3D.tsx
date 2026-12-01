@@ -9,6 +9,7 @@ import { caminho, chegarPerto, type Celula } from "~/lib/mundo/caminho";
 import { bloqueadas, cabe, NIVEIS_PAREDE, pegada, type ItemGrade, type Superficie } from "~/lib/mundo/grade";
 import { celulaDoMundo, centroDaCelula, pontoNoMundo, posicaoDaPeca, type Estilo, type PecaLugar } from "~/lib/mundo/lugar";
 import { CELULA, NIVEL_PAREDE } from "~/lib/mundo/modelo";
+import { alturasSobre, baseEm, celulaDoMundoNoTampo, deCima } from "~/lib/mundo/tampo";
 import { ALTURA_ASSENTO, type Anim } from "~/lib/mundo/animacoes";
 import type { ItemVestivel, Look } from "~/lib/mundo/avatar";
 import Avatar from "./Avatar";
@@ -64,6 +65,11 @@ export default function Quarto3D(props: PropsQuarto3D) {
 
   const candidato = (sup: Superficie, ponto: { x: number; y: number; z: number }): PecaLugar | null => {
     if (!naMao || !itemNaMao) return null;
+    if (sup === "sobre") {
+      if (!itemNaMao.small) return null;
+      const c = celulaDoMundo(ponto.x, ponto.z);
+      return { item: naMao.item, surface: "sobre", x: c.x, y: c.y, rot: naMao.rot, variant: naMao.variant, ...(naMao.colors ? { colors: naMao.colors } : {}) };
+    }
     if (itemNaMao.placement === "chao") {
       if (sup !== "chao") return null;
       const p = pegada(itemNaMao, naMao.rot);
@@ -146,6 +152,13 @@ export default function Quarto3D(props: PropsQuarto3D) {
     if (r) irPara(r);
   };
 
+  const cliqueTampo = (e: ThreeEvent<MouseEvent>) => {
+    if (modo !== "decorar" || !naMao || arrasto !== null) return;
+    e.stopPropagation();
+    const c = candidato("sobre", e.point);
+    if (c && cabe(lugar, pecas, grade, c)) onColocar(c);
+  };
+
   const cliqueParede = (sup: Superficie) => (e: ThreeEvent<MouseEvent>) => {
     if (modo !== "decorar" || !naMao || arrasto !== null) return;
     e.stopPropagation();
@@ -182,11 +195,39 @@ export default function Quarto3D(props: PropsQuarto3D) {
   };
 
   // escolhida e arrastada saem das instâncias
-  const pular = useMemo(() => new Set([sel, arrasto].filter((x): x is number => x !== null)), [sel, arrasto]);
+  const pular = useMemo(() => {
+    const s = new Set([sel, arrasto].filter((x): x is number => x !== null));
+    if (arrasto !== null && pecas[arrasto]?.surface === "chao") for (const k of deCima(pecas, grade, arrasto)) s.add(k);
+    return s;
+  }, [sel, arrasto, pecas, grade]);
+  const alturas = useMemo(() => alturasSobre(pecas, grade), [pecas, grade]);
+  const alturaDe = (p: PecaLugar, ignorar?: number): number => {
+    if (p.surface !== "sobre") return 0;
+    const b = baseEm(pecas, grade, p.x, p.y, ignorar !== undefined ? new Set([ignorar]) : undefined);
+    return b !== null ? (itens.get(pecas[b].item)?.surfaceH ?? 0) : 0;
+  };
+  // com item pequeno na mão: tampos onde dá para pôr (planos de mira e células livres)
+  const pequenoNaMao = Boolean(itemNaMao?.small) && modo === "decorar";
+  const tampos = useMemo(() => {
+    if (!pequenoNaMao) return [];
+    return pecas.flatMap((p, k) => {
+      const it = itens.get(p.item);
+      if (p.surface !== "chao" || !it || typeof it.surfaceH !== "number" || it.category === "tapete" || k === arrasto) return [];
+      const pw = p.rot % 2 ? it.d : it.w;
+      const pd = p.rot % 2 ? it.w : it.d;
+      const locais = it.tampo ?? Array.from({ length: it.w * it.d }, (_, n) => [n % it.w, Math.floor(n / it.w)] as [number, number]);
+      const livres = locais
+        .map(([i, j]) => celulaDoMundoNoTampo(p, it, i, j))
+        .filter((c) => !pecas.some((q, kk) => kk !== naMao?.mover && q.surface === "sobre" && q.x === c.x && q.y === c.y));
+      return [{ k, h: it.surfaceH, x: p.x, y: p.y, pw, pd, livres }];
+    });
+  }, [pequenoNaMao, pecas, itens, arrasto, naMao?.mover]);
   const escolhida = sel !== null && arrasto === null ? pecas[sel] : null;
+  const alturaEscolhida = sel !== null ? (alturas.get(sel) ?? 0) : 0;
   const itemEscolhido = escolhida ? itens.get(escolhida.item) : undefined;
 
-  const ghost = naMao && itemNaMao && alvo ? { peca: alvo, item: itemNaMao, b: posicaoDaPeca(alvo, itemNaMao) } : null;
+  const alturaAlvo = alvo ? alturaDe(alvo, naMao?.mover) : 0;
+  const ghost = naMao && itemNaMao && alvo ? { peca: alvo, item: itemNaMao, b: posicaoDaPeca(alvo, itemNaMao, alturaAlvo) } : null;
 
   return (
     <Cena alvo={[L / 2, 0.6, P / 2]} extensao={Math.max(L, P) * 1.12} luz={estilo.luz} inicio={[8, 7, 8]} sempre controle={controle} travado={arrasto !== null} seguir={seguirRef}>
@@ -210,10 +251,25 @@ export default function Quarto3D(props: PropsQuarto3D) {
         </mesh>
       )}
 
+      {tampos.map((t) => (
+        <group key={t.k}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(t.x + t.pw / 2) * CELULA, t.h + 0.002, (t.y + t.pd / 2) * CELULA]} onPointerMove={mover("sobre")} onClick={cliqueTampo}>
+            <planeGeometry args={[t.pw * CELULA, t.pd * CELULA]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+          {t.livres.map((c) => (
+            <mesh key={`${c.x},${c.y}`} rotation={[-Math.PI / 2, 0, 0]} position={[(c.x + 0.5) * CELULA, t.h + 0.005, (c.y + 0.5) * CELULA]} raycast={() => null}>
+              <planeGeometry args={[CELULA - 0.06, CELULA - 0.06]} />
+              <meshBasicMaterial color={VERDE} transparent opacity={0.22} depthWrite={false} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
       <Pecas pecas={pecas} itens={itens} pular={pular} onToque={toquePeca} />
 
       {escolhida && itemEscolhido && (
-        <Destaque peca={escolhida} item={itemEscolhido} onDown={(e) => toquePeca(sel!, e, "down")} />
+        <Destaque peca={escolhida} item={itemEscolhido} altura={alturaEscolhida} onDown={(e) => toquePeca(sel!, e, "down")} />
       )}
 
       {ghost && (
@@ -221,7 +277,7 @@ export default function Quarto3D(props: PropsQuarto3D) {
           <group position={ghost.b.pos} rotation={[0, ghost.b.rotY, 0]}>
             <ItemSolto modelo={ghost.item.model} variante={ghost.peca.variant} chave={`m${ghost.item.id}`} imagem={ghost.item.imageUrl} cores={ghost.peca.colors} contorno={valido ? ROSA : VERMELHO} />
           </group>
-          <Celulas peca={ghost.peca} item={ghost.item} cor={valido ? VERDE : VERMELHO} />
+          <Celulas peca={ghost.peca} item={ghost.item} altura={alturaAlvo} cor={valido ? VERDE : VERMELHO} />
         </>
       )}
 
@@ -232,8 +288,8 @@ export default function Quarto3D(props: PropsQuarto3D) {
 }
 
 /** Peça escolhida: desenhada à parte com contorno rosa pulsando; segurar arrasta. */
-function Destaque({ peca, item, onDown }: { peca: PecaLugar; item: ItemQuarto; onDown: (e: ThreeEvent<PointerEvent>) => void }) {
-  const b = posicaoDaPeca(peca, item);
+function Destaque({ peca, item, altura, onDown }: { peca: PecaLugar; item: ItemQuarto; altura: number; onDown: (e: ThreeEvent<PointerEvent>) => void }) {
+  const b = posicaoDaPeca(peca, item, altura);
   const g = useRef<Group>(null);
   useFrame(({ clock }) => {
     if (g.current) g.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * Math.PI * 1.6) * 0.012);
@@ -246,7 +302,15 @@ function Destaque({ peca, item, onDown }: { peca: PecaLugar; item: ItemQuarto; o
 }
 
 /** Células que a peça ocuparia, em verde (cabe) ou vermelho. */
-function Celulas({ peca, item, cor }: { peca: PecaLugar; item: ItemQuarto; cor: string }) {
+function Celulas({ peca, item, cor, altura }: { peca: PecaLugar; item: ItemQuarto; cor: string; altura: number }) {
+  if (peca.surface === "sobre") {
+    return (
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(peca.x + 0.5) * CELULA, altura + 0.006, (peca.y + 0.5) * CELULA]} raycast={() => null}>
+        <planeGeometry args={[CELULA - 0.02, CELULA - 0.02]} />
+        <meshBasicMaterial color={cor} transparent opacity={0.45} depthWrite={false} />
+      </mesh>
+    );
+  }
   if (peca.surface === "chao") {
     const p = pegada(item, peca.rot);
     return (

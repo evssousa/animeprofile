@@ -11,8 +11,9 @@ import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
 import { adminMeta } from "~/lib/admin-meta";
 import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, SLOTS, STATUS_ITEM, type Luz, type StatusItem } from "~/lib/mundo/categorias";
-import { ACABAMENTOS, DESENHOS, FORMAS, OSSOS, PARTES_DO_CORPO, foraDoTamanho, lerModelo, type Forma, type Modelo, type Osso, type Parte, type ParteDoCorpo, type Ponto } from "~/lib/mundo/modelo";
+import { ACABAMENTOS, DESENHOS, FORMAS, OSSOS, PARTES_DO_CORPO, caixaDoModelo, foraDoTamanho, lerModelo, type Forma, type Modelo, type Osso, type Parte, type ParteDoCorpo, type Ponto } from "~/lib/mundo/modelo";
 import { ossoPadrao, problemaDaRoupa } from "~/lib/mundo/avatar";
+import { escreverCelulasTampo, lerCelulasTampo, problemaDoTampo } from "~/lib/mundo/tampo";
 import type { Anim } from "~/lib/mundo/animacoes";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { duplicarItem, obterItem, salvarItem, type ItemMundo } from "~/server/mundo/catalogo.server";
@@ -25,7 +26,7 @@ type Dados = Omit<ItemMundo, "id" | "updatedAt" | "model" | "thumbUrl"> & { id: 
 
 const NOVO: Dados = {
   id: null, slug: "", name: "", kind: "movel", slot: null, category: "decoracao", collection: null, placement: "chao", w: 1, d: 1, h: 2,
-  freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false,
+  freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false, surfaceH: null, surfaceCells: null, small: false,
 };
 const NOVA_ROUPA: Dados = { ...NOVO, kind: "vestivel", slot: "cabeca", category: "cabeca", placement: null, h: 1 };
 const MODELO_ROUPA: Modelo = {
@@ -169,7 +170,8 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
 
   const validacao = useMemo(() => lerModelo(modelo), [modelo]);
   const fora = useMemo(() => (validacao.ok && roupa ? problemaDaRoupa(modelo) : validacao.ok && dados.placement ? foraDoTamanho(modelo, { w: dados.w, d: dados.d, h: dados.h, placement: dados.placement }) : null), [validacao, modelo, roupa, dados.w, dados.d, dados.h, dados.placement]);
-  const problema = !validacao.ok ? validacao.erro : fora;
+  const tampoErro = roupa ? null : problemaDoTampo({ kind: dados.kind, placement: dados.placement, category: dados.category, w: dados.w, d: dados.d, h: dados.h, surfaceH: dados.surfaceH, surfaceCells: dados.surfaceCells, small: dados.small });
+  const problema = !validacao.ok ? validacao.erro : (fora ?? tampoErro);
 
   // Depois de salvar: foto da miniatura (sem piso) e, se for novo, vai para o endereço do item.
   useEffect(() => {
@@ -290,7 +292,7 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
             }
           >
             {validacao.ok && (
-              <Montador3D modelo={validacao.modelo} variante={variante} selecionada={sel} onEscolher={setSel} w={dados.w} d={dados.d} h={dados.h} parede={parede} imagem={dados.imageUrl} pontos={modelo.pontos} luz={luz} semPiso={semPiso} controle={controle} roupa={roupa ? { slot: dados.slot, esconde: modelo.esconde ?? [], anim } : undefined} />
+              <Montador3D modelo={validacao.modelo} variante={variante} selecionada={sel} onEscolher={setSel} w={dados.w} d={dados.d} h={dados.h} parede={parede} imagem={dados.imageUrl} pontos={modelo.pontos} luz={luz} semPiso={semPiso} controle={controle} tampo={!roupa && dados.placement === "chao" && dados.surfaceH !== null ? { h: dados.surfaceH, celulas: lerCelulasTampo(dados.surfaceCells, dados.w, dados.d) } : undefined} roupa={roupa ? { slot: dados.slot, esconde: modelo.esconde ?? [], anim } : undefined} />
             )}
           </Palco>
           <p className="text-[0.75rem] text-ink-soft">Clique numa parte para editar. Arraste para girar; role para aproximar.{roupa ? " Cada parte é medida a partir do osso dela." : ""}</p>
@@ -352,6 +354,13 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
                   <Passo rotulo={parede ? "Níveis" : "Altura"} valor={dados.h} min={1} max={12} onChange={(h) => mudar({ h })} />
                 </div>
                 <p className="text-[0.72rem] text-ink-soft">{parede ? "Na parede: largura em células de 0,5 m e altura em níveis de 0,25 m." : "Células de 0,5 m."}</p>
+                {!parede && dados.category !== "tapete" && (
+                  <Tampo
+                    dados={dados}
+                    topo={validacao.ok ? Math.round(caixaDoModelo(validacao.modelo).max[1] * 100) / 100 : 0.5}
+                    onChange={(p) => mudar(p)}
+                  />
+                )}
               </>
             )}
             <Campo rotulo="Coleção">
@@ -806,6 +815,53 @@ function ImagemPoster({ url, onChange }: { url: string | null; onChange: (u: str
       </div>
       <p className="font-normal">Só arte própria ou com licença.</p>
       {erro && <p className="text-brand dark:text-glow">{erro}</p>}
+    </div>
+  );
+}
+
+/** Tampo (aceita itens pequenos em cima) e "item pequeno" (vai em cima de tampos). Entrega 4. */
+function Tampo({ dados, topo, onChange }: { dados: Dados; topo: number; onChange: (p: Partial<Dados>) => void }) {
+  const ligado = dados.surfaceH !== null;
+  const celulas = lerCelulasTampo(dados.surfaceCells, dados.w, dados.d);
+  const ativa = (i: number, j: number) => celulas.some((c) => c[0] === i && c[1] === j);
+  const alternar = (i: number, j: number) => {
+    const nova = ativa(i, j) ? celulas.filter((c) => c[0] !== i || c[1] !== j) : [...celulas, [i, j] as [number, number]];
+    onChange({ surfaceCells: nova.length ? escreverCelulasTampo(nova, dados.w, dados.d) : "" });
+  };
+  const podePequeno = dados.w === 1 && dados.d === 1 && dados.h <= 2 && !ligado;
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-line p-2.5">
+      <label className="flex items-center gap-2 text-[0.85rem]">
+        <input type="checkbox" checked={ligado} disabled={dados.small} onChange={(e) => onChange(e.target.checked ? { surfaceH: Math.min(Math.max(0.1, topo), dados.h * 0.5 + 0.05), surfaceCells: null } : { surfaceH: null, surfaceCells: null })} className="size-4 accent-[var(--brand)]" />
+        Aceita itens em cima (tampo)
+      </label>
+      {ligado && (
+        <>
+          <div className="flex items-end gap-2">
+            <div className="w-24">
+              <Num rotulo="Altura do tampo (m)" valor={dados.surfaceH ?? 0} min={0.1} max={2.4} onChange={(n) => onChange({ surfaceH: n })} />
+            </div>
+            <button type="button" onClick={() => onChange({ surfaceH: Math.min(Math.max(0.1, topo), 2.4) })} className="h-8 rounded-full border border-line px-2.5 text-[0.72rem] font-semibold text-ink-soft hover:text-ink">
+              Usar o topo do item
+            </button>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-[0.75rem] font-semibold text-ink-soft">Células do tampo</span>
+            <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${dados.w}, 28px)` }}>
+              {Array.from({ length: dados.d }, (_, j) =>
+                Array.from({ length: dados.w }, (_, i) => (
+                  <button key={`${i},${j}`} type="button" aria-label={`Célula ${i + 1}, ${j + 1}`} aria-pressed={ativa(i, j)} onClick={() => alternar(i, j)} className={`size-7 rounded-md border ${ativa(i, j) ? "border-[#2f9e6c] bg-[#4cc98f]" : "border-line bg-sunken"}`} />
+                )),
+              )}
+            </div>
+            <p className="text-[0.72rem] text-ink-soft">Fundo em cima. Desligue as células onde já há algo no tampo.</p>
+          </div>
+        </>
+      )}
+      <label className={`flex items-center gap-2 text-[0.85rem] ${podePequeno || dados.small ? "" : "opacity-50"}`} title={podePequeno ? undefined : "Só para itens 1 × 1, até 2 de altura e sem tampo."}>
+        <input type="checkbox" checked={dados.small} disabled={!podePequeno && !dados.small} onChange={(e) => onChange({ small: e.target.checked })} className="size-4 accent-[var(--brand)]" />
+        Item pequeno (vai em cima de mesas e estantes)
+      </label>
     </div>
   );
 }
