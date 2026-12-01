@@ -65,11 +65,15 @@ describe("visual do boneco", () => {
     }
   });
 
-  it("chibi de 1,10 m: cabeça no alto, pés no chão", () => {
-    expect(pivoAbsoluto("cabeca")[1]).toBeCloseTo(0.65);
-    expect(pivoAbsoluto("pe_e")[1]).toBeCloseTo(0.07);
-    const cabeca = CORPO_BASE.find((b) => b.osso === "cabeca" && b.parte.f === "esfera" && b.parte.s[0] > 0.3)!;
-    expect(pivoAbsoluto("cabeca")[1] + cabeca.parte.p[1] + cabeca.parte.s[1] / 2).toBeCloseTo(1.06, 2);
+  it("boneco do QG de ~1,80 m: cabeça cúbica no alto, pés no chão", () => {
+    expect(pivoAbsoluto("cabeca")[1]).toBeCloseTo(1.28);
+    expect(pivoAbsoluto("mao_e")[1]).toBeCloseTo(0.8);
+    expect(pivoAbsoluto("pe_e")[1]).toBeCloseTo(0.14);
+    const cabeca = CORPO_BASE.find((b) => b.osso === "cabeca" && b.parte.s[0] >= 0.4)!;
+    expect(pivoAbsoluto("cabeca")[1] + cabeca.parte.p[1] + cabeca.parte.s[1] / 2).toBeCloseTo(1.7, 2);
+    const pe = CORPO_BASE.find((b) => b.osso === "pe_e")!;
+    expect(pivoAbsoluto("pe_e")[1] + pe.parte.p[1] - pe.parte.s[1] / 2).toBeCloseTo(0, 2);
+    expect(CORPO_BASE.every((b) => b.parte.f === "caixa" && !b.parte.rr)).toBe(true);
   });
 });
 

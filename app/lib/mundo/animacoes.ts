@@ -1,5 +1,6 @@
-// Animações do boneco por código (sem arquivos): parado, andar, sentar, deitar e acenar. Cada uma é uma pose em
-// função do tempo; a troca mistura as duas poses por 200 ms. Puro (sem three). docs/plano-quarto-otaku.md, "Animações".
+// Animações do boneco por código (sem arquivos), no jeito do QG: parado, andar (braços e pernas bem abertos), sentar
+// (pernas retas para a frente), deitar e acenar. Cada uma é uma pose em função do tempo; a troca mistura as duas poses
+// por 200 ms. Puro (sem three). docs/plano-quarto-visual-qg.md, "Animações".
 import type { Osso } from "./modelo";
 import { ALTURA_QUADRIL } from "./avatar";
 
@@ -13,56 +14,46 @@ export type Pose = { pos: V3; rot: Partial<Record<Osso, V3>> };
 
 export const TRANSICAO = 0.2; // segundos
 export const DURACAO_ACENO = 1.8;
-/** Altura do assento usada no provador (pufe); no quarto vem do ponto "sentar" do móvel. */
-export const ALTURA_ASSENTO = 0.32;
+/** Altura do assento usada no provador (banquinho); no quarto vem do ponto "sentar" do móvel. */
+export const ALTURA_ASSENTO = 0.45;
+/** Quanto o quadril fica acima do assento (a coxa de bloco encosta no assento). */
+export const FOLGA_SENTAR = 0.1;
+/** Amplitude do balanço de braços e pernas ao andar (radianos), a do QG. */
+export const BALANCO_ANDAR = 0.6;
 
-const G = Math.PI / 180;
-const BRACOS_SOLTOS = 7 * G;
+const BRACOS_SOLTOS = 0;
 
 function parado(t: number): Pose {
-  const resp = Math.sin((t * Math.PI * 2) / 3);
   return {
     pos: [0, 0, 0],
     rot: {
-      tronco: [0.015 * resp, 0, 0],
-      cabeca: [-0.01 * resp, 0, 2 * G * Math.sin((t * Math.PI * 2) / 4)],
-      braco_e: [0, 0, BRACOS_SOLTOS + 0.02 * resp],
-      braco_d: [0, 0, -BRACOS_SOLTOS - 0.02 * resp],
+      cabeca: [0, 0, 0.025 * Math.sin((t * Math.PI * 2) / 4)],
     },
   };
 }
 
 function andar(t: number): Pose {
-  const f = t * Math.PI * 2; // 1 ciclo por segundo = 2 passos
-  const s = Math.sin(f);
+  const s = Math.sin(t * 9);
   return {
-    pos: [0, 0.03 * Math.abs(Math.sin(f)), 0],
+    pos: [0, 0.04 * Math.abs(s), 0],
     rot: {
-      tronco: [0.06, 0.05 * s, 0],
-      cabeca: [-0.04, -0.04 * s, 0],
-      perna_e: [25 * G * s, 0, 0],
-      perna_d: [-25 * G * s, 0, 0],
-      pe_e: [-10 * G * Math.max(0, s), 0, 0],
-      pe_d: [-10 * G * Math.max(0, -s), 0, 0],
-      braco_e: [-20 * G * s, 0, BRACOS_SOLTOS],
-      braco_d: [20 * G * s, 0, -BRACOS_SOLTOS],
+      perna_e: [BALANCO_ANDAR * s, 0, 0],
+      perna_d: [-BALANCO_ANDAR * s, 0, 0],
+      braco_e: [-BALANCO_ANDAR * s, 0, 0],
+      braco_d: [BALANCO_ANDAR * s, 0, 0],
     },
   };
 }
 
 function sentar(t: number): Pose {
-  const resp = Math.sin((t * Math.PI * 2) / 3);
   return {
-    pos: [0, ALTURA_ASSENTO - ALTURA_QUADRIL, 0],
+    pos: [0, ALTURA_ASSENTO + FOLGA_SENTAR - ALTURA_QUADRIL, 0],
     rot: {
-      tronco: [-0.05 + 0.012 * resp, 0, 0],
-      cabeca: [0.04, 0, 2 * G * Math.sin((t * Math.PI * 2) / 4)],
-      perna_e: [-82 * G, 0, 0.06],
-      perna_d: [-82 * G, 0, -0.06],
-      pe_e: [70 * G, 0, 0],
-      pe_d: [70 * G, 0, 0],
-      braco_e: [-35 * G, 0, 14 * G],
-      braco_d: [-35 * G, 0, -14 * G],
+      cabeca: [0, 0, 0.025 * Math.sin((t * Math.PI * 2) / 4)],
+      perna_e: [-Math.PI / 2, 0, 0],
+      perna_d: [-Math.PI / 2, 0, 0],
+      braco_e: [-0.6, 0, 0],
+      braco_d: [-0.6, 0, 0],
     },
   };
 }
@@ -70,18 +61,13 @@ function sentar(t: number): Pose {
 function deitar(t: number): Pose {
   const resp = Math.sin((t * Math.PI * 2) / 4);
   return {
-    // de barriga para cima, com o meio do corpo sobre a origem
-    pos: [0, 0.11, 0.5],
+    // de barriga para cima, costas na superfície, com o meio do corpo sobre a origem
+    pos: [0, 0.13, 0.88],
     rot: {
-      raiz: [-90 * G, 0, 0],
-      tronco: [0.01 * resp, 0, 0],
-      cabeca: [0.12, 0.15, 0],
-      braco_e: [0, 0, 18 * G],
-      braco_d: [0, 0, -18 * G],
-      perna_e: [0, 0, 4 * G],
-      perna_d: [0, 0, -4 * G],
-      pe_e: [-20 * G, 0, 0],
-      pe_d: [-20 * G, 0, 0],
+      raiz: [-Math.PI / 2, 0, 0],
+      tronco: [0.008 * resp, 0, 0],
+      braco_e: [0, 0, 0.25],
+      braco_d: [0, 0, -0.25],
     },
   };
 }

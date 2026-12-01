@@ -31,7 +31,8 @@ function Luzes({ luz, centro, raio }: { luz: Luz; centro: [number, number]; raio
   const dir = useRef<DirectionalLight>(null);
   const { invalidate } = useThree();
   const largura = typeof window !== "undefined" ? window.innerWidth : 1280;
-  const mapa = largura >= 1280 ? 2048 : 1024;
+  // cena pequena (provador, montador, retrato): mapa fino para não listrar no close
+  const mapa = largura >= 1280 || raio <= 2 ? 2048 : 1024;
   useEffect(() => {
     const d = dir.current;
     if (!d) return;
@@ -60,7 +61,7 @@ function Luzes({ luz, centro, raio }: { luz: Luz; centro: [number, number]; raio
         castShadow
         shadow-mapSize={[mapa, mapa]}
         shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
+        shadow-normalBias={0.04}
       />
     </>
   );

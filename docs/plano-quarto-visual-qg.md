@@ -395,6 +395,11 @@ de foto dos quartos-modelo e o círculo do retrato); `CEU_NOITE` para a noite. A
 
 ### Fatia B: boneco do QG (passos 9 a 16)
 
+**Feita em 2026-12-01.** Diferenças: a placa de cima do cabelo base subiu para `p [0, 0.47, -0.01]` (encosta no topo da cabeça; em 0,45 a
+frente dela ficava no mesmo plano da frente da cabeça e "piscava"); `normalBias` da sombra 0,04; mapa de sombra 2048 em cenas pequenas
+(provador, montador, retrato). O `Quarto3D` não precisou do `FOLGA_SENTAR`: a pose de sentar já inclui a folga e o quarto desloca a raiz por
+`assento − ALTURA_ASSENTO`. Banquinho do provador no lugar do pufe (`PufeProvador` mantém o nome). Push junto com a fatia D.
+
 9. **`app/lib/mundo/avatar.ts`:** `PIVO`, `CORPO_BASE` (com `COR_MEIA_BASE = "#ece8f0"`), `CABECA = { centro: [0, 0.22, 0], lado: 0.40 }`,
    `ALTURA_BONECO = 1.8`, `CABELO_BASE` (as 2 placas) exportado. `lookSchema`, `vestir`, `conferirLook`, `escondidas`, `sortearLook` **não mudam**.
    Atualizar os testes de `avatar` (pivô absoluto da cabeça = 1,28; da mão = 0,80; do pé = 0,14).

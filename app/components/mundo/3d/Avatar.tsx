@@ -1,10 +1,10 @@
-// Boneco chibi: 12 ossos (grupos) com o corpo base e as roupas vestidas fundidos por osso, rosto desenhado com piscar
-// e animações por código com transição de 200 ms. Também serve de manequim cinza (montador e miniaturas das roupas).
-// docs/plano-quarto-otaku.md, "Avatar".
+// Boneco do QG (blocos, ~1,80 m): 12 ossos (grupos) com o corpo base e as roupas vestidas fundidos por osso, rosto de
+// pixels com piscar e animações por código com transição de 200 ms. Também serve de manequim cinza (montador e miniaturas
+// das roupas). docs/plano-quarto-visual-qg.md, "Boneco do QG".
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
 import { type Group, type Mesh, MeshStandardMaterial } from "three";
-import { ALTURA_BONECO, CORPO_BASE, COR_MANEQUIM, ORDEM_OSSOS, PAI, PIVO, escondidas, type ItemVestivel, type Look } from "~/lib/mundo/avatar";
+import { ALTURA_BONECO, CABELO_BASE, CORPO_BASE, COR_MANEQUIM, ORDEM_OSSOS, PAI, PIVO, escondidas, type ItemVestivel, type Look } from "~/lib/mundo/avatar";
 import { DURACAO_ACENO, TRANSICAO, misturar, olhosFechados, pose, type Anim, type Pose } from "~/lib/mundo/animacoes";
 import { corDaParte, type Osso, type Parte, type ParteDoCorpo } from "~/lib/mundo/modelo";
 import { fundir, type Compilado } from "./compilar";
@@ -40,6 +40,8 @@ function compilarBoneco(look: Look, itens: Map<number, ItemVestivel>, manequim: 
     const cor = manequim ? COR_MANEQUIM : b.parte.c === "pele" ? look.base.pele : b.parte.c;
     porOsso[b.osso].push({ parte: b.parte, cor });
   }
+  // sem item de cabelo, o cabelo do QG por baixo (o manequim fica sem)
+  if (!manequim && !look.slots.cabelo && !some.has("cabeca")) for (const p of CABELO_BASE) porOsso.cabeca.push({ parte: p, cor: look.base.corCabelo });
   for (const peca of Object.values(look.slots)) {
     const it = peca && itens.get(peca.item);
     if (!it) continue;

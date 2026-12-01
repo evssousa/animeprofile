@@ -1,5 +1,6 @@
-// Boneco do mundo otaku (chibi de 2,5 cabeças, 1,10 m): ossos com pivôs fixos, corpo base em JSON, slots de roupa e o
-// visual guardado ("look"). Puro (sem three): o servidor valida, o 3D desenha. docs/plano-quarto-otaku.md, "Avatar".
+// Boneco do mundo otaku no formato do QG (blocos, ~1,80 m, cabeça cúbica): ossos com pivôs fixos, corpo base em JSON,
+// slots de roupa e o visual guardado ("look"). Puro (sem three): o servidor valida, o 3D desenha.
+// docs/plano-quarto-visual-qg.md, "Boneco do QG no rig de 12 ossos".
 import { z } from "zod";
 import { SLOTS, type Slot } from "./categorias";
 import { type Modelo, type Osso, type Parte, type ParteDoCorpo } from "./modelo";
@@ -23,17 +24,17 @@ export const PAI: Record<Osso, Osso | null> = {
 /** Pivô de cada osso, relativo ao pai (metros). O boneco olha para +z; o lado esquerdo dele é +x. */
 export const PIVO: Record<Osso, [number, number, number]> = {
   raiz: [0, 0, 0],
-  quadril: [0, 0.4, 0],
+  quadril: [0, 0.68, 0],
   tronco: [0, 0, 0],
-  cabeca: [0, 0.25, 0],
-  braco_e: [0.15, 0.21, 0],
-  braco_d: [-0.15, 0.21, 0],
-  mao_e: [0, -0.2, 0],
-  mao_d: [0, -0.2, 0],
-  perna_e: [0.075, -0.04, 0],
-  perna_d: [-0.075, -0.04, 0],
-  pe_e: [0, -0.29, 0],
-  pe_d: [0, -0.29, 0],
+  cabeca: [0, 0.6, 0],
+  braco_e: [0.3, 0.56, 0],
+  braco_d: [-0.3, 0.56, 0],
+  mao_e: [0, -0.44, 0],
+  mao_d: [0, -0.44, 0],
+  perna_e: [0.11, 0, 0],
+  perna_d: [-0.11, 0, 0],
+  pe_e: [0, -0.54, 0],
+  pe_d: [0, -0.54, 0],
 };
 
 /** Ossos na ordem de montagem (pai antes do filho). */
@@ -53,9 +54,9 @@ export function pivoAbsoluto(o: Osso): [number, number, number] {
   return out;
 }
 
-/** Cabeça: centro (no osso cabeca) e meias-medidas; o rosto é desenhado numa casca na frente dela. */
-export const CABECA = { centro: [0, 0.2, 0] as [number, number, number], raio: [0.23, 0.21, 0.21] as [number, number, number] };
-export const ALTURA_BONECO = 1.1;
+/** Cabeça cúbica: centro (no osso cabeca) e lado; o rosto é um plano de pixels na frente dela. */
+export const CABECA = { centro: [0, 0.22, 0] as [number, number, number], lado: 0.4 };
+export const ALTURA_BONECO = 1.8;
 export const ALTURA_QUADRIL = PIVO.quadril[1];
 
 export type ParteBase = { osso: Osso; corpo: ParteDoCorpo | null; parte: Parte };
@@ -63,23 +64,33 @@ export type ParteBase = { osso: Osso; corpo: ParteDoCorpo | null; parte: Parte }
 const pele = "pele";
 const CAMISETA_BASE = "#f3eef6";
 const SHORT_BASE = "#8f86a3";
+export const COR_MEIA_BASE = "#ece8f0";
 
-/** Corpo base (sem itens): pele nos braços, pernas e cabeça; camiseta e short lisos por baixo. */
+const bloco = (p: [number, number, number], s: [number, number, number], c: string): Parte => ({ f: "caixa", p, s, c });
+
+/** Corpo base do QG (sem itens): cabeça cúbica, tronco, braços e pernas de bloco; camiseta, short e meia lisos por baixo. */
 export const CORPO_BASE: ParteBase[] = [
-  { osso: "quadril", corpo: null, parte: { f: "esfera", p: [0, -0.02, 0], s: [0.27, 0.17, 0.19], c: SHORT_BASE } },
-  { osso: "tronco", corpo: "tronco", parte: { f: "capsula", p: [0, 0.11, 0], s: [0.25, 0.28, 0.18], c: CAMISETA_BASE } },
-  { osso: "cabeca", corpo: "cabeca", parte: { f: "cilindro", p: [0, 0.01, 0], s: [0.09, 0.06, 0.09], c: pele, rr: 0.01 } },
-  { osso: "cabeca", corpo: "cabeca", parte: { f: "esfera", p: CABECA.centro, s: [0.46, 0.42, 0.42], c: pele } },
-  { osso: "cabeca", corpo: "cabeca", parte: { f: "esfera", p: [0.215, 0.19, 0], s: [0.05, 0.08, 0.05], c: pele } },
-  { osso: "cabeca", corpo: "cabeca", parte: { f: "esfera", p: [-0.215, 0.19, 0], s: [0.05, 0.08, 0.05], c: pele } },
-  { osso: "braco_e", corpo: "bracos", parte: { f: "capsula", p: [0, -0.09, 0], s: [0.085, 0.22, 0.085], c: pele } },
-  { osso: "braco_d", corpo: "bracos", parte: { f: "capsula", p: [0, -0.09, 0], s: [0.085, 0.22, 0.085], c: pele } },
-  { osso: "mao_e", corpo: null, parte: { f: "esfera", p: [0, -0.025, 0], s: [0.095, 0.095, 0.095], c: pele } },
-  { osso: "mao_d", corpo: null, parte: { f: "esfera", p: [0, -0.025, 0], s: [0.095, 0.095, 0.095], c: pele } },
-  { osso: "perna_e", corpo: "pernas", parte: { f: "capsula", p: [0, -0.14, 0], s: [0.12, 0.31, 0.12], c: pele } },
-  { osso: "perna_d", corpo: "pernas", parte: { f: "capsula", p: [0, -0.14, 0], s: [0.12, 0.31, 0.12], c: pele } },
-  { osso: "pe_e", corpo: "pes", parte: { f: "caixa", p: [0, -0.03, 0.025], s: [0.12, 0.08, 0.17], c: pele, rr: 0.035 } },
-  { osso: "pe_d", corpo: "pes", parte: { f: "caixa", p: [0, -0.03, 0.025], s: [0.12, 0.08, 0.17], c: pele, rr: 0.035 } },
+  { osso: "tronco", corpo: "tronco", parte: bloco([0, 0.3, 0], [0.44, 0.6, 0.26], CAMISETA_BASE) },
+  { osso: "braco_e", corpo: "tronco", parte: bloco([0, -0.07, 0], [0.155, 0.14, 0.185], CAMISETA_BASE) },
+  { osso: "braco_d", corpo: "tronco", parte: bloco([0, -0.07, 0], [0.155, 0.14, 0.185], CAMISETA_BASE) },
+  { osso: "braco_e", corpo: "bracos", parte: bloco([0, -0.22, 0], [0.15, 0.44, 0.18], pele) },
+  { osso: "braco_d", corpo: "bracos", parte: bloco([0, -0.22, 0], [0.15, 0.44, 0.18], pele) },
+  { osso: "mao_e", corpo: null, parte: bloco([0, -0.06, 0], [0.155, 0.12, 0.185], pele) },
+  { osso: "mao_d", corpo: null, parte: bloco([0, -0.06, 0], [0.155, 0.12, 0.185], pele) },
+  { osso: "cabeca", corpo: "cabeca", parte: bloco([0, 0.01, 0], [0.18, 0.04, 0.18], pele) },
+  { osso: "cabeca", corpo: "cabeca", parte: bloco([0, 0.22, 0], [0.4, 0.4, 0.4], pele) },
+  { osso: "perna_e", corpo: null, parte: bloco([0, -0.08, 0], [0.205, 0.16, 0.225], SHORT_BASE) },
+  { osso: "perna_d", corpo: null, parte: bloco([0, -0.08, 0], [0.205, 0.16, 0.225], SHORT_BASE) },
+  { osso: "perna_e", corpo: "pernas", parte: bloco([0, -0.27, 0], [0.2, 0.54, 0.22], pele) },
+  { osso: "perna_d", corpo: "pernas", parte: bloco([0, -0.27, 0], [0.2, 0.54, 0.22], pele) },
+  { osso: "pe_e", corpo: "pes", parte: bloco([0, -0.07, 0.02], [0.21, 0.14, 0.26], COR_MEIA_BASE) },
+  { osso: "pe_d", corpo: "pes", parte: bloco([0, -0.07, 0.02], [0.21, 0.14, 0.26], COR_MEIA_BASE) },
+];
+
+/** Cabelo do QG por baixo, quando o slot "cabelo" está vazio: placa de cima e placa de trás, na cor do cabelo. */
+export const CABELO_BASE: Parte[] = [
+  { f: "caixa", p: [0, 0.47, -0.01], s: [0.42, 0.1, 0.42], c: "cabelo" }, // encosta no topo da cabeça (sem sobrepor a frente)
+  { f: "caixa", p: [0, 0.3, -0.17], s: [0.42, 0.26, 0.1], c: "cabelo" },
 ];
 
 /** Cor do manequim (montador e miniaturas das roupas). */

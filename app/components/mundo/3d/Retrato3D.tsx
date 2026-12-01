@@ -1,4 +1,4 @@
-// Retrato do rosto do boneco (perfil): Canvas escondido de 512 px, de frente e um pouco à direita, parado, fundo
+// Retrato do rosto do boneco (perfil): Canvas escondido de 512 px, a cabeça cúbica de frente e um pouco de cima, parado, fundo
 // transparente; espera alguns quadros e devolve o PNG. docs/plano-quarto-otaku.md, entrega 5, passo 79.
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
@@ -23,7 +23,7 @@ export default function Retrato3D({ look, itens, onFoto }: { look: Look; itens: 
   const controle = useRef<ControleCena>(null);
   return (
     <div aria-hidden style={{ position: "fixed", left: 0, top: 0, width: 512, height: 512, opacity: 0, pointerEvents: "none", zIndex: -1 }}>
-      <Cena alvo={[0, 0.86, 0]} extensao={0.62} inicio={[0.9, 1.0, 7.6]} giroLivre foto sempre controle={controle}>
+      <Cena alvo={[0, 1.5, 0]} extensao={0.56} inicio={[0.9, 1.6, 7.6]} giroLivre foto sempre controle={controle}>
         <Avatar look={look} itens={itens} congelado />
         <Pronto
           onPronto={() => {

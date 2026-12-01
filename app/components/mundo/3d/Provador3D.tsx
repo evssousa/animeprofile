@@ -1,12 +1,11 @@
-// Palco do provador: o boneco sobre um pedestal redondo, girando devagar até ser tocado; pufe quando senta.
-// Também exporta o Pedestal e o enquadre usados pelo montador de roupas. docs/plano-quarto-otaku.md, Tela 3.
+// Palco do provador: o boneco sobre um pedestal de bloco, girando devagar até ser tocado; banquinho quando senta.
+// Também exporta o Pedestal e o enquadre usados pelo montador de roupas. docs/plano-quarto-visual-qg.md, "Provador".
 import { useFrame } from "@react-three/fiber";
 import { useRef, useState, type ReactNode, type Ref } from "react";
 import type { Group } from "three";
 import { pivoAbsoluto, SLOTS_DA_CABECA, type ItemVestivel, type Look } from "~/lib/mundo/avatar";
 import type { Anim } from "~/lib/mundo/animacoes";
 import type { Luz, Slot } from "~/lib/mundo/categorias";
-import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 import { caixaDoModelo, type Modelo } from "~/lib/mundo/modelo";
 import Avatar from "./Avatar";
 import Cena, { type ControleCena } from "./Cena";
@@ -14,39 +13,36 @@ import { ItemSolto } from "./Item";
 
 const PEDESTAL: Modelo = {
   v: 1,
-  variantes: [{ nome: "Rosa", cor1: "#f4a6c1", cor2: "#ffffff" }],
-  partes: [
-    { f: "cilindro", p: [0, -0.07, 0], s: [1.15, 0.14, 1.15], rr: 0.05, c: "cor1" },
-    { f: "toro", p: [0, -0.004, 0], s: [1.16, 1.16, 0.035], r: [90, 0, 0], c: "cor2" },
-  ],
+  variantes: [{ nome: "Bege", cor1: "#e3d8c8" }],
+  partes: [{ f: "caixa", p: [0, -0.05, 0], s: [1, 0.1, 1], c: "cor1" }],
 };
 
 export function Pedestal() {
   return <ItemSolto modelo={PEDESTAL} chave="pedestal" />;
 }
 
-const PUFE = KIT_MOVEIS.find((k) => k.slug === "pufe-slime")!.model;
+const BANQUINHO: Modelo = {
+  v: 1,
+  variantes: [{ nome: "Madeira", cor1: "#a8774c" }],
+  partes: [{ f: "caixa", p: [0, 0.225, 0.02], s: [0.4, 0.45, 0.4], c: "cor1" }],
+};
 
-/** Pufe de slime atrás do boneco sentado (o quadril fica no ponto "sentar" dele). */
+/** Banquinho de bloco sob o boneco sentado (assento a 0,45 m, a altura do ALTURA_ASSENTO). */
 export function PufeProvador() {
-  return (
-    <group position={[0, 0, -0.08]}>
-      <ItemSolto modelo={PUFE} variante={1} chave="pufe-provador" />
-    </group>
-  );
+  return <ItemSolto modelo={BANQUINHO} chave="banquinho-provador" />;
 }
 
 /** Enquadre da câmera: corpo inteiro ou só a cabeça. */
 export function enquadre(visao: "corpo" | "rosto"): { alvo: [number, number, number]; extensao: number } {
-  return visao === "rosto" ? { alvo: [0, 0.86, 0], extensao: 0.72 } : { alvo: [0, 0.55, 0], extensao: 1.45 };
+  return visao === "rosto" ? { alvo: [0, 1.5, 0], extensao: 0.62 } : { alvo: [0, 0.95, 0], extensao: 1.75 };
 }
 
 /** Enquadre de uma roupa: itens da cabeça pela caixa da cabeça somada à do item (chapéu alto, hashi); o resto, corpo inteiro. */
 export function enquadreRoupa(modelo: Modelo, slot: string | null): { alvo: [number, number, number]; extensao: number } {
   if (!SLOTS_DA_CABECA.includes(slot as Slot)) return enquadre("corpo");
   const y0 = pivoAbsoluto("cabeca")[1];
-  const min = [-0.26, y0 - 0.02, -0.25];
-  const max = [0.26, y0 + 0.43, 0.25];
+  const min = [-0.24, y0 - 0.02, -0.24];
+  const max = [0.24, y0 + 0.54, 0.24];
   const daCabeca = modelo.partes.filter((p) => p.osso === "cabeca");
   if (daCabeca.length) {
     const c = caixaDoModelo({ partes: daCabeca });
@@ -56,7 +52,7 @@ export function enquadreRoupa(modelo: Modelo, slot: string | null): { alvo: [num
     }
   }
   const alvo: [number, number, number] = [0, (min[1] + max[1]) / 2, 0];
-  return { alvo, extensao: Math.max(0.72, (max[1] - min[1]) * 1.1, (max[0] - min[0]) * 1.1) };
+  return { alvo, extensao: Math.max(0.62, (max[1] - min[1]) * 1.1, (max[0] - min[0]) * 1.1) };
 }
 
 /** Gira o conteúdo devagar enquanto `ligado`. */
