@@ -554,3 +554,15 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - **Home:** a seção Artigos deixou de pular os artigos que estão na capa grande (um artigo novo ia para a capa e sumia da seção).
 - **Matéria:** a parte fixa da lateral (a partir de "Em alta") rola sozinha quando é mais alta que a tela; o texto dividido para o anúncio
   do meio ganhou espaço entre os blocos (sem anúncio, o 1º parágrafo ficava colado no 2º).
+
+## 2026-12-01: quarto otaku 3D planejado (planejador)
+- **Plano:** [plano-quarto-otaku.md](plano-quarto-otaku.md). Começa pelo painel (catálogo, montador de móveis, kit inicial, quarto
+  de teste), que não depende de contas nem de economia; `/quarto` dos usuários, visitas e loja ficam para depois delas.
+- **Recomendado (esperando o dono, perguntas 1 a 3):** móveis em **blocos descritos em JSON** (como o QG), não `.glb` nem sprites;
+  quarto de **duas paredes** com câmera ortográfica limitada; o executor monta um kit de 24 móveis. Por quê: mesmo visual do QG,
+  ~2 KB por móvel, sem arquivo para hospedar nem licença, cores trocáveis e poucas chamadas de GPU com instâncias.
+- **Banco preparado para mudar de ideia:** `room_items.format` (`blocos`/`gltf`) e `model_url` já na migration 023; `rooms.user_id`
+  nulo serve ao quarto de teste e aos modelos do painel.
+- **three.js só nas rotas do quarto** (`lazy`, checagem de WebGL no navegador, `frameloop="demand"`), conferido no manifesto do build.
+- **Fora do começo:** pets (voltam como móvel animado, sem fome) e toda a economia do quarto antigo (energia, água, plantas, produção,
+  concursos), que o dono reavalia na fase da economia.

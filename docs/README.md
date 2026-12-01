@@ -35,6 +35,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-navbar.md](plano-navbar.md) | Plano (temporário): topo mais rico para visitante e logado: busca com sugestões e atalho `/`/Ctrl+K (diálogo no celular), botão "Agora" (última hora, no ar hoje, em alta), instalar o app (PWA) e pílulas da equipe (robô e visitas de hoje), sem mudar o HTML público |
 | [plano-vps.md](plano-vps.md) | Migração da Hostinger para a VPS (feita em 2026-11-26): passos, andamento e o acompanhamento que falta |
 | [plano-google-analytics.md](plano-google-analytics.md) | Plano (temporário): Google Analytics 4 só com consentimento de "Estatística" (banner com "Personalizar", consentimento v2 com migração da v1), page_view manual na navegação, sem medir o dono nem o `/admin`, textos legais e o módulo `app/analytics/` copiável para respawnou, vibecoin e criasite |
+| [plano-quarto-otaku.md](plano-quarto-otaku.md) | Plano (temporário): quarto otaku em 3D de blocos, como o QG (three.js), começando pelo painel: catálogo `/admin/quarto`, montador de móveis, kit inicial de 24 móveis e quarto de teste; migration 023; o que espera contas e economia; 3 perguntas que bloqueiam |
 | [plano-sidebars.md](plano-sidebars.md) | Plano (temporário): inventário das barras laterais do site antigo e o sistema único de lateral (blocos por página, cache curto) para a matéria, Central, categoria/tag, blog, Otaku TV e quiz |
 
 ## Status
@@ -69,6 +70,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Menus de quem está logado no formato do antigo: lateral, navbar, menu do usuário e barra lateral do `/admin` ([plano](plano-menus-logado.md)) | ⏳ plano pronto em 2026-11-19; 4 entregas na ordem; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Topo (navbar) mais rico para visitante e logado: busca com sugestões, "Agora", instalar o app, pílulas da equipe ([plano](plano-navbar.md)) | ⏳ plano pronto em 2026-11-19; 3 entregas, 15 passos, sem migration; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Telas reais do painel `/admin`: Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes; depois Agendamentos, Categorias e tags, Mídias ([plano](plano-telas-painel.md)) | ⏳ plano pronto em 2026-11-19: etapa 0 (segurança dos loaders do painel, **fazer primeiro**) + 6 telas, 29 passos, migrations 014–016; 10 perguntas ao dono (nenhuma bloqueia) |
+| 2 | Quarto otaku em 3D (three.js, blocos como o QG): catálogo `/admin/quarto`, montador, kit inicial e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | ❓ plano pronto em 2026-12-01: entregas 1 e 2 (23 passos, migration 023); 3 perguntas do dono bloqueiam o começo (formato, paredes, kit) |
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | Economia e coleção: check-in, missões, níveis, figurinhas, loja, Premium | 💤 |
@@ -244,6 +246,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     Blog dos usuários · Categorias e tags · Mídias · Denúncias · Bug reports · Eventos · Usuários · Segurança · Molduras · Emblemas · Figurinhas ·
     Níveis · Custos · Receita · Sistemas (provavelmente não precisa mais) · Agendamentos (talvez não) · E-mails.
     Código da barra em `app/lib/admin-nav.ts` (campo `pronto` marca as telas feitas).
+    **Quarto otaku: plano pronto em 2026-12-01 ([plano-quarto-otaku.md](plano-quarto-otaku.md))**: entrega 1 (three.js só no chunk
+    das rotas do quarto, migration 023, catálogo, montador de móveis de blocos, kit de 24 móveis) e entrega 2 (quarto de teste).
+    Começa depois das respostas 1 a 3 do dono (ou com as recomendadas).
     **Posts (`/admin/posts`): feito em 2026-11-19** (passos 9 a 15 do plano): lista paginada com abas, filtros e exclusão de rascunhos; **editor completo**
     (`/admin/posts/novo` e `/admin/posts/:id`: Tiptap com título, H2/H3, negrito, itálico, sublinhado, link, listas, citação, imagem com legenda, YouTube, spoiler e "Ver HTML";
     capa e imagens enviadas para `/media/painel`; categorias e tags; palavra-chave e 4 checagens de SEO; checklist "Para publicar"; marcações ✍️; salvar rascunho, publicar,
@@ -321,6 +326,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** nada pendente (as 5 etapas
   foram importadas). Se quiser, conferir a aba **Relatório** em `/admin/importacao` e algumas fichas em `/admin/users`.
   Em 2026-12-06 o Claude apaga o pacote da VPS (o `.backup` do seu PC fica).
+- **Quarto otaku ([plano-quarto-otaku.md](plano-quarto-otaku.md)), antes de começar:** responder as perguntas 1 a 3 do fim do
+  plano (formato dos móveis: blocos como o QG ou `.glb`; duas ou quatro paredes; executor monta o kit inicial ou você). Sem
+  resposta, sigo com as recomendadas (blocos, duas paredes, executor monta).
 - **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
   Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 
