@@ -239,6 +239,9 @@ function useVisivel(ref: RefObject<HTMLDivElement | null>, ligado: boolean): boo
   return aba && tela;
 }
 
+/** Tamanho do "pixel" na tela, em px CSS: a cena é desenhada nessa fração da resolução e ampliada sem suavizar (visual pixelado). */
+const PIXEL = 3;
+
 export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz = "tarde", giroLivre = false, inicio = [10, 10.9, 10], foto = false, sempre = false, controle, onPerdeuContexto, onClickVazio, onTocar, travado, seguir }: PropsCena) {
   const largura = typeof window !== "undefined" ? window.innerWidth : 1280;
   const caixa = useRef<HTMLDivElement>(null);
@@ -252,12 +255,13 @@ export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz =
       orthographic
       shadows={sombra}
       frameloop={sempre ? (visivel ? "always" : "never") : "demand"}
-      dpr={largura < 768 ? [1, 1.5] : [1, 2]}
-      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: foto }}
+      dpr={foto ? 1 : 1 / PIXEL}
+      gl={{ antialias: foto, alpha: true, preserveDrawingBuffer: foto }}
       camera={{ position: [alvo[0] + inicio[0], alvo[1] + inicio[1], alvo[2] + inicio[2]], zoom: 100, near: -100, far: 200 }}
       style={{ touchAction: "none" }}
       onPointerMissed={onClickVazio}
       onCreated={({ gl }: { gl: WebGLRenderer }) => {
+        if (!foto) gl.domElement.style.imageRendering = "pixelated";
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           onPerdeuContexto?.();
