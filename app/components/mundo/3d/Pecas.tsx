@@ -66,8 +66,8 @@ function Grupo({ item, variante, cores, indices, pecas, alturas, onToque }: { it
   const { c } = useCompilado(item.model, variante, `m${item.id}`, cores, item.modelUrl);
   const matrizes = useMemo(() => indices.map((i) => matrizDe(pecas[i], item, alturas.get(i))), [indices, pecas, item, alturas]);
   const toque = onToque ? (k: number, e: ThreeEvent<PointerEvent | MouseEvent>, tipo: "down" | "click") => onToque(indices[k], e, tipo) : undefined;
-  if (c.planos.length) {
-    // pôster e afins: um a um, cada um com a sua textura
+  if (c.planos.length || c.texturizados?.length) {
+    // pôster e .glb com textura: um a um, cada um com a sua imagem
     return (
       <>
         {indices.map((i) => {

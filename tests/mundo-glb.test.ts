@@ -40,7 +40,7 @@ const base = (extra: Record<string, unknown> = {}) => ({
 describe("lerGlb", () => {
   it("aceita um triângulo", () => {
     const r = lerGlb(glb(base()));
-    expect(r).toEqual({ ok: true, info: { tris: 1, bytes: expect.any(Number), malhas: 1 } });
+    expect(r).toEqual({ ok: true, info: { tris: 1, bytes: expect.any(Number), malhas: 1, texturas: 0 } });
   });
 
   it("conta índices, tiras e malha reaproveitada", () => {
@@ -62,13 +62,19 @@ describe("lerGlb", () => {
     expect(erro(glb(base({ buffers: [{ uri: "dados.bin", byteLength: 36 }] })))).toMatch(/dentro dele/);
     expect(erro(glb(base({ extensionsRequired: ["KHR_draco_mesh_compression"] })))).toMatch(/meshopt/);
     expect(erro(glb(base({ extensionsRequired: ["EXT_qualquer"] })))).toMatch(/não aceita/);
-    expect(erro(glb(base({ images: [{ mimeType: "image/png", bufferView: 0 }], textures: [{ source: 0 }] })))).toMatch(/sem textura/);
+    expect(erro(glb(base({ images: [{ uri: "cor.png" }], textures: [{ source: 0 }] })))).toMatch(/dentro dele/);
+    expect(erro(glb(base({ images: [{ mimeType: "image/gif", bufferView: 0 }], textures: [{ source: 0 }] })))).toMatch(/PNG, JPEG ou WebP/);
     expect(erro(glb(base({ meshes: [{ primitives: [{ attributes: { POSITION: 0 }, targets: [{}] }] }] })))).toMatch(/morph/);
     expect(erro(glb(base({ accessors: [{ count: 30000 }] })))).toMatch(/limite é 6.000/);
     expect(erro(glb(base({ scenes: [{ nodes: [] }] })))).toMatch(/nenhuma malha/);
     expect(erro(glb(base(), 310 * 1024))).toMatch(/300 KB/);
     const cortado = glb(base());
     expect(erro(cortado.subarray(0, cortado.length - 8))).toMatch(/cortado/);
+  });
+
+  it("aceita textura embutida (PNG, JPEG, WebP) e conta", () => {
+    const r = lerGlb(glb(base({ images: [{ mimeType: "image/png", bufferView: 0 }, { mimeType: "image/webp", bufferView: 0 }], textures: [{ source: 0 }], extensionsRequired: ["EXT_texture_webp"] })));
+    expect(r.ok && r.info.texturas).toBe(2);
   });
 
   it("aceita meshopt e quantização", () => {

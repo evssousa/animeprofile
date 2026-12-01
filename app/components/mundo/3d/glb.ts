@@ -3,12 +3,12 @@
 // decodificador meshopt só são baixados na primeira vez que um .glb aparece. docs/plano-quarto-otaku.md, entrega 4, fatia C.
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
-import { Box3, BufferAttribute, BufferGeometry, Color, type Material, Matrix4, type Mesh, Quaternion, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, Color, type Material, Matrix4, type Mesh, Quaternion, type Texture, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Caixa, Glb, Modelo } from "~/lib/mundo/modelo";
 import { casca, compilar, normalizar, type Compilado } from "./compilar";
 
-type ParteGlb = { geo: BufferGeometry; luz: boolean };
+type ParteGlb = { geo: BufferGeometry; luz: boolean; mapa?: Texture };
 export type GlbBruto = { partes: ParteGlb[]; caixa: Caixa };
 
 const brutos = new Map<string, Promise<GlbBruto>>();
@@ -44,11 +44,14 @@ export function carregarGlb(url: string): Promise<GlbBruto> {
       const g = new BufferGeometry();
       g.setAttribute("position", emFloat(fonte.getAttribute("position") as BufferAttribute, 3));
       if (fonte.getAttribute("normal")) g.setAttribute("normal", emFloat(fonte.getAttribute("normal") as BufferAttribute, 3));
+      if (fonte.getAttribute("uv")) g.setAttribute("uv", emFloat(fonte.getAttribute("uv") as BufferAttribute, 2));
       if (fonte.index) g.setIndex(fonte.index.clone());
       g.applyMatrix4(m.matrixWorld);
       if (!g.getAttribute("normal")) g.computeVertexNormals();
-      const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as Material & { color?: Color; emissive?: Color };
+      const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as Material & { color?: Color; emissive?: Color; map?: Texture | null; emissiveMap?: Texture | null };
       const emissivo = mat.emissive && mat.emissive.r + mat.emissive.g + mat.emissive.b > 0.05;
+      // textura de cor (ou, num material só de brilho, a do emissive); sem uv não dá para usar
+      const mapa = (mat.map ?? (emissivo ? mat.emissiveMap : null)) && g.getAttribute("uv") ? (mat.map ?? mat.emissiveMap)! : undefined;
       const base = (emissivo ? mat.emissive : mat.color)?.clone() ?? new Color(1, 1, 1);
       // cor final por vértice: cor do material × COLOR_0 (se houver)
       const n = g.getAttribute("position").count;
@@ -61,7 +64,7 @@ export function carregarGlb(url: string): Promise<GlbBruto> {
         cores[i * 3 + 2] = base.b * k[2];
       }
       g.setAttribute("color", new BufferAttribute(cores, 3));
-      partes.push({ geo: g, luz: Boolean(emissivo) });
+      partes.push({ geo: g, luz: Boolean(emissivo), mapa });
     });
     const b = new Box3().setFromObject(gltf.scene);
     return { partes, caixa: { min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z] } };
@@ -82,9 +85,13 @@ export function compilarGlb(url: string, bruto: GlbBruto, g: Glb): Compilado {
   const toon: BufferGeometry[] = [];
   const luz: BufferGeometry[] = [];
   const cascas: BufferGeometry[] = [];
+  const texturizados: NonNullable<Compilado["texturizados"]> = [];
   for (const p of bruto.partes) {
     const geo = p.geo.clone().applyMatrix4(m);
-    (p.luz ? luz : toon).push(normalizar(geo, true));
+    if (p.mapa) {
+      geo.computeBoundingSphere();
+      texturizados.push({ geo, mapa: p.mapa, luz: p.luz });
+    } else (p.luz ? luz : toon).push(normalizar(geo, true));
     if (g.contorno && !p.luz) cascas.push(casca(geo));
   }
   const grupos: Compilado["grupos"] = [];
@@ -98,7 +105,7 @@ export function compilarGlb(url: string, bruto: GlbBruto, g: Glb): Compilado {
   }
   const contorno = cascas.length ? mergeGeometries(cascas) : null;
   contorno?.computeBoundingSphere();
-  const out: Compilado = { grupos, contorno, planos: [] };
+  const out: Compilado = { grupos, contorno, planos: [], ...(texturizados.length ? { texturizados } : {}) };
   if (compilados.size > 100) compilados.clear();
   compilados.set(chave, out);
   return out;

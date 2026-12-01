@@ -7,7 +7,7 @@ import { CELULA, NIVEL_PAREDE, corDaParte, type Modelo, type Osso, type Parte } 
 import { CONTORNO_SELECIONADO } from "~/lib/mundo/categorias";
 import { contornoDaParte, parteGeo } from "./compilar";
 import { useCompilado } from "./glb";
-import { materialContorno, materialDe } from "./materiais";
+import { materialContorno, materialDe, materialToonComMapa } from "./materiais";
 import { geometriaDaParte } from "./formas";
 import { matrizDaParte } from "./compilar";
 
@@ -54,6 +54,9 @@ export function ItemSolto({ modelo, variante = 0, chave, imagem, cores, contorno
       {c.contorno && <mesh geometry={c.contorno} material={contorno ? materialContorno(contorno, 0.018) : materialContorno()} />}
       {c.planos.map((p, i) => (
         <Plano key={i} geo={p.geo} cor={p.cor} img={p.img} imagem={imagem} />
+      ))}
+      {c.texturizados?.map((t, i) => (
+        <mesh key={`t${i}`} geometry={t.geo} material={materialToonComMapa(t.mapa, t.luz)} />
       ))}
     </group>
   );

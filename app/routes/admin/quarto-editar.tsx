@@ -939,6 +939,7 @@ function ArquivoGlb({ modelo, url, alvo, onArquivo, onGlb }: { modelo: Modelo; u
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [nome, setNome] = useState<string | null>(null);
+  const [texturas, setTexturas] = useState<number | null>(null);
   const [arrastando, setArrastando] = useState(false);
   const g = modelo.glb;
 
@@ -949,7 +950,7 @@ function ArquivoGlb({ modelo, url, alvo, onArquivo, onGlb }: { modelo: Modelo; u
       const fd = new FormData();
       fd.set("arquivo", arquivo);
       const r = await fetch("/admin/quarto/arquivo", { method: "POST", body: fd });
-      const j = (await r.json()) as { url?: string; info?: { tris: number; bytes: number }; erro?: string };
+      const j = (await r.json()) as { url?: string; info?: { tris: number; bytes: number; texturas?: number }; erro?: string };
       if (!j.url || !j.info) {
         setErro(j.erro ?? "Não deu para enviar.");
         return;
@@ -960,6 +961,7 @@ function ArquivoGlb({ modelo, url, alvo, onArquivo, onGlb }: { modelo: Modelo; u
       const novo: Glb = { tris: j.info.tris, bytes: j.info.bytes, caixa: { min: bruto.caixa.min.map(r3) as [number, number, number], max: bruto.caixa.max.map(r3) as [number, number, number] }, escala: 1, desloc: [0, 0, 0], giro: 0, contorno: true };
       onArquivo(j.url, { ...novo, ...ajustarGlb(novo, alvo) });
       setNome(arquivo.name);
+      setTexturas(j.info.texturas ?? 0);
     } catch {
       setErro("Não consegui abrir este .glb no navegador.");
     } finally {
@@ -990,7 +992,7 @@ function ArquivoGlb({ modelo, url, alvo, onArquivo, onGlb }: { modelo: Modelo; u
       {!g || !url ? (
         <>
           {zona}
-          <p className="text-[0.72rem] text-ink-soft">Até 300 KB e 6.000 triângulos, sem animação e sem textura (as cores vêm dos materiais). Prepare no gltf.report com compressão meshopt.</p>
+          <p className="text-[0.72rem] text-ink-soft">Até 300 KB e 6.000 triângulos, sem animação. Texturas em PNG, JPEG ou WebP, dentro do arquivo. Prepare no gltf.report com compressão meshopt e texturas WebP de até 512 px.</p>
         </>
       ) : (
         <>
@@ -1003,6 +1005,7 @@ function ArquivoGlb({ modelo, url, alvo, onArquivo, onGlb }: { modelo: Modelo; u
           </div>
           <Medidor rotulo="Tamanho" valor={Math.round(g.bytes / 1024)} max={300} unidade="KB" />
           <Medidor rotulo="Triângulos" valor={g.tris} max={6000} />
+          {texturas !== null && <p className="text-[0.75rem] text-ink-soft">{texturas ? `Texturas: ${texturas}` : "Sem textura (as cores vêm dos materiais)"}</p>}
           <Botao icone={Maximize2} className="!h-9 w-full" onClick={() => onGlb(ajustarGlb(g, alvo))}>
             Ajustar ao tamanho
           </Botao>

@@ -1,6 +1,6 @@
 // Modelo (lista de partes) + variante → geometrias prontas: uma por acabamento (partes fundidas, cor por vértice) e uma
 // do contorno. Guardado em cache por item, variante e modelo. docs/plano-quarto-otaku.md, "Compilação".
-import { BufferAttribute, BufferGeometry, Color, Euler, Matrix4, Quaternion, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Color, Euler, Matrix4, Quaternion, type Texture, Vector3 } from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { corDaParte, type Acabamento, type Modelo, type Parte, type Variante } from "~/lib/mundo/modelo";
 import { geometriaDaParte } from "./formas";
@@ -9,6 +9,8 @@ export type Compilado = {
   grupos: { acabamento: Acabamento; geo: BufferGeometry }[];
   contorno: BufferGeometry | null;
   planos: { geo: BufferGeometry; cor: string; img: boolean }[];
+  /** Malhas de .glb com textura: uma a uma (cada uma com a sua imagem), com uv e cor por vértice. */
+  texturizados?: { geo: BufferGeometry; mapa: Texture; luz: boolean }[];
 };
 
 const RAD = Math.PI / 180;

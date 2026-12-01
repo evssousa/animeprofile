@@ -1,6 +1,6 @@
 // Leitor de .glb (glTF binário) sem three: confere tamanho, triângulos e o que não é aceito (esqueleto, animação,
-// arquivo externo, Draco/KTX2, textura). Roda no servidor (quem decide) e nos testes. docs/plano-quarto-otaku.md,
-// entrega 4, fatia C (recorte mínimo: sem textura).
+// arquivo externo, Draco/KTX2; textura só PNG, JPEG ou WebP embutida). Roda no servidor (quem decide) e nos testes.
+// docs/plano-quarto-otaku.md, entrega 4, fatia C.
 
 export const GLB_MAX_BYTES = 300 * 1024;
 export const GLB_MAX_TRIS = 6000;
@@ -9,9 +9,10 @@ const MAGICA = 0x46546c67; // "glTF"
 const JSON_CHUNK = 0x4e4f534a; // "JSON"
 
 /** Extensões aceitas (as demais em `extensionsRequired` recusam o arquivo). */
-const ACEITAS = new Set(["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_materials_emissive_strength", "KHR_materials_unlit"]);
+const ACEITAS = new Set(["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_materials_emissive_strength", "KHR_materials_unlit", "KHR_texture_transform", "EXT_texture_webp"]);
+const IMAGENS = new Set(["image/png", "image/jpeg", "image/webp"]);
 
-export type InfoGlb = { tris: number; bytes: number; malhas: number };
+export type InfoGlb = { tris: number; bytes: number; malhas: number; texturas: number };
 
 type Gltf = {
   asset?: { version?: string };
@@ -21,7 +22,7 @@ type Gltf = {
   meshes?: { primitives?: { mode?: number; indices?: number; attributes?: Record<string, number>; targets?: unknown[] }[] }[];
   accessors?: { count?: number }[];
   buffers?: { uri?: string }[];
-  images?: unknown[];
+  images?: { uri?: string; mimeType?: string; bufferView?: number }[];
   textures?: unknown[];
   skins?: unknown[];
   animations?: unknown[];
@@ -51,7 +52,10 @@ export function lerGlb(bytes: Uint8Array): { ok: true; info: InfoGlb } | { ok: f
   if (g.skins?.length) return { ok: false, erro: "Tem esqueleto: este formato não anima ossos." };
   if (g.animations?.length) return { ok: false, erro: "Tire as animações antes de enviar." };
   if (g.buffers?.some((b) => b.uri !== undefined)) return { ok: false, erro: "O .glb precisa trazer tudo dentro dele." };
-  if (g.images?.length || g.textures?.length) return { ok: false, erro: "Por enquanto, só .glb sem textura: as cores vêm dos materiais." };
+  for (const im of g.images ?? []) {
+    if (im.uri !== undefined || im.bufferView === undefined) return { ok: false, erro: "O .glb precisa trazer tudo dentro dele (texturas também)." };
+    if (!im.mimeType || !IMAGENS.has(im.mimeType)) return { ok: false, erro: "Textura só em PNG, JPEG ou WebP." };
+  }
 
   const malhas = g.meshes ?? [];
   if (malhas.some((m) => m.primitives?.some((p) => p.targets?.length))) return { ok: false, erro: "Tire as formas de animação (morph targets) antes de enviar." };
@@ -84,5 +88,5 @@ export function lerGlb(bytes: Uint8Array): { ok: true; info: InfoGlb } | { ok: f
   for (const ni of cena?.nodes ?? []) andar(ni, 0);
   if (!usadas || !tris) return { ok: false, erro: "O .glb não tem nenhuma malha visível." };
   if (tris > GLB_MAX_TRIS) return { ok: false, erro: `Tem ${tris.toLocaleString("pt-BR")} triângulos; o limite é 6.000.` };
-  return { ok: true, info: { tris, bytes: bytes.byteLength, malhas: usadas } };
+  return { ok: true, info: { tris, bytes: bytes.byteLength, malhas: usadas, texturas: g.images?.length ?? 0 } };
 }
