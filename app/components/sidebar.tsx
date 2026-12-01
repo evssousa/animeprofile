@@ -2,6 +2,7 @@
 // Tudo renderizado no servidor, com dados prontos do loader. Bloco sem itens nem chega aqui (loadSidebar tira).
 import { AdSlot } from "~/components/ads/AdSlot";
 import { Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BookOpen, Newspaper } from "lucide-react";
 import { STATUS_PT, STREAMERS, airTime, brDayLabel } from "~/lib/anime";
 import type { BlogCardData } from "~/lib/blog";
@@ -242,11 +243,36 @@ export function Sidebar({ blocks, label, anuncio = false }: { blocks: SideBlockD
   return (
     <aside aria-label={label} className="flex flex-col gap-6">
       {free.map(wrap)}
-      {/* Fixos: acompanham a leitura e, se forem mais altos que a tela, rolam por conta própria (senão o fim só aparecia no fim da página). */}
-      {fixed.length > 0 && (
-        <div className="flex flex-col gap-6 lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-108px)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-[18px] lg:[scrollbar-width:thin]">{fixed.map(wrap)}</div>
-      )}
+      {/* Fixos: acompanham a leitura. Se forem mais altos que a tela, rolam junto com a página até o fim e só então param (sem barra de rolagem própria). */}
+      {fixed.length > 0 && <StickyGroup>{fixed.map(wrap)}</StickyGroup>}
       {anuncio && <AdSlot slot="sidebar" className="hidden lg:block" />}
     </aside>
+  );
+}
+
+const STICKY_TOP = 92; // altura do cabeçalho fixo + folga
+const STICKY_BOTTOM = 16;
+
+/** Grupo "sticky" que cabe ou não na tela: se for mais alto que a janela, o topo fica negativo e ele gruda pelo pé. */
+function StickyGroup({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState(STICKY_TOP);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const calc = () => setTop(Math.min(STICKY_TOP, window.innerHeight - el.offsetHeight - STICKY_BOTTOM));
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(el);
+    window.addEventListener("resize", calc);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", calc);
+    };
+  }, []);
+  return (
+    <div ref={ref} style={{ "--sticky-top": `${top}px` } as React.CSSProperties} className="flex flex-col gap-6 lg:sticky lg:top-[var(--sticky-top)]">
+      {children}
+    </div>
   );
 }

@@ -98,6 +98,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **Barras laterais da direita** ([plano-sidebars.md](plano-sidebars.md), passos 1 a 8 e 10): matéria (com "Mais sobre o
   anime" e "Ver tudo"), Central `/noticias` e `/artigos`, categoria e tag, blog, "A seguir" na Otaku TV e lateral fixa
   no quiz. Cache em memória de 5 a 10 min. O passo 9 (cartão "Em breve") ficou de fora, como o dono recomendou.
+  Em 2026-12-01: a parte fixa (a partir de "Nesta matéria") não tem mais rolagem própria; se for mais alta que a tela,
+  rola junto com a página até o fim e só então fica parada (`StickyGroup` em `app/components/sidebar.tsx`).
 - **Menu lateral esquerdo e celular** ([plano-sidebar-esquerda.md](plano-sidebar-esquerda.md), passos 1 a 4, 6 a 13):
   lateral clara de 256/72 px que se recolhe, gaveta no celular, topo com busca e espaço para menus extras
   (`HEADER_LINKS`), barra inferior no celular, topo de 60 px, faixas que rolam na home e rodapé em 2 colunas. A dica
