@@ -5,6 +5,8 @@ import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { apagarItem, duplicarItem, importarKitMoveis, importarKitVestiveis, listarItens, mudarStatus, obterItem, salvarItem, salvarMiniatura } from "~/server/mundo/catalogo.server";
 import { obterBonecoTeste, salvarBonecoTeste } from "~/server/mundo/avatares.server";
+import { obterLugarTeste, salvarLugar } from "~/server/mundo/lugares.server";
+import { ESTILO_PADRAO } from "~/lib/mundo/lugar";
 import { lookPadrao, vestir } from "~/lib/mundo/avatar";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
@@ -103,5 +105,30 @@ describe("roupas e boneco de teste", () => {
     // item vestido não pode ser apagado (mesmo se virar rascunho)
     await mudarStatus(Number(cabelo.id), "draft");
     expect(await apagarItem(Number(cabelo.id))).toBe(false);
+  });
+});
+
+describe("quarto de teste", () => {
+  it("cria vazio, salva peças com versão, recusa sobreposição e conflito", async () => {
+    const l = await obterLugarTeste();
+    expect(l).toMatchObject({ w: 10, d: 10, version: 0, pecas: [] });
+    expect((await obterLugarTeste()).id).toBe(l.id);
+    const [cama] = await query<{ id: number }>("SELECT id FROM world_items WHERE slug = 'cama-onigiri'");
+    const [tapete] = await query<{ id: number }>("SELECT id FROM world_items WHERE slug = 'tapete-sakura'");
+    const pecas = [
+      { item: Number(tapete.id), surface: "chao", x: 0, y: 0, rot: 0, variant: 0 },
+      { item: Number(cama.id), surface: "chao", x: 1, y: 0, rot: 0, variant: 1 },
+    ];
+    const estilo = { ...ESTILO_PADRAO, luz: "noite" };
+    expect(await salvarLugar(l.id, { w: 12, d: 10, estilo, pecas }, 0)).toEqual({ ok: true, version: 1 });
+    expect(await salvarLugar(l.id, { w: 12, d: 10, estilo, pecas }, 0)).toMatchObject({ ok: false, conflito: true });
+    expect(await salvarLugar(l.id, { w: 12, d: 10, estilo, pecas: [...pecas, pecas[1]] }, 1)).toMatchObject({ ok: false, erro: expect.stringMatching(/peça 3/) });
+    const de_novo = await obterLugarTeste();
+    expect(de_novo).toMatchObject({ w: 12, version: 1, estilo: { luz: "noite" } });
+    expect(de_novo.pecas).toEqual(pecas);
+    // item escondido que já estava no quarto continua; um escondido novo não entra
+    const [lua] = await query<{ id: number }>("SELECT id FROM world_items WHERE slug = 'luminaria-lua'");
+    await mudarStatus(Number(lua.id), "hidden");
+    expect(await salvarLugar(l.id, { w: 12, d: 10, estilo, pecas: [...pecas, { item: Number(lua.id), surface: "chao", x: 9, y: 9, rot: 0, variant: 0 }] }, 1)).toMatchObject({ ok: false });
   });
 });

@@ -39,14 +39,14 @@ function Plano({ geo, cor, img, imagem }: { geo: PlaneGeometry | import("three")
 }
 
 /** Item inteiro (geometrias fundidas por acabamento + contorno). */
-export function ItemSolto({ modelo, variante = 0, chave, imagem, cores }: { modelo: Modelo; variante?: number; chave?: string; imagem?: string | null; cores?: string[] }) {
+export function ItemSolto({ modelo, variante = 0, chave, imagem, cores, contorno }: { modelo: Modelo; variante?: number; chave?: string; imagem?: string | null; cores?: string[]; contorno?: string }) {
   const c = useMemo(() => compilar(modelo, variante, chave, { cores }), [modelo, variante, chave, cores]);
   return (
     <group>
       {c.grupos.map((g) => (
         <mesh key={g.acabamento} geometry={g.geo} material={materialDe(g.acabamento)} />
       ))}
-      {c.contorno && <mesh geometry={c.contorno} material={materialContorno()} />}
+      {c.contorno && <mesh geometry={c.contorno} material={contorno ? materialContorno(contorno, 0.018) : materialContorno()} />}
       {c.planos.map((p, i) => (
         <Plano key={i} geo={p.geo} cor={p.cor} img={p.img} imagem={imagem} />
       ))}

@@ -1,0 +1,90 @@
+// Lugar do mundo otaku (quarto de teste, e depois o quarto de cada usuário e lugares públicos): tamanho, paredes,
+// estilo (cores e luz) e as peças. Validação com zod e onde cada peça fica no mundo 3D. Puro (sem three).
+// docs/plano-quarto-otaku.md, "Grade e colocação".
+import { z } from "zod";
+import { cabe, pegada, type ItemGrade, type LugarGrade, type Peca, type Superficie } from "./grade";
+import { CELULA, NIVEL_PAREDE } from "./modelo";
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const hex = z.string().regex(HEX);
+
+export const TAMANHOS_QUARTO = [8, 10, 12] as const;
+export const ALTURA_PAREDE = 2.75; // metros (11 níveis)
+export const ESPESSURA_PAREDE = 0.14;
+
+export const estiloSchema = z.object({
+  chao: hex,
+  parede: hex,
+  luz: z.enum(["dia", "tarde", "noite"]),
+});
+export type Estilo = z.infer<typeof estiloSchema>;
+export const ESTILO_PADRAO: Estilo = { chao: "#e8c9a0", parede: "#fbe3ea", luz: "tarde" };
+
+export const pecaLugarSchema = z.object({
+  item: z.number().int().positive(),
+  surface: z.enum(["chao", "parede_fundo", "parede_esq"]),
+  x: z.number().int().min(0).max(39),
+  y: z.number().int().min(0).max(39),
+  rot: z.number().int().min(0).max(3),
+  variant: z.number().int().min(0).max(5),
+  colors: z.array(hex).min(1).max(3).optional(),
+});
+export type PecaLugar = z.infer<typeof pecaLugarSchema>;
+
+export const layoutSchema = z.object({
+  w: z.number().int().min(6).max(16),
+  d: z.number().int().min(6).max(16),
+  estilo: estiloSchema,
+  pecas: z.array(pecaLugarSchema).max(120),
+});
+export type Layout = z.infer<typeof layoutSchema>;
+
+/** Coluna `walls` ("fundo,esq") → superfícies de parede. */
+export function superficiesDe(walls: string): Superficie[] {
+  const out: Superficie[] = [];
+  for (const w of walls.split(",").map((s) => s.trim())) {
+    if (w === "fundo") out.push("parede_fundo");
+    if (w === "esq") out.push("parede_esq");
+  }
+  return out;
+}
+
+export type ItemLugar = ItemGrade & { pontos?: { tipo: "sentar" | "deitar" | "usar"; p: [number, number, number]; r: number }[] };
+
+/** Onde a origem do modelo da peça fica no mundo e o giro em Y (radianos). Chão: centro da pegada; parede: base na face. */
+export function posicaoDaPeca(peca: Pick<Peca, "surface" | "x" | "y" | "rot">, item: Pick<ItemGrade, "w" | "d" | "h">): { pos: [number, number, number]; rotY: number } {
+  if (peca.surface === "chao") {
+    const p = pegada(item, peca.rot);
+    return { pos: [(peca.x + p.w / 2) * CELULA, 0, (peca.y + p.d / 2) * CELULA], rotY: (peca.rot * Math.PI) / 2 };
+  }
+  if (peca.surface === "parede_fundo") return { pos: [(peca.x + item.w / 2) * CELULA, peca.y * NIVEL_PAREDE, 0], rotY: 0 };
+  return { pos: [0, peca.y * NIVEL_PAREDE, (peca.x + item.w / 2) * CELULA], rotY: Math.PI / 2 };
+}
+
+/** Um ponto local do modelo (sentar, deitar) levado para o mundo, com o giro de quem senta. */
+export function pontoNoMundo(peca: Pick<Peca, "surface" | "x" | "y" | "rot">, item: Pick<ItemGrade, "w" | "d" | "h">, ponto: { p: [number, number, number]; r: number }): { pos: [number, number, number]; rotY: number } {
+  const b = posicaoDaPeca(peca, item);
+  const c = Math.cos(b.rotY);
+  const s = Math.sin(b.rotY);
+  const [px, py, pz] = ponto.p;
+  return { pos: [b.pos[0] + px * c + pz * s, b.pos[1] + py, b.pos[2] - px * s + pz * c], rotY: b.rotY + (ponto.r * Math.PI) / 180 };
+}
+
+/** Célula do chão sob um ponto do mundo. */
+export function celulaDoMundo(x: number, z: number): { x: number; y: number } {
+  return { x: Math.floor(x / CELULA), y: Math.floor(z / CELULA) };
+}
+
+/** Centro de uma célula no mundo. */
+export const centroDaCelula = (c: { x: number; y: number }): [number, number] => [(c.x + 0.5) * CELULA, (c.y + 0.5) * CELULA];
+
+/** Confere o layout inteiro (cada peça contra as anteriores). Devolve o problema, ou null. */
+export function conferirLayout(lugar: LugarGrade, pecas: PecaLugar[], itens: Map<number, ItemGrade>): string | null {
+  for (let i = 0; i < pecas.length; i++) {
+    const p = pecas[i];
+    const it = itens.get(p.item);
+    if (!it) return `A peça ${i + 1} usa um item que não existe mais.`;
+    if (!cabe(lugar, pecas.slice(0, i), itens, p)) return `A peça ${i + 1} sai do quarto ou fica em cima de outra.`;
+  }
+  return null;
+}

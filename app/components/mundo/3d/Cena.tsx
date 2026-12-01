@@ -33,9 +33,11 @@ function Luzes({ luz }: { luz: Luz }) {
   );
 }
 
-type PropsControles = { alvo: [number, number, number]; extensao: number; giroLivre: boolean; inicio: [number, number, number]; controle?: Ref<ControleCena> };
+export type Seguir = RefObject<{ x: number; z: number } | null>;
 
-function Controles({ alvo, extensao, giroLivre, inicio, controle }: PropsControles) {
+type PropsControles = { alvo: [number, number, number]; extensao: number; giroLivre: boolean; inicio: [number, number, number]; controle?: Ref<ControleCena>; travado?: boolean; seguir?: Seguir };
+
+function Controles({ alvo, extensao, giroLivre, inicio, controle, travado = false, seguir }: PropsControles) {
   const { camera, gl, size, invalidate, scene } = useThree();
   const ref = useRef<OrbitControls | null>(null);
   const cam = camera as OrthographicCamera;
@@ -76,8 +78,25 @@ function Controles({ alvo, extensao, giroLivre, inicio, controle }: PropsControl
     invalidate();
   }, [alvo[0], alvo[1], alvo[2], ajuste, inicio[0], inicio[1], inicio[2]]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (ref.current) ref.current.enabled = !travado;
+  }, [travado]);
+
+  const passo = useRef(new Vector3());
   useFrame(() => {
-    if (ref.current?.update()) invalidate();
+    const c = ref.current;
+    if (!c) return;
+    // seguir o boneco: o alvo corre atrás dele e a câmera vai junto
+    const s = seguir?.current;
+    if (s) {
+      passo.current.set((s.x - c.target.x) * 0.08, 0, (s.z - c.target.z) * 0.08);
+      if (passo.current.lengthSq() > 1e-8) {
+        c.target.add(passo.current);
+        cam.position.add(passo.current);
+        invalidate();
+      }
+    }
+    if (c.update()) invalidate();
   });
 
   useImperativeHandle(controle, () => ({
@@ -140,6 +159,10 @@ export type PropsCena = {
   onClickVazio?: () => void;
   /** Primeiro toque/clique no palco (o provador para de girar sozinho). */
   onTocar?: () => void;
+  /** Controles de câmera desligados (arrastando uma peça). */
+  travado?: boolean;
+  /** Posição que a câmera segue (boneco), ou null. */
+  seguir?: Seguir;
 };
 
 /** Visível = aba aberta e palco na tela (com boneco animado, fora disso a GPU para). */
@@ -161,7 +184,7 @@ function useVisivel(ref: RefObject<HTMLDivElement | null>, ligado: boolean): boo
   return aba && tela;
 }
 
-export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz = "tarde", giroLivre = false, inicio = [6, 5, 6], foto = false, sempre = false, controle, onPerdeuContexto, onClickVazio, onTocar }: PropsCena) {
+export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz = "tarde", giroLivre = false, inicio = [6, 5, 6], foto = false, sempre = false, controle, onPerdeuContexto, onClickVazio, onTocar, travado, seguir }: PropsCena) {
   const largura = typeof window !== "undefined" ? window.innerWidth : 1280;
   const caixa = useRef<HTMLDivElement>(null);
   const visivel = useVisivel(caixa, sempre);
@@ -183,7 +206,7 @@ export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz =
       }}
     >
       <Luzes luz={luz} />
-      <Controles alvo={alvo} extensao={extensao} giroLivre={giroLivre} inicio={inicio} controle={controle} />
+      <Controles alvo={alvo} extensao={extensao} giroLivre={giroLivre} inicio={inicio} controle={controle} travado={travado} seguir={seguir} />
       {children}
     </Canvas>
     </div>

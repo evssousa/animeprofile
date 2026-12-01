@@ -70,7 +70,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Menus de quem está logado no formato do antigo: lateral, navbar, menu do usuário e barra lateral do `/admin` ([plano](plano-menus-logado.md)) | ⏳ plano pronto em 2026-11-19; 4 entregas na ordem; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Topo (navbar) mais rico para visitante e logado: busca com sugestões, "Agora", instalar o app, pílulas da equipe ([plano](plano-navbar.md)) | ⏳ plano pronto em 2026-11-19; 3 entregas, 15 passos, sem migration; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Telas reais do painel `/admin`: Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes; depois Agendamentos, Categorias e tags, Mídias ([plano](plano-telas-painel.md)) | ⏳ plano pronto em 2026-11-19: etapa 0 (segurança dos loaders do painel, **fazer primeiro**) + 6 telas, 29 passos, migrations 014–016; 10 perguntas ao dono (nenhuma bloqueia) |
-| 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | 🚧 **entregas 1 e 2 feitas em 2026-12-01** (motor 3D, migration 023, catálogo, montador de móveis e roupas, kit de 24 móveis e 30 roupas, boneco chibi com rosto e animações, provador); falta a 3 (quarto de teste). Perguntas 1 a 3 respondidas: as recomendadas |
+| 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | 🚧 **entregas 1, 2 e 3 feitas em 2026-12-01** (motor 3D, migration 023, catálogo, montador de móveis e roupas, kit de 24 móveis e 30 roupas, boneco chibi com rosto e animações, provador, quarto de teste com o boneco andando, sentando e deitando). Painel pronto; o `/quarto` dos usuários espera as contas (entrega 5). Perguntas 1 a 3 respondidas: as recomendadas |
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | Economia e coleção: check-in, missões, níveis, figurinhas, loja, Premium | 💤 |
@@ -125,9 +125,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Quarto otaku: entrega 3 (quarto de teste com o boneco andando, sentando e deitando)**, seguindo o
-  [plano-quarto-otaku.md](plano-quarto-otaku.md), passos 25 a 31 (`lugares.server.ts`, peças com `InstancedMesh`, colocar e
-  arrastar, caminho A*, tela `/admin/quarto/teste`). Antes, ver o retorno do dono sobre o boneco e as roupas (entrega 2).
+- **Quarto otaku: ajustes pelo retorno do dono** (visual dos móveis, do boneco, das roupas e do quarto de teste). Depois, se o
+  dono quiser, a entrega 4 do [plano-quarto-otaku.md](plano-quarto-otaku.md) (itens em cima de tampos, `.glb` para itens especiais,
+  quartos-modelo); o `/quarto` dos usuários (entrega 5) só com as contas (Parte B).
 - **Importação dos usuários: FEITA em 2026-11-29** (as 5 etapas importadas na produção pelo dono e conferidas pelo
   relatório: 15.005 linhas do antigo, 14.576 gravadas, 330 puladas de propósito, 99 de contas que já não existiam; nenhuma
   tabela com diferença). **Única pendência: a limpeza da VPS em 2026-12-06** (procedimento em
@@ -267,7 +267,15 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     da tela. Kit de 30 roupas (`kit-vestiveis.ts`, 7 do kit inicial grátis) importado pela aba Roupas, com miniatura vestida no manequim. Montador aceita
     roupas (slot, "esconde do corpo", cores livres, osso de cada parte, manequim com Parado/Andar/Sentar). Provador `/admin/quarto/avatar` (pedestal
     girando, Corpo/Rosto, 5 animações, aba Base e 10 slots, variantes e cores livres, Sortear, Tirar tudo, `?item=`, versão contra outra aba;
-    `app/server/mundo/avatares.server.ts`). Quarto de teste ainda mostra "em construção" (entrega 3).
+    `app/server/mundo/avatares.server.ts`).
+    **Entrega 3 feita em 2026-12-01** (passos 25 a 31): `app/lib/mundo/lugar.ts` (layout com zod, posição das peças no mundo, ponto de
+    sentar/deitar no mundo, `conferirLayout`) e `caminho.ts` (A* em 8 direções sem cortar quina, `chegarPerto`); `app/server/mundo/lugares.server.ts`
+    (quarto de teste criado na primeira visita; salvar valida cada peça com `cabe`, confere `version` e roda em transação; item escondido só fica se
+    já estava). 3D: `Lugar.tsx` (chão de tábuas na cor escolhida, duas paredes com rodapé), `Pecas.tsx` (uma `InstancedMesh` por item/variante,
+    clique pela instância), `Quarto3D.tsx` (Decorar: fantasma com células verde/vermelho, colocar, arrastar, girar; Passear: anda desviando,
+    senta e deita pelos pontos dos móveis, acena, câmera segue o boneco). Tela `/admin/quarto/teste`: modos, gaveta do catálogo, barra da peça
+    (variante, girar, tirar, abrir no montador), cores do chão e das paredes, tamanho 8/10/12, dia/tarde/noite, desfazer/refazer (50),
+    Esvaziar, teclas Q/E/+/−/0/T/F, R, Delete, setas, Esc, `?item=`, versão contra outra aba e aviso ao sair sem salvar.
     **Posts (`/admin/posts`): feito em 2026-11-19** (passos 9 a 15 do plano): lista paginada com abas, filtros e exclusão de rascunhos; **editor completo**
     (`/admin/posts/novo` e `/admin/posts/:id`: Tiptap com título, H2/H3, negrito, itálico, sublinhado, link, listas, citação, imagem com legenda, YouTube, spoiler e "Ver HTML";
     capa e imagens enviadas para `/media/painel`; categorias e tags; palavra-chave e 4 checagens de SEO; checklist "Para publicar"; marcações ✍️; salvar rascunho, publicar,
@@ -345,9 +353,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** nada pendente (as 5 etapas
   foram importadas). Se quiser, conferir a aba **Relatório** em `/admin/importacao` e algumas fichas em `/admin/users`.
   Em 2026-12-06 o Claude apaga o pacote da VPS (o `.backup` do seu PC fica).
-- **Quarto otaku, entregas 1 e 2:** em `/admin/quarto`, "Importar kit" nas abas **Móveis** e **Roupas e acessórios** (esperar as
-  miniaturas de cada uma). Depois abrir o **Provador** (botão no catálogo): vestir cabelo, yukata, tênis; mudar pele, olhos e cor do
-  cabelo; testar as 5 animações; "Sortear visual"; salvar e recarregar. Dizer o que mudar no boneco e nas roupas antes do quarto de teste (entrega 3).
+- **Quarto otaku, entregas 1 a 3:** em `/admin/quarto`, "Importar kit" nas abas **Móveis** e **Roupas e acessórios** (esperar as
+  miniaturas de cada uma). No **Provador**, vestir e salvar o boneco. No **Quarto de teste**: decorar (cama, tapete de sakura sob o
+  kotatsu, pôster e janela na parede, tentar sobrepor e ver o vermelho), salvar e recarregar; em **Passear**, clicar no chão (anda
+  desviando), na cadeira ou no pufe (senta) e na cama (deita); trocar para noite. Dizer o que mudar no visual e no uso.
 - **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
   Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 

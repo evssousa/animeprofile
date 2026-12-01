@@ -487,6 +487,11 @@ do item (chapéu alto, hashi) e usa o mesmo enquadre na miniatura.
 
 ### Entrega 3: quarto de teste com o boneco
 
+**Feita em 2026-12-01.** Diferenças do plano: o layout vai inteiro a cada salvar (apaga e grava as peças na mesma transação);
+o fantasma é o item normal com contorno rosa (cabe) ou vermelho (não cabe) mais as células, sem transparência; ao colocar,
+o item sai da mão e a peça nova fica escolhida; o tamanho do quarto é quadrado (8, 10 ou 12) e as peças que não cabem mais
+saem (Ctrl+Z desfaz); as duas paredes usam a mesma cor (a da esquerda um tom mais escura).
+
 25. `app/server/mundo/lugares.server.ts`: `obterLugarTeste()` (cria `places` `kind 'teste'` se não houver), `salvarLugar`
     (valida cada peça com `cabe`, confere `version`, transação; itens `hidden` não entram de novo).
 26. `3d/Pecas.tsx`: `InstancedMesh` por item/variante (e por cor livre), mapa `instanceId → peça` para clique; pôsteres soltos.
