@@ -70,7 +70,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Menus de quem está logado no formato do antigo: lateral, navbar, menu do usuário e barra lateral do `/admin` ([plano](plano-menus-logado.md)) | ⏳ plano pronto em 2026-11-19; 4 entregas na ordem; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Topo (navbar) mais rico para visitante e logado: busca com sugestões, "Agora", instalar o app, pílulas da equipe ([plano](plano-navbar.md)) | ⏳ plano pronto em 2026-11-19; 3 entregas, 15 passos, sem migration; 5 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Telas reais do painel `/admin`: Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes; depois Agendamentos, Categorias e tags, Mídias ([plano](plano-telas-painel.md)) | ⏳ plano pronto em 2026-11-19: etapa 0 (segurança dos loaders do painel, **fazer primeiro**) + 6 telas, 29 passos, migrations 014–016; 10 perguntas ao dono (nenhuma bloqueia) |
-| 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | 🚧 **entregas 1, 2 e 3 feitas em 2026-12-01** (motor 3D, migration 023, catálogo, montador de móveis e roupas, kit de 24 móveis e 30 roupas, boneco chibi com rosto e animações, provador, quarto de teste com o boneco andando, sentando e deitando). Painel pronto; o `/quarto` dos usuários espera as contas (entrega 5). Perguntas 1 a 3 respondidas: as recomendadas. **Entrega 4 planejada em 2026-12-01** (passos 32 a 62, migration 024): fatia A tampos → B quartos-modelo → C `.glb`; 3 perguntas, nenhuma bloqueia (seguidas as recomendadas). **Entrega 4 feita em 2026-12-01** (A: tampos e itens pequenos, migration 024, 4 pequenos novos no kit; B: quartos-modelo com foto; C: móveis de arquivo `.glb`, com textura desde 2026-12-01). **Entrega 5 planejada em 2026-12-01** (passos 63 a 91, migration 025 `world_inventory` + `avatars.face_url`): quarto e boneco de cada usuário prontos atrás do login fechado + prévia "ver como" na ficha `/admin/users/:id`; 5 fatias (A dados e regras → B peças compartilhadas → C prévia do quarto → D avatar e retrato → E rotas públicas fechadas); 5 perguntas, nenhuma bloqueia |
+| 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | 🚧 **entregas 1, 2 e 3 feitas em 2026-12-01** (motor 3D, migration 023, catálogo, montador de móveis e roupas, kit de 24 móveis e 30 roupas, boneco chibi com rosto e animações, provador, quarto de teste com o boneco andando, sentando e deitando). Painel pronto; o `/quarto` dos usuários espera as contas (entrega 5). Perguntas 1 a 3 respondidas: as recomendadas. **Entrega 4 planejada em 2026-12-01** (passos 32 a 62, migration 024): fatia A tampos → B quartos-modelo → C `.glb`; 3 perguntas, nenhuma bloqueia (seguidas as recomendadas). **Entrega 4 feita em 2026-12-01** (A: tampos e itens pequenos, migration 024, 4 pequenos novos no kit; B: quartos-modelo com foto; C: móveis de arquivo `.glb`, com textura desde 2026-12-01). **Entrega 5 planejada em 2026-12-01** (passos 63 a 91, migration 025 `world_inventory` + `avatars.face_url`): quarto e boneco de cada usuário prontos atrás do login fechado + prévia "ver como" na ficha `/admin/users/:id`; 5 fatias; 5 perguntas, seguidas as recomendadas. **Entrega 5 feita em 2026-12-01** (migration 025; prévia "ver como" do quarto e do avatar na ficha do usuário, com inventário, dar/tirar itens e retrato; `/quarto` e `/quarto/avatar` prontos e fechados até o login abrir) |
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | Economia e coleção: check-in, missões, níveis, figurinhas, loja, Premium | 💤 |
@@ -125,8 +125,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Quarto otaku, entrega 5 (agora, decisão do dono em 2026-12-01: "fazer agora, com prévia")**, seção "Entrega 5" do
-  [plano-quarto-otaku.md](plano-quarto-otaku.md), passos 63 a 91, em fatias que vão ao ar uma de cada vez:
+- **Quarto otaku: entrega 5 FEITA em 2026-12-01.** Próximo do quarto: ajustes pelo retorno do dono; a entrega 6 (visitar
+  quartos, curtidas, vitrine) e a 7 (loja) dependem das contas e da economia. Quando a Parte B abrir o login: trocar o
+  `return null` de `obterUsuarioLogado` (`app/server/auth/usuario.server.ts`), tirar o `soon` do "Quarto Otaku" no menu e pôr
+  "Meu avatar" no menu do usuário. Resumo do que foi feito (passos 63 a 91 do
+  [plano-quarto-otaku.md](plano-quarto-otaku.md); a fatia B virou props `usuario` no `EditorLugar` e no `Provador`):
   A. migration 025 (`world_inventory`, `avatars.face_url`), regra de posse (`app/lib/mundo/posse.ts` + testes) e funções do usuário
   (`app/server/mundo/usuario.server.ts`), sem tela → B. quebrar `EditorLugar` e o provador em peças reutilizáveis, sem mudança visível →
   C. prévia `/admin/users/:id/quarto` (primeira visita com quartos prontos, "Meus itens", tela pública dentro do painel) + cartão
@@ -384,12 +387,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   lista), duplicar, marcar como pronto, copiar para o teste, apagar a cópia. Fatia C no ar: "Novo móvel" → Formato "Arquivo 3D",
   enviar um `.glb` (CC0 ou seu, passado no gltf.report com meshopt e texturas WebP de até 512 px), ajustar, salvar e pôr 3 no
   quarto de teste. **Conferir um com textura no navegador:** na prévia sem navegador a textura desenhou certo, mas só numa das tentativas.
-- **Quarto otaku, entrega 5 (planejada):** nada bloqueia. Se quiser, responda as 5 perguntas do fim da seção "Entrega 5" do
-  [plano](plano-quarto-otaku.md) (abrir o quarto em Passear; tamanhos 8/10/12 grátis; rosto do boneco só para quem não tem foto;
-  quarto inicial a partir de modelos "Prontos" feitos só com o kit; visitar quartos na entrega 6). Sem resposta, sigo com as
-  recomendadas. **Antes da fatia C:** em Quartos-modelo, marque como "Pronto" 1 a 3 modelos feitos **só com itens do kit inicial**
-  (são as opções que o usuário vê ao criar o quarto). Depois de cada fatia: abrir a ficha de um usuário em `/admin/users` e testar
-  "Ver quarto como" / "Ver avatar como".
+- **Quarto otaku, entrega 5 (no ar):** em Quartos-modelo, marque como "Pronto" 1 a 3 modelos feitos **só com itens do kit
+  inicial** (são as opções da primeira visita; sem nenhum, o quarto nasce vazio). Depois abra a ficha de um usuário em
+  `/admin/users`, cartão "Mundo otaku": "Ver quarto como…" (escolher um começo, decorar, salvar), "Ver avatar como…" (vestir,
+  salvar e ver o retrato), e "Dar item" para testar a posse. As 5 perguntas seguiram as recomendadas.
 - **Login (Parte B), só quando todos os menus e telas estiverem 100%:** aí entram a senha de aplicativo do Zoho no
   Coolify, os textos do `/aceite` e do aviso por e-mail, o cliente OAuth do Google e as chaves do Turnstile. Nada disso agora.
 

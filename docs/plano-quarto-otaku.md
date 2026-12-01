@@ -990,6 +990,10 @@ Nenhuma bloqueia; sem resposta, o executor segue com a recomendada.
 
 ### Entrega 5: quarto e boneco do usuário (com prévia no painel)
 
+**Feita em 2026-12-01.** Diferenças do plano: a fatia B virou a prop `usuario` no `EditorLugar` e um `Provador` extraído
+(`app/components/mundo/Provador.tsx`) com modo usuário, em vez de quebrar em várias peças; o retrato vai por rotas só de
+recurso (`/admin/users/:id/avatar/rosto` e `/quarto/avatar/rosto`), porque um `fetch` comum para a página não devolve JSON.
+
 Planejada em 2026-12-01 (planejador). **Decisão do dono (2026-12-01): "Fazer agora, com prévia".** O login de usuários
 continua fechado (decisão de 2026-11-29, Parte B do [plano-contas-fase2.md](plano-contas-fase2.md)); esta entrega deixa o
 quarto e o boneco de cada usuário **prontos atrás do login fechado** e dá ao administrador uma **prévia "ver como"** no painel,
