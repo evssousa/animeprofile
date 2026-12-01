@@ -277,12 +277,13 @@ CREATE TABLE IF NOT EXISTS avatars (
 | **3** | **Quarto de teste com o boneco:** colocar móveis, cores do quarto, dia/tarde/noite, boneco anda, senta, deita e acena | 1 e 2 | **agora** |
 | **4** | Itens em cima de tampos, `.glb` para itens especiais, quartos-modelo (vitrine do painel) | 3 | **agora** (pedido do dono em 2026-12-01; 3 fatias: tampos → quartos-modelo → `.glb`) |
 | 5 | `/quarto` e "Meu avatar" do usuário, inventário, kit inicial grátis, avatar no perfil (foto do rosto gerada) | contas **importadas** (já estão); o login só para abrir ao público | **agora, com prévia no painel** (decisão do dono em 2026-12-01: tudo pronto atrás do login fechado + "ver como" no `/admin`; 5 fatias, passos 63 a 91) |
-| 6 | Visitar quartos, curtidas, vitrine dos melhores | contas | depois da 5 |
+| 6 | Visitar quartos (`/u/:username/quarto`), curtidas, vitrine dos melhores (`/quartos`), privacidade, moderação e denúncias | 5; o login só para abrir ao público | **planejada em 2026-12-01**: pronta atrás do login fechado (`VISITAS_ABERTAS = false`) + prévia no painel com `?como`; migration 026; 7 fatias, passos 92 a 124 |
 | 7 | Loja (AP Coins/Rubis), coleções por temporada, compensação aos antigos | **economia** | fase da economia |
 | 8 | "Metaverso": praça, eventos, lojas, outros jogadores | tudo acima | futuro, plano próprio |
 
-Este plano detalha as entregas **1 a 5** (a 4 na seção "Entrega 4: tampos, .glb e quartos-modelo", passos 32 a 62; a 5 na
-seção "Entrega 5: quarto e boneco do usuário (com prévia no painel)", passos 63 a 91).
+Este plano detalha as entregas **1 a 6** (a 4 na seção "Entrega 4: tampos, .glb e quartos-modelo", passos 32 a 62; a 5 na
+seção "Entrega 5: quarto e boneco do usuário (com prévia no painel)", passos 63 a 91; a 6 na seção "Entrega 6: visitar quartos,
+curtidas e vitrine dos melhores", passos 92 a 124).
 
 ## Arquivos afetados
 
@@ -1452,6 +1453,542 @@ Nenhuma bloqueia; sem resposta, o executor segue com a recomendada.
 4. **Quarto inicial:** (a) **escolher entre até 3 quartos-modelo "Prontos" feitos só com o kit inicial, ou começar do zero**
    (**recomendado**; você controla quais aparecem marcando os modelos como Prontos) ou (b) sempre começar vazio?
 5. **Visitar o quarto dos outros:** fica para a entrega 6 (**recomendado**), junto com curtidas e a vitrine?
+
+### Entrega 6: visitar quartos, curtidas e vitrine dos melhores
+
+Planejada em 2026-12-01 (planejador). **Mesma linha da entrega 5:** tudo pronto **atrás do login fechado**, testável agora pelo
+painel ("ver como"), e aberto ao público junto com o login (B5 da Parte B do [plano-contas-fase2.md](plano-contas-fase2.md)).
+Multijogador fica fora (entrega 8). AP Coins por curtida ficam fora (entrega 7; só um comentário de gancho).
+
+#### Objetivo
+
+Qualquer pessoa pode visitar o quarto otaku de um usuário em `/u/:username/quarto` e ver a vitrine `/quartos` com os quartos em
+alta, os mais curtidos e os novos; quem tem conta curte (uma vez por quarto) e denuncia; o dono escolhe se o quarto é público ou só
+dele; a equipe destaca e esconde quartos e trata as denúncias em `/admin/denuncias`.
+
+#### Contexto (o que existe e o que muda)
+
+- **Quarto e boneco do usuário** (entrega 5): `places` com `kind = 'quarto'` e `user_id`, `avatars` com `face_url`, telas
+  `QuartoDoUsuario`/`AvatarDoUsuario` em `app/components/mundo/usuario/`, prévia `/admin/users/:id/quarto` e `/avatar`
+  (`FaixaPrevia`), rotas públicas `/quarto` e `/quarto/avatar` que hoje mostram `Fechado` (porque `obterUsuarioLogado` devolve `null`).
+- **Perfil público** `/u/:username` ainda está em `ACCOUNT_PENDING` (`app/routes.ts`); é a B4 das contas (cacheável, `noindex` no começo).
+  `user_follows` foi importado (seguidores), mas não há tela para seguir: "só amigos" fica para depois.
+- **Foto:** os quartos-modelo tiram foto do palco ao salvar (`EditorLugar` com `fotografar`, `controle.foto()`, `POST /admin/quarto/imagem`
+  `tipo=lugar` → `salvarFotoLugar`, só `kind = 'modelo'`). O quarto do usuário **não tem foto** (decisão da entrega 5). A vitrine precisa.
+- **Retrato do boneco** já usa um palco escondido só para a foto (`3d/Retrato3D.tsx`); a foto do quarto segue o mesmo molde.
+- **Cache:** `server-app.js` linha 54 põe `no-store` + `noindex` em `/(admin|api|login|sair|quarto)`; `/quartos` **não** casa com essa
+  regex (depois de `quarto` vem `s`), nem `/u/x/quarto`. Na VPS não há CDN, então `no-store` não custa nada de desempenho real.
+- **Painel:** a barra já tem "Denúncias" (`/admin/denuncias`, `app/lib/admin-nav.ts` linha 67, papéis admin e moderator), ainda sem tela.
+  `admin_log` existe (016) e recebe as ações de moderação.
+- **`places.updated_at` tem `ON UPDATE CURRENT_TIMESTAMP`:** qualquer `UPDATE` na linha (destacar, esconder, foto) mexe no "salvo em"
+  do cartão da ficha. Por isso as gravações desta entrega que não são do dono usam `updated_at = updated_at` (ver riscos).
+
+#### Decisões desta entrega (recomendadas; o dono costuma aceitar)
+
+**Endereços**
+
+- **Visita:** `/u/:username/quarto` (o quarto mora "dentro" do perfil da B4; quando o perfil abrir, ganha o botão "Visitar quarto").
+  Busca do `username` sem diferenciar maiúsculas (a colação de `profiles.username` já é `_ci`). Quem não tem `@` não pode receber visitas.
+- **Vitrine:** `/quartos` (`?aba=em-alta|mais-curtidos|novos`, `?pagina=N`, 24 por página).
+- **Por que não `/quarto/:username`:** colide com `/quarto/avatar` e `/quarto/foto` e obrigaria a reservar nomes.
+
+**Abertura e cache**
+
+- **Interruptor único:** `VISITAS_ABERTAS = false` em `app/server/mundo/social.server.ts` (comentário: "B5: virar `true` na abertura").
+  Fechado: `/quartos` e `/u/:username/quarto` mostram `Fechado` (o "volta em breve" de hoje; o admin vê o aviso com o caminho para o painel).
+  Por quê: hoje os únicos quartos que existem são os que o admin montou na prévia, não quartos de verdade.
+- **Depois de aberto, visitante sem conta vê** a vitrine e os quartos públicos (bom para divulgar); curtir e denunciar pedem login.
+- **`no-store` + `noindex` nas duas rotas** (`quartos` e `u/<x>/quarto`, com `.data`) no `server-app.js`, no mesmo commit em que os
+  loaders passam a chamar `getViewer`/`obterUsuarioLogado`. Assim o loader pode dizer "você curtiu" sem risco de cache servir a outro.
+- **SEO:** `meta robots noindex` nas duas, fora dos sitemaps. Conteúdo gerado por usuário, fino e com nome de pessoa. Mas **com Open Graph**
+  (`og:title` "Quarto de <nome> | Anime Profile", `og:image` = foto do quarto em URL absoluta com `site.url`) para o link ficar bonito
+  no WhatsApp. Reavaliar indexar a vitrine depois que tiver volume (pergunta 4).
+
+**Privacidade**
+
+- **Duas opções agora:** "Todos podem visitar" (`publico`, **padrão**) e "Só eu" (`privado`). "Só amigos" depende de uma tela de seguir que
+  não existe: fica para depois (a coluna aceita um terceiro valor sem migration).
+- **Privado ou escondido = não existe para os outros:** mesma página "Este quarto não está aberto para visitas" (404) para quarto privado,
+  escondido, de conta suspensa/desativada/excluída ou `@` inexistente. Não dá para descobrir se o quarto existe.
+- **O dono sempre vê o próprio quarto** em `/u/<ele>/quarto` (com aviso quando está privado ou escondido).
+- Curtidas de um quarto que ficou privado continuam guardadas, só não aparecem.
+
+**Curtidas**
+
+- **Uma por usuário e quarto** (chave primária `place_id, user_id`), pode descurtir. Não pode curtir o próprio quarto. Só quarto visitável.
+- **Contagem sem coluna de contador:** `COUNT(*)` em `place_likes` (índice por `place_id, created_at`). Com centenas de quartos é barato
+  e evita mexer no `updated_at` do lugar a cada curtida.
+- **Anti-abuso:** só conta `ativo`; no máximo **60 curtidas por hora** por usuário (conta as linhas dele com `created_at` na última hora;
+  acima: "Calma! Você curtiu muitos quartos agora. Tente daqui a pouco."). Curtir/descurtir o mesmo quarto não infla nada (é uma linha só).
+  Contas novas sem confirmação são regra da B6 (cadastro), não daqui.
+- **Gancho da economia:** comentário em `curtir()`: "Entrega 7: recompensa ao dono por curtida recebida (teto diário), registrada no extrato."
+  Nenhuma moeda agora. Sem notificação ao dono (o sino é de outra entrega).
+
+**Vitrine (critério)**
+
+- **Entra na vitrine:** `kind = 'quarto'`, `visibility = 'publico'`, `hidden_at IS NULL`, dono `ativo` e com `@`, **com foto** (`thumb_url`) e
+  com **pelo menos 5 peças**. (Visitável não exige foto nem 5 peças: só a vitrine.)
+- **Ambos os critérios:** faixa **"Escolhidos pela equipe"** (até 4, `featured_at` mais recente primeiro, escolhidos no painel) + três abas:
+  - **Em alta** (padrão): curtidas dos **últimos 7 dias**; desempate por total de curtidas e depois `thumb_at`. Só quartos com ≥ 1 curtida
+    na semana; se a aba ficar vazia, mostra o estado vazio com atalho para "Novos".
+  - **Mais curtidos:** total de curtidas (≥ 1), desempate `thumb_at`.
+  - **Novos:** `thumb_at` mais recente (foto nova = quarto que acabou de mudar).
+- Os destaques também aparecem nas abas (sem duplicar dentro da mesma aba).
+
+**Foto do quarto**
+
+- **Quando:** depois de **cada salvar com sucesso** do "Meu quarto" (público e prévia), com espera de **5 s** sem novo salvar (debounce) e
+  no máximo **uma foto a cada 20 s** por aba; o servidor recusa outra foto do mesmo quarto em menos de 10 s (`thumb_at`).
+- **Como:** palco escondido só para a foto (`3d/FotoQuarto3D.tsx`, no molde do `Retrato3D`), 1200 × 900, `Quarto3D` com `foto` e `limpo`
+  (sem boneco, grade nem destaques), câmera centralizada, luz do estilo salvo. Não mexe na câmera nem no boneco que o usuário está vendo.
+  O palco principal continua **sem** `preserveDrawingBuffer`.
+- **Processamento:** o mesmo do quarto-modelo (WebP 960 + 640, transparente), extraído para uma função compartilhada.
+- Quartos que já existem (criados na prévia) ficam sem foto até o próximo salvar; a tela de moderação filtra "Sem foto".
+
+**O que o visitante faz**
+
+- **Só olhar, com o boneco do dono recebendo:** o boneco do dono fica de pé no quarto e **acena ao abrir**; botão "Dar oi" faz acenar de
+  novo. Câmera livre (girar, aproximar, centralizar, de cima), dia/tarde/noite (só para ele, não grava), tela cheia.
+- **Tocar num móvel** mostra uma etiqueta com o nome e a coleção ("Kit inicial" para os grátis). Sem andar, sem decorar.
+- Passear com o **próprio** boneco no quarto de outro = entrega 8 ("metaverso").
+- Sem nome/descrição livre do quarto agora: o título é "Quarto de <nome>" (menos coisa para moderar).
+
+**Moderação**
+
+- **Admin esconde e destaca** em `/admin/quarto/vitrine` (lista de todos os quartos de usuário). Esconder exige motivo (5 a 200 caracteres)
+  que o **dono vê** no "Meu quarto"; esconder tira das visitas e da vitrine; só o admin desfaz. Cada ação grava em `admin_log`
+  (`action` `quarto_esconder`, `quarto_mostrar`, `quarto_destacar`, `quarto_tirar_destaque`, `denuncia_resolver`, `denuncia_descartar`).
+- **Denúncia:** tabela genérica `reports` (tipo `quarto` agora; comentários, blog e perfil depois usam a mesma). Uma por usuário e alvo;
+  até **10 por dia** por usuário; motivos fixos. Tela `/admin/denuncias` (lista simples, por enquanto só quartos), item da barra vira `pronto`.
+- Nada automático (sem esconder por número de denúncias): poucos usuários, a equipe olha.
+
+**Prévia do admin (o login segue fechado)**
+
+- `/admin/quarto/vitrine/ver` = a vitrine pública dentro do painel; `/admin/quarto/vitrine/ver/:username` = a visita. **Sem `?como`**: como
+  visitante sem conta (botão Curtir leva ao login). **Com `?como=<id do usuário>`**: como aquele usuário (curtir e denunciar **gravam de
+  verdade** na conta dele). Os links internos das telas mantêm o `?como`.
+- A ficha do usuário (cartão "Mundo otaku") ganha "Ver a vitrine como <primeiro nome>" e o "Meu quarto" da prévia ganha o cartão "Visitas".
+- O usuário do `?como` vem só da URL (`usuarioParaPrevia`); o quarto curtido vem só do `:username` da URL; nenhum id do formulário é usado.
+
+#### Migration 026 (`db/migrations/026_mundo_vitrine.sql`)
+
+```sql
+-- 026: quarto otaku, entrega 6 (docs/plano-quarto-otaku.md): visitas, curtidas, vitrine e denúncias.
+ALTER TABLE places
+  ADD COLUMN visibility VARCHAR(8) NOT NULL DEFAULT 'publico' AFTER status,   -- quarto do usuário: publico | privado (amigos: depois)
+  ADD COLUMN thumb_at DATETIME(3) NULL AFTER thumb_url,                       -- quando a foto foi tirada (aba "Novos")
+  ADD COLUMN featured_at DATETIME(3) NULL AFTER sort_order,                   -- escolhido pela equipe (vitrine)
+  ADD COLUMN hidden_at DATETIME(3) NULL AFTER featured_at,                    -- escondido pela equipe: sem visitas nem vitrine
+  ADD COLUMN hidden_reason VARCHAR(200) NULL AFTER hidden_at,                 -- o dono vê este texto
+  ADD KEY idx_places_vitrine (kind, visibility, hidden_at, thumb_at);
+
+CREATE TABLE IF NOT EXISTS place_likes (
+  place_id BIGINT UNSIGNED NOT NULL,
+  user_id CHAR(36) CHARACTER SET ascii NOT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (place_id, user_id),
+  KEY idx_place_likes_recentes (place_id, created_at),
+  KEY idx_place_likes_user (user_id, created_at),
+  CONSTRAINT fk_place_likes_place FOREIGN KEY (place_id) REFERENCES places(id) ON DELETE CASCADE,
+  CONSTRAINT fk_place_likes_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Denúncias da comunidade (genérica: quarto agora; comentario, blog_post, perfil depois).
+CREATE TABLE IF NOT EXISTS reports (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  target_type VARCHAR(16) NOT NULL,                   -- quarto
+  target_id VARCHAR(40) NOT NULL,                     -- quarto: places.id
+  reporter_id CHAR(36) CHARACTER SET ascii NOT NULL,
+  reason VARCHAR(16) NOT NULL,                        -- ofensivo | curtidas | outro
+  note VARCHAR(300) NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'aberta',       -- aberta | resolvida | descartada
+  resolved_by VARCHAR(40) NULL,                       -- 'admin' (variáveis) ou id do usuário da equipe (Parte B)
+  resolved_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_reports_um (target_type, target_id, reporter_id),
+  KEY idx_reports_fila (status, created_at),
+  KEY idx_reports_alvo (target_type, target_id, status),
+  CONSTRAINT fk_reports_user FOREIGN KEY (reporter_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
+
+- `user_id`/`reporter_id` com `CHARACTER SET ascii`, igual a `users.id` (FK exige). 023, 024 e 025 continuam intocadas.
+- Atualizar `docs/banco-de-dados.md` (colunas novas de `places`, `place_likes`, `reports`).
+
+#### Fatia A: dados e regras, sem tela (passos 92 a 97)
+
+92. **Migration 026** (SQL acima); `npm run db:migrate` local; `SHOW CREATE TABLE places`, `place_likes`, `reports`.
+
+93. **`app/lib/mundo/vitrine.ts`** (novo, puro):
+    - `type Visibilidade = "publico" | "privado"`; `VISIBILIDADES`; `lerVisibilidade(v: unknown): Visibilidade` (qualquer outra coisa → `publico`).
+    - `type AbaVitrine = "em-alta" | "mais-curtidos" | "novos"`; `lerAba(v: string | null): AbaVitrine` (padrão `em-alta`); `ABAS_VITRINE` com
+      rótulo e texto (os da seção Design).
+    - `MIN_PECAS_VITRINE = 5`, `POR_PAGINA = 24`, `LIMITE_CURTIDAS_HORA = 60`, `LIMITE_DENUNCIAS_DIA = 10`, `DIAS_EM_ALTA = 7`.
+    - `type EstadoQuarto = { visibility; hidden: boolean; donoAtivo: boolean; temUsername: boolean; temFoto: boolean; pecas: number }`.
+    - `podeVisitar(q, ehDono): boolean` (dono: sempre; outros: público, não escondido, dono ativo, com `@`).
+    - `entraNaVitrine(q): boolean` (`podeVisitar(q, false)` + foto + `pecas >= MIN_PECAS_VITRINE`).
+    - `MOTIVOS_DENUNCIA = [{ id: "ofensivo", rotulo: "Algo ofensivo montado com os móveis" }, { id: "curtidas", rotulo: "Abuso de curtidas ou
+      contas falsas" }, { id: "outro", rotulo: "Outro motivo" }]`; `conferirDenuncia(motivo, nota): string | null` ("Escolha um motivo.";
+      "Conte em poucas palavras o que aconteceu." quando `outro` sem nota; nota com mais de 300 → "Até 300 caracteres.").
+    - `paginaValida(v: string | null): number` (inteiro ≥ 1, máximo 50).
+    - **Testes** `tests/mundo-vitrine.test.ts` (rodar de `C:\` maiúsculo): cada regra de `podeVisitar` (dono privado passa; visitante privado,
+      escondido, suspenso, sem `@` recusam); `entraNaVitrine` com 4 e 5 peças, sem foto; `lerAba` com lixo; `conferirDenuncia` nos 4 casos;
+      `paginaValida("0")`, `("abc")`, `("999")`.
+
+94. **`app/server/mundo/foto-lugar.server.ts`** (novo): `processarFotoLugar(bytes: Buffer): Promise<string>` com o miolo do ramo `tipo === "lugar"`
+    de `app/routes/admin/quarto-imagem.ts` (até 4 MB, `isImageBytes`, sem animação, WebP 960 + 640, `saveOwnMedia("mundo", ...)`; erros com
+    `MediaError`). `quarto-imagem.ts` passa a chamá-la **sem mudar o comportamento** dos quartos-modelo.
+
+95. **`app/server/mundo/social.server.ts`** (novo; sem regra de quem pode, as rotas conferem):
+    - `export const VISITAS_ABERTAS = false; // B5 (plano-contas-fase2.md): virar true na abertura do login`.
+    - `quartoPorUsername(username): Promise<{ lugar: LugarSalvo; dono: DonoQuarto; estado: EstadoQuarto; thumbAt; hidden: { em; motivo } | null;
+      featured: boolean } | null>`: `profiles.username = ?` → `users` (status) → `places WHERE user_id = ? AND kind = 'quarto' ORDER BY id LIMIT 1`.
+      `DonoQuarto = { id; nome; username; retrato }` com `retrato = avatars.face_url ?? profiles.avatar_url ?? null`. **O `id` do dono nunca vai
+      para o navegador** (as rotas tiram antes de devolver).
+    - `dadosDaVisita(username, viewerId: string | null)`: usa `quartoPorUsername`; `ehDono = viewerId === dono.id`; se `!podeVisitar` → `null`.
+      Devolve `{ lugar: { w, d, walls, estilo, pecas }, itens (só os usados no quarto, qualquer status; ver passo 96), boneco: { look, vestiveis
+      (só os vestidos) }, dono (sem id), curtidas, curtiu, ehDono, visibility, escondido: { motivo } | null (só para o dono), pecas, atualizadoEm
+      (thumb_at ?? updated_at), fotoUrl }`.
+    - `contarCurtidas(placeIds): Map<number, { total; semana }>` (um `SELECT place_id, COUNT(*), SUM(created_at >= NOW(3) - INTERVAL 7 DAY)
+      ... GROUP BY place_id`).
+    - `curtir(username, userId)` / `descurtir(username, userId)`: em transação, `quartoPorUsername`; recusa dono ("Esse é o seu quarto."), não
+      visitável ("Este quarto não está aberto para visitas."), usuário não `ativo` ("Sua conta não pode curtir agora."), limite da hora (mensagem
+      das decisões; só no `curtir`); `INSERT IGNORE` / `DELETE`; devolve `{ ok: true, curtidas, curtiu }`. Comentário do gancho da entrega 7.
+    - `denunciar(username, userId, motivo, nota)`: `conferirDenuncia`; não deixa denunciar o próprio; limite do dia; `INSERT`; `ER_DUP_ENTRY` →
+      "Você já denunciou este quarto. A equipe vai olhar."; ok → "Obrigado! A equipe vai olhar."
+    - `mudarVisibilidade(userId, v)`: `UPDATE places SET visibility = ? WHERE user_id = ? AND kind = 'quarto'`.
+    - `salvarFotoDoQuarto(userId, url)`: só `/media/mundo/`; `UPDATE places SET thumb_url = ?, thumb_at = NOW(3), updated_at = updated_at WHERE
+      user_id = ? AND kind = 'quarto' AND (thumb_at IS NULL OR thumb_at < NOW(3) - INTERVAL 10 SECOND)`; 0 linhas → `false` (a rota responde 429).
+    - `listarVitrine({ aba, pagina })`: `{ destaques: CartaoQuarto[]; itens: CartaoQuarto[]; temMais: boolean }`. Um SQL por aba com os filtros de
+      `entraNaVitrine` no `WHERE` (inclusive `(SELECT COUNT(*) FROM place_pieces ...) >= 5`, `u.status = 'ativo'`, `p.username IS NOT NULL`,
+      `thumb_url IS NOT NULL`), `LEFT JOIN` de uma subconsulta de curtidas agregadas, ordem das decisões, `LIMIT 25 OFFSET (pagina-1)*24`
+      (o 25º só diz `temMais`). `CartaoQuarto = { username; nome; retrato; fotoUrl; w; d; pecas; curtidas; semana; destaque: boolean }`.
+    - `maisQuartos(excetoUsername, n = 4)`: em alta sem o atual; completa com novos.
+    - `resumoSocial(userId)` (para o cartão "Visitas" e a ficha): `{ visibility; curtidas; semana; escondido: { motivo } | null; temFoto; naVitrine:
+      boolean; username }`.
+    - **Painel:** `listarQuartosAdmin({ filtro: "todos" | "vitrine" | "destaques" | "privados" | "escondidos" | "sem-foto" | "denunciados"; busca })`
+      (busca por `@` ou nome, 50 por página, com contagens por filtro e `denunciasAbertas`); `destacar(placeId, sim)`, `esconder(placeId, motivo)`,
+      `mostrar(placeId)` (todas com `updated_at = updated_at`, só `kind = 'quarto'`, e `INSERT INTO admin_log (admin_id, target_user_id, action,
+      reason)` com `admin_id NULL`); `listarDenuncias(status)` (com foto, dono e quem denunciou); `resolverDenuncias(placeId, "resolvida" |
+      "descartada")` (todas as abertas do alvo, `resolved_by = 'admin'`, `resolved_at = NOW(3)`, `admin_log`).
+
+96. **`editor-lugar.server.ts`:** `itensDoLugar(ids: number[]): Promise<Movel[]>` com o mesmo mapeamento dos móveis do editor, sem filtrar status
+    (é só para desenhar), e `vestiveisDoLook(look)` (roupas vestidas). Reusar o que `dadosDoQuartoUsuario` já faz; não duplicar o mapeamento.
+
+97. `npm test`, `npm run typecheck`, `npm run build`; commit e push; migration 026 no log do Coolify. Nada visível muda (os modelos continuam
+    tirando foto igual).
+
+#### Fatia B: foto do quarto do usuário (passos 98 a 101)
+
+98. **`app/components/mundo/3d/FotoQuarto3D.tsx`** (novo, `default export`, só por `lazy`): `div` fixa escondida (`position: fixed; left: -9999px;
+    width: 1200px; height: 900px; pointer-events: none`), `Cena` com `foto`, `sempre`, `luz` do estilo, `Quarto3D` com `modo="passear"`, `limpo`,
+    `foto` e o layout recebido; espera 4 quadros (o `Pronto` do `Retrato3D`), `controle.centralizar()`, mais 2 quadros, `controle.foto()` →
+    `onFoto(png)`; erro ou contexto perdido → `onFim()` sem foto.
+99. **`EditorLugar` (modo usuário):** nova prop em `usuario`: `fotoAcao?: string`. Depois de um salvar com sucesso, agenda a foto (debounce 5 s,
+    no máximo uma a cada 20 s, guardando o último instante numa `ref`); monta `FotoQuarto3D` com o estado **salvo**; envia `FormData { arquivo }`
+    para `fotoAcao`; desmonta. Falha é silenciosa (só `console.warn`); nada aparece para o usuário. Não usar o fluxo `fotografar` dos modelos
+    (ele mexe na câmera e esconde o boneco na tela do usuário).
+100. **Rotas só de recurso:** `app/routes/quarto-foto.ts` (`POST /quarto/foto`: `exigirUsuario` → `processarFotoLugar` → `salvarFotoDoQuarto(u.userId)`)
+     e `app/routes/admin/usuario-quarto-foto.ts` (`POST /admin/users/:id/quarto/foto`: `requireAdmin` → `usuarioParaPrevia(params.id)` → o mesmo).
+     Respostas JSON `no-store` no molde de `quarto-rosto.ts` (`{ url }`; 400 sem arquivo; 422 `MediaError`; 429 "Foto recente demais.").
+     `app/routes.ts`: `route("quarto/foto", "routes/quarto-foto.ts")` junto das outras de `quarto`; `route("users/:id/quarto/foto", ...)` dentro de
+     `admin`, antes de `users/:id`. `QuartoDoUsuario` recebe `fotoAcao` e repassa (`/quarto/foto` e `${base}/quarto/foto`).
+101. Conferir na prévia: salvar, esperar 5 s, `SELECT thumb_url, thumb_at FROM places WHERE user_id = ?` preenchidos; abrir a imagem (`.webp`,
+     960 px, fundo transparente, sem boneco nem grade); salvar 3 vezes seguidas → uma foto só. `POST /quarto/foto` → 403. Manifesto: o chunk de
+     `routes/quarto` não contém `WebGLRenderer`. Testes, typecheck, build; commit e push.
+
+#### Fatia C: página de visita e curtidas (passos 102 a 109)
+
+102. **`Quarto3D`:** prop nova `somenteVer?: boolean`. Com ela: clique no chão **não** anda; clique numa peça chama `onSelecionar(i)` sem destaque
+     de edição (sem contorno rosa); arrastar não move; o boneco nasce na mesma posição de hoje do modo passear, virado para a câmera, e acena
+     quando `acenar` muda. O resto (câmera, luz) igual. Nada muda sem a prop.
+103. **Componentes** em `app/components/mundo/visita/` (sem three no topo; o palco por `lazy`): `CabecalhoVisita.tsx`, `VisitaQuarto.tsx`,
+     `BotaoCurtir.tsx`, `Compartilhar.tsx`, `DenunciarQuarto.tsx`, `QuartoIndisponivel.tsx`, `CartaoQuarto.tsx` (também da vitrine). Props de
+     `VisitaQuarto`: `{ dados; acao: string; linkVitrine: string; linkMeuQuarto: string; linkLogin: string | null; hrefQuarto: (username) => string;
+     mais: CartaoQuarto[]; emPainel?: boolean }`. Curtir e denunciar vão por `useFetcher` para `acao` com `intent` `curtir` | `descurtir` |
+     `denunciar` (`motivo`, `nota`); a resposta traz `{ ok, msg, curtidas?, curtiu? }`.
+104. **`app/routes/quarto-visita.tsx`** (`/u/:username/quarto`): loader → se `!VISITAS_ABERTAS`: `{ fechado: true, admin: hasRole(viewer, "admin") }`;
+     senão `u = await obterUsuarioLogado(request)`, `dadosDaVisita(params.username, u?.userId ?? null)`; `null` → `data({ indisponivel: true }, { status: 404 })`;
+     senão os dados + `mais`. Action: `exigirUsuario` + `VISITAS_ABERTAS` (senão 403) → `curtir`/`descurtir`/`denunciar` com `params.username`.
+     `meta`: título "Quarto de <nome> | Anime Profile", `robots noindex`, `og:title`, `og:description` "Visite o quarto otaku de @<user> no Anime
+     Profile.", `og:image` absoluta (`site.url` + `fotoUrl`) quando houver.
+105. **`app/routes/quartos.tsx`** neste commit só como esqueleto fechado (`Fechado` com label "Quartos da comunidade") para o link "Ver a vitrine"
+     não dar 404; a vitrine de verdade é a fatia D.
+106. **`Fechado`** ganha `linkAdmin?: { href: string; rotulo: string }`: o aviso do admin vira "Você entrou como administrador... Para ver isto agora,
+     abra <rotulo> no painel." Visita e vitrine passam `{ href: "/admin/quarto/vitrine", rotulo: "Quarto otaku › Vitrine" }`.
+107. **`server-app.js`** (mesmo commit do passo 104): a regex da linha 54 vira `/^\/(admin|api|login|sair|quarto|quartos)(\.data)?(\/|$)/.test(req.path)
+     || /^\/u\/[^/]+\/quarto(\.data)?\/?$/.test(req.path)`. `app/routes.ts`: `route("u/:username/quarto", "routes/quarto-visita.tsx")` e
+     `route("quartos", "routes/quartos.tsx")` antes do `...ACCOUNT_PENDING.map`.
+108. **Prévia no painel:** `app/routes/admin/vitrine-visita.tsx` (`/admin/quarto/vitrine/ver/:username`): `requireAdmin`; `como = url.searchParams.get("como")`
+     → `usuarioParaPrevia(como)` (inválido → 404); `dadosDaVisita(params.username, alvo?.id ?? null)` **ignorando `VISITAS_ABERTAS`**. Action:
+     `requireAdmin`, sem `como` → `{ ok: false, msg: "Escolha um usuário (ver como) para curtir na prévia." }`; com `como` → as mesmas funções com
+     `alvo.id`, e `console.log("[mundo] admin curtiu como <id> o quarto de @<user>")`. Tela: `FaixaPreviaVitrine` + `VisitaQuarto` com `emPainel`,
+     `acao` = a própria URL com `?como`, `hrefQuarto` = `/admin/quarto/vitrine/ver/<u>?como=<id>`, `linkVitrine` = `/admin/quarto/vitrine/ver?como=<id>`.
+     **`app/components/admin/FaixaPreviaVitrine.tsx`**: mesmo visual da `FaixaPrevia`; com usuário: "**Prévia:** você está vendo a vitrine como
+     **<nome>** (@user). Curtidas e denúncias feitas aqui valem para a conta dele."; sem: "**Prévia:** você está vendo como um visitante sem conta.";
+     à direita: "Moderação" (→ `/admin/quarto/vitrine`) · "← Voltar à ficha" (só com usuário). Rotas em `app/routes.ts` dentro de `admin`, antes de
+     `quarto/:id`: `quarto/vitrine`, `quarto/vitrine/ver`, `quarto/vitrine/ver/:username` (as duas primeiras da fatia D/E: criar só quando existirem).
+109. Conferir na prévia com 2 usuários de teste (A e B, ambos com quarto salvo): visitar A como B, curtir (contador +1, coração cheio), recarregar
+     (continua curtido), descurtir; visitar A como A (sem Curtir, com "Decorar"); deixar A privado (pelo SQL nesta fatia) e visitar como B → 404 da
+     página indisponível; `@` inexistente → o mesmo 404. DevTools: `POST` com `intent=curtir` sem `como` → recusa; `curl -sI .../u/x/quarto` e
+     `.../u/x/quarto.data` → `no-store` + `X-Robots-Tag`; anônimo vê o `Fechado`. Testes, typecheck, build; commit e push.
+
+#### Fatia D: vitrine (passos 110 a 113)
+
+110. **`app/components/mundo/visita/VitrineQuartos.tsx`** (`{ dados: { destaques; itens; temMais }; aba; pagina; hrefQuarto; hrefAba: (aba, pagina?) =>
+     string; linkMeuQuarto; linkAvatar; emPainel? }`) com o desenho da seção Design. `CabecalhoMundo` ganha `aba: "vitrine"` e o terceiro link
+     "Vitrine" (`linkVitrine`), com título e texto próprios; as duas telas da entrega 5 passam a mostrar as 3 abas.
+111. **`app/routes/quartos.tsx`** de verdade: loader → `!VISITAS_ABERTAS` → `Fechado`; senão `listarVitrine({ aba: lerAba(...), pagina: paginaValida(...) })`.
+     `meta`: "Quartos da comunidade | Anime Profile", `noindex`, `og:image` = a foto do primeiro destaque (se houver).
+112. **`app/routes/admin/vitrine-ver.tsx`** (`/admin/quarto/vitrine/ver`): `requireAdmin`, `?como` opcional (como no passo 108), mesma lista ignorando o
+     interruptor, `FaixaPreviaVitrine` + `VitrineQuartos` com `emPainel` e links que mantêm `?como`.
+113. Conferir: com 6 quartos de teste (5 com foto e ≥ 5 peças, 1 com 3 peças): o de 3 peças não aparece; as 3 abas ordenam certo; página 2 com
+     `?pagina=2` (forçar com `POR_PAGINA` baixo só localmente); 390 px em 2 colunas sem rolagem lateral. Testes, typecheck, build; commit e push.
+
+#### Fatia E: "Visitas" no Meu quarto e moderação da vitrine (passos 114 a 119)
+
+114. **Cartão "Visitas"** (`app/components/mundo/usuario/CartaoVisitas.tsx`) no `QuartoDoUsuario`, abaixo do editor (desenho na seção Design). Dados do
+     `resumoSocial` vindos dos loaders de `/quarto` e `/admin/users/:id/quarto`; intent novo `visibilidade` (`valor` = `publico` | `privado`) nas duas
+     actions → `mudarVisibilidade` (lido por `lerVisibilidade`). Link "Ver como os visitantes veem": público `/u/<user>/quarto`; prévia
+     `/admin/quarto/vitrine/ver/<user>` (sem `como`, que é como os outros veem).
+115. **Quarto escondido:** o loader manda `escondido.motivo`; `QuartoDoUsuario` mostra o aviso (desenho) acima do palco.
+116. **`app/routes/admin/quarto-vitrine.tsx`** (`/admin/quarto/vitrine`, moderação, desenho na seção Design): loader `requireAdmin` +
+     `listarQuartosAdmin`; action com intents `destacar`, `tirar-destaque`, `esconder` (`motivo` 5 a 200), `mostrar`, sempre com `lugar` = id de um
+     `places` com `kind = 'quarto'` (conferido no SQL). No catálogo `/admin/quarto` (`app/routes/admin/quarto.tsx`, linha ~147), botão novo
+     `Botao icone={Sparkles} href="/admin/quarto/vitrine"` "Vitrine" ao lado de "Quartos-modelo".
+117. **Ficha do usuário** (`app/routes/admin/usuario.tsx`, cartão "Mundo otaku"): linha "Visitas" → "Público · 12 curtidas (3 na semana) · na vitrine" /
+     "Só ele" / "Escondido: <motivo>"; botão "Ver a vitrine como <primeiro nome>" (`/admin/quarto/vitrine/ver?como=<id>`). `FaixaPrevia` ganha o
+     terceiro link "Vitrine" (`/admin/quarto/vitrine/ver?como=<id>`).
+118. Conferir: esconder A com motivo → A some da vitrine, visita de B dá 404, A vê o aviso com o motivo no Meu quarto e na própria visita; `admin_log`
+     com a linha; mostrar de novo → volta. Destacar 2 → aparecem em "Escolhidos pela equipe". Mudar para "Só eu" no cartão → some da vitrine.
+     Testes, typecheck, build; commit e push.
+119. Conferir a ficha (`resumoSocial` em `try`, uma falha não derruba a ficha) a 390 e 1440 px.
+
+#### Fatia F: denúncias (passos 120 a 123)
+
+120. **`DenunciarQuarto`** (diálogo do menu "⋯" da visita, desenho na seção Design) ligado ao intent `denunciar` (fatia C já envia; aqui entra o
+     diálogo completo e as mensagens).
+121. **`app/routes/admin/denuncias.tsx`** (`/admin/denuncias`): `requireAdmin` (papéis admin; moderador quando a B1 existir), abas Abertas (n) ·
+     Resolvidas · Descartadas, agrupadas por alvo (um quarto com 3 denúncias = 1 linha com as 3 dentro); ações por alvo: "Esconder o quarto" (abre
+     o mesmo diálogo de motivo da moderação, depois `esconder` + `resolverDenuncias(..., "resolvida")`) e "Descartar" (`resolverDenuncias(...,
+     "descartada")`). Rota `route("denuncias", "routes/admin/denuncias.tsx")` dentro de `admin`, antes do `*`. `app/lib/admin-nav.ts`: Denúncias
+     com `pronto: true` e `desc` "Conteúdos denunciados pela comunidade (hoje: quartos otaku)." (atualizar `tests/nav.test.ts` se ele contar `pronto`).
+122. Conferir: B denuncia A ("outro" sem nota → erro; com nota → ok); de novo → "Você já denunciou"; 11ª no dia → recusa; a denúncia aparece com
+     o selo na moderação ("Com denúncia") e em `/admin/denuncias`; esconder pela denúncia resolve todas daquele quarto.
+123. Testes, typecheck, build; commit e push.
+
+#### Fatia G: fechamento (passo 124)
+
+124. `docs/README.md` (status, Próximos passos, Pendências suas), `docs/banco-de-dados.md` (026), `docs/decisoes.md` (diferenças do plano, se
+     houver), `docs/enderecos.md` (`/quartos` e `/u/:username/quarto`, `noindex`) e, no [plano-contas-fase2.md](plano-contas-fase2.md), a nota
+     da Parte B: **B4** põe "Visitar quarto" no perfil `/u/:username` (só se `podeVisitar`); **B5** vira `VISITAS_ABERTAS = true`, põe "Vitrine"
+     no menu do Quarto Otaku e confere `curl -sI` de `/quartos` e de um `/u/x/quarto`.
+
+#### Design da entrega 6
+
+**Direção visual:** continuação direta de "Meu quarto": faixa escura `bg-night` com o brilho vermelho, palco de anoitecer subindo sobre ela,
+cartões claros. A visita é "entrar na casa de alguém": o dono aparece primeiro (retrato e nome), o quarto ocupa a tela, e as ações são poucas e
+grandes (Curtir em destaque). A vitrine é uma **galeria**: fotos dos quartos no fundo do céu do palco, como janelas iluminadas; o texto é mínimo.
+Evitar: ranking com números/posições (#1, #2), cara de painel, contadores piscando, muitos botões no cartão. Hierarquia da visita: (1) o quarto,
+(2) quem é o dono + Curtir, (3) compartilhar/denunciar e "mais quartos". Da vitrine: (1) as fotos, (2) curtidas e dono, (3) abas.
+
+**Tokens** (os mesmos da entrega 5, de `app/app.css`; claro e escuro automáticos):
+
+- Página `bg-paper`; container `mx-auto max-w-[1328px] px-4 sm:px-8 lg:px-14`; faixa `bg-night text-night-ink` + brilho
+  `radial-gradient(620px 320px at 85% 0%, rgba(194,53,43,.38), rgba(13,13,16,0) 70%)`, `rounded-b-[28px]` (painel: `rounded-[18px]`).
+- Céu do palco/fotos: `CEU` (`#2b2147 → #4a2f5e → #c9798a`), igual nos dois temas. Destaque da equipe: `#ffd166` (fundo) / `#3a2a00` (texto).
+- Curtido: `bg-brand text-brand-ink`, coração `fill-current`. Não curtido na faixa: `border border-white/20 bg-white/10 text-white hover:bg-white/15`.
+- Cartões `rounded-2xl border border-line bg-surface`; títulos de seção `text-[1.15rem] font-extrabold tracking-[-0.02em]`; texto auxiliar
+  `text-[0.8rem] text-ink-soft`; números `tabular-nums`.
+- Botões do site: primário `h-11 rounded-[9px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110`; na faixa, pílulas `h-11 rounded-full`.
+  Foco `focus-visible:ring-2 focus-visible:ring-brand/50` (no palco `ring-[#ff9a90]`).
+- Microanimações: coração "pula" ao curtir (`scale 1 → 1.25 → 1`, 220 ms) e o número troca com `opacity` 150 ms; cartões `hover:-translate-y-0.5`
+  + sombra `0_14px_30px_rgba(60,20,20,.12)` em 150 ms. `prefers-reduced-motion`: sem pulo nem deslocamento.
+- Ícones `lucide-react`: `Heart`, `Share2`, `MoreHorizontal`, `Flag`, `Hand`, `Sparkles`, `Flame`, `Clock`, `DoorClosed`, `Pencil`, `Lock`, `Globe`, `EyeOff`, `Star`.
+
+**`CabecalhoMundo` com a aba "Vitrine"** (as 3 telas do dono): abas "Meu quarto" (`Home`), "Meu avatar" (`Shirt`), "Vitrine" (`Sparkles`). Na aba
+vitrine: `h1` "Quartos da comunidade"; texto "Visite os quartos otaku da galera, curta os seus favoritos e pegue ideias para o seu."; a faixa usa
+`pb-10 sm:pb-12` (não há palco subindo). No celular as 3 pílulas cabem em 390 px (`px-3` em vez de `px-4` abaixo de 400 px).
+
+**Tela "Visita"** (`/u/:username/quarto` e `/admin/quarto/vitrine/ver/:username`):
+
+1. **`CabecalhoVisita`** (faixa, `pt-6 pb-16 sm:pt-8 sm:pb-20`):
+   - topo: link `text-[0.85rem] text-white/70 hover:text-white` "← Vitrine" (`linkVitrine`).
+   - esquerda: retrato 72 px (`sm:` 80 px) em círculo com fundo `CEU`, `ring-4 ring-white/15`, `object-cover`; sem retrato: inicial do nome em
+     `text-[1.6rem] font-extrabold text-white`. Ao lado: rótulo `text-[0.85rem] font-bold text-glow` "Quarto Otaku"; `h1` `text-[1.7rem]
+     sm:text-[2.2rem] font-extrabold tracking-[-0.03em] leading-[1.05] [overflow-wrap:anywhere]` "Quarto de <nome>"; linha `mt-1 text-[0.9rem]
+     text-white/75` "@user · 10 × 10 · 24 peças · atualizado em 01/12".
+   - direita (abaixo no celular, `mt-4`, `flex flex-wrap gap-2`):
+     - **Visitante com conta:** `BotaoCurtir` pílula `h-11 px-5 font-bold` com `Heart` 18 px: "Curtir" + número (`ml-1 rounded-full bg-black/20
+       px-2 text-[0.85rem]`), curtido: "Curtido" com fundo `bg-brand`; `aria-pressed`; otimista (troca na hora e volta se o servidor recusar,
+       com a mensagem num `Notice tone="erro"` pequeno abaixo da faixa). Carregando: `opacity-70`, sem bloquear o clique seguinte depois da resposta.
+     - **Visitante sem conta:** a mesma pílula como link para `linkLogin` (`/login?voltar=/u/<user>/quarto`), `title` "Entre para curtir".
+       Na prévia sem `?como`: botão desabilitado com `title` "Escolha um usuário para curtir na prévia".
+     - **Dono:** pílula só de leitura `bg-white/10` "♥ 12 curtidas" e botão primário "Decorar" (`Pencil`) para `linkMeuQuarto`.
+     - **Compartilhar** (`Share2`), pílula `bg-white/10`; abaixo de 640 px só o ícone (`aria-label="Compartilhar"`). `navigator.share({ title, url })`;
+       sem ele, copia o link e mostra "Link copiado" por 2 s no lugar do rótulo.
+     - **"⋯"** (`MoreHorizontal`, 44 × 44, `aria-label="Mais opções"`): menu `rounded-xl bg-surface text-ink shadow-lg border border-line p-1`
+       com "Denunciar quarto" (`Flag`). Não aparece para o dono.
+2. **Avisos do dono** (só ele vê), entre a faixa e o palco, `-mt-12 relative z-[2] mb-3`: privado → cartão `rounded-xl border border-line bg-surface
+   px-4 py-3 text-[0.9rem]` com `Lock` "Só você vê este quarto. Para receber visitas, mude em Meu quarto › Visitas."; escondido → mesmo cartão com
+   `border-warn/40 bg-warn/10` e `EyeOff`: "A equipe tirou seu quarto das visitas e da vitrine: <motivo>. Ajuste o que for preciso e fale com a gente
+   em Contato." (link `/contato`). Com aviso, o palco perde o `-mt-12`.
+3. **Palco** `-mt-12 relative z-[1]`, `h-[64dvh] min-h-[380px] lg:h-[calc(100dvh-260px)] lg:min-h-[560px]`, `Quarto3D` com `somenteVer`, boneco do
+   dono acenando ao abrir. Sobreposições (kit do palco, `Sobreposicao`/`BotaoPalco`):
+   - em cima à esquerda: pílula "Quarto de <primeiro nome> · 24 peças";
+   - em cima à direita: Dia/Tarde/Noite (começa na luz salva pelo dono);
+   - embaixo à esquerda: ≥ 640 px os botões de câmera do "Meu quarto"; < 640 px só Centralizar; mais **"Dar oi"** (`Hand`, com texto ≥ 640 px);
+   - embaixo à direita: tela cheia;
+   - embaixo ao centro, ao tocar num móvel: etiqueta `Sobreposicao` com miniatura 36 px `rounded-lg bg-white/10`, nome `font-bold text-[0.85rem]`,
+     linha `text-[0.75rem] text-white/70` com a coleção ou "Kit inicial", e `X`; toque fora fecha. Entra de baixo (180 ms).
+   - Carregando: o `Loader2` do palco. Sem WebGL: "Seu navegador não mostra 3D. Tente outro navegador ou ative a aceleração de hardware." e, se houver
+     foto, a foto do quarto `object-contain` no fundo `CEU` no lugar do palco.
+4. **"Mais quartos para visitar"** (`mt-8`): título de seção + link à direita "Ver a vitrine →" (`font-semibold text-brand dark:text-glow`); grade
+   `grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4` com até 4 `CartaoQuarto`. Sem nenhum: a seção não aparece.
+5. **`DenunciarQuarto`** (diálogo `role="dialog" aria-modal`, fundo `bg-black/50`, cartão `rounded-2xl bg-surface p-5 w-[min(92vw,420px)]`): título
+   `font-extrabold text-[1.1rem]` "Denunciar este quarto"; texto `text-[0.85rem] text-ink-soft` "A equipe vai olhar. Quem fez o quarto não fica
+   sabendo quem denunciou."; 3 rádios (cartões `rounded-xl border border-line px-3 py-2.5`, marcado `border-brand bg-brand/5`) com os rótulos de
+   `MOTIVOS_DENUNCIA`; `textarea` 3 linhas "Conte o que viu (opcional)" (obrigatório no "Outro"; contador "0/300"); botões "Cancelar" (secundário) e
+   "Enviar denúncia" (primário, `Loader2` enviando). Sucesso: o conteúdo vira `Check` verde `#4cc98f` + a mensagem e botão "Fechar". Erro: `Notice
+   tone="erro"` dentro do diálogo. Esc fecha; foco preso no diálogo e devolvido ao "⋯".
+6. **`QuartoIndisponivel`** (404): faixa curta (`pb-10`, rótulo "Quarto Otaku", sem `h1` de nome) e, abaixo, cartão centralizado `max-w-md mx-auto
+   mt-8 rounded-2xl border border-line bg-surface p-8 text-center`: `DoorClosed` `size-10 text-ink-soft`, `h1` `text-[1.4rem] font-extrabold` "Este
+   quarto não está aberto para visitas", texto "Ele pode ser privado, ter saído do ar ou o endereço mudou.", botão primário "Ver a vitrine".
+7. 390 px: faixa com retrato 72 px e título quebrando, botões em linha (Curtir largo, Compartilhar e ⋯ só ícone), palco ~64% da altura, "Mais quartos"
+   em 2 colunas; nada rola para o lado.
+
+**`CartaoQuarto`** (vitrine e "mais quartos"): `Link` inteiro clicável, `group overflow-hidden rounded-2xl border border-line bg-surface transition
+hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_14px_30px_rgba(60,20,20,.12)] focus-visible:ring-2 focus-visible:ring-brand/50`.
+
+- Foto: `relative aspect-[4/3]` com fundo `CEU` (gradiente de cima para baixo) e `img` `object-contain p-2 transition group-hover:scale-[1.03]`
+  (`loading="lazy"`, `alt` "Quarto de <nome>"). Sem foto (só em "mais quartos", nunca na vitrine): `Home` branco `size-10 opacity-60` no centro.
+- Sobre a foto: em cima à esquerda, se destaque, selo `rounded-full bg-[#ffd166] px-2 py-0.5 text-[0.7rem] font-bold text-[#3a2a00]` com `Star`
+  12 px "Escolha da equipe"; embaixo à direita, pílula `rounded-full bg-[#1c1528]/80 px-2 py-0.5 text-[0.75rem] font-bold text-white` com `Heart`
+  12 px preenchido e o número (na aba Em alta: o número da semana com `title` "curtidas nos últimos 7 dias").
+- Corpo `flex items-center gap-2.5 p-3`: retrato 36 px `rounded-full ring-2 ring-surface -mt-6 relative` (fundo `CEU`; sem retrato, inicial);
+  nome `font-bold text-[0.92rem] truncate`; abaixo `text-[0.78rem] text-ink-soft truncate` "@user · 24 peças".
+
+**Tela "Vitrine"** (`/quartos` e `/admin/quarto/vitrine/ver`):
+
+1. `CabecalhoMundo` (aba vitrine).
+2. **"Escolhidos pela equipe"** (só se houver; `mt-6`): título com `Sparkles` `text-[#e0a400]` + texto `text-[0.85rem] text-ink-soft` "Quartos que
+   a equipe adorou."; ≥ 1024 px `grid grid-cols-2 gap-4` (até 4) com cartões grandes (`aspect-[16/9]`, nome `text-[1.05rem]`); < 1024 px
+   faixa `flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2` com cartões `w-[78%] sm:w-[46%] shrink-0 snap-start`.
+3. **Abas** (`mt-8`, `flex flex-wrap items-end justify-between gap-3`): à esquerda `nav` `inline-flex rounded-full border border-line bg-surface p-1`
+   com 3 `Link` `h-9 rounded-full px-4 text-[0.85rem] font-semibold` ("Em alta" `Flame`, "Mais curtidos" `Heart`, "Novos" `Clock`), ativa
+   `bg-ink text-surface`, `aria-current="page"`; abaixo, o texto da aba `text-[0.85rem] text-ink-soft`: "Os mais curtidos dos últimos 7 dias." /
+   "Os favoritos de todos os tempos." / "Quartos que acabaram de ganhar cara nova.". À direita (≥ 640 px), botão secundário "Decorar o meu"
+   (`Pencil`) para `linkMeuQuarto`.
+4. **Grade** `mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4` de `CartaoQuarto`. Trocando de aba/página: `useNavigation`
+   em `loading` deixa a grade `opacity-60 transition-opacity` (sem esqueleto: é rápido).
+5. **Paginação** (`mt-8 flex justify-center gap-2`): "← Anteriores" e "Mais quartos →" (secundários), só os que fazem sentido.
+6. **Vazios:** aba sem quartos: cartão `rounded-2xl border border-dashed border-line p-8 text-center` com `Sparkles` `size-8 text-ink-soft`;
+   Em alta: "Nenhum quarto foi curtido nesta semana ainda." + botões "Ver os novos" e "Decorar o meu"; Mais curtidos: "Ainda não há curtidas por
+   aqui."; Novos e vitrine toda vazia: "A vitrine abre com os primeiros quartos. Que tal ser o primeiro?" + "Decorar meu quarto".
+7. **Erro do loader:** `Notice tone="erro"` "Não consegui abrir a vitrine agora. Tente recarregar." no lugar da grade (o `ErrorBoundary` da rota).
+
+**Cartão "Visitas"** (no "Meu quarto", abaixo do cartão de estilo; `rounded-2xl border border-line bg-surface p-4`): título de cartão "VISITAS"
+(`text-[0.8rem] font-bold tracking-[0.08em] uppercase text-ink-soft`); controle segmentado `inline-flex rounded-full border border-line p-1` com
+"Todos podem visitar" (`Globe`) e "Só eu" (`Lock`), ativo `bg-ink text-surface`, troca na hora (`useFetcher`, `Loader2` pequeno ao lado enquanto
+grava; erro em `Notice` pequeno). Abaixo, linha `text-[0.85rem]`: `Heart` + "12 curtidas · 3 nesta semana"; selo de estado: "Na vitrine"
+(`#4cc98f`), "Fora da vitrine: precisa de foto e de 5 peças" (texto auxiliar, quando público e não entra), "Só você vê"; link `font-semibold`
+"Ver como os visitantes veem →". Sem `@`: no lugar de tudo, "Escolha um @ no seu perfil para receber visitas." Escondido: o aviso amarelo das
+decisões (com `EyeOff`) acima do palco e, no cartão, o segmentado desabilitado com `title` "Seu quarto está fora do ar pela equipe".
+
+**Moderação `/admin/quarto/vitrine`** (kit do painel `~/components/admin/ui`: `Cabecalho`, `Cartao`, `Botao`, `Selo`, `Vazio`, `Confirmar`, `Aviso`):
+
+- `Cabecalho` "Vitrine de quartos", desc "Quartos dos usuários: destaque os melhores e tire do ar o que não pode ficar."; ações: `Botao icone={Eye}`
+  "Ver a vitrine" (`/admin/quarto/vitrine/ver`) e `Botao icone={Flag}` "Denúncias (n)" (`/admin/denuncias`). Voltar: "Quarto otaku".
+- Filtros em chips (o mesmo estilo dos filtros de `quarto-modelos.tsx`): Todos · Na vitrine · Escolhidos · Privados · Escondidos · Sem foto · Com
+  denúncia, cada um com a contagem; busca por @ ou nome (400 ms de espera, como em Usuários).
+- Lista `divide-y divide-line` dentro de um `Cartao`; linha `flex flex-wrap items-center gap-3 py-3`: foto 96 × 72 `rounded-lg` com fundo `CEU`
+  (sem foto: `bg-sunken` + `ImageOff`); dono (retrato 28 px, nome `font-semibold`, @ `text-ink-soft`); "10 × 10 · 24 peças"; "♥ 12 · 3 na semana";
+  selos (`Selo`): Público `ok` / Privado `neutro`, Escolhido `info`, Escondido `aviso` (com o motivo no `title`), Sem foto `neutro`, "2 denúncias"
+  `aviso`; "foto de 01/12"; ações à direita (`Botao` pequenos): "Escolher"/"Tirar da escolha" (`Star`), "Esconder" (`EyeOff`, abre `Confirmar` com
+  campo de motivo obrigatório, 5 a 200, texto "O dono vê este motivo.") / "Mostrar de novo" (`Eye`), "Visitar" (`/admin/quarto/vitrine/ver/<user>`),
+  "Ficha" (`/admin/users/<id>`). Resposta de cada ação em `Aviso` no topo. Em 390 px a linha quebra: foto e dono em cima, selos, ações embaixo.
+- Vazio: `Vazio` "Nenhum quarto de usuário ainda. Eles aparecem quando alguém salvar o próprio quarto (ou você, pela prévia na ficha)."
+
+**`/admin/denuncias`:** `Cabecalho` "Denúncias", desc "O que a comunidade denunciou. Hoje: quartos otaku."; abas Abertas (n) · Resolvidas ·
+Descartadas; um `Cartao` por alvo: foto 96 × 72 + "Quarto de <nome>" (link "Visitar") + selo do estado do quarto; lista das denúncias (motivo em
+`font-semibold`, nota em `text-ink-soft [overflow-wrap:anywhere]`, "por @quem" com link para a ficha, data); ações "Esconder o quarto" (primário,
+mesmo `Confirmar` com motivo) e "Descartar" (secundário). Vazio: `Vazio` "Nenhuma denúncia aberta. Tudo em paz."
+
+**Reuso:** `Palco`, `Sobreposicao`, `BotaoPalco` (`~/components/mundo/Palco`), `Quarto3D` (+ `somenteVer`), `Cena` (`foto`), molde do `Retrato3D`,
+`CabecalhoMundo`, `Fechado`, `FaixaPrevia` (estilo da `FaixaPreviaVitrine`), `Notice` (`~/components/form`), kit do painel
+(`~/components/admin/ui`), `usuarioParaPrevia`, `dadosDoQuartoUsuario`, `saveOwnMedia`/`isImageBytes`/`MediaError`, `site.url` (`app/lib/site.ts`).
+
+**Critério de pronto (visual)**
+
+- 1440 px, claro e escuro: visita com faixa (retrato, "Quarto de …", Curtir vermelho quando curtido), palco subindo sobre a faixa, "Mais quartos"
+  em 4 colunas; vitrine com "Escolhidos pela equipe" 2 × 2, abas em pílula e grade de 4 colunas com fotos no céu roxo.
+- 390 px: faixa da visita com Curtir + 2 ícones numa linha, palco ~64% da altura, etiqueta do móvel sem cobrir os botões de baixo; vitrine em 2
+  colunas e destaques em faixa que rola de lado **dentro** da seção; nenhuma rolagem lateral da página.
+- Curtir: o coração pula, o número muda na hora; recarregar mantém. Dono nunca vê Curtir nem "⋯".
+- Quarto privado/escondido/inexistente para os outros: a mesma página "não está aberto para visitas" (404).
+- Prévia: faixa amarela em cima e, abaixo, exatamente a tela pública.
+
+#### Arquivos afetados (entrega 6)
+
+Novos: `db/migrations/026_mundo_vitrine.sql`; `app/lib/mundo/vitrine.ts`; `tests/mundo-vitrine.test.ts`; `app/server/mundo/social.server.ts`,
+`foto-lugar.server.ts`; `app/components/mundo/3d/FotoQuarto3D.tsx`; `app/components/mundo/visita/CabecalhoVisita.tsx`, `VisitaQuarto.tsx`,
+`BotaoCurtir.tsx`, `Compartilhar.tsx`, `DenunciarQuarto.tsx`, `QuartoIndisponivel.tsx`, `CartaoQuarto.tsx`, `VitrineQuartos.tsx`;
+`app/components/mundo/usuario/CartaoVisitas.tsx`; `app/components/admin/FaixaPreviaVitrine.tsx`; `app/routes/quartos.tsx`, `quarto-visita.tsx`,
+`quarto-foto.ts`; `app/routes/admin/quarto-vitrine.tsx`, `vitrine-ver.tsx`, `vitrine-visita.tsx`, `usuario-quarto-foto.ts`, `denuncias.tsx`.
+
+Alterados: `app/components/mundo/3d/Quarto3D.tsx` (`somenteVer`); `app/components/mundo/EditorLugar.tsx` (`usuario.fotoAcao`);
+`app/components/mundo/usuario/QuartoDoUsuario.tsx`, `CabecalhoMundo.tsx`, `Fechado.tsx`, `AvatarDoUsuario.tsx` (aba Vitrine);
+`app/components/admin/FaixaPrevia.tsx`; `app/server/mundo/editor-lugar.server.ts`; `app/routes/admin/quarto-imagem.ts`, `quarto.tsx`, `usuario.tsx`,
+`usuario-quarto.tsx`; `app/routes/quarto.tsx`, `quarto-avatar.tsx`; `app/routes.ts`; `app/lib/admin-nav.ts`; `server-app.js`; `docs/README.md`,
+`docs/decisoes.md`, `docs/banco-de-dados.md`, `docs/enderecos.md`, `docs/plano-contas-fase2.md`.
+
+#### Riscos e cuidados (entrega 6)
+
+- **Cache:** o commit em que `quarto-visita.tsx`/`quartos.tsx` passam a ler viewer **tem** que trazer a regex nova do `server-app.js` (passo 107).
+  Conferir `curl -sI` com e sem `.data`: `/quartos`, `/quartos.data`, `/u/x/quarto`, `/u/x/quarto.data` → `Cache-Control: no-store` e `X-Robots-Tag`.
+  Atenção: a regex de `/quartos` precisa de `quartos` na lista (a de `quarto` não casa com ela).
+- **Vazar dados:** o id (UUID) do dono, e-mail e status nunca vão para a página; a visita trabalha só com `username`. As actions resolvem o quarto
+  pelo `:username` da URL e o usuário pela sessão (público) ou pelo `?como` (prévia, com `requireAdmin` **no loader e no action**, porque o `.data`
+  é pedido direto ao navegar).
+- **Privacidade por resposta igual:** privado, escondido, conta suspensa e `@` inexistente dão **a mesma** resposta 404 com o mesmo texto e o mesmo
+  tempo (sem consulta extra só num dos casos que dê para medir).
+- **`updated_at` do lugar:** destacar, esconder, mostrar e foto usam `updated_at = updated_at` para não fingir que o dono salvou. A aba "Novos" usa
+  `thumb_at`, nunca `updated_at`.
+- **GPU no celular:** a foto abre um segundo contexto WebGL por ~1 s depois de salvar. Se o contexto cair, a foto é pulada em silêncio (o quarto já
+  foi salvo). O debounce evita uma foto por clique. Fotos antigas ficam em `/media/mundo` (anotar para a limpeza de mídias, como os retratos).
+- **`somenteVer` não pode quebrar o editor:** a prop só desliga coisas; conferir que `/admin/quarto/teste`, um modelo e a prévia do Meu quarto
+  continuam iguais (decorar, passear, arrastar).
+- **Curtidas e o login fechado:** hoje ninguém curte de verdade; as curtidas da prévia são de contas reais importadas. Antes da B5, **apagar as
+  curtidas e denúncias de teste** (`DELETE FROM place_likes; DELETE FROM reports WHERE target_type = 'quarto';`) ou deixar (pergunta 5).
+- **`VISITAS_ABERTAS` esquecido:** a B5 precisa virar a constante; anotado no plano das contas (passo 124).
+- **Denúncia como arma:** nada é automático; denúncia só vira ação quando a equipe decide.
+- **Migration 026 imutável depois de aplicada**; ajustes viram 027. Aplicada no deploy, conferida no log do Coolify.
+- **`npm run build` antes do push**; Vitest a partir de `C:\` maiúsculo.
+
+#### Como verificar (entrega 6)
+
+- `npm test` (`C:\` maiúsculo): `mundo-vitrine`, `mundo-posse` e os testes antigos do mundo verdes; `npm run typecheck`; `npm run build`.
+- Fatia A: `SHOW CREATE TABLE`; salvar um quarto-modelo continua gerando a foto (a função extraída).
+- Fatia B: passo 101. Fatia C: passo 109. Fatia D: passo 113. Fatia E: passos 118 e 119. Fatia F: passo 122.
+- Manifesto (`build/client/.vite/manifest.json`): os chunks de `routes/quartos`, `routes/quarto-visita` e `routes/admin/quarto-vitrine` não
+  importam o three diretamente (só por `dynamicImports`).
+- Nenhum sitemap lista `/quartos` nem `/u/`.
+- 390 e 1440 px, claro e escuro, em todas as telas novas, na ficha e no Meu quarto.
+
+#### Perguntas em aberto (entrega 6)
+
+Nenhuma bloqueia; sem resposta, o executor segue com a recomendada.
+
+1. **Padrão de privacidade do quarto:** (a) **público** (**recomendado**: o quarto só existe se a pessoa entrar e montar; a vitrine precisa de
+   gente; o dono muda com um clique) ou (b) privado até a pessoa liberar?
+2. **O visitante:** (a) **só olha, com o boneco do dono acenando, e toca nos móveis para ver o nome** (**recomendado**) ou (b) passeia com o próprio
+   boneco no quarto dos outros (vira assunto da entrega 8)?
+3. **Critério da vitrine:** (a) **escolhidos pela equipe + abas Em alta (7 dias), Mais curtidos e Novos** (**recomendado**) ou (b) só a escolha da
+   equipe, sem ranking por curtidas?
+4. **SEO:** (a) **`noindex` na vitrine e nas visitas, com Open Graph para compartilhar** (**recomendado** no começo) ou (b) indexar a vitrine
+   `/quartos` desde já (entraria no sitemap)?
+5. **Curtidas e denúncias feitas na prévia (como usuários reais):** (a) **apagar tudo na B5, antes de abrir** (**recomendado**: a vitrine abre
+   limpa) ou (b) manter?
 
 ### Kit otaku de móveis (passo 5)
 

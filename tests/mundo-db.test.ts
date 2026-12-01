@@ -13,6 +13,7 @@ import { itensParaUsuario } from "~/server/mundo/catalogo.server";
 import { lookPadrao, vestir } from "~/lib/mundo/avatar";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
+import { curtir, dadosDaVisita, denunciar, descurtir, destacar, esconder, listarDenuncias, listarQuartosAdmin, listarVitrine, mostrar, mudarVisibilidade, resolverDenuncias, resumoSocial, salvarFotoDoQuarto } from "~/server/mundo/social.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 
@@ -247,5 +248,76 @@ describe("mundo do usuário", () => {
     expect(r.boneco?.faceUrl).toBe("/media/mundo/rosto.webp");
     expect(r.quarto).toMatchObject({ w: 10, pecas: 2 });
     expect(r.inventario.map((i) => i.qty)).toEqual([1]);
+  });
+});
+
+describe("visitas, curtidas e vitrine (entrega 6)", () => {
+  const A = "11111111-2222-3333-4444-555555555555"; // sakura, já tem quarto
+  const B = "22222222-2222-3333-4444-555555555555";
+  const pecas = (item: number, n: number) => Array.from({ length: n }, (_, i) => ({ item, surface: "chao" as const, x: (i % 5) * 2, y: Math.floor(i / 5) * 2, rot: 0, variant: 0 }));
+
+  it("visita, curtida única, dono não curte, privado some", async () => {
+    await exec("INSERT INTO users (id, email) VALUES (?, 'b@b.c')", [B]);
+    await exec("INSERT INTO profiles (id, username, display_name) VALUES (?, 'naruto', 'Naruto')", [B]);
+    const v = await dadosDaVisita("SAKURA", B);
+    expect(v).toMatchObject({ ehDono: false, curtidas: 0, curtiu: false, dono: { username: "sakura" } });
+    expect(JSON.stringify(v)).not.toContain(A);
+    expect(await curtir("sakura", B)).toEqual({ ok: true, curtidas: 1, curtiu: true });
+    expect(await curtir("sakura", B)).toEqual({ ok: true, curtidas: 1, curtiu: true });
+    expect(await curtir("sakura", A)).toMatchObject({ ok: false });
+    expect((await dadosDaVisita("sakura", B))?.curtiu).toBe(true);
+    expect(await descurtir("sakura", B)).toEqual({ ok: true, curtidas: 0, curtiu: false });
+    await mudarVisibilidade(A, "privado");
+    expect(await dadosDaVisita("sakura", B)).toBeNull();
+    expect(await dadosDaVisita("sakura", A)).toMatchObject({ ehDono: true, visibility: "privado" });
+    expect(await curtir("sakura", B)).toMatchObject({ ok: false });
+    await mudarVisibilidade(A, "publico");
+    expect(await dadosDaVisita("ninguem", B)).toBeNull();
+  });
+
+  it("vitrine: foto e 5 peças; esconder tira; foto recente recusada", async () => {
+    const cama = Number((await query<{ id: number }>("SELECT id FROM world_items WHERE slug = 'cama-onigiri'"))[0].id);
+    const q = await obterQuartoDoUsuario(A);
+    expect((await listarVitrine({ aba: "novos", pagina: 1 })).itens).toHaveLength(0);
+    expect(await salvarFotoDoQuarto(A, "/media/mundo/q.webp")).toBe(true);
+    expect(await salvarFotoDoQuarto(A, "/media/mundo/q2.webp")).toBe(false);
+    expect((await listarVitrine({ aba: "novos", pagina: 1 })).itens).toHaveLength(0); // poucas peças
+    await exec("DELETE FROM place_pieces WHERE place_id = ?", [q!.id]);
+    for (const p of pecas(cama, 1)) await exec("INSERT INTO place_pieces (place_id, item_id, surface, x, y, rot, variant) VALUES (?, ?, 'chao', ?, ?, 0, 0)", [q!.id, p.item, p.x, p.y]);
+    for (let i = 0; i < 4; i++) await exec("INSERT INTO place_pieces (place_id, item_id, surface, x, y, rot, variant) VALUES (?, ?, 'chao', ?, 8, 0, 0)", [q!.id, cama, i * 2]);
+    expect((await listarVitrine({ aba: "novos", pagina: 1 })).itens.map((c) => c.username)).toEqual(["sakura"]);
+    expect((await listarVitrine({ aba: "em-alta", pagina: 1 })).itens).toHaveLength(0);
+    await curtir("sakura", B);
+    expect((await listarVitrine({ aba: "em-alta", pagina: 1 })).itens[0]).toMatchObject({ username: "sakura", curtidas: 1, semana: 1 });
+    expect(await destacar(q!.id, true)).toBe(true);
+    expect((await listarVitrine({ aba: "novos", pagina: 1 })).destaques).toHaveLength(1);
+    expect(await esconder(q!.id, "ok")).toMatchObject({ ok: false });
+    expect(await esconder(q!.id, "Palavrão com os pufes")).toEqual({ ok: true });
+    expect((await listarVitrine({ aba: "novos", pagina: 1 })).itens).toHaveLength(0);
+    expect(await dadosDaVisita("sakura", B)).toBeNull();
+    expect((await dadosDaVisita("sakura", A))?.escondido).toEqual({ motivo: "Palavrão com os pufes" });
+    expect((await resumoSocial(A))?.naVitrine).toBe(false);
+    const adm = await listarQuartosAdmin({ filtro: "escondidos", busca: "" });
+    expect(adm.itens.map((i) => i.username)).toEqual(["sakura"]);
+    expect(adm.contagem).toMatchObject({ todos: 1, escondidos: 1, destaques: 1 });
+    expect(await mostrar(q!.id)).toBe(true);
+    expect((await resumoSocial(A))?.naVitrine).toBe(true);
+    const log = await query<{ action: string }>("SELECT action FROM admin_log WHERE target_user_id = ? ORDER BY id", [A]);
+    expect(log.map((l) => l.action)).toEqual(["quarto_destacar", "quarto_esconder", "quarto_mostrar"]);
+  });
+
+  it("denúncia: uma por usuário, resolvida em grupo", async () => {
+    const q = await obterQuartoDoUsuario(A);
+    expect(await denunciar("sakura", B, "outro", "")).toMatchObject({ ok: false });
+    expect(await denunciar("sakura", B, "ofensivo", "")).toEqual({ ok: true, msg: "Obrigado! A equipe vai olhar." });
+    expect(await denunciar("sakura", B, "ofensivo", "")).toMatchObject({ ok: false, msg: "Você já denunciou este quarto. A equipe vai olhar." });
+    expect(await denunciar("sakura", A, "ofensivo", "")).toMatchObject({ ok: false });
+    const d = await listarDenuncias("aberta");
+    expect(d.grupos).toHaveLength(1);
+    expect(d.grupos[0].denuncias[0].por.username).toBe("naruto");
+    expect((await listarQuartosAdmin({ filtro: "denunciados", busca: "" })).itens).toHaveLength(1);
+    expect(await resolverDenuncias(q!.id, "descartada")).toBe(1);
+    expect((await listarDenuncias("aberta")).grupos).toHaveLength(0);
+    expect((await listarDenuncias("descartada")).contagem.descartada).toBe(1);
   });
 });

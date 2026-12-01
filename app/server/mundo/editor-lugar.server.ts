@@ -2,6 +2,7 @@
 // nele, as roupas e o boneco de teste. docs/plano-quarto-otaku.md, entrega 4 (fatia B).
 import type { DadosEditor, Movel } from "~/components/mundo/EditorLugar";
 import { lerCelulasTampo } from "~/lib/mundo/tampo";
+import type { Look } from "~/lib/mundo/avatar";
 import { obterBonecoTeste } from "./avatares.server";
 import { itensParaTeste, itensParaUsuario, obterItem, type ItemMundo } from "./catalogo.server";
 import { obterBonecoDoUsuario } from "./avatares.server";
@@ -46,4 +47,18 @@ export async function dadosDoQuartoUsuario(userId: string, lugar: LugarSalvo): P
     boneco: { look: boneco.look, version: boneco.version },
     qtd: Object.fromEntries(moveis.map((m) => [m.id, m.qtd])),
   };
+}
+
+/** Móveis usados num lugar, para só desenhar (qualquer status; a visita não tem gaveta). `starter` = item do kit inicial. Entrega 6. */
+export async function itensDoLugar(ids: number[]): Promise<(Movel & { starter: boolean })[]> {
+  const unicos = [...new Set(ids)];
+  const itens = (await Promise.all(unicos.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "movel");
+  return itens.map((i) => ({ ...paraMovel(i), starter: i.starter }));
+}
+
+/** Roupas vestidas num visual (só para desenhar o boneco). Entrega 6. */
+export async function vestiveisDoLook(look: Look): Promise<DadosEditor["vestiveis"]> {
+  const ids = [...new Set(Object.values(look.slots).flatMap((p) => (p ? [p.item] : [])))];
+  const itens = (await Promise.all(ids.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "vestivel");
+  return itens.map((v) => ({ id: v.id, slot: v.slot, freeColors: v.freeColors, model: v.model }));
 }

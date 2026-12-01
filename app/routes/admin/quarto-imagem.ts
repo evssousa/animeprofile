@@ -8,6 +8,7 @@ import { isImageBytes, MediaError, saveOwnMedia } from "~/server/content/media-i
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { salvarMiniatura } from "~/server/mundo/catalogo.server";
 import { salvarFotoLugar } from "~/server/mundo/lugares.server";
+import { processarFotoLugar } from "~/server/mundo/foto-lugar.server";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -35,9 +36,7 @@ export async function action({ request }: Route.ActionArgs) {
     let url: string;
     if (tipo === "lugar") {
       // foto do quarto-modelo: 960 px (e 640 px), transparente em volta do quarto
-      const principal = await sharp(bytes).resize({ width: 960, height: 960, fit: "inside", withoutEnlargement: true }).webp({ quality: 82, alphaQuality: 85 }).toBuffer();
-      const mini = await sharp(bytes).resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: true }).webp({ quality: 78, alphaQuality: 80 }).toBuffer();
-      url = await saveOwnMedia("mundo", chave, principal, mini);
+      url = await processarFotoLugar(bytes);
       if (!id || !(await salvarFotoLugar(id, url))) return falha("Quarto-modelo não encontrado.", 404);
     } else if (tipo === "miniatura") {
       const principal = await sharp(bytes).resize({ width: 512, height: 512, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 85, alphaQuality: 90 }).toBuffer();
