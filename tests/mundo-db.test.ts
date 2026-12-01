@@ -9,7 +9,8 @@ import { apagarModelo, copiarLugar, criarModelo, listarModelos, mudarStatusModel
 import { ESTILO_PADRAO } from "~/lib/mundo/lugar";
 import { criarQuartoDoUsuario, darItem, inventarioDoUsuario, obterQuartoDoUsuario, opcoesIniciais, resumoMundo, salvarQuartoDoUsuario, tirarItem, usuarioParaPrevia } from "~/server/mundo/usuario.server";
 import { obterBonecoDoUsuario, salvarBonecoDoUsuario, salvarRostoDoUsuario } from "~/server/mundo/avatares.server";
-import { itensParaUsuario } from "~/server/mundo/catalogo.server";
+import { atualizarKit, contarKitAntigo, itensParaUsuario, modeloDoKit } from "~/server/mundo/catalogo.server";
+import { KIT_VESTIVEIS_V1 } from "~/lib/mundo/kit-vestiveis-v1";
 import { lookPadrao, vestir } from "~/lib/mundo/avatar";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
@@ -319,5 +320,28 @@ describe("visitas, curtidas e vitrine (entrega 6)", () => {
     expect(await resolverDenuncias(q!.id, "descartada")).toBe(1);
     expect((await listarDenuncias("aberta")).grupos).toHaveLength(0);
     expect((await listarDenuncias("descartada")).contagem.descartada).toBe(1);
+  });
+});
+
+describe("atualizar kit para o visual do QG", () => {
+  it("troca só o que está como o kit antigo; editados ficam até forçar", async () => {
+    const v1 = (slug: string) => JSON.stringify(KIT_VESTIVEIS_V1.find((k) => k.slug === slug)!.model);
+    await exec("UPDATE world_items SET model = ?, thumb_url = '/media/mundo/x.webp' WHERE slug = 'camiseta'", [v1("camiseta")]);
+    await exec("UPDATE world_items SET model = ? WHERE slug = 'shorts'", [v1("shorts")]);
+    const editado = { ...KIT_VESTIVEIS_V1.find((k) => k.slug === "tenis")!.model, variantes: [{ nome: "Mudado", cor1: "#123456", cor2: "#ffffff" }] };
+    await exec("UPDATE world_items SET model = ? WHERE slug = 'tenis'", [JSON.stringify(editado)]);
+    expect(await contarKitAntigo("vestivel")).toBe(2);
+    expect(await contarKitAntigo("movel")).toBe(0);
+    const r = await atualizarKit("vestivel");
+    expect(r.trocados).toBe(2);
+    expect(r.editados.map((e) => e.slug)).toEqual(["tenis"]);
+    expect(r.jaNovos).toBe(KIT_VESTIVEIS.length - 3);
+    const [cam] = await query<{ model: string; thumb_url: string | null }>("SELECT model, thumb_url FROM world_items WHERE slug = 'camiseta'");
+    expect(cam.thumb_url).toBeNull();
+    expect(JSON.parse(cam.model).partes[0].f).toBe("caixa");
+    expect((await atualizarKit("vestivel", true)).trocados).toBe(1);
+    expect(await contarKitAntigo("vestivel")).toBe(0);
+    expect(modeloDoKit("camiseta")).toEqual(KIT_VESTIVEIS.find((k) => k.slug === "camiseta")!.model);
+    expect(modeloDoKit("nao-existe")).toBeNull();
   });
 });

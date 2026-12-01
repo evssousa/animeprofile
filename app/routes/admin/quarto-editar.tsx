@@ -16,7 +16,7 @@ import { ossoPadrao, problemaDaRoupa } from "~/lib/mundo/avatar";
 import { escreverCelulasTampo, lerCelulasTampo, problemaDoTampo } from "~/lib/mundo/tampo";
 import type { Anim } from "~/lib/mundo/animacoes";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { duplicarItem, obterItem, salvarItem, type ItemMundo } from "~/server/mundo/catalogo.server";
+import { duplicarItem, modeloDoKit, obterItem, salvarItem, type ItemMundo } from "~/server/mundo/catalogo.server";
 
 const Montador3D = lazy(() => import("~/components/mundo/3d/Montador3D"));
 
@@ -51,12 +51,15 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
   if (!params.id) {
     const tipo = new URL(request.url).searchParams.get("tipo");
-    return { item: null, roupa: tipo === "vestivel" };
+    return { item: null, roupa: tipo === "vestivel", desenhoKit: null };
   }
   const id = Number(params.id);
   const item = Number.isInteger(id) && id > 0 ? await obterItem(id).catch(() => null) : null;
   if (!item) throw data("Item não encontrado", { status: 404 });
-  return { item, roupa: item.kind === "vestivel" };
+  // item do kit com desenho diferente do kit novo (visual do QG): o montador oferece "Usar o desenho do kit"
+  const doKit = item.format === "partes" ? modeloDoKit(item.slug) : null;
+  const desenhoKit = doKit && JSON.stringify(doKit) !== JSON.stringify(item.model) ? doKit : null;
+  return { item, roupa: item.kind === "vestivel", desenhoKit };
 }
 
 type Resp = { ok: boolean; msg: string; id?: number };
@@ -158,6 +161,7 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
   const [salvoEm, setSalvoEm] = useState<string | null>(null);
   const [erroFoto, setErroFoto] = useState(false);
   const [slugManual, setSlugManual] = useState(Boolean(inicial));
+  const [usarKit, setUsarKit] = useState(false);
   const controle = useRef<ControleCena>(null);
   const salvar = useFetcher<Resp>();
   const dup = useFetcher<Resp>();
@@ -498,11 +502,29 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
               </dup.Form>
             </>
           )}
+          {loaderData.desenhoKit && JSON.stringify(modelo) !== JSON.stringify(loaderData.desenhoKit) && (
+            <Botao icone={RefreshCw} onClick={() => setUsarKit(true)}>Usar o desenho do kit</Botao>
+          )}
           <Botao href={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"}>Voltar</Botao>
           <span className="ml-auto text-[0.8rem] text-ink-soft">{sujo ? <Selo tom="aviso">Alterações não salvas</Selo> : salvoEm ? `Salvo às ${salvoEm}` : "Ctrl+S salva"}</span>
         </div>
       </div>
 
+      <Confirmar
+        aberto={usarKit}
+        titulo="Usar o desenho do kit?"
+        texto="As partes deste item voltam a ser as do kit (visual do QG, de blocos). Depois é só salvar; a miniatura é refeita."
+        botao="Usar o desenho do kit"
+        tom="primario"
+        onConfirmar={() => {
+          const k = loaderData.desenhoKit;
+          setUsarKit(false);
+          if (!k) return;
+          setSel(null);
+          mudarModelo(() => k);
+        }}
+        onCancelar={() => setUsarKit(false)}
+      />
       <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças deste item se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
     </div>
   );

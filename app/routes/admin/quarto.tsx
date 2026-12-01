@@ -3,13 +3,13 @@
 // Miniaturas que faltam são fotografadas no navegador (3D por lazy). docs/plano-quarto-otaku.md, Tela 1.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Form, Link, useFetcher, useRevalidator, useSearchParams } from "react-router";
-import { Camera, Coins, LayoutGrid, Copy, Download, EyeOff, Gem, Home, Loader2, MoreVertical, Pencil, Plus, Search, Shirt, ShoppingBag, Sofa, Trash2 } from "lucide-react";
+import { Camera, Coins, LayoutGrid, Copy, Download, EyeOff, Gem, Home, Loader2, MoreVertical, Pencil, Plus, RefreshCw, Search, Shirt, ShoppingBag, Sofa, Trash2 } from "lucide-react";
 import type { Route } from "./+types/quarto";
 import { Abas, Aviso, Botao, Cabecalho, Confirmar, Selo, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, SLOTS, rotuloCategoria, rotuloColecao, rotuloSlot, type StatusItem } from "~/lib/mundo/categorias";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { apagarItem, duplicarItem, importarKitMoveis, importarKitVestiveis, listarItens, mudarStatus, type ItemMundo, type TipoItem } from "~/server/mundo/catalogo.server";
+import { apagarItem, atualizarKit, contarKitAntigo, duplicarItem, importarKitMoveis, importarKitVestiveis, listarItens, mudarStatus, type ItemMundo, type TipoItem } from "~/server/mundo/catalogo.server";
 import type { ItemParaFoto } from "~/components/mundo/3d/Fotografo3D";
 
 export const meta = () => adminMeta("Quarto otaku");
@@ -29,15 +29,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   const colecao = sp.get("col") ?? "";
   const q = (sp.get("q") ?? "").slice(0, 60);
   try {
-    const r = await listarItens({ tipo, status, categoria: categoria || undefined, colecao: colecao || undefined, q, pequenos });
-    return { erro: false as const, tipo, status, categoria, colecao, q, pequenos, ...r };
+    const [r, kitAntigo] = await Promise.all([listarItens({ tipo, status, categoria: categoria || undefined, colecao: colecao || undefined, q, pequenos }), contarKitAntigo(tipo)]);
+    return { erro: false as const, tipo, status, categoria, colecao, q, pequenos, kitAntigo, ...r };
   } catch (e) {
     console.error(`[quarto] não consegui listar: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
-    return { erro: true as const, tipo, status, categoria, colecao, q, pequenos, itens: [] as ItemMundo[], contagem: { todos: 0, draft: 0, active: 0, hidden: 0 }, porTipo: { movel: 0, vestivel: 0 } };
+    return { erro: true as const, tipo, status, categoria, colecao, q, pequenos, kitAntigo: 0, itens: [] as ItemMundo[], contagem: { todos: 0, draft: 0, active: 0, hidden: 0 }, porTipo: { movel: 0, vestivel: 0 } };
   }
 }
 
-type Resp = { ok: boolean; msg: string; novos?: number };
+type Resp = { ok: boolean; msg: string; novos?: number; editados?: { slug: string; name: string }[] };
 
 export async function action({ request }: Route.ActionArgs): Promise<Resp> {
   await requireAdmin(request);
@@ -53,6 +53,16 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp> {
         }
         const n = await importarKitMoveis();
         return { ok: true, novos: n, msg: n ? `${n} móveis do kit entraram no catálogo.` : "0 novos: o kit já está todo no catálogo." };
+      }
+      case "atualizar-kit": {
+        // visual do QG: troca o desenho dos itens do kit que ainda estão como o kit antigo (docs/plano-quarto-visual-qg.md)
+        const tipo: TipoItem = f.get("tipo") === "vestivel" ? "vestivel" : "movel";
+        const r = await atualizarKit(tipo, f.get("forcar") === "1");
+        console.log(`[quarto] atualizar kit (${tipo}): ${r.trocados} trocados, ${r.jaNovos} já novos, ${r.editados.length} editados`);
+        const msg = r.trocados
+          ? `${r.trocados} ${r.trocados === 1 ? "item trocado" : "itens trocados"} pelo desenho novo; as miniaturas estão sendo refeitas.`
+          : `0 trocados: ${r.jaNovos} já estão com o desenho novo.`;
+        return { ok: true, msg, novos: r.trocados, editados: r.editados };
       }
       case "duplicar": {
         const novo = await duplicarItem(id);
@@ -102,6 +112,8 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
   const [fotografando, setFotografando] = useState<ItemParaFoto[] | null>(null);
   const [feitas, setFeitas] = useState(0);
   const importou = useRef(false);
+  const [forcar, setForcar] = useState(false);
+  const filtradoKit = Boolean(sp.get("q") || sp.get("cat") || sp.get("col") || sp.get("pequenos") || (sp.get("status") && sp.get("status") !== "todos"));
 
   const comecarFotos = useCallback(() => {
     setFeitas(0);
@@ -161,6 +173,43 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
 
       {d.erro && <Aviso tom="erro">Não consegui ler o catálogo agora. Se a migration 023 ainda não rodou, ela entra no próximo deploy.</Aviso>}
       {kit.data && <Aviso tom={kit.data.ok ? "ok" : "erro"}>{kit.data.msg}</Aviso>}
+      {kit.data?.editados && kit.data.editados.length > 0 && (
+        <Aviso tom="aviso">
+          <span>
+            Estes você mudou no montador e não foram trocados: {kit.data.editados.map((e) => e.name).join(", ")}.{" "}
+            <button type="button" onClick={() => setForcar(true)} className="font-semibold underline">
+              Trocar também estes
+            </button>
+          </span>
+        </Aviso>
+      )}
+      {d.kitAntigo > 0 && !filtradoKit && (
+        <Aviso tom="info">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span>
+              {d.kitAntigo} {d.kitAntigo === 1 ? "item do kit ainda está" : "itens do kit ainda estão"} com o desenho antigo (arredondado). O visual novo é o do QG, de blocos.
+            </span>
+            <kit.Form method="post">
+              <input type="hidden" name="intent" value="atualizar-kit" />
+              <input type="hidden" name="tipo" value={d.tipo} />
+              <Botao icone={RefreshCw} ocupado={kit.state !== "idle"} type="submit" className="!h-8">
+                Atualizar kit para o visual novo
+              </Botao>
+            </kit.Form>
+          </span>
+        </Aviso>
+      )}
+      <Confirmar
+        aberto={forcar}
+        titulo="Trocar também os que você mudou?"
+        texto="Você perde as mudanças feitas no montador nesses itens. Ids, variantes e preços continuam iguais."
+        botao="Trocar pelo desenho do kit"
+        onConfirmar={() => {
+          setForcar(false);
+          kit.submit({ intent: "atualizar-kit", tipo: d.tipo, forcar: "1" }, { method: "post" });
+        }}
+        onCancelar={() => setForcar(false)}
+      />
 
       {fotografando ? (
         <Aviso tom="info">

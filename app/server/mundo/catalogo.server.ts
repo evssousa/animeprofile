@@ -5,6 +5,8 @@ import { exec, query, tx } from "~/server/db.server";
 import { CATEGORIAS_MOVEL, COLECOES, SLOTS, STATUS_ITEM, type StatusItem } from "~/lib/mundo/categorias";
 import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
+import { KIT_VESTIVEIS_V1 } from "~/lib/mundo/kit-vestiveis-v1";
+import { KIT_MOVEIS_V1, MODELOS_ANTIGOS_EXTRA } from "~/lib/mundo/kit-moveis-v1";
 import { problemaDaRoupa } from "~/lib/mundo/avatar";
 import { problemaDoTampo } from "~/lib/mundo/tampo";
 import type { InfoPosse } from "~/lib/mundo/posse";
@@ -300,6 +302,74 @@ export async function importarKitVestiveis(): Promise<number> {
     novos++;
   }
   return novos;
+}
+
+// ---------- Visual do QG: trocar o desenho do kit já importado (docs/plano-quarto-visual-qg.md, fatias D e E) ----------
+
+/** Kit novo (blocos) e o antigo congelado, por tipo (com versões ainda mais antigas que podem estar na produção). */
+const KITS: Record<TipoItem, { novo: { slug: string; model: Modelo }[]; v1: { slug: string; model: Modelo }[]; extras?: Record<string, Modelo[]> }> = {
+  vestivel: { novo: KIT_VESTIVEIS, v1: KIT_VESTIVEIS_V1 },
+  movel: { novo: KIT_MOVEIS, v1: KIT_MOVEIS_V1, extras: MODELOS_ANTIGOS_EXTRA },
+};
+
+/** Textos do desenho antigo de cada slug (o do kit congelado e os extras). */
+function antigosDe(tipo: TipoItem): Map<string, Set<string>> {
+  const { v1, extras } = KITS[tipo];
+  const m = new Map(v1.map((k) => [k.slug, new Set([JSON.stringify(k.model)])]));
+  for (const [slug, lista] of Object.entries(extras ?? {})) for (const mod of lista) m.get(slug)?.add(JSON.stringify(mod));
+  return m;
+}
+
+/** Texto do modelo normalizado (o salvo pode ter outro espaçamento). */
+function textoModelo(t: string): string | null {
+  try {
+    return JSON.stringify(JSON.parse(t));
+  } catch {
+    return null;
+  }
+}
+
+/** Desenho do kit novo de um slug (para o "Usar o desenho do kit" do montador), ou null se não é do kit. */
+export function modeloDoKit(slug: string): Modelo | null {
+  for (const k of Object.values(KITS)) {
+    const i = k.novo.find((x) => x.slug === slug);
+    if (i) return i.model;
+  }
+  return null;
+}
+
+/** Quantos itens do kit de um tipo ainda estão com o desenho antigo (iguais ao kit congelado). */
+export async function contarKitAntigo(tipo: TipoItem): Promise<number> {
+  const linhas = await query<{ slug: string; model: string }>("SELECT slug, model FROM world_items WHERE kind = ? AND format = 'partes'", [tipo]);
+  const antigo = antigosDe(tipo);
+  return linhas.filter((l) => antigo.get(l.slug)?.has(textoModelo(l.model) ?? "")).length;
+}
+
+export type ResultadoAtualizarKit = { trocados: number; jaNovos: number; editados: { slug: string; name: string }[] };
+
+/** Troca o desenho dos itens do kit que estão iguais ao kit antigo (ou todos, com `forcar`) e apaga a miniatura deles
+ * (o "Tirar miniaturas" refaz). Ids, variantes e o resto ficam: quartos, looks e inventários continuam valendo. */
+export async function atualizarKit(tipo: TipoItem, forcar = false): Promise<ResultadoAtualizarKit> {
+  const { novo } = KITS[tipo];
+  const antigo = antigosDe(tipo);
+  const linhas = await query<{ id: number; slug: string; name: string; model: string; format: string }>("SELECT id, slug, name, model, format FROM world_items WHERE kind = ?", [tipo]);
+  const porSlug = new Map(linhas.map((l) => [l.slug, l]));
+  const out: ResultadoAtualizarKit = { trocados: 0, jaNovos: 0, editados: [] };
+  for (const k of novo) {
+    const l = porSlug.get(k.slug);
+    if (!l || l.format !== "partes") continue;
+    const atual = textoModelo(l.model);
+    const desenho = JSON.stringify(k.model);
+    if (atual === desenho) {
+      out.jaNovos++;
+      continue;
+    }
+    if (forcar || antigo.get(k.slug)?.has(atual ?? "")) {
+      await exec("UPDATE world_items SET model = ?, thumb_url = NULL WHERE id = ?", [desenho, l.id]);
+      out.trocados++;
+    } else out.editados.push({ slug: k.slug, name: l.name });
+  }
+  return out;
 }
 
 /** Itens que o usuário pode usar: kit inicial ativo (sem limite: `qtd` null) e os do inventário dele (com a `qtd`). */

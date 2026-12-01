@@ -422,6 +422,9 @@ frente dela ficava no mesmo plano da frente da cabeça e "piscava"); `normalBias
 
 ### Fatia C: formato e montador (passos 17 a 21)
 
+**Feita em 2026-12-01.** O "Usar o desenho do kit" (passo 20) saiu na fatia D (precisa do kit novo). Os rótulos das formas: "Bloco" (caixa),
+"Imagem (plano)"; o `+ Parte` tem 4 botões e o `<details>` "Mais formas (arredondadas)".
+
 17. **`modelo.ts`:** `cunha` no fim de `FORMAS`; campo `n` (3 a 32) na parte; testes (cunha válida; `n` 2 recusado; `n` em caixa ignorado).
 18. **`formas.ts`:** geometria da `cunha` (seção "Formas") e `n` em cilindro e cone (padrão 24).
 19. **`app/routes/admin/quarto-editar.tsx`:** "+ Parte" com os 4 botões e "Mais formas (arredondadas)"; "Lados"; esconder "Arredondado" (salvo
@@ -433,6 +436,14 @@ frente dela ficava no mesmo plano da frente da cabeça e "piscava"); `normalBias
     apagar o rascunho. Testes, typecheck, build, commit e push.
 
 ### Fatia D: roupas em blocos + "Atualizar kit" (passos 22 a 27)
+
+**Feita em 2026-12-01.** Diferenças: o `kit-vestiveis.ts` novo **reaproveita do `kit-vestiveis-v1.ts`** nome, slot, coleção, preço, variantes
+e `esconde` (só define as partes por slug), então o v1 **fica** (não apagar no passo 35, ou copiar os metadados para o novo antes). As cores
+seguem as variantes de hoje (ex.: prendedores e hashis em `cor1`, que é a única cor das variantes desses cabelos; obi da yukata em `cor3`; meia
+da geta em `cor3`); o teste confere que toda `corN` usada existe em todas as variantes. Placas de cima dos cabelos em y 0,47 (sem sobrepor
+a frente da cabeça); acessórios da cabeça (orelhas, headphone, laço, chapéu) acima do cabelo (topo em 0,52); botas com cano mais largo que a
+perna da calça (sem brigar com ela). O "Usar o desenho do kit" do montador troca o desenho na tela (com `Confirmar`) e o Salvar normal grava e
+refaz a miniatura (sem intent novo). O kit de roupas só teve um commit (aaa4862), então a produção deve estar igual ao v1.
 
 22. **Congelar o kit antigo antes de mexer:** copiar `app/lib/mundo/kit-vestiveis.ts` para `app/lib/mundo/kit-vestiveis-v1.ts` (exporta
     `KIT_VESTIVEIS_V1`, comentário "kit importado até 2026-12-01; só para comparar no 'Atualizar kit'; apagar depois que a produção
@@ -455,6 +466,13 @@ frente dela ficava no mesmo plano da frente da cabeça e "piscava"); `normalBias
 
 ### Fatia E: móveis em blocos (passos 28 a 31)
 
+**Feita em 2026-12-01.** Como nas roupas, o `kit-moveis.ts` novo reaproveita do `kit-moveis-v1.ts` nome, categoria, coleção, preço, pegada,
+tampo, "pequeno" e variantes, e troca as partes e a altura dos pontos de sentar/deitar (cama 0,42, futon 0,18, sofá 0,42, pufe 0,36,
+zabuton 0,08, cadeira 0,45; os "usar" ficam). O `kit-moveis-v1.ts` também guarda `MODELOS_ANTIGOS_EXTRA`: a mesa de ramen da entrega 1
+(commit 47e410f), porque o desenho dela mudou na entrega 4 depois de já estar importada na produção; o "Atualizar kit" trata as duas
+versões como antigas. As cores seguem as variantes de hoje (ex.: vaso da sakura em `cor1`, não o cinza do QG); o teste confere pegada, tampo,
+variantes, tipos de ponto, 6 a 40 partes, só blocos e o `foraDoTamanho`.
+
 28. Copiar `kit-moveis.ts` para `kit-moveis-v1.ts` (`KIT_MOVEIS_V1`, mesmo comentário e a mesma conferência pelo `git log`).
 29. **`kit-moveis.ts`:** os 28 itens pela tabela "Kit de móveis"; ajustar a altura dos pontos `sentar`/`deitar` ao assento novo de cada um.
 30. **Teste** (`tests/mundo-kit-blocos.test.ts`): mesmos `slug`, `category`, `placement`, `w`, `d`, `h`, `surfaceH`, `surfaceCells`, `small`,
@@ -464,6 +482,11 @@ frente dela ficava no mesmo plano da frente da cabeça e "piscava"); `normalBias
     brilham); 60 peças + boneco andando fluido no computador; aba oculta para a GPU. Commit, push e "Atualizar kit" (Móveis) na produção.
 
 ### Fatia F: fotos, acabamento e docs (passos 32 a 36)
+
+**Feitos em 2026-12-01: passos 32 e 33.** `FotoQuarto3D` fica na tela, invisível (`opacity 0`), e não fora dela: o `Cena` com `sempre`
+pausa quando sai da vista. Ele espera 1,5 s (itens `.glb` e texturas), centraliza e fotografa. O "Refazer fotos" pede o layout e os móveis
+dos modelos ao `action` (`intent "dados-fotos"`) só quando é clicado, e não no loader. **Faltam** a conferência das telas no navegador
+(passo 34, com a sessão de admin) e a limpeza (passo 35: os dois `*-v1.ts` ficam, porque os kits novos reaproveitam os metadados deles).
 
 32. **`3d/FotoQuarto3D.tsx`** exatamente como o passo 98 da entrega 6 (palco escondido 1200 × 900, `Cena` com `foto` e `sempre`, `Quarto3D`
     `limpo`, 4 quadros, centralizar, 2 quadros, `controle.foto()` → `onFoto(png)`), com sombra ligada.

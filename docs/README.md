@@ -127,8 +127,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Quarto otaku: visual do QG (AGORA, pedido do dono em 2026-12-01)**, [plano-quarto-visual-qg.md](plano-quarto-visual-qg.md), passos 1 a 36,
-  uma fatia por commit: A. materiais standard + sombra + luzes do QG + câmera na diagonal com arrastar + palco escuro + chão em laje + seleção
+- **Quarto otaku: visual do QG (AGORA, pedido do dono em 2026-12-01)**, [plano-quarto-visual-qg.md](plano-quarto-visual-qg.md), passos 1 a 36.
+  **Feitas em 2026-12-01: A a F** (motor, boneco, montador, roupas, móveis, `FotoQuarto3D` e "Refazer fotos"). Falta só o dono conferir
+  no navegador e rodar "Atualizar kit" e "Refazer fotos" (Pendências suas). Depois: **retomar a entrega 6 no passo 99**. Fatias: A. materiais standard + sombra + luzes do QG + câmera na diagonal com arrastar + palco escuro + chão em laje + seleção
   por brilho (sem contorno) → B. boneco do QG no rig de 12 ossos (pivôs e corpo de blocos, rosto em pixels, animações do QG, provador e
   retrato) → C. forma `cunha`, lados do cilindro e montador simplificado → D. 30 roupas em blocos + `kit-vestiveis-v1.ts` + botão "Atualizar
   kit para o visual novo" (troca só o `model`, mesmos ids) → E. 28 móveis em blocos → F. `FotoQuarto3D` (o passo 98 da entrega 6) + "Refazer
@@ -390,6 +391,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Quarto otaku, visual do QG (novo, 2026-12-01):** em `/admin/quarto?tipo=vestivel` aparece "N itens do kit ainda estão com o desenho
+  antigo": clicar em **"Atualizar kit para o visual novo"** e esperar as miniaturas (se algum item que você mexeu no montador aparecer em
+  "não foram trocados", decidir se troca). Fazer o mesmo na aba **Móveis** (`/admin/quarto`). Depois, no **Provador**, vestir e sortear;
+  no **Quarto de teste**, passear (sentar na cadeira gamer e no sofá, deitar na cama). Em **Quartos-modelo**, clicar em **"Refazer
+  fotos"** (depois do "Atualizar kit" dos móveis) e esperar. Dizer o que ajustar no visual novo.
 - **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** nada pendente (as 5 etapas
   foram importadas). Se quiser, conferir a aba **Relatório** em `/admin/importacao` e algumas fichas em `/admin/users`.
   Em 2026-12-06 o Claude apaga o pacote da VPS (o `.backup` do seu PC fica).

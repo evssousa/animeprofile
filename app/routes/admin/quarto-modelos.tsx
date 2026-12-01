@@ -1,17 +1,22 @@
 // Quartos-modelo (/admin/quarto/modelos): vitrine de quartos de exemplo montados no painel. Lista com foto, nome,
 // estado (Pronto/Rascunho), número de peças; criar, a partir do quarto de teste, duplicar, mudar estado, copiar para o
 // teste e apagar. docs/plano-quarto-otaku.md, entrega 4 (fatia B), "Tela Quartos-modelo".
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link, redirect, useFetcher, useSearchParams } from "react-router";
-import { ArrowLeft, CheckCircle2, CircleDashed, Copy, CopyPlus, Home, LayoutGrid, Loader2, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Camera, CheckCircle2, CircleDashed, Copy, CopyPlus, Home, LayoutGrid, Loader2, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import type { Route } from "./+types/quarto-modelos";
 import { Aviso, Botao, Cabecalho, Confirmar, Selo, Vazio } from "~/components/admin/ui";
 import { CEU } from "~/components/mundo/Palco";
 import { adminMeta } from "~/lib/admin-meta";
 import { requireAdmin } from "~/server/auth/viewer.server";
+import type { ItemQuarto } from "~/components/mundo/3d/Pecas";
+import type { QuartoParaFoto } from "~/components/mundo/3d/FotoQuarto3D";
+import { dadosDoEditor } from "~/server/mundo/editor-lugar.server";
 import { apagarModelo, copiarLugar, criarModelo, listarModelos, mudarStatusModelo, obterLugarPainel, obterLugarTeste, type ModeloResumo, type StatusModelo } from "~/server/mundo/lugares.server";
 
 export const meta = () => adminMeta("Quartos-modelo · Quarto otaku");
+
+const FotoQuarto3D = lazy(() => import("~/components/mundo/3d/FotoQuarto3D"));
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
@@ -23,7 +28,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 }
 
-type Resp = { ok: boolean; msg: string };
+type ParaFoto = { id: number; quarto: QuartoParaFoto };
+type Resp = { ok: boolean; msg: string; fotos?: { quartos: ParaFoto[]; itens: ItemQuarto[] } };
 
 export async function action({ request }: Route.ActionArgs): Promise<Resp | Response> {
   await requireAdmin(request);
@@ -55,6 +61,19 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
         await copiarLugar(m.id, (await obterLugarTeste()).id);
         return redirect("/admin/quarto/teste");
       }
+      case "dados-fotos": {
+        // "Refazer fotos" (visual do QG): o layout de cada modelo e os móveis que eles usam
+        const quartos: ParaFoto[] = [];
+        const itens = new Map<number, ItemQuarto>();
+        for (const r of await listarModelos()) {
+          const m = await obterLugarPainel(r.id, "modelo");
+          if (!m) continue;
+          const dados = await dadosDoEditor(m);
+          for (const i of [...dados.moveis, ...dados.escondidos]) if (m.pecas.some((p) => p.item === i.id)) itens.set(i.id, i);
+          quartos.push({ id: m.id, quarto: { w: m.w, d: m.d, walls: m.walls, estilo: m.estilo, pecas: m.pecas } });
+        }
+        return { ok: true, msg: "", fotos: { quartos, itens: [...itens.values()] } };
+      }
       case "apagar":
         return (await apagarModelo(id)) ? { ok: true, msg: "Quarto-modelo apagado." } : { ok: false, msg: "Não deu para apagar." };
     }
@@ -79,6 +98,32 @@ export default function QuartoModelos({ loaderData: d }: Route.ComponentProps) {
   const conta = { todos: d.modelos.length, active: d.modelos.filter((m) => m.status === "active").length, draft: d.modelos.filter((m) => m.status === "draft").length };
   const novo = useFetcher<Resp>();
   const doTeste = useFetcher<Resp>();
+  const fotos = useFetcher<Resp>();
+  const [feitas, setFeitas] = useState<number | null>(null);
+  const [falhas, setFalhas] = useState(0);
+  const listaFotos = fotos.data?.fotos;
+  const mapaItens = useMemo(() => new Map((listaFotos?.itens ?? []).map((i) => [i.id, i])), [listaFotos]);
+  useEffect(() => {
+    if (listaFotos) {
+      setFeitas(0);
+      setFalhas(0);
+    }
+  }, [listaFotos]);
+  const atual = listaFotos && feitas !== null && feitas < listaFotos.quartos.length ? listaFotos.quartos[feitas] : null;
+  const terminou = listaFotos && feitas !== null && feitas >= listaFotos.quartos.length;
+  const enviarFoto = async (id: number, png: string) => {
+    try {
+      const blob = await (await fetch(png)).blob();
+      const fd = new FormData();
+      fd.set("arquivo", blob, `lugar-${id}.png`);
+      fd.set("tipo", "lugar");
+      fd.set("id", String(id));
+      const r = await fetch("/admin/quarto/imagem", { method: "POST", body: fd });
+      if (!r.ok) setFalhas((n) => n + 1);
+    } catch {
+      setFalhas((n) => n + 1);
+    }
+  };
 
   const botoesNovo = (
     <>
@@ -108,6 +153,11 @@ export default function QuartoModelos({ loaderData: d }: Route.ComponentProps) {
         acoes={
           <>
             {botoesNovo}
+            {d.modelos.length > 0 && (
+              <Botao icone={Camera} ocupado={fotos.state !== "idle" || Boolean(atual)} onClick={() => fotos.submit({ intent: "dados-fotos" }, { method: "post" })}>
+                Refazer fotos
+              </Botao>
+            )}
             <Botao icone={Home} href="/admin/quarto/teste">
               Quarto de teste
             </Botao>
@@ -115,6 +165,23 @@ export default function QuartoModelos({ loaderData: d }: Route.ComponentProps) {
         }
       />
       {d.erro && <Aviso tom="erro">Não consegui carregar os quartos-modelo agora. Tente recarregar.</Aviso>}
+      {atual && listaFotos && (
+        <Aviso tom="info">
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="size-4 animate-spin" aria-hidden /> Refazendo as fotos: {(feitas ?? 0) + 1} de {listaFotos.quartos.length}. Não feche a aba.
+          </span>
+        </Aviso>
+      )}
+      {terminou && listaFotos && (
+        <Aviso tom={falhas ? "aviso" : "ok"}>
+          {falhas ? `Fotos refeitas, mas ${falhas} não foram enviadas. Tente de novo.` : `${listaFotos.quartos.length} fotos refeitas no visual novo. Recarregue para ver.`}
+        </Aviso>
+      )}
+      {atual && (
+        <Suspense fallback={null}>
+          <FotoQuarto3D key={atual.id} quarto={atual.quarto} itens={mapaItens} onFoto={(png) => enviarFoto(atual.id, png)} onFim={() => setFeitas((n) => (n ?? 0) + 1)} />
+        </Suspense>
+      )}
       {[novo.data, doTeste.data].map((r, i) => r && !r.ok && <Aviso key={i} tom="erro">{r.msg}</Aviso>)}
 
       {d.modelos.length > 0 && (
