@@ -6,6 +6,7 @@
 // docs/plano-quarto-visual-qg.md, "Kit de móveis em blocos".
 import { KIT_MOVEIS_V1, type ItemDoKit } from "./kit-moveis-v1";
 import type { Parte, Ponto } from "./modelo";
+import { MOVEIS_VOXEL } from "./moveis-voxel";
 
 export type { ItemDoKit };
 
@@ -44,7 +45,7 @@ function figura(x: number, y: number, corpo: string, detalhe: Parte[]): Parte[] 
   return [b([x, y + 0.01, 0], [0.1, 0.02, 0.1], "#ffffff"), b([x, y + 0.08, 0], [0.08, 0.12, 0.06], corpo), b([x, y + 0.19, 0], [0.1, 0.1, 0.1], "#fcd5bf"), ...detalhe];
 }
 
-const PARTES: Record<string, Parte[]> = {
+const PARTES_BLOCOS: Record<string, Parte[]> = {
   "cama-onigiri": [
     b([0, 0.125, 0], [0.98, 0.25, 1.96], "cor2"),
     b([0, 0.33, 0.02], [0.92, 0.16, 1.86], BRANCO),
@@ -348,6 +349,9 @@ const PARTES: Record<string, Parte[]> = {
     b([-0.05, 0.01, 0], [0.03, 0.02, 0.04], PRETO),
   ],
 };
+
+/** Os 8 móveis de maior efeito já são de cubinhos (voxel chibi, fatia E); os outros seguem em blocos até a fatia F. */
+const PARTES: Record<string, Parte[]> = { ...PARTES_BLOCOS, ...MOVEIS_VOXEL };
 
 /** Altura nova dos pontos de sentar e deitar (o boneco do QG senta com a coxa no assento e deita sobre o colchão). */
 const ALTURA_PONTO: Record<string, number> = {

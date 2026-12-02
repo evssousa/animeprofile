@@ -320,6 +320,16 @@ O boneco foi refeito 3 vezes até ficar na proporção da imagem de referência:
     sentando e deitando; contar o tempo de quadro com 60 peças (ver "Como verificar").
 26. Testes, typecheck, build, commit e push (a produção só muda ao clicar em "Atualizar kit"; **não clicar ainda**).
 
+**Feita em 2026-12-02 (fatia E):** `app/lib/mundo/moveis-voxel.ts` com os 8 móveis em cubos de 5 cm (`MOVEIS_VOXEL`), mesclados em `kit-moveis.ts`
+(os outros 20 seguem em blocos). Sofá (peça única com braços, encosto, almofadas, 2 almofadas soltas e 5 bolas de nuvem; cubos de 5 × 5,25 cm
+para o assento bater em 0,42) e cama (estrado + colchão + edredom com faixa de alga + travesseiro numa peça; cabeceira de onigiri em degraus com
+olhos e boca) usam o helper `solido` (várias cores numa grade, menos faces escondidas); cadeira gamer (rodinhas, haste metal, assento, encosto
+com listra, braços, orelhas), pufe de slime (elipsoide `brilho` + poça irregular), kotatsu (cobertor + tampo em 0,42 + 2 tangerinas), TV de
+tubo (rack, console, TV, tela `luz` com linhas de varredura, antenas), sakura em vaso (vaso, tronco com galhos em degraus, copa de 5 bolas
+com flores claras sorteadas por `hash`) e tapete de sakura (flor de 5 pétalas + miolo, borda escura). Triângulos estimados: sofá 7.344,
+cama 6.740, tapete 6.016, kotatsu 4.392, TV 3.296, sakura 1.896, cadeira 1.632, pufe 1.032 (todos ≤ 8.000). Testes passam. Produção: **não
+clicar "Atualizar kit" em Móveis ainda** (só depois da fatia F).
+
 ### Fatia F: os outros 20 móveis + produção (passos 27 a 30)
 
 27. **`kit-moveis.ts`:** os 20 restantes (receitas da fatia F).

@@ -128,7 +128,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Voxel chibi: fatias A a D feitas em 2026-12-01 (boneco, 7 cabelos, 18 roupas e 12 acessórios, arestas vivas).** Em 2026-12-02 o boneco foi refinado pela referência e o dono aprovou a versão com pescoço de 2 cubos (commit fd7ce5d: cabelo em miolo + laje, capuz atrás da cabeça, oclusão ambiente nos cubos, sombra de contato, 1,50 m). Falta: E (8 móveis de maior efeito) e F (os outros 20 móveis, Atualizar kit nos Móveis, Refazer fotos); depois a entrega 6 recomeça no passo 99.
+- **Voxel chibi: fatias A a D feitas em 2026-12-01 (boneco, 7 cabelos, 18 roupas e 12 acessórios, arestas vivas).** Em 2026-12-02 o boneco foi refinado pela referência e o dono aprovou a versão com pescoço de 2 cubos (commit fd7ce5d: cabelo em miolo + laje, capuz atrás da cabeça, oclusão ambiente nos cubos, sombra de contato, 1,50 m). **Fatia E feita em 2026-12-02** (8 móveis em cubos: sofá, cama, cadeira gamer, pufe, kotatsu, TV, sakura em vaso e tapete de sakura, em `moveis-voxel.ts`). Falta: F (os outros 20 móveis, Atualizar kit nos Móveis, Refazer fotos); depois a entrega 6 recomeça no passo 99.
 
 - **Quarto otaku: voxel chibi (AGORA, pedido do dono em 2026-12-01, com 2 imagens de referência)**,
   [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md), passos 1 a 30: A. forma `voxel` + helpers + prévia (sobe
