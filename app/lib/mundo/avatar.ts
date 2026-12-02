@@ -28,7 +28,7 @@ export const PIVO: Record<Osso, [number, number, number]> = {
   raiz: [0, 0, 0],
   quadril: [0, 0.55, 0],
   tronco: [0, 0, 0],
-  cabeca: [0, 0.55, 0],
+  cabeca: [0, 0.5, 0],
   braco_e: [0.225, 0.4, 0],
   braco_d: [-0.225, 0.4, 0],
   mao_e: [0, -0.4, 0],
@@ -58,7 +58,7 @@ export function pivoAbsoluto(o: Osso): [number, number, number] {
 
 /** Cabeça de 8 cubos de lado: centro (no osso cabeca) e lado; o rosto é um plano de pixels na frente dela. */
 export const CABECA = { centro: [0, 0.2, 0] as [number, number, number], lado: 0.4 };
-export const ALTURA_BONECO = 1.5;
+export const ALTURA_BONECO = 1.45;
 export const ALTURA_QUADRIL = PIVO.quadril[1];
 /** Lado do cubo do boneco, das roupas e dos acessórios (m); a mesma grade dos móveis. */
 export const V = 0.05;
@@ -73,7 +73,7 @@ const SHORT_BASE = "#8f86a3";
 export const COR_MEIA_BASE = "#ece8f0";
 
 /** Parte de cubinhos de uma cor só, com a receita de tom; `n` em voxels, `centro` em metros no osso. */
-function bloco(osso: Osso, nome: string, n: [number, number, number], centro: [number, number, number], cor: string, rec: Receita, ajusta?: (g: Grade) => void): Parte {
+function bloco(osso: Osso, nome: string, n: [number, number, number], centro: [number, number, number], cor: string, rec: Receita, ajusta?: (g: Grade) => void, ty?: number): Parte {
   const g = grade(...n);
   caixa(g, 0, 0, 0, n[0], n[1], n[2], 1);
   ajusta?.(g);
@@ -81,20 +81,20 @@ function bloco(osso: Osso, nome: string, n: [number, number, number], centro: [n
   const tons = tonsDe(pal, cor, [0, -1, 1]);
   g.v = g.v.map((i) => (i ? tons[0] : 0));
   receita(g, rec, `corpo:${osso}:${nome}`, tons[0], tons);
-  return parteVoxel(g, { t: V, centro, pal, osso });
+  return parteVoxel(g, { t: V, ...(ty ? { ty } : {}), centro, pal, osso });
 }
 
 /** Corpo base (sem itens), na grade de cubos grandes da referência: cabeça 8 × 8 × 8 sem pescoço, tronco 6 × 9 × 4, braços 3 × 8,
  * pernas 3 × 8 e pés 3 × 3 × 5; camiseta, short e meia por baixo. Mãos e pés são blocos simples. */
 export const CORPO_BASE: ParteBase[] = [
-  { osso: "tronco", corpo: "tronco", parte: bloco("tronco", "tronco", [7, 9, 4], [0, 0.225, 0], CAMISETA_BASE, "tecido") },
+  { osso: "tronco", corpo: "tronco", parte: bloco("tronco", "tronco", [7, 9, 4], [0, 0.23125, 0], CAMISETA_BASE, "tecido", undefined, (V * 9.25) / 9) },
   ...(["braco_e", "braco_d"] as const).flatMap((o): ParteBase[] => [
     { osso: o, corpo: "tronco", parte: bloco(o, "manga", [3, 3, 4], [0, -0.025, 0], CAMISETA_BASE, "tecido") },
     { osso: o, corpo: "bracos", parte: bloco(o, "braco", [3, 6, 4], [0, -0.25, 0], pele, "pele") },
   ]),
   ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [4, 3, 4], [0, -0.075, 0], pele, "pele") })),
   { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [8, 8, 8], [0, 0.2, 0], pele, "pele") },
-  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "pescoco", [2, 2, 2], [0, -0.05, 0.025], pele, "pele") }, // pescoço fino: 2 cubos de altura (fecha o vão até o tronco) e 2 de largura (alinhado à grade)
+  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "pescoco", [2, 1, 2], [0, -0.025, 0.025], pele, "pele") }, // pescoço fino: 1 cubo de altura e 2 de largura (alinhado à grade)
   // orelhas: cubos que saem dos lados da cabeça, na frente da lateral do cabelo
   ...[-1, 1].map((l): ParteBase => ({ osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", `orelha${l}`, [1, 3, 2], [l * 0.225, 0.175, 0.1], pele, "pele") })),
   ...(["perna_e", "perna_d"] as const).flatMap((o): ParteBase[] => [

@@ -33,6 +33,8 @@ type Opcoes = {
   forma?: (g: Grade, k: K) => void;
   /** Detalhes de outras cores, depois dos tons (não recebem tom). */
   detalhe?: (g: Grade, k: K) => void;
+  /** Altura do cubo, se diferente da largura (ombros 25% mais altos). */
+  ty?: number;
 };
 
 /** Uma parte de cubos: caixa cheia da cor base, `forma`, tons da receita, `detalhe`. */
@@ -44,7 +46,7 @@ function peca(o: Opcoes): Parte {
   o.forma?.(g, k);
   receita(g, o.rec ?? "tecido", o.id, base, { 0: base, [-1]: k(o.cor, -1), 1: k(o.cor, 1) });
   o.detalhe?.(g, k);
-  return parteVoxel(g, { t: V, centro: o.centro, pal, osso: o.osso });
+  return parteVoxel(g, { t: V, ...(o.ty ? { ty: o.ty } : {}), centro: o.centro, pal, osso: o.osso });
 }
 
 const dois = (osso: "braco" | "perna" | "pe", f: (lado: Osso) => Parte): Parte[] => [f(`${osso}_e` as Osso), f(`${osso}_d` as Osso)];
@@ -55,7 +57,9 @@ const dois = (osso: "braco" | "perna" | "pe", f: (lado: Osso) => Parte): Parte[]
 export function troncoDe(slug: string, cor: string, o: { extra?: number; baixo?: number; rec?: Receita; forma?: Opcoes["forma"]; detalhe?: Opcoes["detalhe"] } = {}): Parte {
   const extra = o.extra ?? 0;
   const baixo = o.baixo ?? 0; // cubos além do quadril (jaqueta que passa do cós)
-  return peca({ osso: "tronco", id: `${slug}:tronco`, n: [8, 9 + extra + baixo, 5], centro: [0, ((9 + extra + baixo) * V) / 2 - baixo * V, 0], cor, rec: o.rec, forma: o.forma, detalhe: o.detalhe });
+  const N = 9 + extra + baixo;
+  const ty = (V * (N + 0.25)) / N; // ombros 25% de um cubo mais altos; a base e os braços ficam onde estão
+  return peca({ osso: "tronco", id: `${slug}:tronco`, n: [8, N, 5], ty, centro: [0, (N * ty) / 2 - baixo * V, 0], cor, rec: o.rec, forma: o.forma, detalhe: o.detalhe });
 }
 
 /** Mangas (4 de largura, 5 de fundo; curta 3 de altura, comprida 9: até o pulso; `larga` = 5 de largura). */
