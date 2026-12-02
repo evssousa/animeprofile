@@ -128,6 +128,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Voxel chibi: fatias A a D feitas em 2026-12-01 (boneco, 7 cabelos, 18 roupas e 12 acessórios, arestas vivas).** Falta: E (8 móveis de maior efeito) e F (os outros 20 móveis, Atualizar kit nos Móveis, Refazer fotos); depois a entrega 6 recomeça no passo 99.
+
 - **Quarto otaku: voxel chibi (AGORA, pedido do dono em 2026-12-01, com 2 imagens de referência)**,
   [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md), passos 1 a 30: A. forma `voxel` + helpers + prévia (sobe
   sozinha) → B. boneco chibi (local) → C. cabelos e roupas de silhueta (congela `kit-*-blocos.ts` antes; local) → D. acessórios e **push de
@@ -396,6 +398,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Voxel chibi (2026-12-01): depois do deploy do boneco + roupas + acessórios (fatias A a D), clicar em "Atualizar kit para o visual novo" na aba Roupas de `/admin/quarto`** (o kit de roupas muda de lugar com o corpo novo; até clicar, a roupa vista no boneco fica fora do lugar). Móveis: **só clicar depois das fatias E e F**. Depois, "Refazer fotos" em Quartos-modelo.
 
 - **Quarto otaku, voxel chibi (planejado, não bloqueia):** responder, se quiser, as 5 perguntas do fim do
   [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md) (chibi de 1,33 m com cabeça 0,56; móveis em escala real; cubinho de 3,5 cm no boneco e 5 cm

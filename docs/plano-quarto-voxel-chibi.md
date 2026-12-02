@@ -300,6 +300,8 @@ posição, giro, acabamento e apagar; rodapé mostra "≈ N triângulos" (aviso 
 
 ### Fatia D: acessórios + subir boneco e roupas (passos 20 a 23)
 
+**Feita em 2026-12-01** (passos 20, 21 e 23; o 22 "com banco" é coberto pelo teste `atualizar kit`): 10 acessórios + cachecol e randoseru em `roupas-voxel.ts` (`ACESSORIOS`, `TRONCO_EXTRAS`); `kit-vestiveis.ts` ficou só o registro. Estilo ajustado ao pedido do dono (formato de referência: blocos grandes, arestas vivas, faces planas, sem ruído de tom). Subiu B + C + D num push. Falta o "Atualizar kit" na aba Roupas (dono).
+
 20. **`kit-vestiveis.ts`:** os 10 acessórios (cabeça, rosto, pescoço/costas) da tabela.
 21. **Prévia:** chapéu, headphone, orelhas, óculos e máscara com cada cabelo (sem atravessar); sortear 10 visuais no provador.
 22. **Local com banco:** "Atualizar kit" (Roupas) → 30 trocados (vindos de v1 ou de blocos); de novo → "0 trocados, 30 já novos".

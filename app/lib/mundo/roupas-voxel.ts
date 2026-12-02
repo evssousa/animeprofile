@@ -90,12 +90,13 @@ type Pincel = {
 
 type Limites = [number, number, number, number, number, number];
 
-function cabelo(slug: string, b: Limites, pinta: (h: Pincel) => void): Parte {
+/** Grade sobre a cabeça em coordenadas da cabeça; `base` é a cor da maioria dos cubinhos (o cabelo, ou cor1 nos acessórios). */
+function cabeca(slug: string, b: Limites, pinta: (h: Pincel) => void, base0 = "cabelo", rec: Receita = "cabelo"): Parte {
   const [x0, x1, y0, y1, z0, z1] = b;
   const n: V3 = [x1 - x0, y1 - y0, z1 - z0];
   const { pal, k } = paleta();
   const g = grade(...n);
-  const base = k("cabelo", 0);
+  const base = k(base0, 0);
   const idx = (cor?: string | null) => (cor === undefined ? base : cor === null ? 0 : k(cor, 0));
   const h: Pincel = {
     c: (a, b2, c2, d, e, f, cor) => caixa(g, a - x0, b2 - y0, c2 - z0, d - x0, e - y0, f - z0, idx(cor)),
@@ -104,8 +105,8 @@ function cabelo(slug: string, b: Limites, pinta: (h: Pincel) => void): Parte {
   };
   pinta(h);
   // os tons do cabelo só nos cubinhos da cor base; as outras cores (prendedores, hashis) ficam lisas
-  const tons = { 0: base, [-1]: k("cabelo", -1), 1: k("cabelo", 1) };
-  receita(g, "cabelo", `${slug}:cabelo`, base, tons);
+  const tons = { 0: base, [-1]: k(base0, -1), 1: k(base0, 1) };
+  receita(g, rec, `${slug}:${base0}`, base, tons);
   const centro: V3 = [((x0 + x1) / 2 - 8) * V, 0.28 + ((y0 + y1) / 2 - 8) * V, ((z0 + z1) / 2 - 8) * V];
   return parteVoxel(g, { t: V, centro, pal, osso: "cabeca" });
 }
@@ -127,7 +128,7 @@ function espeto(h: Pincel, cx: number, cz: number, y: number, larguras: number[]
 
 export const CABELOS: Record<string, Parte[]> = {
   "cabelo-curto-espetado": [
-    cabelo("cabelo-curto-espetado", [-1, 17, 6, 24, -2, 17], (h) => {
+    cabeca("cabelo-curto-espetado", [-1, 17, 6, 24, -2, 17], (h) => {
       capa(h);
       franjaDentes(h);
       nuca(h);
@@ -136,7 +137,7 @@ export const CABELOS: Record<string, Parte[]> = {
     }),
   ],
   "cabelo-longo-liso": [
-    cabelo("cabelo-longo-liso", [-2, 18, -9, 19, -3, 17], (h) => {
+    cabeca("cabelo-longo-liso", [-2, 18, -9, 19, -3, 17], (h) => {
       capa(h);
       franjaDentes(h);
       h.c(-1, -8, -3, 17, 14, 0); // cai pelas costas até um pouco acima do ombro
@@ -145,7 +146,7 @@ export const CABELOS: Record<string, Parte[]> = {
     }),
   ],
   "cabelo-maria-chiquinha": [
-    cabelo("cabelo-maria-chiquinha", [-7, 23, 5, 19, -2, 17], (h) => {
+    cabeca("cabelo-maria-chiquinha", [-7, 23, 5, 19, -2, 17], (h) => {
       capa(h);
       franjaDentes(h);
       nuca(h);
@@ -155,7 +156,7 @@ export const CABELOS: Record<string, Parte[]> = {
     }),
   ],
   "cabelo-coque-hashi": [
-    cabelo("cabelo-coque-hashi", [-1, 17, 6, 27, -4, 17], (h) => {
+    cabeca("cabelo-coque-hashi", [-1, 17, 6, 27, -4, 17], (h) => {
       capa(h);
       franjaDentes(h);
       nuca(h);
@@ -165,7 +166,7 @@ export const CABELOS: Record<string, Parte[]> = {
     }),
   ],
   "cabelo-franja-reta": [
-    cabelo("cabelo-franja-reta", [-2, 18, -3, 19, -3, 17], (h) => {
+    cabeca("cabelo-franja-reta", [-2, 18, -3, 19, -3, 17], (h) => {
       capa(h);
       h.c(-1, 11, 16, 17, 14, 17); // franja reta de 3 cubinhos
       h.c(-1, -2, -3, 17, 14, 0);
@@ -174,7 +175,7 @@ export const CABELOS: Record<string, Parte[]> = {
     }),
   ],
   "cabelo-rabo-de-cavalo": [
-    cabelo("cabelo-rabo-de-cavalo", [-1, 17, 5, 19, -6, 17], (h) => {
+    cabeca("cabelo-rabo-de-cavalo", [-1, 17, 5, 19, -6, 17], (h) => {
       capa(h);
       franjaDentes(h);
       nuca(h);
@@ -183,7 +184,7 @@ export const CABELOS: Record<string, Parte[]> = {
     }),
   ],
   "cabelo-cacheado-volumoso": [
-    cabelo("cabelo-cacheado-volumoso", [-5, 21, 1, 21, -5, 19], (h) => {
+    cabeca("cabelo-cacheado-volumoso", [-5, 21, 1, 21, -5, 19], (h) => {
       h.c(-2, 14, -2, 18, 17, 18);
       h.c(-1, 17, -1, 17, 20, 17);
       nuca(h);
@@ -311,4 +312,133 @@ export const ROUPAS: Record<string, Parte[]> = {
       },
     }),
   ),
+};
+
+// ---------- acessórios (cabeça, rosto, pescoço e costas): peças grandes e angulosas ----------
+
+const ac = (slug: string, b: Limites, pinta: (h: Pincel) => void) => cabeca(slug, b, pinta, "cor1", "tecido");
+
+/** Linhas da textura do rosto (de cima, 0 a 15, já com o deslocamento) → y da cabeça; colunas (da esquerda de quem olha) → x. */
+const yDaLinha = (l: number) => 15 - l;
+const xDaColuna = (c: number) => 15 - c;
+
+/** Anel de armação em volta de duas colunas de olho (4 colunas × 5 linhas), na frente da cabeça. */
+function armacao(h: Pincel, c0: number) {
+  const x0 = xDaColuna(c0 + 3); // coluna mais à direita de quem olha = menor x
+  const y0 = yDaLinha(11);
+  h.c(x0, y0, 16, x0 + 4, y0 + 1, 17); // baixo
+  h.c(x0, y0 + 4, 16, x0 + 4, y0 + 5, 17); // cima
+  h.c(x0, y0, 16, x0 + 1, y0 + 5, 17); // lado
+  h.c(x0 + 3, y0, 16, x0 + 4, y0 + 5, 17);
+}
+
+export const ACESSORIOS: Record<string, Parte[]> = {
+  "orelhas-de-gato": [
+    ac("orelhas-de-gato", [1, 15, 16, 22, 5, 11], (h) => {
+      for (const cx of [4, 11]) {
+        h.c(cx - 2, 16, 6, cx + 3, 18, 9);
+        h.c(cx - 1, 18, 6, cx + 2, 20, 9);
+        h.c(cx, 20, 6, cx + 1, 21, 9);
+        h.c(cx - 1, 16, 9, cx + 2, 19, 10, "cor2"); // miolo
+      }
+    }),
+  ],
+  "headphone-de-gato": [
+    ac("headphone-de-gato", [-4, 20, 3, 22, 4, 12], (h) => {
+      h.c(-3, 16, 6, 19, 18, 10); // arco
+      h.c(-3, 11, 6, -1, 16, 10);
+      h.c(17, 11, 6, 19, 16, 10);
+      h.c(-4, 3, 4, 0, 11, 12); // conchas
+      h.c(16, 3, 4, 20, 11, 12);
+      for (const cx of [4, 11]) {
+        h.c(cx - 1, 18, 6, cx + 2, 20, 10, "cor2"); // orelhinhas no arco
+        h.c(cx, 20, 7, cx + 1, 21, 9, "cor2");
+      }
+    }),
+  ],
+  "laco-grande": [
+    ac("laco-grande", [1, 15, 16, 22, 5, 10], (h) => {
+      h.c(2, 16, 6, 7, 21, 9); // abas
+      h.c(9, 16, 6, 14, 21, 9);
+      h.c(7, 17, 6, 9, 20, 9, "cor2"); // nó
+    }),
+  ],
+  "chapeu-de-bruxa": [
+    ac("chapeu-de-bruxa", [-5, 21, 15, 27, -5, 21], (h) => {
+      h.c(-5, 15, -5, 21, 16, 21); // aba
+      h.c(-1, 16, -1, 17, 18, 17, "cor2"); // faixa
+      h.c(-1, 18, -1, 17, 20, 17); // pirâmide de degraus
+      h.c(1, 20, 1, 15, 22, 15);
+      h.c(3, 22, 3, 13, 24, 13);
+      h.c(5, 24, 5, 11, 26, 11);
+      h.c(6, 26, 4, 10, 27, 8); // ponta torta
+      h.c(6, 16, 17, 10, 18, 18, "cor3"); // fivela
+    }),
+  ],
+  "faixa-ninja": [
+    ac("faixa-ninja", [-2, 18, 1, 13, -5, 19], (h) => {
+      h.c(-2, 10, 17, 18, 13, 18); // anel por fora do cabelo, em volta da cabeça
+      h.c(-2, 10, -2, 18, 13, -1);
+      h.c(-2, 10, -1, -1, 13, 17);
+      h.c(17, 10, -1, 18, 13, 17);
+      h.c(5, 10, 18, 11, 13, 19, "cor2"); // placa
+      h.c(3, 4, -5, 6, 10, -2); // pontas atrás
+      h.c(8, 1, -5, 11, 9, -2);
+    }),
+  ],
+  "oculos-redondos": [
+    ac("oculos-redondos", [-1, 17, 3, 10, 3, 17], (h) => {
+      armacao(h, 3);
+      armacao(h, 9);
+      h.c(7, yDaLinha(9), 16, 9, yDaLinha(9) + 1, 17); // ponte
+      h.c(-1, yDaLinha(9), 3, 1, yDaLinha(9) + 1, 17); // hastes
+      h.c(15, yDaLinha(9), 3, 17, yDaLinha(9) + 1, 17);
+    }),
+  ],
+  "tapa-olho": [
+    ac("tapa-olho", [-1, 17, 3, 12, -1, 18], (h) => {
+      h.c(3, yDaLinha(11), 16, 8, yDaLinha(11) + 6, 17); // placa sobre o olho da esquerda dele
+      h.c(-1, 10, 16, 17, 11, 17); // tira
+      h.c(-1, 10, -1, 17, 11, 0);
+      h.c(-1, 10, 0, 0, 11, 16);
+      h.c(16, 10, 0, 17, 11, 16);
+    }),
+  ],
+  mascara: [
+    ac("mascara", [-1, 17, 0, 5, 3, 18], (h) => {
+      h.c(2, 0, 16, 14, 4, 17); // pano 12 × 4 da boca para baixo (os olhos ficam de fora)
+      h.c(-1, 2, 3, 0, 3, 17, "cor2"); // elásticos
+      h.c(16, 2, 3, 17, 3, 17, "cor2");
+    }),
+  ],
+};
+
+/** Cachecol (gola grossa + ponta caída com franja) e mochila: presos ao tronco. */
+export const TRONCO_EXTRAS: Record<string, Parte[]> = {
+  "cachecol-longo": [
+    peca({ osso: "tronco", id: "cachecol-longo:gola", n: [15, 2, 10], centro: [0, 0.35, 0], cor: "cor1" }),
+    peca({
+      osso: "tronco",
+      id: "cachecol-longo:ponta",
+      n: [3, 9, 2],
+      centro: [0.1, 0.1925, 0.1925],
+      cor: "cor1",
+      detalhe: (g, k) => caixa(g, 0, 0, 0, 3, 1, 2, k("cor2")), // franja da ponta
+    }),
+  ],
+  randoseru: [
+    peca({
+      osso: "tronco",
+      id: "randoseru:corpo",
+      n: [10, 10, 5],
+      centro: [0, 0.19, -0.245],
+      cor: "cor1",
+      detalhe: (g, k) => {
+        caixa(g, 0, 7, 0, 10, 10, 5, k("cor1", -1)); // tampa
+        caixa(g, 4, 5, 0, 6, 6, 1, k("cor3")); // fecho
+        caixa(g, 0, 0, 0, 10, 1, 5, k("cor2")); // barra de baixo
+      },
+    }),
+    ...[-1, 1].map((l) => peca({ osso: "tronco", id: "randoseru:alca", n: [1, 10, 1], centro: [l * 0.1225, 0.19, 0.175], cor: "cor2" })),
+  ],
 };
