@@ -113,17 +113,19 @@ type Base = { topo?: number; nuca?: number; esq?: number; dir?: number; franja?:
 
 /** Cabelo base: bloco do alto (`topo` cubos acima da cabeça), nuca, laterais (de y `esq`/`dir` para cima) e franja. */
 function cabelo(h: Pincel, o: Base = {}) {
-  h.c(0, 7, -1, 8, 7 + (o.topo ?? 3), 9); // laje do alto, com 1 cubo de beiral na frente
-  h.c(0, o.nuca ?? 2, -1, 8, 7, 0); // nuca
-  h.c(-1, 6, -1, 0, 9, 8); // lateral esquerda de quem olha: cobre a têmpora
-  h.c(-1, o.esq ?? 2, -1, 0, 6, 4); // e desce atrás da orelha
-  h.c(8, 6, -1, 9, 9, 8); // lateral direita
-  h.c(8, o.dir ?? 4, -1, 9, 6, 4);
+  const t = o.topo ?? 3;
+  h.c(-1, 7, -1, 9, 6 + t, 9); // miolo: 1 cubo maior que a cabeça em volta e 1 de beiral na frente
+  h.c(0, 6 + t, 0, 8, 8 + t, 8); // laje de cima, recuada 1 cubo (degrau)
+  h.c(-1, 1, -1, 9, 6, 0); // nuca
+  h.c(-1, o.esq ?? 2, -1, 0, 6, 5); // desce atrás da orelha
+  h.c(8, o.dir ?? 4, -1, 9, 6, 5);
+  h.c(-1, 6, -1, 0, 7, 8); // têmporas
+  h.c(8, 6, -1, 9, 7, 8);
   if (o.franja === "reta") h.c(0, 6, 8, 8, 8, 9);
   else if (o.franja !== "nenhuma") {
-    h.c(0, 5, 8, 3, 7, 9); // franja do lado esquerdo
+    h.c(-1, 6, 8, 3, 7, 9); // franja do lado esquerdo
     h.c(3, 5, 8, 8, 7, 10); // mecha grossa da direita, 1 cubo à frente
-    h.c(5, 4, 8, 6, 5, 9); // dente
+    h.c(3, 4, 8, 4, 5, 9); // dente (entre os olhos)
   }
 }
 
@@ -383,7 +385,7 @@ export const ROUPAS: Record<string, Parte[]> = {
     }),
     ...mangas("jaqueta-capuz", "cor1", true, (g, k) => caixa(g, 0, 0, 0, 4, 2, 5, k("cor1", -1))), // punhos mais escuros
     peca({ osso: "tronco", id: "jaqueta-capuz:capuz", n: [7, 3, 2], centro: [0, 0.35, -0.175], cor: "cor1", detalhe: (g, k) => caixa(g, 0, 2, 0, 7, 3, 2, k("cor1", -1)) }), // capuz caído nas costas
-    peca({ osso: "tronco", id: "jaqueta-capuz:gola", n: [8, 2, 6], centro: [0, 0.45, 0], cor: "cor1" }), // capuz em volta do pescoço
+    peca({ osso: "tronco", id: "jaqueta-capuz:gola", n: [8, 2, 6], centro: [0, 0.4, 0], cor: "cor1", forma: (g) => caixa(g, 2, 0, 2, 6, 2, 6, 0) }), // capuz em volta do pescoço, aberto na frente para aparecer o pescoço
   ],
 };
 

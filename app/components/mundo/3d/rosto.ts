@@ -33,7 +33,7 @@ function olhos(x: Ctx, tipo: Look["base"]["olhos"], cor: string, fechado: boolea
   if (tipo === "simples") {
     // dois olhos escuros de 1,5 cubo × 3 (3 × 6 pixels), nos cubos 1-2 e 5-6 dos 8 do rosto, como o boneco da referência;
     // fechado, uma linha de 4 × 1 pixels
-    for (const c of [3, 4, 5, 10, 11, 12]) for (const l of fechado ? [10] : [8, 9, 10, 11, 12, 13]) pixel(x, l - DESLOCA_ROSTO, c, ESCURO);
+    for (const c of [3, 4, 5, 10, 11, 12]) for (const l of fechado ? [9] : [7, 8, 9, 10, 11, 12]) pixel(x, l - DESLOCA_ROSTO, c, ESCURO);
     return;
   }
   if (tipo === "feliz") {
