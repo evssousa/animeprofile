@@ -34,7 +34,7 @@ export function PufeProvador() {
 
 /** Enquadre da câmera: corpo inteiro ou só a cabeça. */
 export function enquadre(visao: "corpo" | "rosto"): { alvo: [number, number, number]; extensao: number } {
-  return visao === "rosto" ? { alvo: [0, 1.2, 0], extensao: 0.62 } : { alvo: [0, 0.72, 0], extensao: 1.6 };
+  return visao === "rosto" ? { alvo: [0, 1.25, 0], extensao: 0.62 } : { alvo: [0, 0.74, 0], extensao: 1.6 };
 }
 
 /** Enquadre de uma roupa: itens da cabeça pela caixa da cabeça somada à do item (chapéu alto, hashi); o resto, corpo inteiro. */
@@ -78,7 +78,7 @@ export default function Provador3D({ look, itens, anim, visao, luz = "tarde", on
   const [girando, setGirando] = useState(true);
   const e = enquadre(visao);
   return (
-    <Cena alvo={e.alvo} extensao={e.extensao} luz={luz} giroLivre inicio={[-5.2, 4.2, 5.2]} sempre controle={controle} onTocar={() => setGirando(false)}>
+    <Cena alvo={e.alvo} extensao={e.extensao} luz={luz} giroLivre inicio={[-4.5, 2.7, 5.8]} sempre controle={controle} onTocar={() => setGirando(false)}>
       <Girador ligado={girando}>
         {anim === "sentar" && <PufeProvador />}
         <Avatar look={look} itens={itens} anim={anim} onFimAceno={onFimAceno} />

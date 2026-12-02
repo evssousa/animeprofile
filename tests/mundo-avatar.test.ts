@@ -65,14 +65,14 @@ describe("visual do boneco", () => {
     }
   });
 
-  it("boneco voxel chibi de ~1,40 m (grade de cubos de 5 cm): cabeça grande no alto, pés no chão, só cubinhos", () => {
-    expect(pivoAbsoluto("cabeca")[1]).toBeCloseTo(1.0);
-    expect(pivoAbsoluto("mao_e")[1]).toBeCloseTo(0.6);
-    expect(pivoAbsoluto("pe_e")[1]).toBeCloseTo(0.15);
+  it("boneco voxel chibi de ~1,45 m (grade de cubos de 5 cm): cabeça grande no alto, pés no chão, só cubinhos", () => {
+    expect(pivoAbsoluto("cabeca")[1]).toBeCloseTo(1.05);
+    expect(pivoAbsoluto("mao_e")[1]).toBeCloseTo(0.55);
+    expect(pivoAbsoluto("pe_e")[1]).toBeCloseTo(0.2);
     expect(CABECA.lado).toBeCloseTo(0.4);
-    expect(ALTURA_BONECO).toBeCloseTo(1.4);
+    expect(ALTURA_BONECO).toBeCloseTo(1.45);
     const alto = Math.max(...CORPO_BASE.map((b) => pivoAbsoluto(b.osso)[1] + b.parte.p[1] + b.parte.s[1] / 2));
-    expect(alto).toBeCloseTo(1.4, 2);
+    expect(alto).toBeCloseTo(1.45, 2);
     const pe = CORPO_BASE.find((b) => b.osso === "pe_e")!;
     expect(pivoAbsoluto("pe_e")[1] + pe.parte.p[1] - pe.parte.s[1] / 2).toBeCloseTo(0, 2);
     expect(CORPO_BASE.every((b) => b.parte.f === "voxel")).toBe(true);

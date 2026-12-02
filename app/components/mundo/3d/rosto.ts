@@ -31,9 +31,9 @@ function escurecer(hex: string, k: number): string {
 
 function olhos(x: Ctx, tipo: Look["base"]["olhos"], cor: string, fechado: boolean) {
   if (tipo === "simples") {
-    // dois olhos escuros de 1 cubo × 3 (2 × 6 pixels), nas colunas 2 e 6 dos 8 cubos do rosto, como o boneco da referência;
-    // fechado, uma linha de 2 × 1 pixels
-    for (const c of [4, 5, 12, 13]) for (const l of fechado ? [8] : [6, 7, 8, 9, 10, 11]) pixel(x, l - DESLOCA_ROSTO, c, ESCURO);
+    // dois olhos escuros de 1,5 cubo × 3 (3 × 6 pixels), nos cubos 1-2 e 5-6 dos 8 do rosto, como o boneco da referência;
+    // fechado, uma linha de 4 × 1 pixels
+    for (const c of [3, 4, 5, 10, 11, 12]) for (const l of fechado ? [10] : [8, 9, 10, 11, 12, 13]) pixel(x, l - DESLOCA_ROSTO, c, ESCURO);
     return;
   }
   if (tipo === "feliz") {
