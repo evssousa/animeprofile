@@ -440,6 +440,11 @@ Antes de cada push: `npm run build` (loaders usam `routePath`) e `npm test` roda
     `tests/blog-autoria.test.ts` (dono errado = recusado, conflito de versão, limite diário, slug repetido, apagar
     leva as ligações, rascunho nunca aparece em `listBlogPosts`).
 
+> **Feita em 2026-12-02:** passos 9 a 12. Migration `027_blog_autoria.sql` (com as 8 categorias fixas e `featured_at`), `VISIBLE_BLOG` com `hidden_at IS NULL`,
+> `app/lib/blog-regras.ts` e `app/server/blog/autoria.server.ts` (`salvar` cria/edita, `publicar`, `voltarParaRascunho`, `apagar`, `meusPosts`,
+> `numerosDoAutor`, `carregarParaEditar`), com `tests/blog-regras.test.ts` e `tests/blog-autoria.test.ts`. O contador de curtidas do passo 8 não entrou na 027
+> (precisa da consulta na produção).
+
 ### Fatia C — imagens do autor (P)
 
 13. Extrair o miolo de `app/routes/admin/posts-imagem.ts` para `app/server/content/imagem-envio.server.ts`

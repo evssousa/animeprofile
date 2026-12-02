@@ -25,7 +25,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const label = <T extends { createdAt: string }>(c: T) => ({ ...c, ago: timeAgo(c.createdAt, now) });
   const { contentMd, ...rest } = post;
   return {
-    post: { ...rest, description: stripMarkdown(post.excerpt || contentMd).slice(0, 158) },
+    post: { ...rest, description: stripMarkdown(post.excerpt || contentMd || post.html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 158) },
     comments: comments.map((c) => ({ ...label(c), replies: c.replies.map(label) })),
     related,
     side,

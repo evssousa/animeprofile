@@ -6,7 +6,7 @@ import { readingMinutes } from "../content/sanitize.server";
 import { withToc } from "../content/posts.server";
 import type { CommentItem } from "../content/posts.server";
 
-const VISIBLE_BLOG = "b.status = 'published' AND b.published_at IS NOT NULL AND b.published_at <= UTC_TIMESTAMP(3)";
+const VISIBLE_BLOG = "b.status = 'published' AND b.hidden_at IS NULL AND b.published_at IS NOT NULL AND b.published_at <= UTC_TIMESTAMP(3)";
 
 type CardRow = {
   id: string;
@@ -96,7 +96,7 @@ export async function listBlogPosts(f: BlogFilter = {}, page = 1, perPage = 20) 
 export type BlogPostFull = BlogCardData & {
   html: string;
   toc: { id: string; text: string }[];
-  contentMd: string;
+  contentMd: string | null;
   updatedAt: string | null;
   categories: { name: string; slug: string }[];
   tags: { name: string; slug: string }[];
@@ -105,7 +105,7 @@ export type BlogPostFull = BlogCardData & {
 
 export async function getBlogPost(slug: string): Promise<BlogPostFull | null> {
   if (!hasDatabase()) return null;
-  const [r] = await query<CardRow & { content_html: string; content_md: string; updated_at: string; promoted_post_id: string | null }>(
+  const [r] = await query<CardRow & { content_html: string; content_md: string | null; updated_at: string; promoted_post_id: string | null }>(
     `SELECT ${CARD_COLS}, b.content_html, b.content_md, b.updated_at, b.promoted_post_id ${FROM} WHERE ${VISIBLE_BLOG} AND b.slug = ? LIMIT 1`,
     [slug],
   );
