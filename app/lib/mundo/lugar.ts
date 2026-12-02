@@ -18,7 +18,7 @@ export const estiloSchema = z.object({
   luz: z.enum(["dia", "tarde", "noite"]),
 });
 export type Estilo = z.infer<typeof estiloSchema>;
-export const ESTILO_PADRAO: Estilo = { chao: "#efe6d6", parede: "#c9c9d1", luz: "tarde" };
+export const ESTILO_PADRAO: Estilo = { chao: "#efe6d6", parede: "#e2e8f3", luz: "tarde" };
 
 export const pecaLugarSchema = z.object({
   item: z.number().int().positive(),

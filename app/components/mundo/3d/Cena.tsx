@@ -20,10 +20,12 @@ export type ControleCena = {
 /** Sombra ligada só em telas a partir de 768 px (como o QG: no celular, sem sombra). */
 export const comSombra = () => (typeof window !== "undefined" ? window.innerWidth : 1280) >= 768;
 
+// Luz suave, de pouco contraste (voxel chibi): bastante luz ambiente, a lateral só um pouco mais escura que o alto, sombra leve.
 const LUZES: Record<Luz, { amb: number; corAmb: string; hemi: number; dir: number; cor: string }> = {
-  dia: { amb: 0.65, corAmb: "#ffffff", hemi: 0.45, dir: 1.35, cor: "#ffffff" },
-  tarde: { amb: 0.55, corAmb: "#ffffff", hemi: 0.39, dir: 1.125, cor: "#ffd9b8" },
-  noite: { amb: 0.41, corAmb: "#c9ccf0", hemi: 0.3, dir: 0.81, cor: "#c7d2fe" },
+  // (o three divide a luz por π no material padrão: estes números são ~π vezes o brilho que se vê)
+  dia: { amb: 1.75, corAmb: "#ffffff", hemi: 0.7, dir: 1.3, cor: "#ffffff" },
+  tarde: { amb: 1.7, corAmb: "#fff4e8", hemi: 0.7, dir: 1.3, cor: "#ffe9d2" },
+  noite: { amb: 1.0, corAmb: "#c9ccf0", hemi: 0.5, dir: 1.0, cor: "#c7d2fe" },
 };
 
 function Luzes({ luz, centro, raio }: { luz: Luz; centro: [number, number]; raio: number }) {
@@ -250,6 +252,7 @@ export default function Cena({ children, alvo = [0, 0.4, 0], extensao = 2, luz =
     <div ref={caixa} style={{ width: "100%", height: "100%" }} onPointerDown={onTocar}>
     <Canvas
       orthographic
+      flat
       shadows={sombra}
       frameloop={sempre ? (visivel ? "always" : "never") : "demand"}
       dpr={largura < 768 ? [1, 1.5] : [1, 2]}

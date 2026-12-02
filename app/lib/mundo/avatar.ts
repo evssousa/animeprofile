@@ -113,16 +113,16 @@ export const CORPO_BASE: ParteBase[] = [
 export const CABELO_BASE: Parte[] = (() => {
   const pal: Paleta = [];
   const tons = tonsDe(pal, "cabelo", [0, -1, 1]);
-  const [x0, x1, y0, y1, z0, z1] = [-1, 17, 2, 20, -1, 18];
+  const [x0, x1, y0, y1, z0, z1] = [-1, 17, 2, 21, -1, 18];
   const g = grade(x1 - x0, y1 - y0, z1 - z0);
   const c = (a: number, b: number, d: number, e: number, f: number, h: number) => caixa(g, a - x0, b - y0, d - z0, e - x0, f - y0, h - z0, tons[0]);
-  c(-1, 12, -1, 17, 17, 17); // base do alto (3 fileiras sobre a cabeça e 1 de volume)
-  c(1, 17, 1, 15, 19, 16); // degrau
+  c(-1, 12, -1, 17, 17, 17); // base do alto
+  c(0, 17, 0, 16, 20, 16); // degrau alto e largo
   c(-1, 12, 16, 17, 15, 18); // franja de cima, toda a testa
   c(8, 9, 16, 17, 12, 18); // mecha da franja que cai no lado direito de quem olha
   c(-1, 2, -1, 17, 12, 3); // nuca
-  c(-1, 5, 3, 1, 12, 14); // lateral comprida (esquerda de quem olha)
-  c(15, 8, 3, 17, 12, 14); // lateral curta
+  c(-1, 4, 3, 3, 12, 16); // lateral comprida e grossa (esquerda de quem olha): cobre a cabeça até perto do rosto
+  c(13, 6, 3, 17, 12, 16); // lateral mais curta
   receita(g, "cabelo", "corpo:cabelo", tons[0], tons);
   return [parteVoxel(g, { t: V, centro: [((x0 + x1) / 2 - 8) * V, 0.28 + ((y0 + y1) / 2 - 8) * V, ((z0 + z1) / 2 - 8) * V], pal, osso: "cabeca" })];
 })();
