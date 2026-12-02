@@ -396,8 +396,8 @@ export const ROUPAS: Record<string, Parte[]> = {
         caixa(g, 0, 3, 0, 10, 5, 8, k("cor1", 1)); // capuz: a parte que passa do pescoço, mais clara
         caixa(g, 1, 3, 0, 9, 5, 8, 0); // dentro fica a cabeça
         caixa(g, 0, 3, 5, 10, 5, 8, 0); // na frente o capuz não sobe
-        caixa(g, 2, 0, 2, 8, 3, 6, 0); // miolo vazado (onde fica o pescoço)
-        caixa(g, 3, 0, 4, 7, 3, 8, 0); // aberta na frente: aparecem o pescoço e a camiseta
+        caixa(g, 1, 0, 2, 9, 3, 6, 0); // miolo vazado (onde fica o pescoço)
+        caixa(g, 2, 0, 4, 8, 3, 8, 0); // aberta na frente: aparecem o pescoço e a camiseta
       },
     }), // capuz em volta do pescoço, aberto na frente para aparecer o pescoço
   ],

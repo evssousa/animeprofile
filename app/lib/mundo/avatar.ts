@@ -28,7 +28,7 @@ export const PIVO: Record<Osso, [number, number, number]> = {
   raiz: [0, 0, 0],
   quadril: [0, 0.55, 0],
   tronco: [0, 0, 0],
-  cabeca: [0, 0.5, 0],
+  cabeca: [0, 0.55, 0],
   braco_e: [0.225, 0.4, 0],
   braco_d: [-0.225, 0.4, 0],
   mao_e: [0, -0.4, 0],
@@ -58,7 +58,7 @@ export function pivoAbsoluto(o: Osso): [number, number, number] {
 
 /** Cabeça de 8 cubos de lado: centro (no osso cabeca) e lado; o rosto é um plano de pixels na frente dela. */
 export const CABECA = { centro: [0, 0.2, 0] as [number, number, number], lado: 0.4 };
-export const ALTURA_BONECO = 1.45;
+export const ALTURA_BONECO = 1.5;
 export const ALTURA_QUADRIL = PIVO.quadril[1];
 /** Lado do cubo do boneco, das roupas e dos acessórios (m); a mesma grade dos móveis. */
 export const V = 0.05;
@@ -94,7 +94,7 @@ export const CORPO_BASE: ParteBase[] = [
   ]),
   ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [4, 3, 4], [0, -0.075, 0], pele, "pele") })),
   { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [8, 8, 8], [0, 0.2, 0], pele, "pele") },
-  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "pescoco", [4, 1, 4], [0, -0.025, 0], pele, "pele") }, // pescoço de 1 cubo
+  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "pescoco", [6, 2, 5], [0, -0.05, 0.025], pele, "pele") }, // pescoço de 2 cubos (1 aparece acima da gola)
   // orelhas: cubos que saem dos lados da cabeça, na frente da lateral do cabelo
   ...[-1, 1].map((l): ParteBase => ({ osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", `orelha${l}`, [1, 3, 2], [l * 0.225, 0.175, 0.1], pele, "pele") })),
   ...(["perna_e", "perna_d"] as const).flatMap((o): ParteBase[] => [

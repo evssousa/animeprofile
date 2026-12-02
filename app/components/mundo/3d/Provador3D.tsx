@@ -34,7 +34,7 @@ export function PufeProvador() {
 
 /** Enquadre da câmera: corpo inteiro ou só a cabeça. */
 export function enquadre(visao: "corpo" | "rosto"): { alvo: [number, number, number]; extensao: number } {
-  return visao === "rosto" ? { alvo: [0, 1.25, 0], extensao: 0.62 } : { alvo: [0, 0.74, 0], extensao: 1.6 };
+  return visao === "rosto" ? { alvo: [0, 1.3, 0], extensao: 0.62 } : { alvo: [0, 0.77, 0], extensao: 1.6 };
 }
 
 /** Enquadre de uma roupa: itens da cabeça pela caixa da cabeça somada à do item (chapéu alto, hashi); o resto, corpo inteiro. */
