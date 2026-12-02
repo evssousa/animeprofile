@@ -25,17 +25,17 @@ export const PAI: Record<Osso, Osso | null> = {
 /** Pivô de cada osso, relativo ao pai (metros). O boneco olha para +z; o lado esquerdo dele é +x. Voxel chibi: grade de 3,5 cm. */
 export const PIVO: Record<Osso, [number, number, number]> = {
   raiz: [0, 0, 0],
-  quadril: [0, 0.315, 0],
+  quadril: [0, 0.49, 0],
   tronco: [0, 0, 0],
-  cabeca: [0, 0.385, 0],
-  braco_e: [0.28, 0.35, 0],
-  braco_d: [-0.28, 0.35, 0],
-  mao_e: [0, -0.245, 0],
-  mao_d: [0, -0.245, 0],
+  cabeca: [0, 0.49, 0],
+  braco_e: [0.28, 0.455, 0],
+  braco_d: [-0.28, 0.455, 0],
+  mao_e: [0, -0.385, 0],
+  mao_d: [0, -0.385, 0],
   perna_e: [0.105, 0, 0],
   perna_d: [-0.105, 0, 0],
-  pe_e: [0, -0.175, 0],
-  pe_d: [0, -0.175, 0],
+  pe_e: [0, -0.35, 0],
+  pe_d: [0, -0.35, 0],
 };
 
 /** Ossos na ordem de montagem (pai antes do filho). */
@@ -57,7 +57,7 @@ export function pivoAbsoluto(o: Osso): [number, number, number] {
 
 /** Cabeça chibi (16 voxels de lado): centro (no osso cabeca) e lado; o rosto é um plano de pixels na frente dela. */
 export const CABECA = { centro: [0, 0.28, 0] as [number, number, number], lado: 0.56 };
-export const ALTURA_BONECO = 1.33;
+export const ALTURA_BONECO = 1.54;
 export const ALTURA_QUADRIL = PIVO.quadril[1];
 /** Lado do cubinho do boneco, das roupas e dos acessórios (m). */
 export const V = 0.035;
@@ -85,16 +85,16 @@ function bloco(osso: Osso, nome: string, n: [number, number, number], centro: [n
 
 /** Corpo base do voxel chibi (sem itens): cabeça de 16 voxels sem pescoço, tronco, braços e pernas curtos; camiseta, short e meia por baixo. */
 export const CORPO_BASE: ParteBase[] = [
-  { osso: "tronco", corpo: "tronco", parte: bloco("tronco", "tronco", [12, 11, 7], [0, 0.1925, 0], CAMISETA_BASE, "tecido") },
+  { osso: "tronco", corpo: "tronco", parte: bloco("tronco", "tronco", [12, 14, 7], [0, 0.245, 0], CAMISETA_BASE, "tecido") },
   ...(["braco_e", "braco_d"] as const).flatMap((o): ParteBase[] => [
-    { osso: o, corpo: "tronco", parte: bloco(o, "manga", [4, 3, 4], [0, -0.0175, 0], CAMISETA_BASE, "tecido") },
-    { osso: o, corpo: "bracos", parte: bloco(o, "braco", [4, 5, 4], [0, -0.1575, 0], pele, "pele") },
+    { osso: o, corpo: "tronco", parte: bloco(o, "manga", [4, 4, 4], [0, -0.035, 0], CAMISETA_BASE, "tecido") },
+    { osso: o, corpo: "bracos", parte: bloco(o, "braco", [4, 8, 4], [0, -0.245, 0], pele, "pele") },
   ]),
   ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [5, 4, 5], [0, -0.07, 0], pele, "pele") })),
   { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [16, 16, 16], [0, 0.28, 0], pele, "pele") },
   ...(["perna_e", "perna_d"] as const).flatMap((o): ParteBase[] => [
     { osso: o, corpo: null, parte: bloco(o, "short", [5, 2, 6], [0, -0.035, 0], SHORT_BASE, "tecido") },
-    { osso: o, corpo: "pernas", parte: bloco(o, "perna", [5, 3, 5], [0, -0.1225, 0], pele, "pele") },
+    { osso: o, corpo: "pernas", parte: bloco(o, "perna", [5, 8, 5], [0, -0.21, 0], pele, "pele") },
   ]),
   ...(["pe_e", "pe_d"] as const).map((o): ParteBase => ({
     osso: o,

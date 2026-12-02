@@ -274,7 +274,7 @@ posição, giro, acabamento e apagar; rodapé mostra "≈ N triângulos" (aviso 
 
 9. **`avatar.ts`:** `PIVO`, `CABECA`, `ALTURA_BONECO`, `ALTURA_QUADRIL`, `CORPO_BASE` (partes voxel da tabela), `CABELO_BASE` (capa, trás,
    franja), moldes exportados. `lookSchema`, `vestir`, `conferirLook`, `escondidas`, `sortearLook` não mudam. Testes: pivô absoluto da cabeça
-   0,70, da mão 0,42, do pé 0,14; corpo base ≤ 6.000 triângulos (deu 6.780 na prática: limite 8.000); todas as partes do corpo dentro de `x ±0,32`, `y 0 a 1,26`.
+   0,70, da mão 0,42, do pé 0,14; corpo base ≤ 6.000 triângulos (na prática 8.008 com o corpo alto de 1,54 m: limite 9.000); todas as partes do corpo dentro de `x ±0,32`, `y 0 a 1,26`.
 10. **`rosto.ts` e `Avatar.tsx`:** plano do rosto 0,56 (vem de `CABECA`), `DESLOCA_ROSTO = 2`, `alphaTest 0.5`.
 11. **`animacoes.ts` e `Quarto3D.tsx`:** valores da seção "Animações"; `VELOCIDADE 1.2`. Testes de `animacoes` atualizados (pernas ≤ 0,7 rad;
     sentar põe o quadril em `assento + 0,09`).

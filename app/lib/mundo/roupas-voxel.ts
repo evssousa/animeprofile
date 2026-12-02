@@ -51,19 +51,19 @@ const dois = (osso: "braco" | "perna" | "pe", f: (lado: Osso) => Parte): Parte[]
 
 // ---------- moldes: a forma do corpo +1 voxel em cada lado ----------
 
-/** Tronco da roupa: 14 × (11 + extra) × 9 (corpo 12 × 11 × 7); `extra` sobe a grade para capuz, gola alta etc. */
+/** Tronco da roupa: 14 × (14 + extra) × 9 (corpo 12 × 14 × 7); `extra` sobe a grade para capuz, gola alta etc. */
 export function troncoDe(slug: string, cor: string, o: { extra?: number; rec?: Receita; forma?: Opcoes["forma"]; detalhe?: Opcoes["detalhe"] } = {}): Parte {
   const extra = o.extra ?? 0;
-  return peca({ osso: "tronco", id: `${slug}:tronco`, n: [14, 11 + extra, 9], centro: [0, 0.1925 + (extra * V) / 2, 0], cor, rec: o.rec, forma: o.forma, detalhe: o.detalhe });
+  return peca({ osso: "tronco", id: `${slug}:tronco`, n: [14, 14 + extra, 9], centro: [0, 0.245 + (extra * V) / 2, 0], cor, rec: o.rec, forma: o.forma, detalhe: o.detalhe });
 }
 
-/** Mangas (6 de largura; curta 4 de altura, comprida 8). */
+/** Mangas (6 de largura; curta 4 de altura, comprida 12: até o pulso). */
 export function mangas(slug: string, cor: string, comprida: boolean, detalhe?: Opcoes["detalhe"]): Parte[] {
-  const alt = comprida ? 8 : 4;
+  const alt = comprida ? 12 : 4;
   return dois("braco", (osso) => peca({ osso, id: `${slug}:manga`, n: [6, alt, 6], centro: [0, 0.035 - (alt * V) / 2, 0], cor, detalhe }));
 }
 
-/** Pernas compridas (6 × 5 × 7); `comprimento` em voxels (3 = coxa, 5 = até o tornozelo). */
+/** Pernas (6 × comprimento × 7); `comprimento` em voxels (3 = coxa, 10 = até o tornozelo). */
 export function pernas(slug: string, cor: string, comprimento: number, detalhe?: Opcoes["detalhe"]): Parte[] {
   return dois("perna", (osso) => peca({ osso, id: `${slug}:perna`, n: [6, comprimento, 7], centro: [0, -(comprimento * V) / 2, 0], cor, detalhe }));
 }
@@ -210,10 +210,10 @@ export const ROUPAS: Record<string, Parte[]> = {
       extra: 4,
       detalhe: (g, k) => {
         // bolso canguru 8 × 3 na frente, capuz caído nas costas (10 × 3 × 3) com 2 orelhinhas em pirâmide
-        estampar(g, "frente", ["...xxxxxxxx...", "...xxxxxxxx...", "...xxxxxxxx..."], { x: k("cor2") }, [0, 10]);
-        caixa(g, 2, 11, 0, 12, 14, 3, k("cor1", -1));
+        estampar(g, "frente", ["...xxxxxxxx...", "...xxxxxxxx...", "...xxxxxxxx..."], { x: k("cor2") }, [0, 11]);
+        caixa(g, 2, 14, 0, 12, 17, 3, k("cor1", -1));
         for (const x of [3, 10]) {
-          caixa(g, x, 14, 0, x + 2, 15, 2, k("cor1", -1));
+          caixa(g, x, 17, 0, x + 2, 18, 2, k("cor1", -1));
         }
       },
     }),
@@ -225,7 +225,7 @@ export const ROUPAS: Record<string, Parte[]> = {
         // gola de marinheiro nas costas 10 × 4, vê em V na frente e laço 3 × 2
         estampar(g, "tras", Array(4).fill("..xxxxxxxxxx.."), { x: k("cor2") });
         estampar(g, "frente", GOLA_V, { x: k("cor2") });
-        caixa(g, 5, 6, 8, 9, 8, 9, k("cor3"));
+        caixa(g, 5, 9, 8, 9, 11, 9, k("cor3"));
       },
     }),
     ...mangas("uniforme-marinheiro", "cor1", false, (g, k) => caixa(g, 0, 0, 0, 6, 1, 6, k("cor2"))),
@@ -233,8 +233,8 @@ export const ROUPAS: Record<string, Parte[]> = {
   gakuran: [
     troncoDe("gakuran", "cor1", {
       detalhe: (g, k) => {
-        for (const y of [2, 4, 6, 8]) poe(g, 6, y, 8, k("cor2"));
-        caixa(g, 4, 10, 1, 10, 11, 8, k("cor1", 1)); // gola alta
+        for (const y of [2, 5, 8, 11]) poe(g, 6, y, 8, k("cor2"));
+        caixa(g, 4, 13, 1, 10, 14, 8, k("cor1", 1)); // gola alta
       },
     }),
     ...mangas("gakuran", "cor1", true),
@@ -242,7 +242,7 @@ export const ROUPAS: Record<string, Parte[]> = {
   haori: [
     troncoDe("haori", "cor1", {
       detalhe: (g, k) => {
-        caixa(g, 5, 0, 8, 9, 11, 9, k("cor3")); // abertura: o miolo aparece na frente
+        caixa(g, 5, 0, 8, 9, 14, 9, k("cor3")); // abertura: o miolo aparece na frente
         caixa(g, 0, 0, 0, 14, 1, 9, k("cor2")); // barra
       },
     }),
@@ -262,21 +262,21 @@ export const ROUPAS: Record<string, Parte[]> = {
     }),
   ],
   shorts: [cos("shorts", "cor2"), ...pernas("shorts", "cor1", 3)],
-  calca: [cos("calca", "cor1"), ...pernas("calca", "cor1", 5, (g, k) => caixa(g, 0, 0, 0, 6, 1, 7, k("cor2")))],
+  calca: [cos("calca", "cor1"), ...pernas("calca", "cor1", 10, (g, k) => caixa(g, 0, 0, 0, 6, 1, 7, k("cor2")))],
   yukata: [
     troncoDe("yukata", "cor1", {
       detalhe: (g, k) => {
         estampar(g, "frente", GOLA_V, { x: k("cor2") });
-        caixa(g, 0, 1, 0, 14, 4, 9, k("cor3")); // obi
+        caixa(g, 0, 4, 0, 14, 7, 9, k("cor3")); // obi
       },
     }),
     ...mangas("yukata", "cor1", true),
-    ...pernas("yukata", "cor1", 5),
+    ...pernas("yukata", "cor1", 10),
   ],
   "traje-piloto-mecha": [
-    troncoDe("traje-piloto-mecha", "cor1", { detalhe: (g, k) => caixa(g, 3, 4, 8, 11, 8, 9, k("cor2")) }), // peitoral 8 × 4
-    ...mangas("traje-piloto-mecha", "cor1", true, (g, k) => caixa(g, 0, 7, 0, 6, 8, 6, k("cor2"))), // ombreira
-    ...pernas("traje-piloto-mecha", "cor1", 5, (g, k) => caixa(g, 1, 2, 6, 5, 4, 7, k("cor3"))), // joelheira
+    troncoDe("traje-piloto-mecha", "cor1", { detalhe: (g, k) => caixa(g, 3, 7, 8, 11, 11, 9, k("cor2")) }), // peitoral 8 × 4
+    ...mangas("traje-piloto-mecha", "cor1", true, (g, k) => caixa(g, 0, 11, 0, 6, 12, 6, k("cor2"))), // ombreira
+    ...pernas("traje-piloto-mecha", "cor1", 10, (g, k) => caixa(g, 1, 4, 6, 5, 6, 7, k("cor3"))), // joelheira
   ],
   tenis: pes("tenis", "cor1", {
     detalhe: (g, k) => {
@@ -416,12 +416,12 @@ export const ACESSORIOS: Record<string, Parte[]> = {
 /** Cachecol (gola grossa + ponta caída com franja) e mochila: presos ao tronco. */
 export const TRONCO_EXTRAS: Record<string, Parte[]> = {
   "cachecol-longo": [
-    peca({ osso: "tronco", id: "cachecol-longo:gola", n: [15, 2, 10], centro: [0, 0.35, 0], cor: "cor1" }),
+    peca({ osso: "tronco", id: "cachecol-longo:gola", n: [15, 2, 10], centro: [0, 0.455, 0], cor: "cor1" }),
     peca({
       osso: "tronco",
       id: "cachecol-longo:ponta",
       n: [3, 9, 2],
-      centro: [0.1, 0.1925, 0.1925],
+      centro: [0.1, 0.2625, 0.1925],
       cor: "cor1",
       detalhe: (g, k) => caixa(g, 0, 0, 0, 3, 1, 2, k("cor2")), // franja da ponta
     }),
@@ -430,15 +430,15 @@ export const TRONCO_EXTRAS: Record<string, Parte[]> = {
     peca({
       osso: "tronco",
       id: "randoseru:corpo",
-      n: [10, 10, 5],
-      centro: [0, 0.19, -0.245],
+      n: [10, 12, 5],
+      centro: [0, 0.27, -0.245],
       cor: "cor1",
       detalhe: (g, k) => {
-        caixa(g, 0, 7, 0, 10, 10, 5, k("cor1", -1)); // tampa
-        caixa(g, 4, 5, 0, 6, 6, 1, k("cor3")); // fecho
+        caixa(g, 0, 9, 0, 10, 12, 5, k("cor1", -1)); // tampa
+        caixa(g, 4, 6, 0, 6, 7, 1, k("cor3")); // fecho
         caixa(g, 0, 0, 0, 10, 1, 5, k("cor2")); // barra de baixo
       },
     }),
-    ...[-1, 1].map((l) => peca({ osso: "tronco", id: "randoseru:alca", n: [1, 10, 1], centro: [l * 0.1225, 0.19, 0.175], cor: "cor2" })),
+    ...[-1, 1].map((l) => peca({ osso: "tronco", id: "randoseru:alca", n: [1, 12, 1], centro: [l * 0.1225, 0.27, 0.175], cor: "cor2" })),
   ],
 };

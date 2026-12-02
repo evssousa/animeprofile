@@ -5,6 +5,8 @@ import { Loader2, Maximize2, Minimize2, MonitorX } from "lucide-react";
 
 /** Fundo do palco (e das fotos dos quartos): escuro e quente, como o QG. Igual nos temas claro e escuro. */
 export const CEU = "radial-gradient(ellipse 120% 90% at 50% 30%, #2b221c 0%, #1a1410 60%, #110d0a 100%)";
+/** Fundo claro e suave do dia (voxel chibi: bonecos e móveis sobre creme, com sombra leve). */
+export const CEU_CLARO = "radial-gradient(ellipse 120% 90% at 50% 30%, #fcf9f2 0%, #f4efe4 60%, #e7e0d1 100%)";
 export const CEU_NOITE = "radial-gradient(ellipse 120% 90% at 50% 30%, #1a1626 0%, #0c0a14 65%, #07060c 100%)";
 
 function temWebGL(): boolean {
@@ -59,7 +61,7 @@ export function Palco({ children, className = "h-[520px]", sobre, noite = false 
   );
 
   return (
-    <div ref={caixa} className={`relative overflow-hidden rounded-[14px] border border-line ${cheia ? "!h-screen rounded-none" : className}`} style={{ background: noite ? CEU_NOITE : CEU }}>
+    <div ref={caixa} className={`relative overflow-hidden rounded-[14px] border border-line ${cheia ? "!h-screen rounded-none" : className}`} style={{ background: noite ? CEU_NOITE : CEU_CLARO }}>
       {gl === null && carregando}
       {gl === false && (
         <div className="grid h-full place-items-center p-6 text-center text-white/85">
