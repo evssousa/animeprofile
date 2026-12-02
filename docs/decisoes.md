@@ -653,3 +653,17 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - **Ordem:** antes das fatias B–G da entrega 6 (pausadas; a A, só dados, fica), porque a foto do quarto e a vitrine dependem do visual. O
   `FotoQuarto3D` (passo 98 da entrega 6) nasce neste plano, para refazer as fotos dos quartos-modelo.
 - **Habbo é só referência de gênero** (sala na diagonal com bonecos); nenhum nome, arte ou elemento dele. O estilo é o do QG, do próprio dono.
+
+## 2026-12-01 (noite): quarto otaku em voxel chibi (pedido do dono; plano do planejador)
+- **O quê:** depois do QG no ar (pixelado com `PIXEL = 4`), o dono achou boneco e móveis "muito quadriculados" e mandou duas referências de
+  estilo (voxel art chibi e bonecos isométricos de blocos). O pedido "formas menos quadradas/arredondadas" foi **substituído** por voxel
+  chibi: cabeça grande (0,56 de 1,26 m, 44%), corpo e pernas curtos, mãos e pés em cubo, tudo de cubinhos de 3,5 a 5 cm com 2–3 tons, acessórios
+  grandes e angulosos. Plano em [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md).
+- **Como:** forma nova `voxel` no JSON v1 (uma grade com paleta e tom por cubinho, texto RLE, só as faces expostas são desenhadas), gerada por
+  helpers puros e determinísticos (`voxel.ts`); sem editor de cubinhos no montador por enquanto. Por quê: caixas soltas estourariam o limite de
+  partes (40) e desenhariam faces escondidas.
+- **O que não muda:** rig de 12 ossos, `lookSchema`, slots, ids, pegadas, tampos, pontos e variantes dos kits, motor/luz/câmera do QG. Móveis em
+  escala real; o boneco é que fica com 1,33 m. **Sem pixelação de render:** o "mais pixelado" do dono era mais detalhe em cubinhos; a
+  renderização em fração da resolução (`PIXEL`) foi desfeita e a cena fica nítida.
+- **Produção:** boneco e roupas sobem juntos (os pivôs mudam); "Atualizar kit" compara com o v1 **e** com a cópia congelada do kit de blocos.
+- **Referências só de estilo:** nenhum personagem, nome ou arte das imagens.

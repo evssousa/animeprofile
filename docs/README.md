@@ -37,6 +37,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-google-analytics.md](plano-google-analytics.md) | Plano (temporário): Google Analytics 4 só com consentimento de "Estatística" (banner com "Personalizar", consentimento v2 com migração da v1), page_view manual na navegação, sem medir o dono nem o `/admin`, textos legais e o módulo `app/analytics/` copiável para respawnou, vibecoin e criasite |
 | [plano-quarto-otaku.md](plano-quarto-otaku.md) | Plano (temporário): quarto otaku em 3D (three.js) com visual arredondado de anime (chibi, contorno) e **avatar personalizável**, sobre um motor de "lugar", catálogo único e avatar independente (base para um futuro "metaverso"); começa pelo painel: catálogo, montador, provador e quarto de teste; migration 023; entregas 1 a 5 feitas (a 5: quarto e boneco do usuário atrás do login fechado, inventário, retrato, prévia "ver como"; migration 025); **entrega 6** (visitar quartos, curtidas, vitrine `/quartos`, privacidade, moderação e denúncias; migration 026) planejada |
 | [plano-quarto-visual-qg.md](plano-quarto-visual-qg.md) | Plano (temporário): troca do visual do quarto otaku para o **formato do QG** do site antigo (tudo de blocos, luz e sombra de verdade, sem contorno, câmera na diagonal, boneco de blocos de ~1,80 m com rosto em pixels), sem migration e sem quebrar quartos, looks e inventários (mesmos ids, pegadas, tampos, slots e variantes; botão "Atualizar kit"); 6 fatias, passos 1 a 36 |
+| [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md) | Plano (temporário): boneco, roupas e móveis em **voxel chibi** (cabeça grande ~44%, boneco de 1,33 m, cubinhos de 3,5 a 5 cm com 2–3 tons, acessórios grandes em pirâmide de degraus), forma nova `voxel` no JSON v1 gerada por helpers, render nítido (sem pixelação; o "pixel" é o detalhe em voxel), mesmo rig e `lookSchema`, sem migration; fatias A a F, passos 1 a 30 |
 | [plano-sidebars.md](plano-sidebars.md) | Plano (temporário): inventário das barras laterais do site antigo e o sistema único de lateral (blocos por página, cache curto) para a matéria, Central, categoria/tag, blog, Otaku TV e quiz |
 
 ## Status
@@ -127,6 +128,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Quarto otaku: voxel chibi (AGORA, pedido do dono em 2026-12-01, com 2 imagens de referência)**,
+  [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md), passos 1 a 30: A. forma `voxel` + helpers + prévia (sobe
+  sozinha) → B. boneco chibi (local) → C. cabelos e roupas de silhueta (congela `kit-*-blocos.ts` antes; local) → D. acessórios e **push de
+  B+C+D juntos** + "Atualizar kit" Roupas → E. 8 móveis de maior efeito → F. 20 móveis restantes + "Atualizar kit" Móveis + "Refazer fotos".
+  Substitui o desenho do boneco e dos kits do plano do QG (motor, luz e câmera ficam). A entrega 6 continua pausada até aqui.
 - **Quarto otaku: visual do QG (AGORA, pedido do dono em 2026-12-01)**, [plano-quarto-visual-qg.md](plano-quarto-visual-qg.md), passos 1 a 36.
   **Feitas em 2026-12-01: A a F** (motor, boneco, montador, roupas, móveis, `FotoQuarto3D` e "Refazer fotos"). Falta só o dono conferir
   no navegador e rodar "Atualizar kit" e "Refazer fotos" (Pendências suas). Depois: **retomar a entrega 6 no passo 99**. Fatias: A. materiais standard + sombra + luzes do QG + câmera na diagonal com arrastar + palco escuro + chão em laje + seleção
@@ -391,6 +397,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Quarto otaku, voxel chibi (planejado, não bloqueia):** responder, se quiser, as 5 perguntas do fim do
+  [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md) (chibi de 1,33 m com cabeça 0,56; móveis em escala real; cubinho de 3,5 cm no boneco e 5 cm
+  nos móveis; sem editor de cubinhos por enquanto; tons quentes). Sem resposta, seguem as recomendadas. **Não clicar "Atualizar kit"** até o
+  executor avisar (roupas: depois da fatia D; móveis: depois da F).
 - **Quarto otaku, visual do QG (novo, 2026-12-01):** em `/admin/quarto?tipo=vestivel` aparece "N itens do kit ainda estão com o desenho
   antigo": clicar em **"Atualizar kit para o visual novo"** e esperar as miniaturas (se algum item que você mexeu no montador aparecer em
   "não foram trocados", decidir se troca). Fazer o mesmo na aba **Móveis** (`/admin/quarto`). Depois, no **Provador**, vestir e sortear;

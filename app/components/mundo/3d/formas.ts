@@ -1,8 +1,8 @@
 // Geometria de cada forma do modelo (caixa arredondada, cápsula, perfil girado, desenho extrudado...). Só no navegador
 // (importado apenas pelos componentes 3D, que entram por lazy). docs/plano-quarto-otaku.md, "O formato JSON".
-import { BoxGeometry, BufferGeometry, CapsuleGeometry, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, LatheGeometry, PlaneGeometry, Shape, SphereGeometry, TorusGeometry, Vector2 } from "three";
+import { BoxGeometry, BufferGeometry, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, LatheGeometry, PlaneGeometry, Shape, SphereGeometry, TorusGeometry, Vector2 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import type { Desenho, Parte } from "~/lib/mundo/modelo";
+import { corComTom, expandirVoxels, type Desenho, type Parte } from "~/lib/mundo/modelo";
 
 type V = [number, number];
 
@@ -167,6 +167,60 @@ function facetado(g: BufferGeometry): BufferGeometry {
   return s;
 }
 
+const cacheVoxel = new Map<string, BufferGeometry>();
+
+/** Cubinhos de uma parte "voxel": só as faces que ficam à mostra (normal plana, cor por vértice com o tom da paleta), centrado na grade.
+ * `cores` resolve as cores nomeadas da paleta (cor1, pele...). Não indexada (o formato que o mergeGeometries aceita). */
+export function geometriaVoxel(p: Parte, cores: (c: string) => string = (c) => (c.startsWith("#") ? c : "#b0b0b0")): BufferGeometry {
+  const vox = p.vox;
+  if (!vox) return new BufferGeometry();
+  const pal = vox.pal.map((q) => cores(q.c) + ":" + q.t);
+  const chave = JSON.stringify([vox.t, vox.ty, vox.n, vox.d]) + pal.join(",");
+  const ja = cacheVoxel.get(chave);
+  if (ja) return ja.clone();
+  const [nx, ny, nz] = vox.n;
+  const v = expandirVoxels(vox.d, nx * ny * nz) ?? new Uint8Array(nx * ny * nz);
+  const tx = vox.t, ty = vox.ty ?? vox.t;
+  const rgb = vox.pal.map((q) => new Color(corComTom(cores(q.c), q.t)));
+  const at = (x: number, y: number, z: number) => (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz ? 0 : v[x + nx * (z + nz * y)]);
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const col: number[] = [];
+  const ox = (nx * tx) / 2, oy = (ny * ty) / 2, oz = (nz * tx) / 2;
+  // cada face: normal e os 4 cantos (sentido anti-horário visto de fora)
+  const FACES: { n: [number, number, number]; c: [number, number, number][] }[] = [
+    { n: [1, 0, 0], c: [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]] },
+    { n: [-1, 0, 0], c: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]] },
+    { n: [0, 1, 0], c: [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]] },
+    { n: [0, -1, 0], c: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]] },
+    { n: [0, 0, 1], c: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]] },
+    { n: [0, 0, -1], c: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]] },
+  ];
+  for (let y = 0; y < ny; y++)
+    for (let z = 0; z < nz; z++)
+      for (let x = 0; x < nx; x++) {
+        const i = v[x + nx * (z + nz * y)];
+        if (!i) continue;
+        const k = rgb[i - 1];
+        for (const f of FACES) {
+          if (at(x + f.n[0], y + f.n[1], z + f.n[2])) continue;
+          const q = f.c.map(([a, b, c]) => [(x + a) * tx - ox, (y + b) * ty - oy, (z + c) * tx - oz]);
+          for (const t of [0, 1, 2, 0, 2, 3]) {
+            pos.push(q[t][0], q[t][1], q[t][2]);
+            nor.push(f.n[0], f.n[1], f.n[2]);
+            col.push(k.r, k.g, k.b);
+          }
+        }
+      }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new Float32BufferAttribute(nor, 3));
+  g.setAttribute("color", new Float32BufferAttribute(col, 3));
+  if (cacheVoxel.size > 300) cacheVoxel.clear();
+  cacheVoxel.set(chave, g);
+  return g.clone();
+}
+
 /** Geometria da parte em coordenadas locais (sem posição nem giro; o tamanho já aplicado). */
 export function geometriaDaParte(p: Parte, detalhe = 1): BufferGeometry {
   const [sx, sy, sz] = p.s;
@@ -229,5 +283,7 @@ export function geometriaDaParte(p: Parte, detalhe = 1): BufferGeometry {
       return new PlaneGeometry(sx, sy);
     case "cunha":
       return cunha(sx, sy, sz);
+    case "voxel":
+      return geometriaVoxel(p);
   }
 }

@@ -20,8 +20,8 @@ angulosos (pirâmide de degraus, viseira com fendas, capuz), sem quebrar quartos
 - **Hoje (código lido):** `app/lib/mundo/avatar.ts` tem o boneco do QG (pivôs `PIVO`, `CORPO_BASE` de 15 caixas, `CABELO_BASE`,
   `CABECA = { centro [0,0.22,0], lado 0.40 }`, `ALTURA_BONECO 1.8`); `kit-vestiveis.ts` (30) e `kit-moveis.ts` (28) em caixas lisas, com os
   metadados vindos de `kit-*-v1.ts`; `3d/formas.ts` desenha caixa/cunha/cilindro/cone (`n` ≤ 12 vira facetado)/esfera etc.; `3d/compilar.ts`
-  funde partes por acabamento com **uma cor por parte** (`pintar`); `3d/Cena.tsx` desenha pixelado com `const PIXEL = 4` (`dpr = 1/PIXEL`,
-  fotos com `dpr 1`); `tests/mundo-kit-blocos.test.ts` exige só `caixa|cunha|cilindro|cone|plano`, `rr = 0`, móveis com **6 a 40 partes**;
+  funde partes por acabamento com **uma cor por parte** (`pintar`); `3d/Cena.tsx` chegou a desenhar pixelado (`PIXEL = 4`), já desfeito
+  pelo coordenador (a cena voltou nítida); `tests/mundo-kit-blocos.test.ts` exige só `caixa|cunha|cilindro|cone|plano`, `rr = 0`, móveis com **6 a 40 partes**;
   `problemaDaRoupa` limita roupa a 40 partes; o esquema aceita até 80 partes por modelo; `world_items.model` é `MEDIUMTEXT`.
 - **Por que precisa de forma nova:** voxel denso com caixas soltas estoura o limite de partes (uma cabeça 16 × 16 × 16 = 4.096 cubos) e
   desenha faces escondidas à toa. A saída é **uma parte "voxel" = uma grade inteira de cubinhos com paleta**, montada em uma geometria só,
@@ -39,8 +39,9 @@ angulosos (pirâmide de degraus, viseira com fendas, capuz), sem quebrar quartos
    referências e o truque clássico de pixel art). A luz e a sombra do motor continuam por cima.
 4. **Boneco chibi no mesmo rig de 12 ossos**, `lookSchema` igual; muda `PIVO`, `CORPO_BASE`, `CABELO_BASE`, `CABECA`, `ALTURA_BONECO`
    e os números das animações. Grade do boneco: **V = 0,035 m** (a cabeça tem 16 voxels de lado = os 16 pixels do rosto).
-5. **Pixelação por cena:** `PIXEL` vira prop do `Cena` (quarto 3, provador/montador/retrato 2, fotos e miniaturas 1). Com 4, um voxel de
-   3,5 cm vira ~1 pixel no quarto e o detalhe some.
+5. **Sem pixelação de render:** o "mais pixelado" do dono sempre foi **mais detalhe em cubinhos**, não resolução baixa. A renderização em
+   fração da resolução (`PIXEL` em `Cena.tsx`) já foi desfeita pelo coordenador: a cena é nítida, como nas referências. O aspecto "pixel"
+   vem só dos voxels e dos tons por cubinho. Não reintroduzir `dpr` reduzido nem `image-rendering: pixelated`.
 6. **Ordem de produção:** boneco + todas as roupas sobem **num push só** (os pivôs mudam; roupas velhas ficariam fora do lugar) e o
    "Atualizar kit" (Roupas) roda logo depois do deploy. Móveis: podem subir em duas fatias (só mudam na produção ao clicar em "Atualizar kit").
 
@@ -51,7 +52,7 @@ angulosos (pirâmide de degraus, viseira com fendas, capuz), sem quebrar quartos
 **Brinquedo de voxel iluminado no diorama do QG**: o boneco é um bonequinho cabeçudo de cubinhos, com cabelo de "dentes" de voxel na franja,
 roupa com costura de 1 voxel mais escuro e brilho de 1 voxel mais claro no alto; móveis com veio de madeira, almofada com borda escura e
 canto comido. Evitar: superfícies lisas grandes de cor única (sempre tem 2–3 tons), ruído "sujo" em pele (pele quase lisa), cubinhos
-menores que 3,5 cm (somem na pixelação), contorno. Hierarquia: (1) a cabeça grande do boneco e o rosto, (2) os móveis grandes com textura
+menores que 2,5 cm (viram ruído e custam triângulos), contorno. Hierarquia: (1) a cabeça grande do boneco e o rosto, (2) os móveis grandes com textura
 de voxel, (3) detalhes pequenos (itens sobre tampos).
 
 ### Tokens
@@ -63,7 +64,7 @@ de voxel, (3) detalhes pequenos (itens sobre tampos).
 | Voxel "achatado" (tapetes, cobertores finos) | `t 0.05` com `ty 0.02` (altura própria) |
 | Tom claro (`t > 0`) | mistura com `#fff1d6` em `0,12 × t` |
 | Tom escuro (`t < 0`) | mistura com `#2a2440` em `0,14 × |t|` |
-| Pixel da cena | quarto 3 · provador, montador, retrato 2 · fotos/miniaturas 1 (nítido) |
+| Resolução da cena | nítida em tudo (sem pixelação de render); o detalhe vem dos voxels |
 | Luzes, palco, laje, materiais | os do [plano-quarto-visual-qg.md](plano-quarto-visual-qg.md), sem mudança |
 
 **Receitas de tom** (helpers de `voxel.ts`, semente = hash de `slug + nome da peça`, sempre a mesma):
@@ -225,7 +226,7 @@ posição, giro, acabamento e apagar; rodapé mostra "≈ N triângulos" (aviso 
 
 - Prévia `?tela=boneco` a 1440 px: cabeça ≈ 44% da altura, franja em dentes, olhos de 2–3 pixels na metade de baixo da cabeça, mãos e pés
   cubos, roupa com 2–3 tons visíveis e costura. `?tela=boneco&visao=rosto`: cada pixel do rosto coincide com um voxel da cabeça.
-- Quarto de teste a 1440 px (PIXEL 3): cubinhos dos móveis visíveis (veio da madeira, borda das almofadas); nenhuma superfície grande de cor
+- Quarto de teste a 1440 px (render nítido): cubinhos dos móveis visíveis (veio da madeira, borda das almofadas); nenhuma superfície grande de cor
   lisa única; o boneco senta na cadeira gamer e no sofá com as pernas penduradas e deita na cama inteiro em cima do colchão.
 - 390 px: sem sombra, nada rola para o lado, o quarto continua fluido.
 - Nada copiado das referências (nomes, personagens, logotipos).
@@ -235,14 +236,16 @@ posição, giro, acabamento e apagar; rodapé mostra "≈ N triângulos" (aviso 
 - Novos: `app/lib/mundo/voxel.ts`, `app/lib/mundo/kit-moveis-blocos.ts`, `app/lib/mundo/kit-vestiveis-blocos.ts` (cópias congeladas do kit
   de blocos), `tests/mundo-voxel.test.ts`.
 - Alterados: `app/lib/mundo/modelo.ts`, `avatar.ts`, `animacoes.ts`, `kit-vestiveis.ts`, `kit-moveis.ts`; `app/components/mundo/3d/formas.ts`,
-  `compilar.ts`, `Avatar.tsx`, `Item.tsx`, `rosto.ts`, `Cena.tsx`, `Quarto3D.tsx`, `Provador3D.tsx`, `Retrato3D.tsx`, `Montador3D.tsx` (se
-  repassar `pixel`); `app/routes/admin/quarto-editar.tsx`; `app/server/mundo/catalogo.server.ts`; `tests/mundo-kit-blocos.test.ts` e os testes de
+  `compilar.ts`, `Avatar.tsx`, `Item.tsx`, `rosto.ts`, `Cena.tsx` (só conferir que a pixelação saiu), `Quarto3D.tsx`, `Provador3D.tsx`,
+  `Retrato3D.tsx`; `app/routes/admin/quarto-editar.tsx`; `app/server/mundo/catalogo.server.ts`; `tests/mundo-kit-blocos.test.ts` e os testes de
   `avatar`/`animacoes`/`modelo`; `.previa/main.tsx` e `.previa/vite.config.ts`.
 - Banco: **nenhuma migration** (próxima livre continua 027).
 
 ## Passos
 
-### Fatia A: forma `voxel`, helpers, desenho e pixel por cena (passos 1 a 8) — pode subir sozinha
+### Fatia A: forma `voxel`, helpers, desenho e prévia (passos 1 a 8) — pode subir sozinha
+
+**Feita em 2026-12-01** (passos 1 a 8): forma `voxel` em `modelo.ts` (`vox`, RLE, `corComTom`, `triangulosEstimados`), `voxel.ts`, `geometriaVoxel`, `fundir` com resolvedor de cor, montador com a parte voxel (só mover/girar/apagar), testes e `.previa` com `?tela=item&slug=`, `?tela=kit` e `?tela=voxel`. 497 testes, typecheck e build OK. Nenhum kit mudou. Próxima: fatia B.
 
 1. **`modelo.ts`:** `"voxel"` no fim de `FORMAS`; campo `vox` e validações da seção "Formato voxel"; `corComTom`, `triangulosEstimados`,
    `expandirVoxels`. Testes em `tests/mundo-voxel.test.ts`: RLE ida e volta; `d` com tamanho errado recusado; `s` diferente de `n·t` recusado;
@@ -251,7 +254,8 @@ posição, giro, acabamento e apagar; rodapé mostra "≈ N triângulos" (aviso 
    de um cubo n³ cheio com k = 1; `parteVoxel` passa no `parteSchema`.
 3. **`formas.ts` + `compilar.ts`:** `geometriaVoxel` (só faces expostas, normal plana, cor por vértice com tom) e o resolvedor de cor no
    `fundir`/`compilar`; `compilarBoneco` e `ItemEditavel` passam o resolvedor. `npm run typecheck` aponta os outros usos.
-4. **`Cena.tsx`:** `PIXEL` vira prop `pixel` (padrão 3); `Quarto3D`/`EditorLugar` usam 3, `Provador3D`/`Montador3D`/`Retrato3D` 2, `foto` 1.
+4. **`Cena.tsx`:** conferir que a pixelação de render saiu (sem `const PIXEL`, `dpr` normal `[1, 2]`/celular `[1, 1.5]`, sem
+   `imageRendering = "pixelated"`); se ainda houver resto, tirar. Nada mais muda no `Cena`.
 5. **Montador (`quarto-editar.tsx`):** parte voxel na lista e nas propriedades (seção "Telas"); contador de triângulos.
 6. **`tests/mundo-kit-blocos.test.ts`:** formas aceitas viram `caixa | cunha | cilindro | cone | plano | voxel` (+ `esfera` com `n` ≤ 16);
    cilindro/cone exigem `n` ≤ 12; `rr` continua 0; móveis **1 a 40 partes** (o mínimo 6 cai: um item pode ser uma grade só);
@@ -320,7 +324,7 @@ posição, giro, acabamento e apagar; rodapé mostra "≈ N triângulos" (aviso 
   decide). Por isso B, C e D sobem juntas.
 - **Desempenho:** voxel gera muitos triângulos. Alvos: boneco ≤ 6.000 + roupas ≤ 4.000 cada; móvel ≤ 8.000; quarto cheio (60 peças) ≤ 350.000.
   Se o quarto de teste passar de 16 ms por quadro no computador ao passear, implementar a fusão gulosa (seção "Desenho") **antes** de
-  diminuir detalhe. No celular já não há sombra; se engasgar, a pixelação 3 ajuda (menos pixels).
+  diminuir detalhe. No celular já não há sombra; se engasgar, baixar o `dpr` do celular para `[1, 1.25]` (não pixelar).
 - **Determinismo:** os helpers não podem usar `Math.random` nem depender da ordem de um `Map`/`Set` sem ordenar: o "Atualizar kit" compara o
   texto exato do `model`. Teste da fatia A garante.
 - **Tamanho do texto:** cada `d` ≤ 40.000 caracteres (RLE); o `MEDIUMTEXT` aguenta, mas a lista do catálogo carrega os modelos: conferir que
@@ -350,8 +354,8 @@ posição, giro, acabamento e apagar; rodapé mostra "≈ N triângulos" (aviso 
    pernas penduradas); (b) cabeça ainda maior, 0,66 (≈50%), passando da célula e encostando nos móveis vizinhos.
 2. **Escala dos móveis:** (a) **ficam como estão, em escala real (recomendada:** nada de pegada, tampo ou quarto salvo muda); (b) encolher
    tudo para o tamanho do chibi (mudaria pegadas e quebraria quartos salvos; não recomendado).
-3. **Pixelação:** (a) **3 no quarto, 2 no provador, fotos nítidas (recomendada)**; (b) manter 4 em tudo (mais "pixel", mas os cubinhos de
-   3,5 cm viram ~1 pixel e o detalhe some); (c) fotos e miniaturas também pixeladas.
+3. **Tamanho do cubinho:** (a) **3,5 cm no boneco/roupas e 5 cm nos móveis (recomendada:** detalhe denso, triângulos sob controle);
+   (b) 2,5 cm em tudo (mais detalhe, ~2× mais triângulos; pode pedir a fusão gulosa logo de cara).
 4. **Editor de cubinhos no montador:** (a) **não agora: voxels só pelo código/kit (recomendada)**; (b) planejar um editor de voxel (pintar
    cubinho por cubinho) numa entrega futura.
 5. **Tons "quentes":** (a) **claro puxando para creme e sombra para roxo (recomendada)**; (b) só claro/escuro neutro.

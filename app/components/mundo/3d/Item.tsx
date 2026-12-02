@@ -2,7 +2,7 @@
 // parte (montador, com clique para escolher a parte). docs/plano-quarto-visual-qg.md.
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
-import { CanvasTexture, Color, DoubleSide, EdgesGeometry, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader } from "three";
+import { BoxGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader } from "three";
 import { CELULA, NIVEL_PAREDE, corDaParte, type Modelo, type Osso, type Parte } from "~/lib/mundo/modelo";
 import { COR_SELECAO } from "~/lib/mundo/categorias";
 import { parteGeo } from "./compilar";
@@ -72,7 +72,12 @@ export function ItemSolto({ modelo, variante = 0, chave, imagem, cores, destaque
 function ParteEditavel({ parte, indice, variante, selecionada, imagem, onEscolher }: { parte: Parte; indice: number; variante: Modelo["variantes"][number]; selecionada: boolean; imagem?: string | null; onEscolher?: (i: number) => void }) {
   const chave = JSON.stringify(parte);
   const geo = useMemo(() => (parte.f === "plano" ? null : parteGeo(parte, variante)), [chave, variante]); // eslint-disable-line react-hooks/exhaustive-deps
-  const arestas = useMemo(() => (geo && selecionada ? new EdgesGeometry(geo, 30) : null), [geo, selecionada]);
+  const arestas = useMemo(() => {
+    if (!geo || !selecionada) return null;
+    // grade de cubinhos: só a caixa dela (as arestas da malha seriam um emaranhado)
+    if (parte.f === "voxel") return new EdgesGeometry(new BoxGeometry(...parte.s)).applyMatrix4(matrizDaParte(parte));
+    return new EdgesGeometry(geo, 30);
+  }, [geo, selecionada]); // eslint-disable-line react-hooks/exhaustive-deps
   const plano = useMemo(() => {
     if (parte.f !== "plano") return null;
     const g = geometriaDaParte(parte);

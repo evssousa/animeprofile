@@ -3,7 +3,7 @@
 import { BufferAttribute, BufferGeometry, Color, Euler, Matrix4, Quaternion, type Texture, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { corDaParte, type Acabamento, type Modelo, type Parte, type Variante } from "~/lib/mundo/modelo";
-import { geometriaDaParte } from "./formas";
+import { geometriaDaParte, geometriaVoxel } from "./formas";
 
 export type Compilado = {
   grupos: { acabamento: Acabamento; geo: BufferGeometry }[];
@@ -44,16 +44,21 @@ export function normalizar(g: BufferGeometry, comCor: boolean): BufferGeometry {
 
 /** Geometria de uma parte já posicionada, pintada com a cor final. */
 export function parteGeo(p: Parte, v: Variante, extra: { pele?: string; cabelo?: string } = {}, detalhe = 1): BufferGeometry {
+  if (p.f === "voxel") {
+    const g = geometriaVoxel(p, (c) => corDaParte(c, v, extra));
+    g.applyMatrix4(matrizDaParte(p));
+    return g;
+  }
   const g = geometriaDaParte(p, detalhe);
   g.applyMatrix4(matrizDaParte(p));
   return pintar(g, corDaParte(p.c, v, extra));
 }
 
 /** Funde partes já com a cor final: uma geometria por acabamento e os planos à parte. */
-export function fundir(lista: { parte: Parte; cor: string }[], detalhe = 1): Compilado {
+export function fundir(lista: { parte: Parte; cor: string; cores?: (c: string) => string }[], detalhe = 1): Compilado {
   const porAcab = new Map<Acabamento, BufferGeometry[]>();
   const planos: Compilado["planos"] = [];
-  for (const { parte: p, cor } of lista) {
+  for (const { parte: p, cor, cores } of lista) {
     if (p.f === "plano") {
       const g = geometriaDaParte(p);
       g.applyMatrix4(matrizDaParte(p));
@@ -61,9 +66,17 @@ export function fundir(lista: { parte: Parte; cor: string }[], detalhe = 1): Com
       continue;
     }
     const a = p.a ?? "toon";
+    const doGrupo = porAcab.get(a) ?? [];
+    if (p.f === "voxel") {
+      // as cores (e os tons) já vão por vértice: não passa por `pintar`
+      const g = geometriaVoxel(p, cores);
+      g.applyMatrix4(matrizDaParte(p));
+      doGrupo.push(normalizar(g, true));
+      porAcab.set(a, doGrupo);
+      continue;
+    }
     const g = geometriaDaParte(p, detalhe);
     g.applyMatrix4(matrizDaParte(p));
-    const doGrupo = porAcab.get(a) ?? [];
     doGrupo.push(normalizar(pintar(g, cor), true));
     porAcab.set(a, doGrupo);
   }
@@ -88,7 +101,7 @@ export function compilar(modelo: Modelo, variante: number, chave?: string, extra
   }
   let v = modelo.variantes[variante] ?? modelo.variantes[0];
   if (extra.cores?.length) v = { ...v, cor1: extra.cores[0] ?? v.cor1, cor2: extra.cores[1] ?? v.cor2, cor3: extra.cores[2] ?? v.cor3 };
-  const out = fundir(modelo.partes.map((parte) => ({ parte, cor: corDaParte(parte.c, v, extra) })));
+  const out = fundir(modelo.partes.map((parte) => ({ parte, cor: corDaParte(parte.c, v, extra), cores: (c: string) => corDaParte(c, v, extra) })));
   if (k) {
     if (cache.size > 400) cache.clear();
     cache.set(k, out);

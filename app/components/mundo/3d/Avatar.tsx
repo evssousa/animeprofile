@@ -33,7 +33,7 @@ export type PropsAvatar = {
 function compilarBoneco(look: Look, itens: Map<number, ItemVestivel>, manequim: boolean, esconderTambem: ParteDoCorpo[]): Record<Osso, Compilado> {
   const some = escondidas(look, itens);
   for (const c of esconderTambem) some.add(c);
-  const porOsso = Object.fromEntries(ORDEM_OSSOS.map((o) => [o, [] as { parte: Parte; cor: string }[]])) as Record<Osso, { parte: Parte; cor: string }[]>;
+  const porOsso = Object.fromEntries(ORDEM_OSSOS.map((o) => [o, [] as { parte: Parte; cor: string; cores?: (c: string) => string }[]])) as Record<Osso, { parte: Parte; cor: string; cores?: (c: string) => string }[]>;
   const extra = { pele: look.base.pele, cabelo: look.base.corCabelo };
   for (const b of CORPO_BASE) {
     if (b.corpo && some.has(b.corpo)) continue;
@@ -47,7 +47,7 @@ function compilarBoneco(look: Look, itens: Map<number, ItemVestivel>, manequim: 
     if (!it) continue;
     let v = it.model.variantes[peca.variante] ?? it.model.variantes[0];
     if (peca.cores?.length) v = { ...v, cor1: peca.cores[0] ?? v.cor1, cor2: peca.cores[1] ?? v.cor2, cor3: peca.cores[2] ?? v.cor3 };
-    for (const p of it.model.partes) porOsso[p.osso ?? "raiz"].push({ parte: p, cor: corDaParte(p.c, v, extra) });
+    for (const p of it.model.partes) porOsso[p.osso ?? "raiz"].push({ parte: p, cor: corDaParte(p.c, v, extra), cores: (c) => corDaParte(c, v, extra) });
   }
   return Object.fromEntries(ORDEM_OSSOS.map((o) => [o, fundir(porOsso[o])])) as Record<Osso, Compilado>;
 }

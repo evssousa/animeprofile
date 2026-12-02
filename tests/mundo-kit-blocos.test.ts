@@ -3,12 +3,13 @@
 import { describe, expect, it } from "vitest";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { KIT_VESTIVEIS_V1 } from "~/lib/mundo/kit-vestiveis-v1";
-import { foraDoTamanho, lerModelo } from "~/lib/mundo/modelo";
+import { foraDoTamanho, lerModelo, triangulosEstimados } from "~/lib/mundo/modelo";
 import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 import { KIT_MOVEIS_V1 } from "~/lib/mundo/kit-moveis-v1";
 import { problemaDaRoupa } from "~/lib/mundo/avatar";
 
-const BLOCOS = new Set(["caixa", "cunha", "cilindro", "cone", "plano"]);
+// blocos e cubinhos (voxel chibi: docs/plano-quarto-voxel-chibi.md); "esfera" só facetada
+const BLOCOS = new Set(["caixa", "cunha", "cilindro", "cone", "plano", "voxel"]);
 
 describe("kit de roupas em blocos", () => {
   it("mesmos itens, slots, variantes e esconde do kit antigo", () => {
@@ -24,6 +25,7 @@ describe("kit de roupas em blocos", () => {
     for (const r of KIT_VESTIVEIS) {
       expect(lerModelo(JSON.stringify(r.model)).ok, r.slug).toBe(true);
       expect(problemaDaRoupa(r.model), r.slug).toBeNull();
+      expect(triangulosEstimados(r.model.partes), r.slug).toBeLessThanOrEqual(4000);
       for (const p of r.model.partes) {
         expect(BLOCOS.has(p.f), `${r.slug}: ${p.f}`).toBe(true);
         expect(p.rr ?? 0, r.slug).toBe(0);
@@ -45,11 +47,12 @@ describe("kit de móveis em blocos", () => {
       expect((k.model.pontos ?? []).map((p) => p.tipo)).toEqual((v.model.pontos ?? []).map((p) => p.tipo));
     });
   });
-  it("só blocos, 6 a 40 partes, cabe no tamanho, cores das variantes", () => {
+  it("só blocos/cubinhos, 1 a 40 partes, até 8.000 triângulos, cabe no tamanho, cores das variantes", () => {
     for (const k of KIT_MOVEIS) {
       expect(lerModelo(JSON.stringify(k.model)).ok, k.slug).toBe(true);
-      expect(k.model.partes.length, k.slug).toBeGreaterThanOrEqual(6);
+      expect(k.model.partes.length, k.slug).toBeGreaterThanOrEqual(1);
       expect(k.model.partes.length, k.slug).toBeLessThanOrEqual(40);
+      expect(triangulosEstimados(k.model.partes), k.slug).toBeLessThanOrEqual(8000);
       expect(foraDoTamanho(k.model, k), k.slug).toBeNull();
       for (const p of k.model.partes) {
         expect(BLOCOS.has(p.f), `${k.slug}: ${p.f}`).toBe(true);

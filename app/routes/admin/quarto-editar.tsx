@@ -11,7 +11,7 @@ import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
 import { adminMeta } from "~/lib/admin-meta";
 import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, SLOTS, STATUS_ITEM, type Luz, type StatusItem } from "~/lib/mundo/categorias";
-import { ACABAMENTOS, CELULA, DESENHOS, FORMAS, NIVEL_PAREDE, OSSOS, PARTES_DO_CORPO, caixaDoGlb, caixaDoModelo, foraDoTamanho, type Glb, lerModelo, type Forma, type Modelo, type Osso, type Parte, type ParteDoCorpo, type Ponto } from "~/lib/mundo/modelo";
+import { ACABAMENTOS, CELULA, DESENHOS, FORMAS, NIVEL_PAREDE, OSSOS, PARTES_DO_CORPO, caixaDoGlb, caixaDoModelo, foraDoTamanho, triangulosDaParte, type Glb, lerModelo, type Forma, type Modelo, type Osso, type Parte, type ParteDoCorpo, type Ponto } from "~/lib/mundo/modelo";
 import { ossoPadrao, problemaDaRoupa } from "~/lib/mundo/avatar";
 import { escreverCelulasTampo, lerCelulasTampo, problemaDoTampo } from "~/lib/mundo/tampo";
 import type { Anim } from "~/lib/mundo/animacoes";
@@ -100,7 +100,7 @@ const slugDe = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
-const ROTULO_FORMA: Record<Forma, string> = { caixa: "Bloco", capsula: "Cápsula", esfera: "Esfera", toro: "Anel", cone: "Cone", cilindro: "Cilindro", perfil: "Perfil girado", forma: "Desenho", plano: "Imagem (plano)", cunha: "Cunha" };
+const ROTULO_FORMA: Record<Forma, string> = { caixa: "Bloco", capsula: "Cápsula", esfera: "Esfera", toro: "Anel", cone: "Cone", cilindro: "Cilindro", perfil: "Perfil girado", forma: "Desenho", plano: "Imagem (plano)", cunha: "Cunha", voxel: "Cubinhos (voxel)" };
 /** Formas do visual do QG (botões grandes); as arredondadas ficam em "Mais formas". */
 const FORMAS_BLOCO: Forma[] = ["caixa", "cilindro", "cunha", "plano"];
 const FORMAS_MAIS: Forma[] = ["esfera", "capsula", "cone", "toro", "perfil", "forma"];
@@ -652,11 +652,18 @@ function Propriedades({ parte, roupa, onChange }: { parte: Parte; roupa: boolean
   const maxRr = Math.min(...parte.s) / 2;
   return (
     <div className="flex flex-col gap-3">
+      {parte.f === "voxel" && parte.vox && (
+        <p className="rounded-lg border border-line bg-sunken p-2 text-[0.75rem] text-ink-soft">
+          Grade de cubinhos {parte.vox.n.join(" × ")} ({Math.round(parte.vox.t * 1000) / 10} cm cada), {triangulosDaParte(parte).toLocaleString("pt-BR")} triângulos. Só dá para mover, girar, mudar o acabamento ou apagar; o desenho dos cubinhos vem do código.
+        </p>
+      )}
+      {parte.f !== "voxel" && (
       <Campo rotulo="Forma">
         <select value={parte.f} onChange={(e) => { const f = e.target.value as Forma; const n = parteNova(f); onChange({ f, ...(f === "perfil" ? { pts: n.pts, s: [1, 1, 1] } : {}), ...(f === "forma" ? { d: parte.d ?? "estrela" } : {}), ...(f === "plano" ? { img: true } : {}) }); }} className={INPUT}>
-          {FORMAS.map((f) => <option key={f} value={f}>{ROTULO_FORMA[f]}</option>)}
+          {FORMAS.filter((f) => f !== "voxel").map((f) => <option key={f} value={f}>{ROTULO_FORMA[f]}</option>)}
         </select>
       </Campo>
+      )}
       {parte.f === "forma" && (
         <Campo rotulo="Desenho">
           <select value={parte.d ?? "estrela"} onChange={(e) => onChange({ d: e.target.value as Parte["d"] })} className={INPUT}>
@@ -688,8 +695,9 @@ function Propriedades({ parte, roupa, onChange }: { parte: Parte; roupa: boolean
         </Campo>
       )}
       <Trio rotulo="Posição (m)" valor={parte.p} min={-3} max={3} onChange={(p) => onChange({ p })} />
-      <Trio rotulo={parte.f === "perfil" ? "Escala" : "Tamanho (m)"} valor={parte.s} min={0.005} max={3} onChange={(s) => onChange({ s })} />
+      {parte.f !== "voxel" && <Trio rotulo={parte.f === "perfil" ? "Escala" : "Tamanho (m)"} valor={parte.s} min={0.005} max={3} onChange={(s) => onChange({ s })} />}
       <Trio rotulo="Giro (graus)" valor={parte.r ?? [0, 0, 0]} passo={5} min={-360} max={360} onChange={(r) => onChange({ r: r.every((q) => q === 0) ? undefined : r })} />
+      {parte.f !== "voxel" && (
       <div className="flex flex-col gap-1">
         <span className="text-[0.75rem] font-semibold text-ink-soft">Cor</span>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -705,6 +713,7 @@ function Propriedades({ parte, roupa, onChange }: { parte: Parte; roupa: boolean
         </div>
         <p className="text-[0.7rem] text-ink-soft">Cor 1 a 3 mudam com a variante; “Fixa” é sempre a mesma.{roupa ? " Pele e Cabelo seguem o boneco." : ""}</p>
       </div>
+      )}
       <Campo rotulo="Acabamento">
         <select value={parte.a ?? "toon"} onChange={(e) => onChange({ a: e.target.value === "toon" ? undefined : (e.target.value as Parte["a"]) })} className={INPUT}>
           {ACABAMENTOS.map((a) => <option key={a} value={a}>{ROTULO_ACAB[a]}</option>)}
