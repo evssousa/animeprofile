@@ -85,13 +85,13 @@ function bloco(osso: Osso, nome: string, n: [number, number, number], centro: [n
 
 /** Corpo base do voxel chibi (sem itens): cabeça de 16 voxels sem pescoço, tronco, braços e pernas curtos; camiseta, short e meia por baixo. */
 export const CORPO_BASE: ParteBase[] = [
-  { osso: "tronco", corpo: "tronco", parte: bloco("tronco", "tronco", [12, 11, 7], [0, 0.1925, 0], CAMISETA_BASE, "tecido", (g) => cortarArestas(g, 1, ["x", "z"])) },
+  { osso: "tronco", corpo: "tronco", parte: bloco("tronco", "tronco", [12, 11, 7], [0, 0.1925, 0], CAMISETA_BASE, "tecido") },
   ...(["braco_e", "braco_d"] as const).flatMap((o): ParteBase[] => [
     { osso: o, corpo: "tronco", parte: bloco(o, "manga", [4, 3, 4], [0, -0.0175, 0], CAMISETA_BASE, "tecido") },
     { osso: o, corpo: "bracos", parte: bloco(o, "braco", [4, 5, 4], [0, -0.1575, 0], pele, "pele") },
   ]),
-  ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [4, 3, 4], [0, -0.0525, 0], pele, "pele") })),
-  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [16, 16, 16], [0, 0.28, 0], pele, "pele", (g) => cortarArestas(g, 1)) },
+  ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [5, 4, 5], [0, -0.07, 0], pele, "pele") })),
+  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [16, 16, 16], [0, 0.28, 0], pele, "pele") },
   ...(["perna_e", "perna_d"] as const).flatMap((o): ParteBase[] => [
     { osso: o, corpo: null, parte: bloco(o, "short", [5, 2, 6], [0, -0.035, 0], SHORT_BASE, "tecido") },
     { osso: o, corpo: "pernas", parte: bloco(o, "perna", [5, 3, 5], [0, -0.1225, 0], pele, "pele") },
@@ -99,32 +99,33 @@ export const CORPO_BASE: ParteBase[] = [
   ...(["pe_e", "pe_d"] as const).map((o): ParteBase => ({
     osso: o,
     corpo: "pes",
-    // meia com o bico de cima da frente arredondado
-    parte: bloco(o, "pe", [5, 4, 7], [0, -0.07, 0.035], COR_MEIA_BASE, "tecido", (g) => {
-      for (let x = 0; x < 5; x++) poe(g, x, 3, 6, 0);
-    }),
+    // pé reto, de bico para a frente (o calçado é 1 voxel maior)
+    parte: bloco(o, "pe", [5, 4, 8], [0, -0.07, 0.035], COR_MEIA_BASE, "tecido"),
   })),
 ];
 
-/** Alturas (em voxels, de 1 a 3) da franja do cabelo base, uma por coluna (18). */
-const FRANJA = [1, 2, 3, 2, 1, 2, 3, 3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1];
+/** Alturas (em voxels) da franja do cabelo base, em degraus de 3 colunas (18): blocos grandes, sem recortes miúdos. */
+const FRANJA = [2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2];
 
-/** Cabelo base, quando o slot "cabelo" está vazio: capa (2 fileiras de cima da cabeça, sobra de 1 voxel em volta), franja de "dentes" e nuca. */
+/** Cabelo base, quando o slot "cabelo" está vazio: um bloco grande no alto, a nuca, as costeletas e a franja em degraus. */
 export const CABELO_BASE: Parte[] = (() => {
   const pal: Paleta = [];
   const tons = tonsDe(pal, "cabelo", [0, -1, 1]);
-  // capa 18 × 8 × 18: a capa de 5 camadas em cima (y 3 a 7) e os dentes da franja pendurados na fileira da frente (y 0 a 2)
+  // bloco de cima 18 × 8 × 18 (a franja pendura na fileira da frente, nos 3 voxels de baixo)
   const capa = grade(18, 8, 18);
   caixa(capa, 0, 3, 0, 18, 8, 18, tons[0]);
-  for (let x = 0; x < 18; x++) for (let z = 0; z < 18; z++) if (x === 0 || x === 17 || z === 0 || z === 17) poe(capa, x, 7, z, 0); // aresta de cima comida
   for (let x = 0; x < 18; x++) for (let y = 3 - FRANJA[x]; y < 3; y++) poe(capa, x, y, 17, tons[0]);
   receita(capa, "cabelo", "corpo:cabelo:capa", tons[0], tons);
   const tras = grade(18, 8, 2);
   caixa(tras, 0, 0, 0, 18, 8, 2, tons[0]);
   receita(tras, "cabelo", "corpo:cabelo:tras", tons[0], tons);
+  const lado = grade(1, 6, 8);
+  caixa(lado, 0, 0, 0, 1, 6, 8, tons[0]);
+  receita(lado, "cabelo", "corpo:cabelo:lado", tons[0], tons);
   return [
     parteVoxel(capa, { t: V, centro: [0, 0.525, 0], pal, osso: "cabeca" }),
     parteVoxel(tras, { t: V, centro: [0, 0.35, -0.2975], pal, osso: "cabeca" }),
+    ...[-1, 1].map((l) => parteVoxel(lado, { t: V, centro: [l * 0.2975, 0.385, 0.0525], pal, osso: "cabeca" })),
   ];
 })();
 

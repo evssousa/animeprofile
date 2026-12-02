@@ -157,12 +157,11 @@ export function receita(g: Grade, nome: Receita, semente: string, base: number, 
             break;
           case "cabelo":
             if (y >= yMax - 1) t = 1;
-            else if (y === yMin || r < 0.15) t = -1;
+            else if (y === yMin) t = -1;
             break;
           case "tecido":
             if (cima) t = 1;
             else if (baixo || lado) t = -1;
-            else if (r < 0.12) t = -1;
             break;
           case "madeira":
             if (cima) t = 1;
@@ -170,7 +169,6 @@ export function receita(g: Grade, nome: Receita, semente: string, base: number, 
             break;
           case "metal":
             if ((x + y + z) % 7 === 0) t = 2;
-            else if (r < 0.2) t = -1;
             break;
           case "liso":
             if (cima) t = 1;

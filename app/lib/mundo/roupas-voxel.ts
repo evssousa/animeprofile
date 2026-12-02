@@ -110,13 +110,12 @@ function cabelo(slug: string, b: Limites, pinta: (h: Pincel) => void): Parte {
   return parteVoxel(g, { t: V, centro, pal, osso: "cabeca" });
 }
 
-const FRANJA = [1, 2, 3, 2, 1, 2, 3, 3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1];
+const FRANJA = [2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2];
 
-/** Capa em degraus sobre a cabeça: base de 2 camadas que passa 1 cubinho dos lados e domo de 3 camadas rente à cabeça (aresta de cima comida). */
+/** Capa em degraus sobre a cabeça: base de 2 camadas que passa 1 cubinho dos lados e bloco de 3 camadas rente à cabeça (arestas vivas). */
 function capa(h: Pincel) {
   h.c(-1, 14, -1, 17, 16, 17);
   h.c(0, 16, 0, 16, 19, 16);
-  for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) if (x === 0 || x === 15 || z === 0 || z === 15) h.p(x, 18, z, null);
 }
 const franjaDentes = (h: Pincel) => FRANJA.forEach((alt, i) => h.c(i - 1, 14 - alt, 16, i, 14, 17));
 const nuca = (h: Pincel) => h.c(-1, 6, -2, 17, 14, 0);
@@ -187,7 +186,6 @@ export const CABELOS: Record<string, Parte[]> = {
     cabelo("cabelo-cacheado-volumoso", [-5, 21, 1, 21, -5, 19], (h) => {
       h.c(-2, 14, -2, 18, 17, 18);
       h.c(-1, 17, -1, 17, 20, 17);
-      for (let x = -1; x < 17; x++) for (let z = -1; z < 17; z++) if (x === -1 || x === 16 || z === -1 || z === 16) h.p(x, 19, z, null);
       nuca(h);
       for (const [x, y, z] of [[-2.5, 10, 3], [18.5, 10, 3], [-2.5, 5, 8], [18.5, 5, 8], [2, 9, -3.5], [14, 9, -3.5], [5, 3, -3.5], [11, 3, -3.5]]) h.e(x, y, z, 2.6);
     }),
@@ -256,7 +254,6 @@ export const ROUPAS: Record<string, Parte[]> = {
       n: [15, 5, 9],
       centro: [0, -0.0525, 0],
       cor: "cor1",
-      forma: (g) => cortarArestas(g, 1, ["x", "z"]),
       detalhe: (g, k) => {
         for (let x = 1; x < 15; x += 2) for (let y = 0; y < 4; y++) for (let z = 0; z < 9; z++) if (g.v[x + 15 * (z + 9 * y)]) g.v[x + 15 * (z + 9 * y)] = k("cor1", -1);
         caixa(g, 0, 0, 0, 15, 1, 9, k("cor2"));
@@ -281,9 +278,6 @@ export const ROUPAS: Record<string, Parte[]> = {
     ...pernas("traje-piloto-mecha", "cor1", 5, (g, k) => caixa(g, 1, 2, 6, 5, 4, 7, k("cor3"))), // joelheira
   ],
   tenis: pes("tenis", "cor1", {
-    forma: (g) => {
-      for (let x = 0; x < 6; x++) poe(g, x, 3, 8, 0); // bico arredondado
-    },
     detalhe: (g, k) => {
       caixa(g, 0, 0, 0, 6, 1, 9, k("cor2")); // sola
       caixa(g, 1, 1, 7, 5, 3, 9, k("cor2")); // biqueira
