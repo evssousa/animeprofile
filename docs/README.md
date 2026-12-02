@@ -128,7 +128,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Voxel chibi: fatias A a D feitas em 2026-12-01 (boneco, 7 cabelos, 18 roupas e 12 acessórios, arestas vivas).** Em 2026-12-02 o boneco foi refinado pela referência e o dono aprovou a versão com pescoço de 2 cubos (commit fd7ce5d: cabelo em miolo + laje, capuz atrás da cabeça, oclusão ambiente nos cubos, sombra de contato, 1,50 m). **Fatia E feita em 2026-12-02** (8 móveis em cubos: sofá, cama, cadeira gamer, pufe, kotatsu, TV, sakura em vaso e tapete de sakura, em `moveis-voxel.ts`). Falta: F (os outros 20 móveis, Atualizar kit nos Móveis, Refazer fotos); depois a entrega 6 recomeça no passo 99.
+- **Voxel chibi: fatias A a D feitas em 2026-12-01 (boneco, 7 cabelos, 18 roupas e 12 acessórios, arestas vivas).** Em 2026-12-02 o boneco foi refinado pela referência e o dono aprovou a versão com pescoço de 2 cubos (commit fd7ce5d: cabelo em miolo + laje, capuz atrás da cabeça, oclusão ambiente nos cubos, sombra de contato, 1,50 m). **Fatia E feita em 2026-12-02** (8 móveis em cubos: sofá, cama, cadeira gamer, pufe, kotatsu, TV, sakura em vaso e tapete de sakura, em `moveis-voxel.ts`). **Fatia F (os outros 20 móveis) feita em 2026-12-02**, todos os 28 móveis são de cubos. Falta só a produção (Pendências suas): Atualizar kit nos Móveis e Refazer fotos; depois a entrega 6 recomeça no passo 99.
 
 - **Quarto otaku: voxel chibi (AGORA, pedido do dono em 2026-12-01, com 2 imagens de referência)**,
   [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md), passos 1 a 30: A. forma `voxel` + helpers + prévia (sobe
@@ -401,10 +401,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 - **Voxel chibi (2026-12-01): depois do deploy do boneco + roupas + acessórios (fatias A a D), clicar em "Atualizar kit para o visual novo" na aba Roupas de `/admin/quarto`** (o kit de roupas muda de lugar com o corpo novo; até clicar, a roupa vista no boneco fica fora do lugar). Móveis: **só clicar depois das fatias E e F**. Depois, "Refazer fotos" em Quartos-modelo.
 
+- **Voxel chibi, móveis (2026-12-02): depois do deploy da fatia F, clicar em "Atualizar kit" na aba Móveis de `/admin/quarto`**, esperar as miniaturas e então clicar em **"Refazer fotos"** em Quartos-modelo. Conferir no Quarto de teste: sentar na cadeira gamer, no sofá e no pufe, deitar na cama e no futon, objetos pequenos sobre a escrivaninha, a estante e o kotatsu.
+
 - **Quarto otaku, voxel chibi (planejado, não bloqueia):** responder, se quiser, as 5 perguntas do fim do
   [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md) (chibi de 1,33 m com cabeça 0,56; móveis em escala real; cubinho de 3,5 cm no boneco e 5 cm
-  nos móveis; sem editor de cubinhos por enquanto; tons quentes). Sem resposta, seguem as recomendadas. **Não clicar "Atualizar kit"** até o
-  executor avisar (roupas: depois da fatia D; móveis: depois da F).
+  nos móveis; sem editor de cubinhos por enquanto; tons quentes). Sem resposta, seguem as recomendadas. Roupas e móveis já podem ser atualizados (fatias A a F prontas).
 - **Quarto otaku, visual do QG (novo, 2026-12-01):** em `/admin/quarto?tipo=vestivel` aparece "N itens do kit ainda estão com o desenho
   antigo": clicar em **"Atualizar kit para o visual novo"** e esperar as miniaturas (se algum item que você mexeu no montador aparecer em
   "não foram trocados", decidir se troca). Fazer o mesmo na aba **Móveis** (`/admin/quarto`). Depois, no **Provador**, vestir e sortear;

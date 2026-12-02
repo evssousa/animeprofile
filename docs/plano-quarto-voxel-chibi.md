@@ -338,6 +338,15 @@ clicar "Atualizar kit" em Móveis ainda** (só depois da fatia F).
     Quartos-modelo.
 30. **Docs:** "Feito em" em cada fatia, `docs/README.md` (status, Próximos passos, Pendências suas), `docs/decisoes.md` se algo mudar.
 
+**Feita em 2026-12-02 (fatia F, código):** `app/lib/mundo/moveis-voxel-2.ts` com os 20 móveis restantes em cubos (futon, escrivaninha com tampo em 0,76,
+mesa de centro com ramen em 0,33, zabuton, estante de mangás com 1,6 m, vitrine com 3 figures chibi e vidro, gashapon com cápsulas, maquete de
+robô com viseira `luz`, PC com LED e ventoinhas `luz`, tapete de controle, luminária da lua `luz`, lanterna chochin `luz`, bonsai, maneki-neko,
+pôster com moldura de cubos + imagem do dono, janela com noren, pilha de mangás girada, luminária de cogumelo `luz`, figure de maga,
+despertador de gato). `kit-moveis.ts` agora só junta `MOVEIS_VOXEL_E` e `MOVEIS_VOXEL_F` (o desenho em blocos ficou só em
+`kit-moveis-blocos.ts`, congelado). **Limite de triângulos dos móveis subiu de 8.000 para 12.000** (estante 11.532 e vitrine 10.208 são os maiores;
+as outras 26 ficam abaixo de 8.000; estimativa conta faces escondidas). Falta a produção: "Atualizar kit" na aba Móveis, esperar as miniaturas e
+"Refazer fotos" nos Quartos-modelo (ações do dono).
+
 ## Riscos e cuidados
 
 - **Pivôs mudam:** qualquer roupa que o dono tenha criado/editado no montador fica fora do lugar no chibi (vai aparecer em "editados"; só ele

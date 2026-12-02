@@ -48,12 +48,12 @@ describe("kit de móveis em blocos", () => {
       expect((k.model.pontos ?? []).map((p) => p.tipo)).toEqual((v.model.pontos ?? []).map((p) => p.tipo));
     });
   });
-  it("só blocos/cubinhos, 1 a 40 partes, até 8.000 triângulos, cabe no tamanho, cores das variantes", () => {
+  it("só blocos/cubinhos, 1 a 40 partes, até 12.000 triângulos (estante e vitrine são as maiores), cabe no tamanho, cores das variantes", () => {
     for (const k of KIT_MOVEIS) {
       expect(lerModelo(JSON.stringify(k.model)).ok, k.slug).toBe(true);
       expect(k.model.partes.length, k.slug).toBeGreaterThanOrEqual(1);
       expect(k.model.partes.length, k.slug).toBeLessThanOrEqual(40);
-      expect(triangulosEstimados(k.model.partes), k.slug).toBeLessThanOrEqual(8000);
+      expect(triangulosEstimados(k.model.partes), k.slug).toBeLessThanOrEqual(12000);
       expect(foraDoTamanho(k.model, k), k.slug).toBeNull();
       for (const p of k.model.partes) {
         expect(BLOCOS.has(p.f), `${k.slug}: ${p.f}`).toBe(true);

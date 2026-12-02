@@ -5,11 +5,11 @@
 import type { Parte } from "./modelo";
 import { caixa, cortarArestas, esfera, grade, hash, mulberry32, parteVoxel, pega, poe, receita, type Grade, type Paleta, type Receita } from "./voxel";
 
-const T = 0.05;
+export const T = 0.05;
 type V3 = [number, number, number];
 type K = (cor: string, tom?: number) => number;
 
-const r4 = (x: number) => Math.round(x * 10000) / 10000;
+export const r4 = (x: number) => Math.round(x * 10000) / 10000;
 
 function paleta(): { pal: Paleta; k: K } {
   const pal: Paleta = [];
@@ -42,7 +42,7 @@ type Opcoes = {
 };
 
 /** Uma parte de cubos: caixa cheia da cor base, `forma` (o índice 1 é a cor base), tons da receita, `detalhe`. */
-function peca(o: Opcoes): Parte {
+export function peca(o: Opcoes): Parte {
   const t = o.t ?? T;
   const ty = o.ty ?? t;
   const { pal, k } = paleta();
@@ -60,7 +60,7 @@ function peca(o: Opcoes): Parte {
 }
 
 /** Põe o voxel `i` na face da frente (+z) da coluna (x, y), no cubo mais à frente que existir. */
-function naFrente(g: Grade, x: number, y: number, i: number) {
+export function naFrente(g: Grade, x: number, y: number, i: number) {
   for (let z = g.n[2] - 1; z >= 0; z--)
     if (pega(g, x, y, z)) {
       poe(g, x, y, z, i);
@@ -69,7 +69,7 @@ function naFrente(g: Grade, x: number, y: number, i: number) {
 }
 
 /** Tira os cantos de uma caixa já pintada com `idx`: voxels que ficam, em pelo menos dois lados "livres" ("+y", "-x"...), na camada de fora. */
-function cantos(g: Grade, [x0, y0, z0, x1, y1, z1]: [number, number, number, number, number, number], livres: string[], idx: number) {
+export function cantos(g: Grade, [x0, y0, z0, x1, y1, z1]: [number, number, number, number, number, number], livres: string[], idx: number) {
   for (let y = y0; y < y1; y++)
     for (let z = z0; z < z1; z++)
       for (let x = x0; x < x1; x++) {
@@ -82,9 +82,9 @@ function cantos(g: Grade, [x0, y0, z0, x1, y1, z1]: [number, number, number, num
 
 /** Móvel de uma peça só, com várias cores (menos faces escondidas do que várias partes): `monta` pinta as regiões com `k(cor)`;
  * depois cada cor de `tons` recebe a sua receita. A primeira cor da lista é a da parte (precisa existir nas variantes). */
-function solido(o: { id: string; n: V3; pegada: [number, number]; pos: [number, number, number]; ty?: number; tons: { cor: string; rec: Receita; com: number[] }[]; monta: (g: Grade, k: K) => void; detalhe?: (g: Grade, k: K) => void }): Parte {
-  const t = T;
-  const ty = o.ty ?? T;
+export function solido(o: { id: string; t?: number; n: V3; pegada: [number, number]; pos: [number, number, number]; ty?: number; tons: { cor: string; rec: Receita; com: number[] }[]; monta: (g: Grade, k: K) => void; detalhe?: (g: Grade, k: K) => void }): Parte {
+  const t = o.t ?? T;
+  const ty = o.ty ?? t;
   const { pal, k } = paleta();
   for (const c of o.tons) for (const tom of c.com) k(c.cor, tom);
   const g = grade(...o.n);
@@ -100,13 +100,13 @@ function solido(o: { id: string; n: V3; pegada: [number, number]; pos: [number, 
   return parteVoxel(g, { t, ...(o.ty ? { ty: o.ty } : {}), centro: [r4((x0 - W / 2) * T + (o.n[0] * t) / 2), r4(y0 + (o.n[1] * ty) / 2), r4((z0 - D / 2) * T + (o.n[2] * t) / 2)], pal });
 }
 
-const MADEIRA = "#a8774c";
-const ESCURO = "#1f1a24";
-const BRANCO = "#f6f1ea";
-const PRETO = "#3a2a3a";
+export const MADEIRA = "#a8774c";
+export const ESCURO = "#1f1a24";
+export const BRANCO = "#f6f1ea";
+export const PRETO = "#3a2a3a";
 
 /** Fábrica de peças de um móvel (nome e pegada fixos). */
-const fabrica = (slug: string, W: number, D: number) => (id: string, n: V3, x0: number, z0: number, y0: number, cor: string, extra: Partial<Opcoes> = {}) =>
+export const fabrica = (slug: string, W: number, D: number) => (id: string, n: V3, x0: number, z0: number, y0: number, cor: string, extra: Partial<Opcoes> = {}) =>
   peca({ id: `${slug}:${id}`, n, pegada: [W, D], pos: [x0, z0, y0], cor, ...extra });
 
 // ---------- sofá de nuvem: 38 × 17 cubos (1,9 × 0,85 m), tudo numa peça só; cubos de 5 × 5,25 cm (assento em 0,42) ----------
@@ -397,7 +397,7 @@ function tapete(): Parte[] {
   ];
 }
 
-export const MOVEIS_VOXEL: Record<string, Parte[]> = {
+export const MOVEIS_VOXEL_E: Record<string, Parte[]> = {
   "sofa-nuvem": sofa(),
   "cama-onigiri": cama(),
   "cadeira-gamer-orelhinhas": cadeira(),
