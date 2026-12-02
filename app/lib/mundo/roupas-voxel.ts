@@ -51,7 +51,7 @@ function peca(o: Opcoes): Parte {
 
 /** Pernas do corpo ficam dentro da largura do tronco (centros em ±0,1 m, 1 cubo de vão); a roupa e o calçado são maiores que a perna,
  * então saem um pouco para fora do centro para manter um vão entre os dois lados sem passar muito do tronco. */
-const FOLGA_LADO: Record<"braco" | "perna" | "pe", number> = { braco: 0, perna: 0.0125, pe: 0.0375 };
+const FOLGA_LADO: Record<"braco" | "perna" | "pe", number> = { braco: 0, perna: 0.025, pe: 0.05 };
 const dois = (osso: "braco" | "perna" | "pe", f: (lado: Osso) => Parte): Parte[] =>
   ([1, -1] as const).map((s) => {
     const p = f(`${osso}_${s === 1 ? "e" : "d"}` as Osso);
@@ -414,6 +414,23 @@ export const ROUPAS: Record<string, Parte[]> = {
     }), // capuz em volta do pescoço, aberto na frente para aparecer o pescoço
   ],
 };
+
+/** Gola em U (6 × 1 × 5, aberta na frente) em volta do pescoço, 1 cubo acima do ombro da blusa, na cor principal um tom mais claro. */
+function golaDe(slug: string): Parte {
+  return peca({
+    osso: "tronco",
+    id: `${slug}:gola`,
+    n: [6, 1, 5],
+    ty: 0.0375,
+    centro: [0, 0.4625 + 0.01875, 0],
+    cor: "cor1",
+    detalhe: (g, k) => {
+      caixa(g, 0, 0, 0, 6, 1, 5, k("cor1", 1));
+      caixa(g, 1, 0, 1, 5, 1, 5, 0); // vazada: o pescoço passa e a frente fica aberta
+    },
+  });
+}
+for (const s of ["camiseta", "uniforme-marinheiro", "haori", "yukata", "traje-piloto-mecha"]) ROUPAS[s].push(golaDe(s));
 
 /** Cachecol (gola grossa + ponta caída) e mochila: presos ao tronco. */
 export const TRONCO_EXTRAS: Record<string, Parte[]> = {
