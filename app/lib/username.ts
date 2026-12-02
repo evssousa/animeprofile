@@ -4,6 +4,8 @@ export const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
 export const RESERVADOS = new Set([
   "admin", "administrador", "animeprofile", "api", "login", "sair", "perfil", "u", "configuracoes", "cadastro", "suporte",
   "contato", "equipe", "moderador", "noticias", "artigos", "blog", "quiz", "animes", "figurinhas", "media", "root", "null", "undefined",
+  // endereços do blog: /blog/editor, /blog/dashboard, /blog/categoria/..., /blog/tag/..., /blog/criadores, /blog/seguindo, /blog/rss.xml
+  "editor", "dashboard", "categoria", "tag", "criadores", "seguindo", "rss.xml", "escrever",
 ]);
 
 /** Chave para comparar @ sem distinguir maiúsculas e acentos. */

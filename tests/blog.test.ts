@@ -8,6 +8,8 @@ import { applySnapshot, type OldSnapshot } from "~/server/content/import-old.ser
 import { markdownToHtml } from "~/server/blog/markdown.server";
 import { blogAuthor, blogComments, blogSidebar, blogTaxonomy, getBlogPost, listBlogPosts, relatedBlogPosts } from "~/server/blog/blog.server";
 import { blogRss, sitemapBlog } from "~/server/seo/feeds.server";
+import { seedBlog } from "./helpers/blog-seed";
+import { motivoUsernameInvalido } from "~/lib/username";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 const env = { ...process.env };
@@ -73,9 +75,10 @@ describe("markdown", () => {
 
 describe("importação e leitura", () => {
   it("grava posts, ligações, comentários e autores; pula conteúdo inválido", async () => {
-    const r = await applySnapshot(base(full));
-    expect(r).toMatchObject({ blogPosts: 3, blogComentarios: 2 });
-    expect(r.blogPulados).toHaveLength(1);
+    await applySnapshot(base(full)); // cria os autores
+    const r = await seedBlog(full as never);
+    expect(r).toMatchObject({ posts: 3, comentarios: 2 });
+    expect(r.pulados).toHaveLength(1);
     const [a] = await query<{ kind: string }>("SELECT kind FROM post_authors WHERE slug = 'ana'");
     expect(a.kind).toBe("user");
     const p = await getBlogPost("post-1");
@@ -88,6 +91,8 @@ describe("importação e leitura", () => {
     expect((await listBlogPosts({ order: "recentes" })).items.map((i) => i.slug)).toEqual(["post-3", "post-2", "post-1"]);
     expect((await listBlogPosts({ order: "comentados" })).items[0].slug).toBe("post-2");
     expect((await listBlogPosts({ q: "beto" })).items.map((i) => i.slug)).toEqual(["post-3"]);
+    expect((await listBlogPosts({ q: "Ana" })).items.map((i) => i.slug).sort()).toEqual(["post-1", "post-2"]); // nome do autor
+    expect((await listBlogPosts({ q: "shonen" })).items.map((i) => i.slug).sort()).toEqual(["post-1", "post-3"]); // nome da tag
     expect((await listBlogPosts({ categorySlug: "opiniao" })).total).toBe(2);
     expect((await listBlogPosts({ authorSlug: "ana" })).total).toBe(2);
     expect(await blogTaxonomy("categoria", "opiniao")).toMatchObject({ total: 2 });
@@ -119,11 +124,10 @@ describe("importação e leitura", () => {
     expect(await blogRss("ana")).toContain("Blog de Ana");
     expect(await blogRss("ninguem")).toBeNull();
   });
+});
 
-  it("reimportar sem um post apaga o post e as ligações", async () => {
-    await applySnapshot(base({ ...full, blog_posts: [post(1, U1)], blog_post_comments: [] }));
-    expect((await listBlogPosts()).total).toBe(1);
-    const [l] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM blog_post_tags");
-    expect(Number(l.n)).toBe(1);
+describe("nomes reservados pelos endereços do blog", () => {
+  it.each(["editor", "dashboard", "categoria", "tag", "criadores", "seguindo", "rss.xml", "escrever"])("%s não vale como @", (u) => {
+    expect(motivoUsernameInvalido(u)).toBe("nome reservado");
   });
 });

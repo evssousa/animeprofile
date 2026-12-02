@@ -11,7 +11,6 @@ import { query, tx } from "../db.server";
 import { importSynopses } from "../anime/anime.server";
 import { rebuildPostVideos } from "../tv/tv.server";
 import { importQuizzes } from "../quiz/quiz.server";
-import { importBlog, type OldBlogSnapshot } from "../blog/blog.server";
 import { importStickers, type OldStickerSnapshot } from "../stickers/stickers.server";
 import { clearCache } from "../cache.server";
 import { readingMinutes, sanitizePostHtml } from "./sanitize.server";
@@ -56,8 +55,11 @@ export type OldSnapshot = {
   /** Quizzes publicados e a contagem por resultado (opcionais: retratos antigos não têm). */
   quizzes?: { id: string; slug: string; title: string; description: string | null; cover_url: string | null; kind: "personalidade" | "conhecimento"; data: unknown; status: string; anilist_id: number | null; plays_count: number | null; published_at: string | null; created_at: string; updated_at: string }[];
   quiz_result_counts?: { quiz_id: string; result_id: string; plays: number }[];
-} & OldBlogSnapshot &
-  OldStickerSnapshot;
+} & {
+  /** O blog do retrato não é mais importado (docs/plano-blog-usuarios.md); só os autores dele ainda entram na tabela de autores. */
+  blog_posts?: { author_id: string }[];
+  blog_post_comments?: { author_id: string }[];
+} & OldStickerSnapshot;
 
 /** Confere o formato antes de gravar qualquer coisa. */
 export function validateSnapshot(s: unknown): s is OldSnapshot {
@@ -175,7 +177,6 @@ export async function applySnapshot(s: OldSnapshot) {
   const sinopses = s.anime_catalog ? await importSynopses(s.anime_catalog) : 0;
   const videos = await rebuildPostVideos();
   const quiz = s.quizzes ? await importQuizzes(s) : undefined;
-  const blog = s.blog_posts ? await importBlog(s) : undefined;
   const stickers = s.sticker_albums ? await importStickers(s) : undefined;
   clearCache(); // as barras laterais passam a mostrar o que acabou de entrar
   const [count] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM posts WHERE status = 'published'");
@@ -187,7 +188,6 @@ export async function applySnapshot(s: OldSnapshot) {
     sinopsesDeAnime: sinopses,
     videosDasMaterias: videos.videos,
     ...(quiz ? { quizzes: quiz.quizzes, partidasDeQuiz: quiz.partidas, quizzesPulados: quiz.pulados } : {}),
-    ...(blog ? { blogPosts: blog.posts, blogComentarios: blog.comentarios, blogPulados: blog.pulados } : {}),
     ...(stickers ? { albuns: stickers.albuns, figurinhas: stickers.figurinhas, figurinhasSemImagem: stickers.semImagem, figurinhasPuladas: stickers.pulados } : {}),
     comentarios: comments.length,
     puladas: skipped.slice(0, 10),

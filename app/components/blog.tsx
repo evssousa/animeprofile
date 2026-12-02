@@ -44,7 +44,7 @@ export function BlogStats({ post }: { post: Pick<BlogCardData, "views" | "likes"
 }
 
 /** Cartão em linha da lista (capa à esquerda). `now` vem do loader para a data relativa não mudar entre servidor e navegador. */
-export function BlogRow({ post, now }: { post: BlogCardData; now: string }) {
+export function BlogRow({ post, now, semAutor = false }: { post: BlogCardData; now: string; semAutor?: boolean }) {
   return (
     <article className="group relative flex gap-4 rounded-[18px] border border-line bg-surface p-3 sm:gap-5 sm:p-4">
       <Cover src={post.coverUrl} title={post.title} className="aspect-[4/3] w-28 shrink-0 rounded-xl sm:w-44" />
@@ -57,11 +57,15 @@ export function BlogRow({ post, now }: { post: BlogCardData; now: string }) {
         {post.excerpt && <p className="line-clamp-2 hidden text-[0.92rem] text-ink-soft sm:block">{post.excerpt}</p>}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
           <span className="relative z-10 flex items-center gap-2 text-[0.82rem] text-ink-soft">
-            <BlogAvatar src={post.author.avatarUrl} name={post.author.name} size="size-6" />
-            <Link to={post.author.url} className="font-semibold text-ink hover:underline">
-              {post.author.name}
-            </Link>
-            {post.publishedAt && <span>· {timeAgo(post.publishedAt, new Date(now))}</span>}
+            {!semAutor && (
+              <>
+                <BlogAvatar src={post.author.avatarUrl} name={post.author.name} size="size-6" />
+                <Link to={post.author.url} className="font-semibold text-ink hover:underline">
+                  {post.author.name}
+                </Link>
+              </>
+            )}
+            {post.publishedAt && <span>{semAutor ? "" : "· "}{timeAgo(post.publishedAt, new Date(now))}</span>}
           </span>
           <BlogStats post={post} />
         </div>

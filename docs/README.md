@@ -39,6 +39,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-quarto-visual-qg.md](plano-quarto-visual-qg.md) | Plano (temporário): troca do visual do quarto otaku para o **formato do QG** do site antigo (tudo de blocos, luz e sombra de verdade, sem contorno, câmera na diagonal, boneco de blocos de ~1,80 m com rosto em pixels), sem migration e sem quebrar quartos, looks e inventários (mesmos ids, pegadas, tampos, slots e variantes; botão "Atualizar kit"); 6 fatias, passos 1 a 36 |
 | [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md) | Plano (temporário): boneco, roupas e móveis em **voxel chibi** (cabeça grande ~44%, boneco de 1,33 m, cubinhos de 3,5 a 5 cm com 2–3 tons, acessórios grandes em pirâmide de degraus), forma nova `voxel` no JSON v1 gerada por helpers, render nítido (sem pixelação; o "pixel" é o detalhe em voxel), mesmo rig e `lookSchema`, sem migration; fatias A a F, passos 1 a 30 |
 | [plano-sidebars.md](plano-sidebars.md) | Plano (temporário): inventário das barras laterais do site antigo e o sistema único de lateral (blocos por página, cache curto) para a matéria, Central, categoria/tag, blog, Otaku TV e quiz |
+| [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
 
@@ -65,6 +66,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Redirecionamentos do que saiu (Clãs, Comunidades, jogos, `/en`, Faça parte) | ✅ |
 | 2 | Quiz sem login: `/quiz`, `/quiz/:slug`, pontuação no servidor, sitemap e seção da home ([plano](plano-quiz-blog-figurinhas.md) §1) | ✅ código pronto e testado; falta enviar os quizzes do site antigo (na virada) |
 | 2 | Blog da comunidade (só leitura): lista, post, autor, categoria, tag, RSS e sitemap ([plano](plano-quiz-blog-figurinhas.md) §2) | ✅ código pronto e testado; falta enviar o blog do site antigo (2026-11-16, depois das 15h) |
+| 2 | **Recriar o Blog dos usuários**: escrita (Meu blog, editor), moderação `/admin/blog`, curtir/salvar/seguir/denunciar, correções da leitura ([plano](plano-blog-usuarios.md)) | 🚧 plano de 2026-12-02; o dono mandou seguir as recomendadas (2026-12-02): **fatia A feita** (passos 1, 3, 4, 5, 6, 7; faltam 2 e 8, que precisam de consulta na produção); B–F prontas atrás do login com prévia no painel; migration 027 |
 | 2 | Catálogo de figurinhas (só ver), com as imagens copiadas para `/media` e a Coleção da home com dados reais ([plano](plano-quiz-blog-figurinhas.md) §3) | ✅ código pronto e testado, figurinhas em silhueta; falta enviar o catálogo e as imagens do site antigo (2026-11-16, depois das 15h) |
 | 2 | Barras laterais do site antigo: sistema único de lateral na matéria, Central, categoria/tag, blog, Otaku TV ("A seguir") e quiz ([plano](plano-sidebars.md)) | ✅ feito (passos 1 a 8 e 10); o dono respondeu as 3 perguntas com as recomendadas em 2026-11-17 |
 | 2 | Otaku TV no esquema do site antigo ("YouTube"): palco com player e "A seguir", fileiras por categoria, músicas no mesmo player ([plano](plano-otaku-tv.md)) | ✅ feito em 2026-11-17 (passos 1 a 7; dono conferindo). Recomendadas aplicadas: `?v=`, sem botões de conta, "A seguir" com 3 itens no celular. `VideoObject` na matéria com vídeo feito em 2026-11-28 |
@@ -127,6 +129,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   dono; modo continua `desligado`. Falta: ligar `publicar` na virada.
 
 ## Próximos passos
+
+- **Blog dos usuários ([plano-blog-usuarios.md](plano-blog-usuarios.md)):** o dono mandou seguir as recomendadas (2026-12-02). **Fatia A feita**
+  (blog fora do `importBlog`, capa nítida, sem cartão de reações morto, busca por nome do autor e tags, página do autor em lista com lateral,
+  nomes reservados). Falta da A: passo 2 (capas do Supabase) e passo 8 (contadores), que são consultas na produção. Próximas fatias: **B** migration 027
+  + regras e servidor de autoria → **C** envio de imagens → **D** Meu blog e editor atrás do login, com prévia `/admin/users/:id/blog` →
+  **E** `/admin/blog` → **F** curtir, salvar, seguir, denunciar → **G** SEO e docs.
 
 - **Voxel chibi: fatias A a D feitas em 2026-12-01 (boneco, 7 cabelos, 18 roupas e 12 acessórios, arestas vivas).** Em 2026-12-02 o boneco foi refinado pela referência e o dono aprovou a versão com pescoço de 2 cubos (commit fd7ce5d: cabelo em miolo + laje, capuz atrás da cabeça, oclusão ambiente nos cubos, sombra de contato, 1,50 m). **Fatia E feita em 2026-12-02** (8 móveis em cubos: sofá, cama, cadeira gamer, pufe, kotatsu, TV, sakura em vaso e tapete de sakura, em `moveis-voxel.ts`). **Fatia F (os outros 20 móveis) feita em 2026-12-02**, todos os 28 móveis são de cubos. Falta só a produção (Pendências suas): Atualizar kit nos Móveis e Refazer fotos; depois a entrega 6 recomeça no passo 99.
 
@@ -398,6 +406,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Blog dos usuários ([plano-blog-usuarios.md](plano-blog-usuarios.md), 2026-12-02):** o dono escolheu as recomendadas (editor visual; publicar direto,
+  3 por dia; "Blog" no menu também para visitantes; só "Curtir"). Nada a decidir agora. Conferir no ar a fatia A: `/blog`, um post (capa
+  nítida, sem o cartão de reações) e `/blog/u/<alguém>` (lista com lateral).
 
 - **Voxel chibi (2026-12-01): depois do deploy do boneco + roupas + acessórios (fatias A a D), clicar em "Atualizar kit para o visual novo" na aba Roupas de `/admin/quarto`** (o kit de roupas muda de lugar com o corpo novo; até clicar, a roupa vista no boneco fica fora do lugar). Móveis: **só clicar depois das fatias E e F**. Depois, "Refazer fotos" em Quartos-modelo.
 

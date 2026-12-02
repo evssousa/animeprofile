@@ -1,4 +1,4 @@
-// Post do blog (/blog/:username/:slug). Só leitura: reagir e comentar chegam com as contas.
+// Post do blog (/blog/:username/:slug). Só leitura por enquanto; curtir, salvar e seguir entram na fatia F de docs/plano-blog-usuarios.md.
 import { AdSlot } from "~/components/ads/AdSlot";
 import { data, Link, redirect } from "react-router";
 import { Eye, Heart, Sparkles } from "lucide-react";
@@ -111,9 +111,27 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
             <span className="inline-flex items-center gap-1.5">
               <Eye className="size-4" aria-hidden /> {post.views.toLocaleString("pt-BR")} leituras
             </span>
+            {post.likes + post.claps > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Heart className="size-4" aria-hidden /> {(post.likes + post.claps).toLocaleString("pt-BR")} curtidas
+              </span>
+            )}
           </div>
         </div>
       </header>
+
+      {post.coverUrl && (
+        <div className="relative mx-auto -mt-8 max-w-[960px] px-4 sm:-mt-12 sm:px-8">
+          <img
+            src={post.coverUrl}
+            alt=""
+            width={1280}
+            height={720}
+            fetchPriority="high"
+            className="aspect-[16/9] w-full rounded-[18px] object-cover shadow-[0_24px_50px_rgba(60,20,20,.16)]"
+          />
+        </div>
+      )}
 
       <div className="mx-auto max-w-[1328px] px-4 py-10 sm:px-8 sm:py-14 lg:px-14">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -145,16 +163,6 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
                 ))}
               </div>
             )}
-
-            <div className="mt-8 flex flex-wrap items-center gap-3 rounded-[14px] border border-line bg-surface p-4" aria-label="Reações">
-              <button type="button" disabled title="Entre para reagir (em breve)" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[0.9rem] font-semibold opacity-70">
-                <Heart className="size-4" aria-hidden /> {post.likes.toLocaleString("pt-BR")} curtidas
-              </button>
-              <button type="button" disabled title="Entre para reagir (em breve)" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[0.9rem] font-semibold opacity-70">
-                👏 {post.claps.toLocaleString("pt-BR")} palmas
-              </button>
-              <span className="text-[0.85rem] text-ink-soft">Reagir chega com as contas.</span>
-            </div>
 
             <aside className="mt-8 flex flex-wrap items-center gap-4 rounded-[18px] border border-line bg-surface p-5">
               <BlogAvatar src={post.author.avatarUrl} name={post.author.name} size="size-14" />

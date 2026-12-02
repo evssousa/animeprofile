@@ -2,6 +2,22 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-02 (plano) — Blog dos usuários: escrita atrás do login, moderação e correções
+
+Detalhes em [plano-blog-usuarios.md](plano-blog-usuarios.md). Propostas (o dono pode mudar; sem resposta, valem estas):
+- **Escrita pronta antes do login abrir**, no esquema do quarto otaku: `/blog/editor` e `/blog/dashboard` mostram o "volta em breve"
+  até a Parte B; o admin testa de verdade por `/admin/users/:id/blog` ("ver como"). **Por quê:** o login só abre com todos os menus a 100%.
+- **Tirar o blog da importação do site antigo** (`importBlog`) antes de qualquer escrita. **Por quê:** a rotina apaga tudo o que não
+  veio do retrato; rodá-la de novo apagaria os posts dos usuários.
+- **Editor visual** (o `EditorTexto` do painel em modo usuário), HTML limpo por `sanitizeUserHtml`; o Markdown dos importados fica guardado.
+- **Categorias fixas do blog** (8) + tags livres (até 5). **Por quê:** as categorias por autor viravam a mesma coisa com grafias diferentes.
+- **Publicação direta** com 3 por dia, denúncia e moderação depois; nada automático. Esconder exige motivo, que o autor vê no Meu blog;
+  tudo vai para `blog_moderation_log` (migration 027).
+- **Estado do leitor só por `/api/blog/estado`** (sem cache); as páginas públicas do blog continuam no cache de 60 s.
+- **Curtidas/salvos por +1/−1**, sem recontar a partir das linhas. **Por quê:** 99 contas do antigo não foram importadas e o número cairia.
+- **Fora até a economia:** recompensas em AP Coins, limite por VIP/nível e `/blog/criadores` (segue o 302). Comentar fica com o módulo de
+  comentários do site.
+
 ## 2026-11-29 — Importação enxuta: só o que o site novo usa
 
 O dono pediu "uma limpa" na importação. Saem do pacote (o dump completo continua no PC do dono):
