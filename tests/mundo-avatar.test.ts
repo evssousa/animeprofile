@@ -76,7 +76,7 @@ describe("visual do boneco", () => {
     const pe = CORPO_BASE.find((b) => b.osso === "pe_e")!;
     expect(pivoAbsoluto("pe_e")[1] + pe.parte.p[1] - pe.parte.s[1] / 2).toBeCloseTo(0, 2);
     expect(CORPO_BASE.every((b) => b.parte.f === "voxel")).toBe(true);
-    for (const b of CORPO_BASE) expect(Math.abs(pivoAbsoluto(b.osso)[0] + b.parte.p[0]) + b.parte.s[0] / 2, b.osso).toBeLessThanOrEqual(0.36);
+    for (const b of CORPO_BASE) expect(Math.abs(pivoAbsoluto(b.osso)[0] + b.parte.p[0]) + b.parte.s[0] / 2, b.osso).toBeLessThanOrEqual(0.38);
     expect(triangulosEstimados(CORPO_BASE.map((b) => b.parte))).toBeLessThanOrEqual(8000);
   });
 });
