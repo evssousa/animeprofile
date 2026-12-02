@@ -49,7 +49,14 @@ function peca(o: Opcoes): Parte {
   return parteVoxel(g, { t: V, ...(o.ty ? { ty: o.ty } : {}), centro: o.centro, pal, osso: o.osso });
 }
 
-const dois = (osso: "braco" | "perna" | "pe", f: (lado: Osso) => Parte): Parte[] => [f(`${osso}_e` as Osso), f(`${osso}_d` as Osso)];
+/** Pernas do corpo ficam dentro da largura do tronco (centros em ±0,1 m, 1 cubo de vão); a roupa e o calçado são maiores que a perna,
+ * então saem um pouco para fora do centro para manter um vão entre os dois lados sem passar muito do tronco. */
+const FOLGA_LADO: Record<"braco" | "perna" | "pe", number> = { braco: 0, perna: 0.0125, pe: 0.0375 };
+const dois = (osso: "braco" | "perna" | "pe", f: (lado: Osso) => Parte): Parte[] =>
+  ([1, -1] as const).map((s) => {
+    const p = f(`${osso}_${s === 1 ? "e" : "d"}` as Osso);
+    return FOLGA_LADO[osso] ? { ...p, p: [p.p[0] + s * FOLGA_LADO[osso], p.p[1], p.p[2]] as [number, number, number] } : p;
+  });
 
 // ---------- moldes: a forma do corpo com folga de meio cubo ----------
 
