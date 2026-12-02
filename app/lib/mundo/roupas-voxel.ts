@@ -65,7 +65,8 @@ export function troncoDe(slug: string, cor: string, o: { extra?: number; baixo?:
 /** Mangas (4 de largura, 5 de fundo; curta 3 de altura, comprida 9: até o pulso; `larga` = 5 de largura). */
 export function mangas(slug: string, cor: string, comprida: boolean, detalhe?: Opcoes["detalhe"], larga = false): Parte[] {
   const alt = comprida ? 9 : 3;
-  return dois("braco", (osso) => peca({ osso, id: `${slug}:manga`, n: [larga ? 5 : 4, alt, 5], centro: [0, V - (alt * V) / 2, 0], cor, detalhe }));
+  const ty = (V * (alt + 0.25)) / alt; // o topo sobe 25% de um cubo, junto com o ombro do tronco; o resto fica onde está
+  return dois("braco", (osso) => peca({ osso, id: `${slug}:manga`, n: [larga ? 5 : 4, alt, 5], ty, centro: [0, V - alt * V + (alt * ty) / 2, 0], cor, detalhe }));
 }
 
 /** Pernas (4 × comprimento × 5; as compridas têm 4 de fundo para não brigar com a barra da jaqueta); `comprimento` em cubos (2 = coxa, 7 = até o tornozelo). */
@@ -394,7 +395,7 @@ export const ROUPAS: Record<string, Parte[]> = {
       osso: "tronco",
       id: "jaqueta-capuz:gola",
       n: [10, 4, 8],
-      centro: [0, 0.45, -0.025],
+      centro: [0, 0.425, -0.025],
       cor: "cor1",
       detalhe: (g, k) => {
         caixa(g, 0, 2, 0, 10, 4, 8, k("cor1", 1)); // capuz: a parte que passa do pescoço, mais clara
