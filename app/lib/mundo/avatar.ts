@@ -94,7 +94,7 @@ export const CORPO_BASE: ParteBase[] = [
   ]),
   ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [4, 3, 4], [0, -0.075, 0], pele, "pele") })),
   { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [8, 8, 8], [0, 0.2, 0], pele, "pele") },
-  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "pescoco", [4, 1, 4], [0, -0.025, 0.025], pele, "pele") }, // pescoço fino: 1 cubo de altura e 4 de largura
+  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "pescoco", [2, 2, 2], [0, -0.05, 0.025], pele, "pele") }, // pescoço fino: 2 cubos de altura (fecha o vão até o tronco) e 2 de largura (alinhado à grade)
   // orelhas: cubos que saem dos lados da cabeça, na frente da lateral do cabelo
   ...[-1, 1].map((l): ParteBase => ({ osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", `orelha${l}`, [1, 3, 2], [l * 0.225, 0.175, 0.1], pele, "pele") })),
   ...(["perna_e", "perna_d"] as const).flatMap((o): ParteBase[] => [
