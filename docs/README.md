@@ -407,6 +407,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **URGENTE (2026-12-02): o disco da VPS está cheio e os deploys falham** ("no space left on device" no `COPY . .`; falharam b8d526c e 804b10b, as fatias A e B do blog). O site no ar continua na versão anterior (57f5171, boneco e quarto). Limpar o Docker: no painel do Coolify (painel.criasite.app) → Servers → localhost → Docker Cleanup → "Trigger Manual Cleanup" (ou, por SSH, `docker builder prune -af` e `docker image prune -af`), e depois mandar "Redeploy" (ou me avisar para disparar). A migration 027 só roda nesse deploy; conferir o log dela.
 - **Blog dos usuários ([plano-blog-usuarios.md](plano-blog-usuarios.md), 2026-12-02):** o dono escolheu as recomendadas (editor visual; publicar direto,
   3 por dia; "Blog" no menu também para visitantes; só "Curtir"). Nada a decidir agora. Conferir no ar a fatia A: `/blog`, um post (capa
   nítida, sem o cartão de reações) e `/blog/u/<alguém>` (lista com lateral).
