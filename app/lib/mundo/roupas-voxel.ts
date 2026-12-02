@@ -51,31 +51,31 @@ const dois = (osso: "braco" | "perna" | "pe", f: (lado: Osso) => Parte): Parte[]
 
 // ---------- moldes: a forma do corpo +1 voxel em cada lado ----------
 
-/** Tronco da roupa: 14 × (14 + extra) × 9 (corpo 12 × 14 × 7); `extra` sobe a grade para capuz, gola alta etc. */
+/** Tronco da roupa: 11 × (12 + extra) × 8 (corpo 9 × 12 × 6, +1 voxel em cada lado); `extra` sobe a grade para capuz, gola alta etc. */
 export function troncoDe(slug: string, cor: string, o: { extra?: number; rec?: Receita; forma?: Opcoes["forma"]; detalhe?: Opcoes["detalhe"] } = {}): Parte {
   const extra = o.extra ?? 0;
-  return peca({ osso: "tronco", id: `${slug}:tronco`, n: [14, 14 + extra, 9], centro: [0, 0.245 + (extra * V) / 2, 0], cor, rec: o.rec, forma: o.forma, detalhe: o.detalhe });
+  return peca({ osso: "tronco", id: `${slug}:tronco`, n: [11, 12 + extra, 8], centro: [0, 0.21 + (extra * V) / 2, 0], cor, rec: o.rec, forma: o.forma, detalhe: o.detalhe });
 }
 
-/** Mangas (6 de largura; curta 4 de altura, comprida 12: até o pulso). */
+/** Mangas (6 de largura e 6 de fundo; curta 4 de altura, comprida 10: até o pulso). */
 export function mangas(slug: string, cor: string, comprida: boolean, detalhe?: Opcoes["detalhe"]): Parte[] {
-  const alt = comprida ? 12 : 4;
+  const alt = comprida ? 10 : 4;
   return dois("braco", (osso) => peca({ osso, id: `${slug}:manga`, n: [6, alt, 6], centro: [0, 0.035 - (alt * V) / 2, 0], cor, detalhe }));
 }
 
-/** Pernas (6 × comprimento × 7); `comprimento` em voxels (3 = coxa, 10 = até o tornozelo). */
+/** Pernas (5 × comprimento × 6); `comprimento` em voxels (3 = coxa, 11 = até o tornozelo). */
 export function pernas(slug: string, cor: string, comprimento: number, detalhe?: Opcoes["detalhe"]): Parte[] {
-  return dois("perna", (osso) => peca({ osso, id: `${slug}:perna`, n: [6, comprimento, 7], centro: [0, -(comprimento * V) / 2, 0], cor, detalhe }));
+  return dois("perna", (osso) => peca({ osso, id: `${slug}:perna`, n: [5, comprimento, 6], centro: [0, -(comprimento * V) / 2, 0], cor, detalhe }));
 }
 
-/** Cós (14 × 1 × 9) no quadril. */
+/** Cós (11 × 1 × 8) no quadril. */
 function cos(slug: string, cor: string): Parte {
-  return peca({ osso: "quadril", id: `${slug}:cos`, n: [14, 1, 9], centro: [0, V / 2, 0], cor, rec: "liso" });
+  return peca({ osso: "quadril", id: `${slug}:cos`, n: [11, 1, 8], centro: [0, V / 2, 0], cor, rec: "liso" });
 }
 
-/** Pé de calçado: 6 × 4 × 9. */
+/** Pé de calçado: 5 × 3 × 9, sola de 1 voxel embaixo. */
 export function pes(slug: string, cor: string, o: { rec?: Receita; forma?: Opcoes["forma"]; detalhe?: Opcoes["detalhe"] } = {}): Parte[] {
-  return dois("pe", (osso) => peca({ osso, id: `${slug}:pe`, n: [6, 4, 9], centro: [0, -0.07, 0.035], cor, ...o }));
+  return dois("pe", (osso) => peca({ osso, id: `${slug}:pe`, n: [5, 3, 9], centro: [0, -0.0525, 0.0525], cor, ...o }));
 }
 
 // ---------- cabelo ----------
@@ -196,7 +196,7 @@ export const CABELOS: Record<string, Parte[]> = {
 // ---------- roupas ----------
 
 /** Gola em V de 1 cubinho, nas 3 fileiras de cima da frente. */
-const GOLA_V = ["....x....x....", ".....x..x.....", "......xx......"];
+const GOLA_V = ["..x.....x..", "...x...x...", "....x.x....", ".....x....."];
 
 export const ROUPAS: Record<string, Parte[]> = {
   camiseta: [
@@ -210,10 +210,10 @@ export const ROUPAS: Record<string, Parte[]> = {
       extra: 4,
       detalhe: (g, k) => {
         // bolso canguru 8 × 3 na frente, capuz caído nas costas (10 × 3 × 3) com 2 orelhinhas em pirâmide
-        estampar(g, "frente", ["...xxxxxxxx...", "...xxxxxxxx...", "...xxxxxxxx..."], { x: k("cor2") }, [0, 11]);
-        caixa(g, 2, 14, 0, 12, 17, 3, k("cor1", -1));
-        for (const x of [3, 10]) {
-          caixa(g, x, 17, 0, x + 2, 18, 2, k("cor1", -1));
+        estampar(g, "frente", ["..xxxxxxx..", "..xxxxxxx..", "..xxxxxxx.."], { x: k("cor2") }, [0, 10]);
+        caixa(g, 1, 12, 0, 10, 15, 3, k("cor1", -1));
+        for (const x of [2, 7]) {
+          caixa(g, x, 15, 0, x + 2, 16, 2, k("cor1", -1));
         }
       },
     }),
@@ -223,9 +223,9 @@ export const ROUPAS: Record<string, Parte[]> = {
     troncoDe("uniforme-marinheiro", "cor1", {
       detalhe: (g, k) => {
         // gola de marinheiro nas costas 10 × 4, vê em V na frente e laço 3 × 2
-        estampar(g, "tras", Array(4).fill("..xxxxxxxxxx.."), { x: k("cor2") });
+        estampar(g, "tras", Array(4).fill(".xxxxxxxxx."), { x: k("cor2") });
         estampar(g, "frente", GOLA_V, { x: k("cor2") });
-        caixa(g, 5, 9, 8, 9, 11, 9, k("cor3"));
+        caixa(g, 4, 8, 7, 7, 10, 8, k("cor3"));
       },
     }),
     ...mangas("uniforme-marinheiro", "cor1", false, (g, k) => caixa(g, 0, 0, 0, 6, 1, 6, k("cor2"))),
@@ -233,8 +233,8 @@ export const ROUPAS: Record<string, Parte[]> = {
   gakuran: [
     troncoDe("gakuran", "cor1", {
       detalhe: (g, k) => {
-        for (const y of [2, 5, 8, 11]) poe(g, 6, y, 8, k("cor2"));
-        caixa(g, 4, 13, 1, 10, 14, 8, k("cor1", 1)); // gola alta
+        for (const y of [2, 5, 8]) poe(g, 5, y, 7, k("cor2"));
+        caixa(g, 2, 11, 1, 9, 12, 7, k("cor1", 1)); // gola alta
       },
     }),
     ...mangas("gakuran", "cor1", true),
@@ -242,8 +242,8 @@ export const ROUPAS: Record<string, Parte[]> = {
   haori: [
     troncoDe("haori", "cor1", {
       detalhe: (g, k) => {
-        caixa(g, 5, 0, 8, 9, 14, 9, k("cor3")); // abertura: o miolo aparece na frente
-        caixa(g, 0, 0, 0, 14, 1, 9, k("cor2")); // barra
+        caixa(g, 4, 0, 7, 7, 12, 8, k("cor3")); // abertura: o miolo aparece na frente
+        caixa(g, 0, 0, 0, 11, 1, 8, k("cor2")); // barra
       },
     }),
     ...mangas("haori", "cor1", true, (g, k) => caixa(g, 0, 0, 0, 6, 1, 6, k("cor2"))),
@@ -262,53 +262,54 @@ export const ROUPAS: Record<string, Parte[]> = {
     }),
   ],
   shorts: [cos("shorts", "cor2"), ...pernas("shorts", "cor1", 3)],
-  calca: [cos("calca", "cor1"), ...pernas("calca", "cor1", 10, (g, k) => caixa(g, 0, 0, 0, 6, 1, 7, k("cor2")))],
+  calca: [cos("calca", "cor1"), ...pernas("calca", "cor1", 11, (g, k) => caixa(g, 0, 0, 0, 5, 1, 6, k("cor2")))],
   yukata: [
     troncoDe("yukata", "cor1", {
       detalhe: (g, k) => {
         estampar(g, "frente", GOLA_V, { x: k("cor2") });
-        caixa(g, 0, 4, 0, 14, 7, 9, k("cor3")); // obi
+        caixa(g, 0, 3, 0, 11, 6, 8, k("cor3")); // obi
       },
     }),
     ...mangas("yukata", "cor1", true),
-    ...pernas("yukata", "cor1", 10),
+    ...pernas("yukata", "cor1", 11),
   ],
   "traje-piloto-mecha": [
-    troncoDe("traje-piloto-mecha", "cor1", { detalhe: (g, k) => caixa(g, 3, 7, 8, 11, 11, 9, k("cor2")) }), // peitoral 8 × 4
-    ...mangas("traje-piloto-mecha", "cor1", true, (g, k) => caixa(g, 0, 11, 0, 6, 12, 6, k("cor2"))), // ombreira
-    ...pernas("traje-piloto-mecha", "cor1", 10, (g, k) => caixa(g, 1, 4, 6, 5, 6, 7, k("cor3"))), // joelheira
+    troncoDe("traje-piloto-mecha", "cor1", { detalhe: (g, k) => caixa(g, 2, 6, 7, 9, 10, 8, k("cor2")) }), // peitoral 7 × 4
+    ...mangas("traje-piloto-mecha", "cor1", true, (g, k) => caixa(g, 0, 9, 0, 6, 10, 6, k("cor2"))), // ombreira
+    ...pernas("traje-piloto-mecha", "cor1", 11, (g, k) => caixa(g, 1, 4, 5, 4, 6, 6, k("cor3"))), // joelheira
   ],
   tenis: pes("tenis", "cor1", {
     detalhe: (g, k) => {
-      caixa(g, 0, 0, 0, 6, 1, 9, k("cor2")); // sola
-      caixa(g, 1, 1, 7, 5, 3, 9, k("cor2")); // biqueira
+      caixa(g, 0, 0, 0, 5, 1, 9, k("cor2")); // sola grossa
+      caixa(g, 1, 2, 6, 4, 3, 8, k("cor2")); // biqueira de cima
     },
   }),
   botas: [
-    ...pes("botas", "cor1", { detalhe: (g, k) => caixa(g, 0, 0, 0, 6, 1, 9, k("cor2")) }),
+    ...pes("botas", "cor1", { detalhe: (g, k) => caixa(g, 0, 0, 0, 5, 1, 9, k("cor2")) }),
+    // cano mais largo que a perna da calça (5), para não brigar com ela
     ...dois("pe", (osso) =>
-      peca({ osso, id: "botas:cano", n: [7, 5, 8], centro: [0, 0.0875, 0], cor: "cor1", detalhe: (g, k) => caixa(g, 0, 4, 0, 7, 5, 8, k("cor2")) }),
+      peca({ osso, id: "botas:cano", n: [6, 5, 8], centro: [0, 0.0875, 0], cor: "cor1", detalhe: (g, k) => caixa(g, 0, 4, 0, 6, 5, 8, k("cor2")) }),
     ),
   ],
   geta: dois("pe", (osso) =>
     peca({
       osso,
       id: "geta:pe",
-      n: [6, 4, 9],
-      centro: [0, -0.07, 0.035],
+      n: [5, 3, 9],
+      centro: [0, -0.0525, 0.0525],
       cor: "cor3",
       rec: "madeira",
       forma: (g) => {
-        caixa(g, 0, 1, 0, 6, 4, 9, 0);
+        caixa(g, 0, 1, 0, 5, 3, 9, 0);
       },
       detalhe: (g, k) => {
         // dois dentes de madeira, a base e o pé com a tira (meia de cor3)
-        caixa(g, 0, 0, 0, 6, 1, 9, 0);
-        caixa(g, 0, 0, 1, 6, 1, 3, k("cor1"));
-        caixa(g, 0, 0, 6, 6, 1, 8, k("cor1"));
-        caixa(g, 0, 1, 0, 6, 2, 9, k("cor1"));
-        caixa(g, 0, 2, 1, 6, 4, 8, k("cor3"));
-        caixa(g, 1, 4, 3, 5, 4, 4, k("cor2"));
+        caixa(g, 0, 0, 0, 5, 1, 9, 0);
+        caixa(g, 0, 0, 1, 5, 1, 3, k("cor1"));
+        caixa(g, 0, 0, 6, 5, 1, 8, k("cor1"));
+        caixa(g, 0, 1, 0, 5, 2, 9, k("cor1"));
+        caixa(g, 0, 2, 1, 5, 3, 8, k("cor3"));
+        caixa(g, 1, 2, 3, 4, 3, 4, k("cor2"));
       },
     }),
   ),
@@ -320,16 +321,16 @@ const ac = (slug: string, b: Limites, pinta: (h: Pincel) => void) => cabeca(slug
 
 /** Linhas da textura do rosto (de cima, 0 a 15, já com o deslocamento) → y da cabeça; colunas (da esquerda de quem olha) → x. */
 const yDaLinha = (l: number) => 15 - l;
-const xDaColuna = (c: number) => 15 - c;
+const xDaColuna = (c: number) => c;
 
-/** Anel de armação em volta de duas colunas de olho (4 colunas × 5 linhas), na frente da cabeça. */
+/** Anel de armação de 5 colunas × 5 linhas em volta de um olho (colunas c0 a c0 + 4), na frente da cabeça. */
 function armacao(h: Pincel, c0: number) {
-  const x0 = xDaColuna(c0 + 3); // coluna mais à direita de quem olha = menor x
-  const y0 = yDaLinha(11);
-  h.c(x0, y0, 16, x0 + 4, y0 + 1, 17); // baixo
-  h.c(x0, y0 + 4, 16, x0 + 4, y0 + 5, 17); // cima
-  h.c(x0, y0, 16, x0 + 1, y0 + 5, 17); // lado
-  h.c(x0 + 3, y0, 16, x0 + 4, y0 + 5, 17);
+  const x0 = xDaColuna(c0);
+  const y0 = yDaLinha(11); // linhas 7 a 11 do rosto
+  h.c(x0, y0, 16, x0 + 5, y0 + 1, 17); // baixo
+  h.c(x0, y0 + 4, 16, x0 + 5, y0 + 5, 17); // cima
+  h.c(x0, y0, 16, x0 + 1, y0 + 5, 17); // lados
+  h.c(x0 + 4, y0, 16, x0 + 5, y0 + 5, 17);
 }
 
 export const ACESSORIOS: Record<string, Parte[]> = {
@@ -388,7 +389,7 @@ export const ACESSORIOS: Record<string, Parte[]> = {
   ],
   "oculos-redondos": [
     ac("oculos-redondos", [-1, 17, 3, 10, 3, 17], (h) => {
-      armacao(h, 3);
+      armacao(h, 2);
       armacao(h, 9);
       h.c(7, yDaLinha(9), 16, 9, yDaLinha(9) + 1, 17); // ponte
       h.c(-1, yDaLinha(9), 3, 1, yDaLinha(9) + 1, 17); // hastes
@@ -397,7 +398,7 @@ export const ACESSORIOS: Record<string, Parte[]> = {
   ],
   "tapa-olho": [
     ac("tapa-olho", [-1, 17, 3, 12, -1, 18], (h) => {
-      h.c(3, yDaLinha(11), 16, 8, yDaLinha(11) + 6, 17); // placa sobre o olho da esquerda dele
+      h.c(2, yDaLinha(11), 16, 7, yDaLinha(11) + 5, 17); // placa sobre o olho da esquerda de quem olha
       h.c(-1, 10, 16, 17, 11, 17); // tira
       h.c(-1, 10, -1, 17, 11, 0);
       h.c(-1, 10, 0, 0, 11, 16);

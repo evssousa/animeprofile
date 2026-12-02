@@ -30,6 +30,11 @@ function escurecer(hex: string, k: number): string {
 }
 
 function olhos(x: Ctx, tipo: Look["base"]["olhos"], cor: string, fechado: boolean) {
+  if (tipo === "simples") {
+    // dois pontinhos escuros de 1 × 3, bem separados (como o boneco da referência); fechado, uma linha de 1 × 1
+    for (const c of [4, 11]) for (const l of fechado ? [9] : [8, 9, 10]) pixel(x, l - DESLOCA_ROSTO, c, ESCURO);
+    return;
+  }
   if (tipo === "feliz") {
     // ^ ^ (também com o olho "fechado")
     for (const [l, c] of [[8, 3], [7, 4], [8, 5], [8, 10], [7, 11], [8, 12]] as const) pixel(x, l, c, ESCURO);
@@ -68,6 +73,7 @@ function olhos(x: Ctx, tipo: Look["base"]["olhos"], cor: string, fechado: boolea
 }
 
 function sobrancelhas(x: Ctx, tipo: Look["base"]["sobrancelha"], corCabelo: string) {
+  if (tipo === "nenhuma") return;
   const cor = escurecer(corCabelo, 0.8);
   const pts: [number, number][] =
     tipo === "alta"
@@ -82,6 +88,8 @@ function sobrancelhas(x: Ctx, tipo: Look["base"]["sobrancelha"], corCabelo: stri
 
 function boca(x: Ctx, tipo: Look["base"]["boca"]) {
   switch (tipo) {
+    case "nenhuma":
+      break;
     case "sorriso":
       for (const c of [6, 7, 8, 9]) pixel(x, 12, c, BOCA);
       pixel(x, 11, 5, BOCA);
