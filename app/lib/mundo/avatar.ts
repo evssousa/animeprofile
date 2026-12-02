@@ -33,8 +33,8 @@ export const PIVO: Record<Osso, [number, number, number]> = {
   braco_d: [-0.225, 0.4, 0],
   mao_e: [0, -0.4, 0],
   mao_d: [0, -0.4, 0],
-  perna_e: [0.125, 0, 0],
-  perna_d: [-0.125, 0, 0],
+  perna_e: [0.15, 0, 0],
+  perna_d: [-0.15, 0, 0],
   pe_e: [0, -0.35, 0],
   pe_d: [0, -0.35, 0],
 };
