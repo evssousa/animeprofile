@@ -171,6 +171,9 @@ const cacheVoxel = new Map<string, BufferGeometry>();
 
 /** Cubinhos de uma parte "voxel": só as faces que ficam à mostra (normal plana, cor por vértice com o tom da paleta), centrado na grade.
  * `cores` resolve as cores nomeadas da paleta (cor1, pele...). Não indexada (o formato que o mergeGeometries aceita). */
+/** Escurecimento por oclusão ambiente: 0 = canto fechado ... 3 = aberto. */
+const AO = [0.72, 0.82, 0.92, 1];
+
 export function geometriaVoxel(p: Parte, cores: (c: string) => string = (c) => (c.startsWith("#") ? c : "#b0b0b0")): BufferGeometry {
   const vox = p.vox;
   if (!vox) return new BufferGeometry();
@@ -205,10 +208,26 @@ export function geometriaVoxel(p: Parte, cores: (c: string) => string = (c) => (
         for (const f of FACES) {
           if (at(x + f.n[0], y + f.n[1], z + f.n[2])) continue;
           const q = f.c.map(([a, b, c]) => [(x + a) * tx - ox, (y + b) * ty - oy, (z + c) * tx - oz]);
+          // oclusão ambiente por canto (cubos vizinhos na frente da face): quinas e encontros ficam um pouco mais escuros
+          const eixo = f.n[0] ? 0 : f.n[1] ? 1 : 2;
+          const [u, w] = eixo === 0 ? [1, 2] : eixo === 1 ? [0, 2] : [0, 1];
+          const base = [x + f.n[0], y + f.n[1], z + f.n[2]];
+          const luz = f.c.map((c) => {
+            const du = c[u] ? 1 : -1, dw = c[w] ? 1 : -1;
+            const viz = (a: number, b: number) => {
+              const p3 = [base[0], base[1], base[2]];
+              p3[u] += a;
+              p3[w] += b;
+              return at(p3[0], p3[1], p3[2]) ? 1 : 0;
+            };
+            const l1 = viz(du, 0), l2 = viz(0, dw), qn = viz(du, dw);
+            const ao = l1 && l2 ? 0 : 3 - (l1 + l2 + qn);
+            return AO[ao];
+          });
           for (const t of [0, 1, 2, 0, 2, 3]) {
             pos.push(q[t][0], q[t][1], q[t][2]);
             nor.push(f.n[0], f.n[1], f.n[2]);
-            col.push(k.r, k.g, k.b);
+            col.push(k.r * luz[t], k.g * luz[t], k.b * luz[t]);
           }
         }
       }

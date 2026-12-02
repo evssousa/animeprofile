@@ -3,7 +3,7 @@
 // das roupas). docs/plano-quarto-visual-qg.md, "Boneco do QG".
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
-import { type Group, type Mesh, MeshStandardMaterial } from "three";
+import { CanvasTexture, type Group, type Mesh, MeshStandardMaterial } from "three";
 import { ALTURA_BONECO, CABELO_BASE, CORPO_BASE, COR_MANEQUIM, ORDEM_OSSOS, PAI, PIVO, escondidas, type ItemVestivel, type Look } from "~/lib/mundo/avatar";
 import { DURACAO_ACENO, TRANSICAO, misturar, olhosFechados, pose, type Anim, type Pose } from "~/lib/mundo/animacoes";
 import { corDaParte, type Osso, type Parte, type ParteDoCorpo } from "~/lib/mundo/modelo";
@@ -135,17 +135,35 @@ export default function Avatar({ look, itens, anim = "parado", manequim = false,
   return (
     <group>
       {montar("raiz")}
-      {!comSombra() && <Sombra deitado={anim === "deitar"} />}
+      <Sombra deitado={anim === "deitar"} />
     </group>
   );
 }
 
-/** "Bolinha" escura sob o boneco (no lugar de sombra de verdade). */
+/** Sombra de contato macia (gradiente radial), sempre ligada: dá chão ao boneco mesmo com a sombra de verdade. */
+let texSombra: CanvasTexture | null = null;
+function texturaSombra() {
+  if (texSombra || typeof document === "undefined") return texSombra;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d")!;
+  const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, "rgba(40,30,60,0.55)");
+  g.addColorStop(0.55, "rgba(40,30,60,0.25)");
+  g.addColorStop(1, "rgba(40,30,60,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 128);
+  texSombra = new CanvasTexture(c);
+  return texSombra;
+}
+
 function Sombra({ deitado }: { deitado: boolean }) {
+  const mapa = texturaSombra();
+  if (!mapa) return null;
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, deitado ? -0.05 : 0.02]} scale={deitado ? [1.2, 2.6, 1] : [1, 1, 1]}>
-      <circleGeometry args={[0.2, 28]} />
-      <meshBasicMaterial color="#1c1528" transparent opacity={0.22} depthWrite={false} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.04, 0.003, deitado ? -0.05 : 0.02]} scale={deitado ? [1.4, 2.8, 1] : [1, 1, 1]} renderOrder={-1}>
+      <planeGeometry args={[0.9, 0.9]} />
+      <meshBasicMaterial map={mapa} transparent depthWrite={false} />
     </mesh>
   );
 }

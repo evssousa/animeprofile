@@ -125,9 +125,12 @@ export const CABELO_BASE: Parte[] = (() => {
   c(8, 6, -1, 9, 7, 8);
   c(3, 5, 8, 8, 7, 10); // mecha grossa da direita, 1 cubo à frente
   c(3, 4, 8, 4, 5, 9); // dente (entre os olhos) da franja
-  c(-1, 1, -1, 9, 6, 0); // nuca
-  c(-1, 1, -1, 0, 6, 5); // desce atrás da orelha (esquerda de quem olha)
+  c(-1, 3, -1, 9, 6, 0); // nuca
+  c(1, 1, -1, 6, 3, 0); // ponta da nuca, mais estreita
+  c(-1, 2, -1, 0, 6, 5); // desce atrás da orelha (esquerda de quem olha)
+  c(-1, 1, -1, 0, 2, 2); // e termina em degrau
   c(8, 4, -1, 9, 6, 5);
+  c(6, 4, 8, 8, 5, 9); // segundo dente, na ponta da franja
   receita(g, "cabelo", "corpo:cabelo", tons[0], tons);
   return [parteVoxel(g, { t: V, centro: [((x0 + x1) / 2 - 4) * V, 0.2 + ((y0 + y1) / 2 - 4) * V, ((z0 + z1) / 2 - 4) * V], pal, osso: "cabeca" })];
 })();

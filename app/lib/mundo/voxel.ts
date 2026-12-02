@@ -156,8 +156,10 @@ export function receita(g: Grade, nome: Receita, semente: string, base: number, 
             if (baixo && y === yMin) t = -1;
             break;
           case "cabelo":
-            if (y >= yMax - 1) t = 1;
-            else if (y === yMin) t = -1;
+            // laje de cima em manchas de 2 × 2 cubos claras e normais; embaixo e atrás mais escuro, com falhas escuras salpicadas
+            if (y >= yMax - 1) t = hash(`${semente}:${x >> 1}:${z >> 1}`) % 3 === 0 ? 1 : 0;
+            else if (y <= yMin + 1) t = -1;
+            else if (r < 0.05) t = -1;
             break;
           case "tecido":
             if (cima) t = 1;
