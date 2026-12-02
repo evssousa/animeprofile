@@ -355,6 +355,20 @@ export async function contarKitAntigo(tipo: TipoItem): Promise<number> {
   }).length;
 }
 
+/** Quantos itens do kit estão diferentes do desenho atual e não são do kit antigo congelado: ou são de uma versão intermediária do kit
+ * (o desenho foi refinado depois de importado) ou foram mudados no montador. O painel oferece trocar (com aviso) pelo desenho do kit. */
+export async function contarKitDiferente(tipo: TipoItem): Promise<number> {
+  const linhas = await query<{ slug: string; model: string }>("SELECT slug, model FROM world_items WHERE kind = ? AND format = 'partes'", [tipo]);
+  const antigo = antigosDe(tipo);
+  const novo = new Map(KITS[tipo].novo.map((k) => [k.slug, JSON.stringify(k.model)]));
+  return linhas.filter((l) => {
+    const d = novo.get(l.slug);
+    if (d === undefined) return false;
+    const t = textoModelo(l.model) ?? "";
+    return t !== d && !antigo.get(l.slug)?.has(t);
+  }).length;
+}
+
 export type ResultadoAtualizarKit = { trocados: number; jaNovos: number; editados: { slug: string; name: string }[] };
 
 /** Troca o desenho dos itens do kit que estão iguais ao kit antigo (ou todos, com `forcar`) e apaga a miniatura deles

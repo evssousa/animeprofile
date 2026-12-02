@@ -9,7 +9,7 @@ import { Abas, Aviso, Botao, Cabecalho, Confirmar, Selo, Vazio } from "~/compone
 import { adminMeta } from "~/lib/admin-meta";
 import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, SLOTS, rotuloCategoria, rotuloColecao, rotuloSlot, type StatusItem } from "~/lib/mundo/categorias";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { apagarItem, atualizarKit, contarKitAntigo, duplicarItem, importarKitMoveis, importarKitVestiveis, listarItens, mudarStatus, type ItemMundo, type TipoItem } from "~/server/mundo/catalogo.server";
+import { apagarItem, atualizarKit, contarKitAntigo, contarKitDiferente, duplicarItem, importarKitMoveis, importarKitVestiveis, listarItens, mudarStatus, type ItemMundo, type TipoItem } from "~/server/mundo/catalogo.server";
 import type { ItemParaFoto } from "~/components/mundo/3d/Fotografo3D";
 
 export const meta = () => adminMeta("Quarto otaku");
@@ -29,11 +29,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const colecao = sp.get("col") ?? "";
   const q = (sp.get("q") ?? "").slice(0, 60);
   try {
-    const [r, kitAntigo] = await Promise.all([listarItens({ tipo, status, categoria: categoria || undefined, colecao: colecao || undefined, q, pequenos }), contarKitAntigo(tipo)]);
-    return { erro: false as const, tipo, status, categoria, colecao, q, pequenos, kitAntigo, ...r };
+    const [r, kitAntigo, kitDiferente] = await Promise.all([listarItens({ tipo, status, categoria: categoria || undefined, colecao: colecao || undefined, q, pequenos }), contarKitAntigo(tipo), contarKitDiferente(tipo)]);
+    return { erro: false as const, tipo, status, categoria, colecao, q, pequenos, kitAntigo, kitDiferente, ...r };
   } catch (e) {
     console.error(`[quarto] não consegui listar: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
-    return { erro: true as const, tipo, status, categoria, colecao, q, pequenos, kitAntigo: 0, itens: [] as ItemMundo[], contagem: { todos: 0, draft: 0, active: 0, hidden: 0 }, porTipo: { movel: 0, vestivel: 0 } };
+    return { erro: true as const, tipo, status, categoria, colecao, q, pequenos, kitAntigo: 0, kitDiferente: 0, itens: [] as ItemMundo[], contagem: { todos: 0, draft: 0, active: 0, hidden: 0 }, porTipo: { movel: 0, vestivel: 0 } };
   }
 }
 
@@ -196,6 +196,18 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
                 Atualizar kit para o visual novo
               </Botao>
             </kit.Form>
+          </span>
+        </Aviso>
+      )}
+      {d.kitAntigo === 0 && d.kitDiferente > 0 && !filtradoKit && (
+        <Aviso tom="info">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span>
+              {d.kitDiferente} {d.kitDiferente === 1 ? "item do kit está" : "itens do kit estão"} diferente{d.kitDiferente === 1 ? "" : "s"} do desenho atual (uma versão anterior do kit ou mudança no montador).
+            </span>
+            <Botao icone={RefreshCw} ocupado={kit.state !== "idle"} type="button" className="!h-8" onClick={() => setForcar(true)}>
+              Atualizar kit para o desenho atual
+            </Botao>
           </span>
         </Aviso>
       )}
