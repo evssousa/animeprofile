@@ -376,7 +376,7 @@ export const ROUPAS: Record<string, Parte[]> = {
   "jaqueta-capuz": [
     troncoDe("jaqueta-capuz", "cor1", {
       baixo: 2,
-      extra: -1, // ombros 1 cubo mais baixos, para a gola subir acima deles
+      extra: 0, // ombros na altura dos ombros do corpo
       detalhe: (g, k) => {
         caixa(g, 0, 0, 0, 8, 1, 5, k("cor1", -1)); // barra
         caixa(g, 2, 0, 4, 6, 10, 5, k("cor2")); // camiseta
@@ -389,15 +389,15 @@ export const ROUPAS: Record<string, Parte[]> = {
     peca({
       osso: "tronco",
       id: "jaqueta-capuz:gola",
-      n: [10, 5, 8],
-      centro: [0, 0.475, -0.025],
+      n: [10, 4, 8],
+      centro: [0, 0.45, -0.025],
       cor: "cor1",
       detalhe: (g, k) => {
-        caixa(g, 0, 3, 0, 10, 5, 8, k("cor1", 1)); // capuz: a parte que passa do pescoço, mais clara
-        caixa(g, 1, 3, 0, 9, 5, 8, 0); // dentro fica a cabeça
-        caixa(g, 0, 3, 5, 10, 5, 8, 0); // na frente o capuz não sobe
-        caixa(g, 1, 0, 2, 9, 3, 6, 0); // miolo vazado (onde fica o pescoço)
-        caixa(g, 2, 0, 4, 8, 3, 8, 0); // aberta na frente: aparecem o pescoço e a camiseta
+        caixa(g, 0, 2, 0, 10, 4, 8, k("cor1", 1)); // capuz: a parte que passa do pescoço, mais clara
+        caixa(g, 1, 2, 0, 9, 4, 8, 0); // dentro fica a cabeça
+        caixa(g, 0, 2, 5, 10, 4, 8, 0); // na frente o capuz não sobe
+        caixa(g, 1, 0, 2, 9, 2, 6, 0); // miolo vazado (onde fica o pescoço)
+        caixa(g, 2, 0, 4, 8, 2, 8, 0); // aberta na frente: aparecem o pescoço e a camiseta
       },
     }), // capuz em volta do pescoço, aberto na frente para aparecer o pescoço
   ],
