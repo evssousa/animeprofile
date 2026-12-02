@@ -125,7 +125,7 @@ export const CABELO_BASE: Parte[] = (() => {
   c(8, 6, -1, 9, 7, 8);
   c(3, 5, 8, 8, 7, 10); // mecha grossa da direita, 1 cubo à frente
   c(3, 4, 8, 4, 5, 9); // dente (entre os olhos) da franja
-  c(-1, 3, -1, 9, 6, 0); // nuca
+  c(-1, 3, -1, 9, 7, 0); // nuca (sobe até o miolo, sem vão)
   c(1, 1, -1, 6, 3, 0); // ponta da nuca, mais estreita
   c(-1, 2, -1, 0, 6, 5); // desce atrás da orelha (esquerda de quem olha)
   c(-1, 1, -1, 0, 2, 2); // e termina em degrau

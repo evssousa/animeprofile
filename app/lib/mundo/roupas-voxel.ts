@@ -128,7 +128,7 @@ function cabelo(h: Pincel, o: Base = {}) {
   const t = o.topo ?? 3;
   h.c(-1, 7, -1, 9, 6 + t, 9); // miolo: 1 cubo maior que a cabeça em volta e 1 de beiral na frente
   h.c(0, 6 + t, 0, 8, 8 + t, 9); // laje de cima, recuada 1 cubo (degrau)
-  h.c(-1, 1, -1, 9, 6, 0); // nuca
+  h.c(-1, 1, -1, 9, 7, 0); // nuca (sobe até o miolo, sem vão)
   h.c(-1, o.esq ?? 2, -1, 0, 6, 5); // desce atrás da orelha
   h.c(8, o.dir ?? 4, -1, 9, 6, 5);
   h.c(-1, 6, -1, 0, 7, 8); // têmporas
