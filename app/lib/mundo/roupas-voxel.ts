@@ -115,7 +115,7 @@ type Base = { topo?: number; nuca?: number; esq?: number; dir?: number; franja?:
 function cabelo(h: Pincel, o: Base = {}) {
   const t = o.topo ?? 3;
   h.c(-1, 7, -1, 9, 6 + t, 9); // miolo: 1 cubo maior que a cabeça em volta e 1 de beiral na frente
-  h.c(0, 6 + t, 0, 8, 8 + t, 8); // laje de cima, recuada 1 cubo (degrau)
+  h.c(0, 6 + t, 0, 8, 8 + t, 9); // laje de cima, recuada 1 cubo (degrau)
   h.c(-1, 1, -1, 9, 6, 0); // nuca
   h.c(-1, o.esq ?? 2, -1, 0, 6, 5); // desce atrás da orelha
   h.c(8, o.dir ?? 4, -1, 9, 6, 5);
@@ -389,11 +389,13 @@ export const ROUPAS: Record<string, Parte[]> = {
     peca({
       osso: "tronco",
       id: "jaqueta-capuz:gola",
-      n: [10, 3, 8],
-      centro: [0, 0.425, -0.025],
+      n: [10, 5, 8],
+      centro: [0, 0.475, -0.025],
       cor: "cor1",
       detalhe: (g, k) => {
-        caixa(g, 0, 2, 0, 10, 3, 8, k("cor1", 1)); // borda de cima mais clara
+        caixa(g, 0, 3, 0, 10, 5, 8, k("cor1", 1)); // capuz: a parte que passa do pescoço, mais clara
+        caixa(g, 1, 3, 0, 9, 5, 8, 0); // dentro fica a cabeça
+        caixa(g, 0, 3, 5, 10, 5, 8, 0); // na frente o capuz não sobe
         caixa(g, 2, 0, 2, 8, 3, 6, 0); // miolo vazado (onde fica o pescoço)
         caixa(g, 3, 0, 4, 7, 3, 8, 0); // aberta na frente: aparecem o pescoço e a camiseta
       },

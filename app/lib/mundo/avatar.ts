@@ -119,7 +119,7 @@ export const CABELO_BASE: Parte[] = (() => {
   const g = grade(x1 - x0, y1 - y0, z1 - z0);
   const c = (a: number, b: number, d: number, e: number, f: number, h: number) => caixa(g, a - x0, b - y0, d - z0, e - x0, f - y0, h - z0, tons[0]);
   c(-1, 7, -1, 9, 9, 9); // miolo do cabelo: 1 cubo maior que a cabeça em volta e 1 de beiral na frente
-  c(0, 9, 0, 8, 11, 8); // laje de cima, recuada 1 cubo (degrau)
+  c(0, 9, 0, 8, 11, 9); // laje de cima, recuada 1 cubo (degrau)
   c(-1, 6, 8, 3, 7, 9); // franja do lado esquerdo, rente ao rosto
   c(-1, 6, -1, 0, 7, 8); // têmporas
   c(8, 6, -1, 9, 7, 8);
