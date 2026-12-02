@@ -92,7 +92,7 @@ export const CORPO_BASE: ParteBase[] = [
     { osso: o, corpo: "tronco", parte: bloco(o, "manga", [3, 3, 4], [0, -0.025, 0], CAMISETA_BASE, "tecido") },
     { osso: o, corpo: "bracos", parte: bloco(o, "braco", [3, 6, 4], [0, -0.25, 0], pele, "pele") },
   ]),
-  ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [4, 3, 4], [0, -0.075, 0], pele, "pele") })),
+  ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [3, 3, 4], [0, -0.075, 0], pele, "pele") })),
   { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [8, 8, 8], [0, 0.2, 0], pele, "pele") },
   { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "pescoco", [2, 1, 2], [0, -0.025, 0.025], pele, "pele") }, // pescoço fino: 1 cubo de altura e 2 de largura (alinhado à grade)
   // orelhas: cubos que saem dos lados da cabeça, na frente da lateral do cabelo
