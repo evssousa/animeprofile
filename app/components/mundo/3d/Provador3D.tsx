@@ -34,15 +34,15 @@ export function PufeProvador() {
 
 /** Enquadre da câmera: corpo inteiro ou só a cabeça. */
 export function enquadre(visao: "corpo" | "rosto"): { alvo: [number, number, number]; extensao: number } {
-  return visao === "rosto" ? { alvo: [0, 1.5, 0], extensao: 0.62 } : { alvo: [0, 0.95, 0], extensao: 1.75 };
+  return visao === "rosto" ? { alvo: [0, 0.98, 0], extensao: 0.75 } : { alvo: [0, 0.68, 0], extensao: 1.45 };
 }
 
 /** Enquadre de uma roupa: itens da cabeça pela caixa da cabeça somada à do item (chapéu alto, hashi); o resto, corpo inteiro. */
 export function enquadreRoupa(modelo: Modelo, slot: string | null): { alvo: [number, number, number]; extensao: number } {
   if (!SLOTS_DA_CABECA.includes(slot as Slot)) return enquadre("corpo");
   const y0 = pivoAbsoluto("cabeca")[1];
-  const min = [-0.24, y0 - 0.02, -0.24];
-  const max = [0.24, y0 + 0.54, 0.24];
+  const min = [-0.34, y0 - 0.02, -0.34];
+  const max = [0.34, y0 + 0.7, 0.34];
   const daCabeca = modelo.partes.filter((p) => p.osso === "cabeca");
   if (daCabeca.length) {
     const c = caixaDoModelo({ partes: daCabeca });
@@ -52,7 +52,7 @@ export function enquadreRoupa(modelo: Modelo, slot: string | null): { alvo: [num
     }
   }
   const alvo: [number, number, number] = [0, (min[1] + max[1]) / 2, 0];
-  return { alvo, extensao: Math.max(0.62, (max[1] - min[1]) * 1.1, (max[0] - min[0]) * 1.1) };
+  return { alvo, extensao: Math.max(0.75, (max[1] - min[1]) * 1.1, (max[0] - min[0]) * 1.1) };
 }
 
 /** Gira o conteúdo devagar enquanto `ligado`. */

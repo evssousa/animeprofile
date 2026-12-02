@@ -2,7 +2,7 @@
 // cúbica. Os 6 olhos, 4 sobrancelhas, 5 bocas, bochecha e cor dos olhos do provador viram "blocos" desenhados.
 // Duas texturas por visual: olhos abertos e fechados (piscar/dormir). docs/plano-quarto-visual-qg.md, "Rosto".
 import { type BufferGeometry, CanvasTexture, Color, NearestFilter, PlaneGeometry, SRGBColorSpace } from "three";
-import { CABECA, type Look } from "~/lib/mundo/avatar";
+import { CABECA, DESLOCA_ROSTO, type Look } from "~/lib/mundo/avatar";
 
 const N = 16;
 const ESCURO = "#1f1a24";
@@ -16,7 +16,7 @@ type Ctx = CanvasRenderingContext2D;
 /** Pinta um pixel (linha, coluna), linhas de cima para baixo e colunas da esquerda para a direita de quem olha. */
 function pixel(x: Ctx, linha: number, coluna: number, cor: string) {
   x.fillStyle = cor;
-  x.fillRect(coluna, linha, 1, 1);
+  x.fillRect(coluna, linha + DESLOCA_ROSTO, 1, 1);
 }
 
 const OLHO_E = [4, 5];

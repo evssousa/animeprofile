@@ -17,9 +17,9 @@ export const DURACAO_ACENO = 1.8;
 /** Altura do assento usada no provador (banquinho); no quarto vem do ponto "sentar" do móvel. */
 export const ALTURA_ASSENTO = 0.45;
 /** Quanto o quadril fica acima do assento (a coxa de bloco encosta no assento). */
-export const FOLGA_SENTAR = 0.1;
+export const FOLGA_SENTAR = 0.09;
 /** Amplitude do balanço de braços e pernas ao andar (radianos), a do QG. */
-export const BALANCO_ANDAR = 0.6;
+export const BALANCO_ANDAR = 0.7;
 
 const BRACOS_SOLTOS = 0;
 
@@ -33,9 +33,9 @@ function parado(t: number): Pose {
 }
 
 function andar(t: number): Pose {
-  const s = Math.sin(t * 9);
+  const s = Math.sin(t * 11);
   return {
-    pos: [0, 0.04 * Math.abs(s), 0],
+    pos: [0, 0.03 * Math.abs(s), 0],
     rot: {
       perna_e: [BALANCO_ANDAR * s, 0, 0],
       perna_d: [-BALANCO_ANDAR * s, 0, 0],
@@ -52,8 +52,8 @@ function sentar(t: number): Pose {
       cabeca: [0, 0, 0.025 * Math.sin((t * Math.PI * 2) / 4)],
       perna_e: [-Math.PI / 2, 0, 0],
       perna_d: [-Math.PI / 2, 0, 0],
-      braco_e: [-0.6, 0, 0],
-      braco_d: [-0.6, 0, 0],
+      braco_e: [-0.4, 0, 0],
+      braco_d: [-0.4, 0, 0],
     },
   };
 }
@@ -62,7 +62,7 @@ function deitar(t: number): Pose {
   const resp = Math.sin((t * Math.PI * 2) / 4);
   return {
     // de barriga para cima, costas na superfície, com o meio do corpo sobre a origem
-    pos: [0, 0.13, 0.88],
+    pos: [0, 0.12, 0.62],
     rot: {
       raiz: [-Math.PI / 2, 0, 0],
       tronco: [0.008 * resp, 0, 0],

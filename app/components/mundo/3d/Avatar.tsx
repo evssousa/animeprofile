@@ -35,13 +35,14 @@ function compilarBoneco(look: Look, itens: Map<number, ItemVestivel>, manequim: 
   for (const c of esconderTambem) some.add(c);
   const porOsso = Object.fromEntries(ORDEM_OSSOS.map((o) => [o, [] as { parte: Parte; cor: string; cores?: (c: string) => string }[]])) as Record<Osso, { parte: Parte; cor: string; cores?: (c: string) => string }[]>;
   const extra = { pele: look.base.pele, cabelo: look.base.corCabelo };
+  // cores do corpo base (as partes são cubinhos: o tom vem da paleta, a cor do boneco ou do manequim)
+  const corBase = (c: string) => (manequim ? COR_MANEQUIM : c === "pele" ? look.base.pele : c === "cabelo" ? look.base.corCabelo : c);
   for (const b of CORPO_BASE) {
     if (b.corpo && some.has(b.corpo)) continue;
-    const cor = manequim ? COR_MANEQUIM : b.parte.c === "pele" ? look.base.pele : b.parte.c;
-    porOsso[b.osso].push({ parte: b.parte, cor });
+    porOsso[b.osso].push({ parte: b.parte, cor: corBase(b.parte.c), cores: corBase });
   }
   // sem item de cabelo, o cabelo do QG por baixo (o manequim fica sem)
-  if (!manequim && !look.slots.cabelo && !some.has("cabeca")) for (const p of CABELO_BASE) porOsso.cabeca.push({ parte: p, cor: look.base.corCabelo });
+  if (!manequim && !look.slots.cabelo && !some.has("cabeca")) for (const p of CABELO_BASE) porOsso.cabeca.push({ parte: p, cor: look.base.corCabelo, cores: corBase });
   for (const peca of Object.values(look.slots)) {
     const it = peca && itens.get(peca.item);
     if (!it) continue;

@@ -358,7 +358,7 @@ function Marca({ x, z }: { x: number; z: number }) {
   );
 }
 
-const VELOCIDADE = 1.6; // m/s (a do QG)
+const VELOCIDADE = 1.2; // m/s (boneco chibi, passos curtos)
 
 /** O boneco no quarto: segue a ordem (passos até o destino) e, no fim, senta ou deita no ponto do móvel. */
 function Passeante({ look, vestiveis, ordem, pos, acenar, bloq, w, d, modo }: { look: Look; vestiveis: Map<number, ItemVestivel>; ordem: Ordem | null; pos: RefObject<{ x: number; z: number }>; acenar: number; bloq: Set<string>; w: number; d: number; modo: "decorar" | "passear" }) {

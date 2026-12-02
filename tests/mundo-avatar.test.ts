@@ -1,10 +1,10 @@
 // Quarto otaku: boneco (visual, slots, sorteio), animações e kit de roupas (docs/plano-quarto-otaku.md, entrega 2).
 import { describe, expect, it } from "vitest";
-import { conferirLook, CORPO_BASE, escondidas, lerLook, lookPadrao, pivoAbsoluto, problemaDaRoupa, sortearLook, vestir, type ItemVestivel } from "~/lib/mundo/avatar";
+import { ALTURA_BONECO, CABECA, conferirLook, CORPO_BASE, escondidas, lerLook, lookPadrao, pivoAbsoluto, problemaDaRoupa, sortearLook, vestir, type ItemVestivel } from "~/lib/mundo/avatar";
 import { ANIMACOES, DURACAO_ACENO, misturar, pose } from "~/lib/mundo/animacoes";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { COLECOES, PALETA_CABELO, PALETA_PELE, SLOTS } from "~/lib/mundo/categorias";
-import { lerModelo, OSSOS } from "~/lib/mundo/modelo";
+import { lerModelo, OSSOS, triangulosEstimados } from "~/lib/mundo/modelo";
 
 const itens: ItemVestivel[] = KIT_VESTIVEIS.map((k, i) => ({ id: i + 1, slot: k.slot, freeColors: k.freeColors, model: k.model }));
 const id = (slug: string) => KIT_VESTIVEIS.findIndex((k) => k.slug === slug) + 1;
@@ -65,15 +65,19 @@ describe("visual do boneco", () => {
     }
   });
 
-  it("boneco do QG de ~1,80 m: cabeça cúbica no alto, pés no chão", () => {
-    expect(pivoAbsoluto("cabeca")[1]).toBeCloseTo(1.28);
-    expect(pivoAbsoluto("mao_e")[1]).toBeCloseTo(0.8);
+  it("boneco voxel chibi de ~1,33 m: cabeça grande no alto, pés no chão, só cubinhos", () => {
+    expect(pivoAbsoluto("cabeca")[1]).toBeCloseTo(0.7);
+    expect(pivoAbsoluto("mao_e")[1]).toBeCloseTo(0.42);
     expect(pivoAbsoluto("pe_e")[1]).toBeCloseTo(0.14);
-    const cabeca = CORPO_BASE.find((b) => b.osso === "cabeca" && b.parte.s[0] >= 0.4)!;
-    expect(pivoAbsoluto("cabeca")[1] + cabeca.parte.p[1] + cabeca.parte.s[1] / 2).toBeCloseTo(1.7, 2);
+    expect(CABECA.lado).toBeCloseTo(0.56);
+    expect(ALTURA_BONECO).toBeCloseTo(1.33);
+    const alto = Math.max(...CORPO_BASE.map((b) => pivoAbsoluto(b.osso)[1] + b.parte.p[1] + b.parte.s[1] / 2));
+    expect(alto).toBeCloseTo(1.26, 2);
     const pe = CORPO_BASE.find((b) => b.osso === "pe_e")!;
     expect(pivoAbsoluto("pe_e")[1] + pe.parte.p[1] - pe.parte.s[1] / 2).toBeCloseTo(0, 2);
-    expect(CORPO_BASE.every((b) => b.parte.f === "caixa" && !b.parte.rr)).toBe(true);
+    expect(CORPO_BASE.every((b) => b.parte.f === "voxel")).toBe(true);
+    for (const b of CORPO_BASE) expect(Math.abs(pivoAbsoluto(b.osso)[0] + b.parte.p[0]) + b.parte.s[0] / 2, b.osso).toBeLessThanOrEqual(0.36);
+    expect(triangulosEstimados(CORPO_BASE.map((b) => b.parte))).toBeLessThanOrEqual(8000);
   });
 });
 

@@ -1,9 +1,10 @@
-// Boneco do mundo otaku no formato do QG (blocos, ~1,80 m, cabeça cúbica): ossos com pivôs fixos, corpo base em JSON,
+// Boneco do mundo otaku em voxel chibi (cubinhos de 3,5 cm, ~1,33 m, cabeça de 0,56): ossos com pivôs fixos, corpo base em JSON,
 // slots de roupa e o visual guardado ("look"). Puro (sem three): o servidor valida, o 3D desenha.
 // docs/plano-quarto-visual-qg.md, "Boneco do QG no rig de 12 ossos".
 import { z } from "zod";
 import { SLOTS, type Slot } from "./categorias";
 import { type Modelo, type Osso, type Parte, type ParteDoCorpo } from "./modelo";
+import { caixa, cortarArestas, grade, parteVoxel, poe, receita, tonsDe, type Grade, type Paleta, type Receita } from "./voxel";
 
 /** Pai de cada osso (a raiz fica nos pés, no chão). */
 export const PAI: Record<Osso, Osso | null> = {
@@ -21,20 +22,20 @@ export const PAI: Record<Osso, Osso | null> = {
   pe_d: "perna_d",
 };
 
-/** Pivô de cada osso, relativo ao pai (metros). O boneco olha para +z; o lado esquerdo dele é +x. */
+/** Pivô de cada osso, relativo ao pai (metros). O boneco olha para +z; o lado esquerdo dele é +x. Voxel chibi: grade de 3,5 cm. */
 export const PIVO: Record<Osso, [number, number, number]> = {
   raiz: [0, 0, 0],
-  quadril: [0, 0.68, 0],
+  quadril: [0, 0.315, 0],
   tronco: [0, 0, 0],
-  cabeca: [0, 0.6, 0],
-  braco_e: [0.3, 0.56, 0],
-  braco_d: [-0.3, 0.56, 0],
-  mao_e: [0, -0.44, 0],
-  mao_d: [0, -0.44, 0],
-  perna_e: [0.11, 0, 0],
-  perna_d: [-0.11, 0, 0],
-  pe_e: [0, -0.54, 0],
-  pe_d: [0, -0.54, 0],
+  cabeca: [0, 0.385, 0],
+  braco_e: [0.28, 0.35, 0],
+  braco_d: [-0.28, 0.35, 0],
+  mao_e: [0, -0.245, 0],
+  mao_d: [0, -0.245, 0],
+  perna_e: [0.105, 0, 0],
+  perna_d: [-0.105, 0, 0],
+  pe_e: [0, -0.175, 0],
+  pe_d: [0, -0.175, 0],
 };
 
 /** Ossos na ordem de montagem (pai antes do filho). */
@@ -54,10 +55,14 @@ export function pivoAbsoluto(o: Osso): [number, number, number] {
   return out;
 }
 
-/** Cabeça cúbica: centro (no osso cabeca) e lado; o rosto é um plano de pixels na frente dela. */
-export const CABECA = { centro: [0, 0.22, 0] as [number, number, number], lado: 0.4 };
-export const ALTURA_BONECO = 1.8;
+/** Cabeça chibi (16 voxels de lado): centro (no osso cabeca) e lado; o rosto é um plano de pixels na frente dela. */
+export const CABECA = { centro: [0, 0.28, 0] as [number, number, number], lado: 0.56 };
+export const ALTURA_BONECO = 1.33;
 export const ALTURA_QUADRIL = PIVO.quadril[1];
+/** Lado do cubinho do boneco, das roupas e dos acessórios (m). */
+export const V = 0.035;
+/** O rosto fica "pequeno e baixo" como no chibi: todas as linhas da textura descem este tanto (de 16). */
+export const DESLOCA_ROSTO = 2;
 
 export type ParteBase = { osso: Osso; corpo: ParteDoCorpo | null; parte: Parte };
 
@@ -66,32 +71,62 @@ const CAMISETA_BASE = "#f3eef6";
 const SHORT_BASE = "#8f86a3";
 export const COR_MEIA_BASE = "#ece8f0";
 
-const bloco = (p: [number, number, number], s: [number, number, number], c: string): Parte => ({ f: "caixa", p, s, c });
+/** Parte de cubinhos de uma cor só, com a receita de tom; `n` em voxels, `centro` em metros no osso. */
+function bloco(osso: Osso, nome: string, n: [number, number, number], centro: [number, number, number], cor: string, rec: Receita, ajusta?: (g: Grade) => void): Parte {
+  const g = grade(...n);
+  caixa(g, 0, 0, 0, n[0], n[1], n[2], 1);
+  ajusta?.(g);
+  const pal: Paleta = [];
+  const tons = tonsDe(pal, cor, [0, -1, 1]);
+  g.v = g.v.map((i) => (i ? tons[0] : 0));
+  receita(g, rec, `corpo:${osso}:${nome}`, tons[0], tons);
+  return parteVoxel(g, { t: V, centro, pal, osso });
+}
 
-/** Corpo base do QG (sem itens): cabeça cúbica, tronco, braços e pernas de bloco; camiseta, short e meia lisos por baixo. */
+/** Corpo base do voxel chibi (sem itens): cabeça de 16 voxels sem pescoço, tronco, braços e pernas curtos; camiseta, short e meia por baixo. */
 export const CORPO_BASE: ParteBase[] = [
-  { osso: "tronco", corpo: "tronco", parte: bloco([0, 0.3, 0], [0.44, 0.6, 0.26], CAMISETA_BASE) },
-  { osso: "braco_e", corpo: "tronco", parte: bloco([0, -0.07, 0], [0.155, 0.14, 0.185], CAMISETA_BASE) },
-  { osso: "braco_d", corpo: "tronco", parte: bloco([0, -0.07, 0], [0.155, 0.14, 0.185], CAMISETA_BASE) },
-  { osso: "braco_e", corpo: "bracos", parte: bloco([0, -0.22, 0], [0.15, 0.44, 0.18], pele) },
-  { osso: "braco_d", corpo: "bracos", parte: bloco([0, -0.22, 0], [0.15, 0.44, 0.18], pele) },
-  { osso: "mao_e", corpo: null, parte: bloco([0, -0.06, 0], [0.155, 0.12, 0.185], pele) },
-  { osso: "mao_d", corpo: null, parte: bloco([0, -0.06, 0], [0.155, 0.12, 0.185], pele) },
-  { osso: "cabeca", corpo: "cabeca", parte: bloco([0, 0.01, 0], [0.18, 0.04, 0.18], pele) },
-  { osso: "cabeca", corpo: "cabeca", parte: bloco([0, 0.22, 0], [0.4, 0.4, 0.4], pele) },
-  { osso: "perna_e", corpo: null, parte: bloco([0, -0.08, 0], [0.205, 0.16, 0.225], SHORT_BASE) },
-  { osso: "perna_d", corpo: null, parte: bloco([0, -0.08, 0], [0.205, 0.16, 0.225], SHORT_BASE) },
-  { osso: "perna_e", corpo: "pernas", parte: bloco([0, -0.27, 0], [0.2, 0.54, 0.22], pele) },
-  { osso: "perna_d", corpo: "pernas", parte: bloco([0, -0.27, 0], [0.2, 0.54, 0.22], pele) },
-  { osso: "pe_e", corpo: "pes", parte: bloco([0, -0.07, 0.02], [0.21, 0.14, 0.26], COR_MEIA_BASE) },
-  { osso: "pe_d", corpo: "pes", parte: bloco([0, -0.07, 0.02], [0.21, 0.14, 0.26], COR_MEIA_BASE) },
+  { osso: "tronco", corpo: "tronco", parte: bloco("tronco", "tronco", [12, 11, 7], [0, 0.1925, 0], CAMISETA_BASE, "tecido", (g) => cortarArestas(g, 1, ["x", "z"])) },
+  ...(["braco_e", "braco_d"] as const).flatMap((o): ParteBase[] => [
+    { osso: o, corpo: "tronco", parte: bloco(o, "manga", [4, 3, 4], [0, -0.0175, 0], CAMISETA_BASE, "tecido") },
+    { osso: o, corpo: "bracos", parte: bloco(o, "braco", [4, 5, 4], [0, -0.1575, 0], pele, "pele") },
+  ]),
+  ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [4, 3, 4], [0, -0.0525, 0], pele, "pele") })),
+  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [16, 16, 16], [0, 0.28, 0], pele, "pele", (g) => cortarArestas(g, 1)) },
+  ...(["perna_e", "perna_d"] as const).flatMap((o): ParteBase[] => [
+    { osso: o, corpo: null, parte: bloco(o, "short", [5, 2, 6], [0, -0.035, 0], SHORT_BASE, "tecido") },
+    { osso: o, corpo: "pernas", parte: bloco(o, "perna", [5, 3, 5], [0, -0.1225, 0], pele, "pele") },
+  ]),
+  ...(["pe_e", "pe_d"] as const).map((o): ParteBase => ({
+    osso: o,
+    corpo: "pes",
+    // meia com o bico de cima da frente arredondado
+    parte: bloco(o, "pe", [5, 4, 7], [0, -0.07, 0.035], COR_MEIA_BASE, "tecido", (g) => {
+      for (let x = 0; x < 5; x++) poe(g, x, 3, 6, 0);
+    }),
+  })),
 ];
 
-/** Cabelo do QG por baixo, quando o slot "cabelo" está vazio: placa de cima e placa de trás, na cor do cabelo. */
-export const CABELO_BASE: Parte[] = [
-  { f: "caixa", p: [0, 0.47, -0.01], s: [0.42, 0.1, 0.42], c: "cabelo" }, // encosta no topo da cabeça (sem sobrepor a frente)
-  { f: "caixa", p: [0, 0.3, -0.17], s: [0.42, 0.26, 0.1], c: "cabelo" },
-];
+/** Alturas (em voxels, de 1 a 3) da franja do cabelo base, uma por coluna (18). */
+const FRANJA = [1, 2, 3, 2, 1, 2, 3, 3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1];
+
+/** Cabelo base, quando o slot "cabelo" está vazio: capa (2 fileiras de cima da cabeça, sobra de 1 voxel em volta), franja de "dentes" e nuca. */
+export const CABELO_BASE: Parte[] = (() => {
+  const pal: Paleta = [];
+  const tons = tonsDe(pal, "cabelo", [0, -1, 1]);
+  // capa 18 × 8 × 18: a capa de 5 camadas em cima (y 3 a 7) e os dentes da franja pendurados na fileira da frente (y 0 a 2)
+  const capa = grade(18, 8, 18);
+  caixa(capa, 0, 3, 0, 18, 8, 18, tons[0]);
+  for (let x = 0; x < 18; x++) for (let z = 0; z < 18; z++) if (x === 0 || x === 17 || z === 0 || z === 17) poe(capa, x, 7, z, 0); // aresta de cima comida
+  for (let x = 0; x < 18; x++) for (let y = 3 - FRANJA[x]; y < 3; y++) poe(capa, x, y, 17, tons[0]);
+  receita(capa, "cabelo", "corpo:cabelo:capa", tons[0], tons);
+  const tras = grade(18, 8, 2);
+  caixa(tras, 0, 0, 0, 18, 8, 2, tons[0]);
+  receita(tras, "cabelo", "corpo:cabelo:tras", tons[0], tons);
+  return [
+    parteVoxel(capa, { t: V, centro: [0, 0.525, 0], pal, osso: "cabeca" }),
+    parteVoxel(tras, { t: V, centro: [0, 0.35, -0.2975], pal, osso: "cabeca" }),
+  ];
+})();
 
 /** Cor do manequim (montador e miniaturas das roupas). */
 export const COR_MANEQUIM = "#d9d4dc";
