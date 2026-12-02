@@ -23,7 +23,7 @@ export default function Retrato3D({ look, itens, onFoto }: { look: Look; itens: 
   const controle = useRef<ControleCena>(null);
   return (
     <div aria-hidden style={{ position: "fixed", left: 0, top: 0, width: 512, height: 512, opacity: 0, pointerEvents: "none", zIndex: -1 }}>
-      <Cena alvo={[0, 1.19, 0]} extensao={0.78} inicio={[0.9, 1.6, 7.6]} giroLivre foto sempre controle={controle}>
+      <Cena alvo={[0, 1.2, 0]} extensao={0.58} inicio={[0.9, 1.6, 7.6]} giroLivre foto sempre controle={controle}>
         <Avatar look={look} itens={itens} congelado />
         <Pronto
           onPronto={() => {

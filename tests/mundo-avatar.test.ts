@@ -65,14 +65,14 @@ describe("visual do boneco", () => {
     }
   });
 
-  it("boneco voxel chibi de ~1,47 m: cabeça grande no alto, pés no chão, só cubinhos", () => {
-    expect(pivoAbsoluto("cabeca")[1]).toBeCloseTo(0.91);
-    expect(pivoAbsoluto("mao_e")[1]).toBeCloseTo(0.56);
-    expect(pivoAbsoluto("pe_e")[1]).toBeCloseTo(0.105);
-    expect(CABECA.lado).toBeCloseTo(0.56);
-    expect(ALTURA_BONECO).toBeCloseTo(1.47);
+  it("boneco voxel chibi de ~1,40 m (grade de cubos de 5 cm): cabeça grande no alto, pés no chão, só cubinhos", () => {
+    expect(pivoAbsoluto("cabeca")[1]).toBeCloseTo(1.0);
+    expect(pivoAbsoluto("mao_e")[1]).toBeCloseTo(0.6);
+    expect(pivoAbsoluto("pe_e")[1]).toBeCloseTo(0.15);
+    expect(CABECA.lado).toBeCloseTo(0.4);
+    expect(ALTURA_BONECO).toBeCloseTo(1.4);
     const alto = Math.max(...CORPO_BASE.map((b) => pivoAbsoluto(b.osso)[1] + b.parte.p[1] + b.parte.s[1] / 2));
-    expect(alto).toBeCloseTo(1.47, 2);
+    expect(alto).toBeCloseTo(1.4, 2);
     const pe = CORPO_BASE.find((b) => b.osso === "pe_e")!;
     expect(pivoAbsoluto("pe_e")[1] + pe.parte.p[1] - pe.parte.s[1] / 2).toBeCloseTo(0, 2);
     expect(CORPO_BASE.every((b) => b.parte.f === "voxel")).toBe(true);
@@ -105,9 +105,9 @@ describe("animações", () => {
 });
 
 describe("kit de roupas", () => {
-  it("tem 30 itens com endereço único", () => {
-    expect(KIT_VESTIVEIS).toHaveLength(30);
-    expect(new Set(KIT_VESTIVEIS.map((k) => k.slug)).size).toBe(30);
+  it("tem 31 itens com endereço único (30 do kit antigo + a jaqueta com capuz)", () => {
+    expect(KIT_VESTIVEIS).toHaveLength(31);
+    expect(new Set(KIT_VESTIVEIS.map((k) => k.slug)).size).toBe(31);
   });
 
   it("cada item é válido, preso a ossos e no slot certo", () => {
@@ -127,9 +127,9 @@ describe("kit de roupas", () => {
 
   it("distribui como no plano e tem o kit inicial grátis", () => {
     const conta = (s: string) => KIT_VESTIVEIS.filter((k) => k.slot === s).length;
-    expect([conta("cabelo"), conta("cabeca"), conta("rosto"), conta("cima"), conta("baixo"), conta("inteiro"), conta("calcado"), conta("pescoco"), conta("costas")]).toEqual([7, 5, 3, 5, 3, 2, 3, 1, 1]);
+    expect([conta("cabelo"), conta("cabeca"), conta("rosto"), conta("cima"), conta("baixo"), conta("inteiro"), conta("calcado"), conta("pescoco"), conta("costas")]).toEqual([7, 5, 3, 6, 3, 2, 3, 1, 1]);
     const iniciais = KIT_VESTIVEIS.filter((k) => k.starter);
-    expect(iniciais.map((k) => k.slot).sort()).toEqual(["baixo", "baixo", "cabelo", "cabelo", "cabelo", "calcado", "cima"]);
+    expect(iniciais.map((k) => k.slot).sort()).toEqual(["baixo", "baixo", "cabelo", "cabelo", "cabelo", "calcado", "cima", "cima"]);
     expect(iniciais.every((k) => k.price === 0)).toBe(true);
   });
 

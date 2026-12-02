@@ -34,15 +34,15 @@ export function PufeProvador() {
 
 /** Enquadre da câmera: corpo inteiro ou só a cabeça. */
 export function enquadre(visao: "corpo" | "rosto"): { alvo: [number, number, number]; extensao: number } {
-  return visao === "rosto" ? { alvo: [0, 1.19, 0], extensao: 0.75 } : { alvo: [0, 0.76, 0], extensao: 1.55 };
+  return visao === "rosto" ? { alvo: [0, 1.2, 0], extensao: 0.62 } : { alvo: [0, 0.72, 0], extensao: 1.6 };
 }
 
 /** Enquadre de uma roupa: itens da cabeça pela caixa da cabeça somada à do item (chapéu alto, hashi); o resto, corpo inteiro. */
 export function enquadreRoupa(modelo: Modelo, slot: string | null): { alvo: [number, number, number]; extensao: number } {
   if (!SLOTS_DA_CABECA.includes(slot as Slot)) return enquadre("corpo");
   const y0 = pivoAbsoluto("cabeca")[1];
-  const min = [-0.34, y0 - 0.02, -0.34];
-  const max = [0.34, y0 + 0.7, 0.34];
+  const min = [-0.3, y0 - 0.02, -0.3];
+  const max = [0.3, y0 + 0.55, 0.3];
   const daCabeca = modelo.partes.filter((p) => p.osso === "cabeca");
   if (daCabeca.length) {
     const c = caixaDoModelo({ partes: daCabeca });
@@ -52,7 +52,7 @@ export function enquadreRoupa(modelo: Modelo, slot: string | null): { alvo: [num
     }
   }
   const alvo: [number, number, number] = [0, (min[1] + max[1]) / 2, 0];
-  return { alvo, extensao: Math.max(0.75, (max[1] - min[1]) * 1.1, (max[0] - min[0]) * 1.1) };
+  return { alvo, extensao: Math.max(0.62, (max[1] - min[1]) * 1.1, (max[0] - min[0]) * 1.1) };
 }
 
 /** Gira o conteúdo devagar enquanto `ligado`. */
@@ -78,8 +78,7 @@ export default function Provador3D({ look, itens, anim, visao, luz = "tarde", on
   const [girando, setGirando] = useState(true);
   const e = enquadre(visao);
   return (
-    <Cena alvo={e.alvo} extensao={e.extensao} luz={luz} giroLivre inicio={[2.2, 1.4, 7.6]} sempre controle={controle} onTocar={() => setGirando(false)}>
-      <Pedestal />
+    <Cena alvo={e.alvo} extensao={e.extensao} luz={luz} giroLivre inicio={[-5.2, 4.2, 5.2]} sempre controle={controle} onTocar={() => setGirando(false)}>
       <Girador ligado={girando}>
         {anim === "sentar" && <PufeProvador />}
         <Avatar look={look} itens={itens} anim={anim} onFimAceno={onFimAceno} />

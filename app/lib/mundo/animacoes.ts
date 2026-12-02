@@ -62,7 +62,7 @@ function deitar(t: number): Pose {
   const resp = Math.sin((t * Math.PI * 2) / 4);
   return {
     // de barriga para cima, costas na superfície, com o meio do corpo sobre a origem
-    pos: [0, 0.14, 0.72],
+    pos: [0, 0.12, 0.66],
     rot: {
       raiz: [-Math.PI / 2, 0, 0],
       tronco: [0.008 * resp, 0, 0],

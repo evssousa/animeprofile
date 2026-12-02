@@ -5,7 +5,7 @@ import { type BufferGeometry, CanvasTexture, Color, NearestFilter, PlaneGeometry
 import { CABECA, DESLOCA_ROSTO, type Look } from "~/lib/mundo/avatar";
 
 const N = 16;
-const ESCURO = "#1f1a24";
+const ESCURO = "#1c2236";
 const BOCA = "#5a2a32";
 const BOCA_ABERTA = "#7a2a3a";
 const LINGUA = "#e8798a";
@@ -31,8 +31,9 @@ function escurecer(hex: string, k: number): string {
 
 function olhos(x: Ctx, tipo: Look["base"]["olhos"], cor: string, fechado: boolean) {
   if (tipo === "simples") {
-    // dois pontinhos escuros de 1 × 3, bem separados (como o boneco da referência); fechado, uma linha de 1 × 1
-    for (const c of [4, 11]) for (const l of fechado ? [9] : [8, 9, 10]) pixel(x, l - DESLOCA_ROSTO, c, ESCURO);
+    // dois olhos escuros de 1 cubo × 3 (2 × 6 pixels), nas colunas 2 e 6 dos 8 cubos do rosto, como o boneco da referência;
+    // fechado, uma linha de 2 × 1 pixels
+    for (const c of [4, 5, 12, 13]) for (const l of fechado ? [8] : [6, 7, 8, 9, 10, 11]) pixel(x, l - DESLOCA_ROSTO, c, ESCURO);
     return;
   }
   if (tipo === "feliz") {

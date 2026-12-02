@@ -22,20 +22,21 @@ export const PAI: Record<Osso, Osso | null> = {
   pe_d: "perna_d",
 };
 
-/** Pivô de cada osso, relativo ao pai (metros). O boneco olha para +z; o lado esquerdo dele é +x. Voxel chibi: grade de 3,5 cm. */
+/** Pivô de cada osso, relativo ao pai (metros). O boneco olha para +z; o lado esquerdo dele é +x. Grade de cubos grandes de 5 cm
+ * (como na referência do dono): sapato 3 + perna 8 = quadril em 11; tronco 9; cabeça 8. */
 export const PIVO: Record<Osso, [number, number, number]> = {
   raiz: [0, 0, 0],
-  quadril: [0, 0.49, 0],
+  quadril: [0, 0.55, 0],
   tronco: [0, 0, 0],
-  cabeca: [0, 0.42, 0],
-  braco_e: [0.21, 0.385, 0],
-  braco_d: [-0.21, 0.385, 0],
-  mao_e: [0, -0.315, 0],
-  mao_d: [0, -0.315, 0],
-  perna_e: [0.0875, 0, 0],
-  perna_d: [-0.0875, 0, 0],
-  pe_e: [0, -0.385, 0],
-  pe_d: [0, -0.385, 0],
+  cabeca: [0, 0.45, 0],
+  braco_e: [0.225, 0.4, 0],
+  braco_d: [-0.225, 0.4, 0],
+  mao_e: [0, -0.35, 0],
+  mao_d: [0, -0.35, 0],
+  perna_e: [0.1, 0, 0],
+  perna_d: [-0.1, 0, 0],
+  pe_e: [0, -0.4, 0],
+  pe_d: [0, -0.4, 0],
 };
 
 /** Ossos na ordem de montagem (pai antes do filho). */
@@ -55,14 +56,14 @@ export function pivoAbsoluto(o: Osso): [number, number, number] {
   return out;
 }
 
-/** Cabeça chibi (16 voxels de lado): centro (no osso cabeca) e lado; o rosto é um plano de pixels na frente dela. */
-export const CABECA = { centro: [0, 0.28, 0] as [number, number, number], lado: 0.56 };
-export const ALTURA_BONECO = 1.47;
+/** Cabeça de 8 cubos de lado: centro (no osso cabeca) e lado; o rosto é um plano de pixels na frente dela. */
+export const CABECA = { centro: [0, 0.2, 0] as [number, number, number], lado: 0.4 };
+export const ALTURA_BONECO = 1.4;
 export const ALTURA_QUADRIL = PIVO.quadril[1];
-/** Lado do cubinho do boneco, das roupas e dos acessórios (m). */
-export const V = 0.035;
-/** O rosto fica "pequeno e baixo" como no chibi: todas as linhas da textura descem este tanto (de 16). */
-export const DESLOCA_ROSTO = 2;
+/** Lado do cubo do boneco, das roupas e dos acessórios (m); a mesma grade dos móveis. */
+export const V = 0.05;
+/** A textura do rosto tem 16 × 16 pixels (2 por cubo); as linhas das tabelas descem este tanto. */
+export const DESLOCA_ROSTO = 1;
 
 export type ParteBase = { osso: Osso; corpo: ParteDoCorpo | null; parte: Parte };
 
@@ -83,48 +84,48 @@ function bloco(osso: Osso, nome: string, n: [number, number, number], centro: [n
   return parteVoxel(g, { t: V, centro, pal, osso });
 }
 
-/** Corpo base do voxel chibi (sem itens), nas proporções da referência: cabeça (com cabelo) da largura dos ombros, tronco estreito,
- * braços de 4 voxels e compridos, pernas longas; camiseta, short e meia por baixo. Mãos e pés são cubos/blocos simples. */
+/** Corpo base (sem itens), na grade de cubos grandes da referência: cabeça 8 × 8 × 8 sem pescoço, tronco 6 × 9 × 4, braços 3 × 8,
+ * pernas 3 × 8 e pés 3 × 3 × 5; camiseta, short e meia por baixo. Mãos e pés são blocos simples. */
 export const CORPO_BASE: ParteBase[] = [
-  { osso: "tronco", corpo: "tronco", parte: bloco("tronco", "tronco", [9, 12, 6], [0, 0.21, 0], CAMISETA_BASE, "tecido") },
+  { osso: "tronco", corpo: "tronco", parte: bloco("tronco", "tronco", [6, 9, 4], [0, 0.225, 0], CAMISETA_BASE, "tecido") },
   ...(["braco_e", "braco_d"] as const).flatMap((o): ParteBase[] => [
-    { osso: o, corpo: "tronco", parte: bloco(o, "manga", [4, 3, 4], [0, -0.0175, 0], CAMISETA_BASE, "tecido") },
-    { osso: o, corpo: "bracos", parte: bloco(o, "braco", [4, 7, 4], [0, -0.1925, 0], pele, "pele") },
+    { osso: o, corpo: "tronco", parte: bloco(o, "manga", [3, 3, 4], [0, -0.025, 0], CAMISETA_BASE, "tecido") },
+    { osso: o, corpo: "bracos", parte: bloco(o, "braco", [3, 5, 4], [0, -0.225, 0], pele, "pele") },
   ]),
-  ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [3, 3, 3], [0, -0.0525, 0], pele, "pele") })),
-  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [16, 16, 16], [0, 0.28, 0], pele, "pele") },
-  // orelhas: cubinhos que saem dos lados da cabeça (por cima do cabelo, na altura dos olhos)
-  ...[-1, 1].map((l): ParteBase => ({ osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", `orelha${l}`, [1, 3, 2], [l * 0.3325, 0.2275, 0.07], pele, "pele") })),
+  ...(["mao_e", "mao_d"] as const).map((o): ParteBase => ({ osso: o, corpo: null, parte: bloco(o, "mao", [3, 3, 3], [0, -0.075, 0], pele, "pele") })),
+  { osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", "cabeca", [8, 8, 8], [0, 0.2, 0], pele, "pele") },
+  // orelhas: cubos que saem dos lados da cabeça, na frente da lateral do cabelo
+  ...[-1, 1].map((l): ParteBase => ({ osso: "cabeca", corpo: "cabeca", parte: bloco("cabeca", `orelha${l}`, [1, 3, 2], [l * 0.225, 0.175, 0.1], pele, "pele") })),
   ...(["perna_e", "perna_d"] as const).flatMap((o): ParteBase[] => [
-    { osso: o, corpo: null, parte: bloco(o, "short", [4, 2, 5], [0, -0.035, 0], SHORT_BASE, "tecido") },
-    { osso: o, corpo: "pernas", parte: bloco(o, "perna", [4, 9, 5], [0, -0.2275, 0], pele, "pele") },
+    { osso: o, corpo: null, parte: bloco(o, "short", [3, 2, 4], [0, -0.05, 0], SHORT_BASE, "tecido") },
+    { osso: o, corpo: "pernas", parte: bloco(o, "perna", [3, 6, 4], [0, -0.25, 0], pele, "pele") },
   ]),
   ...(["pe_e", "pe_d"] as const).map((o): ParteBase => ({
     osso: o,
     corpo: "pes",
-    // pé reto, de bico para a frente (o calçado é 1 voxel maior)
-    parte: bloco(o, "pe", [4, 3, 7], [0, -0.0525, 0.035], COR_MEIA_BASE, "tecido"),
+    // pé reto, de bico para a frente (o calçado é 1 cubo maior)
+    parte: bloco(o, "pe", [3, 3, 5], [0, -0.075, 0.025], COR_MEIA_BASE, "tecido"),
   })),
 ];
 
-/** Cabelo base, quando o slot "cabelo" está vazio: bloco alto em degraus, nuca, lateral comprida de um lado e curta do outro (as
- * orelhas ficam de fora) e a franja caindo mais de um lado só, como na referência. Coordenadas da cabeça: x 0 a 15 (esquerda para a
- * direita de quem olha), y 0 a 15 (baixo para cima), z 0 a 15 (trás para a frente). */
+/** Cabelo base, quando o slot "cabelo" está vazio: bloco alto por cima, nuca, lateral comprida de um lado e curta do outro (as
+ * orelhas ficam de fora) e franja com uma mecha que cai de um lado só, como na referência. Coordenadas da cabeça (cubos): x 0 a 7 (esquerda
+ * para a direita de quem olha), y 0 a 7 (de baixo para cima), z 0 a 7 (de trás para a frente). */
 export const CABELO_BASE: Parte[] = (() => {
   const pal: Paleta = [];
   const tons = tonsDe(pal, "cabelo", [0, -1, 1]);
-  const [x0, x1, y0, y1, z0, z1] = [-1, 17, 2, 21, -1, 18];
+  const [x0, x1, y0, y1, z0, z1] = [-1, 9, 1, 10, -1, 9];
   const g = grade(x1 - x0, y1 - y0, z1 - z0);
   const c = (a: number, b: number, d: number, e: number, f: number, h: number) => caixa(g, a - x0, b - y0, d - z0, e - x0, f - y0, h - z0, tons[0]);
-  c(-1, 12, -1, 17, 17, 17); // base do alto
-  c(0, 17, 0, 16, 20, 16); // degrau alto e largo
-  c(-1, 12, 16, 17, 15, 18); // franja de cima, toda a testa
-  c(8, 9, 16, 17, 12, 18); // mecha da franja que cai no lado direito de quem olha
-  c(-1, 2, -1, 17, 12, 3); // nuca
-  c(-1, 4, 3, 3, 12, 16); // lateral comprida e grossa (esquerda de quem olha): cobre a cabeça até perto do rosto
-  c(13, 6, 3, 17, 12, 16); // lateral mais curta
+  c(0, 7, -1, 8, 10, 9); // bloco do alto (2 cubos acima da cabeça)
+  c(0, 7, 8, 8, 8, 9); // fio da franja sobre a testa
+  c(5, 5, 8, 8, 7, 9); // mecha que cai do lado direito de quem olha
+  c(3, 6, 8, 4, 7, 9); // dente da franja
+  c(0, 2, -1, 8, 7, 0); // nuca
+  c(-1, 2, -1, 0, 8, 5); // lateral comprida (esquerda de quem olha)
+  c(8, 4, -1, 9, 8, 5); // lateral mais curta
   receita(g, "cabelo", "corpo:cabelo", tons[0], tons);
-  return [parteVoxel(g, { t: V, centro: [((x0 + x1) / 2 - 8) * V, 0.28 + ((y0 + y1) / 2 - 8) * V, ((z0 + z1) / 2 - 8) * V], pal, osso: "cabeca" })];
+  return [parteVoxel(g, { t: V, centro: [((x0 + x1) / 2 - 4) * V, 0.2 + ((y0 + y1) / 2 - 4) * V, ((z0 + z1) / 2 - 4) * V], pal, osso: "cabeca" })];
 })();
 
 /** Cor do manequim (montador e miniaturas das roupas). */
@@ -208,7 +209,7 @@ export type Look = z.infer<typeof lookSchema>;
 export function lookPadrao(): Look {
   return {
     v: 1,
-    base: { pele: "#f7c6a3", olhos: "simples", corOlhos: "#2f5fd0", sobrancelha: "nenhuma", boca: "nenhuma", bochecha: false, corCabelo: "#5a3b2a" },
+    base: { pele: "#f7c6a3", olhos: "simples", corOlhos: "#2f5fd0", sobrancelha: "nenhuma", boca: "nenhuma", bochecha: false, corCabelo: "#6c4a38" },
     slots: {},
   };
 }

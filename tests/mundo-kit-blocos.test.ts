@@ -13,8 +13,9 @@ const BLOCOS = new Set(["caixa", "cunha", "cilindro", "cone", "plano", "voxel"])
 
 describe("kit de roupas em blocos", () => {
   it("mesmos itens, slots, variantes e esconde do kit antigo", () => {
-    expect(KIT_VESTIVEIS.map((r) => r.slug)).toEqual(KIT_VESTIVEIS_V1.map((r) => r.slug));
-    KIT_VESTIVEIS.forEach((r, i) => {
+    // os 30 primeiros são os do kit antigo, na mesma ordem; depois vêm os itens novos do voxel chibi
+    expect(KIT_VESTIVEIS.slice(0, KIT_VESTIVEIS_V1.length).map((r) => r.slug)).toEqual(KIT_VESTIVEIS_V1.map((r) => r.slug));
+    KIT_VESTIVEIS.slice(0, KIT_VESTIVEIS_V1.length).forEach((r, i) => {
       const v = KIT_VESTIVEIS_V1[i];
       expect([r.slot, r.freeColors, r.starter, r.price, r.collection]).toEqual([v.slot, v.freeColors, v.starter, v.price, v.collection]);
       expect(r.model.variantes).toEqual(v.model.variantes);

@@ -309,6 +309,10 @@ posição, giro, acabamento e apagar; rodapé mostra "≈ N triângulos" (aviso 
     esperar as miniaturas (o executor faz se tiver a sessão de admin; senão vira pendência do dono, dita no fim). Retratos se refazem ao
     salvar o boneco.
 
+### Ajustes de estilo pela referência do dono (2026-12-01 e 12-02)
+
+O boneco foi refeito 3 vezes até ficar na proporção da imagem de referência: cabeça grande (largura dos ombros), cabelo em blocos assimétricos com laterais grossas e franja de um lado, rosto de 2 pontinhos (sem boca/sobrancelha/bochecha, opções novas `simples`/`nenhuma`), orelhas de cubinho, tronco de 9 voxels, braços de 4, pernas longas, sola grossa de 2 voxels, luz suave sem tone mapping (`flat`, luzes ~π vezes maiores por causa do material do three), fundo creme, sem pedestal no Provador. Item novo no kit: `jaqueta-capuz` (31 itens). Tons sem ruído sorteado. Pivôs atuais: quadril 0,49; cabeça 0,91; mão 0,56; pé 0,14; altura 1,47 m.
+
 ### Fatia E: 8 móveis de maior efeito (passos 24 a 26)
 
 24. **`kit-moveis.ts`:** os 8 da tabela da fatia E com os helpers (pontos e tampos com as alturas de hoje).

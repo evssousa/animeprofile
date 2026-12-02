@@ -89,7 +89,7 @@ describe("roupas e boneco de teste", () => {
     expect(await importarKitVestiveis()).toBe(0);
     const r = await listarItens({ tipo: "vestivel", categoria: "cabelo" });
     expect(r.itens).toHaveLength(7);
-    expect(r.porTipo.vestivel).toBe(30);
+    expect(r.porTipo.vestivel).toBe(31);
   });
 
   it("recusa roupa com parte solta", async () => {
