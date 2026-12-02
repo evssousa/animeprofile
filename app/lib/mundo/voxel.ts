@@ -153,8 +153,7 @@ export function receita(g: Grade, nome: Receita, semente: string, base: number, 
         let t = 0;
         switch (nome) {
           case "pele":
-            if (baixo && y === yMin) t = -1;
-            break;
+            break; // pele lisa: sem faixa escura embaixo (como na referência)
           case "cabelo":
             // laje de cima em manchas de 2 × 2 cubos claras e normais; embaixo e atrás mais escuro, com falhas escuras salpicadas
             if (y >= yMax - 1) t = hash(`${semente}:${x >> 1}:${z >> 1}`) % 3 === 0 ? 1 : 0;

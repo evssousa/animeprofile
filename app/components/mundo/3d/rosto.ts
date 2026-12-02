@@ -126,13 +126,7 @@ export function texturaRosto(base: Look["base"], fechado: boolean): CanvasTextur
   c.width = N;
   c.height = N;
   const x = c.getContext("2d")!;
-  // luz e sombra suaves na pele (sem bordas duras): sombra do cabelo na testa, bochechas rosadas e sombra do queixo
-  x.fillStyle = "rgba(110,60,45,0.12)";
-  x.fillRect(0, 4 + DESLOCA_ROSTO, N, 3);
-  x.fillStyle = "rgba(255,150,130,0.16)";
-  for (const col of [2, 3, 12, 13]) x.fillRect(col, 10 + DESLOCA_ROSTO, 1, 2);
-  x.fillStyle = "rgba(110,60,45,0.14)";
-  x.fillRect(0, N - 1, N, 1);
+  // pele lisa, de uma cor só (como na referência: sem faixas de sombra nem bochechas pintadas)
   if (base.bochecha)
     for (const col of [2, 3, 12, 13]) pixel(x, 10, col, BOCHECHA);
   olhos(x, base.olhos, base.corOlhos, fechado);
