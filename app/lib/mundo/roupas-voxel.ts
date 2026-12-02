@@ -113,16 +113,17 @@ type Base = { topo?: number; nuca?: number; esq?: number; dir?: number; franja?:
 
 /** Cabelo base: bloco do alto (`topo` cubos acima da cabeça), nuca, laterais (de y `esq`/`dir` para cima) e franja. */
 function cabelo(h: Pincel, o: Base = {}) {
-  h.c(0, 7, -1, 8, 6 + (o.topo ?? 3), 10); // bloco do alto, com 2 cubos de beiral na frente
-  h.c(1, 6 + (o.topo ?? 3), 0, 7, 7 + (o.topo ?? 3), 8); // degrau de cima
+  h.c(0, 7, -1, 8, 7 + (o.topo ?? 3), 9); // laje do alto, com 1 cubo de beiral na frente
   h.c(0, o.nuca ?? 2, -1, 8, 7, 0); // nuca
-  h.c(-1, o.esq ?? 2, -1, 0, 8, 5); // lateral esquerda de quem olha
-  h.c(8, o.dir ?? 4, -1, 9, 8, 5); // lateral direita
+  h.c(-1, 6, -1, 0, 9, 8); // lateral esquerda de quem olha: cobre a têmpora
+  h.c(-1, o.esq ?? 2, -1, 0, 6, 4); // e desce atrás da orelha
+  h.c(8, 6, -1, 9, 9, 8); // lateral direita
+  h.c(8, o.dir ?? 4, -1, 9, 6, 4);
   if (o.franja === "reta") h.c(0, 6, 8, 8, 8, 9);
   else if (o.franja !== "nenhuma") {
-    h.c(4, 4, 8, 8, 7, 10); // mecha grossa que cai de um lado (3 cubos)
-    h.c(2, 6, 8, 4, 7, 9); // dente
-    h.c(3, 6, 8, 4, 7, 9); // dente
+    h.c(0, 5, 8, 3, 7, 9); // franja do lado esquerdo
+    h.c(3, 5, 8, 8, 7, 10); // mecha grossa da direita, 1 cubo à frente
+    h.c(5, 4, 8, 6, 5, 9); // dente
   }
 }
 

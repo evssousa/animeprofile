@@ -118,13 +118,15 @@ export const CABELO_BASE: Parte[] = (() => {
   const [x0, x1, y0, y1, z0, z1] = [-1, 9, 1, 10, -1, 10];
   const g = grade(x1 - x0, y1 - y0, z1 - z0);
   const c = (a: number, b: number, d: number, e: number, f: number, h: number) => caixa(g, a - x0, b - y0, d - z0, e - x0, f - y0, h - z0, tons[0]);
-  c(0, 7, -1, 8, 9, 10); // bloco do alto, com a testa coberta e 2 cubos de beiral na frente
-  c(1, 9, 0, 7, 10, 8); // degrau de cima
-  c(4, 4, 8, 8, 7, 10); // mecha grossa que cai do lado direito de quem olha (3 cubos)
-  c(2, 6, 8, 4, 7, 9); // dente da franja
+  c(0, 7, -1, 8, 10, 9); // laje do alto (3 cubos), com 1 cubo de beiral na frente
+  c(0, 5, 8, 3, 7, 9); // franja do lado esquerdo, rente ao rosto
+  c(3, 5, 8, 8, 7, 10); // mecha grossa da direita, 1 cubo à frente
+  c(5, 4, 8, 6, 5, 9); // dente da franja
   c(0, 1, -1, 8, 7, 0); // nuca
-  c(-1, 1, -1, 0, 8, 5); // lateral comprida (esquerda de quem olha)
-  c(8, 4, -1, 9, 8, 5); // lateral mais curta
+  c(-1, 6, -1, 0, 9, 8); // lateral esquerda de quem olha: cobre a têmpora, 1 cubo para fora
+  c(-1, 1, -1, 0, 6, 4); // e desce atrás da orelha
+  c(8, 6, -1, 9, 9, 8); // lateral direita
+  c(8, 4, -1, 9, 6, 4);
   receita(g, "cabelo", "corpo:cabelo", tons[0], tons);
   return [parteVoxel(g, { t: V, centro: [((x0 + x1) / 2 - 4) * V, 0.2 + ((y0 + y1) / 2 - 4) * V, ((z0 + z1) / 2 - 4) * V], pal, osso: "cabeca" })];
 })();
