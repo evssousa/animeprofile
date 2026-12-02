@@ -376,16 +376,28 @@ export const ROUPAS: Record<string, Parte[]> = {
   "jaqueta-capuz": [
     troncoDe("jaqueta-capuz", "cor1", {
       baixo: 2,
+      extra: -1, // ombros 1 cubo mais baixos, para a gola subir acima deles
       detalhe: (g, k) => {
         caixa(g, 0, 0, 0, 8, 1, 5, k("cor1", -1)); // barra
-        caixa(g, 2, 0, 4, 6, 11, 5, k("cor2")); // camiseta
-        caixa(g, 1, 0, 4, 2, 11, 5, k("cor1", 1)); // dobras da abertura
-        caixa(g, 6, 0, 4, 7, 11, 5, k("cor1", 1));
+        caixa(g, 2, 0, 4, 6, 10, 5, k("cor2")); // camiseta
+        caixa(g, 1, 0, 4, 2, 10, 5, k("cor1", 1)); // dobras da abertura
+        caixa(g, 6, 0, 4, 7, 10, 5, k("cor1", 1));
       },
     }),
     ...mangas("jaqueta-capuz", "cor1", true, (g, k) => caixa(g, 0, 0, 0, 4, 2, 5, k("cor1", -1))), // punhos mais escuros
     peca({ osso: "tronco", id: "jaqueta-capuz:capuz", n: [7, 3, 2], centro: [0, 0.35, -0.175], cor: "cor1", detalhe: (g, k) => caixa(g, 0, 2, 0, 7, 3, 2, k("cor1", -1)) }), // capuz caído nas costas
-    peca({ osso: "tronco", id: "jaqueta-capuz:gola", n: [8, 2, 6], centro: [0, 0.4, 0], cor: "cor1", forma: (g) => caixa(g, 2, 0, 2, 6, 2, 6, 0) }), // capuz em volta do pescoço, aberto na frente para aparecer o pescoço
+    peca({
+      osso: "tronco",
+      id: "jaqueta-capuz:gola",
+      n: [10, 3, 8],
+      centro: [0, 0.425, -0.025],
+      cor: "cor1",
+      detalhe: (g, k) => {
+        caixa(g, 0, 2, 0, 10, 3, 8, k("cor1", 1)); // borda de cima mais clara
+        caixa(g, 2, 0, 2, 8, 3, 6, 0); // miolo vazado (onde fica o pescoço)
+        caixa(g, 3, 0, 4, 7, 3, 8, 0); // aberta na frente: aparecem o pescoço e a camiseta
+      },
+    }), // capuz em volta do pescoço, aberto na frente para aparecer o pescoço
   ],
 };
 
