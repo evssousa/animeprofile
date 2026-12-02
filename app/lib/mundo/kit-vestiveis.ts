@@ -5,6 +5,7 @@
 // anime real. docs/plano-quarto-visual-qg.md, "Kit de roupas em blocos".
 import { KIT_VESTIVEIS_V1, type RoupaDoKit } from "./kit-vestiveis-v1";
 import type { Osso, Parte } from "./modelo";
+import { CABELOS, ROUPAS } from "./roupas-voxel";
 
 export type { RoupaDoKit };
 
@@ -226,7 +227,8 @@ const PARTES: Record<string, Parte[]> = {
 };
 
 export const KIT_VESTIVEIS: RoupaDoKit[] = KIT_VESTIVEIS_V1.map((r) => {
-  const partes = PARTES[r.slug];
-  if (!partes) throw new Error(`kit-vestiveis: falta o desenho em blocos de ${r.slug}`);
+  // voxel chibi: cabelos e roupas (fatia C); acessórios ainda de blocos até a fatia D
+  const partes = CABELOS[r.slug] ?? ROUPAS[r.slug] ?? PARTES[r.slug];
+  if (!partes) throw new Error(`kit-vestiveis: falta o desenho de ${r.slug}`);
   return { ...r, model: { ...r.model, partes } };
 });

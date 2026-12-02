@@ -6,6 +6,8 @@ import { CATEGORIAS_MOVEL, COLECOES, SLOTS, STATUS_ITEM, type StatusItem } from 
 import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { KIT_VESTIVEIS_V1 } from "~/lib/mundo/kit-vestiveis-v1";
+import { KIT_VESTIVEIS_BLOCOS } from "~/lib/mundo/kit-vestiveis-blocos";
+import { KIT_MOVEIS_BLOCOS } from "~/lib/mundo/kit-moveis-blocos";
 import { KIT_MOVEIS_V1, MODELOS_ANTIGOS_EXTRA } from "~/lib/mundo/kit-moveis-v1";
 import { problemaDaRoupa } from "~/lib/mundo/avatar";
 import { problemaDoTampo } from "~/lib/mundo/tampo";
@@ -307,15 +309,18 @@ export async function importarKitVestiveis(): Promise<number> {
 // ---------- Visual do QG: trocar o desenho do kit já importado (docs/plano-quarto-visual-qg.md, fatias D e E) ----------
 
 /** Kit novo (blocos) e o antigo congelado, por tipo (com versões ainda mais antigas que podem estar na produção). */
-const KITS: Record<TipoItem, { novo: { slug: string; model: Modelo }[]; v1: { slug: string; model: Modelo }[]; extras?: Record<string, Modelo[]> }> = {
-  vestivel: { novo: KIT_VESTIVEIS, v1: KIT_VESTIVEIS_V1 },
-  movel: { novo: KIT_MOVEIS, v1: KIT_MOVEIS_V1, extras: MODELOS_ANTIGOS_EXTRA },
+type ItemKit = { slug: string; model: Modelo };
+const KITS: Record<TipoItem, { novo: ItemKit[]; antigos: ItemKit[][]; extras?: Record<string, Modelo[]> }> = {
+  // antigos: o v1 (produção que ainda não atualizou) e o kit de blocos de 2026-12-01 (quem já clicou "Atualizar kit")
+  vestivel: { novo: KIT_VESTIVEIS, antigos: [KIT_VESTIVEIS_V1, KIT_VESTIVEIS_BLOCOS] },
+  movel: { novo: KIT_MOVEIS, antigos: [KIT_MOVEIS_V1, KIT_MOVEIS_BLOCOS], extras: MODELOS_ANTIGOS_EXTRA },
 };
 
 /** Textos do desenho antigo de cada slug (o do kit congelado e os extras). */
 function antigosDe(tipo: TipoItem): Map<string, Set<string>> {
-  const { v1, extras } = KITS[tipo];
-  const m = new Map(v1.map((k) => [k.slug, new Set([JSON.stringify(k.model)])]));
+  const { antigos, extras } = KITS[tipo];
+  const m = new Map<string, Set<string>>();
+  for (const lista of antigos) for (const k of lista) (m.get(k.slug) ?? m.set(k.slug, new Set()).get(k.slug)!).add(JSON.stringify(k.model));
   for (const [slug, lista] of Object.entries(extras ?? {})) for (const mod of lista) m.get(slug)?.add(JSON.stringify(mod));
   return m;
 }

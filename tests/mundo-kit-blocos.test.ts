@@ -25,7 +25,7 @@ describe("kit de roupas em blocos", () => {
     for (const r of KIT_VESTIVEIS) {
       expect(lerModelo(JSON.stringify(r.model)).ok, r.slug).toBe(true);
       expect(problemaDaRoupa(r.model), r.slug).toBeNull();
-      expect(triangulosEstimados(r.model.partes), r.slug).toBeLessThanOrEqual(4000);
+      expect(triangulosEstimados(r.model.partes), r.slug).toBeLessThanOrEqual(r.slot === "cabelo" ? 6000 : 4000); // cabelo de voxel é o mais pesado
       for (const p of r.model.partes) {
         expect(BLOCOS.has(p.f), `${r.slug}: ${p.f}`).toBe(true);
         expect(p.rr ?? 0, r.slug).toBe(0);

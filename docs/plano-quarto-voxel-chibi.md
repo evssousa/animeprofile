@@ -285,6 +285,8 @@ posição, giro, acabamento e apagar; rodapé mostra "≈ N triângulos" (aviso 
 
 ### Fatia C: cabelos e roupas que dão a silhueta (passos 15 a 19) — local
 
+**Feita em 2026-12-01, só local** (passos 15 a 19): kits de blocos congelados (`kit-vestiveis-blocos.ts`, `kit-moveis-blocos.ts`), `KITS.antigos` no `catalogo.server.ts`, e `app/lib/mundo/roupas-voxel.ts` com 7 cabelos e 13 roupas/calçados (acessórios ainda de blocos). A capa do cabelo ficou em degraus (base de 2 camadas + domo de 3). Limite de triângulos por roupa: 4.000, cabelo 6.000 (o mais pesado deu 5.596). Próxima: fatia D.
+
 15. **Congelar os kits atuais antes de mexer:** copiar `kit-vestiveis.ts` → `kit-vestiveis-blocos.ts` (`KIT_VESTIVEIS_BLOCOS`) e
     `kit-moveis.ts` → `kit-moveis-blocos.ts` (`KIT_MOVEIS_BLOCOS`), cópias fiéis (comentário: "desenho em blocos publicado em 2026-12-01; só
     para o 'Atualizar kit'"). Teste: os slugs dos dois batem com os do v1.
