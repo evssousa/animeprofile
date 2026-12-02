@@ -338,7 +338,7 @@ describe("atualizar kit para o visual do QG", () => {
     expect(r.jaNovos).toBe(KIT_VESTIVEIS.length - 3);
     const [cam] = await query<{ model: string; thumb_url: string | null }>("SELECT model, thumb_url FROM world_items WHERE slug = 'camiseta'");
     expect(cam.thumb_url).toBeNull();
-    expect(JSON.parse(cam.model).partes[0].f).toBe("caixa");
+    expect(JSON.parse(cam.model).partes[0].f).toBe("voxel");
     expect((await atualizarKit("vestivel", true)).trocados).toBe(1);
     expect(await contarKitAntigo("vestivel")).toBe(0);
     expect(modeloDoKit("camiseta")).toEqual(KIT_VESTIVEIS.find((k) => k.slug === "camiseta")!.model);

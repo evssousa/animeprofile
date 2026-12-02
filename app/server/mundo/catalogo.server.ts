@@ -347,7 +347,12 @@ export function modeloDoKit(slug: string): Modelo | null {
 export async function contarKitAntigo(tipo: TipoItem): Promise<number> {
   const linhas = await query<{ slug: string; model: string }>("SELECT slug, model FROM world_items WHERE kind = ? AND format = 'partes'", [tipo]);
   const antigo = antigosDe(tipo);
-  return linhas.filter((l) => antigo.get(l.slug)?.has(textoModelo(l.model) ?? "")).length;
+  const novo = new Map(KITS[tipo].novo.map((k) => [k.slug, JSON.stringify(k.model)]));
+  // igual a um desenho antigo e diferente do novo (um item que não mudou de um kit para o outro já está "novo")
+  return linhas.filter((l) => {
+    const t = textoModelo(l.model) ?? "";
+    return antigo.get(l.slug)?.has(t) && novo.get(l.slug) !== t;
+  }).length;
 }
 
 export type ResultadoAtualizarKit = { trocados: number; jaNovos: number; editados: { slug: string; name: string }[] };
