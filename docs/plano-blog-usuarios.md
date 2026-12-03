@@ -453,6 +453,10 @@ Antes de cada push: `npm run build` (loaders usam `routePath`) e `npm test` roda
     até 5 MB, sem animação, WebP 1600 px em `/media/blog/<sha1>.webp`; limite de 40 envios por usuário por dia (contagem
     em memória por processo é suficiente para começar). Registrar em `routes.ts` **antes** de `blog/:username/:slug`.
 
+> **Feita em 2026-12-02:** passos 13 e 14. `app/server/content/imagem-envio.server.ts` (`processarImagem`), rota `POST /blog/imagem`
+> (`app/routes/blog-imagem.ts`; usuário ou admin com `?como=`; 5 MB; 40 por dia), `tests/blog-imagem.test.ts`. **Deploy de A e B no ar em
+> 2026-12-03 (migration 027 aplicada, conferida no log).**
+
 ### Fatia D — Meu blog e editor, atrás do login (G)
 
 15. `EditorTexto` ganha `modo?: "painel" | "usuario"` (padrão `painel`, nada muda no painel); `usuario` esconde YouTube,

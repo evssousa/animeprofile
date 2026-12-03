@@ -45,7 +45,7 @@ const OWN_KEY = /^[a-f0-9]{24}$/;
  * Imagens próprias (robô e painel): /media/<pasta>/<24 hex>.webp e <24 hex>-640.webp. O nome vem do sha1 (do endereço da fonte,
  * no robô; do conteúdo, no painel), então repetir não duplica. Devolve o endereço público da imagem principal.
  */
-export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil" | "mundo", key: string, main: Buffer, thumb?: Buffer): Promise<string> {
+export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil" | "mundo" | "blog", key: string, main: Buffer, thumb?: Buffer): Promise<string> {
   if (!OWN_KEY.test(key)) throw new MediaError("chave inválida");
   for (const b of thumb ? [main, thumb] : [main]) {
     if (b.length > MAX_MEDIA_BYTES) throw new MediaError("arquivo grande demais");

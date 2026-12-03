@@ -46,6 +46,7 @@ export default [
   route("blog/tag/:slug", "routes/blog-taxonomia.tsx", { id: "blog-tag" }),
   route("blog/u/:username/rss.xml", "routes/blog-feeds.ts", { id: "blog-rss-autor" }),
   route("blog/u/:username", "routes/blog-author.tsx"),
+  route("blog/imagem", "routes/blog-imagem.ts"),
   route("blog/:username/:slug", "routes/blog-post.tsx"),
   route("animes", "routes/animes.tsx"),
   route("animes/calendario", "routes/animes-calendario.tsx"),
