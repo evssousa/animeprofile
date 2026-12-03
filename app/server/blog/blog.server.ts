@@ -211,6 +211,13 @@ export async function latestBlogWithCover(limit = 6) {
   return rows.map(toCard);
 }
 
+/** "Escolhido da equipe": o post em destaque (um só), se estiver publicado e visível. */
+export async function blogFeatured() {
+  if (!hasDatabase()) return null;
+  const [r] = await query<CardRow>(`SELECT ${CARD_COLS} ${FROM} WHERE ${VISIBLE_BLOG} AND b.featured_at IS NOT NULL ORDER BY b.featured_at DESC LIMIT 1`);
+  return r ? toCard(r) : null;
+}
+
 /** Dados dos feeds (RSS e sitemap): o XML é montado em seo/feeds.server.ts. */
 export async function blogRssItems(username?: string) {
   if (!hasDatabase()) return null;

@@ -494,6 +494,10 @@ Antes de cada push: `npm run build` (loaders usam `routePath`) e `npm test` roda
 23. `/blog` mostra o "Escolhido da equipe" (cartão grande `BlogTile` largo acima da lista, rótulo "Escolhido da equipe")
     quando houver `featured_at`.
 
+> **Feita em 2026-12-03:** passos 21 a 23. `app/server/admin/blog-admin.server.ts` (listar, números, esconder, reexibir, voltar a rascunho, apagar,
+> destacar, tornar artigo = rascunho em `posts`), rota `app/routes/admin/blog.tsx` (item "pronto" na barra), "Escolhido da equipe" no `/blog`,
+> `tests/blog-admin.test.ts`. **Falta da E:** a aba "Denunciados" e o número "Denúncias abertas", que dependem da fatia F (denúncia de post em `reports`).
+
 ### Fatia F — leitor: curtir, salvar, seguir, denunciar (M)
 
 24. `app/server/blog/interacoes.server.ts`: `estado(userId, postId)`, `alternarCurtida` (grava `kind = 'like'`; soma

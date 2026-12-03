@@ -56,7 +56,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: "Quizzes", href: "/admin/quizzes", icon: Puzzle, desc: "Quiz de personalidade e de conhecimento, com página própria em /quiz.", papeis: ADMIN, pronto: true },
       { label: "Quarto otaku", href: "/admin/quarto", icon: Sofa, desc: "Mundo otaku: móveis, roupas do boneco, provador, quarto de teste e quartos-modelo.", papeis: ADMIN, pronto: true },
       { label: "Redes sociais", href: "/admin/redes-sociais", icon: Share2, desc: "Carrossel, imagem vertical e legenda de cada notícia para Instagram e TikTok.", papeis: ADMIN },
-      { label: "Blog dos usuários", href: "/admin/blog", icon: BookOpen, desc: "Posts de blog que podem virar artigos oficiais.", papeis: ADMIN },
+      { label: "Blog dos usuários", href: "/admin/blog", icon: BookOpen, desc: "Posts de blog que podem virar artigos oficiais.", papeis: ADMIN, pronto: true },
       { label: "Categorias e tags", href: "/admin/categories", icon: FolderTree, desc: "Organização das notícias e artigos.", papeis: ADMIN },
       { label: "Mídias", href: "/admin/media", icon: ImageIcon, desc: "Biblioteca de imagens enviadas.", papeis: ["admin", "author"] },
     ],

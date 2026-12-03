@@ -9,7 +9,7 @@ import { Pagination } from "~/components/posts";
 import { Sidebar } from "~/components/sidebar";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
-import { listBlogPosts, type BlogOrder } from "~/server/blog/blog.server";
+import { blogFeatured, listBlogPosts, type BlogOrder } from "~/server/blog/blog.server";
 import { loadSidebar } from "~/server/sidebar.server";
 
 const ORDER_LABEL: Record<BlogOrder, string> = { recentes: "Mais recentes", populares: "Mais curtidos", comentados: "Mais comentados" };
@@ -20,8 +20,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const order: BlogOrder = o === "populares" || o === "comentados" ? o : "recentes";
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
   const page = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
-  const [list, side] = await Promise.all([listBlogPosts({ order, q }, page), loadSidebar("blog", { now: new Date() })]);
-  return { list, side, order, q, now: new Date().toISOString() };
+  const [list, side, featured] = await Promise.all([listBlogPosts({ order, q }, page), loadSidebar("blog", { now: new Date() }), page === 1 && !q ? blogFeatured() : null]);
+  return { list, side, order, q, featured, now: new Date().toISOString() };
 }
 
 export const links: Route.LinksFunction = () => [{ rel: "alternate", type: "application/rss+xml", title: "Blog do Anime Profile", href: "/blog/rss.xml" }];
@@ -43,7 +43,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 }
 
 export default function BlogList({ loaderData }: Route.ComponentProps) {
-  const { list, side, order, q, now } = loaderData;
+  const { list, side, order, q, featured, now } = loaderData;
   const href = (o: BlogOrder) => (o === "recentes" ? "/blog" : `/blog?ordem=${o}`);
   return (
     <>
@@ -80,6 +80,12 @@ export default function BlogList({ loaderData }: Route.ComponentProps) {
               </label>
             </Form>
           </div>
+          {featured && (
+            <section aria-label="Escolhido da equipe" className="flex flex-col gap-3">
+              <p className="text-[0.85rem] font-bold text-brand dark:text-glow">Escolhido da equipe</p>
+              <BlogRow post={featured} now={now} />
+            </section>
+          )}
           {list.items.length ? (
             <div className="flex flex-col gap-4">
               {list.items.map((p) => (
