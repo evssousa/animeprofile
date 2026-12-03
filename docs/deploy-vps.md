@@ -18,7 +18,7 @@ A VPS é a mesma do criasite, do respawnou e do vibecoin (base em `criasite/docs
 | Variáveis | cadastradas no app do Coolify (só `VITE_SITE_URL` como build). Cópia local do dono em `projetos\_segredos\animeprofile-vps.env`. `CRON_TOKEN` novo (também no `sites.json` do escritório) |
 | Tarefa | Scheduled Task `tick`, `*/5 * * * *`: `sh -c 'curl -fsS -m 50 -H "x-cron-token: $CRON_TOKEN" http://127.0.0.1:3000/api/cron/tick'`. Os horários das tarefas ficam no código (`app/server/cron/jobs.server.ts`, horário de Brasília) |
 | Backup | banco: todos os bancos do `mariadb-sites`, diário `30 6 * * *` UTC, 14 cópias locais |
-| E-mail | MX da Hostinger (pedido "Free Business Email" separado, válido até 2027-11-14); a virada não mexeu no MX |
+| E-mail | Zoho Mail desde 2026-11-26; em uso pelo dono (confirmado em 2026-12-03). MX, SPF e DKIM do Zoho na zona |
 
 ## Rótulos do proxy (atenção)
 
