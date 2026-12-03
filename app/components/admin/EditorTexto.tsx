@@ -9,7 +9,7 @@ import Youtube from "@tiptap/extension-youtube";
 import StarterKit from "@tiptap/starter-kit";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { BibliotecaMidias } from "./BibliotecaMidias";
-import { AlignCenter, AlignLeft, Bold, Clapperboard, Code2, EyeOff, Heading2, Heading3, Image as ImageIcon, Images, MoveHorizontal, Italic, Link as LinkIcon, List, ListOrdered, Loader2, Minus, Quote, Redo, Search, Strikethrough, Underline as UnderlineIcon, Undo, Video, X } from "lucide-react";
+import { MoreHorizontal, AlignCenter, AlignLeft, Bold, Clapperboard, Code2, EyeOff, Heading2, Heading3, Image as ImageIcon, Images, MoveHorizontal, Italic, Link as LinkIcon, List, ListOrdered, Loader2, Minus, Quote, Redo, Search, Strikethrough, Underline as UnderlineIcon, Undo, Video, X } from "lucide-react";
 
 const YT_RE = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/i;
 
@@ -279,7 +279,7 @@ function limparColado(html: string): string {
 type Props = { value: string; onChange: (html: string) => void; onEnviarImagem: (arquivo: File) => Promise<string | null>; desabilitado?: boolean; modo?: "painel" | "usuario"; placeholder?: string };
 
 const botao = (ativo: boolean) => `grid size-11 shrink-0 place-items-center rounded-lg text-ink-soft hover:bg-sunken hover:text-ink sm:size-9 ${ativo ? "bg-brand-soft !text-brand dark:!text-glow" : ""}`;
-const divisor = <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />;
+const divisor = <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line max-sm:hidden" />;
 
 export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado, modo = "painel", placeholder }: Props) {
   const usuario = modo === "usuario";
@@ -287,6 +287,7 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado, mod
   const [enviando, setEnviando] = useState(false);
   const [animeAberto, setAnimeAberto] = useState(false);
   const [bibliotecaAberta, setBibliotecaAberta] = useState(false);
+  const [maisAberto, setMaisAberto] = useState(false); // celular: a segunda fileira da barra de ferramentas
   const arquivo = useRef<HTMLInputElement>(null);
   const ultimo = useRef(value);
   // A barra precisa se redesenhar quando só a seleção muda (ex.: clicar numa imagem mostra os botões de alinhamento).
@@ -381,50 +382,53 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado, mod
   };
   // A cadeia de comandos precisa nascer a cada clique (uma guardada ficaria com o estado velho do editor).
   const c = () => editor.chain().focus();
+  // No celular a barra mostra só o essencial; o resto abre em "Mais" (a partir de sm, tudo como sempre).
+  const sec = maisAberto ? "" : "max-sm:hidden";
 
   return (
     <div className="rounded-xl border border-line bg-surface">
       <div role="toolbar" aria-label="Formatação" className={`sticky ${usuario ? "top-[116px]" : "top-14"} z-10 flex flex-wrap items-center gap-x-0.5 gap-y-1 rounded-t-xl border-b border-line bg-surface/95 px-2 py-1.5 backdrop-blur`}>
         <button type="button" className={botao(false)} onClick={() => c().undo().run()} title="Desfazer" aria-label="Desfazer"><Undo className="size-4" aria-hidden /></button>
-        <button type="button" className={botao(false)} onClick={() => c().redo().run()} title="Refazer" aria-label="Refazer"><Redo className="size-4" aria-hidden /></button>
+        <button type="button" className={`${botao(false)} ${sec}`} onClick={() => c().redo().run()} title="Refazer" aria-label="Refazer"><Redo className="size-4" aria-hidden /></button>
         {divisor}
         <button type="button" className={botao(editor.isActive("heading", { level: 2 }))} onClick={() => c().toggleHeading({ level: 2 }).run()} title="Título" aria-label="Título"><Heading2 className="size-4" aria-hidden /></button>
-        <button type="button" className={botao(editor.isActive("heading", { level: 3 }))} onClick={() => c().toggleHeading({ level: 3 }).run()} title="Subtítulo" aria-label="Subtítulo"><Heading3 className="size-4" aria-hidden /></button>
+        <button type="button" className={`${botao(editor.isActive("heading", { level: 3 }))} ${sec}`} onClick={() => c().toggleHeading({ level: 3 }).run()} title="Subtítulo" aria-label="Subtítulo"><Heading3 className="size-4" aria-hidden /></button>
         {divisor}
         <button type="button" className={botao(editor.isActive("bold"))} onClick={() => c().toggleBold().run()} title="Negrito" aria-label="Negrito"><Bold className="size-4" aria-hidden /></button>
         <button type="button" className={botao(editor.isActive("italic"))} onClick={() => c().toggleItalic().run()} title="Itálico" aria-label="Itálico"><Italic className="size-4" aria-hidden /></button>
-        <button type="button" className={botao(editor.isActive("underline"))} onClick={() => c().toggleUnderline().run()} title="Sublinhado" aria-label="Sublinhado"><UnderlineIcon className="size-4" aria-hidden /></button>
-        <button type="button" className={botao(editor.isActive("strike"))} onClick={() => c().toggleStrike().run()} title="Tachado" aria-label="Tachado"><Strikethrough className="size-4" aria-hidden /></button>
+        <button type="button" className={`${botao(editor.isActive("underline"))} ${sec}`} onClick={() => c().toggleUnderline().run()} title="Sublinhado" aria-label="Sublinhado"><UnderlineIcon className="size-4" aria-hidden /></button>
+        <button type="button" className={`${botao(editor.isActive("strike"))} ${sec}`} onClick={() => c().toggleStrike().run()} title="Tachado" aria-label="Tachado"><Strikethrough className="size-4" aria-hidden /></button>
         {divisor}
         <button type="button" className={botao(editor.isActive("bulletList"))} onClick={() => c().toggleBulletList().run()} title="Lista" aria-label="Lista"><List className="size-4" aria-hidden /></button>
-        <button type="button" className={botao(editor.isActive("orderedList"))} onClick={() => c().toggleOrderedList().run()} title="Lista numerada" aria-label="Lista numerada"><ListOrdered className="size-4" aria-hidden /></button>
+        <button type="button" className={`${botao(editor.isActive("orderedList"))} ${sec}`} onClick={() => c().toggleOrderedList().run()} title="Lista numerada" aria-label="Lista numerada"><ListOrdered className="size-4" aria-hidden /></button>
         <button type="button" className={botao(editor.isActive("blockquote"))} onClick={() => c().toggleBlockquote().run()} title="Citação" aria-label="Citação"><Quote className="size-4" aria-hidden /></button>
-        <button type="button" className={botao(false)} onClick={() => c().setHorizontalRule().run()} title="Divisor" aria-label="Divisor"><Minus className="size-4" aria-hidden /></button>
+        <button type="button" className={`${botao(false)} ${sec}`} onClick={() => c().setHorizontalRule().run()} title="Divisor" aria-label="Divisor"><Minus className="size-4" aria-hidden /></button>
         {divisor}
         <button type="button" className={botao(editor.isActive("link"))} onClick={link} title="Link" aria-label="Link"><LinkIcon className="size-4" aria-hidden /></button>
         <button type="button" className={botao(false)} onClick={() => arquivo.current?.click()} disabled={enviando} title="Enviar imagem" aria-label="Enviar imagem">
           {enviando ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ImageIcon className="size-4" aria-hidden />}
         </button>
-        {!usuario && <button type="button" className={botao(false)} onClick={() => setBibliotecaAberta(true)} title="Imagem da biblioteca (já usada no site)" aria-label="Imagem da biblioteca"><Images className="size-4" aria-hidden /></button>}
+        {!usuario && <button type="button" className={`${botao(false)} ${sec}`} onClick={() => setBibliotecaAberta(true)} title="Imagem da biblioteca (já usada no site)" aria-label="Imagem da biblioteca"><Images className="size-4" aria-hidden /></button>}
         {editor.isActive("figura") && (
           <>
             {divisor}
             <span className="sr-only">Alinhamento da imagem selecionada:</span>
-            <button type="button" className={botao(!editor.getAttributes("figura").align)} onClick={() => c().updateAttributes("figura", { align: null }).run()} title="Imagem à esquerda" aria-label="Imagem à esquerda" aria-pressed={!editor.getAttributes("figura").align}><AlignLeft className="size-4" aria-hidden /></button>
-            <button type="button" className={botao(editor.getAttributes("figura").align === "center")} onClick={() => c().updateAttributes("figura", { align: "center" }).run()} title="Centralizar imagem" aria-label="Centralizar imagem" aria-pressed={editor.getAttributes("figura").align === "center"}><AlignCenter className="size-4" aria-hidden /></button>
-            <button type="button" className={botao(editor.getAttributes("figura").align === "full")} onClick={() => c().updateAttributes("figura", { align: "full" }).run()} title="Imagem na largura toda" aria-label="Imagem na largura toda" aria-pressed={editor.getAttributes("figura").align === "full"}><MoveHorizontal className="size-4" aria-hidden /></button>
+            <button type="button" className={`${botao(!editor.getAttributes("figura").align)} ${sec}`} onClick={() => c().updateAttributes("figura", { align: null }).run()} title="Imagem à esquerda" aria-label="Imagem à esquerda" aria-pressed={!editor.getAttributes("figura").align}><AlignLeft className="size-4" aria-hidden /></button>
+            <button type="button" className={`${botao(editor.getAttributes("figura").align === "center")} ${sec}`} onClick={() => c().updateAttributes("figura", { align: "center" }).run()} title="Centralizar imagem" aria-label="Centralizar imagem" aria-pressed={editor.getAttributes("figura").align === "center"}><AlignCenter className="size-4" aria-hidden /></button>
+            <button type="button" className={`${botao(editor.getAttributes("figura").align === "full")} ${sec}`} onClick={() => c().updateAttributes("figura", { align: "full" }).run()} title="Imagem na largura toda" aria-label="Imagem na largura toda" aria-pressed={editor.getAttributes("figura").align === "full"}><MoveHorizontal className="size-4" aria-hidden /></button>
             {divisor}
           </>
         )}
         {!usuario && (
           <>
-            <button type="button" className={botao(false)} onClick={video} title="Vídeo do YouTube" aria-label="Vídeo do YouTube"><Video className="size-4" aria-hidden /></button>
-            <button type="button" className={botao(false)} onClick={() => setAnimeAberto(true)} title="Card de anime (leva para a página do anime)" aria-label="Card de anime"><Clapperboard className="size-4" aria-hidden /></button>
-            <button type="button" className={botao(editor.isActive("spoiler"))} onClick={() => (editor.isActive("spoiler") ? c().lift("spoiler").run() : c().wrapIn("spoiler").run())} title="Esconder trecho com spoiler (selecione os parágrafos)" aria-label="Spoiler"><EyeOff className="size-4" aria-hidden /></button>
+            <button type="button" className={`${botao(false)} ${sec}`} onClick={video} title="Vídeo do YouTube" aria-label="Vídeo do YouTube"><Video className="size-4" aria-hidden /></button>
+            <button type="button" className={`${botao(false)} ${sec}`} onClick={() => setAnimeAberto(true)} title="Card de anime (leva para a página do anime)" aria-label="Card de anime"><Clapperboard className="size-4" aria-hidden /></button>
+            <button type="button" className={`${botao(editor.isActive("spoiler"))} ${sec}`} onClick={() => (editor.isActive("spoiler") ? c().lift("spoiler").run() : c().wrapIn("spoiler").run())} title="Esconder trecho com spoiler (selecione os parágrafos)" aria-label="Spoiler"><EyeOff className="size-4" aria-hidden /></button>
             {divisor}
-            <button type="button" className={botao(verHtml)} onClick={() => setVerHtml((v) => !v)} title="Ver o HTML" aria-label="Ver o HTML" aria-pressed={verHtml}><Code2 className="size-4" aria-hidden /></button>
+            <button type="button" className={`${botao(verHtml)} ${sec}`} onClick={() => setVerHtml((v) => !v)} title="Ver o HTML" aria-label="Ver o HTML" aria-pressed={verHtml}><Code2 className="size-4" aria-hidden /></button>
           </>
         )}
+        <button type="button" className={`${botao(maisAberto)} sm:hidden`} onClick={() => setMaisAberto((v) => !v)} aria-expanded={maisAberto} aria-label="Mais ferramentas" title="Mais ferramentas"><MoreHorizontal className="size-4" aria-hidden /></button>
         <input
           ref={arquivo}
           type="file"

@@ -113,3 +113,16 @@ export function adminAtivo(pathname: string, item: AdminNavItem) {
   const p = pathname.replace(/\/$/, "") || "/";
   return item.exact ? p === item.href : p === item.href || p.startsWith(`${item.href}/`);
 }
+
+/** Barra de baixo do painel no celular (docs/plano-navegacao-celular.md, I13): os 4 primeiros destes que o papel enxerga e que já existem. O 5º botão é o Menu. */
+export const ADMIN_BOTTOM_CANDIDATOS = ["/admin", "/admin/posts", "/admin/ai-news", "/admin/users", "/admin/blog", "/admin/quarto"];
+
+export function adminBottomNav(grupos: AdminNavGroup[]): AdminNavItem[] {
+  const todos = grupos.flatMap((g) => g.items).filter((i) => i.pronto);
+  return ADMIN_BOTTOM_CANDIDATOS.map((h) => todos.find((i) => i.href === h)).filter((i): i is AdminNavItem => Boolean(i)).slice(0, 4);
+}
+
+/** Telas com barra de ações fixa embaixo (editores): nelas a barra de baixo do painel some (duas barras fixas comem a tela). */
+const ROTAS_SEM_BARRA = [/^\/admin\/posts\/[^/]+\/?$/, /^\/admin\/quizzes\/[^/]+\/?$/, /^\/admin\/quarto\/(?!modelos|teste|avatar|imagem|arquivo|vitrine)[^/]+\/?$/, /^\/admin\/users\/[^/]+\/blog\/editor\/?$/];
+
+export const semBarra = (pathname: string) => ROTAS_SEM_BARRA.some((r) => r.test(pathname));

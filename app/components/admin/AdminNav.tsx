@@ -7,13 +7,43 @@ import { adminAtivo, type AdminNavGroup } from "~/lib/admin-nav";
 
 export type AdminConta = { nome: string; inicial: string };
 
+/** Itens que já existem por grupo (grupos vazios somem) e, à parte, os que ainda são "em construção". */
+export function separarEmConstrucao(grupos: AdminNavGroup[]) {
+  const prontos = grupos.map((g) => ({ ...g, items: g.items.filter((i) => i.pronto) })).filter((g) => g.items.length > 0);
+  const construcao = grupos.flatMap((g) => g.items.filter((i) => !i.pronto));
+  return { prontos, construcao };
+}
+
 /** Os grupos. Na lateral, os nomes somem quando recolhida; na gaveta aparecem sempre. */
 function Grupos({ grupos, rail, onNavigate }: { grupos: AdminNavGroup[]; rail: boolean; onNavigate?: () => void }) {
   const { pathname } = useLocation();
   const oculto = rail ? "lg:sr-only xl:not-sr-only xl:mini:sr-only" : "";
+  // Na gaveta (celular) só aparece o que já existe; o que ainda é "em construção" vai para um bloco fechado no fim.
+  const { prontos, construcao } = rail ? { prontos: grupos, construcao: [] as AdminNavGroup["items"] } : separarEmConstrucao(grupos);
+  const renderItem = (item: AdminNavGroup["items"][number]) => {
+    const ativo = adminAtivo(pathname, item);
+    const Icon = item.icon;
+    return (
+      <li key={item.href}>
+        <NavLink
+          to={item.href}
+          end={item.exact}
+          onClick={onNavigate}
+          title={`${item.label}: ${item.desc}`}
+          aria-current={ativo ? "page" : undefined}
+          className={`relative flex h-11 items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold lg:h-10 ${
+            ativo ? "bg-brand-soft text-brand before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand dark:text-glow" : "text-ink hover:bg-sunken"
+          }`}
+        >
+          <Icon className={`size-5 shrink-0 ${ativo ? "" : "text-ink-soft"}`} aria-hidden />
+          <span className="min-w-0 truncate">{item.label}</span>
+        </NavLink>
+      </li>
+    );
+  };
   return (
     <div className="flex flex-col gap-4">
-      {grupos.map((g, gi) => (
+      {prontos.map((g, gi) => (
         <div key={g.label}>
           <p className={`px-3 pb-1.5 text-[0.75rem] font-bold tracking-[0.14em] text-ink-soft uppercase ${oculto}`}>{g.label}</p>
           {rail && gi > 0 && <span aria-hidden className="mx-auto my-1 hidden h-px w-8 bg-line lg:block xl:hidden xl:mini:block" />}
@@ -46,6 +76,12 @@ function Grupos({ grupos, rail, onNavigate }: { grupos: AdminNavGroup[]; rail: b
           </ul>
         </div>
       ))}
+      {construcao.length > 0 && (
+        <details className="px-0">
+          <summary className="flex min-h-11 cursor-pointer items-center px-3 text-[0.75rem] font-bold tracking-[0.14em] text-ink-soft uppercase">Em construção ({construcao.length})</summary>
+          <ul className="flex flex-col gap-0.5">{construcao.map(renderItem)}</ul>
+        </details>
+      )}
     </div>
   );
 }

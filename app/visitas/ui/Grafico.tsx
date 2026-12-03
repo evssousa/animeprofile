@@ -20,6 +20,11 @@ function teto(max: number) {
 export function Grafico({ serie, hoje }: { serie: PontoDia[]; hoje: string }) {
   const [i, setI] = useState<number | null>(null);
   const n = serie.length;
+  // toque e mouse (ponteiro): rolar a página na vertical continua funcionando (touch-pan-y)
+  const marcar = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setI(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))));
+  };
   const max = teto(Math.max(...serie.map((p) => Math.max(p.pageviews, p.visitantes)), 0));
   const x = (k: number) => (n > 1 ? (k / (n - 1)) * W : W / 2);
   const y = (v: number) => H - 6 - (v / max) * (H - 14);
@@ -58,10 +63,7 @@ export function Grafico({ serie, hoje }: { serie: PontoDia[]; hoje: string }) {
           ))}
         </div>
         <div className="relative min-w-0 flex-1">
-          <div className="relative h-[180px] sm:h-[220px]" onMouseLeave={() => setI(null)} onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setI(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))));
-          }}>
+          <div className="relative h-[180px] touch-pan-y sm:h-[220px]" onPointerLeave={() => setI(null)} onPointerDown={marcar} onPointerMove={marcar}>
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="size-full" role="img" aria-label={resumo}>
               {serie.map((p, k) => {
                 const d = diaSemana(p.dia);

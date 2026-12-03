@@ -346,6 +346,11 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
           </>
         }
       />}
+      {!usuario && (
+        <div className="lg:hidden">
+          <Aviso tom="info">O montador foi feito para o computador. No celular dá para olhar e salvar, mas posicionar peças é difícil.</Aviso>
+        </div>
+      )}
       {!usuario && avisos}
       {!usuario && !d.moveis.length && (
         <Aviso tom="info">

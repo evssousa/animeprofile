@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADMIN_NAV, adminAtivo, adminItem, adminNavVisivel } from "~/lib/admin-nav";
+import { ADMIN_NAV, adminAtivo, adminBottomNav, adminItem, adminNavVisivel, semBarra } from "~/lib/admin-nav";
 
 const todos = ADMIN_NAV.flatMap((g) => g.items);
 
@@ -35,5 +35,23 @@ describe("barra lateral do painel", () => {
     expect(adminAtivo("/admin/posts", painel)).toBe(false);
     expect(adminAtivo("/admin/posts/novo", adminItem("/admin/posts")!)).toBe(true);
     expect(adminItem("/admin/inexistente")).toBeNull();
+  });
+});
+
+describe("barra de baixo do painel no celular", () => {
+  const admin = adminNavVisivel(["admin"]);
+  it("tem 4 itens, todos existem (pronto) e começam por Painel e Posts", () => {
+    const b = adminBottomNav(admin);
+    expect(b).toHaveLength(4);
+    expect(b.every((i) => i.pronto)).toBe(true);
+    expect(b.slice(0, 3).map((i) => i.label)).toEqual(["Painel", "Posts", "Notícias IA"]);
+  });
+  it("quem não vê um item recebe o próximo da lista", () => {
+    const autor = adminBottomNav(adminNavVisivel(["author"]));
+    expect(autor.map((i) => i.label)).toEqual(["Posts"]); // autor só vê Posts e Mídias (Mídias ainda não está pronta)
+  });
+  it("some nos editores e continua nas listas", () => {
+    for (const p of ["/admin/posts/123", "/admin/posts/novo", "/admin/quizzes/abc", "/admin/quizzes/novo", "/admin/quarto/12", "/admin/quarto/novo", "/admin/users/9/blog/editor"]) expect(semBarra(p), p).toBe(true);
+    for (const p of ["/admin", "/admin/posts", "/admin/quizzes", "/admin/quarto", "/admin/quarto/modelos", "/admin/users", "/admin/users/9/blog", "/admin/blog"]) expect(semBarra(p), p).toBe(false);
   });
 });

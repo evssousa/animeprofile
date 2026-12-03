@@ -59,3 +59,7 @@ O resto (`core/`, `server/`, `client/`, `ui/*.tsx`) é igual em todos os sites: 
 - **País:** só existe se houver uma CDN que mande o cabeçalho de país. Na VPS com Coolify (Traefik direto, sem CDN)
   não há, então a 4ª dimensão é o **idioma do navegador**.
 - Mais de um processo Node: cada um tem o seu buffer; os totais somam certo no banco.
+
+## Mudança 2026-12-03 (celular)
+
+`ui/Grafico.tsx`: o gráfico de visitas por dia responde a toque (eventos de ponteiro em vez de mouse; `touch-pan-y` mantém a rolagem vertical). Ao copiar o módulo, leve este arquivo junto.

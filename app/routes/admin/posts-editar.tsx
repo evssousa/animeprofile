@@ -118,6 +118,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
   const [bibliotecaCapa, setBibliotecaCapa] = useState(false);
   const [erroImagem, setErroImagem] = useState<string | null>(null);
   const checklistRef = useRef<HTMLDivElement>(null);
+  const [aba, setAba] = useState<"texto" | "detalhes">("texto"); // celular: duas abas; no computador as duas colunas aparecem juntas
   const titulo = useRef<HTMLTextAreaElement>(null);
 
   const dirty = JSON.stringify(f) !== salvo.current;
@@ -222,7 +223,10 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
     const r = respSalvar.r;
     if (!r.ok) {
       setErro({ texto: r.erro, faltando: r.faltando, conflito: r.conflito });
-      if (r.faltando) checklistRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (r.faltando) {
+        setAba("detalhes");
+        setTimeout(() => checklistRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+      }
       return;
     }
     const novo: Formulario = { ...f, slug: r.slug, publicadoEm: r.publicadoEm ? paraCampo(r.publicadoEm) : f.publicadoEm, agendar: r.status === "scheduled" };
@@ -308,9 +312,17 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
         <p className="text-[0.8rem] text-ink-soft">{post ? (f.tipo === "article" ? "Editar artigo" : "Editar notícia") : f.tipo === "article" ? "Novo artigo" : "Nova notícia"} · Ctrl+S salva</p>
       </div>
 
+      <div role="tablist" aria-label="Partes do editor" className="mt-4 grid grid-cols-2 rounded-full border border-line bg-surface p-1 lg:hidden">
+        {(["texto", "detalhes"] as const).map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={aba === t} onClick={() => setAba(t)} className={`relative h-10 rounded-full text-[0.9rem] font-bold ${aba === t ? "bg-ink text-paper" : "text-ink-soft"}`}>
+            {t === "texto" ? "Texto" : "Detalhes"}
+          </button>
+        ))}
+      </div>
+
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ───────── coluna do texto ───────── */}
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className={`flex min-w-0 flex-col gap-4 ${aba === "texto" ? "" : "max-lg:hidden"}`}>
           <textarea data-grande ref={titulo} rows={1} value={f.titulo} onChange={(e) => setF((x) => ({ ...x, titulo: e.target.value }))} placeholder="Título da matéria" aria-label="Título" maxLength={300} className="w-full resize-none bg-transparent text-[1.9rem] leading-tight font-extrabold tracking-[-0.02em] placeholder:text-ink-soft/50 focus:outline-none" />
           <div className="flex flex-wrap items-center gap-2 text-[0.82rem] text-ink-soft">
             <span>{f.tipo === "article" ? "/artigos/" : "/noticias/"}</span>
@@ -366,7 +378,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
         </div>
 
         {/* ───────── lateral ───────── */}
-        <aside aria-label="Opções da matéria" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-10.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:rounded-[14px] lg:p-1 lg:-m-1 lg:[scrollbar-width:thin]">
+        <aside aria-label="Opções da matéria" className={`flex min-w-0 flex-col gap-4 ${aba === "detalhes" ? "" : "max-lg:hidden"} lg:sticky lg:top-20 lg:max-h-[calc(100dvh-10.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:rounded-[14px] lg:p-1 lg:-m-1 lg:[scrollbar-width:thin]`}>
           <Cartao titulo="Publicação" acao={<Selo tom={status === "published" ? "ok" : status === "scheduled" ? "aviso" : "neutro"}>{status === "published" ? "Publicado" : status === "scheduled" ? "Agendado" : "Rascunho"}</Selo>}>
             <div className="flex flex-col gap-3">
               <label className="block text-[0.8rem] font-semibold">
@@ -400,7 +412,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
             </div>
           </Cartao>
 
-          <div ref={checklistRef}>
+          <div ref={checklistRef} className="max-lg:order-first">
             <Cartao titulo="Para publicar">
               <ul className="flex flex-col gap-1.5 text-[0.85rem]">
                 {checklist.map((c) => {
