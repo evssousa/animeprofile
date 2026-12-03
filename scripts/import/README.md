@@ -18,7 +18,7 @@ Plano: [docs/plano-contas-fase2.md](../../docs/plano-contas-fase2.md).
 
 Nunca copiar o pacote ou o dump para o repositório (dados pessoais).
 
-## Limpeza (7 dias depois da última etapa: 2026-12-06)
+## Limpeza (✅ feita em 2026-12-03, antecipada pelo dono)
 
 Decisão do dono (2026-11-29): apagar o pacote e o dump da VPS 7 dias depois da importação. O `.backup` do PC continua.
 O relatório (`/admin/importacao?aba=relatorio`), o log e os conflitos ficam no banco e continuam visíveis.
@@ -30,3 +30,5 @@ O relatório (`/admin/importacao?aba=relatorio`), o log e os conflitos ficam no 
    - tirar a variável `IMPORT_DIR` (uuid `xevxp7e4zlcgogyhlwdt2xwh`): `DELETE /api/v1/applications/<app>/envs/<uuid>`;
    - deploy.
 3. Conferir: `/admin/importacao` mostra "Pacote apagado" e o Relatório continua com todas as etapas "Conferida".
+
+Feito em 2026-12-03: pacote, volume, `IMPORT_DIR` e os arquivos da migração em `/root/migracao` e `projetos/_migracao` apagados; deploy ok. A única imagem do pacote sem cópia em outro lugar (`ano_novo_otaku.png`) foi salva em `C:/Users/evsli/animeprofile-backup/do-pacote/`. Falta o dono abrir `/admin/importacao` e confirmar o item 3.

@@ -87,7 +87,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 6 | **Virada parcial (sem contas) em 4 dias:** backup completo do Lovable Cloud, imagens no `/media`, páginas das contas honestas, ensaio e DNS ([plano](plano-virada-parcial.md)) | 🔄 urgente. **Dia 1 (15/11) feito:** backup do banco validado, storage inteiro baixado (6.757 arquivos), 2.436 imagens no `/media`, páginas das contas, faixa, `/site-novo`, redirects, arquivos públicos, Mercado Pago/descadastro guardados, conferência de 1.898 endereços com zero falhas, cache de 60 s para a CDN. Faltam o ensaio e a DNS (dias 2 e 3). Site antigo sai do ar no fim do dia 4 (18/11) |
 | 6 | Importação das contas e da economia a partir do dump de **15/11** (`animeprofile_261115.backup`; o dump final foi dispensado), em fases (A robô, B contas, C perfil e comentar, D economia, E figurinhas e missões, F resto) | ⏳ **prioridade agora (2026-11-29):** importação completa (B a F, só dados, sem login) planejada na Parte A do [plano-contas-fase2.md](plano-contas-fase2.md): 7 entregas, migrations 016–021, tela `/admin/importacao` |
 | 5 | Google Analytics 4 com banner de consentimento por categoria (Estatística x Anúncios), módulo `app/analytics/` para os outros 3 sites ([plano](plano-google-analytics.md)) | ✅ no ar em 2026-11-26 (ID `G-GFBZ97L4WX`, módulo `app/analytics/`, banner em 2 camadas, textos legais novos); falta conferir no DebugView e levar para os outros 3 sites |
-| 6 | Migração da Hostinger (Cloud Startup) para a VPS com Coolify, no módulo do criasite ([plano](plano-vps.md)) | ✅ no ar na VPS desde 2026-11-26 ([deploy-vps.md](deploy-vps.md)); site antigo apagado; 24 h conferidas em 2026-11-27; falta o de 7 dias |
+| 6 | Migração da Hostinger (Cloud Startup) para a VPS com Coolify, no módulo do criasite ([plano](plano-vps.md)) | ✅ no ar na VPS desde 2026-11-26 ([deploy-vps.md](deploy-vps.md)); site antigo apagado; 24 h conferidas em 2026-11-27; 7 dias concluídos em 2026-12-03 |
 
 ## Onde paramos
 
@@ -196,7 +196,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   fechado, com prévia no painel (item acima); abre ao público com a Parte B.
 - **Importação dos usuários: FEITA em 2026-11-29** (as 5 etapas importadas na produção pelo dono e conferidas pelo
   relatório: 15.005 linhas do antigo, 14.576 gravadas, 330 puladas de propósito, 99 de contas que já não existiam; nenhuma
-  tabela com diferença). **Única pendência: a limpeza da VPS em 2026-12-06** (procedimento em
+  tabela com diferença). Limpeza da VPS feita em 2026-12-03, antecipada pelo dono (procedimento em
   [scripts/import/README.md](../scripts/import/README.md), "Limpeza"). Login continua fechado até todos os menus e telas
   estarem 100% (Parte B do plano). Histórico das entregas abaixo.
 - **(Histórico) importação completa dos usuários (Parte A do [plano-contas-fase2.md](plano-contas-fase2.md)).**
@@ -257,7 +257,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   **Entrega 7 feita em 2026-11-29:** aba **Relatório** em `/admin/importacao` (`app/server/importacao/relatorio.server.ts`):
   por etapa e tabela, do antigo x gravadas x puladas x sem conta x no banco agora, com selo "Conferida"; lê só o banco,
   então continua depois de apagar o pacote (a tela passa a dizer "Pacote apagado"). A etapa Arquivo não existe mais
-  (limpeza de 2026-11-29). Limpeza da VPS marcada para 2026-12-06.
+  (limpeza de 2026-11-29). Limpeza da VPS feita em 2026-12-03.
   Testes no Windows: rodar o Vitest a partir de `C:\` maiúsculo (com `c:\` minúsculo ele falha com "reading 'config'").
 - **Depois (Parte B do mesmo plano), quando todos os menus e telas estiverem 100%:** ações na tela Usuários, login de todos,
   e-mails, perfil, abertura, cadastro novo + Segurança, Google.
@@ -408,7 +408,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    Fica para depois da virada do domínio; reaproveitar o que o criasite (piloto) fizer.
 6. **Depois da VPS ([plano-vps.md](plano-vps.md), passo 19):** 24 h ✅ conferidas em 2026-11-27 (8 matérias em 24 h com imagem em
    `/media/robo`, `publicar-agendados` e `limpeza` ok, backup das 06:30 UTC com o banco, visitas contando). Na 1ª segunda (30/11), `agenda-semanal` e
-   `metricas-semanal`; aos 7 dias (2026-12-03), TTL 3600, tirar o domínio temporário e apagar o dump e o `.env` de `/root/migracao`.
+   `metricas-semanal`; ✅ 7 dias feitos em 2026-12-03: TTL 3600, domínio temporário removido, dump e `.env` de `/root/migracao` apagados.
    Depois, a tela Artigos com IA (migration 016, colada no chat).
 7. **Google Analytics:** no ar desde 2026-11-26 ([app/analytics/README.md](../app/analytics/README.md)). Conferir no DebugView
    (`?ga_debug=1`) 1 page_view por página, a busca (`view_search_results`; se não vier, passo 12b do plano), `quiz_complete` e
@@ -440,7 +440,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   fotos"** (depois do "Atualizar kit" dos móveis) e esperar. Dizer o que ajustar no visual novo.
 - **Importação dos usuários ([plano-contas-fase2.md](plano-contas-fase2.md), Parte A):** nada pendente (as 5 etapas
   foram importadas). Se quiser, conferir a aba **Relatório** em `/admin/importacao` e algumas fichas em `/admin/users`.
-  Em 2026-12-06 o Claude apaga o pacote da VPS (o `.backup` do seu PC fica).
+  O pacote da VPS foi apagado em 2026-12-03 (o `.backup` do seu PC fica).
 - **Quarto otaku, entregas 1 a 3:** em `/admin/quarto`, "Importar kit" nas abas **Móveis** e **Roupas e acessórios** (esperar as
   miniaturas de cada uma). No **Provador**, vestir e salvar o boneco. No **Quarto de teste**: decorar (cama, tapete de sakura sob o
   kotatsu, pôster e janela na parede, tentar sobrepor e ver o vermelho), salvar e recarregar; em **Passear**, clicar no chão (anda

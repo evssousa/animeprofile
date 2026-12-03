@@ -10,7 +10,7 @@ A VPS é a mesma do criasite, do respawnou e do vibecoin (base em `criasite/docs
 | Painel | Coolify 4 em `https://painel.criasite.app`. Acesso de emergência: SSH root só por chave (`~/.ssh/criasite_vps`) |
 | App | projeto `animeprofile` (uuid `tmztf7cm03hse0xiunvgiirl`) → app `animeprofile` (uuid **`5yepytlhxqhfz9wsi4beomjb`**), build pelo `Dockerfile` da raiz, porta 3000, healthcheck `/robots.txt`, limite 1024 MB |
 | Deploy | **auto-deploy a cada push** na `main` (GitHub App `coolify-sites-evssousa`) |
-| Domínios | `https://animeprofile.com.br` (principal), `https://www.animeprofile.com.br` (301 para o principal), `https://animeprofile.189-24-17-85.sslip.io` (ensaio, com noindex; tirar depois de 7 dias) |
+| Domínios | `https://animeprofile.com.br` (principal), `https://www.animeprofile.com.br` (301 para o principal) (o endereço temporário de ensaio saiu em 2026-12-03) |
 | SSL | Let's Encrypt pelo Traefik do Coolify, renovação automática |
 | CDN | **nenhuma** (o Traefik não guarda cache; segura a carga o cache em memória do app). Reavaliar Cloudflare grátis se a CPU passar de 70% ou o TTFB de 0,8 s (exige trocar os nameservers, inclusive do e-mail) |
 | Banco | MariaDB 11.8 compartilhado `mariadb-sites` (container `djg6eojhrivnayhax7ohoszd`, projeto `bancos`), banco e usuário `animeprofile`; `DB_HOST` = nome interno do serviço; sem porta pública. Migrations rodam a cada início do app |
