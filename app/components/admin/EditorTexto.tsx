@@ -275,12 +275,14 @@ function limparColado(html: string): string {
     .replace(/\sclass="[^"]*"/gi, "");
 }
 
-type Props = { value: string; onChange: (html: string) => void; onEnviarImagem: (arquivo: File) => Promise<string | null>; desabilitado?: boolean };
+/** `modo="usuario"` (editor do blog): sem YouTube, card de anime, spoiler, "Ver HTML" nem biblioteca de mídias. */
+type Props = { value: string; onChange: (html: string) => void; onEnviarImagem: (arquivo: File) => Promise<string | null>; desabilitado?: boolean; modo?: "painel" | "usuario"; placeholder?: string };
 
 const botao = (ativo: boolean) => `grid size-11 shrink-0 place-items-center rounded-lg text-ink-soft hover:bg-sunken hover:text-ink sm:size-9 ${ativo ? "bg-brand-soft !text-brand dark:!text-glow" : ""}`;
 const divisor = <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />;
 
-export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: Props) {
+export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado, modo = "painel", placeholder }: Props) {
+  const usuario = modo === "usuario";
   const [verHtml, setVerHtml] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [animeAberto, setAnimeAberto] = useState(false);
@@ -296,14 +298,12 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: true } }),
       Figura,
-      CardAnime,
-      Spoiler,
-      Youtube.configure({ controls: true, nocookie: true, HTMLAttributes: { class: "w-full aspect-video rounded-xl" } }),
-      Placeholder.configure({ placeholder: "Escreva a matéria aqui…" }),
+      ...(usuario ? [] : [CardAnime, Spoiler, Youtube.configure({ controls: true, nocookie: true, HTMLAttributes: { class: "w-full aspect-video rounded-xl" } })]),
+      Placeholder.configure({ placeholder: placeholder ?? "Escreva a matéria aqui…" }),
     ],
     content: value || "",
     editorProps: {
-      attributes: { class: "prose-ap min-h-[420px] px-4 py-3 focus:outline-none", "aria-label": "Texto da matéria" },
+      attributes: { class: "prose-ap min-h-[420px] px-4 py-3 focus:outline-none", "aria-label": usuario ? "Texto do post" : "Texto da matéria" },
       transformPastedHTML: limparColado,
       handlePaste(_view, event) {
         const itens = event.clipboardData?.items;
@@ -320,7 +320,7 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
           }
         }
         const texto = event.clipboardData?.getData("text/plain")?.trim();
-        if (texto && YT_RE.test(texto)) {
+        if (!usuario && texto && YT_RE.test(texto)) {
           event.preventDefault();
           editorRef.current?.chain().focus().setYoutubeVideo({ src: texto }).run();
           return true;
@@ -384,7 +384,7 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
 
   return (
     <div className="rounded-xl border border-line bg-surface">
-      <div role="toolbar" aria-label="Formatação" className="sticky top-14 z-10 flex flex-wrap items-center gap-x-0.5 gap-y-1 rounded-t-xl border-b border-line bg-surface/95 px-2 py-1.5 backdrop-blur">
+      <div role="toolbar" aria-label="Formatação" className={`sticky ${usuario ? "top-[116px]" : "top-14"} z-10 flex flex-wrap items-center gap-x-0.5 gap-y-1 rounded-t-xl border-b border-line bg-surface/95 px-2 py-1.5 backdrop-blur`}>
         <button type="button" className={botao(false)} onClick={() => c().undo().run()} title="Desfazer" aria-label="Desfazer"><Undo className="size-4" aria-hidden /></button>
         <button type="button" className={botao(false)} onClick={() => c().redo().run()} title="Refazer" aria-label="Refazer"><Redo className="size-4" aria-hidden /></button>
         {divisor}
@@ -405,7 +405,7 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
         <button type="button" className={botao(false)} onClick={() => arquivo.current?.click()} disabled={enviando} title="Enviar imagem" aria-label="Enviar imagem">
           {enviando ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ImageIcon className="size-4" aria-hidden />}
         </button>
-        <button type="button" className={botao(false)} onClick={() => setBibliotecaAberta(true)} title="Imagem da biblioteca (já usada no site)" aria-label="Imagem da biblioteca"><Images className="size-4" aria-hidden /></button>
+        {!usuario && <button type="button" className={botao(false)} onClick={() => setBibliotecaAberta(true)} title="Imagem da biblioteca (já usada no site)" aria-label="Imagem da biblioteca"><Images className="size-4" aria-hidden /></button>}
         {editor.isActive("figura") && (
           <>
             {divisor}
@@ -416,11 +416,15 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
             {divisor}
           </>
         )}
-        <button type="button" className={botao(false)} onClick={video} title="Vídeo do YouTube" aria-label="Vídeo do YouTube"><Video className="size-4" aria-hidden /></button>
-        <button type="button" className={botao(false)} onClick={() => setAnimeAberto(true)} title="Card de anime (leva para a página do anime)" aria-label="Card de anime"><Clapperboard className="size-4" aria-hidden /></button>
-        <button type="button" className={botao(editor.isActive("spoiler"))} onClick={() => (editor.isActive("spoiler") ? c().lift("spoiler").run() : c().wrapIn("spoiler").run())} title="Esconder trecho com spoiler (selecione os parágrafos)" aria-label="Spoiler"><EyeOff className="size-4" aria-hidden /></button>
-        {divisor}
-        <button type="button" className={botao(verHtml)} onClick={() => setVerHtml((v) => !v)} title="Ver o HTML" aria-label="Ver o HTML" aria-pressed={verHtml}><Code2 className="size-4" aria-hidden /></button>
+        {!usuario && (
+          <>
+            <button type="button" className={botao(false)} onClick={video} title="Vídeo do YouTube" aria-label="Vídeo do YouTube"><Video className="size-4" aria-hidden /></button>
+            <button type="button" className={botao(false)} onClick={() => setAnimeAberto(true)} title="Card de anime (leva para a página do anime)" aria-label="Card de anime"><Clapperboard className="size-4" aria-hidden /></button>
+            <button type="button" className={botao(editor.isActive("spoiler"))} onClick={() => (editor.isActive("spoiler") ? c().lift("spoiler").run() : c().wrapIn("spoiler").run())} title="Esconder trecho com spoiler (selecione os parágrafos)" aria-label="Spoiler"><EyeOff className="size-4" aria-hidden /></button>
+            {divisor}
+            <button type="button" className={botao(verHtml)} onClick={() => setVerHtml((v) => !v)} title="Ver o HTML" aria-label="Ver o HTML" aria-pressed={verHtml}><Code2 className="size-4" aria-hidden /></button>
+          </>
+        )}
         <input
           ref={arquivo}
           type="file"
@@ -433,7 +437,7 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
           }}
         />
       </div>
-      {verHtml ? (
+      {verHtml && !usuario ? (
         <textarea
           aria-label="HTML da matéria"
           spellCheck={false}
@@ -444,6 +448,7 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
       ) : (
         <EditorContent editor={editor} />
       )}
+      {!usuario && (
       <BibliotecaMidias
         aberto={bibliotecaAberta}
         titulo="Inserir imagem da biblioteca"
@@ -453,14 +458,15 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado }: P
           setBibliotecaAberta(false);
         }}
       />
-      <DialogoAnime
+      )}
+      {!usuario && <DialogoAnime
         aberto={animeAberto}
         onFechar={() => setAnimeAberto(false)}
         onEscolher={(a) => {
           editor.chain().focus().insertContent({ type: "cardAnime", attrs: { id: a.id, title: a.titulo, cover: a.capa } }).run();
           setAnimeAberto(false);
         }}
-      />
+      />}
     </div>
   );
 }

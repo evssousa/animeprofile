@@ -1,7 +1,7 @@
 // Lista do blog da comunidade (/blog). Busca ?q=, ordem ?ordem=populares|comentados, paginação ?pagina=N.
 import { AdSlot } from "~/components/ads/AdSlot";
 import { Form, Link } from "react-router";
-import { Rss, Search } from "lucide-react";
+import { PenSquare, Rss, Search } from "lucide-react";
 import type { Route } from "./+types/blog-list";
 import { BlogRow } from "~/components/blog";
 import { PageHeader } from "~/components/PageHeader";
@@ -48,9 +48,18 @@ export default function BlogList({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <PageHeader label="Blog da comunidade" title="Onde a sua voz ganha vida" intro="Opiniões, listas e textos pessoais de quem vive o universo otaku.">
-        <a href="/blog/rss.xml" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2 text-[0.88rem] font-semibold text-white hover:bg-white/20">
-          <Rss className="size-4" aria-hidden /> RSS do blog
-        </a>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {/* só aparecem para quem está logado (o HTML é igual para todos; o CSS mostra com data-logado) */}
+          <Link to="/blog/editor" className="hidden h-11 items-center gap-2 rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:bg-[#a92c23] logado:inline-flex!">
+            <PenSquare className="size-4" aria-hidden /> Escrever post
+          </Link>
+          <Link to="/blog/dashboard" className="hidden text-white/80 underline logado:inline!">
+            Meu blog
+          </Link>
+          <a href="/blog/rss.xml" className="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2 text-[0.88rem] font-semibold text-white hover:bg-white/20">
+            <Rss className="size-4" aria-hidden /> RSS do blog
+          </a>
+        </div>
       </PageHeader>
       <div className="mx-auto grid max-w-[1328px] gap-10 px-4 py-10 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-14">
         <section aria-label="Posts" className="flex min-w-0 flex-col gap-6">

@@ -3,6 +3,7 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
+import { executarAcaoBlog } from "~/server/blog/autoria-acoes.server";
 import { apagar, carregarParaEditar, limparHtmlDoPost, meusPosts, numerosDoAutor, publicar, salvar, voltarParaRascunho } from "~/server/blog/autoria.server";
 import { getBlogPost, listBlogPosts } from "~/server/blog/blog.server";
 import { blogRss, sitemapBlog } from "~/server/seo/feeds.server";
@@ -191,5 +192,26 @@ describe("rascunho e publicação", () => {
     expect(ultimo).toMatchObject({ ok: false, erro: expect.stringContaining("30") });
     const [n] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM blog_posts WHERE author_id = ? AND status = 'draft'", [BETO]);
     expect(Number(n.n)).toBe(30);
+  });
+});
+
+describe("ações do formulário (executarAcaoBlog)", () => {
+  const form = (o: Record<string, string>) => {
+    const f = new FormData();
+    for (const [k, v] of Object.entries(o)) f.set(k, v);
+    return f;
+  };
+  it("salvar, publicar e apagar pelo formulário; recusa dado ruim e ação desconhecida", async () => {
+    const t = new Date("2026-12-10T12:00:00Z");
+    await exec("DELETE FROM blog_posts WHERE author_id = ? AND status = 'draft'", [BETO]); // o teste anterior encheu os 30 rascunhos
+    const s = await executarAcaoBlog(BETO, form({ intent: "salvar", version: "", dados: JSON.stringify({ titulo: "Texto pelo formulário completo", html: texto(), categoria: "lista", tags: ["a1"] }) }), t);
+    expect(s).toMatchObject({ ok: true, status: "draft" });
+    if (!("id" in s)) return;
+    expect(await executarAcaoBlog(BETO, form({ intent: "publicar", id: s.id, version: String(s.version) }), t)).toMatchObject({ ok: true, status: "published" });
+    expect(await executarAcaoBlog(BETO, form({ intent: "salvar", dados: "{não é json" }), t)).toMatchObject({ ok: false });
+    expect(await executarAcaoBlog(BETO, form({ intent: "salvar", dados: JSON.stringify({ titulo: "x", html: "x".repeat(400_001) }) }), t)).toMatchObject({ ok: false });
+    expect(await executarAcaoBlog(BETO, form({ intent: "voar" }), t)).toMatchObject({ ok: false });
+    expect(await executarAcaoBlog(ANA, form({ intent: "apagar", id: s.id }), t)).toMatchObject({ ok: false }); // outro dono
+    expect(await executarAcaoBlog(BETO, form({ intent: "apagar", id: s.id }), t)).toMatchObject({ ok: true, apagado: true });
   });
 });

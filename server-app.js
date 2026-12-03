@@ -51,7 +51,7 @@ async function main() {
   // Painel, contas, o quarto otaku (lê a sessão) e rotas internas nunca entram no Google nem em cache compartilhado.
   // Inclui os endereços ".data" (o que o navegador pede ao navegar por clique, ex. /admin.data), que o prefixo sozinho não pega.
   app.use((req, res, next) => {
-    if (/^\/(admin|api|login|sair|quarto)(\.data)?(\/|$)/.test(req.path)) {
+    if (/^\/(admin|api|login|sair|quarto|blog\/(editor|dashboard|imagem))(\.data)?(\/|$)/.test(req.path)) {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
       // Exceção: o topo do site pede estes dois endereços públicos (iguais para todos); eles mesmos definem o cache.
       if (!/^\/api\/(sugestoes|agora)$/.test(req.path)) res.setHeader("Cache-Control", "no-store");

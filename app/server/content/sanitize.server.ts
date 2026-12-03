@@ -44,7 +44,7 @@ export function readingMinutes(html: string): number {
 /** Limpeza do HTML gerado a partir do Markdown de usuários (blog): mais restrita que a das matérias. */
 export function sanitizeUserHtml(html: string): string {
   return sanitizeHtml(html, {
-    allowedTags: ["p", "br", "hr", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s", "del", "blockquote", "code", "pre", "ul", "ol", "li", "a", "img", "table", "thead", "tbody", "tr", "th", "td"],
+    allowedTags: ["p", "br", "hr", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s", "del", "blockquote", "code", "pre", "ul", "ol", "li", "a", "img", "figure", "figcaption", "table", "thead", "tbody", "tr", "th", "td"],
     allowedAttributes: { a: ["href", "title", "target", "rel"], img: ["src", "alt", "title", "loading"] },
     allowedSchemes: ["https", "http", "mailto"],
     allowedSchemesByTag: { img: ["https"] },

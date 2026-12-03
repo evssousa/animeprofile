@@ -3,7 +3,7 @@
 import { Link } from "react-router";
 import { Eye, UserRound } from "lucide-react";
 
-export function FaixaPrevia({ usuario, atual }: { usuario: { id: string; nome: string; username: string | null; avatarUrl: string | null }; atual: "quarto" | "avatar" }) {
+export function FaixaPrevia({ usuario, atual }: { usuario: { id: string; nome: string; username: string | null; avatarUrl: string | null }; atual: "quarto" | "avatar" | "blog" }) {
   const base = `/admin/users/${usuario.id}`;
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-warn/40 bg-warn/10 px-4 py-3 text-[0.9rem]">
@@ -21,6 +21,8 @@ export function FaixaPrevia({ usuario, atual }: { usuario: { id: string; nome: s
         {atual === "quarto" ? <span className="text-ink-soft">Quarto</span> : <Link to={`${base}/quarto`} className="hover:underline">Quarto</Link>}
         <span aria-hidden>·</span>
         {atual === "avatar" ? <span className="text-ink-soft">Avatar</span> : <Link to={`${base}/avatar`} className="hover:underline">Avatar</Link>}
+        <span aria-hidden>·</span>
+        {atual === "blog" ? <span className="text-ink-soft">Blog</span> : <Link to={`${base}/blog`} className="hover:underline">Blog</Link>}
         <span aria-hidden>·</span>
         <Link to={base} className="hover:underline">← Voltar à ficha</Link>
       </nav>

@@ -52,7 +52,7 @@ export const NAV: NavGroup[] = [
     label: "Comunidade",
     items: [
       { label: "Feed", to: "/feed", icon: MessagesSquare, soon: true, auth: true },
-      { label: "Blog", to: "/blog", icon: PenSquare, auth: true },
+      { label: "Blog", to: "/blog", icon: PenSquare },
     ],
   },
   {
@@ -127,7 +127,7 @@ export const FOOTER_LINKS: NavGroup[] = [
     label: "Comunidade",
     items: [
       { label: "Feed", to: "/feed", icon: MessagesSquare, auth: true },
-      { label: "Blog", to: "/blog", icon: PenSquare, auth: true },
+      { label: "Blog", to: "/blog", icon: PenSquare },
       { label: "Ranking", to: "/ranking", icon: Trophy, auth: true },
       { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true },
     ],

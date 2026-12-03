@@ -111,21 +111,21 @@ export type AbaBlog = "publicados" | "rascunhos" | "escondidos";
 
 export type PostDoAutor = {
   id: string; titulo: string; slug: string; capaUrl: string | null; status: "draft" | "published"; publishedAt: string | null; updatedAt: string;
-  hiddenAt: string | null; hiddenReason: string | null; leituras: number; curtidas: number; comentarios: number; promovido: boolean;
+  hiddenAt: string | null; hiddenReason: string | null; leituras: number; curtidas: number; comentarios: number; promovido: boolean; version: number;
 };
 
 /** Posts do autor numa aba do "Meu blog" (mais recentes primeiro). */
 export async function meusPosts(userId: string, aba: AbaBlog): Promise<PostDoAutor[]> {
   const filtro = aba === "publicados" ? "status = 'published' AND hidden_at IS NULL" : aba === "rascunhos" ? "status = 'draft'" : "hidden_at IS NOT NULL";
   const rows = await query<RowDataPacket>(
-    `SELECT id, slug, title, cover_url, status, published_at, updated_at, hidden_at, hidden_reason, views_count, likes_count, claps_count, comments_count, promoted_post_id
+    `SELECT id, slug, title, cover_url, status, version, published_at, updated_at, hidden_at, hidden_reason, views_count, likes_count, claps_count, comments_count, promoted_post_id
      FROM blog_posts WHERE author_id = ? AND ${filtro} ORDER BY COALESCE(published_at, updated_at) DESC, id DESC LIMIT 200`,
     [userId],
   );
   return rows.map((r) => ({
     id: r.id, titulo: r.title, slug: r.slug, capaUrl: r.cover_url, status: r.status === "published" ? "published" : "draft", publishedAt: iso(r.published_at) ?? null,
     updatedAt: iso(r.updated_at) ?? "", hiddenAt: iso(r.hidden_at) ?? null, hiddenReason: r.hidden_reason, leituras: Number(r.views_count), curtidas: Number(r.likes_count) + Number(r.claps_count),
-    comentarios: Number(r.comments_count), promovido: Boolean(r.promoted_post_id),
+    comentarios: Number(r.comments_count), promovido: Boolean(r.promoted_post_id), version: Number(r.version),
   }));
 }
 

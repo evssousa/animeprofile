@@ -475,6 +475,13 @@ Antes de cada push: `npm run build` (loaders usam `routePath`) e `npm test` roda
 20. Botão "Escrever" no `PageHeader` do `/blog` e "Meu blog" no menu do usuário, ambos pelo marcador de logado
     (`<span>` no HTML do servidor, `NavLink` depois de montar, como em `plano-menus-logado.md` D1.3).
 
+> **Feita em 2026-12-03:** passos 15 a 20 (o 20 sem o item "Meu blog" no menu do usuário, que hoje só existe para o admin). `EditorTexto modo="usuario"`,
+> `EditorBlog.tsx` e `MeuBlog.tsx` (`app/components/blog/autor/`), `autoria-acoes.server.ts`, rotas `/blog/editor` e `/blog/dashboard` (mostram o "volta em breve"
+> até o login abrir), prévia `/admin/users/:id/blog` e `/admin/users/:id/blog/editor`, `no-store` no `server-app.js`, botão "Escrever post" e "Meu blog" (só logado)
+> no `/blog`, e o item "Blog" do menu agora é público (decisão 3). **Não feitos nesta fatia:** `ChecklistPublicar`, `CampoTags` e `ZonaCapa` ficaram dentro do
+> `EditorBlog` (um arquivo só), as sugestões de tags e o cartão "Blog" na ficha do usuário. **Não testado no navegador** (sem sessão de admin aqui): só render no
+> servidor (`tests/blog-autor-ui.test.tsx`), ações no banco e build.
+
 ### Fatia E — moderação `/admin/blog` (M)
 
 21. `app/server/admin/blog-admin.server.ts`: `listarBlogAdmin(filtros)`, `numerosBlogAdmin()`, `esconder`, `reexibir`,
