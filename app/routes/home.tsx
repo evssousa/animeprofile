@@ -210,7 +210,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <ul className="flex flex-wrap gap-2.5">
                   {tags.map((t) => (
                     <li key={t.slug}>
-                      <Link to={`/tag/${t.slug}`} className="inline-block rounded-full border border-line bg-surface px-4 py-2 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
+                      <Link to={`/tag/${t.slug}`} className="inline-block rounded-full border border-line bg-surface px-4 py-2.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
                         #{t.name}
                       </Link>
                     </li>

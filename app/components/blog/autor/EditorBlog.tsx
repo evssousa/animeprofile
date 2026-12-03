@@ -3,7 +3,7 @@
 // docs/plano-blog-usuarios.md, seção 3.4.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
-import { ArrowLeft, CheckCircle2, Circle, ImagePlus, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, Eye, ImagePlus, RefreshCw, X } from "lucide-react";
 import { Aviso, Botao, Confirmar } from "~/components/admin/ui";
 import { CATEGORIAS_BLOG, REGRAS, conferirPost, contarPalavras, normalizarTag, qualidade, slugDoTexto, tagsLimpas } from "~/lib/blog-regras";
 import { blogUrl } from "~/lib/blog";
@@ -252,22 +252,16 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
         <Link to={voltarHref} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Meu blog
         </Link>
-        <p aria-live="polite" className={`ml-auto hidden text-[0.82rem] sm:block ${estado === "erro" ? "font-semibold text-brand dark:text-glow" : "text-ink-soft"}`}>
-          {estado === "salvando" && <span className="mr-1.5 inline-block size-2 rounded-full bg-info align-middle motion-safe:animate-pulse" aria-hidden />}
-          {textoEstado}
-          {estado === "erro" && (
-            <button type="button" onClick={() => void salvar()} className="ml-2 underline">
-              Tentar de novo
-            </button>
-          )}
-        </p>
+        <div className="ml-auto hidden sm:block" />
         <div className="ml-auto flex items-center gap-2 sm:ml-0">
-          <Botao variante="secundario" onClick={() => setPrevia(true)} disabled={!titulo.trim() && !html.trim()}>
-            Pré-visualizar
+          <Botao variante="secundario" onClick={() => setPrevia(true)} disabled={!titulo.trim() && !html.trim()} aria-label="Pré-visualizar">
+            <Eye className="size-4 sm:hidden" aria-hidden />
+            <span className="hidden sm:inline">Pré-visualizar</span>
           </Botao>
           {publicado ? (
             <Botao variante="primario" onClick={() => void salvar()} disabled={estado === "salvando" || bloqueios.length > 0} title={faltaTexto ? `Falta: ${faltaTexto}` : undefined}>
-              Salvar alterações
+              <span className="sm:hidden">Salvar</span>
+              <span className="hidden sm:inline">Salvar alterações</span>
             </Botao>
           ) : (
             <Botao variante="primario" onClick={() => void publicar()} disabled={estado === "salvando" || bloqueios.length > 0} title={faltaTexto ? `Falta: ${faltaTexto}` : undefined}>
@@ -276,6 +270,15 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
           )}
         </div>
       </div>
+      <p aria-live="polite" className={`mx-auto max-w-[1180px] px-4 pb-2 text-[0.8rem] sm:px-8 sm:text-[0.82rem] ${estado === "erro" ? "font-semibold text-brand dark:text-glow" : "text-ink-soft"}`}>
+        {estado === "salvando" && <span className="mr-1.5 inline-block size-2 rounded-full bg-info align-middle motion-safe:animate-pulse" aria-hidden />}
+        {textoEstado}
+        {estado === "erro" && (
+          <button type="button" onClick={() => void salvar()} className="ml-2 inline-flex min-h-11 items-center underline sm:min-h-0">
+            Tentar de novo
+          </button>
+        )}
+      </p>
     </div>
   );
 
@@ -347,6 +350,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
             </label>
             <textarea
               id="blog-titulo"
+              data-grande
               ref={tituloRef}
               rows={1}
               value={titulo}
@@ -363,6 +367,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
             </label>
             <textarea
               id="blog-resumo"
+              data-grande
               ref={resumoRef}
               rows={2}
               value={resumo}

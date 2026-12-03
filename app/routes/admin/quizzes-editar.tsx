@@ -453,7 +453,8 @@ export default function EditarQuiz({ loaderData: d }: Route.ComponentProps) {
         </div>
 
         {/* ───────── lateral ───────── */}
-        <aside aria-label="Situação do quiz" className="hidden flex-col gap-4 lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100dvh-10.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain">
+        <aside aria-label="Situação do quiz" className="order-first flex flex-col gap-4 lg:sticky lg:top-20 lg:order-none lg:max-h-[calc(100dvh-10.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain">
+          <div id="quiz-para-publicar" className="scroll-mt-20">
           <Cartao titulo="Para publicar">
             {falta.length === 0 ? (
               <p className="flex items-center gap-2 text-[0.88rem] text-ok">
@@ -469,6 +470,7 @@ export default function EditarQuiz({ loaderData: d }: Route.ComponentProps) {
               </ul>
             )}
           </Cartao>
+          </div>
           <Cartao titulo="Resumo">
             <p className="text-[0.88rem] text-ink-soft">
               {f.data.questions.length} perguntas · {f.data.results.length} resultados
@@ -481,7 +483,12 @@ export default function EditarQuiz({ loaderData: d }: Route.ComponentProps) {
 
       {/* ───────── barra de ações ───────── */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-end gap-2 px-4 py-3">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-end gap-2 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          {falta.length > 0 && (
+            <button type="button" onClick={() => document.getElementById("quiz-para-publicar")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="mr-auto inline-flex min-h-11 items-center text-[0.85rem] font-semibold text-warn underline sm:hidden">
+              Falta {falta.length}
+            </button>
+          )}
           {q ? (
             <Botao href={`/admin/quizzes/${q.id}/testar`} icone={Play} className="!h-10" title={sujo ? "Testa a versão salva: salve antes para testar as mudanças" : "Jogar como o visitante, sem contar partida"}>
               Testar{sujo ? " (versão salva)" : ""}

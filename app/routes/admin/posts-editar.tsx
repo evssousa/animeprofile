@@ -300,7 +300,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
   const autoresOpcoes = post?.autorId && !opcoes.autores.some((a) => a.id === post.autorId) ? [...opcoes.autores, { id: post.autorId, nome: post.autor ?? "Autor", ia: false }] : opcoes.autores;
 
   return (
-    <div className="pb-28">
+    <div className="pb-36 sm:pb-28">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link to="/admin/posts" className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Posts
@@ -311,7 +311,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ───────── coluna do texto ───────── */}
         <div className="flex min-w-0 flex-col gap-4">
-          <textarea ref={titulo} rows={1} value={f.titulo} onChange={(e) => setF((x) => ({ ...x, titulo: e.target.value }))} placeholder="Título da matéria" aria-label="Título" maxLength={300} className="w-full resize-none bg-transparent text-[1.9rem] leading-tight font-extrabold tracking-[-0.02em] placeholder:text-ink-soft/50 focus:outline-none" />
+          <textarea data-grande ref={titulo} rows={1} value={f.titulo} onChange={(e) => setF((x) => ({ ...x, titulo: e.target.value }))} placeholder="Título da matéria" aria-label="Título" maxLength={300} className="w-full resize-none bg-transparent text-[1.9rem] leading-tight font-extrabold tracking-[-0.02em] placeholder:text-ink-soft/50 focus:outline-none" />
           <div className="flex flex-wrap items-center gap-2 text-[0.82rem] text-ink-soft">
             <span>{f.tipo === "article" ? "/artigos/" : "/noticias/"}</span>
             {travarSlug ? (
@@ -382,7 +382,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
                 <span className="text-[0.8rem] font-semibold">Tipo</span>
                 <div className="mt-1 flex gap-1" role="group" aria-label="Tipo">
                   {(["news", "article"] as const).map((t) => (
-                    <button key={t} type="button" disabled={status !== "draft" || jaPublicado} onClick={() => setF((x) => ({ ...x, tipo: t, categoriaIds: [] }))} aria-pressed={f.tipo === t} className={`h-9 flex-1 rounded-full border text-[0.85rem] font-semibold disabled:opacity-60 ${f.tipo === t ? "border-brand bg-brand-soft text-brand dark:text-glow" : "border-line hover:bg-sunken"}`}>
+                    <button key={t} type="button" disabled={status !== "draft" || jaPublicado} onClick={() => setF((x) => ({ ...x, tipo: t, categoriaIds: [] }))} aria-pressed={f.tipo === t} className={`h-11 flex-1 rounded-full border text-[0.85rem] font-semibold disabled:opacity-60 sm:h-9 ${f.tipo === t ? "border-brand bg-brand-soft text-brand dark:text-glow" : "border-line hover:bg-sunken"}`}>
                       {t === "news" ? "Notícia" : "Artigo"}
                     </button>
                   ))}
@@ -452,7 +452,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
               {catsVisiveis.map((c) => {
                 const on = f.categoriaIds.includes(c.id);
                 return (
-                  <button key={c.id} type="button" aria-pressed={on} onClick={() => setF((x) => ({ ...x, categoriaIds: on ? x.categoriaIds.filter((i) => i !== c.id) : [...x.categoriaIds, c.id] }))} className={`h-8 rounded-full border px-3 text-[0.8rem] font-semibold ${on ? "border-brand bg-brand-soft text-brand dark:text-glow" : "border-line hover:bg-sunken"}`}>
+                  <button key={c.id} type="button" aria-pressed={on} onClick={() => setF((x) => ({ ...x, categoriaIds: on ? x.categoriaIds.filter((i) => i !== c.id) : [...x.categoriaIds, c.id] }))} className={`h-10 rounded-full border px-3 text-[0.8rem] font-semibold sm:h-8 ${on ? "border-brand bg-brand-soft text-brand dark:text-glow" : "border-line hover:bg-sunken"}`}>
                     {c.nome}
                   </button>
                 );
@@ -492,7 +492,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {tagsFiltradas.map((t) => (
                   <li key={t.id}>
-                    <button type="button" onClick={() => (setF((x) => ({ ...x, tagIds: [...x.tagIds, t.id] })), setBuscaTag(""))} className="h-8 rounded-full border border-line px-3 text-[0.8rem] hover:bg-sunken">
+                    <button type="button" onClick={() => (setF((x) => ({ ...x, tagIds: [...x.tagIds, t.id] })), setBuscaTag(""))} className="h-10 rounded-full border border-line px-3 text-[0.8rem] hover:bg-sunken sm:h-8">
                       #{t.nome} <span className="text-ink-soft tabular-nums">{t.usos}</span>
                     </button>
                   </li>
@@ -528,7 +528,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
                         <span className="block truncate text-ink-soft">{v.titulo}</span>
                       </span>
                       <span className="flex shrink-0 gap-1">
-                        <a href={`/admin/posts/${post.id}/previa?versao=${v.id}`} target="_blank" rel="noreferrer" className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken" aria-label="Ver esta versão" title="Ver"><Eye className="size-4" aria-hidden /></a>
+                        <a href={`/admin/posts/${post.id}/previa?versao=${v.id}`} target="_blank" rel="noreferrer" className="grid size-11 place-items-center rounded-full text-ink-soft hover:bg-sunken sm:size-8" aria-label="Ver esta versão" title="Ver"><Eye className="size-4" aria-hidden /></a>
                         <button type="button" onClick={() => setRestaurar(v.id)} className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken" aria-label="Restaurar esta versão" title="Restaurar"><Undo2 className="size-4" aria-hidden /></button>
                       </span>
                     </li>
@@ -548,7 +548,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
 
       {/* ───────── barra de ações ───────── */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
           <p className="flex items-center gap-2 text-[0.82rem] text-ink-soft" aria-live="polite">
             {dirty ? (
               <>

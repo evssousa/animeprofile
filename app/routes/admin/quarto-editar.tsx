@@ -250,7 +250,7 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
   const v = modelo.variantes[variante] ?? modelo.variantes[0];
 
   return (
-    <div className="flex flex-col gap-4 pb-24">
+    <div className="flex flex-col gap-4 pb-44 sm:pb-24">
       <div className="flex flex-wrap items-center gap-3">
         <Link to={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"} className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Catálogo
@@ -485,7 +485,7 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
 
       {/* Barra de ações */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 py-3">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <Botao variante="primario" icone={Save} ocupado={salvar.state !== "idle" || semPiso} disabled={Boolean(problema)} onClick={enviar}>
             Salvar
           </Botao>

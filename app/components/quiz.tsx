@@ -211,7 +211,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
           {fb?.explicacao && (
             <div className="mt-5 rounded-xl bg-sunken p-4">
               <p className="text-[0.95rem]">{fb.explicacao}</p>
-              <button type="button" onClick={() => advance(picked!, answers)} className="mt-3 rounded-[9px] bg-ink px-5 py-2.5 font-bold text-paper">
+              <button type="button" onClick={() => advance(picked!, answers)} className="mt-3 w-full rounded-[9px] bg-ink px-5 py-3 font-bold text-paper sm:w-auto sm:py-2.5">
                 {answers.length + 1 < total ? "Próxima pergunta" : "Ver o resultado"}
               </button>
             </div>

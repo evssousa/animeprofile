@@ -51,7 +51,7 @@ function Linha({ p, marcado, onMarcar }: { p: LinhaPost; marcado: boolean; onMar
         onChange={(e) => onMarcar(e.target.checked)}
         aria-label={rascunho ? `Selecionar “${p.titulo}”` : "Só rascunhos podem ser selecionados"}
         title={rascunho ? undefined : "Só rascunhos podem ser excluídos"}
-        className="mt-1 size-4 shrink-0 accent-[var(--brand)] disabled:opacity-30"
+        className="mt-1 size-5 shrink-0 accent-[var(--brand)] disabled:opacity-30"
       />
       {p.capa ? <img src={p.capa} alt="" width={96} height={54} loading="lazy" className="hidden aspect-video w-24 shrink-0 rounded-md object-cover sm:block" /> : <span className="hidden aspect-video w-24 shrink-0 rounded-md bg-sunken sm:block" />}
       <div className="min-w-0 flex-1">
@@ -66,11 +66,11 @@ function Linha({ p, marcado, onMarcar }: { p: LinhaPost; marcado: boolean; onMar
           <span className="tabular-nums">· {fmt.format(p.vistas)} vistas</span>
         </p>
       </div>
-      <Link to={`/admin/posts/${p.id}`} aria-label={`Editar “${p.titulo}”`} title="Editar" className="grid size-9 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-sunken hover:text-ink">
+      <Link to={`/admin/posts/${p.id}`} aria-label={`Editar “${p.titulo}”`} title="Editar" className="grid size-11 shrink-0 place-items-center sm:size-9 rounded-full text-ink-soft hover:bg-sunken hover:text-ink">
         <Pencil className="size-4" aria-hidden />
       </Link>
       {p.status === "published" && (
-        <a href={p.url} target="_blank" rel="noreferrer" aria-label={`Abrir “${p.titulo}” no site`} title="Ver no site" className="grid size-9 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-sunken hover:text-ink">
+        <a href={p.url} target="_blank" rel="noreferrer" aria-label={`Abrir “${p.titulo}” no site`} title="Ver no site" className="grid size-11 shrink-0 place-items-center sm:size-9 rounded-full text-ink-soft hover:bg-sunken hover:text-ink">
           <ExternalLink className="size-4" aria-hidden />
         </a>
       )}

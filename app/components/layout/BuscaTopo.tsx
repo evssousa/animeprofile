@@ -165,7 +165,7 @@ function Painel({ q, estado, recentes, ativa, onEscolher, onRemover, onLimpar, i
               e.stopPropagation();
               onRemover(o.termo!);
             }}
-            className="grid size-7 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-line"
+            className="grid size-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-line"
           >
             <X className="size-3.5" aria-hidden />
           </button>
@@ -191,7 +191,7 @@ function Painel({ q, estado, recentes, ativa, onEscolher, onRemover, onLimpar, i
           <p className={rotulo}>{s.titulo}</p>
           {s.titulo === "Em alta" ? <div className="flex flex-wrap gap-2 px-3 pb-2">{s.opcoes.map((o) => item(o))}</div> : s.opcoes.map((o) => item(o))}
           {s.titulo === "Buscas recentes" && (
-            <button type="button" onClick={onLimpar} className="px-3 pb-2 text-[0.78rem] text-ink-soft underline hover:text-ink">
+            <button type="button" onClick={onLimpar} className="inline-flex min-h-11 items-center px-3 text-[0.78rem] text-ink-soft underline hover:text-ink">
               Limpar recentes
             </button>
           )}

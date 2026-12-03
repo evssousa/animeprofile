@@ -83,7 +83,7 @@ export function NavGroups({ variant, onNavigate }: { variant: Variant; onNavigat
 /** Tema e links pequenos (pé da lateral e fim da gaveta). */
 export function MenuFooter({ variant }: { variant: Variant }) {
   const rail = variant === "rail";
-  const small = "text-[0.8rem] text-ink-soft hover:text-ink hover:underline";
+  const small = `text-[0.8rem] text-ink-soft hover:text-ink hover:underline ${rail ? "" : "inline-flex min-h-11 items-center px-1"}`;
   return (
     <>
       <div className={`flex h-11 items-center justify-between rounded-xl px-3 text-[0.9rem] text-ink-soft ${rail ? "lg:justify-center lg:px-0 xl:justify-between xl:px-3 xl:mini:justify-center xl:mini:px-0" : ""}`}>

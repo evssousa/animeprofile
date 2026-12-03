@@ -2,6 +2,21 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-03 (plano) — Navegação no celular, site e painel
+
+Detalhes em [plano-navegacao-celular.md](plano-navegacao-celular.md). Propostas (o dono pode mudar; sem resposta, valem estas):
+- **Correções primeiro, sem esperar resposta** (Fatia 1): alvos de toque de 44 px, área segura do iPhone nas barras e gavetas, banner de
+  cookies compacto, título do editor que encolhia no celular (regra do zoom do `AdminShell` com exceção `data-grande`), "Para publicar" do
+  quiz visível no celular. **Por quê:** são bugs, não mudam o computador.
+- **Tudo que depende do aparelho é CSS ou estado depois de montar**, nunca loader. **Por quê:** as páginas públicas saem iguais para todos (CDN 60 s).
+- **No celular, "uma coisa por vez"**: lateral com 2 blocos, calendário com um dia por vez, pôsteres em 3 colunas, marketing da home fora;
+  o HTML continua completo. **Por quê:** páginas de 10 a 22 mil px; o conteúdo escondido por CSS segue para o Google.
+- **Gaveta "Menu" vira central** (atalhos de Otaku TV, Blog e Calendário no topo, sem repetir a barra de baixo). **Por quê:** essas páginas
+  só existiam no meio da gaveta.
+- **Painel:** barra de ações única (`BarraAcoes`) com área segura, editor de posts em abas "Texto/Detalhes" no celular, barra de baixo própria
+  (some nos editores), itens "em construção" recolhidos. **Por quê:** o dono passou a usar o painel no celular e não dava para publicar direito.
+- **Fora agora:** decorar o quarto 3D por toque (só quando o `/quarto` abrir com o login); no celular, aviso "melhor no computador".
+
 ## 2026-12-02 (plano) — Blog dos usuários: escrita atrás do login, moderação e correções
 
 Detalhes em [plano-blog-usuarios.md](plano-blog-usuarios.md). Propostas (o dono pode mudar; sem resposta, valem estas):

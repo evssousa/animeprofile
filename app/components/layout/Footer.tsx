@@ -8,10 +8,10 @@ function Column({ title, links }: { title: string; links: { label: string; to: s
   return (
     <div>
       <h2 className="text-[0.9rem] font-extrabold">{title}</h2>
-      <ul className="mt-3 flex flex-col gap-2.5">
+      <ul className="mt-3 flex flex-col gap-0.5">
         {links.map((l) => (
           <li key={l.to}>
-            <Link to={l.to} className="inline-block py-0.5 text-[0.92rem] text-ink-soft hover:text-ink hover:underline">
+            <Link to={l.to} className="inline-block py-2 text-[0.92rem] text-ink-soft hover:text-ink hover:underline">
               {l.label}
             </Link>
           </li>
@@ -35,7 +35,7 @@ export function Footer() {
           <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
             {SOCIAL.map((s) => (
               <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noreferrer" className="text-[0.92rem] font-semibold text-link hover:underline">
+                <a href={s.href} target="_blank" rel="noreferrer" className="inline-block py-2 text-[0.92rem] font-semibold text-link hover:underline">
                   {s.label}
                 </a>
               </li>

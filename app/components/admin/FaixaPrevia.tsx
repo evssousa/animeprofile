@@ -18,13 +18,13 @@ export function FaixaPrevia({ usuario, atual }: { usuario: { id: string; nome: s
         {usuario.username && <> (@{usuario.username})</>}. O que salvar aqui vale para a conta dele, que ainda não consegue entrar.
       </p>
       <nav aria-label="Prévia" className="flex flex-wrap items-center gap-x-2 font-semibold">
-        {atual === "quarto" ? <span className="text-ink-soft">Quarto</span> : <Link to={`${base}/quarto`} className="hover:underline">Quarto</Link>}
+        {atual === "quarto" ? <span className="text-ink-soft">Quarto</span> : <Link to={`${base}/quarto`} className="inline-flex min-h-11 items-center px-1 hover:underline">Quarto</Link>}
         <span aria-hidden>·</span>
-        {atual === "avatar" ? <span className="text-ink-soft">Avatar</span> : <Link to={`${base}/avatar`} className="hover:underline">Avatar</Link>}
+        {atual === "avatar" ? <span className="text-ink-soft">Avatar</span> : <Link to={`${base}/avatar`} className="inline-flex min-h-11 items-center px-1 hover:underline">Avatar</Link>}
         <span aria-hidden>·</span>
-        {atual === "blog" ? <span className="text-ink-soft">Blog</span> : <Link to={`${base}/blog`} className="hover:underline">Blog</Link>}
+        {atual === "blog" ? <span className="text-ink-soft">Blog</span> : <Link to={`${base}/blog`} className="inline-flex min-h-11 items-center px-1 hover:underline">Blog</Link>}
         <span aria-hidden>·</span>
-        <Link to={base} className="hover:underline">← Voltar à ficha</Link>
+        <Link to={base} className="inline-flex min-h-11 items-center px-1 hover:underline">← Voltar à ficha</Link>
       </nav>
     </div>
   );

@@ -106,7 +106,7 @@ export function AdminNav({ grupos, conta }: { grupos: AdminNavGroup[]; conta: Ad
 /** Conteúdo da gaveta (celular e telas médias): grupos, conta e atalho para o site. */
 export function AdminNavGaveta({ grupos, conta, onNavigate }: { grupos: AdminNavGroup[]; conta: AdminConta; onNavigate: () => void }) {
   return (
-    <div className="flex h-[calc(100dvh-56px)] flex-col">
+    <div className="flex h-[calc(100dvh-56px-env(safe-area-inset-bottom))] flex-col">
       <Marca rail={false} />
       <FadeScroll label="Menu do painel">
         <Grupos grupos={grupos} rail={false} onNavigate={onNavigate} />

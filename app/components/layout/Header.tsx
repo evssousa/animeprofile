@@ -91,7 +91,7 @@ function MobileMenu() {
         ref={ref}
         id="menu-gaveta"
         onClick={(e) => e.target === ref.current && close()}
-        className="m-0 h-dvh max-h-none w-[min(21rem,88vw)] max-w-none bg-surface text-ink backdrop:bg-black/60"
+        className="m-0 h-dvh max-h-none w-[min(21rem,88vw)] max-w-none bg-surface pb-[env(safe-area-inset-bottom)] text-ink backdrop:bg-black/60"
         aria-label="Menu"
       >
         <div className="flex h-[60px] items-center justify-between bg-night px-4 text-night-ink lg:h-[72px]">
@@ -100,7 +100,7 @@ function MobileMenu() {
             <X className="size-6" aria-hidden />
           </button>
         </div>
-        <div className="flex h-[calc(100dvh-60px)] flex-col gap-6 overflow-y-auto px-3 py-5 lg:h-[calc(100dvh-72px)]">
+        <div className="flex h-[calc(100dvh-60px-env(safe-area-inset-bottom))] flex-col gap-6 overflow-y-auto px-3 py-5 lg:h-[calc(100dvh-72px-env(safe-area-inset-bottom))]">
           <Form method="get" action="/busca" role="search" className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
             <input

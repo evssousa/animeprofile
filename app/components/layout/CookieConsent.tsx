@@ -86,12 +86,19 @@ export function CookieConsent() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookies-titulo"
-      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-h-[calc(100dvh-6rem)] max-w-3xl animate-[cookies-in_180ms_ease-out] flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-surface p-5 text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.45)] motion-reduce:animate-none sm:inset-x-6 lg:bottom-6"
+      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-h-[calc(100dvh-6rem)] max-w-3xl animate-[cookies-in_180ms_ease-out] flex-col gap-3 overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-ink sm:gap-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,.45)] motion-reduce:animate-none sm:inset-x-6 lg:bottom-6"
     >
       <div className="flex flex-col gap-1.5">
-        <h2 id="cookies-titulo" ref={titulo} tabIndex={-1} className="text-[0.95rem] font-extrabold outline-none">
-          {personalizar ? "Preferências de cookies" : "Cookies"}
-        </h2>
+        <div className="flex items-center">
+          <h2 id="cookies-titulo" ref={titulo} tabIndex={-1} className="text-[0.95rem] font-extrabold outline-none">
+            {personalizar ? "Preferências de cookies" : "Cookies"}
+          </h2>
+          {!personalizar && (
+            <button type="button" onClick={c.abrirPersonalizar} className="ml-auto inline-flex min-h-11 items-center px-2 text-[0.85rem] font-bold text-ink-soft underline underline-offset-4 hover:text-ink sm:hidden">
+              Personalizar
+            </button>
+          )}
+        </div>
         {personalizar ? (
           <ul className="divide-y divide-line">
             <Linha nome="Essenciais" texto="Login da equipe, tema claro ou escuro e esta escolha. Sem eles o site não funciona.">
@@ -109,16 +116,25 @@ export function CookieConsent() {
             )}
           </ul>
         ) : (
-          <p className="text-[0.88rem] leading-relaxed text-ink-soft">
-            {textoResumo(TEM_GA, ADS_ENABLED)} Você muda de ideia quando quiser em “Preferências de cookies”, no rodapé. Saiba mais na{" "}
-            <Link to="/legal/cookies" className="font-semibold text-link underline">
-              política de cookies
-            </Link>
-            .
+          <p className="text-[0.85rem] leading-relaxed text-ink-soft sm:text-[0.88rem]">
+            <span className="sm:hidden">
+              Usamos cookies para o site funcionar e, se você deixar, para estatísticas e anúncios.{" "}
+              <Link to="/legal/cookies" className="font-semibold text-link underline">
+                Saiba mais
+              </Link>
+              .
+            </span>
+            <span className="hidden sm:inline">
+              {textoResumo(TEM_GA, ADS_ENABLED)} Você muda de ideia quando quiser em “Preferências de cookies”, no rodapé. Saiba mais na{" "}
+              <Link to="/legal/cookies" className="font-semibold text-link underline">
+                política de cookies
+              </Link>
+              .
+            </span>
           </p>
         )}
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+      <div className={`${personalizar ? "flex flex-col" : "grid grid-cols-2"} gap-2 sm:flex sm:flex-row sm:items-center sm:justify-end`}>
         {personalizar ? (
           <>
             {c.podeVoltar && (
@@ -132,15 +148,15 @@ export function CookieConsent() {
           </>
         ) : (
           <>
-            <button type="button" onClick={c.abrirPersonalizar} className={BTN_TEXTO}>
+            <button type="button" onClick={c.abrirPersonalizar} className={`${BTN_TEXTO} max-sm:hidden`}>
               Personalizar
             </button>
-            <button type="button" onClick={c.soEssenciais} className={BTN_CONTORNO}>
+            <button type="button" onClick={c.soEssenciais} className={`${BTN_CONTORNO} max-sm:px-3`}>
               Só os essenciais
             </button>
           </>
         )}
-        <button type="button" onClick={c.aceitarTodos} className={BTN_ACEITAR}>
+        <button type="button" onClick={c.aceitarTodos} className={`${BTN_ACEITAR} max-sm:px-3`}>
           Aceitar todos
         </button>
       </div>

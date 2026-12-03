@@ -100,7 +100,7 @@ export function SearchForm({ tab, q, placeholder }: { tab: string; q: string; pl
         <input type="search" name="q" defaultValue={q} placeholder={placeholder} className={searchBox} />
       </label>
       {q && (
-        <Link to={clear} aria-label="Limpar busca" className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-white/70 hover:bg-white/10">
+        <Link to={clear} aria-label="Limpar busca" className="absolute top-1/2 right-1.5 grid size-10 -translate-y-1/2 place-items-center rounded-full text-white/70 hover:bg-white/10">
           <X className="size-4" aria-hidden />
         </Link>
       )}

@@ -39,6 +39,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-quarto-visual-qg.md](plano-quarto-visual-qg.md) | Plano (temporário): troca do visual do quarto otaku para o **formato do QG** do site antigo (tudo de blocos, luz e sombra de verdade, sem contorno, câmera na diagonal, boneco de blocos de ~1,80 m com rosto em pixels), sem migration e sem quebrar quartos, looks e inventários (mesmos ids, pegadas, tampos, slots e variantes; botão "Atualizar kit"); 6 fatias, passos 1 a 36 |
 | [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md) | Plano (temporário): boneco, roupas e móveis em **voxel chibi** (cabeça grande ~44%, boneco de 1,33 m, cubinhos de 3,5 a 5 cm com 2–3 tons, acessórios grandes em pirâmide de degraus), forma nova `voxel` no JSON v1 gerada por helpers, render nítido (sem pixelação; o "pixel" é o detalhe em voxel), mesmo rig e `lookSchema`, sem migration; fatias A a F, passos 1 a 30 |
 | [plano-sidebars.md](plano-sidebars.md) | Plano (temporário): inventário das barras laterais do site antigo e o sistema único de lateral (blocos por página, cache curto) para a matéria, Central, categoria/tag, blog, Otaku TV e quiz |
+| [plano-navegacao-celular.md](plano-navegacao-celular.md) | Plano (temporário): navegação no celular do site **e do painel `/admin`**: auditoria por página e componente (bugs x melhorias, com arquivo e linha), 21 ideias de implementar e 10 de remover para o dono escolher, design dos componentes novos (cookies compacto, topo que some, voltar ao topo, voltar no app instalado, gaveta central, calendário em abas, barra de baixo e barra de ações do painel, editor em abas, filtros), 5 fatias (a 1ª só correções seguras), 3 perguntas |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
@@ -67,6 +68,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Quiz sem login: `/quiz`, `/quiz/:slug`, pontuação no servidor, sitemap e seção da home ([plano](plano-quiz-blog-figurinhas.md) §1) | ✅ código pronto e testado; falta enviar os quizzes do site antigo (na virada) |
 | 2 | Blog da comunidade (só leitura): lista, post, autor, categoria, tag, RSS e sitemap ([plano](plano-quiz-blog-figurinhas.md) §2) | ✅ código pronto e testado; falta enviar o blog do site antigo (2026-11-16, depois das 15h) |
 | 2 | **Recriar o Blog dos usuários**: escrita (Meu blog, editor), moderação `/admin/blog`, curtir/salvar/seguir/denunciar, correções da leitura ([plano](plano-blog-usuarios.md)) | 🚧 plano de 2026-12-02; o dono mandou seguir as recomendadas (2026-12-02): **fatias A a G feitas e no ar; o dono testou a escrita e confirmou que está tudo funcionando (2026-12-03)** (A: passos 1, 3 a 7, faltam 2 e 8, que precisam de consulta na produção; B: migration 027 + regras + servidor de autoria); C–F prontas atrás do login com prévia no painel; migration 027 |
+| 2 | **Navegação no celular** (site e painel): correções de toque e de barras fixas, páginas mais curtas, gaveta central, voltar/topo, painel com barra de baixo, editor em abas e filtros ([plano](plano-navegacao-celular.md)) | ⏳ plano de 2026-12-03; **Fatia 1 (correções seguras) pode ir ao ar já**; Fatias 2–5 esperam o dono escolher as ideias (sem resposta, valem as recomendadas); 3 perguntas |
 | 2 | Catálogo de figurinhas (só ver), com as imagens copiadas para `/media` e a Coleção da home com dados reais ([plano](plano-quiz-blog-figurinhas.md) §3) | ✅ código pronto e testado, figurinhas em silhueta; falta enviar o catálogo e as imagens do site antigo (2026-11-16, depois das 15h) |
 | 2 | Barras laterais do site antigo: sistema único de lateral na matéria, Central, categoria/tag, blog, Otaku TV ("A seguir") e quiz ([plano](plano-sidebars.md)) | ✅ feito (passos 1 a 8 e 10); o dono respondeu as 3 perguntas com as recomendadas em 2026-11-17 |
 | 2 | Otaku TV no esquema do site antigo ("YouTube"): palco com player e "A seguir", fileiras por categoria, músicas no mesmo player ([plano](plano-otaku-tv.md)) | ✅ feito em 2026-11-17 (passos 1 a 7; dono conferindo). Recomendadas aplicadas: `?v=`, sem botões de conta, "A seguir" com 3 itens no celular. `VideoObject` na matéria com vídeo feito em 2026-11-28 |
@@ -129,6 +131,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   dono; modo continua `desligado`. Falta: ligar `publicar` na virada.
 
 ## Próximos passos
+
+- **Navegação no celular, site e painel ([plano-navegacao-celular.md](plano-navegacao-celular.md), 2026-12-03):** executar a **Fatia 1**
+  (correções seguras: banner de cookies compacto, alvos de toque, área segura do iPhone, título do editor encolhendo no celular, "Para publicar"
+  do quiz escondido no celular, barra do editor do blog que não cabe, abas e diálogos do painel) e pôr no ar. Depois, com as escolhas do dono:
+  **Fatia 2** painel (barra de ações única, editor de posts em abas, ferramentas compactas, barra de baixo do painel, filtros) → **Fatia 3**
+  páginas mais curtas (lateral com 2 blocos, pôsteres em 3 colunas, calendário em abas, home) → **Fatia 4** navegação nova (gaveta central,
+  voltar ao topo, voltar no app instalado, topo que some) → Fatia 5 acabamento.
 
 - **Blog dos usuários ([plano-blog-usuarios.md](plano-blog-usuarios.md)):** o dono mandou seguir as recomendadas (2026-12-02). **Fatia A feita**
   (blog fora do `importBlog`, capa nítida, sem cartão de reações morto, busca por nome do autor e tags, página do autor em lista com lateral,
@@ -406,6 +415,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Navegação no celular ([plano-navegacao-celular.md](plano-navegacao-celular.md), 2026-12-03):** a Fatia 1 (só correções) não espera
+  nada. Para as outras: responder as 3 perguntas do fim do plano (topo que some ao rolar; lateral com 2 blocos no celular; barra de baixo
+  no painel com Painel, Posts, Notícias IA e Usuários) e riscar, na seção 2, as ideias de implementar/remover que não quiser.
+  Sem resposta, seguem as recomendadas.
 
 - (resolvido em 2026-12-03) O disco da VPS encheu e travou 2 deploys; o dono liberou, o redeploy passou e a migration 027 foi aplicada. Se voltar a falhar com "no space left on device": Coolify → Servers → localhost → Docker Cleanup.
 - **Blog dos usuários ([plano-blog-usuarios.md](plano-blog-usuarios.md), 2026-12-02):** o dono escolheu as recomendadas (editor visual; publicar direto,

@@ -492,8 +492,8 @@ function FonteDialogo({ fonte, onFechar, f }: { fonte: FonteT | null; onFechar: 
     if (f.data?.ok && f.state === "idle" && f.data.msg === "Fonte salva.") onFechar();
   }, [f.data, f.state]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div role="dialog" aria-modal="true" aria-label={fonte ? "Editar fonte" : "Nova fonte"} className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={(e) => e.target === e.currentTarget && onFechar()}>
-      <f.Form method="post" className="w-[min(30rem,100%)] rounded-2xl border border-line bg-surface p-5 text-ink">
+    <div role="dialog" aria-modal="true" aria-label={fonte ? "Editar fonte" : "Nova fonte"} className="fixed inset-0 z-50 grid place-items-start overflow-y-auto bg-black/60 p-4 sm:place-items-center" onClick={(e) => e.target === e.currentTarget && onFechar()}>
+      <f.Form method="post" className="my-4 w-[min(30rem,100%)] rounded-2xl border border-line bg-surface p-5 text-ink">
         <h2 className="text-[1.1rem] font-extrabold">{fonte ? "Editar fonte" : "Nova fonte"}</h2>
         <input type="hidden" name="intent" value="salvar-fonte" />
         <input type="hidden" name="id" value={fonte?.id ?? ""} />

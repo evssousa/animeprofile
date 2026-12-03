@@ -13,9 +13,10 @@ export function AdminShell({ children, aqui, grupos, conta }: { children: React.
   const { pathname } = useLocation();
   const fechar = () => gaveta.current?.close();
   useEffect(fechar, [pathname]);
-  // Campos com 16 px no celular: abaixo disso o iPhone dá zoom ao tocar no campo e a página passa a rolar para o lado.
+  // Campos com 16 px no celular: abaixo disso o iPhone dá zoom ao tocar no campo e a página passa a rolar para o lado. Campo que já é
+  // maior que isso (título grande) leva `data-grande` e mantém o tamanho dele.
   return (
-    <div className="min-h-dvh bg-paper text-ink max-sm:[&_:is(input,select,textarea)]:text-base">
+    <div className="min-h-dvh bg-paper text-ink max-sm:[&_:is(input,select,textarea):not([data-grande])]:text-base">
       <header className="sticky top-0 z-30 bg-night text-night-ink">
         <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3 text-night-ink">
@@ -44,7 +45,7 @@ export function AdminShell({ children, aqui, grupos, conta }: { children: React.
         ref={gaveta}
         onClick={(e) => e.target === gaveta.current && fechar()}
         aria-label="Menu do painel"
-        className="m-0 h-dvh max-h-none w-[min(18rem,88vw)] max-w-none bg-surface text-ink backdrop:bg-black/60"
+        className="m-0 h-dvh max-h-none w-[min(18rem,88vw)] max-w-none bg-surface pb-[env(safe-area-inset-bottom)] text-ink backdrop:bg-black/60"
       >
         <div className="flex h-14 items-center justify-between bg-night px-4 text-night-ink">
           <Logo />

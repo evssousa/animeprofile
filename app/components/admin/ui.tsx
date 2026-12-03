@@ -229,8 +229,13 @@ export function Tabela({ colunas, linhas, vazio }: { colunas: { rotulo: string; 
 
 /** Abas com sublinhado (links). `n` é o contador ao lado do rótulo. */
 export function Abas({ itens, ativo }: { itens: { id: string; rotulo: string; href: string; n?: number }[]; ativo: string }) {
+  const nav = useRef<HTMLElement>(null);
+  // no celular a aba ativa sempre aparece (a faixa rola de lado)
+  useEffect(() => {
+    nav.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [ativo]);
   return (
-    <nav aria-label="Abas" className="flex overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav ref={nav} aria-label="Abas" className="flex overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:[mask-image:linear-gradient(to_right,transparent_0,#000_20px,#000_calc(100%-20px),transparent_100%)]">
       {itens.map((i) => (
         <Link
           key={i.id}

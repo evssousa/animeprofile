@@ -14,7 +14,7 @@ export function SectionHead({ label, title, more, id }: { label?: string; title:
         </h2>
       </div>
       {more && (
-        <Link to={more.to} className="text-[0.9rem] font-bold whitespace-nowrap text-link hover:underline">
+        <Link to={more.to} className="inline-flex min-h-11 items-center text-[0.9rem] font-bold whitespace-nowrap text-link hover:underline">
           {more.text}
         </Link>
       )}
@@ -150,13 +150,13 @@ export function Pagination({ page, pages, basePath, query = {} }: { page: number
 /** Filtros em pílulas (categorias, Tudo/Notícias/Artigos). */
 export function Chips({ items, active }: { items: { label: string; to: string }[]; active?: string }) {
   return (
-    <nav aria-label="Filtrar" className="flex flex-wrap gap-2">
+    <nav aria-label="Filtrar" className="-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
       {items.map((c) => (
         <Link
           key={c.to}
           to={c.to}
           aria-current={c.to === active ? "page" : undefined}
-          className={`rounded-full border px-4 py-2 text-[0.85rem] font-semibold ${c.to === active ? "border-ink bg-ink text-paper" : "border-line bg-surface text-ink-soft hover:text-ink"}`}
+          className={`inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-[0.85rem] font-semibold sm:h-auto sm:py-2 ${c.to === active ? "border-ink bg-ink text-paper" : "border-line bg-surface text-ink-soft hover:text-ink"}`}
         >
           {c.label}
         </Link>
