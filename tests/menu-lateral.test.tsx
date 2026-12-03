@@ -14,12 +14,13 @@ async function html() {
 describe("menu lateral no servidor (HTML público, igual para todos)", () => {
   it("itens de logado saem escondidos e sem link", async () => {
     const h = await html();
-    for (const rota of ["feed", "missoes", "ranking", "quarto", "blog", "figurinhas", "admin"]) expect(h).not.toContain(`href="/${rota}"`);
-    for (const rotulo of ["Feed", "Missões", "Ranking", "Quarto Otaku", "Blog", "Figurinhas", "Administração", "Equipe"]) expect(h).toContain(rotulo);
+    for (const rota of ["feed", "missoes", "ranking", "quarto", "figurinhas", "admin"]) expect(h).not.toContain(`href="/${rota}"`);
+    for (const rotulo of ["Feed", "Missões", "Ranking", "Quarto Otaku", "Figurinhas", "Administração", "Equipe"]) expect(h).toContain(rotulo);
     expect(h).toContain("hidden logado:block");
     expect(h).toContain("hidden equipe:block");
     expect(h).not.toContain("em breve");
-    for (const rota of ["", "noticias", "animes", "otaku-tv", "quiz"]) expect(h).toContain(`href="/${rota}"`);
+    for (const rota of ["", "noticias", "animes", "otaku-tv", "quiz", "blog"]) // o Blog é público (decisão de 2026-12-02)
+      expect(h).toContain(`href="/${rota}"`);
   });
 
   it("o script do <head> lê os papéis do marcador", () => {
