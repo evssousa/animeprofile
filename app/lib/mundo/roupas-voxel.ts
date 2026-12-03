@@ -51,7 +51,7 @@ function peca(o: Opcoes): Parte {
 
 /** Pernas do corpo ficam dentro da largura do tronco (centros em ±0,1 m, 1 cubo de vão); a roupa e o calçado são maiores que a perna,
  * então saem um pouco para fora do centro para manter um vão entre os dois lados sem passar muito do tronco. */
-const FOLGA_LADO: Record<"braco" | "perna" | "pe", number> = { braco: 0, perna: 0.025, pe: 0.05 };
+const FOLGA_LADO: Record<"braco" | "perna" | "pe", number> = { braco: 0, perna: 0.025, pe: 0.0125 };
 const dois = (osso: "braco" | "perna" | "pe", f: (lado: Osso) => Parte): Parte[] =>
   ([1, -1] as const).map((s) => {
     const p = f(`${osso}_${s === 1 ? "e" : "d"}` as Osso);
@@ -86,9 +86,20 @@ function cos(slug: string, cor: string): Parte {
   return peca({ osso: "quadril", id: `${slug}:cos`, n: [7, 1, 4], centro: [0, V / 2, 0], cor, rec: "liso" });
 }
 
-/** Pé de calçado: 5 × 4 × 6 (maior que a perna), sola de 1 cubo embaixo. */
+/** Pé de calçado: 4 × 4 × 6 (maior que a perna, com borda também no lado de dentro), sola de 1 cubo embaixo. */
 export function pes(slug: string, cor: string, o: { rec?: Receita; forma?: Opcoes["forma"]; detalhe?: Opcoes["detalhe"] } = {}): Parte[] {
-  return dois("pe", (osso) => peca({ osso, id: `${slug}:pe`, n: [5, 4, 6], centro: [0, -0.1, 0.05], cor, ...o }));
+  return dois("pe", (osso) => peca({ osso, id: `${slug}:pe`, n: [4, 4, 6], centro: [0, -0.1, 0.05], cor, ...o }));
+}
+
+/** Pedaço da bota em meios cubos, centrado como a perna da calça (os 0,0125 que faltam além da folga do pé). */
+function botaDe(osso: Osso, id: string, n: V3, y: number, z: number, detalhe: Opcoes["detalhe"]): Parte {
+  const { pal, k } = paleta();
+  const g = grade(...n);
+  const base = k("cor1");
+  caixa(g, 0, 0, 0, n[0], n[1], n[2], base);
+  receita(g, "tecido", id, base, { 0: base, [-1]: k("cor1", -1), 1: k("cor1", 1) });
+  detalhe?.(g, k);
+  return parteVoxel(g, { t: V / 2, centro: [osso === "pe_e" ? 0.0125 : -0.0125, y, z], pal, osso });
 }
 
 // ---------- cabeça: cabelo e acessórios ----------
@@ -197,6 +208,61 @@ export const CABELOS: Record<string, Parte[]> = {
 
 const ac = (slug: string, pinta: (h: Pincel) => void) => cabeca(slug, pinta, "cor1", "tecido");
 
+/** Meio cubo (2,5 cm, o tamanho de um pixel do rosto), para acessórios com curva. */
+const M = V / 2;
+
+/** Óculos de aros redondos. Grade de meios cubos na frente do rosto: x 0 a 15 são as colunas da textura do rosto (olhos nas
+ * colunas 3–5 e 10–12), y 0 a 15 de baixo para cima (olhos em 3–8). Cada aro contorna um olho; os dois são espelhados. */
+function oculos(): Parte[] {
+  const { pal, k } = paleta();
+  const cor = k("cor1");
+  const g = grade(18, 16, 10); // x −1 a 16 (hastes dos lados da cabeça), z 0 (meio da cabeça) a 9 (à frente do rosto)
+  const p = (x: number, y: number, z: number) => poe(g, x + 1, y, z, cor);
+  const ARO = ["..xxx..", ".x...x.", "x.....x", "x.....x", "x.....x", "x.....x", "x.....x", "x.....x", ".x...x.", "..xxx.."];
+  ARO.forEach((linha, r) =>
+    [...linha].forEach((ch, c) => {
+      if (ch !== "x") return;
+      p(1 + c, 10 - r, 8);
+      p(14 - c, 10 - r, 8);
+    }),
+  );
+  for (const x of [-1, 16]) for (let z = 0; z <= 8; z++) p(x, 7, z); // hastes
+  for (const x of [0, 15]) p(x, 7, 8); // dobradiças
+  // centro: x no meio da cabeça; y do pé da cabeça (0) ao alto (0,4); z 0 = meio da cabeça, a camada 8 encosta no rosto
+  return [parteVoxel(g, { t: M, centro: [0, 8 * M, 5 * M], pal, osso: "cabeca" })];
+}
+
+/** Chapéu de bruxa em meios cubos: aba redonda, copa em cone que vai caindo para trás e para o lado, faixa e fivela. */
+function chapeuDeBruxa(): Parte[] {
+  const { pal, k } = paleta();
+  const base = k("cor1");
+  const [nx, ny, nz, z0] = [32, 22, 34, -9]; // y 0 = altura 21 em meios cubos (logo abaixo do alto do cabelo)
+  const g = grade(nx, ny, nz);
+  const CX = 16;
+  const CZ = 8.5; // centro da cabeça com o cabelo
+  /** Disco da camada y, com centro (cx, cz) em meios cubos da cabeça (x com sobra de 8 de cada lado). */
+  const disco = (y: number, cx: number, cz: number, r: number, i: number) => {
+    for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) if (Math.hypot(x + 0.5 - cx, z + z0 + 0.5 - cz) <= r) poe(g, x, y, z, i);
+  };
+  disco(0, CX, CZ, 15.2, base); // aba
+  // copa: [raio, desvio para o lado, desvio para trás, altura] de cada camada
+  const COPA: [number, number, number, number][] = [
+    [9.8, 0, 0, 1], [9.6, 0, 0, 2], [9.3, 0, 0, 3], [8.6, 0, 0, 4], [7.8, 0, 0, 5], [7.1, 0, -0.5, 6], [6.4, 0, -0.5, 7],
+    [5.7, 0.5, -1, 8], [5.0, 0.5, -1.5, 9], [4.3, 1, -2, 10], [3.7, 1, -2.5, 11], [3.1, 1.5, -3.5, 12], [2.6, 2, -4.5, 13],
+    [2.2, 2.5, -6, 14], [1.8, 3, -7.5, 14], [1.6, 3.5, -9, 13], [1.2, 4, -10, 12], [0.9, 4, -11, 11], // a ponta cai
+  ];
+  for (const [r, dx, dz, y] of COPA) disco(y, CX + dx, CZ + dz, r, base);
+  receita(g, "tecido", "chapeu-de-bruxa:cor1", base, { 0: base, [-1]: k("cor1", -1), 1: k("cor1", 1) });
+  const faixa = k("cor2");
+  for (const [r, dx, dz, y] of COPA.slice(0, 3)) disco(y, CX + dx, CZ + dz, r + 0.3, faixa);
+  // fivela quadrada na frente da faixa
+  const fivela = k("cor3");
+  const frente = 19 - z0; // primeira camada à frente da faixa
+  caixa(g, 13, 1, frente - 1, 19, 5, frente, fivela);
+  caixa(g, 15, 2, frente - 1, 17, 4, frente, faixa);
+  return [parteVoxel(g, { t: M, centro: [(nx / 2 - 16) * M, 0.204 + (21 + ny / 2 - 8) * M, (z0 + nz / 2 - 8) * M], pal, osso: "cabeca" })];
+}
+
 export const ACESSORIOS: Record<string, Parte[]> = {
   "orelhas-de-gato": [
     ac("orelhas-de-gato", (h) => {
@@ -224,17 +290,7 @@ export const ACESSORIOS: Record<string, Parte[]> = {
       h.c(3, 10, 3, 5, 11, 5, "cor2"); // nó
     }),
   ],
-  "chapeu-de-bruxa": [
-    ac("chapeu-de-bruxa", (h) => {
-      h.c(-3, 10, -3, 11, 11, 11); // aba
-      h.c(0, 11, 0, 8, 12, 8, "cor2"); // faixa
-      h.c(1, 12, 1, 7, 14, 7); // pirâmide de degraus
-      h.c(2, 14, 2, 6, 16, 6);
-      h.c(3, 16, 3, 5, 17, 5);
-      h.c(3, 17, 2, 4, 18, 4); // ponta torta
-      h.c(3, 11, 8, 5, 12, 9, "cor3"); // fivela
-    }),
-  ],
+  "chapeu-de-bruxa": chapeuDeBruxa(),
   "faixa-ninja": [
     ac("faixa-ninja", (h) => {
       h.c(-1, 5, 9, 9, 7, 10); // anel por fora do cabelo
@@ -246,19 +302,7 @@ export const ACESSORIOS: Record<string, Parte[]> = {
       h.c(5, 0, -4, 7, 4, -2);
     }),
   ],
-  "oculos-redondos": [
-    ac("oculos-redondos", (h) => {
-      for (const x of [1, 5]) {
-        h.c(x, 4, 8, x + 3, 5, 9); // armação 3 × 4 em volta de cada olho (o olho fica no miolo)
-        h.c(x, 1, 8, x + 3, 2, 9);
-        h.c(x, 2, 8, x + 1, 4, 9);
-        h.c(x + 2, 2, 8, x + 3, 4, 9);
-      }
-      h.c(4, 3, 8, 5, 4, 9); // ponte
-      h.c(-1, 3, 0, 0, 4, 9); // hastes
-      h.c(8, 3, 0, 9, 4, 9);
-    }),
-  ],
+  "oculos-redondos": oculos(),
   "tapa-olho": [
     ac("tapa-olho", (h) => {
       h.c(1, 1, 8, 4, 5, 9); // placa sobre o olho da esquerda de quem olha
@@ -355,32 +399,32 @@ export const ROUPAS: Record<string, Parte[]> = {
   ],
   tenis: pes("tenis", "cor1", {
     detalhe: (g, k) => {
-      caixa(g, 0, 0, 0, 5, 1, 6, k("cor2")); // sola
-      caixa(g, 2, 3, 4, 4, 4, 6, k("cor2")); // biqueira de cima
+      caixa(g, 0, 0, 0, 4, 1, 6, k("cor2")); // sola
+      caixa(g, 1, 3, 4, 3, 4, 6, k("cor2")); // biqueira de cima
     },
   }),
+  // botas em meios cubos (4,5 de largura): o cano precisa envolver a calça e o traje sem os dois pés se encostarem
   botas: [
-    ...pes("botas", "cor1", { detalhe: (g, k) => caixa(g, 0, 0, 0, 5, 1, 6, k("cor2")) }),
-    // cano mais largo que a perna da calça (4), para não brigar com ela
-    ...dois("pe", (osso) => peca({ osso, id: "botas:cano", n: [5, 4, 5], centro: [0, 0.1, 0], cor: "cor1", detalhe: (g, k) => caixa(g, 0, 3, 0, 5, 4, 5, k("cor2")) })),
+    ...dois("pe", (osso) => botaDe(osso, "botas:pe", [9, 8, 12], -0.1, 0.05, (g, k) => caixa(g, 0, 0, 0, 9, 2, 12, k("cor2")))),
+    ...dois("pe", (osso) => botaDe(osso, "botas:cano", [9, 8, 10], 0.1, 0, (g, k) => caixa(g, 0, 6, 0, 9, 8, 10, k("cor2")))),
   ],
   geta: dois("pe", (osso) =>
     peca({
       osso,
       id: "geta:pe",
-      n: [5, 4, 6],
+      n: [4, 4, 6],
       centro: [0, -0.1, 0.05],
       cor: "cor3",
       rec: "madeira",
-      forma: (g) => caixa(g, 0, 1, 0, 5, 4, 6, 0),
+      forma: (g) => caixa(g, 0, 1, 0, 4, 4, 6, 0),
       detalhe: (g, k) => {
         // dois dentes de madeira, a base e o pé com a tira
-        caixa(g, 0, 0, 0, 5, 1, 6, 0);
-        caixa(g, 0, 0, 1, 5, 1, 2, k("cor1"));
-        caixa(g, 0, 0, 4, 5, 1, 5, k("cor1"));
-        caixa(g, 0, 1, 0, 5, 2, 6, k("cor1"));
-        caixa(g, 0, 2, 1, 5, 4, 5, k("cor3"));
-        caixa(g, 1, 3, 2, 4, 4, 3, k("cor2"));
+        caixa(g, 0, 0, 0, 4, 1, 6, 0);
+        caixa(g, 0, 0, 1, 4, 1, 2, k("cor1"));
+        caixa(g, 0, 0, 4, 4, 1, 5, k("cor1"));
+        caixa(g, 0, 1, 0, 4, 2, 6, k("cor1"));
+        caixa(g, 0, 2, 1, 4, 4, 5, k("cor3"));
+        caixa(g, 1, 3, 2, 3, 4, 3, k("cor2"));
       },
     }),
   ),

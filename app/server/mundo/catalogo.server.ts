@@ -7,6 +7,7 @@ import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 import { KIT_VESTIVEIS } from "~/lib/mundo/kit-vestiveis";
 import { KIT_VESTIVEIS_V1 } from "~/lib/mundo/kit-vestiveis-v1";
 import { KIT_VESTIVEIS_BLOCOS } from "~/lib/mundo/kit-vestiveis-blocos";
+import { MODELOS_VESTIVEIS_ANTERIORES } from "~/lib/mundo/kit-vestiveis-anteriores";
 import { KIT_MOVEIS_BLOCOS } from "~/lib/mundo/kit-moveis-blocos";
 import { KIT_MOVEIS_V1, MODELOS_ANTIGOS_EXTRA } from "~/lib/mundo/kit-moveis-v1";
 import { problemaDaRoupa } from "~/lib/mundo/avatar";
@@ -312,7 +313,7 @@ export async function importarKitVestiveis(): Promise<number> {
 type ItemKit = { slug: string; model: Modelo };
 const KITS: Record<TipoItem, { novo: ItemKit[]; antigos: ItemKit[][]; extras?: Record<string, Modelo[]> }> = {
   // antigos: o v1 (produção que ainda não atualizou) e o kit de blocos de 2026-12-01 (quem já clicou "Atualizar kit")
-  vestivel: { novo: KIT_VESTIVEIS, antigos: [KIT_VESTIVEIS_V1, KIT_VESTIVEIS_BLOCOS] },
+  vestivel: { novo: KIT_VESTIVEIS, antigos: [KIT_VESTIVEIS_V1, KIT_VESTIVEIS_BLOCOS], extras: MODELOS_VESTIVEIS_ANTERIORES },
   movel: { novo: KIT_MOVEIS, antigos: [KIT_MOVEIS_V1, KIT_MOVEIS_BLOCOS], extras: MODELOS_ANTIGOS_EXTRA },
 };
 

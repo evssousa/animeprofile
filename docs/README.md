@@ -434,6 +434,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   3 por dia; "Blog" no menu também para visitantes; só "Curtir"). Nada a decidir agora. **Testado pelo dono em 2026-12-03 (tudo funcionando):** entrar no painel → Usuários → uma conta com @ → "Blog" na faixa amarela (`/admin/users/<id>/blog`), escrever um post, enviar capa e imagem, publicar e abrir o post; depois voltar para rascunho e apagar. Conferir no ar a fatia A: `/blog`, um post (capa
   nítida, sem o cartão de reações) e `/blog/u/<alguém>` (lista com lateral).
 
+- **Calçados, óculos redondos e chapéu de bruxa refeitos (2026-12-03, pelo seu retorno):** depois do deploy, clicar de novo em "Atualizar kit"
+  na aba Roupas de `/admin/quarto` (os 5 itens trocam sem aviso; miniaturas refeitas), conferir no Provador e depois "Refazer fotos".
+
 - **Voxel chibi (2026-12-01): depois do deploy do boneco + roupas + acessórios (fatias A a D), clicar em "Atualizar kit para o visual novo" na aba Roupas de `/admin/quarto`** (o kit de roupas muda de lugar com o corpo novo; até clicar, a roupa vista no boneco fica fora do lugar). Móveis: **só clicar depois das fatias E e F**. Depois, "Refazer fotos" em Quartos-modelo.
 
 - **Voxel chibi, móveis (2026-12-02): depois do deploy da fatia F, clicar em "Atualizar kit" na aba Móveis de `/admin/quarto`**, esperar as miniaturas e então clicar em **"Refazer fotos"** em Quartos-modelo. Conferir no Quarto de teste: sentar na cadeira gamer, no sofá e no pufe, deitar na cama e no futon, objetos pequenos sobre a escrivaninha, a estante e o kotatsu.
