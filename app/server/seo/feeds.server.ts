@@ -138,10 +138,11 @@ export async function sitemapFigurinhas() {
 }
 
 export async function sitemapBlog() {
-  const { posts, authors } = await blogForSitemap();
+  const { posts, authors, categories } = await blogForSitemap();
   return urlset([
     ...posts.map((r) => url(`/blog/${r.a_slug}/${r.slug}`, { lastmod: iso(r.updated_at ?? r.published_at), changefreq: "weekly", priority: "0.6" })),
     ...authors.map((a) => url(`/blog/u/${a.slug}`, { changefreq: "weekly", priority: "0.5" })),
+    ...categories.map((c) => url(`/blog/categoria/${c.slug}`, { changefreq: "weekly", priority: "0.4" })),
   ]);
 }
 

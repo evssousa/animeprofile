@@ -227,14 +227,19 @@ export async function blogRssItems(username?: string) {
 }
 
 export async function blogForSitemap() {
-  if (!hasDatabase()) return { posts: [], authors: [] };
-  const [posts, authors] = await Promise.all([
+  if (!hasDatabase()) return { posts: [], authors: [], categories: [] };
+  const [posts, authors, categories] = await Promise.all([
     query<{ slug: string; a_slug: string; updated_at: string | null; published_at: string | null }>(
       `SELECT b.slug, a.slug AS a_slug, b.updated_at, b.published_at ${FROM} WHERE ${VISIBLE_BLOG} AND b.promoted_post_id IS NULL ORDER BY b.published_at DESC LIMIT 50000`,
     ),
     query<{ slug: string }>(`SELECT DISTINCT a.slug ${FROM} WHERE ${VISIBLE_BLOG} ORDER BY a.slug`),
+    // categorias com 3 posts ou mais (a página de categoria com menos que isso é noindex)
+    query<{ slug: string }>(
+      `SELECT c.slug FROM blog_categories c JOIN blog_post_categories x ON x.category_id = c.id JOIN blog_posts b ON b.id = x.blog_post_id JOIN post_authors a ON a.id = b.author_id
+       WHERE ${VISIBLE_BLOG} GROUP BY c.slug HAVING COUNT(DISTINCT b.id) >= 3 ORDER BY c.slug`,
+    ),
   ]);
-  return { posts, authors };
+  return { posts, authors, categories };
 }
 
 // A importação do blog do site antigo (importBlog) saiu: ela apagava todo post que não veio do retrato, e agora os usuários escrevem aqui.

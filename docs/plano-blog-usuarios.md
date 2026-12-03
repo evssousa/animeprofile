@@ -512,6 +512,10 @@ Antes de cada push: `npm run build` (loaders usam `routePath`) e `npm test` roda
     (`/admin/denuncias`) já existir, reaproveitar o servidor dela; se não, criar `app/server/denuncias.server.ts`
     genérico que ela usará depois.
 
+> **Feita em 2026-12-03:** passos 24 a 27 (curtir, salvar, seguir, denunciar). `app/server/blog/leitor.server.ts`, `GET/POST /api/blog/leitor`
+> (`api.blog-leitor.ts`), `BarraAcoes.tsx` no post (só aparece no navegador de quem está logado), motivos e `EstadoLeitor` em `app/lib/blog-regras.ts`,
+> aba "Denunciados" e "Resolver/Descartar" em `/admin/blog`, `tests/blog-leitor.test.ts`. O botão "Denunciar" de `/contato` some para logado.
+
 ### Fatia G — SEO e docs (P)
 
 28. `sitemapBlog`: incluir `/blog/categoria/<slug>` das categorias fixas com 3+ posts; `blog-post.tsx` mostra
@@ -565,3 +569,5 @@ Antes de cada push: `npm run build` (loaders usam `routePath`) e `npm test` roda
 4. **Reações:** só **"Curtir"** (palmas antigas somadas no número) **(recomendado)** ou curtir + palmas como no antigo?
 
 Sem resposta, seguem as recomendadas. A escolha das ideias da seção 4 também: sem resposta, vale a coluna "Recomendação".
+
+> **Fatia G (SEO) feita em 2026-12-03:** o sitemap do blog ganhou as categorias com 3 posts ou mais. O resto da G (JSON-LD já existia, "Editado em" visível, `noindex` nas telas do autor) já estava coberto.

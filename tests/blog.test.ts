@@ -118,6 +118,7 @@ describe("importação e leitura", () => {
     expect(xml).toContain("/blog/ana/post-1</loc>");
     expect(xml).not.toContain("post-2");
     expect(xml.match(/\/blog\/u\/ana</g)).toHaveLength(1);
+    expect(xml).not.toContain("/blog/categoria/"); // só categoria com 3 posts ou mais entra
     const rss = (await blogRss())!;
     expect(rss).toContain("<link>https://");
     expect(rss).toContain("/blog/beto/post-3</link>");

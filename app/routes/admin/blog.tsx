@@ -7,12 +7,14 @@ import type { Route } from "./+types/blog";
 import { Abas, Aviso, Botao, Cabecalho, Confirmar, Numero, Selo, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { blogUrl } from "~/lib/blog";
+import { ROTULO_DENUNCIA } from "~/lib/blog-regras";
 import { requireAdmin } from "~/server/auth/viewer.server";
+import { resolverDenuncias } from "~/server/blog/leitor.server";
 import { apagarComoEquipe, destacar, esconder, listarBlogAdmin, numerosBlogAdmin, promoverAArtigo, reexibir, voltarRascunho, type AbaAdmin, type OrdemAdmin, type PostAdmin } from "~/server/admin/blog-admin.server";
 
 export const meta = () => adminMeta("Blog dos usuários");
 
-const ABAS: AbaAdmin[] = ["publicados", "podem", "artigo", "escondidos", "rascunhos"];
+const ABAS: AbaAdmin[] = ["publicados", "podem", "artigo", "escondidos", "rascunhos", "denunciados"];
 const ORDENS: Record<OrdemAdmin, string> = { recentes: "Mais recentes", qualidade: "Maior qualidade", leituras: "Mais lidos" };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -51,6 +53,11 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
     case "destacar":
       r = await destacar(id, f.get("ligar") === "1", por);
       break;
+    case "resolver":
+    case "descartar": {
+      const n = await resolverDenuncias(id, intent === "resolver" ? "resolvida" : "descartada", por);
+      return n ? { ok: true, msg: "Feito." } : { ok: false, msg: "Nenhuma denúncia aberta neste post." };
+    }
     case "artigo":
       r = await promoverAArtigo(id, por);
       if (r.ok && r.artigoId) return redirect(`/admin/posts/${r.artigoId}`);
@@ -80,6 +87,7 @@ function Linha({ p, onAcao }: { p: PostAdmin; onAcao: (tipo: "esconder" | "rascu
             {p.hiddenAt && <Selo tom="aviso">Escondido</Selo>}
             {p.promovidoPara && <Selo tom="ok">Artigo</Selo>}
             {p.featuredAt && <Selo tom="info">Destaque</Selo>}
+            {p.denuncias.length > 0 && <Selo tom="erro">{p.denuncias.length} {p.denuncias.length === 1 ? "denúncia" : "denúncias"}</Selo>}
           </div>
           <p className="mt-1 text-[0.82rem] text-ink-soft">
             <Link to={`/admin/users/${p.autor.id}`} className="font-semibold hover:underline">{p.autor.nome}</Link> (@{p.autor.slug}) · {p.publishedAt ? new Date(p.publishedAt).toLocaleDateString("pt-BR") : "não publicado"}
@@ -91,6 +99,16 @@ function Linha({ p, onAcao }: { p: PostAdmin; onAcao: (tipo: "esconder" | "rascu
             <span className={`font-semibold ${cor}`}>Qualidade {p.qualidade}</span>
           </p>
           {p.hiddenReason && <p className="mt-2 text-[0.82rem] text-warn">Motivo: {p.hiddenReason}</p>}
+          {p.denuncias.length > 0 && (
+            <ul className="mt-2 flex flex-col gap-1 rounded-lg bg-brand-soft p-3 text-[0.82rem]" aria-label="Denúncias abertas">
+              {p.denuncias.map((x, i) => (
+                <li key={i}>
+                  <b>{ROTULO_DENUNCIA[x.motivo as keyof typeof ROTULO_DENUNCIA] ?? x.motivo}</b>
+                  {x.nota ? `: ${x.nota}` : ""} <span className="text-ink-soft">· {new Date(x.quando).toLocaleDateString("pt-BR")}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -102,6 +120,12 @@ function Linha({ p, onAcao }: { p: PostAdmin; onAcao: (tipo: "esconder" | "rascu
         )}
         {p.status === "published" && !p.hiddenAt && (
           <Botao variante="fantasma" icone={Star} ocupado={ocupado} onClick={() => enviar("destacar", { ligar: p.featuredAt ? "0" : "1" })}>{p.featuredAt ? "Tirar destaque" : "Destacar"}</Botao>
+        )}
+        {p.denuncias.length > 0 && (
+          <>
+            <Botao variante="fantasma" ocupado={ocupado} onClick={() => enviar("resolver")}>Resolver denúncias</Botao>
+            <Botao variante="fantasma" ocupado={ocupado} onClick={() => enviar("descartar")}>Descartar</Botao>
+          </>
         )}
         {p.hiddenAt ? <Botao variante="fantasma" ocupado={ocupado} onClick={() => enviar("reexibir")}>Reexibir</Botao> : <Botao variante="fantasma" disabled={ocupado} onClick={() => onAcao("esconder", p)}>Esconder</Botao>}
         {p.status === "published" && <Botao variante="fantasma" disabled={ocupado} onClick={() => onAcao("rascunho", p)}>Voltar para rascunho</Botao>}
@@ -136,7 +160,7 @@ export default function AdminBlog({ loaderData: d }: Route.ComponentProps) {
         <Numero rotulo="Autores" valor={n(d.numeros.autores)} />
         <Numero rotulo="Leituras" valor={n(d.numeros.leituras)} />
         <Numero rotulo="Viraram artigo" valor={n(d.numeros.artigos)} />
-        <Numero rotulo="Escondidos" valor={n(d.numeros.escondidos)} />
+        <Numero rotulo="Denúncias abertas" valor={n(d.numeros.denunciados)} />
       </section>
       <Abas
         ativo={d.aba}
@@ -145,6 +169,7 @@ export default function AdminBlog({ loaderData: d }: Route.ComponentProps) {
           { id: "podem", rotulo: "Podem virar artigo", href: href("podem"), n: d.numeros.podem },
           { id: "artigo", rotulo: "Já são artigo", href: href("artigo"), n: d.numeros.artigos },
           { id: "escondidos", rotulo: "Escondidos", href: href("escondidos"), n: d.numeros.escondidos },
+          { id: "denunciados", rotulo: "Denunciados", href: href("denunciados"), n: d.numeros.denunciados },
           { id: "rascunhos", rotulo: "Rascunhos", href: href("rascunhos"), n: d.numeros.rascunhos },
         ]}
       />

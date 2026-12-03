@@ -3,14 +3,16 @@
 import type { RowDataPacket } from "mysql2/promise";
 import { iso, query, sqlDate, tx, uuidv7 } from "../db.server";
 import { slugDoTexto } from "~/lib/blog-regras";
+import { denunciasAbertasPorPost } from "../blog/leitor.server";
 
-export type AbaAdmin = "publicados" | "podem" | "artigo" | "escondidos" | "rascunhos";
+export type AbaAdmin = "publicados" | "podem" | "artigo" | "escondidos" | "rascunhos" | "denunciados";
 export type OrdemAdmin = "recentes" | "qualidade" | "leituras";
 
 export type PostAdmin = {
   id: string; titulo: string; slug: string; capaUrl: string | null; status: "draft" | "published"; publishedAt: string | null; updatedAt: string;
   autor: { id: string; nome: string; slug: string }; leituras: number; curtidas: number; comentarios: number; qualidade: number;
   hiddenAt: string | null; hiddenReason: string | null; featuredAt: string | null; promovidoPara: string | null;
+  denuncias: { motivo: string; nota: string | null; quando: string }[];
 };
 
 const FILTRO: Record<AbaAdmin, string> = {
@@ -19,6 +21,7 @@ const FILTRO: Record<AbaAdmin, string> = {
   artigo: "b.promoted_post_id IS NOT NULL",
   escondidos: "b.hidden_at IS NOT NULL",
   rascunhos: "b.status = 'draft' AND b.hidden_at IS NULL",
+  denunciados: "EXISTS (SELECT 1 FROM reports r WHERE r.target_type = 'blog_post' AND r.target_id = b.id AND r.status = 'aberta')",
 };
 
 const ORDEM: Record<OrdemAdmin, string> = {
@@ -27,7 +30,7 @@ const ORDEM: Record<OrdemAdmin, string> = {
   leituras: "b.views_count DESC, b.id DESC",
 };
 
-export type NumerosAdmin = { publicados: number; autores: number; leituras: number; artigos: number; podem: number; escondidos: number; rascunhos: number };
+export type NumerosAdmin = { publicados: number; autores: number; leituras: number; artigos: number; podem: number; escondidos: number; rascunhos: number; denunciados: number };
 
 export async function numerosBlogAdmin(): Promise<NumerosAdmin> {
   const [r] = await query<RowDataPacket>(
@@ -36,9 +39,10 @@ export async function numerosBlogAdmin(): Promise<NumerosAdmin> {
             SUM(status = 'published' AND hidden_at IS NULL AND promoted_post_id IS NULL AND quality_score >= 60) AS podem, SUM(hidden_at IS NOT NULL) AS esc,
             SUM(status = 'draft' AND hidden_at IS NULL) AS rasc FROM blog_posts`,
   );
+  const [d] = await query<RowDataPacket>("SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE target_type = 'blog_post' AND status = 'aberta'");
   return {
     publicados: Number(r?.pub ?? 0), autores: Number(r?.autores ?? 0), leituras: Number(r?.leituras ?? 0), artigos: Number(r?.artigos ?? 0),
-    podem: Number(r?.podem ?? 0), escondidos: Number(r?.esc ?? 0), rascunhos: Number(r?.rasc ?? 0),
+    podem: Number(r?.podem ?? 0), escondidos: Number(r?.esc ?? 0), rascunhos: Number(r?.rasc ?? 0), denunciados: Number(d?.n ?? 0),
   };
 }
 
@@ -57,10 +61,11 @@ export async function listarBlogAdmin(f: { aba: AbaAdmin; ordem?: OrdemAdmin; q?
      FROM blog_posts b JOIN post_authors a ON a.id = b.author_id WHERE ${FILTRO[f.aba]}${busca} ORDER BY ${ORDEM[f.ordem ?? "recentes"]} LIMIT ?`,
     [...params, Math.min(200, f.limite ?? 100)],
   );
+  const den = await denunciasAbertasPorPost();
   return rows.map((r) => ({
     id: r.id, titulo: r.title, slug: r.slug, capaUrl: r.cover_url, status: r.status === "published" ? "published" : "draft", publishedAt: iso(r.published_at) ?? null, updatedAt: iso(r.updated_at) ?? "",
     autor: { id: r.a_id, nome: r.a_name, slug: r.a_slug }, leituras: Number(r.views_count), curtidas: Number(r.likes_count) + Number(r.claps_count), comentarios: Number(r.comments_count),
-    qualidade: Number(r.quality_score), hiddenAt: iso(r.hidden_at) ?? null, hiddenReason: r.hidden_reason, featuredAt: iso(r.featured_at) ?? null, promovidoPara: r.promoted_post_id,
+    qualidade: Number(r.quality_score), hiddenAt: iso(r.hidden_at) ?? null, hiddenReason: r.hidden_reason, featuredAt: iso(r.featured_at) ?? null, promovidoPara: r.promoted_post_id, denuncias: den.get(r.id) ?? [],
   }));
 }
 

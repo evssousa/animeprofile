@@ -4,6 +4,7 @@ import { data, Link, redirect } from "react-router";
 import { Eye, Heart, Sparkles } from "lucide-react";
 import type { Route } from "./+types/blog-post";
 import { BlogAvatar, BlogTile } from "~/components/blog";
+import { BarraAcoes } from "~/components/blog/BarraAcoes";
 import { Sidebar } from "~/components/sidebar";
 import { textoComAnuncios } from "~/lib/anuncios-no-texto";
 import { Comments, ShareBar } from "~/components/post-extras";
@@ -164,6 +165,8 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
               </div>
             )}
 
+            <BarraAcoes postId={post.id} autor={{ nome: post.author.name, slug: post.author.slug }} postHref={post.url} />
+
             <aside className="mt-8 flex flex-wrap items-center gap-4 rounded-[18px] border border-line bg-surface p-5">
               <BlogAvatar src={post.author.avatarUrl} name={post.author.name} size="size-14" />
               <div className="min-w-0 flex-1">
@@ -177,7 +180,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
 
             <p className="mt-8 text-[0.85rem] text-ink-soft">
               Publicado em {formatDateLong(post.publishedAt)}. Este texto é de um usuário e não representa a redação do Anime Profile.{" "}
-              <Link to="/contato" className="font-semibold text-link underline">
+              <Link to="/contato" className="font-semibold text-link underline logado:hidden!">
                 Denunciar
               </Link>
               .
