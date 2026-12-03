@@ -68,7 +68,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Quiz sem login: `/quiz`, `/quiz/:slug`, pontuação no servidor, sitemap e seção da home ([plano](plano-quiz-blog-figurinhas.md) §1) | ✅ código pronto e testado; falta enviar os quizzes do site antigo (na virada) |
 | 2 | Blog da comunidade (só leitura): lista, post, autor, categoria, tag, RSS e sitemap ([plano](plano-quiz-blog-figurinhas.md) §2) | ✅ código pronto e testado; falta enviar o blog do site antigo (2026-11-16, depois das 15h) |
 | 2 | **Recriar o Blog dos usuários**: escrita (Meu blog, editor), moderação `/admin/blog`, curtir/salvar/seguir/denunciar, correções da leitura ([plano](plano-blog-usuarios.md)) | 🚧 plano de 2026-12-02; o dono mandou seguir as recomendadas (2026-12-02): **fatias A a G feitas e no ar; o dono testou a escrita e confirmou que está tudo funcionando (2026-12-03)** (A: passos 1, 3 a 7, faltam 2 e 8, que precisam de consulta na produção; B: migration 027 + regras + servidor de autoria); C–F prontas atrás do login com prévia no painel; migration 027 |
-| 2 | **Navegação no celular** (site e painel): correções de toque e de barras fixas, páginas mais curtas, gaveta central, voltar/topo, painel com barra de baixo, editor em abas e filtros ([plano](plano-navegacao-celular.md)) | ⏳ plano de 2026-12-03; **Fatia 1 (correções seguras) pode ir ao ar já**; Fatias 2–5 esperam o dono escolher as ideias (sem resposta, valem as recomendadas); 3 perguntas |
+| 2 | **Navegação no celular** (site e painel): correções de toque e de barras fixas, páginas mais curtas, gaveta central, voltar/topo, painel com barra de baixo, editor em abas e filtros ([plano](plano-navegacao-celular.md)) | 🚧 plano de 2026-12-03, recomendadas aplicadas: **fatias 1, 3 (parte), 4 e 2 (parte) feitas em 2026-12-03**; faltam a barra de ações única e os filtros do painel, sobras da fatia 3 e a fatia 5 (ver "Próximos passos"); o dono ainda vai conferir no celular |
 | 2 | Catálogo de figurinhas (só ver), com as imagens copiadas para `/media` e a Coleção da home com dados reais ([plano](plano-quiz-blog-figurinhas.md) §3) | ✅ código pronto e testado, figurinhas em silhueta; falta enviar o catálogo e as imagens do site antigo (2026-11-16, depois das 15h) |
 | 2 | Barras laterais do site antigo: sistema único de lateral na matéria, Central, categoria/tag, blog, Otaku TV ("A seguir") e quiz ([plano](plano-sidebars.md)) | ✅ feito (passos 1 a 8 e 10); o dono respondeu as 3 perguntas com as recomendadas em 2026-11-17 |
 | 2 | Otaku TV no esquema do site antigo ("YouTube"): palco com player e "A seguir", fileiras por categoria, músicas no mesmo player ([plano](plano-otaku-tv.md)) | ✅ feito em 2026-11-17 (passos 1 a 7; dono conferindo). Recomendadas aplicadas: `?v=`, sem botões de conta, "A seguir" com 3 itens no celular. `VideoObject` na matéria com vídeo feito em 2026-11-28 |
@@ -132,13 +132,21 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Navegação no celular, site e painel ([plano-navegacao-celular.md](plano-navegacao-celular.md), 2026-12-03):** executar a **Fatia 1**
-  (correções seguras: banner de cookies compacto, alvos de toque, área segura do iPhone, título do editor encolhendo no celular, "Para publicar"
-  do quiz escondido no celular, barra do editor do blog que não cabe, abas e diálogos do painel) e pôr no ar. Depois, com as escolhas do dono:
-  **Fatia 2** painel (barra de ações única, editor de posts em abas, ferramentas compactas, barra de baixo do painel, filtros) → **Fatia 3**
-  páginas mais curtas (lateral com 2 blocos, pôsteres em 3 colunas, calendário em abas, home) → **Fatia 4** navegação nova (gaveta central,
-  voltar ao topo, voltar no app instalado, topo que some) → Fatia 5 acabamento.
-
+- **Navegação no celular, site e painel ([plano-navegacao-celular.md](plano-navegacao-celular.md), 2026-12-03):**
+  - **Feito:** fatia 1 inteira (correções seguras); fatia 4 (gaveta como central, tocar no ativo sobe ao topo, voltar ao topo, voltar no app
+    instalado, topo que some); fatia 2 em parte (editor de posts em abas, barra de ferramentas compacta, barra de baixo do painel, gaveta com
+    "Em construção", gráfico por toque, aviso do montador); fatia 3 em parte (lateral com 2 blocos, pôsteres em 3 colunas, calendário por dia,
+    home mais curta, faixa de contas só na home, abas "em breve" escondidas, comentários recolhidos).
+  - **Falta, nesta ordem:**
+    1. Fatia 2: **barra de ações única do painel** (passo 2.2, `BarraAcoes` no `admin/ui.tsx`; posts, quizzes e montador) com a altura do topo em
+       variável (2.1, `--altura-topo`) (M).
+    2. Fatia 2: **filtros do painel no celular** (2.7, `FiltrosCelular` em Posts, Usuários, Quizzes e Blog) (M).
+    3. Sobras da fatia 3: linha própria do calendário (`AiringRow`, 3.3); faixa que rola (`MobileRow`) em "No ar hoje" de `/animes` e no
+       "Leia também" da matéria; destaque de `/noticias` menor no celular (3.2 e 3.5) (P).
+    4. Fechamento: medir as alturas e os alvos de toque (3.8, "Como verificar" do plano) e atualizar o [design.md](design.md) com a navegação
+       nova (4.7) (P).
+    5. Fatia 5, acabamento, só se o dono quiser: diálogo próprio para link/YouTube no editor (hoje `window.prompt`), conferir no aparelho o
+       "Decorar" do quarto por toque e a busca de álbum em largura total em `/figurinhas` (P).
 - **Blog dos usuários ([plano-blog-usuarios.md](plano-blog-usuarios.md)):** o dono mandou seguir as recomendadas (2026-12-02). **Fatia A feita**
   (blog fora do `importBlog`, capa nítida, sem cartão de reações morto, busca por nome do autor e tags, página do autor em lista com lateral,
   nomes reservados). Falta da A: passo 2 (capas do Supabase) e passo 8 (contadores), que são consultas na produção. Próximas fatias: **B** migration 027
@@ -416,10 +424,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Navegação no celular ([plano-navegacao-celular.md](plano-navegacao-celular.md), 2026-12-03):** a Fatia 1 (só correções) não espera
-  nada. Para as outras: responder as 3 perguntas do fim do plano (topo que some ao rolar; lateral com 2 blocos no celular; barra de baixo
-  no painel com Painel, Posts, Notícias IA e Usuários) e riscar, na seção 2, as ideias de implementar/remover que não quiser.
-  Sem resposta, seguem as recomendadas.
+- **Navegação no celular ([plano-navegacao-celular.md](plano-navegacao-celular.md), 2026-12-03):** **conferir no celular o que subiu em 03/12**:
+  banner de cookies, topo que some ao rolar, gaveta com atalhos, "Voltar ao topo", calendário por dia, comentários recolhidos; no painel, barra
+  de baixo (Painel, Posts, Notícias IA, Usuários) e editor de posts em abas. Foram aplicadas as recomendadas; diga o que quiser desfazer ou
+  trocar, e se quer a fatia 5 (acabamento).
 
 - (resolvido em 2026-12-03) O disco da VPS encheu e travou 2 deploys; o dono liberou, o redeploy passou e a migration 027 foi aplicada. Se voltar a falhar com "no space left on device": Coolify → Servers → localhost → Docker Cleanup.
 - **Blog dos usuários ([plano-blog-usuarios.md](plano-blog-usuarios.md), 2026-12-02):** o dono escolheu as recomendadas (editor visual; publicar direto,
