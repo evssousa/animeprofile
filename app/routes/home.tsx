@@ -117,7 +117,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 ))}
               </MobileRow>
               {topArticles.length > 0 && (
-                <aside className="rounded-[18px] border border-line bg-surface p-5 lg:col-span-3">
+                <aside className="hidden rounded-[18px] border border-line bg-surface p-5 lg:col-span-3 lg:block">
                   <h3 className="text-[1.05rem] font-extrabold">Mais lidos do mês</h3>
                   <ol className="mt-4 flex flex-col gap-4">
                     {topArticles.map((p, i) => (
@@ -182,7 +182,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
         <AdSlot slot="multiplex" />
 
-        <section aria-labelledby="diferencial" className="flex flex-col gap-6">
+        <section aria-labelledby="diferencial" className="hidden flex-col gap-6 sm:flex">
           <div className="text-center">
             <p className="text-[0.82rem] font-bold text-brand">O diferencial</p>
             <h2 id="diferencial" className="mt-1.5 text-[1.6rem] sm:text-[1.9rem] font-extrabold tracking-[-0.025em]">
@@ -233,7 +233,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </div>
         )}
 
-        <section className="relative flex flex-col items-center gap-4 overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#c2352b,#7e1d17)] px-6 py-14 text-center text-white">
+        <section className="relative hidden flex-col items-center gap-4 overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#c2352b,#7e1d17)] sm:flex px-6 py-14 text-center text-white">
           <p className="text-[0.85rem] font-bold text-[#ffd3ce]">Faça parte da comunidade</p>
           <h2 className="max-w-[24ch] text-[1.9rem] leading-tight font-extrabold tracking-[-0.025em] sm:text-[2.3rem]">
             Notícias, artigos e uma comunidade otaku gamificada esperando por você

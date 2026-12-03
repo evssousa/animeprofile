@@ -6,6 +6,7 @@ import {
   Bookmark,
   Bug,
   CalendarCheck,
+  CalendarDays,
   Crown,
   Gift,
   Home,
@@ -81,6 +82,14 @@ export const BOTTOM_NAV: { label: string; to: string; icon: LucideIcon; also?: s
   { label: "News", to: "/noticias", icon: Newspaper, also: ["/artigos"] },
   { label: "Animes", to: "/animes", icon: Tv },
   { label: "Quiz", to: "/quiz", icon: Puzzle },
+];
+
+/** Atalhos no alto da gaveta do celular (abaixo de 1024 px): o que não cabe na barra de baixo. Saem dos grupos da gaveta para não repetir. */
+export const MENU_ATALHOS: { label: string; to: string; icon: LucideIcon; auth?: true; also?: string[] }[] = [
+  { label: "Otaku TV", to: "/otaku-tv", icon: MonitorPlay },
+  { label: "Blog", to: "/blog", icon: PenSquare },
+  { label: "Calendário", to: "/animes/calendario", icon: CalendarDays },
+  { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true },
 ];
 
 /** Menus extras do topo (ao lado do logo, a partir de `lg`). O menu principal fica na lateral esquerda. */

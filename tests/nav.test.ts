@@ -1,6 +1,6 @@
 // Menu: item ativo, itens únicos e os que dependem de conta apontam para páginas "em breve".
 import { describe, expect, it } from "vitest";
-import { HEADER_LINKS, NAV, isActive } from "~/lib/nav";
+import { BOTTOM_NAV, HEADER_LINKS, MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
 import { podeVer } from "~/lib/papeis";
 
 const ACCOUNT_PENDING = ["/feed", "/missoes", "/ranking", "/quarto", "/login"];
@@ -63,5 +63,15 @@ describe("menu do usuário", () => {
     const visiveis = (papeis: string[]) => USER_MENU.flat().filter((i) => podeVer(i.papeis, papeis)).map((i) => i.label);
     expect(visiveis(["admin"])).toContain("Administração");
     expect(visiveis([])).not.toContain("Administração");
+  });
+});
+
+describe("gaveta do celular como central", () => {
+  it("Otaku TV, Blog e Calendário são atalhos e nada se repete entre a barra de baixo e os atalhos", () => {
+    const atalhos = MENU_ATALHOS.map((i) => i.to);
+    for (const to of ["/otaku-tv", "/blog", "/animes/calendario"]) expect(atalhos).toContain(to);
+    const baixo = BOTTOM_NAV.map((i) => i.to);
+    expect(atalhos.filter((t) => baixo.includes(t))).toEqual([]);
+    expect(new Set(atalhos).size).toBe(atalhos.length);
   });
 });

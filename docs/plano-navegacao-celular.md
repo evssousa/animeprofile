@@ -382,6 +382,12 @@ Teste: não há função nova; rodar os testes existentes. Conferência visual a
 4.6 **Topo que some** (I2, 3.2) — se o dono disser sim na pergunta 1. Conferir que as abas fixas do calendário acompanham.
 4.7 Docs: `design.md` (Estrutura > Celular: topo que some, gaveta central, voltar ao topo, voltar do app) + README. Build, commit, push.
 
+> **Fatias 2 a 4 feitas em 2026-12-03 (parte):** painel: barra de baixo (`AdminBottomNav`, `adminBottomNav`/`semBarra` com teste), gaveta com "Em construção (N)", editor de posts em abas
+> Texto/Detalhes, barra de ferramentas compacta com "Mais", gráfico de visitas por toque, aviso "montador é para o computador". Site: lateral com 2 blocos no celular (teste), pôsteres em 3 colunas,
+> calendário por dia (chips), home mais curta, faixa de contas só na home, abas Favoritos/Seguindo escondidas, comentários recolhidos (3 + "Ver todos"), gaveta como central (atalhos), tocar no item
+> ativo sobe ao topo, "Voltar ao topo", voltar no app instalado, topo que some. **Não feitos:** `BarraAcoes` única do painel (2.2), `FiltrosCelular` (2.7), `AiringRow` do calendário, `MobileRow` em
+> /animes e "Leia também", destaque de /noticias menor (3.5), altura do topo em variável (2.1). Os dois primeiros são os de maior efeito que faltam.
+
 ### Fatia 5 — Acabamento (depois, se o dono quiser)
 
 5.1 I20 (diálogo de link/YouTube no editor).

@@ -61,24 +61,39 @@ export function Comments({ items }: { items: (Labeled<CommentItem> & { replies: 
         </p>
       </div>
       {total > 0 && (
-        <ul className="mt-6 flex flex-col gap-6">
-          {items.map((c) => (
-            <li key={c.id}>
-              <CommentBody c={c} />
-              {c.replies.length > 0 && (
-                <ul className="mt-4 ml-6 flex flex-col gap-4 border-l-2 border-line pl-5">
-                  {c.replies.map((r) => (
-                    <li key={r.id}>
-                      <CommentBody c={r} />
-                    </li>
-                  ))}
-                </ul>
-              )}
+        <>
+          <ul className="mt-6 flex flex-col gap-6">{items.slice(0, VISIVEIS).map((c) => <Comentario key={c.id} c={c} />)}</ul>
+          {/* os demais ficam recolhidos (sem JavaScript funciona: é um <details>); a página não vira uma lista sem fim no celular */}
+          {items.length > VISIVEIS && (
+            <details className="group mt-6">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 text-[0.9rem] font-bold hover:bg-sunken group-open:hidden">
+                Ver todos os {total} comentários
+              </summary>
+              <ul className="flex flex-col gap-6">{items.slice(VISIVEIS).map((c) => <Comentario key={c.id} c={c} />)}</ul>
+            </details>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+const VISIVEIS = 3;
+
+function Comentario({ c }: { c: Labeled<CommentItem> & { replies: Labeled<CommentItem>[] } }) {
+  return (
+    <li>
+      <CommentBody c={c} />
+      {c.replies.length > 0 && (
+        <ul className="mt-4 ml-6 flex flex-col gap-4 border-l-2 border-line pl-5">
+          {c.replies.map((r) => (
+            <li key={r.id}>
+              <CommentBody c={r} />
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </li>
   );
 }
 

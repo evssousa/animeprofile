@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { NAV, isActive } from "~/lib/nav";
+import { BOTTOM_NAV, MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
 import { EQUIPE, podeVer, type Papel } from "~/lib/papeis";
 import { useMarcador } from "~/lib/use-marcador";
 import { ThemeToggle } from "./ThemeToggle";
@@ -29,13 +29,15 @@ function classeVisibilidade(item: { auth?: true; papeis?: Papel[] }) {
 }
 
 /** Os grupos do menu. Na lateral, os nomes somem quando recolhida; na gaveta aparecem sempre. */
-export function NavGroups({ variant, onNavigate }: { variant: Variant; onNavigate?: () => void }) {
+export function NavGroups({ variant, onNavigate, ocultar = [] }: { variant: Variant; onNavigate?: () => void; ocultar?: string[] }) {
   const { pathname } = useLocation();
   const marcador = useMarcador();
   const rail = variant === "rail";
+  // `ocultar`: endereços que já aparecem em outro lugar (barra de baixo e atalhos da gaveta); grupo que ficar vazio some
+  const grupos = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !ocultar.includes(i.to)) })).filter((g) => g.items.length > 0);
   return (
     <div className="flex flex-col gap-4">
-      {NAV.map((group, gi) => (
+      {grupos.map((group, gi) => (
         <div key={group.label} className={group.items.every((i) => i.auth) ? classeVisibilidade(group.items[0]) : ""}>
           <p className={`px-3 pb-1.5 text-[0.75rem] font-bold tracking-[0.14em] text-ink-soft uppercase ${rail ? "lg:sr-only xl:not-sr-only xl:mini:sr-only" : ""}`}>{group.label}</p>
           {rail && gi > 0 && <span aria-hidden className="mx-auto my-1 hidden h-px w-8 bg-line lg:block xl:hidden xl:mini:block" />}
@@ -77,6 +79,42 @@ export function NavGroups({ variant, onNavigate }: { variant: Variant; onNavigat
         </div>
       ))}
     </div>
+  );
+}
+
+/** Endereços que a gaveta do celular não repete nos grupos: os da barra de baixo e os dos atalhos. */
+export const OCULTAR_NA_GAVETA = [...BOTTOM_NAV.map((i) => i.to), ...MENU_ATALHOS.map((i) => i.to)];
+
+/** Atalhos em grade 2 × 2 no alto da gaveta (celular). Os de logado saem como texto no HTML público e viram link para quem está logado. */
+export function AtalhosGaveta({ onNavigate }: { onNavigate?: () => void }) {
+  const { pathname } = useLocation();
+  const marcador = useMarcador();
+  return (
+    <ul className="grid grid-cols-2 gap-2 px-3" aria-label="Atalhos">
+      {MENU_ATALHOS.map(({ label, to, icon: Icon, auth }) => {
+        const ativo = isActive(pathname, to);
+        const classes = `flex h-16 flex-col justify-center gap-1 rounded-xl border px-3 text-[0.9rem] font-bold ${ativo ? "border-brand bg-brand-soft" : "border-line bg-surface hover:bg-sunken"}`;
+        const conteudo = (
+          <>
+            <Icon className="size-5 text-brand dark:text-glow" aria-hidden />
+            {label}
+          </>
+        );
+        return (
+          <li key={to} className={auth ? VISIVEL_LOGADO : ""}>
+            {!auth || marcador.logado ? (
+              <NavLink to={to} onClick={onNavigate} aria-current={ativo ? "page" : undefined} className={classes}>
+                {conteudo}
+              </NavLink>
+            ) : (
+              <span aria-hidden="true" className={classes}>
+                {conteudo}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

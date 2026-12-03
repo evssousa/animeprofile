@@ -1,4 +1,5 @@
 // /animes/calendario: episódios dos próximos 7 dias, por dia, no horário de Brasília.
+import { useEffect, useState } from "react";
 import { AdSlot } from "~/components/ads/AdSlot";
 import type { Route } from "./+types/animes-calendario";
 import { AiringPoster, PosterGrid } from "~/components/anime";
@@ -29,13 +30,36 @@ export function meta() {
 }
 
 export default function Calendario({ loaderData }: Route.ComponentProps) {
+  // Celular: um dia por vez (chips no alto). O HTML do servidor traz os 7 dias; só depois de montar os outros dias saem da tela abaixo de lg.
+  const [dia, setDia] = useState<string | null>(null);
+  useEffect(() => setDia(loaderData.days[0]?.key ?? null), [loaderData.days]);
   return (
     <>
       <PageHeader label="Animes" title="Calendário da semana" intro="Os episódios dos próximos 7 dias, no horário de Brasília. O horário é o da exibição no Japão; no streaming pode chegar algumas horas depois." />
       <AnimeTabs />
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-12 px-4 py-12 sm:px-8 lg:px-14">
+      <nav aria-label="Dia da semana" className="sticky top-[60px] z-20 border-b border-line bg-paper/95 backdrop-blur topo-oculto:top-0 lg:hidden motion-safe:transition-[top]">
+        <ul className="flex gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {loaderData.days.map((d) => (
+            <li key={d.key} className="shrink-0">
+              <button
+                type="button"
+                aria-pressed={dia === d.key}
+                onClick={() => {
+                  setDia(d.key);
+                  window.scrollTo({ top: 0 });
+                }}
+                className={`inline-flex h-12 flex-col items-center justify-center rounded-xl px-3.5 leading-tight ${dia === d.key ? "bg-ink text-paper" : "border border-line bg-surface"}`}
+              >
+                <span className="text-[0.85rem] font-bold capitalize">{d.label.split(",")[0]}</span>
+                <span className={`text-[0.7rem] ${dia === d.key ? "text-paper/70" : "text-ink-soft"}`}>{d.items.length} ep.</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="mx-auto flex max-w-[1328px] flex-col gap-12 px-4 py-8 sm:px-8 lg:px-14 lg:py-12">
         {loaderData.days.map((day) => (
-          <section key={day.key} aria-labelledby={`dia-${day.key}`} className="flex flex-col gap-5">
+          <section key={day.key} aria-labelledby={`dia-${day.key}`} className={`flex flex-col gap-5 ${dia !== null && dia !== day.key ? "max-lg:hidden" : ""}`}>
             <h2 id={`dia-${day.key}`} className="text-[1.5rem] font-extrabold capitalize">
               {day.label}
               <span className="ml-2 text-[0.95rem] font-semibold text-ink-soft normal-case">

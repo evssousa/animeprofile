@@ -1,10 +1,11 @@
 // Barra inferior do celular (abaixo de 1024 px), como a do site antigo: 5 itens, o último abre a gaveta do menu.
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Menu } from "lucide-react";
 import { BOTTOM_NAV, isActive } from "~/lib/nav";
 
 export function BottomNav() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const item = "relative flex h-full flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold";
   return (
     <nav aria-label="Navegação rápida" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
@@ -13,7 +14,21 @@ export function BottomNav() {
           const active = isActive(pathname, to, also);
           return (
             <li key={to}>
-              <Link to={to} aria-current={active ? "page" : undefined} className={`${item} ${active ? "text-brand dark:text-glow" : "text-ink-soft"}`}>
+              <Link
+                to={to}
+                aria-current={active ? "page" : undefined}
+                onClick={(e) => {
+                  // tocar no item da página em que já está: sobe ao topo; já no topo e em subpágina, vai para a raiz do item
+                  if (!active) return;
+                  if (window.scrollY > 8) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  } else if (pathname !== to) {
+                    e.preventDefault();
+                    navigate(to);
+                  }
+                }}
+                className={`${item} ${active ? "text-brand dark:text-glow" : "text-ink-soft"}`}>
                 {active && <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-brand" />}
                 <Icon className="size-[22px]" aria-hidden />
                 {label}

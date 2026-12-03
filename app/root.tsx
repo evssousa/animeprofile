@@ -15,6 +15,7 @@ import { Footer } from "./components/layout/Footer";
 import { AvisoContas } from "./components/layout/AvisoContas";
 import { CookieConsent } from "./components/layout/CookieConsent";
 import { BottomNav } from "./components/layout/BottomNav";
+import { VoltarTopo } from "./components/layout/VoltarTopo";
 import { Header } from "./components/layout/Header";
 import { SideNav, sidebarBootstrap } from "./components/layout/SideNav";
 import { themeBootstrap } from "./components/layout/ThemeToggle";
@@ -93,6 +94,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <BottomNav />
+            <VoltarTopo />
           </>
         )}
         <ScrollRestoration />

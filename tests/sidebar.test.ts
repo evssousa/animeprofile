@@ -117,3 +117,12 @@ describe("blocos", () => {
     expect(blocks.every((b) => (b.kind === "posts" ? b.items.length > 0 : true))).toBe(true);
   });
 });
+
+describe("lateral no celular", () => {
+  it("cada página mostra no máximo 2 blocos abaixo de lg (os outros levam mobile: hide)", () => {
+    for (const [pagina, blocos] of Object.entries(SIDEBAR_PRESETS)) {
+      const visiveis = blocos.filter((b) => b.mobile !== "hide");
+      expect(visiveis.length, pagina).toBeLessThanOrEqual(2);
+    }
+  });
+});

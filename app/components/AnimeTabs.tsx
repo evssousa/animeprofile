@@ -1,13 +1,14 @@
 // Abas do hub de Animes (como no site antigo): Temporada, Calendário, Favoritos e Seguindo.
 // Favoritos e Seguindo dependem de conta e levam à página "volta em breve".
 import { NavLink } from "react-router";
-import { Bell, Calendar, Heart, Sparkles, type LucideIcon } from "lucide-react";
+import { Calendar, Sparkles, type LucideIcon } from "lucide-react";
 
 const TABS: { to: string; label: string; icon: LucideIcon; end?: boolean; soon?: true }[] = [
   { to: "/animes", label: "Temporada", icon: Sparkles, end: true },
   { to: "/animes/calendario", label: "Calendário", icon: Calendar },
-  { to: "/animes/favoritos", label: "Favoritos", icon: Heart, soon: true },
-  { to: "/animes/seguindo", label: "Seguindo", icon: Bell, soon: true },
+  // Favoritos e Seguindo voltam com as contas (abas escondidas até lá):
+  // { to: "/animes/favoritos", label: "Favoritos", icon: Heart, soon: true },
+  // { to: "/animes/seguindo", label: "Seguindo", icon: Bell, soon: true },
 ];
 
 export function AnimeTabs() {

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Form, Link, NavLink, useLocation } from "react-router";
-import { Menu, Search, X } from "lucide-react";
+import { Form, Link, NavLink, useLocation, useNavigate } from "react-router";
+import { ChevronLeft, Menu, Search, X } from "lucide-react";
+import { useTopoEscondido } from "~/lib/use-topo-escondido";
 import { HEADER_LINKS, isActive } from "~/lib/nav";
 import { AcoesLogado } from "./AcoesLogado";
 import { AgoraTopo } from "./AgoraTopo";
@@ -11,7 +12,7 @@ import { PainelEquipeTopo } from "./PainelEquipeTopo";
 import { registrarApp } from "~/lib/pwa";
 import { BuscaCelular, BuscaTopo } from "./BuscaTopo";
 import { Logo } from "./Logo";
-import { MenuFooter, NavGroups } from "./SideNav";
+import { AtalhosGaveta, MenuFooter, NavGroups, OCULTAR_NA_GAVETA } from "./SideNav";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu, UserMenuDrawer } from "./UserMenu";
 
@@ -23,10 +24,17 @@ import { UserMenu, UserMenuDrawer } from "./UserMenu";
  */
 export function Header() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const oculto = useTopoEscondido();
   useEffect(registrarApp, []);
   return (
-    <header className="sticky top-0 z-30 bg-night/95 text-night-ink backdrop-blur-md">
+    <header className={`sticky top-0 z-30 bg-night/95 text-night-ink backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 ${oculto ? "max-lg:-translate-y-full" : ""}`}>
       <div className="flex h-[60px] items-center gap-3 lg:h-[72px] px-4 sm:gap-5 sm:px-6 lg:px-5">
+        {pathname !== "/" && (
+          <button type="button" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} className="-ml-2 hidden size-11 place-items-center rounded-full hover:bg-white/10 app:grid lg:app:hidden">
+            <ChevronLeft className="size-6" aria-hidden />
+          </button>
+        )}
         <MobileMenu />
         <Logo />
         {HEADER_LINKS.length > 0 && (
@@ -55,11 +63,11 @@ export function Header() {
           <PainelEquipeTopo />
           <InstalarTopo />
           <BuscaCelular />
-          <ThemeToggle className="text-white/80 hover:bg-white/10 hover:text-white lg:logado:hidden! logado:max-sm:hidden!" />
+          <ThemeToggle className="text-white/80 hover:bg-white/10 hover:text-white max-lg:hidden lg:logado:hidden!" />
           <Link to="/login" className="hidden px-2 py-2 font-semibold hover:text-glow sm:inline-block logado:hidden!">
             Entrar
           </Link>
-          <Link to="/login" className="logado:hidden! rounded-[9px] bg-brand px-3.5 py-2.5 text-[0.9rem] font-bold whitespace-nowrap sm:px-4 sm:text-[0.95rem] text-brand-ink shadow-[0_8px_24px_rgba(194,53,43,.35)] hover:brightness-110">
+          <Link to="/login" className="logado:hidden! max-sm:hidden rounded-[9px] bg-brand px-3.5 py-2.5 text-[0.9rem] font-bold whitespace-nowrap sm:px-4 sm:text-[0.95rem] text-brand-ink shadow-[0_8px_24px_rgba(194,53,43,.35)] hover:brightness-110">
             <span className="min-[400px]:hidden">Em breve</span>
             <span className="hidden min-[400px]:inline">Contas em breve</span>
           </Link>
@@ -111,12 +119,17 @@ function MobileMenu() {
               className="h-11 w-full rounded-xl border border-line bg-sunken pr-4 pl-10 placeholder:text-ink-soft focus:bg-surface focus:outline-none"
             />
           </Form>
-          <nav aria-label="Menu completo">
-            <NavGroups variant="drawer" onNavigate={close} />
+          <div className="lg:hidden">
+            <AtalhosGaveta onNavigate={close} />
+          </div>
+          <nav aria-label="Menu completo" className="max-lg:[&>div]:gap-4">
+            <div className="lg:hidden">
+              <NavGroups variant="drawer" onNavigate={close} ocultar={OCULTAR_NA_GAVETA} />
+            </div>
+            <div className="hidden lg:block">
+              <NavGroups variant="drawer" onNavigate={close} />
+            </div>
           </nav>
-          <Link to="/login" onClick={close} className="mx-3 rounded-xl border border-line py-3 text-center font-semibold hover:bg-sunken logado:hidden!">
-            Entrar
-          </Link>
           <UserMenuDrawer onNavigate={close} />
           <InstalarGaveta onNavigate={close} />
           <div className="flex flex-col gap-1">

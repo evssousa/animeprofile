@@ -33,28 +33,29 @@ export type SideBlockSpec = { block: BlockKind; limit?: number; sticky?: boolean
 
 /** Os blocos de cada página, na ordem. Bloco sem itens some (nunca aparece "sem dados ainda"). */
 export const SIDEBAR_PRESETS: Record<SidebarPage, SideBlockSpec[]> = {
+  // No celular a lateral mostra no máximo 2 blocos (docs/plano-navegacao-celular.md, I7): os demais ficam só a partir de `lg`.
   materia: [
     { block: "anime" },
     { block: "destaque" },
-    { block: "ultimas", limit: 6 },
-    { block: "comentarios", limit: 5 },
+    { block: "ultimas", limit: 6, mobile: "hide" },
+    { block: "comentarios", limit: 5, mobile: "hide" },
     { block: "indice", sticky: true, mobile: "hide" },
-    { block: "emAlta", limit: 5, sticky: true },
+    { block: "emAlta", limit: 5, sticky: true, mobile: "hide" },
   ],
   central: [
     { block: "maisLidasMes", limit: 5 },
     { block: "recentesOutroTipo", limit: 5 },
-    { block: "doBlog", limit: 5 },
-    { block: "assuntos", limit: 15 },
-    { block: "maisComentadasMes", limit: 5 },
+    { block: "doBlog", limit: 5, mobile: "hide" },
+    { block: "assuntos", limit: 15, mobile: "hide" },
+    { block: "maisComentadasMes", limit: 5, mobile: "hide" },
   ],
-  taxonomia: [{ block: "assuntosRelacionados", limit: 14 }, { block: "categorias" }, { block: "maisLidasMes", limit: 5 }, { block: "ctaCentral" }],
+  taxonomia: [{ block: "assuntosRelacionados", limit: 14 }, { block: "categorias" }, { block: "maisLidasMes", limit: 5, mobile: "hide" }, { block: "ctaCentral", mobile: "hide" }],
   blog: [
     { block: "blogDestaquesSemana", limit: 5 },
     { block: "blogMaisLidos", limit: 5 },
-    { block: "blogMaisComentados", limit: 5 },
-    { block: "blogTags", limit: 12 },
-    { block: "blogAutores", limit: 5 },
+    { block: "blogMaisComentados", limit: 5, mobile: "hide" },
+    { block: "blogTags", limit: 12, mobile: "hide" },
+    { block: "blogAutores", limit: 5, mobile: "hide" },
   ],
 };
 
