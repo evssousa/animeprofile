@@ -1702,6 +1702,11 @@ CREATE TABLE IF NOT EXISTS reports (
      960 px, fundo transparente, sem boneco nem grade); salvar 3 vezes seguidas → uma foto só. `POST /quarto/foto` → 403. Manifesto: o chunk de
      `routes/quarto` não contém `WebGLRenderer`. Testes, typecheck, build; commit e push.
 
+> **Fatia B feita em 2026-12-03** (o passo 98, `FotoQuarto3D`, já existia da fatia F do visual do QG): `EditorLugar` (modo usuário) tira a foto 5 s depois de
+> salvar (no máximo uma a cada 20 s, com o layout **salvo**, em palco escondido; falha silenciosa), `POST /quarto/foto` e `POST /admin/users/:id/quarto/foto` com o miolo em
+> `app/server/mundo/foto-quarto.server.ts` (400, 422, 429), `tests/quarto-foto.test.ts`. Manifesto conferido: nenhum chunk de `quarto*`/`EditorLugar` contém `WebGLRenderer`.
+> **Falta conferir no navegador:** salvar na prévia, esperar 5 s e ver `places.thumb_url` preenchida.
+
 #### Fatia C: página de visita e curtidas (passos 102 a 109)
 
 102. **`Quarto3D`:** prop nova `somenteVer?: boolean`. Com ela: clique no chão **não** anda; clique numa peça chama `onSelecionar(i)` sem destaque

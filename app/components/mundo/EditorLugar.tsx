@@ -1,13 +1,14 @@
 // Editor de um lugar do painel (quarto de teste e quartos-modelo): palco 3D (por lazy), modos Decorar/Passear, gaveta
 // do catálogo, desfazer/refazer, cores e tamanho, dia/tarde/noite, salvar com versão e, no modelo, nome/descrição/status e
 // foto do palco. As rotas cuidam do loader e do action ("salvar"). docs/plano-quarto-otaku.md, Tela 4 e entrega 4 (fatia B).
-import { lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useBlocker, useFetcher, useSearchParams } from "react-router";
 import { ArrowLeft, Check, Loader2, PackageOpen, Crosshair, Eye, Footprints, Hand, Moon, Pencil, Redo2, RotateCcw, RotateCw, Save, Search, Sofa, Sun, Sunset, Trash2, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Aviso, Botao, Cabecalho, Confirmar, Selo } from "~/components/admin/ui";
 import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
 import type { ItemQuarto } from "~/components/mundo/3d/Pecas";
+import type { QuartoParaFoto } from "~/components/mundo/3d/FotoQuarto3D";
 import type { Mao } from "~/components/mundo/3d/Quarto3D";
 import type { ItemVestivel, Look } from "~/lib/mundo/avatar";
 import { CATEGORIAS_MOVEL, PALETA_CHAO, PALETA_PAREDE, rotuloCategoria, type Luz } from "~/lib/mundo/categorias";
@@ -16,6 +17,7 @@ import { filtrarQueCabem, superficiesDe, TAMANHOS_QUARTO, type Estilo, type Peca
 import { baseEm, levarOsDeCima, tirarComOsDeCima } from "~/lib/mundo/tampo";
 
 const Quarto3D = lazy(() => import("~/components/mundo/3d/Quarto3D"));
+const FotoQuarto3D = lazy(() => import("~/components/mundo/3d/FotoQuarto3D"));
 
 export type Movel = ItemQuarto & { thumbUrl: string | null; collection: string | null };
 
@@ -49,7 +51,7 @@ export type PropsEditorLugar = {
   fotografar?: boolean;
   /** Modo usuário ("Meu quarto", entrega 5): gaveta só com o que ele tem (`qtd` null = kit inicial, sem limite), pílula de
    * salvar no palco, sem botões de painel, salvar em `acao` (sem id de lugar), abre em Passear. */
-  usuario?: { qtd: Record<number, number | null>; acao: string; avisoBoneco?: string | null };
+  usuario?: { qtd: Record<number, number | null>; acao: string; avisoBoneco?: string | null; fotoAcao?: string };
 };
 
 export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtras, comMeta = false, fotografar = false, usuario }: PropsEditorLugar) {
@@ -77,6 +79,11 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const [esvaziar, setEsvaziar] = useState(false);
   const controle = useRef<ControleCena>(null);
   const salvar = useFetcher<Resp>();
+  // Foto do quarto do usuário (docs/plano-quarto-otaku.md, passo 99): depois de salvar, espera 5 s (no máximo uma a cada 20 s) e fotografa o que foi
+  // salvo num palco escondido; falha é silenciosa. Não usa o fluxo `fotografar` dos modelos (ele mexe na câmera e esconde o boneco na tela).
+  const enviado = useRef<QuartoParaFoto | null>(null);
+  const ultimaFoto = useRef(0);
+  const [foto, setFoto] = useState<{ quarto: QuartoParaFoto; n: number } | null>(null);
   const [limpo, setLimpo] = useState(false);
   const [erroFoto, setErroFoto] = useState(false);
 
@@ -180,7 +187,19 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     if (usuario) {
       setSalvouAgora(true);
       const t = setTimeout(() => setSalvouAgora(false), 2000);
-      return () => clearTimeout(t);
+      let t2: ReturnType<typeof setTimeout> | undefined;
+      if (usuario.fotoAcao && enviado.current) {
+        const quarto = enviado.current;
+        const espera = Math.max(5000, ultimaFoto.current + 20000 - Date.now());
+        t2 = setTimeout(() => {
+          ultimaFoto.current = Date.now();
+          setFoto((f) => ({ quarto, n: (f?.n ?? 0) + 1 }));
+        }, espera);
+      }
+      return () => {
+        clearTimeout(t);
+        if (t2) clearTimeout(t2); // um novo salvar agenda a sua própria foto
+      };
     }
     if (!fotografar) return;
     let vivo = true;
@@ -215,6 +234,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     if (salvar.state !== "idle") return;
     const { meta, ...layout } = estado;
     if (usuario) {
+      enviado.current = { w: layout.w, d: layout.d, walls: d.lugar.walls, estilo: layout.estilo, pecas: layout.pecas };
       salvar.submit({ intent: "salvar", version: String(version), layout: JSON.stringify(layout) }, { method: "post", action: usuario.acao });
       return;
     }
@@ -487,6 +507,27 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
       </div>
 
       {usuario && avisos}
+      {usuario?.fotoAcao && foto && (
+        <Suspense fallback={null}>
+          <FotoQuarto3D
+            key={foto.n}
+            quarto={foto.quarto}
+            itens={itens}
+            onFoto={async (png) => {
+              try {
+                const blob = await (await fetch(png)).blob();
+                const fd = new FormData();
+                fd.set("arquivo", blob, "quarto.png");
+                const r = await fetch(usuario.fotoAcao!, { method: "POST", body: fd, credentials: "same-origin" });
+                if (!r.ok && r.status !== 429) console.warn("[quarto] foto não enviada", r.status);
+              } catch {
+                console.warn("[quarto] foto não enviada");
+              }
+            }}
+            onFim={() => setFoto(null)}
+          />
+        </Suspense>
+      )}
       <Confirmar aberto={esvaziar} titulo="Esvaziar o quarto?" texto="Todas as peças saem (Ctrl+Z desfaz enquanto não salvar)." botao="Esvaziar" onConfirmar={() => { setEsvaziar(false); mudar((e) => ({ ...e, pecas: [] })); setSel(null); }} onCancelar={() => setEsvaziar(false)} />
       <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças do quarto se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
     </div>

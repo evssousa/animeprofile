@@ -23,7 +23,7 @@ export function QuartoDoUsuario({ dados, opcoes, acao, linkQuarto, linkAvatar, b
       <CabecalhoMundo aba="quarto" linkQuarto={linkQuarto} linkAvatar={linkAvatar} emPainel={emPainel} />
       <div className="flex flex-col gap-4 px-0 sm:px-2">
         {dados ? (
-          <EditorLugar dados={dados} titulo="Meu quarto" desc="" pilula="Meu quarto" usuario={{ qtd: dados.qtd, acao, avisoBoneco: bonecoPadrao ? linkAvatar : null }} />
+          <EditorLugar dados={dados} titulo="Meu quarto" desc="" pilula="Meu quarto" usuario={{ qtd: dados.qtd, acao, avisoBoneco: bonecoPadrao ? linkAvatar : null, fotoAcao: `${acao.replace(/\/$/, "")}/foto` }} />
         ) : (
           <PrimeiraVisita opcoes={opcoes} />
         )}
