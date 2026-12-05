@@ -132,6 +132,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Artigos com IA no celular (2026-12-05): corrigida a rolagem lateral** (o `fieldset` do "Tipo" não encolhia; agora tem `min-w-0`, e a grade de
+  ideias tem `grid-cols-1`). Falta o dono conferir no celular. Regra: `fieldset` com faixa que rola precisa de `min-w-0`.
 - **Navegação no celular, site e painel ([plano-navegacao-celular.md](plano-navegacao-celular.md), 2026-12-03):**
   - **Feito:** fatia 1 inteira (correções seguras); fatia 4 (gaveta como central, tocar no ativo sobe ao topo, voltar ao topo, voltar no app
     instalado, topo que some); fatia 2 em parte (editor de posts em abas, barra de ferramentas compacta, barra de baixo do painel, gaveta com

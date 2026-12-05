@@ -163,7 +163,7 @@ function NovoPedido({ inicial, categorias }: { inicial: Rascunho | null; categor
         <input type="hidden" name="tipo" value={tipo} />
         <input type="hidden" name="animeId" value={anime?.id ?? ""} />
         <input type="hidden" name="conheco" value={conheco ? "1" : "0"} />
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className={rot}>Tipo</legend>
           <div role="radiogroup" aria-label="Tipo de artigo" className="mt-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden">
             {ARTICLE_KINDS.map((k) => (
@@ -273,7 +273,7 @@ function Ideias({ ideias, lote, categorias, onUsar }: { ideias: Ideia[]; lote: n
       {ideias.length === 0 ? (
         <p className="text-[0.9rem] text-ink-soft">Sem ideias novas agora. Volte amanhã.</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {ideias.map((i) => (
             <li key={`${i.animeId}-${i.tipo}`} className={`flex flex-col rounded-xl border p-3 ${i.recomendada ? "border-brand/40 bg-brand-soft/40" : "border-line"}`}>
               {i.recomendada && (
