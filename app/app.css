@@ -445,3 +445,7 @@ a.anime-news-card:hover,
 .ProseMirror figure img {
   cursor: pointer;
 }
+
+/* Altura do topo fixo, para o que gruda logo abaixo dele (barra dos editores). O painel troca por 56 px no AdminShell. */
+:root { --altura-topo: 60px; }
+@media (min-width: 64rem) { :root { --altura-topo: 72px; } }

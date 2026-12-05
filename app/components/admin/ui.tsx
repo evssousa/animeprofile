@@ -1,9 +1,9 @@
 // Kit visual do painel /admin (docs/plano-telas-painel.md, "Base visual"): o mesmo jeito do painel de Visitas em todas as telas.
 // Cartões brancos com borda fina, vermelho só no que é ação ou ativo, números com tabular-nums. Entram aqui só os componentes
 // que as telas feitas já usam; os demais (Abas, Interruptor, Confirmar...) entram junto com a primeira tela que precisar deles.
-import { useEffect, useRef, type ReactNode } from "react";
+import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { AlertTriangle, Loader2, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Loader2, MoreHorizontal, type LucideIcon } from "lucide-react";
 
 export function Cabecalho({ titulo, desc, acoes }: { titulo: string; desc?: ReactNode; acoes?: ReactNode }) {
   return (
@@ -248,5 +248,50 @@ export function Abas({ itens, ativo }: { itens: { id: string; rotulo: string; hr
         </Link>
       ))}
     </nav>
+  );
+}
+
+/**
+ * Barra de ações presa embaixo (editores do painel). A partir de `sm` mostra tudo em linha; no celular fica o `principal`
+ * e os outros botões (`children`) vão para o menu "Mais". O menu só esconde por CSS, então formulários continuam enviando.
+ * A página reserva o espaço com `pb-24`; a rota precisa estar em `ROTAS_SEM_BARRA` (admin-nav.ts) para não ter duas barras.
+ */
+export function BarraAcoes({ estado, principal, largura = "max-w-[1200px]", children }: { estado?: ReactNode; principal: ReactNode; largura?: string; children?: ReactNode }) {
+  const [aberto, setAberto] = useState(false);
+  const barra = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e: PointerEvent) => !barra.current?.contains(e.target as Node) && setAberto(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
+    document.addEventListener("pointerdown", fora);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", fora);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [aberto]);
+  const temMais = Children.toArray(children).length > 0;
+  return (
+    <div ref={barra} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]">
+      <div className={`mx-auto flex items-center gap-2 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 ${largura}`}>
+        <div className="mr-auto flex min-w-0 items-center gap-2 overflow-hidden text-[0.82rem] whitespace-nowrap text-ink-soft" aria-live="polite">
+          {estado}
+        </div>
+        {temMais && (
+          <div
+            onClick={() => setAberto(false)}
+            className={`max-sm:absolute max-sm:right-4 max-sm:bottom-[calc(100%+8px)] max-sm:w-64 max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5 max-sm:rounded-xl max-sm:border max-sm:border-line max-sm:bg-surface max-sm:p-2 max-sm:shadow-lg max-sm:[&_button]:w-full sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-2 ${aberto ? "max-sm:flex" : "max-sm:hidden"}`}
+          >
+            {children}
+          </div>
+        )}
+        {temMais && (
+          <button type="button" onClick={() => setAberto((a) => !a)} aria-expanded={aberto} aria-label="Mais ações" className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface sm:hidden">
+            <MoreHorizontal className="size-5" aria-hidden />
+          </button>
+        )}
+        <div className="shrink-0">{principal}</div>
+      </div>
+    </div>
   );
 }

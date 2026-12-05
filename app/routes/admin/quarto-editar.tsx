@@ -6,7 +6,7 @@ import { lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "reac
 import { data, Link, redirect, useBlocker, useFetcher, useNavigate } from "react-router";
 import { AlertTriangle, Armchair, Box, Loader2, Maximize2, RefreshCw, ArrowDown, ArrowLeft, ArrowUp, Copy, Footprints, Home, ImagePlus, Minus, Moon, PersonStanding, Plus, RotateCcw, RotateCw, Save, Shirt, Sun, Sunset, Trash2, X, ZoomIn, ZoomOut, Crosshair } from "lucide-react";
 import type { Route } from "./+types/quarto-editar";
-import { Aviso, Botao, Confirmar, Selo } from "~/components/admin/ui";
+import { BarraAcoes, Aviso, Botao, Confirmar, Selo } from "~/components/admin/ui";
 import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
 import { adminMeta } from "~/lib/admin-meta";
@@ -250,7 +250,7 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
   const v = modelo.variantes[variante] ?? modelo.variantes[0];
 
   return (
-    <div className="flex flex-col gap-4 pb-44 sm:pb-24">
+    <div className="flex flex-col gap-4 pb-24">
       <div className="flex flex-wrap items-center gap-3">
         <Link to={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"} className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Catálogo
@@ -484,31 +484,31 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
       </div>
 
       {/* Barra de ações */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <BarraAcoes
+        largura="max-w-[1600px]"
+        estado={sujo ? <Selo tom="aviso">Não salvo</Selo> : <span className="truncate">{salvoEm ? `Salvo às ${salvoEm}` : "Ctrl+S salva"}</span>}
+        principal={
           <Botao variante="primario" icone={Save} ocupado={salvar.state !== "idle" || semPiso} disabled={Boolean(problema)} onClick={enviar}>
             Salvar
           </Botao>
-          {dados.id && (
-            <>
-              {roupa ? (
-                <Botao icone={Shirt} href={`/admin/quarto/avatar?item=${dados.id}`}>Testar no provador</Botao>
-              ) : (
-                <Botao icone={Home} href={`/admin/quarto/teste?item=${dados.id}`}>Testar no quarto</Botao>
-              )}
-              <dup.Form method="post">
-                <input type="hidden" name="intent" value="duplicar" />
-                <Botao icone={Copy} type="submit" ocupado={dup.state !== "idle"}>Duplicar</Botao>
-              </dup.Form>
-            </>
-          )}
-          {loaderData.desenhoKit && JSON.stringify(modelo) !== JSON.stringify(loaderData.desenhoKit) && (
-            <Botao icone={RefreshCw} onClick={() => setUsarKit(true)}>Usar o desenho do kit</Botao>
-          )}
-          <Botao href={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"}>Voltar</Botao>
-          <span className="ml-auto text-[0.8rem] text-ink-soft">{sujo ? <Selo tom="aviso">Alterações não salvas</Selo> : salvoEm ? `Salvo às ${salvoEm}` : "Ctrl+S salva"}</span>
-        </div>
-      </div>
+        }
+      >
+        {dados.id && (roupa ? (
+          <Botao icone={Shirt} href={`/admin/quarto/avatar?item=${dados.id}`}>Testar no provador</Botao>
+        ) : (
+          <Botao icone={Home} href={`/admin/quarto/teste?item=${dados.id}`}>Testar no quarto</Botao>
+        ))}
+        {dados.id && (
+          <dup.Form method="post" className="flex flex-col">
+            <input type="hidden" name="intent" value="duplicar" />
+            <Botao icone={Copy} type="submit" ocupado={dup.state !== "idle"}>Duplicar</Botao>
+          </dup.Form>
+        )}
+        {loaderData.desenhoKit && JSON.stringify(modelo) !== JSON.stringify(loaderData.desenhoKit) && (
+          <Botao icone={RefreshCw} onClick={() => setUsarKit(true)}>Usar o desenho do kit</Botao>
+        )}
+        <Botao href={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"}>Voltar</Botao>
+      </BarraAcoes>
 
       <Confirmar
         aberto={usarKit}

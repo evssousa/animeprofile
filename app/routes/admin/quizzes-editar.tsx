@@ -7,7 +7,7 @@ import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, Brain, Check, ExternalLin
 import type { Route } from "./+types/quizzes-editar";
 import { BibliotecaMidias } from "~/components/admin/BibliotecaMidias";
 import { BuscaAnime } from "~/components/admin/BuscaAnime";
-import { Aviso, Botao, Cartao, Selo } from "~/components/admin/ui";
+import { BarraAcoes, Aviso, Botao, Cartao, Selo } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { slugify } from "~/lib/post-editor";
 import { QUIZ_KIND_INFO, quizPath, type QuizKind } from "~/lib/quiz";
@@ -482,41 +482,45 @@ export default function EditarQuiz({ loaderData: d }: Route.ComponentProps) {
       </div>
 
       {/* ───────── barra de ações ───────── */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-end gap-2 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-          {falta.length > 0 && (
-            <button type="button" onClick={() => document.getElementById("quiz-para-publicar")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="mr-auto inline-flex min-h-11 items-center text-[0.85rem] font-semibold text-warn underline sm:hidden">
-              Falta {falta.length}
-            </button>
-          )}
-          {q ? (
-            <Botao href={`/admin/quizzes/${q.id}/testar`} icone={Play} className="!h-10" title={sujo ? "Testa a versão salva: salve antes para testar as mudanças" : "Jogar como o visitante, sem contar partida"}>
-              Testar{sujo ? " (versão salva)" : ""}
+      <BarraAcoes
+        largura="max-w-[1400px]"
+        estado={
+          <>
+            {falta.length > 0 && (
+              <button type="button" onClick={() => document.getElementById("quiz-para-publicar")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="inline-flex min-h-11 items-center text-[0.85rem] font-semibold text-warn underline sm:hidden">
+                Falta {falta.length}
+              </button>
+            )}
+            {!q && <span className="truncate">Salve para poder testar.</span>}
+          </>
+        }
+        principal={
+          status === "published" ? (
+            <Botao variante="primario" icone={Save} ocupado={ocupado} disabled={!sujo} onClick={() => enviar("keep")}>
+              Salvar
             </Botao>
           ) : (
-            <span className="mr-auto text-[0.8rem] text-ink-soft">Salve para poder testar.</span>
-          )}
-          {status === "published" ? (
-            <>
-              <Botao variante="fantasma" icone={Undo2} ocupado={ocupado} onClick={() => enviar("unpublish")}>
-                Despublicar
-              </Botao>
-              <Botao variante="primario" icone={Save} ocupado={ocupado} disabled={!sujo} onClick={() => enviar("keep")}>
-                Salvar
-              </Botao>
-            </>
-          ) : (
-            <>
-              <Botao icone={Save} ocupado={ocupado} onClick={() => enviar("draft")} disabled={!f.titulo.trim()}>
-                Salvar rascunho
-              </Botao>
-              <Botao variante="primario" icone={Send} ocupado={ocupado} onClick={() => enviar("publish")} disabled={falta.length > 0} title={falta.length ? `Falta: ${falta[0]}` : "Publicar em /quiz"}>
-                Publicar
-              </Botao>
-            </>
-          )}
-        </div>
-      </div>
+            <Botao variante="primario" icone={Send} ocupado={ocupado} onClick={() => enviar("publish")} disabled={falta.length > 0} title={falta.length ? `Falta: ${falta[0]}` : "Publicar em /quiz"}>
+              Publicar
+            </Botao>
+          )
+        }
+      >
+        {q && (
+          <Botao href={`/admin/quizzes/${q.id}/testar`} icone={Play} title={sujo ? "Testa a versão salva: salve antes para testar as mudanças" : "Jogar como o visitante, sem contar partida"}>
+            Testar{sujo ? " (versão salva)" : ""}
+          </Botao>
+        )}
+        {status === "published" ? (
+          <Botao variante="fantasma" icone={Undo2} ocupado={ocupado} onClick={() => enviar("unpublish")}>
+            Despublicar
+          </Botao>
+        ) : (
+          <Botao icone={Save} ocupado={ocupado} onClick={() => enviar("draft")} disabled={!f.titulo.trim()}>
+            Salvar rascunho
+          </Botao>
+        )}
+      </BarraAcoes>
     </div>
   );
 }

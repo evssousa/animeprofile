@@ -247,7 +247,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
   ];
 
   const barra = (
-    <div className="sticky top-[60px] z-20 border-b border-line bg-surface">
+    <div className="sticky top-[var(--altura-topo)] z-20 border-b border-line bg-surface">
       <div className="mx-auto flex h-14 max-w-[1180px] items-center gap-3 px-4 sm:px-8">
         <Link to={voltarHref} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Meu blog

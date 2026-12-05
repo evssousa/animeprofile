@@ -6,7 +6,7 @@ import { data, Link, useBlocker, useFetcher, useNavigate } from "react-router";
 import { AlertTriangle, ArrowLeft, Check, ExternalLink, Eye, Images, Loader2, Lock, Plus, Save, Send, Trash2, Upload, Undo2 } from "lucide-react";
 import { BibliotecaMidias } from "~/components/admin/BibliotecaMidias";
 import type { Route } from "./+types/posts-editar";
-import { Aviso, Botao, Cartao, Confirmar, Selo } from "~/components/admin/ui";
+import { BarraAcoes, Aviso, Botao, Cartao, Confirmar, Selo } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { autoExcerpt, checagensSeo, checklistPublicar, contarMarcacoes, htmlToPlain, removerMarcacoes, slugify, wordCount, type SaveAction } from "~/lib/post-editor";
 import { carregarPost, criarCategoria, criarTag, lerVersao, opcoesEditor, salvarPost, type ResultadoSalvar } from "~/server/admin/posts-edit.server";
@@ -304,7 +304,7 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
   const autoresOpcoes = post?.autorId && !opcoes.autores.some((a) => a.id === post.autorId) ? [...opcoes.autores, { id: post.autorId, nome: post.autor ?? "Autor", ia: false }] : opcoes.autores;
 
   return (
-    <div className="pb-36 sm:pb-28">
+    <div className="pb-24">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link to="/admin/posts" className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Posts
@@ -559,45 +559,36 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
       </div>
 
       {/* ───────── barra de ações ───────── */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
-          <p className="flex items-center gap-2 text-[0.82rem] text-ink-soft" aria-live="polite">
-            {dirty ? (
-              <>
-                <span className="size-2 rounded-full bg-warn" aria-hidden /> <span className="hidden sm:inline">Alterações não salvas</span>
-              </>
-            ) : salvoAs ? (
-              <span className="text-ok">Salvo às {new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(salvoAs)}</span>
-            ) : null}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            {post && (
-              <Botao href={`/admin/posts/${post.id}/previa`} variante="fantasma" icone={Eye} aria-label="Prévia" className="max-sm:!px-3">
-                <span className="hidden sm:inline">Prévia</span>
-              </Botao>
-            )}
-            {status === "draft" && (
-              <>
-                <Botao variante="secundario" icone={Save} ocupado={ocupado} disabled={tituloVazio} onClick={() => enviar("draft")}>Salvar rascunho</Botao>
-                {f.agendar ? <Botao variante="primario" icone={Send} ocupado={ocupado} disabled={tituloVazio} onClick={() => enviar("schedule")}>Agendar</Botao> : <Botao variante="primario" icone={Send} ocupado={ocupado} disabled={tituloVazio} onClick={() => enviar("publish")}>Publicar</Botao>}
-              </>
-            )}
-            {status === "scheduled" && (
-              <>
-                <Botao variante="fantasma" ocupado={ocupado} onClick={() => enviar("draft")}>Cancelar agendamento</Botao>
-                <Botao variante="secundario" icone={Save} ocupado={ocupado} onClick={() => enviar(f.agendar ? "schedule" : "keep")}>Salvar</Botao>
-                <Botao variante="primario" icone={Send} ocupado={ocupado} onClick={() => enviar("publish")}>Publicar agora</Botao>
-              </>
-            )}
-            {status === "published" && (
-              <>
-                <Botao variante="fantasma" ocupado={ocupado} onClick={() => enviar("unpublish")}>Despublicar</Botao>
-                <Botao variante="primario" icone={Save} ocupado={ocupado} disabled={!dirty} onClick={() => enviar("keep")}>Salvar alterações</Botao>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
+      <BarraAcoes
+        estado={
+          dirty ? (
+            <>
+              <span className="size-2 shrink-0 rounded-full bg-warn" aria-hidden /> <span className="truncate">Não salvo</span>
+            </>
+          ) : salvoAs ? (
+            <span className="truncate text-ok">Salvo às {new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(salvoAs)}</span>
+          ) : null
+        }
+        principal={
+          status === "published" ? (
+            <Botao variante="primario" icone={Save} ocupado={ocupado} disabled={!dirty} onClick={() => enviar("keep")}>Salvar alterações</Botao>
+          ) : status === "scheduled" ? (
+            <Botao variante="primario" icone={Send} ocupado={ocupado} onClick={() => enviar("publish")}>Publicar agora</Botao>
+          ) : f.agendar ? (
+            <Botao variante="primario" icone={Send} ocupado={ocupado} disabled={tituloVazio} onClick={() => enviar("schedule")}>Agendar</Botao>
+          ) : (
+            <Botao variante="primario" icone={Send} ocupado={ocupado} disabled={tituloVazio} onClick={() => enviar("publish")}>Publicar</Botao>
+          )
+        }
+      >
+        {post && (
+          <Botao href={`/admin/posts/${post.id}/previa`} variante="fantasma" icone={Eye}>Prévia</Botao>
+        )}
+        {status === "draft" && <Botao variante="secundario" icone={Save} ocupado={ocupado} disabled={tituloVazio} onClick={() => enviar("draft")}>Salvar rascunho</Botao>}
+        {status === "scheduled" && <Botao variante="fantasma" ocupado={ocupado} onClick={() => enviar("draft")}>Cancelar agendamento</Botao>}
+        {status === "scheduled" && <Botao variante="secundario" icone={Save} ocupado={ocupado} onClick={() => enviar(f.agendar ? "schedule" : "keep")}>Salvar</Botao>}
+        {status === "published" && <Botao variante="fantasma" ocupado={ocupado} onClick={() => enviar("unpublish")}>Despublicar</Botao>}
+      </BarraAcoes>
 
       <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="Há alterações que ainda não foram salvas. Uma cópia fica guardada neste navegador por um tempo." botao="Sair" onCancelar={() => bloqueio.reset?.()} onConfirmar={() => bloqueio.proceed?.()} />
       <BibliotecaMidias
