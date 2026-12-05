@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import type { Route } from "./+types/animes";
 import { AiringPoster, AnimePoster, PosterGrid, TopTen } from "~/components/anime";
 import { AnimeTabs } from "~/components/AnimeTabs";
+import { MobileRow, MobileRowItem } from "~/components/MobileRow";
 import { PageHeader } from "~/components/PageHeader";
 import { Pagination, SectionHead } from "~/components/posts";
 import { SEASON_PT, brDay } from "~/lib/anime";
@@ -88,11 +89,13 @@ export default function Animes({ loaderData: d }: Route.ComponentProps) {
               <section aria-labelledby="hoje" className="flex flex-col gap-6">
                 <SectionHead id="hoje" label="Ao vivo" title="No ar hoje" more={{ to: "/animes/calendario", text: "Calendário da semana" }} />
                 {d.today.length ? (
-                  <PosterGrid>
+                  <MobileRow label="Animes no ar hoje" className="sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
                     {d.today.map((it) => (
-                      <AiringPoster key={`${it.anime.id}-${it.episode}`} item={it} />
+                      <MobileRowItem key={`${it.anime.id}-${it.episode}`} poster>
+                        <AiringPoster item={it} />
+                      </MobileRowItem>
                     ))}
-                  </PosterGrid>
+                  </MobileRow>
                 ) : (
                   <p className="text-ink-soft">Nenhum episódio novo hoje. Veja o que estreia nos próximos dias no calendário.</p>
                 )}

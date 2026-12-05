@@ -1,5 +1,6 @@
 // Página da matéria: /noticias/<slug> e /artigos/<slug>, os mesmos endereços do site antigo.
 // Se o tipo do endereço não bater (artigo aberto em /noticias), redireciona para o certo.
+import { MobileRow, MobileRowItem } from "~/components/MobileRow";
 import { medir } from "~/analytics/gtag";
 import { data, Link, redirect } from "react-router";
 import type { Route } from "./+types/post";
@@ -246,11 +247,13 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             <h2 id="relacionadas" className="text-[1.6rem] font-extrabold tracking-[-0.02em]">
               Leia também
             </h2>
-            <div className="mt-6 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            <MobileRow label="Leia também" className="mt-6 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((p) => (
-                <PostCard key={p.id} post={p} />
+                <MobileRowItem key={p.id}>
+                  <PostCard post={p} />
+                </MobileRowItem>
               ))}
-            </div>
+            </MobileRow>
           </section>
         )}
         <AdSlot slot="multiplex" className="mt-10" />

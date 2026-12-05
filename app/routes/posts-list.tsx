@@ -91,7 +91,7 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
               <p className="text-ink-soft">Ainda não há matérias publicadas aqui.</p>
             ) : (
               <>
-                {first && lead && <PostOverlay post={lead} className="min-h-[420px]" titleClass="text-[1.7rem] sm:text-[2.1rem]" />}
+                {first && lead && <PostOverlay post={lead} className="min-h-[300px] sm:min-h-[420px]" titleClass="text-[1.7rem] sm:text-[2.1rem]" />}
                 <PostGrid posts={first ? rest : list.items} cols={3} />
                 <AdSlot slot="list" />
               </>
