@@ -132,6 +132,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Reabrir aos usuários já cadastrados, aos poucos (pedido do dono em 2026-12-05; revê o "login só com tudo 100%" de 29/11):** planejar em
+  06/12 depois das 15h, em etapas: (1) login, criar senha por e-mail, perfil, saldo de AP Coins e Rubis e coleção para ver (base: B2 a B5
+  do [plano-contas-fase2.md](plano-contas-fase2.md)); (2) check-in e abrir pacotes; (3) loja, missões e compra de Rubis.
+
 - **Artigos com IA no celular (2026-12-05): corrigida a rolagem lateral** (o `fieldset` do "Tipo" não encolhia; agora tem `min-w-0`, e a grade de
   ideias tem `grid-cols-1`). Falta o dono conferir no celular. Regra: `fieldset` com faixa que rola precisa de `min-w-0`.
 - **Navegação no celular, fatia 5 (2026-12-05):** o dono escolheu só o campo "Buscar álbum" de Figurinhas em largura total no celular (feito).
