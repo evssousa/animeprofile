@@ -5,7 +5,7 @@ import { Form, Link, useSubmit } from "react-router";
 import { ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
 import type { Route } from "./+types/posts";
 import { Pagination } from "~/components/posts";
-import { Abas, Aviso, Botao, Cabecalho, Cartao, Confirmar, Selo, Vazio } from "~/components/admin/ui";
+import { Abas, Aviso, Botao, Cabecalho, Cartao, Confirmar, FiltrosCelular, Selo, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { excluirRascunhos, lerFiltros, listarPosts, type LinhaPost, type OrigemPost, type StatusLista } from "~/server/admin/posts.server";
 import { requireAdmin } from "~/server/auth/viewer.server";
@@ -110,6 +110,12 @@ export default function Posts({ loaderData, actionData }: Route.ComponentProps) 
   const filtrando = !!(f.tipo || f.origem || f.autor || f.q);
   const idsVisiveis = new Set(lista.itens.map((p) => p.id));
   const sel = marcados.filter((id) => idsVisiveis.has(id));
+  const ativos = [
+    f.tipo && { rotulo: f.tipo === "news" ? "Notícias" : "Artigos", href: q({ tipo: "" }) },
+    f.origem && { rotulo: ORIGEM_ROTULO[f.origem as OrigemPost] ?? f.origem, href: q({ origem: "" }) },
+    f.autor && { rotulo: lista.autores.find((a) => String(a.id) === String(f.autor))?.nome ?? "Autor", href: q({ autor: "" }) },
+    f.ordem !== "recentes" && { rotulo: f.ordem === "vistas" ? "Mais vistas" : "Mais antigas", href: q({ ordem: "" }) },
+  ].filter((a): a is { rotulo: string; href: string } => !!a);
   const select = "h-10 rounded-[10px] border border-line bg-surface px-3 text-[0.88rem] focus:outline-none";
   return (
     <div className="flex flex-col gap-4">
@@ -120,13 +126,16 @@ export default function Posts({ loaderData, actionData }: Route.ComponentProps) 
 
       <Form method="get" className="flex flex-wrap items-center gap-2" onChange={(e) => (e.target as HTMLElement).tagName === "SELECT" && submit(e.currentTarget)}>
         {f.status !== "todos" && <input type="hidden" name="status" value={f.status} />}
-        <input type="search" name="q" defaultValue={f.q} placeholder="Buscar por título ou endereço" aria-label="Buscar por título ou endereço" maxLength={100} className={`${select} min-w-[12rem] flex-1 sm:max-w-sm`} />
-        <select name="tipo" defaultValue={f.tipo} aria-label="Tipo" className={select}>
+        <FiltrosCelular
+          ativos={ativos}
+          busca={<input key={f.q} type="search" name="q" defaultValue={f.q} placeholder="Buscar por título ou endereço" aria-label="Buscar por título ou endereço" maxLength={100} className={`${select} min-w-[12rem] flex-1 sm:max-w-sm`} />}
+        >
+        <select key={`tipo-${f.tipo}`} name="tipo" defaultValue={f.tipo} aria-label="Tipo" className={select}>
           <option value="">Notícias e artigos</option>
           <option value="news">Notícias</option>
           <option value="article">Artigos</option>
         </select>
-        <select name="origem" defaultValue={f.origem} aria-label="Origem" className={select}>
+        <select key={`origem-${f.origem}`} name="origem" defaultValue={f.origem} aria-label="Origem" className={select}>
           <option value="">Todas as origens</option>
           {(Object.keys(ORIGEM_ROTULO) as OrigemPost[]).map((o) => (
             <option key={o} value={o}>
@@ -134,7 +143,7 @@ export default function Posts({ loaderData, actionData }: Route.ComponentProps) 
             </option>
           ))}
         </select>
-        <select name="autor" defaultValue={f.autor} aria-label="Autor" className={`${select} max-w-[11rem]`}>
+        <select key={`autor-${f.autor}`} name="autor" defaultValue={f.autor} aria-label="Autor" className={`${select} max-w-[11rem]`}>
           <option value="">Todos os autores</option>
           {lista.autores.map((a) => (
             <option key={a.id} value={a.id}>
@@ -142,7 +151,7 @@ export default function Posts({ loaderData, actionData }: Route.ComponentProps) 
             </option>
           ))}
         </select>
-        <select name="ordem" defaultValue={f.ordem} aria-label="Ordem" className={select}>
+        <select key={`ordem-${f.ordem}`} name="ordem" defaultValue={f.ordem} aria-label="Ordem" className={select}>
           <option value="recentes">Mais recentes</option>
           <option value="antigos">Mais antigas</option>
           <option value="vistas">Mais vistas</option>
@@ -155,6 +164,7 @@ export default function Posts({ loaderData, actionData }: Route.ComponentProps) 
             Limpar
           </Botao>
         )}
+        </FiltrosCelular>
       </Form>
 
       <Cartao className="!p-0">

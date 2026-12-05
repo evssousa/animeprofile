@@ -144,7 +144,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   - **Falta, nesta ordem (combinado em 05/12: domingo 06/12 depois das 15h):**
     1. ✅ Fatia 2: **barra de ações única do painel** (`BarraAcoes` no `admin/ui.tsx`, em posts, quizzes e montador; no celular, botão
        principal + menu "Mais") e a variável `--altura-topo`: feitas em 05/12. Passaram typecheck e build; **falta o dono conferir no celular**.
-    2. Fatia 2: **filtros do painel no celular** (2.7, `FiltrosCelular` em Posts, Usuários, Quizzes e Blog) (M).
+    2. ✅ Fatia 2: **filtros do painel no celular** (`FiltrosCelular` no `admin/ui.tsx`) em Posts, feito em 05/12: abre no próprio lugar
+       (não em painel de baixo), com etiquetas "×". Usuários e Blog têm um seletor só e Quizzes só abas: ficaram como estão. Falta conferir no celular.
     3. ✅ Sobras da fatia 3 feitas em 05/12: linha própria do calendário (`AiringRow`), faixa que rola em "No ar hoje" de `/animes` e no
        "Leia também", destaque de `/noticias` menor. Falta o dono conferir no celular.
     4. Fechamento: medir as alturas e os alvos de toque (3.8, "Como verificar" do plano) e atualizar o [design.md](design.md) com a navegação
@@ -432,7 +433,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   outra foi colado o link da página do post de onigiri; no Geek Adventurers (j4p0n) um link do Instagram expirou (403). Trocar ou apagar
   pelo painel (Usuários → a conta → Blog).
 - ✅ "Atualizar kit" em `/admin/quarto` e Artigos com IA no celular: feitos/conferidos pelo dono em 05/12.
-- **Conferir no celular:** os editores de post, quiz e quarto no painel (barra de baixo com "Mais"), `/animes/calendario`, "No ar hoje" em `/animes`, "Leia também" numa matéria, destaque em `/noticias` e busca em `/figurinhas`.
+- **Conferir no celular:** os editores de post, quiz e quarto no painel (barra de baixo com "Mais"), os filtros em `/admin/posts`, `/animes/calendario`, "No ar hoje" em `/animes`, "Leia também" numa matéria, destaque em `/noticias` e busca em `/figurinhas`.
 
 - (resolvido em 2026-12-05) **Navegação no celular:** o dono aprovou os menus como estão por enquanto, sem nada a desfazer.
 

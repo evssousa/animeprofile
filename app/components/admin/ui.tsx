@@ -3,7 +3,7 @@
 // que as telas feitas já usam; os demais (Abas, Interruptor, Confirmar...) entram junto com a primeira tela que precisar deles.
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { AlertTriangle, Loader2, MoreHorizontal, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Loader2, MoreHorizontal, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
 
 export function Cabecalho({ titulo, desc, acoes }: { titulo: string; desc?: ReactNode; acoes?: ReactNode }) {
   return (
@@ -293,5 +293,31 @@ export function BarraAcoes({ estado, principal, largura = "max-w-[1200px]", chil
         <div className="shrink-0">{principal}</div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Filtros de lista, dentro do `<Form>`. A partir de `sm` os seletores ficam em linha; no celular ficam atrás do botão
+ * "Filtros (N)" e os que estão em uso viram etiquetas com "×" (links para o endereço sem aquele filtro). Esconde só por CSS.
+ */
+export function FiltrosCelular({ busca, ativos, children }: { busca: ReactNode; ativos: { rotulo: string; href: string }[]; children: ReactNode }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <>
+      {busca}
+      <Botao icone={SlidersHorizontal} onClick={() => setAberto((a) => !a)} aria-expanded={aberto} className="sm:hidden">
+        Filtros{ativos.length > 0 && ` (${ativos.length})`}
+      </Botao>
+      <div className={`sm:contents max-sm:w-full max-sm:flex-col max-sm:gap-2 max-sm:[&_select]:h-11 max-sm:[&_select]:max-w-none ${aberto ? "max-sm:flex" : "max-sm:hidden"}`}>{children}</div>
+      {ativos.length > 0 && !aberto && (
+        <div className="flex w-full flex-wrap gap-2 sm:hidden">
+          {ativos.map((a) => (
+            <Link key={a.rotulo} to={a.href} aria-label={`Tirar o filtro ${a.rotulo}`} className="inline-flex h-9 items-center gap-1 rounded-full bg-brand-soft px-3 text-[0.8rem] font-semibold text-brand dark:text-glow">
+              {a.rotulo} <X className="size-3.5" aria-hidden />
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
