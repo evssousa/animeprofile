@@ -431,7 +431,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **Navegação no celular ([plano-navegacao-celular.md](plano-navegacao-celular.md), 2026-12-03):** **conferir no celular o que subiu em 03/12**:
   banner de cookies, topo que some ao rolar, gaveta com atalhos, "Voltar ao topo", calendário por dia, comentários recolhidos; no painel, barra
   de baixo (Painel, Posts, Notícias IA, Usuários) e editor de posts em abas. Foram aplicadas as recomendadas; diga o que quiser desfazer ou
-  trocar, e se quer a fatia 5 (acabamento).
+  trocar (a fatia 5 já foi respondida em 05/12).
 
 - (resolvido em 2026-12-03) O disco da VPS encheu e travou 2 deploys; o dono liberou, o redeploy passou e a migration 027 foi aplicada. Se voltar a falhar com "no space left on device": Coolify → Servers → localhost → Docker Cleanup.
 - **Blog dos usuários ([plano-blog-usuarios.md](plano-blog-usuarios.md), 2026-12-02):** o dono escolheu as recomendadas (editor visual; publicar direto,
