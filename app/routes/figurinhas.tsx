@@ -85,11 +85,11 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
             <h2 id="albuns" className="text-[1.6rem] font-extrabold tracking-[-0.025em]">
               Álbuns
             </h2>
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="relative">
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+              <label className="relative w-full sm:w-auto">
                 <span className="sr-only">Buscar álbum</span>
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
-                <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar álbum" className="h-11 w-56 rounded-[10px] border border-line bg-surface pr-4 pl-10 focus:border-ink-soft focus:outline-none" />
+                <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar álbum" className="h-11 w-full rounded-[10px] sm:w-56 border border-line bg-surface pr-4 pl-10 focus:border-ink-soft focus:outline-none" />
               </label>
               <label>
                 <span className="sr-only">Ordem</span>
