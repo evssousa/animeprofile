@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { AdSlot } from "~/components/ads/AdSlot";
 import type { Route } from "./+types/animes-calendario";
-import { AiringPoster, PosterGrid } from "~/components/anime";
+import { AiringRow } from "~/components/anime";
 import { AnimeTabs } from "~/components/AnimeTabs";
 import { PageHeader } from "~/components/PageHeader";
 import { brDay, brDayLabel } from "~/lib/anime";
@@ -67,11 +67,12 @@ export default function Calendario({ loaderData }: Route.ComponentProps) {
               </span>
             </h2>
             {day.items.length ? (
-              <PosterGrid>
+              <div className="flex flex-col max-lg:-mt-3 lg:grid lg:grid-cols-6 lg:gap-x-4 lg:gap-y-6 xl:grid-cols-8">
                 {day.items.map((it) => (
-                  <AiringPoster key={`${it.anime.id}-${it.episode}`} item={it} />
+                  // "já passou" só depois de montar (dia !== null), para o HTML do servidor bater com o do navegador.
+                  <AiringRow key={`${it.anime.id}-${it.episode}`} item={it} passou={dia !== null && new Date(it.airingAt).getTime() < Date.now()} />
                 ))}
-              </PosterGrid>
+              </div>
             ) : (
               <p className="text-ink-soft">Nenhum episódio neste dia.</p>
             )}

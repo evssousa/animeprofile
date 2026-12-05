@@ -53,6 +53,30 @@ export function AiringPoster({ item }: { item: AiringItem }) {
   );
 }
 
+/** Episódio no calendário: linha (hora, capa, título) abaixo de lg e pôster a partir de lg. `passou` esmaece a linha no celular. */
+export function AiringRow({ item, passou }: { item: AiringItem; passou?: boolean }) {
+  const hora = airTime(item.airingAt);
+  return (
+    <article className={`group relative grid grid-cols-[3.25rem_2.75rem_minmax(0,1fr)] items-center gap-3 border-b border-line py-2.5 lg:flex lg:flex-col lg:items-stretch lg:gap-2 lg:border-0 lg:py-0 ${passou ? "max-lg:opacity-60" : ""}`}>
+      <span className="text-[0.95rem] font-extrabold tabular-nums lg:hidden">{hora}</span>
+      <div className="relative overflow-hidden rounded-md lg:rounded-xl lg:shadow-[0_10px_22px_rgba(60,20,20,.16)]">
+        <Cover src={item.anime.cover} color={item.anime.color} className="h-[3.9rem] w-11 transition-transform duration-300 group-hover:scale-[1.03] lg:aspect-[2/3] lg:h-auto lg:w-full" />
+        <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0))] px-2.5 pt-7 pb-2 text-[0.72rem] font-bold text-white max-lg:hidden">
+          {hora} · Ep. {item.episode}
+        </span>
+      </div>
+      <div className="min-w-0">
+        <h3 className="text-[0.92rem] leading-snug font-semibold lg:text-[0.85rem]">
+          <Link to={item.anime.url} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
+            {item.anime.title}
+          </Link>
+        </h3>
+        <p className="text-[0.78rem] text-ink-soft lg:hidden">Ep. {item.episode}</p>
+      </div>
+    </article>
+  );
+}
+
 /**
  * Top 10: números gigantes vazados atrás dos pôsteres. Rola na horizontal sem barra de rolagem: no celular
  * com o dedo, no computador com as setas dos lados (como no site antigo), que somem no começo e no fim.

@@ -145,8 +145,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     1. Fatia 2: **barra de ações única do painel** (passo 2.2, `BarraAcoes` no `admin/ui.tsx`; posts, quizzes e montador) com a altura do topo em
        variável (2.1, `--altura-topo`) (M).
     2. Fatia 2: **filtros do painel no celular** (2.7, `FiltrosCelular` em Posts, Usuários, Quizzes e Blog) (M).
-    3. Sobras da fatia 3: linha própria do calendário (`AiringRow`, 3.3); faixa que rola (`MobileRow`) em "No ar hoje" de `/animes` e no
-       "Leia também" da matéria; destaque de `/noticias` menor no celular (3.2 e 3.5) (P).
+    3. ✅ Sobras da fatia 3 feitas em 05/12: linha própria do calendário (`AiringRow`), faixa que rola em "No ar hoje" de `/animes` e no
+       "Leia também", destaque de `/noticias` menor. Falta o dono conferir no celular.
     4. Fechamento: medir as alturas e os alvos de toque (3.8, "Como verificar" do plano) e atualizar o [design.md](design.md) com a navegação
        nova (4.7) (P).
     5. Fatia 5 (decidida em 05/12): a busca de álbum está feita; ficam sem data o diálogo de link/YouTube no editor e a conferência do
@@ -427,6 +427,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Imagens quebradas no blog (conferido em 05/12, 13 posts):** no tamago sando (_Blenzing_) uma imagem de peteandgerrys.com dá 404 e em
+  outra foi colado o link da página do post de onigiri; no Geek Adventurers (j4p0n) um link do Instagram expirou (403). Trocar ou apagar
+  pelo painel (Usuários → a conta → Blog).
+- ✅ "Atualizar kit" em `/admin/quarto` e Artigos com IA no celular: feitos/conferidos pelo dono em 05/12.
+- **Conferir no celular:** `/animes/calendario`, "No ar hoje" em `/animes`, "Leia também" numa matéria, destaque em `/noticias` e busca em `/figurinhas`.
 
 - (resolvido em 2026-12-05) **Navegação no celular:** o dono aprovou os menus como estão por enquanto, sem nada a desfazer.
 
