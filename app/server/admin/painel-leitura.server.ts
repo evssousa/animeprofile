@@ -37,3 +37,24 @@ export async function denunciasAbertas() {
   const [n] = await query<{ resolvidas: number }>("SELECT COUNT(*) AS resolvidas FROM reports WHERE status <> 'aberta'");
   return { linhas, resolvidas: Number(n?.resolvidas ?? 0) };
 }
+
+export async function agendamentos() {
+  const jobs = await query<{ name: string; schedule: string; enabled: number; next_run_at: string | null; last_run_at: string | null; last_status: string | null }>(
+    "SELECT name, schedule, enabled, next_run_at, last_run_at, last_status FROM cron_jobs ORDER BY name",
+  );
+  const erros = await query<{ job: string; started_at: string; message: string | null }>(
+    "SELECT job, started_at, message FROM cron_runs WHERE status = 'error' AND started_at > UTC_TIMESTAMP(3) - INTERVAL 7 DAY ORDER BY id DESC LIMIT 20",
+  );
+  return { jobs, erros };
+}
+
+export async function categoriasETags() {
+  const categorias = await query<{ name: string; slug: string; kind: string; n: number }>(
+    "SELECT c.name, c.slug, c.kind, COUNT(pc.post_id) AS n FROM categories c LEFT JOIN post_categories pc ON pc.category_id = c.id GROUP BY c.id, c.name, c.slug, c.kind ORDER BY c.kind, n DESC",
+  );
+  const tags = await query<{ name: string; slug: string; n: number }>(
+    "SELECT t.name, t.slug, COUNT(pt.post_id) AS n FROM tags t LEFT JOIN post_tags pt ON pt.tag_id = t.id GROUP BY t.id, t.name, t.slug ORDER BY n DESC, t.name LIMIT 60",
+  );
+  const [tot] = await query<{ n: number; sem: number }>("SELECT COUNT(*) AS n, SUM(NOT EXISTS (SELECT 1 FROM post_tags x WHERE x.tag_id = tags.id)) AS sem FROM tags");
+  return { categorias, tags, totalTags: Number(tot?.n ?? 0), semUso: Number(tot?.sem ?? 0) };
+}

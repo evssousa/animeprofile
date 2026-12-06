@@ -147,9 +147,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   real (`/api/eu/colecao`, HTML igual para todos). Testes: `tests/auth-db.test.ts` (banco de verdade) e `tests/auth-sessao.test.ts`.
   10. **Segurança, E-mails e Denúncias** só leitura no painel (feitas). **Falta:** 11. aviso por e-mail aos 171 e modo "Todos" (depois do dono aprovar o texto);
   conferir o cadastro novo (`/cadastro` continua "em breve"), Google (B7) e Turnstile (sem chaves, valem só os limites e o campo-isca). Depois:
-  etapa 2 (Custos, check-in, pacotes; plano próprio), etapa 3 (loja, missões, Rubis). **Painel ainda em construção (11 itens):** Redes sociais,
-  Categorias e tags, Mídias, Bug reports, Molduras, Emblemas, Figurinhas (admin), Níveis, Custos, Receita, Agendamentos (ordem sugerida no plano:
-  Figurinhas, Custos e Níveis com a etapa 2; Molduras, Emblemas, Receita e Bug reports com a etapa 3; Agendamentos, Mídias e Categorias nos próximos dias).
+  etapa 2 (Custos, check-in, pacotes; plano próprio), etapa 3 (loja, missões, Rubis). **Painel (2026-12-06):** Categorias e tags e Agendamentos agora são telas só de leitura; Mídias (a biblioteca já está no editor de Posts), Redes sociais e Bug reports saíram da barra (dono liberou tirar o que não precisa). **Ainda em construção (6):** Molduras, Emblemas, Figurinhas (admin), Níveis, Custos e Receita, todos ligados à economia (etapas 2 e 3: Figurinhas, Custos e Níveis primeiro; Molduras, Emblemas e Receita com a loja).
 
 - **Artigos com IA no celular (2026-12-05): corrigida a rolagem lateral** (o `fieldset` do "Tipo" não encolhia; agora tem `min-w-0`, e a grade de
   ideias tem `grid-cols-1`). Falta o dono conferir no celular. Regra: `fieldset` com faixa que rola precisa de `min-w-0`.

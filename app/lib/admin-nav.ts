@@ -1,7 +1,7 @@
 // Barra lateral do painel /admin, nos grupos e na ordem do site antigo (components/admin/AdminLayout.tsx).
 // `pronto`: a tela existe. As demais abrem uma página "em construção" (rota coringa do painel) até serem feitas, na ordem
 // combinada com o dono (docs/plano-menus-logado.md): primeiro o que o recebimento de usuários exige, depois o resto.
-// Títulos no Google saiu (dono, 2026-12-01); Eventos saiu (2026-12-06); Sistemas saiu (2026-12-06; a chave do login está em Usuários). A reavaliar: Agendamentos e
+// Títulos no Google saiu (dono, 2026-12-01); Eventos saiu (2026-12-06); Mídias (já tem a biblioteca no editor), Redes sociais e Bug reports saíram (2026-12-06); Sistemas saiu ( a chave do login está em Usuários). A reavaliar: Agendamentos e
 // Quarto otaku: refeito em 3D (docs/plano-quarto-otaku.md).
 import {
   Activity,
@@ -9,20 +9,17 @@ import {
   Award,
   Bot,
   BookOpen,
-  Bug,
   CalendarClock,
   DatabaseBackup,
   DollarSign,
   Flag,
   FolderTree,
   Frame,
-  Image as ImageIcon,
   LayoutDashboard,
   Mail,
   Newspaper,
   PenLine,
   Puzzle,
-  Share2,
   ShieldAlert,
   SlidersHorizontal,
   Sofa,
@@ -53,17 +50,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: "Artigos com IA", href: "/admin/artigos-ia", icon: PenLine, desc: "Rascunhos de artigos evergreen para revisar e publicar.", papeis: ADMIN, pronto: true },
       { label: "Quizzes", href: "/admin/quizzes", icon: Puzzle, desc: "Quiz de personalidade e de conhecimento, com página própria em /quiz.", papeis: ADMIN, pronto: true },
       { label: "Quarto otaku", href: "/admin/quarto", icon: Sofa, desc: "Mundo otaku: móveis, roupas do boneco, provador, quarto de teste e quartos-modelo.", papeis: ADMIN, pronto: true },
-      { label: "Redes sociais", href: "/admin/redes-sociais", icon: Share2, desc: "Carrossel, imagem vertical e legenda de cada notícia para Instagram e TikTok.", papeis: ADMIN },
       { label: "Blog dos usuários", href: "/admin/blog", icon: BookOpen, desc: "Posts de blog que podem virar artigos oficiais.", papeis: ADMIN, pronto: true },
-      { label: "Categorias e tags", href: "/admin/categories", icon: FolderTree, desc: "Organização das notícias e artigos.", papeis: ADMIN },
-      { label: "Mídias", href: "/admin/media", icon: ImageIcon, desc: "Biblioteca de imagens enviadas.", papeis: ["admin", "author"] },
+      { label: "Categorias e tags", href: "/admin/categories", icon: FolderTree, desc: "Organização das notícias e artigos.", papeis: ADMIN, pronto: true },
     ],
   },
   {
     label: "Moderação",
     items: [
       { label: "Denúncias", href: "/admin/denuncias", icon: Flag, desc: "Conteúdos denunciados pela comunidade.", papeis: ["admin", "moderator"], pronto: true },
-      { label: "Bug reports", href: "/admin/bug-reports", icon: Bug, desc: "Problemas relatados e recompensas.", papeis: ADMIN },
     ],
   },
   {
@@ -91,7 +85,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Sistema",
     items: [
-      { label: "Agendamentos", href: "/admin/agendamentos", icon: CalendarClock, desc: "Tarefas automáticas: ligadas, última execução e erros.", papeis: ADMIN },
+      { label: "Agendamentos", href: "/admin/agendamentos", icon: CalendarClock, desc: "Tarefas automáticas: ligadas, última execução e erros.", papeis: ADMIN, pronto: true },
       { label: "E-mails", href: "/admin/emails", icon: Mail, desc: "Registro de e-mails enviados e falhas.", papeis: ADMIN, pronto: true },
     ],
   },
