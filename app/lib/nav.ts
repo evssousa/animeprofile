@@ -58,17 +58,17 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Recompensas",
-    items: [
-      { label: "Missões", to: "/missoes", icon: Award, soon: true, auth: true },
-      { label: "Ranking", to: "/ranking", icon: Trophy, soon: true, auth: true },
-    ],
-  },
-  {
     label: "Coleção",
     items: [
       { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true },
       { label: "Quarto Otaku", to: "/quarto", icon: Sofa, auth: true },
+    ],
+  },
+  {
+    label: "Recompensas",
+    items: [
+      { label: "Missões", to: "/missoes", icon: Award, soon: true, auth: true },
+      { label: "Ranking", to: "/ranking", icon: Trophy, soon: true, auth: true },
     ],
   },
   {
@@ -103,27 +103,40 @@ export const HEADER_ACOES: { id: "checkin" | "mensagens" | "notificacoes"; label
   { id: "notificacoes", label: "Notificações", icon: Bell },
 ];
 
-/** Menu do usuário (dropdown do topo e gaveta), na ordem do site antigo. "Sair" fica fixo no fim. Os destinos que ainda não existem levam à página "volta em breve" das contas. */
+/** Menu do usuário (dropdown do topo e gaveta), em blocos com título. "Sair" fica fixo no fim. Os destinos que ainda não existem levam à página "volta em breve" das contas. */
 export type UserMenuItem = { label: string; to: string; icon: LucideIcon; papeis?: Papel[] };
-export const USER_MENU: UserMenuItem[][] = [
-  [
-    { label: "Meu perfil", to: "/perfil", icon: User },
-    { label: "Meu avatar", to: "/quarto/avatar", icon: Shirt },
-    { label: "Editar perfil", to: "/configuracoes", icon: Settings2 },
-    { label: "Meu blog", to: "/blog/dashboard", icon: PenSquare },
-    { label: "App e notificações", to: "/notificacoes", icon: Smartphone },
-    { label: "Loja", to: "/loja", icon: ShoppingBag },
-    { label: "Premium", to: "/premium", icon: Crown },
-  ],
-  [
-    { label: "Salvos", to: "/salvos", icon: Bookmark },
-    { label: "Indicações", to: "/indicacoes", icon: Gift },
-    { label: "Pagamentos", to: "/pagamentos", icon: Receipt },
-    { label: "Privacidade e dados", to: "/configuracoes?aba=privacidade", icon: ShieldCheck },
-    { label: "Reportar um problema", to: "/contato", icon: Bug },
-  ],
-  [{ label: "Administração", to: "/admin", icon: LayoutDashboard, papeis: EQUIPE }],
+export type UserMenuBloco = { titulo?: string; itens: UserMenuItem[] };
+export const USER_MENU: UserMenuBloco[] = [
+  { itens: [{ label: "Administração", to: "/admin", icon: LayoutDashboard, papeis: EQUIPE }] },
+  {
+    titulo: "Seu espaço",
+    itens: [
+      { label: "Meu perfil", to: "/perfil", icon: User },
+      { label: "Meu avatar", to: "/quarto/avatar", icon: Shirt },
+      { label: "Meu blog", to: "/blog/dashboard", icon: PenSquare },
+      { label: "Salvos", to: "/salvos", icon: Bookmark },
+    ],
+  },
+  {
+    titulo: "Conta",
+    itens: [
+      { label: "Editar perfil", to: "/configuracoes", icon: Settings2 },
+      { label: "Privacidade e dados", to: "/configuracoes?aba=privacidade", icon: ShieldCheck },
+      { label: "App e notificações", to: "/notificacoes", icon: Smartphone },
+    ],
+  },
+  {
+    titulo: "Loja",
+    itens: [
+      { label: "Loja", to: "/loja", icon: ShoppingBag },
+      { label: "Premium", to: "/premium", icon: Crown },
+      { label: "Pagamentos", to: "/pagamentos", icon: Receipt },
+      { label: "Indicações", to: "/indicacoes", icon: Gift },
+    ],
+  },
+  { itens: [{ label: "Reportar um problema", to: "/contato", icon: Bug }] },
 ];
+export const USER_MENU_ITENS: UserMenuItem[] = USER_MENU.flatMap((b) => b.itens);
 
 export const FOOTER_LINKS: NavGroup[] = [
   {

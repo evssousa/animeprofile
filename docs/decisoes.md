@@ -2,6 +2,42 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-06 (plano) — Design dos menus do painel e do site
+
+Detalhes em [plano-design-menus.md](plano-design-menus.md). Pedido do dono: "menus organizados e bonitos". Propostas (o dono pode mudar
+pelas 3 perguntas do plano):
+- **Painel em 5 grupos** (Visão geral, Conteúdo, Comunidade, Economia, Sistema) no lugar de 7, sem grupos de 1 item; nada muda em
+  endereços, papéis ou telas prontas. **Por quê:** Moderação e Financeiro tinham 1 item cada; Denúncias, Usuários, Blog e Quarto são a mesma
+  área (comunidade).
+- **"Em construção" recolhido também na lateral do computador** (hoje só na gaveta). **Por quê:** os 6 itens da economia pareciam telas
+  prontas e levavam a um placeholder.
+- **Um estilo de item só** (`app/components/layout/nav-estilo.ts`) para a lateral do site e a do painel, com os tokens que já existem.
+  **Por quê:** as duas barras já eram quase iguais, mas em código copiado; mudar uma esquecia a outra.
+- **Contadores só no painel** (denúncias abertas, rascunhos do robô, falhas de fontes, tarefas e e-mails), calculados no loader do
+  `/admin` com cache de 30 s. **Por quê:** o painel é `no-store` e exige sessão; o site público não pode ter estado de login no HTML.
+- **Menu do usuário em blocos com título** (Administração no alto para a equipe) e **cartão da conta recolhível no alto da gaveta**.
+  Continua sem selo "em breve" (decisão de 2026-11-19). **Por quê:** 13 itens sem título num bloco só; na gaveta o menu da conta
+  inteiro ficava no meio da lista.
+
+## 2026-12-06 (plano) — Economia, etapa 2: check-in, pacotes, notificações e painel
+
+Detalhes em [plano-economia-etapa2.md](plano-economia-etapa2.md). Propostas (o dono pode mudar pelas 6 perguntas do plano):
+- **Regras do antigo como base**, com a lista do que não vale mais (bônus de clã, Rubis de graça, bônus Premium por gatilho em todo crédito,
+  sequência de visita automática, Fig Battle, conquistas automáticas). **Por quê:** os 171 voltam encontrando o que conheciam.
+- **Valores numa tabela (`economy_config`) editável no painel Custos, com histórico; o código só conhece as chaves.** Chave ausente faz a
+  operação falhar fechada. **Por quê:** pedido do dono; mudar preço ou prêmio sem deploy e sem risco de pagar valor errado.
+- **Porta única da carteira (`operacao`)**: transação, `FOR UPDATE` na carteira e em toda leitura de estado, chave única por operação
+  (`economy_ops`, que guarda a resposta) e extrato único (`wallet_ledger`). Os extratos importados ficam como histórico. **Por quê:** é a regra
+  de `arquitetura.md`; clique duplo, duas abas e repetição de rede não pagam duas vezes.
+- **Nível sempre calculado do XP** e recompensas de nível pagas na mesma transação em que o XP sobe. **Por quê:** no antigo o nível podia
+  ficar desatualizado e a recompensa só saía ao abrir o site.
+- **Dia do check-in no servidor, fuso de Brasília, virada ao meio-dia (configurável)**; a primeira vez no site novo continua a sequência de
+  quem parou na importação (corte 16/11). **Por quê:** fidelidade ao antigo e a decisão "ninguém perde a sequência".
+- **Loja de pacotes só no navegador** (`/api/eu/pacotes`), sem mudar o HTML público de `/figurinhas`; `/check-in` e `/notificacoes` entram
+  no `no-store`. **Por quê:** cache da CDN.
+- **`importStickers` deixa de apagar figurinha que alguém tem.** **Por quê:** com a coleção real, apagaria figurinhas dos usuários.
+- **Migrations 029 (economia) e 030 (pacotes).**
+
 ## 2026-12-06 (plano) — Fechar os menus e abrir aos cadastrados em ondas
 
 Detalhes em [plano-fechar-menus-e-abrir-usuarios.md](plano-fechar-menus-e-abrir-usuarios.md). Pedido do dono: "deixar no ponto para liberar

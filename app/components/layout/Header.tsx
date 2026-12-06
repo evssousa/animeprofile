@@ -109,6 +109,7 @@ function MobileMenu() {
           </button>
         </div>
         <div className="flex h-[calc(100dvh-60px-env(safe-area-inset-bottom))] flex-col gap-6 overflow-y-auto px-3 py-5 lg:h-[calc(100dvh-72px-env(safe-area-inset-bottom))]">
+          <UserMenuDrawer onNavigate={close} />
           <Form method="get" action="/busca" role="search" className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
             <input
@@ -130,7 +131,6 @@ function MobileMenu() {
               <NavGroups variant="drawer" onNavigate={close} />
             </div>
           </nav>
-          <UserMenuDrawer onNavigate={close} />
           <InstalarGaveta onNavigate={close} />
           <div className="flex flex-col gap-1">
             <MenuFooter variant="drawer" />

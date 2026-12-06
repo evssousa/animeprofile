@@ -41,6 +41,8 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-sidebars.md](plano-sidebars.md) | Plano (temporário): inventário das barras laterais do site antigo e o sistema único de lateral (blocos por página, cache curto) para a matéria, Central, categoria/tag, blog, Otaku TV e quiz |
 | [plano-navegacao-celular.md](plano-navegacao-celular.md) | Plano (temporário): navegação no celular do site **e do painel `/admin`**: auditoria por página e componente (bugs x melhorias, com arquivo e linha), 21 ideias de implementar e 10 de remover para o dono escolher, design dos componentes novos (cookies compacto, topo que some, voltar ao topo, voltar no app instalado, gaveta central, calendário em abas, barra de baixo e barra de ações do painel, editor em abas, filtros), 5 fatias (a 1ª só correções seguras), 3 perguntas |
 | [plano-fechar-menus-e-abrir-usuarios.md](plano-fechar-menus-e-abrir-usuarios.md) | **Plano de 2026-12-06 (temporário): fechar os menus e abrir aos cadastrados.** Triagem dos 16 itens do painel, dos menus do site e do dropdown; Parte B enxuta do login (sessão no banco, senha do Supabase, criar senha por e-mail, aceite, interruptor fechado/lista/todos com rollback); migration 028; fatias 0 a 11 (marco do dia: fatias 1 a 5 e o dono entrando em "Só a lista"); 6 perguntas |
+| [plano-economia-etapa2.md](plano-economia-etapa2.md) | **Plano de 2026-12-06 (temporário): economia, etapa 2.** Regras do antigo extraídas (check-in com virada ao meio-dia, ciclo de 30, baú, saves, Premium, níveis; pacotes 60/28/10/2, dourado, figurinha do dia, álbum, Rubis, estrelas) e o que não vale mais; migrations 029 (`economy_config` editável, `economy_ops` com chave única, `wallet_ledger`) e 030 (`sticker_pulls`); porta única da carteira com trava; telas `/check-in`, loja e revelação de pacotes, sino e `/notificacoes`, painel Custos, Figurinhas e Níveis; testes com banco de verdade; fatias 0 a 11; 6 perguntas |
+| [plano-design-menus.md](plano-design-menus.md) | Plano (temporário, 2026-12-06): design dos menus do painel e do site: painel em 5 grupos (Visão geral, Conteúdo, Comunidade, Economia, Sistema), "Em construção" recolhido também na lateral, um estilo de item único (tokens existentes), contadores no painel (denúncias, rascunhos, falhas), menu do usuário em blocos com título e cartão da conta recolhível no alto da gaveta; 5 fatias, sem migration, 3 perguntas |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
@@ -79,10 +81,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Telas reais do painel `/admin`: Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes; depois Agendamentos, Categorias e tags, Mídias ([plano](plano-telas-painel.md)) | ⏳ plano pronto em 2026-11-19: etapa 0 (segurança dos loaders do painel, **fazer primeiro**) + 6 telas, 29 passos, migrations 014–016; 10 perguntas ao dono (nenhuma bloqueia) |
 | 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | 🚧 **entregas 1, 2 e 3 feitas em 2026-12-01** (motor 3D, migration 023, catálogo, montador de móveis e roupas, kit de 24 móveis e 30 roupas, boneco chibi com rosto e animações, provador, quarto de teste com o boneco andando, sentando e deitando). Painel pronto; o `/quarto` dos usuários espera as contas (entrega 5). Perguntas 1 a 3 respondidas: as recomendadas. **Entrega 4 planejada em 2026-12-01** (passos 32 a 62, migration 024): fatia A tampos → B quartos-modelo → C `.glb`; 3 perguntas, nenhuma bloqueia (seguidas as recomendadas). **Entrega 4 feita em 2026-12-01** (A: tampos e itens pequenos, migration 024, 4 pequenos novos no kit; B: quartos-modelo com foto; C: móveis de arquivo `.glb`, com textura desde 2026-12-01). **Entrega 5 planejada em 2026-12-01** (passos 63 a 91, migration 025 `world_inventory` + `avatars.face_url`): quarto e boneco de cada usuário prontos atrás do login fechado + prévia "ver como" na ficha `/admin/users/:id`; 5 fatias; 5 perguntas, seguidas as recomendadas. **Entrega 5 feita em 2026-12-01** (migration 025; prévia "ver como" do quarto e do avatar na ficha do usuário, com inventário, dar/tirar itens e retrato; `/quarto` e `/quarto/avatar` prontos e fechados até o login abrir). **Entrega 6 planejada em 2026-12-01** (passos 92 a 124, migration 026: colunas de visibilidade/foto/destaque/escondido em `places`, `place_likes`, `reports`): visita `/u/:username/quarto`, vitrine `/quartos` (escolhidos + Em alta/Mais curtidos/Novos), foto do quarto ao salvar, cartão "Visitas" no Meu quarto, moderação `/admin/quarto/vitrine` e `/admin/denuncias`; pronta atrás de `VISITAS_ABERTAS = false` com prévia `?como=` no painel; 7 fatias (A dados → B foto → C visita e curtidas → D vitrine → E Visitas e moderação → F denúncias → G docs); 5 perguntas, nenhuma bloqueia |
 | 2 | Quarto otaku com o **visual do QG** (blocos, luz e sombra, sem contorno, boneco de blocos de ~1,80 m), pedido do dono em 2026-12-01 ([plano](plano-quarto-visual-qg.md)) | ⏳ **plano pronto em 2026-12-01**, vem **antes** das fatias B–G da entrega 6 (pausadas; a fatia A, só dados, fica). 6 fatias: A motor/luz/sombra/câmera → B boneco → C formato e montador → D roupas em blocos + "Atualizar kit" → E móveis em blocos → F fotos dos quartos-modelo e docs. Sem migration. 5 perguntas, nenhuma bloqueia |
+| 2 | **Design dos menus** do painel e do site: grupos, estilo único de item, "Em construção" recolhido, contadores no painel, menu do usuário em blocos ([plano](plano-design-menus.md)) | ✅ feito em 2026-12-06 (fatias 1 a 5, sem migration; valeram as respostas recomendadas); falta só o dono conferir no navegador |
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
 | 2 | **Fechar os menus e abrir aos cadastrados** (login em ondas, perfil, editar perfil, coleção real, quarto e avatar, chave de abertura e Acesso em Usuários) ([plano](plano-fechar-menus-e-abrir-usuarios.md)) | 🚧 **fatias 0 a 10 no ar em 2026-12-06** (login fechado por padrão; falta o dono liberar a própria conta em `/admin/sistemas`); falta a fatia 11 (aviso por e-mail e "Todos"); migration 028 |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
-| 3 | Economia e coleção: check-in, missões, níveis, figurinhas, loja, Premium | 💤 |
+| 3 | **Economia, etapa 2:** check-in `/check-in`, abrir pacotes e coleção, notificações, painel Custos, Figurinhas e Níveis ([plano](plano-economia-etapa2.md)) | ⏳ plano pronto em 2026-12-06: fatias 0 a 11, migrations 029–030; 6 perguntas (nenhuma bloqueia) |
+| 3 | Economia, etapa 3: missões, loja, Premium, Rubis (Mercado Pago), Molduras, Emblemas, Receita | 💤 |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
 | 5 | Painel `/admin` de visitas sem contas (contador próprio sem cookie, base para os outros 3 sites) ([plano](plano-painel-visitas.md)) | ✅ concluído em 2026-11-29 (passos 1 a 15): login do admin, migration 013, coleta `/api/v`, `views_count` voltando a andar, limpeza, tela, textos legais, idioma no lugar de país (sem CDN na VPS) e guia `app/visitas/README.md`. Conferido em produção. Falta o passo 16 (irmãos) |
@@ -133,6 +137,18 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   dono; modo continua `desligado`. Falta: ligar `publicar` na virada.
 
 ## Próximos passos
+
+- **DESIGN DOS MENUS (FEITO em 2026-12-06; abaixo, o roteiro que foi seguido): [plano-design-menus.md](plano-design-menus.md).** Uma fatia por commit (build antes do push):
+  **1** painel em 5 grupos (dados + testes) → **2** estilo único de item (`nav-estilo.ts`) no painel e no site, "Em construção" recolhido na
+  lateral → **3** contadores do painel (denúncias, rascunhos, falhas) → **4** menu do usuário em blocos e cartão da conta no alto da gaveta →
+  **5** docs. Sem resposta às 3 perguntas, valem as recomendadas.
+
+- **ECONOMIA, ETAPA 2 (planejada em 2026-12-06): [plano-economia-etapa2.md](plano-economia-etapa2.md).** Executar as fatias na ordem,
+  uma por commit (build antes do push; migrations aplicadas pelo Claude): **0** conferir os valores reais no dump de 15/11 + `importStickers`
+  sem apagar figurinha com dono + `recarregarViewer()` → **1** migration 029 (configuração, operações, extrato) e a porta única da carteira →
+  **2** `/check-in` com marco simples (30 e 365) e o ponto no ícone do topo → **3** baú, saves e recompensas de nível → **4** notificações
+  (sino e `/notificacoes`) → **5** pacotes no servidor (migration 030) → **6** loja e revelação em `/figurinhas` → **7** pacotes com Rubis e
+  estrelas → **8** painel Custos → **9** painel Figurinhas → **10** painel Níveis → **11** docs. Sem resposta às 6 perguntas, valem as recomendadas.
 
 - **AGORA (2026-12-06): fechar os menus e abrir aos cadastrados, [plano-fechar-menus-e-abrir-usuarios.md](plano-fechar-menus-e-abrir-usuarios.md).**
   **Feitas e no ar em 06/12 (fatias 0 a 9; o login nasce `fechado`, nada muda para o público até o dono mexer na chave no topo de `/admin/users`):**
@@ -445,6 +461,15 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Design dos menus ([plano-design-menus.md](plano-design-menus.md), 2026-12-06):** conferir no navegador (claro e escuro; 1440, 1100 e 390 px) painel e site; as 3 perguntas do plano ficaram com as respostas recomendadas
+  (ordem nova do menu do usuário; continuar sem selo "em breve"; quais contadores no painel). Sem resposta, valem as recomendadas. Depois de
+  cada fatia no ar, olhar o painel e o site no computador e no celular.
+
+- **Economia, etapa 2 ([plano-economia-etapa2.md](plano-economia-etapa2.md), 2026-12-06):** responder, se quiser, as 6 perguntas do fim
+  do plano (acabar com a sequência de visita; virada ao meio-dia; usar os valores reais do dump; pacotes com Rubis já; manter as estrelas;
+  `/notificacoes` como lista). Sem resposta, valem as recomendadas. Depois das fatias 2 e 6, conferir no celular o check-in e a abertura de
+  pacote com a sua conta; depois da fatia 8, revisar os valores em Custos.
 
 - **Abertura aos cadastrados ([plano-fechar-menus-e-abrir-usuarios.md](plano-fechar-menus-e-abrir-usuarios.md), 2026-12-06):**
   depois do marco (fatias 1 a 5 no ar): em `/admin/users` abrir a sua conta → "Liberar" → entrar (senha antiga ou "Enviar link de

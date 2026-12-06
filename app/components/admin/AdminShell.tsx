@@ -5,11 +5,11 @@ import { Form, useLocation } from "react-router";
 import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { Logo } from "~/components/layout/Logo";
 import { ThemeToggle } from "~/components/layout/ThemeToggle";
-import { semBarra, type AdminNavGroup } from "~/lib/admin-nav";
+import { semBarra, type AdminNavGroup, type ContadoresMenu } from "~/lib/admin-nav";
 import { AdminBottomNav } from "./AdminBottomNav";
 import { AdminNav, AdminNavGaveta, type AdminConta } from "./AdminNav";
 
-export function AdminShell({ children, aqui, grupos, conta }: { children: React.ReactNode; aqui?: React.ReactNode; grupos: AdminNavGroup[]; conta: AdminConta }) {
+export function AdminShell({ children, aqui, grupos, conta, contadores = {} }: { children: React.ReactNode; aqui?: React.ReactNode; grupos: AdminNavGroup[]; conta: AdminConta; contadores?: ContadoresMenu }) {
   const gaveta = useRef<HTMLDialogElement>(null);
   const { pathname } = useLocation();
   const fechar = () => gaveta.current?.close();
@@ -50,21 +50,24 @@ export function AdminShell({ children, aqui, grupos, conta }: { children: React.
         className="m-0 h-dvh max-h-none w-[min(18rem,88vw)] max-w-none bg-surface pb-[env(safe-area-inset-bottom)] text-ink backdrop:bg-black/60"
       >
         <div className="flex h-14 items-center justify-between bg-night px-4 text-night-ink">
-          <Logo />
+          <div className="flex items-center gap-3">
+            <Logo />
+            <span className="rounded-full border border-glow/40 px-2 py-0.5 text-[0.7rem] font-bold tracking-[0.08em] text-glow uppercase">Painel</span>
+          </div>
           <button type="button" onClick={fechar} className="grid size-11 place-items-center rounded-full hover:bg-white/10" aria-label="Fechar menu">
             <X className="size-6" aria-hidden />
           </button>
         </div>
-        <AdminNavGaveta grupos={grupos} conta={conta} onNavigate={fechar} />
+        <AdminNavGaveta grupos={grupos} conta={conta} contadores={contadores} onNavigate={fechar} />
       </dialog>
       <div className="flex">
-        <AdminNav grupos={grupos} conta={conta} />
+        <AdminNav grupos={grupos} conta={conta} contadores={contadores} />
         {/* overflow-wrap:anywhere: URL, termo ou nome de modelo sem espaço quebra a linha em vez de empurrar a página para o lado no celular. */}
         <main id="conteudo" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           <div className={`mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 ${barra ? "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8" : ""}`}>{children}</div>
         </main>
       </div>
-      <AdminBottomNav grupos={grupos} onMenu={() => gaveta.current?.showModal()} />
+      <AdminBottomNav grupos={grupos} contadores={contadores} onMenu={() => gaveta.current?.showModal()} />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { BOTTOM_NAV, MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
 import { EQUIPE, podeVer, type Papel } from "~/lib/papeis";
 import { useMarcador } from "~/lib/use-marcador";
+import { RAIL_ITEM, RAIL_TEXTO, ROTULO_GRUPO, classeIcone, classeItem } from "./nav-estilo";
 import { ThemeToggle } from "./ThemeToggle";
 
 const KEY = "ap-sidebar";
@@ -36,26 +37,20 @@ export function NavGroups({ variant, onNavigate, ocultar = [] }: { variant: Vari
   // `ocultar`: endereços que já aparecem em outro lugar (barra de baixo e atalhos da gaveta); grupo que ficar vazio some
   const grupos = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !ocultar.includes(i.to)) })).filter((g) => g.items.length > 0);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {grupos.map((group, gi) => (
         <div key={group.label} className={group.items.every((i) => i.auth) ? classeVisibilidade(group.items[0]) : ""}>
-          <p className={`px-3 pb-1.5 text-[0.75rem] font-bold tracking-[0.14em] text-ink-soft uppercase ${rail ? "lg:sr-only xl:not-sr-only xl:mini:sr-only" : ""}`}>{group.label}</p>
+          <p className={`${ROTULO_GRUPO} ${rail ? RAIL_TEXTO : ""}`}>{group.label}</p>
           {rail && gi > 0 && <span aria-hidden className="mx-auto my-1 hidden h-px w-8 bg-line lg:block xl:hidden xl:mini:block" />}
           <ul className="flex flex-col gap-0.5">
             {group.items.map((item) => {
               const { label, to, icon: Icon, also } = item;
               const active = isActive(pathname, to, also);
-              const classes = `relative flex h-10 items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold ${
-                rail ? "lg:justify-center lg:px-0 xl:justify-start xl:px-3 xl:mini:justify-center xl:mini:px-0" : ""
-              } ${
-                active
-                  ? "bg-brand-soft text-brand before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand dark:text-glow"
-                  : "text-ink hover:bg-sunken"
-              }`;
+              const classes = `${classeItem(active, variant === "drawer")} ${rail ? RAIL_ITEM : ""}`;
               const conteudo = (
                 <>
-                  <Icon className={`size-5 shrink-0 ${active ? "" : "text-ink-soft"}`} aria-hidden />
-                  <span className={`min-w-0 truncate ${rail ? "lg:sr-only xl:not-sr-only xl:mini:sr-only" : ""}`}>{label}</span>
+                  <Icon className={classeIcone(active)} aria-hidden />
+                  <span className={`min-w-0 truncate ${rail ? RAIL_TEXTO : ""}`}>{label}</span>
                 </>
               );
               // Itens só de logado: no HTML público saem como texto (sem href), para o Google não indexar links de páginas

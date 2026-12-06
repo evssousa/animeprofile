@@ -49,6 +49,16 @@ antigo.
 - **Páginas de texto:** índice lateral fixo. No celular, o índice vira uma caixa que abre e fecha.
 - **Rodapé:** branco, com colunas de links.
 
+## Menus (2026-12-06)
+
+Painel e site usam o mesmo estilo de item (`app/components/layout/nav-estilo.ts`): rótulo de grupo pequeno em caixa alta,
+item de 40 px (44 px na gaveta), ícone de 20 px, ativo em `brand-soft` com barrinha de 3 px, hover `sunken`. Só o ativo tem cor.
+- **Painel:** 5 grupos (Visão geral, Conteúdo, Comunidade, Economia, Sistema); o que está "em construção" fica numa seção
+  recolhida no fim. Contadores vindos de `contadores-menu.server.ts` (cache de 30 s): número vermelho em Denúncias, cinza em
+  Notícias IA, ponto de alerta em fonte/tarefa/e-mail com falha; vira ponto na lateral recolhida e na barra de baixo.
+- **Site:** Coleção antes de Recompensas. Menu do usuário em blocos (Seu espaço, Conta, Loja; Administração com selo "Equipe"
+  no alto); na gaveta do celular a conta é um cartão recolhível no alto.
+
 ## Página inicial (seções, na ordem do site atual)
 
 1. Destaques em carrossel, na capa escura, com miniaturas e barra de progresso.

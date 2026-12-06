@@ -1,96 +1,91 @@
 // Barra lateral do painel /admin (formato do site antigo: grupos com título, item ativo em destaque, cartão da conta no pé).
 // Específica do animeprofile; o módulo copiável app/visitas/ não depende dela.
 import { Link, NavLink, useLocation } from "react-router";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronDown, Hammer, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { FadeScroll, useSidebarMini } from "~/components/layout/SideNav";
-import { adminAtivo, type AdminNavGroup } from "~/lib/admin-nav";
+import { RAIL_ITEM, RAIL_TEXTO, ROTULO_GRUPO, classeIcone, classeItem } from "~/components/layout/nav-estilo";
+import { adminAtivo, formatarContador, separarEmConstrucao, type AdminNavGroup, type AdminNavItem, type ContadorMenu, type ContadoresMenu } from "~/lib/admin-nav";
 
 export type AdminConta = { nome: string; inicial: string };
 
-/** Itens que já existem por grupo (grupos vazios somem) e, à parte, os que ainda são "em construção". */
-export function separarEmConstrucao(grupos: AdminNavGroup[]) {
-  const prontos = grupos.map((g) => ({ ...g, items: g.items.filter((i) => i.pronto) })).filter((g) => g.items.length > 0);
-  const construcao = grupos.flatMap((g) => g.items.filter((i) => !i.pronto));
-  return { prontos, construcao };
+function Contador({ c, ativo, rail }: { c: ContadorMenu; ativo: boolean; rail: boolean }) {
+  const ponto = c.tipo === "alerta" ? "bg-warn" : "bg-brand";
+  const anel = ativo ? "ring-brand-soft" : "ring-surface";
+  return (
+    <>
+      <span className="sr-only">, {c.texto}</span>
+      {c.tipo === "alerta" ? (
+        <span aria-hidden className={`ml-auto size-2 shrink-0 rounded-full bg-warn ${rail ? "lg:hidden xl:inline-block xl:mini:hidden" : ""}`} />
+      ) : (
+        <span
+          aria-hidden
+          className={`ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[0.7rem] font-bold tabular-nums ${
+            c.tipo === "acao" ? "bg-brand text-brand-ink" : ativo ? "bg-surface text-brand dark:text-glow" : "bg-sunken text-ink-soft"
+          } ${rail ? "lg:hidden xl:inline-flex xl:mini:hidden" : ""}`}
+        >
+          {formatarContador(c.n)}
+        </span>
+      )}
+      {rail && <span aria-hidden className={`absolute top-2 left-[calc(50%+4px)] hidden size-2 rounded-full ring-2 ${ponto} ${anel} lg:block xl:hidden xl:mini:block`} />}
+    </>
+  );
 }
 
-/** Os grupos. Na lateral, os nomes somem quando recolhida; na gaveta aparecem sempre. */
-function Grupos({ grupos, rail, onNavigate }: { grupos: AdminNavGroup[]; rail: boolean; onNavigate?: () => void }) {
+function ItemMenu({ item, rail, toque, obra, contador, onNavigate }: { item: AdminNavItem; rail: boolean; toque: boolean; obra?: boolean; contador?: ContadorMenu; onNavigate?: () => void }) {
   const { pathname } = useLocation();
-  const oculto = rail ? "lg:sr-only xl:not-sr-only xl:mini:sr-only" : "";
-  // Na gaveta (celular) só aparece o que já existe; o que ainda é "em construção" vai para um bloco fechado no fim.
-  const { prontos, construcao } = rail ? { prontos: grupos, construcao: [] as AdminNavGroup["items"] } : separarEmConstrucao(grupos);
-  const renderItem = (item: AdminNavGroup["items"][number]) => {
-    const ativo = adminAtivo(pathname, item);
-    const Icon = item.icon;
-    return (
-      <li key={item.href}>
-        <NavLink
-          to={item.href}
-          end={item.exact}
-          onClick={onNavigate}
-          title={`${item.label}: ${item.desc}`}
-          aria-current={ativo ? "page" : undefined}
-          className={`relative flex h-11 items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold lg:h-10 ${
-            ativo ? "bg-brand-soft text-brand before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand dark:text-glow" : "text-ink hover:bg-sunken"
-          }`}
-        >
-          <Icon className={`size-5 shrink-0 ${ativo ? "" : "text-ink-soft"}`} aria-hidden />
-          <span className="min-w-0 truncate">{item.label}</span>
-        </NavLink>
-      </li>
-    );
-  };
+  const ativo = adminAtivo(pathname, item);
+  const Icon = item.icon;
   return (
-    <div className="flex flex-col gap-4">
+    <li>
+      <NavLink
+        to={item.href}
+        end={item.exact}
+        onClick={onNavigate}
+        title={item.label}
+        aria-current={ativo ? "page" : undefined}
+        className={`${classeItem(ativo, toque)} ${rail ? RAIL_ITEM : ""} ${obra && !ativo ? "text-ink-soft" : ""}`}
+      >
+        <Icon className={`${classeIcone(ativo)} ${obra && !ativo ? "opacity-70" : ""}`} aria-hidden />
+        <span className={`min-w-0 truncate ${rail ? RAIL_TEXTO : ""}`}>{item.label}</span>
+        {contador && <Contador c={contador} ativo={ativo} rail={rail} />}
+      </NavLink>
+    </li>
+  );
+}
+
+/** Os grupos prontos e, no fim, a seção recolhida "Em construção". Na lateral os nomes somem quando recolhida; na gaveta aparecem sempre. */
+function Grupos({ grupos, rail, contadores, onNavigate }: { grupos: AdminNavGroup[]; rail: boolean; contadores: ContadoresMenu; onNavigate?: () => void }) {
+  const { pathname } = useLocation();
+  const { prontos, construcao } = separarEmConstrucao(grupos);
+  const aberto = construcao.some((i) => adminAtivo(pathname, i));
+  return (
+    <div className="flex flex-col gap-5">
       {prontos.map((g, gi) => (
         <div key={g.label}>
-          <p className={`px-3 pb-1.5 text-[0.75rem] font-bold tracking-[0.14em] text-ink-soft uppercase ${oculto}`}>{g.label}</p>
+          <p className={`${ROTULO_GRUPO} ${rail ? RAIL_TEXTO : ""}`}>{g.label}</p>
           {rail && gi > 0 && <span aria-hidden className="mx-auto my-1 hidden h-px w-8 bg-line lg:block xl:hidden xl:mini:block" />}
           <ul className="flex flex-col gap-0.5">
-            {g.items.map((item) => {
-              const ativo = adminAtivo(pathname, item);
-              const Icon = item.icon;
-              return (
-                <li key={item.href}>
-                  <NavLink
-                    to={item.href}
-                    end={item.exact}
-                    onClick={onNavigate}
-                    title={`${item.label}: ${item.desc}`}
-                    aria-current={ativo ? "page" : undefined}
-                    className={`relative flex h-10 items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold ${
-                      rail ? "lg:justify-center lg:px-0 xl:justify-start xl:px-3 xl:mini:justify-center xl:mini:px-0" : ""
-                    } ${
-                      ativo
-                        ? "bg-brand-soft text-brand before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand dark:text-glow"
-                        : "text-ink hover:bg-sunken"
-                    }`}
-                  >
-                    <Icon className={`size-5 shrink-0 ${ativo ? "" : "text-ink-soft"}`} aria-hidden />
-                    <span className={`min-w-0 truncate ${oculto}`}>{item.label}</span>
-                  </NavLink>
-                </li>
-              );
-            })}
+            {g.items.map((item) => (
+              <ItemMenu key={item.href} item={item} rail={rail} toque={!rail} contador={contadores[item.href]} onNavigate={onNavigate} />
+            ))}
           </ul>
         </div>
       ))}
       {construcao.length > 0 && (
-        <details className="px-0">
-          <summary className="flex min-h-11 cursor-pointer items-center px-3 text-[0.75rem] font-bold tracking-[0.14em] text-ink-soft uppercase">Em construção ({construcao.length})</summary>
-          <ul className="flex flex-col gap-0.5">{construcao.map(renderItem)}</ul>
+        <details key={String(aberto)} open={aberto} className={`group/obra border-t border-line pt-3 ${rail ? "lg:hidden xl:block xl:mini:hidden" : ""}`}>
+          <summary className={`flex h-9 cursor-pointer list-none items-center gap-2 rounded-xl hover:text-ink [&::-webkit-details-marker]:hidden ${ROTULO_GRUPO}`}>
+            <Hammer className="size-3.5" aria-hidden />
+            Em construção
+            <span className="ml-auto rounded-full bg-sunken px-1.5 tracking-normal tabular-nums">{construcao.length}</span>
+            <ChevronDown className="size-3.5 motion-safe:transition-transform group-open/obra:rotate-180" aria-hidden />
+          </summary>
+          <ul className="flex flex-col gap-0.5">
+            {construcao.map((item) => (
+              <ItemMenu key={item.href} item={item} rail={rail} toque={!rail} obra onNavigate={onNavigate} />
+            ))}
+          </ul>
         </details>
       )}
-    </div>
-  );
-}
-
-function Marca({ rail }: { rail: boolean }) {
-  return (
-    <div className={`px-6 pt-4 ${rail ? "lg:hidden xl:block xl:mini:hidden" : ""}`}>
-      <p className="text-[0.7rem] font-bold tracking-[0.22em] text-brand uppercase dark:text-glow">Anime Profile</p>
-      <p className="text-[1.1rem] leading-tight font-extrabold">Administração</p>
     </div>
   );
 }
@@ -110,14 +105,13 @@ function Conta({ conta, rail }: { conta: AdminConta; rail: boolean }) {
 }
 
 /** Lateral fixa (a partir de 1024 px), recolhível como o menu do site. */
-export function AdminNav({ grupos, conta }: { grupos: AdminNavGroup[]; conta: AdminConta }) {
+export function AdminNav({ grupos, conta, contadores = {} }: { grupos: AdminNavGroup[]; conta: AdminConta; contadores?: ContadoresMenu }) {
   const { mini, toggle } = useSidebarMini();
   return (
     <aside id="menu-painel" className="hidden shrink-0 border-r border-line bg-surface lg:block lg:w-[72px] xl:w-64 xl:mini:w-[72px] motion-safe:transition-[width] motion-safe:duration-200">
       <div className="sticky top-14 z-20 flex h-[calc(100dvh-56px)] flex-col">
-        <Marca rail />
         <FadeScroll label="Menu do painel">
-          <Grupos grupos={grupos} rail />
+          <Grupos grupos={grupos} rail contadores={contadores} />
         </FadeScroll>
         <div className="flex flex-col gap-1 border-t border-line px-3 py-3">
           <Conta conta={conta} rail />
@@ -140,12 +134,11 @@ export function AdminNav({ grupos, conta }: { grupos: AdminNavGroup[]; conta: Ad
 }
 
 /** Conteúdo da gaveta (celular e telas médias): grupos, conta e atalho para o site. */
-export function AdminNavGaveta({ grupos, conta, onNavigate }: { grupos: AdminNavGroup[]; conta: AdminConta; onNavigate: () => void }) {
+export function AdminNavGaveta({ grupos, conta, contadores = {}, onNavigate }: { grupos: AdminNavGroup[]; conta: AdminConta; contadores?: ContadoresMenu; onNavigate: () => void }) {
   return (
     <div className="flex h-[calc(100dvh-56px-env(safe-area-inset-bottom))] flex-col">
-      <Marca rail={false} />
       <FadeScroll label="Menu do painel">
-        <Grupos grupos={grupos} rail={false} onNavigate={onNavigate} />
+        <Grupos grupos={grupos} rail={false} contadores={contadores} onNavigate={onNavigate} />
       </FadeScroll>
       <div className="flex flex-col gap-2 border-t border-line px-3 py-3">
         <Conta conta={conta} rail={false} />

@@ -2,12 +2,14 @@
 // de ações fixa. docs/plano-navegacao-celular.md, 3.7.
 import { Link, useLocation } from "react-router";
 import { Menu } from "lucide-react";
-import { adminAtivo, adminBottomNav, semBarra, type AdminNavGroup } from "~/lib/admin-nav";
+import { adminAtivo, adminBottomNav, semBarra, type AdminNavGroup, type ContadoresMenu } from "~/lib/admin-nav";
 
-export function AdminBottomNav({ grupos, onMenu }: { grupos: AdminNavGroup[]; onMenu: () => void }) {
+export function AdminBottomNav({ grupos, contadores = {}, onMenu }: { grupos: AdminNavGroup[]; contadores?: ContadoresMenu; onMenu: () => void }) {
   const { pathname } = useLocation();
   if (semBarra(pathname)) return null;
   const itens = adminBottomNav(grupos);
+  const naBarra = new Set(itens.map((i) => i.href));
+  const avisoNoMenu = Object.keys(contadores).some((h) => !naBarra.has(h));
   const cel = "relative flex h-full flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold";
   return (
     <nav aria-label="Navegação rápida do painel" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
@@ -20,6 +22,12 @@ export function AdminBottomNav({ grupos, onMenu }: { grupos: AdminNavGroup[]; on
                 {ativo && <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-brand" />}
                 <i.icon className="size-[22px]" aria-hidden />
                 {i.label}
+                {contadores[i.href] && (
+                  <>
+                    <span className="sr-only">, {contadores[i.href]!.texto}</span>
+                    <span aria-hidden className={`absolute top-2 left-[calc(50%+6px)] size-2 rounded-full ring-2 ring-surface ${contadores[i.href]!.tipo === "alerta" ? "bg-warn" : "bg-brand"}`} />
+                  </>
+                )}
               </Link>
             </li>
           );
@@ -28,6 +36,12 @@ export function AdminBottomNav({ grupos, onMenu }: { grupos: AdminNavGroup[]; on
           <button type="button" aria-haspopup="dialog" onClick={onMenu} className={`${cel} w-full text-ink-soft`}>
             <Menu className="size-[22px]" aria-hidden />
             Menu
+            {avisoNoMenu && (
+              <>
+                <span className="sr-only"> (há avisos)</span>
+                <span aria-hidden className="absolute top-2 left-[calc(50%+6px)] size-2 rounded-full bg-brand ring-2 ring-surface" />
+              </>
+            )}
           </button>
         </li>
       </ul>

@@ -68,7 +68,7 @@ export function useViewer(): Estado {
 
 const legenda = (v: { papeis: string[]; username?: string | null }) => (v.papeis.length ? "Equipe Anime Profile" : v.username ? `@${v.username}` : "Membro da comunidade");
 
-const item = "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none";
+const item = "flex h-10 max-lg:h-11 w-full items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none";
 
 function Avatar({ inicial, tamanho, foto }: { inicial: string; tamanho: "g" | "p"; foto?: string | null }) {
   if (foto) return <img src={foto} alt="" width={40} height={40} className={`shrink-0 rounded-full bg-sunken object-cover ${tamanho === "g" ? "size-10" : "size-9 ring-2 ring-white/15"}`} />;
@@ -80,20 +80,27 @@ function Avatar({ inicial, tamanho, foto }: { inicial: string; tamanho: "g" | "p
 }
 
 function Itens({ papeis, onNavigate, refPrimeiro }: { papeis: string[]; onNavigate?: () => void; refPrimeiro?: React.Ref<HTMLAnchorElement> }) {
-  const blocos = USER_MENU.map((b) => b.filter((i) => podeVer(i.papeis, papeis))).filter((b) => b.length > 0);
+  const blocos = USER_MENU.map((b) => ({ ...b, itens: b.itens.filter((i) => podeVer(i.papeis, papeis)) })).filter((b) => b.itens.length > 0);
+  const linha = <div className="my-1 h-px bg-line" />;
   return (
     <>
-      <div className="my-1 h-px bg-line" />
-      {blocos.map((bloco, bi) => (
-        <div key={bi}>
-          {bloco.map(({ label, to, icon: Icon }, i) => (
-            <Link key={label} to={to} role="menuitem" onClick={onNavigate} className={item} ref={bi === 0 && i === 0 ? refPrimeiro : undefined}>
-              <Icon className="size-[18px] shrink-0 text-ink-soft" aria-hidden /> <span className="min-w-0 flex-1 truncate">{label}</span>
-            </Link>
-          ))}
-          <div className="my-1 h-px bg-line" />
-        </div>
-      ))}
+      {linha}
+      {blocos.map((bloco, bi) => {
+        const equipe = bloco.itens.every((i) => i.papeis);
+        return (
+          <div key={bi} role="group" aria-label={bloco.titulo}>
+            {bloco.titulo && <p aria-hidden className="px-3 pt-2.5 pb-1 text-[0.68rem] font-bold tracking-[0.12em] text-ink-soft uppercase">{bloco.titulo}</p>}
+            {bloco.itens.map(({ label, to, icon: Icon }, i) => (
+              <Link key={label} to={to} role="menuitem" onClick={onNavigate} className={item} ref={bi === 0 && i === 0 ? refPrimeiro : undefined}>
+                <Icon className={`size-[18px] shrink-0 ${equipe ? "text-brand dark:text-glow" : "text-ink-soft"}`} aria-hidden /> <span className="min-w-0 flex-1 truncate">{label}</span>
+                {equipe && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[0.68rem] font-bold text-brand dark:text-glow">Equipe</span>}
+              </Link>
+            ))}
+            {bi < blocos.length - 1 && (equipe || bi === blocos.length - 2) && linha}
+          </div>
+        );
+      })}
+      {linha}
       <Form method="post" action="/sair" onSubmit={() => clearSessionHint()}>
         <button type="submit" role="menuitem" className={`${item} text-brand dark:text-glow`}>
           <LogOut className="size-[18px]" aria-hidden /> Sair
@@ -169,7 +176,7 @@ export function UserMenu() {
             <ChevronDown className={`hidden size-4 text-white/70 transition-transform motion-reduce:transition-none xl:block ${aberto ? "rotate-180" : ""}`} aria-hidden />
           </button>
           {aberto && (
-            <div id="menu-usuario" role="menu" className="absolute top-[calc(100%+8px)] right-0 z-40 max-h-[calc(100dvh-90px)] w-[min(18rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-1.5 text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]">
+            <div id="menu-usuario" role="menu" className="absolute top-[calc(100%+8px)] right-0 z-40 max-h-[calc(100dvh-90px)] w-[min(18rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-1.5 text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)] motion-safe:animate-[ap-pop_150ms_ease-out]">
               <div className="flex items-center gap-3 px-3 py-2.5">
                 <Avatar inicial={v.inicial} tamanho="g" foto={v.avatar} />
                 <div className="min-w-0">
@@ -188,24 +195,27 @@ export function UserMenu() {
   );
 }
 
-/** Gaveta do menu (celular e telas médias): o mesmo bloco, no lugar do link "Entrar". */
+/** Gaveta do menu (celular e telas médias): cartão da conta recolhível no alto, com o mesmo menu. */
 export function UserMenuDrawer({ onNavigate }: { onNavigate: () => void }) {
   const v = useViewer();
   return (
-    <div className="mx-3 hidden rounded-2xl border border-line p-2 logado:block!">
+    <div className="mx-3 hidden logado:block!">
       {v.fase === "pronto" ? (
-        <>
-          <div className="flex items-center gap-3 px-2 py-2">
+        <details className="group/conta rounded-2xl border border-line">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
             <Avatar inicial={v.inicial} tamanho="g" foto={v.avatar} />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate font-bold">{v.nome}</p>
               <p className="truncate text-[0.8rem] text-ink-soft">{legenda(v)}</p>
             </div>
+            <ChevronDown className="size-[18px] shrink-0 text-ink-soft motion-safe:transition-transform group-open/conta:rotate-180" aria-hidden />
+          </summary>
+          <div className="border-t border-line p-1.5">
+            <Itens papeis={v.papeis} onNavigate={onNavigate} />
           </div>
-          <Itens papeis={v.papeis} onNavigate={onNavigate} />
-        </>
+        </details>
       ) : (
-        <div className="flex items-center gap-3 px-2 py-2" aria-hidden>
+        <div className="flex items-center gap-3 rounded-2xl border border-line px-3 py-2" aria-hidden>
           <span className="size-10 animate-pulse rounded-full bg-sunken motion-reduce:animate-none" />
         </div>
       )}
