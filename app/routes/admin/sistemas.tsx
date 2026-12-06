@@ -6,7 +6,7 @@ import { LogOut, ShieldCheck } from "lucide-react";
 import type { Route } from "./+types/sistemas";
 import { Aviso, Botao, Cabecalho, Cartao, Confirmar } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
-import { MODOS, type ModoAbertura } from "~/server/auth/abertura.server";
+import { MODOS, type ModoAbertura } from "~/lib/abertura";
 import { encerrarTodasAsSessoes, mudarAbertura, resumoAbertura } from "~/server/admin/contas-admin.server";
 import { requireAdmin } from "~/server/auth/viewer.server";
 

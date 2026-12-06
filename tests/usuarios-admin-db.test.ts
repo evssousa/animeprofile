@@ -42,7 +42,7 @@ afterAll(async () => {
 
 describe("lista de usuários", () => {
   it("contagens por filtro", async () => {
-    expect(await contagens()).toEqual({ todos: 4, com_senha: 1, so_google: 1, senha_e_google: 1, nao_confirmados: 1, suspensos_no_antigo: 1, equipe: 1, premium: 1 });
+    expect(await contagens()).toEqual({ todos: 4, com_senha: 1, so_google: 1, senha_e_google: 1, nao_confirmados: 1, suspensos_no_antigo: 1, equipe: 1, premium: 1, liberados: 0 });
   });
 
   it("filtros, ordem e marcações", async () => {

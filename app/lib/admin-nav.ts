@@ -92,7 +92,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Sistema",
     items: [
-      { label: "Sistemas", href: "/admin/sistemas", icon: Power, desc: "Chaves do site: abertura do login e sessões.", papeis: ADMIN },
+      { label: "Sistemas", href: "/admin/sistemas", icon: Power, desc: "Chaves do site: abertura do login e sessões.", papeis: ADMIN, pronto: true },
       { label: "Agendamentos", href: "/admin/agendamentos", icon: CalendarClock, desc: "Tarefas automáticas: ligadas, última execução e erros.", papeis: ADMIN },
       { label: "E-mails", href: "/admin/emails", icon: Mail, desc: "Registro de e-mails enviados e falhas.", papeis: ADMIN },
     ],

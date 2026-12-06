@@ -15,6 +15,7 @@ const COND: Record<Filtro, string> = {
   nao_confirmados: "u.email_confirmed_at IS NULL",
   suspensos_no_antigo: "u.status = 'suspenso'",
   equipe: EQUIPE,
+  liberados: "u.released_at IS NOT NULL",
   premium: "EXISTS (SELECT 1 FROM wallets w2 WHERE w2.user_id = u.id AND w2.premium_until > UTC_TIMESTAMP(3))",
 };
 const ORDEM_SQL: Record<Ordem, string> = {

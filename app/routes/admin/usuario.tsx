@@ -8,6 +8,8 @@ import { Avatar, entraCom } from "~/components/admin/usuario-ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { ficha } from "~/server/admin/usuarios.server";
 import { requireAdmin } from "~/server/auth/viewer.server";
+import { CartaoAcesso } from "~/components/admin/CartaoAcesso";
+import { acessoDaConta, encerrarSessoesDaConta, enviarLinkDaConta, liberar, reativar, suspender } from "~/server/admin/contas-admin.server";
 import { CartaoMundo, type DadosCartaoMundo } from "~/components/admin/CartaoMundo";
 import { itensParaDar } from "~/server/mundo/catalogo.server";
 import { darItem, resumoMundo, tirarItem } from "~/server/mundo/usuario.server";
@@ -28,7 +30,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   } catch (e) {
     console.error(`[mundo] resumo da ficha falhou: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
   }
-  return { f, voltar: /^[\w=&%.+-]*$/.test(voltar) ? voltar : "", mundo };
+  const acesso = await acessoDaConta(params.id);
+  return { f, voltar: /^[\w=&%.+-]*$/.test(voltar) ? voltar : "", mundo, acesso };
 }
 
 /** Dar e tirar itens do mundo otaku (o usuário vem só da URL). */
@@ -37,6 +40,28 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (!/^[0-9a-f-]{36}$/.test(params.id)) throw data("Não encontrado", { status: 404 });
   const f = await request.formData();
   const intent = String(f.get("intent") ?? "");
+  try {
+    if (intent === "liberar" || intent === "tirar-lista") {
+      const ok = await liberar(params.id, intent === "liberar");
+      return ok ? { ok: true, msg: intent === "liberar" ? "Conta liberada para entrar." : "Conta fora da lista." } : { ok: false, msg: "Conta não encontrada." };
+    }
+    if (intent === "link-senha") {
+      const r = await enviarLinkDaConta(params.id);
+      return r.ok ? { ok: true, msg: `Link enviado para ${r.para}.` } : { ok: false, msg: r.erro ?? "Não enviou." };
+    }
+    if (intent === "encerrar-sessoes") return { ok: true, msg: `${await encerrarSessoesDaConta(params.id)} sessão(ões) encerrada(s).` };
+    if (intent === "suspender") {
+      await suspender(params.id, Number(f.get("dias")) || null, String(f.get("motivo") ?? ""));
+      return { ok: true, msg: "Conta suspensa e sessões encerradas." };
+    }
+    if (intent === "reativar") {
+      await reativar(params.id);
+      return { ok: true, msg: "Conta reativada." };
+    }
+  } catch (e) {
+    console.error(`[acesso] ${intent} falhou: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+    return { ok: false, msg: "Não deu para concluir agora. Tente de novo." };
+  }
   const item = Number(f.get("item"));
   if (!Number.isInteger(item) || item <= 0) return { ok: false, msg: "Escolha um item." };
   try {
@@ -68,7 +93,7 @@ function Par({ rotulo, children }: { rotulo: string; children: React.ReactNode }
 }
 
 export default function Usuario({ loaderData }: Route.ComponentProps) {
-  const { f, voltar, mundo } = loaderData;
+  const { f, voltar, mundo, acesso } = loaderData;
   const { conta, perfil } = f;
   const nome = perfil?.display_name || perfil?.username || conta.email;
   const legado = Object.entries(perfil?.legado ?? {});
@@ -120,6 +145,7 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-5">
+          {acesso && <CartaoAcesso acesso={acesso} />}
           <Cartao titulo="Conta" icone={UserRound}>
             <dl className="divide-y divide-line">
               <Par rotulo="Entra com">{entraCom(conta)}</Par>

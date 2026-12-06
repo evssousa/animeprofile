@@ -3,8 +3,9 @@
 import { exec, json, query } from "../db.server";
 import { clearCache, cached } from "../cache.server";
 
-export type ModoAbertura = "fechado" | "lista" | "todos";
-export const MODOS: ModoAbertura[] = ["fechado", "lista", "todos"];
+import { MODOS, type ModoAbertura } from "~/lib/abertura";
+
+export { MODOS, type ModoAbertura };
 const CHAVE = "abertura-contas";
 
 export async function lerAbertura(): Promise<ModoAbertura> {

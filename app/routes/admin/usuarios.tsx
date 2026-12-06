@@ -33,7 +33,7 @@ const fmt = new Intl.NumberFormat("pt-BR");
 const ddmm = (s: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
 const ROTULO_FILTRO: Record<Filtro, string> = {
   todos: "Todos", com_senha: "Só senha", so_google: "Só Google", senha_e_google: "Senha e Google", nao_confirmados: "Não confirmados",
-  suspensos_no_antigo: "Suspensos no antigo", equipe: "Equipe", premium: "Premium",
+  suspensos_no_antigo: "Suspensos no antigo", equipe: "Equipe", premium: "Premium", liberados: "Liberados",
 };
 const PAPEL: Record<string, string> = { admin: "Admin", moderator: "Moderador", author: "Autor" };
 
