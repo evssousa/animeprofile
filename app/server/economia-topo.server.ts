@@ -1,6 +1,6 @@
 // Números da economia que aparecem no topo de quem está logado (sequência de check-in, AP Coins, Rubis e nível), como no site antigo.
 // Lê `wallets` (saldos importados do site antigo). O administrador das variáveis (id "admin") não tem carteira: começa do zero.
-import { progressoNivel } from "~/lib/nivel";
+import { levelForXp, progressoNivel } from "~/lib/nivel";
 import { query } from "./db.server";
 import type { Viewer } from "./auth/viewer.server";
 
@@ -16,7 +16,7 @@ export async function economiaDoUsuario(viewer: Viewer): Promise<EconomiaTopo> {
       [viewer.id],
     );
     if (!w) return VAZIA;
-    const nivel = Math.max(1, Number(w.level) || 1);
+    const nivel = levelForXp(Number(w.xp)); // o nível sai do XP (a coluna level pode estar atrasada)
     return { sequencia: Number(w.streak_days), apCoins: Number(w.ap_coins), rubis: Number(w.rubis), nivel, ...progressoNivel(Number(w.xp), nivel) };
   } catch {
     return VAZIA;

@@ -1,0 +1,84 @@
+// Catálogo das chaves de economy_config (valores ficam no banco e se editam no painel Custos; aqui só rótulo, limites e grupo).
+// Um teste confere que toda chave daqui está no INSERT da migration 029.
+export type Unidade = "ap" | "rubis" | "xp" | "bp" | "pct" | "dias" | "hora" | "data" | "qtd";
+export type Chave = { key: string; grupo: string; rotulo: string; unidade: Unidade; min: number; max: number };
+
+const c = (key: string, grupo: string, rotulo: string, unidade: Unidade, min: number, max: number): Chave => ({ key, grupo, rotulo, unidade, min, max });
+
+export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução"] as const;
+
+export const CHAVES: Chave[] = [
+  c("checkin.base_coins", "Check-in", "AP Coins base do dia", "ap", 0, 100000),
+  c("checkin.coins_por_dia", "Check-in", "AP Coins a mais por dia do ciclo", "ap", 0, 10000),
+  c("checkin.base_xp", "Check-in", "XP base do dia", "xp", 0, 100000),
+  c("checkin.xp_por_dia", "Check-in", "XP a mais por dia do ciclo", "xp", 0, 10000),
+  c("checkin.max_sequencia", "Check-in", "Sequência máxima (depois volta a 1)", "dias", 30, 3650),
+  c("checkin.marco30_coins", "Check-in", "Prêmio do dia 30 do ciclo", "ap", 0, 1000000),
+  c("checkin.marco365_coins", "Check-in", "Prêmio de 365 dias seguidos", "ap", 0, 10000000),
+  c("checkin.virada_hora", "Check-in", "Hora em que o dia vira (Brasília)", "hora", 0, 23),
+  c("checkin.corte_importacao", "Check-in", "Corte da importação (AAAAMMDD)", "data", 20200101, 20991231),
+  c("bau.comum_bp", "Baú do dia", "Chance do baú comum", "bp", 0, 10000),
+  c("bau.bom_bp", "Baú do dia", "Chance do baú bom", "bp", 0, 10000),
+  c("bau.incomum_bp", "Baú do dia", "Chance do baú incomum", "bp", 0, 10000),
+  c("bau.raro_bp", "Baú do dia", "Chance do baú raro (o resto é lendário)", "bp", 0, 10000),
+  c("bau.comum_coins", "Baú do dia", "Comum: AP Coins", "ap", 0, 1000000),
+  c("bau.bom_xp", "Baú do dia", "Bom: XP", "xp", 0, 1000000),
+  c("bau.incomum_coins", "Baú do dia", "Incomum: AP Coins", "ap", 0, 1000000),
+  c("bau.incomum_xp", "Baú do dia", "Incomum: XP", "xp", 0, 1000000),
+  c("bau.raro_coins", "Baú do dia", "Raro: AP Coins", "ap", 0, 1000000),
+  c("bau.lendario_coins", "Baú do dia", "Lendário: AP Coins", "ap", 0, 1000000),
+  c("save.custo_rubis", "Sequência e Premium", "Preço de um save de sequência", "rubis", 0, 1000),
+  c("premium.mult_bronze_pct", "Sequência e Premium", "Multiplicador Bronze", "pct", 100, 1000),
+  c("premium.mult_prata_pct", "Sequência e Premium", "Multiplicador Prata", "pct", 100, 1000),
+  c("premium.mult_ouro_pct", "Sequência e Premium", "Multiplicador Ouro", "pct", 100, 1000),
+  c("premium.saves_sem_plano", "Sequência e Premium", "Máximo de saves sem plano", "qtd", 0, 30),
+  c("premium.saves_bronze", "Sequência e Premium", "Máximo de saves no Bronze", "qtd", 0, 30),
+  c("premium.saves_prata", "Sequência e Premium", "Máximo de saves na Prata", "qtd", 0, 30),
+  c("premium.saves_ouro", "Sequência e Premium", "Máximo de saves no Ouro", "qtd", 0, 30),
+  c("pacote.ap1", "Pacotes", "Pacote geral de 1 (AP Coins)", "ap", 1, 1000000),
+  c("pacote.ap10", "Pacotes", "Pacote geral de 10 (AP Coins)", "ap", 1, 1000000),
+  c("pacote.album1", "Pacotes", "Pacote do álbum de 1 (AP Coins)", "ap", 1, 1000000),
+  c("pacote.album3", "Pacotes", "Pacote do álbum de 3 (AP Coins)", "ap", 1, 1000000),
+  c("pacote.rubi5_raro", "Pacotes", "Pacote de 5 com raro garantido (Rubis)", "rubis", 1, 1000),
+  c("pacote.rubi5_epico", "Pacotes", "Pacote de 5 com épico garantido (Rubis)", "rubis", 1, 1000),
+  c("pacote.rubi_album1", "Pacotes", "Pacote do álbum com Rubis", "rubis", 1, 1000),
+  c("pacote.limite_minuto", "Pacotes", "Pedidos de pacote por minuto, por conta", "qtd", 1, 600),
+  c("sorteio.peso_comum", "Sorteio", "Chance comum (%)", "pct", 0, 100),
+  c("sorteio.peso_raro", "Sorteio", "Chance raro (%)", "pct", 0, 100),
+  c("sorteio.peso_epico", "Sorteio", "Chance épico (%)", "pct", 0, 100),
+  c("sorteio.peso_lendario", "Sorteio", "Chance lendário (%)", "pct", 0, 100),
+  c("sorteio.dourado_bp", "Sorteio", "Chance de pacote dourado", "bp", 0, 10000),
+  c("sorteio.fig_dia_pct", "Sorteio", "Chance da figurinha do dia", "pct", 0, 100),
+  c("sorteio.rubi_album_raro", "Sorteio", "Pacote Rubi do álbum: raro (%)", "pct", 0, 100),
+  c("sorteio.rubi_album_epico", "Sorteio", "Pacote Rubi do álbum: épico (%)", "pct", 0, 100),
+  c("sorteio.rubi_album_lendario", "Sorteio", "Pacote Rubi do álbum: lendário (%)", "pct", 0, 100),
+  c("destaque.desconto_min", "Álbuns", "Desconto mínimo do destaque da semana", "pct", 0, 90),
+  c("destaque.desconto_max", "Álbuns", "Desconto máximo do destaque da semana", "pct", 0, 90),
+  c("album.completo_base_coins", "Álbuns", "Álbum completo: AP base", "ap", 0, 1000000),
+  c("album.completo_coins_por_fig", "Álbuns", "Álbum completo: AP por figurinha", "ap", 0, 100000),
+  c("album.completo_bonus_coins", "Álbuns", "Álbum completo: AP de bônus", "ap", 0, 1000000),
+  c("album.completo_base_xp", "Álbuns", "Álbum completo: XP base", "xp", 0, 1000000),
+  c("album.completo_xp_por_fig", "Álbuns", "Álbum completo: XP por figurinha", "xp", 0, 100000),
+  c("album.quase_max", "Álbuns", "Aviso de 'quase completo' até faltar", "qtd", 0, 20),
+  ...[1, 2, 3, 4, 5].map((n) => c(`evolucao.custo_${n}`, "Evolução", `Fragmentos para a estrela ${n}`, "qtd", 1, 10000)),
+];
+
+export type Config = Record<string, number>;
+
+/** Confere mudanças (já aplicadas sobre o atual): limites de cada chave e as somas que precisam fechar. Devolve a lista de erros. */
+export function validarMudancas(atual: Config, novas: Config): string[] {
+  const erros: string[] = [];
+  const todas: Config = { ...atual, ...novas };
+  for (const [key, v] of Object.entries(novas)) {
+    const ch = CHAVES.find((x) => x.key === key);
+    if (!ch) erros.push(`Chave desconhecida: ${key}`);
+    else if (!Number.isInteger(v) || v < ch.min || v > ch.max) erros.push(`${ch.rotulo}: use um número inteiro entre ${ch.min} e ${ch.max}.`);
+  }
+  if (erros.length) return erros;
+  const soma = (ks: string[]) => ks.reduce((s, k) => s + (todas[k] ?? 0), 0);
+  if (soma(["sorteio.peso_comum", "sorteio.peso_raro", "sorteio.peso_epico", "sorteio.peso_lendario"]) !== 100) erros.push("As chances de raridade precisam somar 100%.");
+  if (soma(["sorteio.rubi_album_raro", "sorteio.rubi_album_epico", "sorteio.rubi_album_lendario"]) !== 100) erros.push("As chances do pacote Rubi do álbum precisam somar 100%.");
+  if (soma(["bau.comum_bp", "bau.bom_bp", "bau.incomum_bp", "bau.raro_bp"]) > 10000) erros.push("As chances do baú somam mais de 10000 (100%).");
+  if (todas["destaque.desconto_min"] > todas["destaque.desconto_max"]) erros.push("O desconto mínimo não pode passar do máximo.");
+  return erros;
+}

@@ -119,6 +119,7 @@ export type Ficha = {
     ap_coins: number; rubis: number; xp: number; level: number; streak_days: number; max_streak_days: number; streak_saves: number;
     premium_plan: string | null; premium_until: string | null; total_coins_earned: number; total_rubis_spent: number;
     check_ins: number; compras: { n: number; centavos: number }; extrato: { tipo: "xp" | "rubis"; delta: number; source: string; created_at: string }[];
+    movimentos: { moeda: string; delta: number; source: string; created_at: string }[];
   } | null;
 };
 
@@ -165,6 +166,9 @@ export async function ficha(id: string): Promise<Ficha | null> {
         [id, id],
       )
     : [];
+  const movimentos = w
+    ? await query<{ moeda: string; delta: number; source: string; created_at: string }>("SELECT currency moeda, delta, source, created_at FROM wallet_ledger WHERE user_id = ? ORDER BY id DESC LIMIT 20", [id])
+    : [];
   const n = (v: unknown) => Number(v ?? 0);
   const colecao = await fichaColecao(id);
   return {
@@ -176,6 +180,7 @@ export async function ficha(id: string): Promise<Ficha | null> {
           total_coins_earned: n(w.total_coins_earned), total_rubis_spent: n(w.total_rubis_spent), check_ins: n(w.check_ins),
           compras: { n: n(w.compras_n), centavos: n(w.compras_centavos) },
           extrato: extrato.map((e) => ({ ...e, delta: Number(e.delta) })),
+          movimentos: movimentos.map((e) => ({ ...e, delta: Number(e.delta) })),
         }
       : null,
     conta: { ...u, confirmado: !!Number(u.confirmado), senha: !!Number(u.senha), google: !!Number(u.google), papeis },

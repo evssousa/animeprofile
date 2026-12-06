@@ -1,0 +1,43 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { CHAVES, validarMudancas, type Config } from "~/lib/economia/config-chaves";
+import { diaBrasilia, inicioMes, inicioSemana, maxSaves } from "~/lib/economia/regras";
+
+const sql = readFileSync("db/migrations/029_economia.sql", "utf8");
+const padroes: Config = {};
+for (const [, k, v] of sql.matchAll(/\('([a-z0-9_.]+)',\s*(\d+)\)/g)) padroes[k] = Number(v);
+
+describe("catálogo da configuração da economia", () => {
+  it("toda chave do catálogo está no INSERT da migration 029 (e vice-versa)", () => {
+    expect(Object.keys(padroes).sort()).toEqual(CHAVES.map((c) => c.key).sort());
+  });
+  it("os valores padrão respeitam os limites e as somas", () => {
+    expect(validarMudancas(padroes, padroes)).toEqual([]);
+  });
+  it("recusa pesos que não somam 100, baú acima de 10000 e valor fora do limite", () => {
+    expect(validarMudancas(padroes, { "sorteio.peso_comum": 70 }).join()).toContain("somar 100");
+    expect(validarMudancas(padroes, { "bau.comum_bp": 9000 }).join()).toContain("baú");
+    expect(validarMudancas(padroes, { "checkin.virada_hora": 24 }).length).toBe(1);
+    expect(validarMudancas(padroes, { "destaque.desconto_min": 60, "destaque.desconto_max": 50 }).length).toBeGreaterThan(0);
+    expect(validarMudancas(padroes, { "nao.existe": 1 }).length).toBe(1);
+  });
+});
+
+describe("datas de Brasília", () => {
+  it("o dia civil usa o fuso de Brasília", () => {
+    expect(diaBrasilia(new Date("2026-12-07T02:30:00Z"))).toBe("2026-12-06"); // 23h30 do dia 6 em Brasília
+    expect(diaBrasilia(new Date("2026-12-07T03:00:00Z"))).toBe("2026-12-07");
+  });
+  it("semana começa na segunda e mês no dia 1", () => {
+    expect(inicioSemana(new Date("2026-12-06T15:00:00Z"))).toBe("2026-11-30"); // domingo
+    expect(inicioSemana(new Date("2026-12-07T15:00:00Z"))).toBe("2026-12-07"); // segunda
+    expect(inicioMes(new Date("2026-12-31T15:00:00Z"))).toBe("2026-12-01");
+  });
+  it("máximo de saves: sem plano 1, plano vencido volta ao padrão", () => {
+    const agora = new Date("2026-12-06T12:00:00Z");
+    expect(maxSaves(null, null, agora, padroes)).toBe(1);
+    expect(maxSaves("ouro", "2026-12-10 00:00:00.000", agora, padroes)).toBe(3);
+    expect(maxSaves("prata", "2026-12-10 00:00:00.000", agora, padroes)).toBe(2);
+    expect(maxSaves("ouro", "2026-12-01 00:00:00.000", agora, padroes)).toBe(1);
+  });
+});

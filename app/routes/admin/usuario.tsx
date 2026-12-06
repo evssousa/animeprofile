@@ -204,6 +204,25 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
                 </Par>
                 {f.economia.premium_plan && <Par rotulo="Plano Premium">{f.economia.premium_plan}</Par>}
               </dl>
+              {f.economia.movimentos.length > 0 && (
+                <details className="mt-2 text-[0.9rem]" open>
+                  <summary className="cursor-pointer font-semibold">Extrato (movimentos do novo site)</summary>
+                  <ul className="mt-1 divide-y divide-line">
+                    {f.economia.movimentos.map((e, i) => (
+                      <li key={i} className="flex justify-between gap-3 py-1.5">
+                        <span className="min-w-0 [overflow-wrap:anywhere]">
+                          <span className={e.delta >= 0 ? "font-semibold text-ok" : "font-semibold text-brand dark:text-glow"}>
+                            {e.delta >= 0 ? "+" : ""}
+                            {fmt.format(e.delta)} {{ ap: "AP Coins", rubi: "Rubis", xp: "XP", save: "saves" }[e.moeda] ?? e.moeda}
+                          </span>{" "}
+                          <span className="text-ink-soft">{e.source}</span>
+                        </span>
+                        <span className="shrink-0 text-ink-soft tabular-nums">{dataBR(e.created_at)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               {f.economia.extrato.length > 0 && (
                 <details className="mt-2 text-[0.9rem]">
                   <summary className="cursor-pointer font-semibold">Últimos lançamentos de XP e Rubis</summary>

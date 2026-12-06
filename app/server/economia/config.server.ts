@@ -1,0 +1,49 @@
+// Valores da economia (tabela economy_config). Leitura com cache de 30 s; gravação só pelo painel, validada e registrada.
+import { CHAVES, validarMudancas, type Config } from "~/lib/economia/config-chaves";
+import { exec, query, tx } from "../db.server";
+
+let cache: { em: number; cfg: Config } | null = null;
+const TTL = 30_000;
+
+export const limparCacheConfig = () => {
+  cache = null;
+};
+
+/** Lê tudo. Chave do catálogo ausente no banco = erro (dinheiro falha fechado). */
+export async function lerConfig(conn?: Parameters<typeof query>[2]): Promise<Config> {
+  if (!conn && cache && Date.now() - cache.em < TTL) return cache.cfg;
+  const rows = await query<{ key: string; value_int: number }>("SELECT `key`, value_int FROM economy_config", [], conn);
+  const cfg: Config = {};
+  for (const r of rows) cfg[r.key] = Number(r.value_int);
+  for (const ch of CHAVES) if (!(ch.key in cfg)) throw new Error(`Configuração ausente: ${ch.key}`);
+  if (!conn) cache = { em: Date.now(), cfg };
+  return cfg;
+}
+
+export type ResultadoSalvar = { ok: true; mudou: number } | { ok: false; erros: string[] };
+
+/** Grava só o que mudou, em transação, com uma linha de histórico por chave. */
+export async function salvarConfig(adminId: string, novas: Config): Promise<ResultadoSalvar> {
+  const atual = await lerConfig();
+  const mudancas: Config = {};
+  for (const [k, v] of Object.entries(novas)) if (atual[k] !== v) mudancas[k] = v;
+  const erros = validarMudancas(atual, mudancas);
+  if (erros.length) return { ok: false, erros };
+  const chaves = Object.keys(mudancas);
+  if (chaves.length === 0) return { ok: true, mudou: 0 };
+  await tx(async (conn) => {
+    for (const k of chaves) {
+      await exec("UPDATE economy_config SET value_int = ?, updated_by = ? WHERE `key` = ?", [mudancas[k], adminId, k], conn);
+      await exec("INSERT INTO economy_config_log (`key`, old_value, new_value, admin_id) VALUES (?, ?, ?, ?)", [k, atual[k], mudancas[k], adminId], conn);
+    }
+  });
+  limparCacheConfig();
+  return { ok: true, mudou: chaves.length };
+}
+
+export async function historicoConfig(limite = 50) {
+  return query<{ key: string; old_value: number | null; new_value: number; admin_id: string | null; created_at: string }>(
+    "SELECT `key`, old_value, new_value, admin_id, created_at FROM economy_config_log ORDER BY id DESC LIMIT ?",
+    [limite],
+  );
+}
