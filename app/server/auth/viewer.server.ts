@@ -1,15 +1,24 @@
-// Quem está logado. Fase 1 das contas (2026-11-19): só existe o administrador das variáveis de ambiente.
-// Na fase 2 esta função passa a ler a sessão do banco e `user_roles`; quem chama (`requireAdmin`, `/api/eu`) não muda.
+// Quem está logado. O admin das variáveis de ambiente vem primeiro; depois a sessão de uma conta do banco
+// (só se a abertura do login permitir; ver abertura.server.ts). Contas do banco entram sem papéis nesta fase.
 import { redirect } from "react-router";
 import { isAdmin } from "../admin/auth.server";
 import type { Papel } from "~/lib/papeis";
 import { sameOrigin } from "../http.server";
+import { hasDatabase } from "../db.server";
+import { lerSessao } from "./sessao.server";
 
 export type { Papel };
-export type Viewer = { id: string; nome: string; inicial: string; papeis: Papel[] };
+export type Viewer = { id: string; nome: string; inicial: string; papeis: Papel[]; username?: string | null; avatar?: string | null };
 
 export async function getViewer(request: Request): Promise<Viewer | null> {
   if (await isAdmin(request)) return { id: "admin", nome: "Administrador", inicial: "A", papeis: ["admin"] };
+  if (!hasDatabase()) return null;
+  try {
+    const s = await lerSessao(request);
+    if (s) return { id: s.userId, nome: s.nome, inicial: (s.nome.trim()[0] ?? "O").toUpperCase(), papeis: [], username: s.username, avatar: s.avatar };
+  } catch (e) {
+    console.error(`[sessao] leitura falhou: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+  }
   return null;
 }
 

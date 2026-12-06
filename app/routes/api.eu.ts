@@ -36,5 +36,5 @@ export async function loader({ request }: Route.LoaderArgs) {
     if (atual !== esperado) headers.append("Set-Cookie", hintCookie(v.papeis));
   }
   const painel = v && (v.papeis.includes("admin") || v.papeis.includes("moderator")) ? await painelEquipe() : undefined;
-  return Response.json(v ? { logado: true, nome: v.nome, inicial: v.inicial, papeis: v.papeis, economia: await economiaDoUsuario(v), ...(painel ? { painel } : {}) } : { logado: false }, { headers });
+  return Response.json(v ? { logado: true, nome: v.nome, inicial: v.inicial, username: v.username ?? null, avatar: v.avatar ?? null, papeis: v.papeis, economia: await economiaDoUsuario(v), ...(painel ? { painel } : {}) } : { logado: false }, { headers });
 }

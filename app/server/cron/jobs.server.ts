@@ -36,8 +36,11 @@ export const JOBS: Job[] = [
       const usage = await exec("DELETE FROM ai_news_usage WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 60 DAY");
       const visitas = await limparVisitas();
       const orfas = await exec("DELETE r FROM post_revisions r LEFT JOIN posts p ON p.id = r.post_id WHERE p.id IS NULL");
+      const sessoes = await exec("DELETE FROM sessions WHERE expires_at < UTC_TIMESTAMP(3)");
+      const tentativas = await exec("DELETE FROM login_attempts WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 30 DAY");
+      const tokens = await exec("DELETE FROM auth_tokens WHERE expires_at < UTC_TIMESTAMP(3) - INTERVAL 1 DAY");
       const runs = await exec("DELETE FROM ai_news_runs WHERE started_at < UTC_TIMESTAMP(3) - INTERVAL 60 DAY");
-      return { execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, ...visitas };
+      return { execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, ...visitas };
     },
   },
   {

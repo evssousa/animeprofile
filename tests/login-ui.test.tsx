@@ -5,7 +5,7 @@ import LoginPage from "~/routes/login";
 import { UserMenu, UserMenuDrawer } from "~/components/layout/UserMenu";
 
 // O componente da rota espera props geradas pelo roteador; no teste só importa `actionData`.
-const Login = LoginPage as unknown as (p: { actionData?: unknown }) => React.ReactElement;
+const Login = LoginPage as unknown as (p: { actionData?: unknown; loaderData?: { modo: string } }) => React.ReactElement;
 
 async function render(element: React.ReactElement) {
   const handler = createStaticHandler([{ path: "/login", Component: () => element }]);
@@ -16,7 +16,7 @@ async function render(element: React.ReactElement) {
 
 describe("página /login", () => {
   it("mostra o formato do antigo: título, aviso das contas, Google desativado, e-mail, senha com olho e rodapé", async () => {
-    const html = await render(<Login actionData={undefined} />);
+    const html = await render(<Login actionData={undefined} loaderData={{ modo: "fechado" }} />);
     expect(html).toContain("Entrar na conta");
     expect(html).not.toContain("Continue de onde parou."); // o formulário sobe: sem título nem subtítulo na tela
     expect(html).toMatch(/<h1 class="sr-only">Entrar na conta<\/h1>/); // o título continua para leitores de tela
@@ -29,18 +29,31 @@ describe("página /login", () => {
     expect(html).toContain('name="senha"');
     expect(html).toContain('type="password"');
     expect(html).toContain("Mostrar senha");
-    expect(html).toContain("Ainda não tem conta? O cadastro volta em breve.");
+    expect(html).toContain("Ainda não tem conta? O cadastro de contas novas volta em breve.");
     expect(html).toContain("Termos de Uso");
-    expect(html).not.toContain("Esqueci minha senha"); // sem SMTP agora
+    expect(html).not.toContain("Criar ou recuperar senha"); // fechado: só a equipe entra
     expect(html).not.toContain("Cadastre-se");
   });
 
   it("mostra o erro devolvido pela ação e devolve o e-mail digitado, nunca a senha", async () => {
-    const html = await render(<Login actionData={{ erro: "credenciais", email: "alguem@exemplo.com" }} />);
+    const html = await render(<Login actionData={{ erro: "credenciais", email: "alguem@exemplo.com" }} loaderData={{ modo: "fechado" }} />);
     expect(html).toContain("E-mail ou senha incorretos.");
     expect(html).toContain('value="alguem@exemplo.com"');
-    const bloqueado = await render(<Login actionData={{ erro: "bloqueado", email: "" }} />);
+    const bloqueado = await render(<Login actionData={{ erro: "bloqueado", email: "" }} loaderData={{ modo: "fechado" }} />);
     expect(bloqueado).toContain("Muitas tentativas. Espere 15 minutos e tente de novo.");
+  });
+});
+
+describe("página /login com a abertura ligada", () => {
+  it("dá boas-vindas e oferece criar ou recuperar a senha", async () => {
+    const html = await render(<Login actionData={undefined} loaderData={{ modo: "lista" }} />);
+    expect(html).toContain("Bem-vindo de volta!");
+    expect(html).toContain('href="/esqueci-senha"');
+    expect(html).not.toContain("voltam em breve");
+  });
+  it("explica quem ainda não foi liberado", async () => {
+    const html = await render(<Login actionData={{ erro: "fora_da_lista", email: "a@b.c" }} loaderData={{ modo: "lista" }} />);
+    expect(html).toContain("próximas levas");
   });
 });
 

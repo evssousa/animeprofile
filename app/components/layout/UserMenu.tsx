@@ -11,7 +11,7 @@ import { clearSessionHint, setPapeisAttr } from "~/lib/session-hint";
 import type { PainelEquipe } from "~/routes/api.eu";
 import type { EconomiaTopo } from "~/server/economia-topo.server";
 
-export type Estado = { fase: "carregando" } | { fase: "pronto"; nome: string; inicial: string; papeis: string[]; painel?: PainelEquipe; economia?: EconomiaTopo } | { fase: "erro" };
+export type Estado = { fase: "carregando" } | { fase: "pronto"; nome: string; inicial: string; papeis: string[]; username?: string | null; avatar?: string | null; painel?: PainelEquipe; economia?: EconomiaTopo } | { fase: "erro" };
 
 // Uma consulta só para o topo e a gaveta.
 let estado: Estado = { fase: "carregando" };
@@ -28,10 +28,10 @@ function consultar() {
   iniciou = true;
   fetch("/api/eu", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-    .then((j: { logado: boolean; nome?: string; inicial?: string; papeis?: string[]; painel?: PainelEquipe; economia?: EconomiaTopo }) => {
+    .then((j: { logado: boolean; nome?: string; inicial?: string; username?: string | null; avatar?: string | null; papeis?: string[]; painel?: PainelEquipe; economia?: EconomiaTopo }) => {
       if (j.logado) {
         setPapeisAttr(j.papeis ?? []); // confirma os papéis no <html> (o menu lateral acompanha)
-        publicar({ fase: "pronto", nome: j.nome ?? "Conta", inicial: j.inicial ?? "?", papeis: j.papeis ?? [], painel: j.painel, economia: j.economia });
+        publicar({ fase: "pronto", nome: j.nome ?? "Conta", inicial: j.inicial ?? "?", papeis: j.papeis ?? [], username: j.username, avatar: j.avatar, painel: j.painel, economia: j.economia });
       } else {
         clearSessionHint(); // sessão vencida: volta ao "Entrar"
         publicar({ fase: "erro" });
@@ -55,9 +55,12 @@ export function useViewer(): Estado {
   );
 }
 
+const legenda = (v: { papeis: string[]; username?: string | null }) => (v.papeis.length ? "Equipe Anime Profile" : v.username ? `@${v.username}` : "Membro da comunidade");
+
 const item = "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none";
 
-function Avatar({ inicial, tamanho }: { inicial: string; tamanho: "g" | "p" }) {
+function Avatar({ inicial, tamanho, foto }: { inicial: string; tamanho: "g" | "p"; foto?: string | null }) {
+  if (foto) return <img src={foto} alt="" width={40} height={40} className={`shrink-0 rounded-full bg-sunken object-cover ${tamanho === "g" ? "size-10" : "size-9 ring-2 ring-white/15"}`} />;
   return (
     <span className={`grid shrink-0 place-items-center rounded-full bg-brand font-extrabold text-brand-ink ${tamanho === "g" ? "size-10 text-[1.05rem]" : "size-9 text-[0.95rem] ring-2 ring-white/15"}`} aria-hidden>
       {inicial}
@@ -139,7 +142,7 @@ export function UserMenu() {
             className="flex size-11 items-center gap-2.5 rounded-full hover:bg-white/10 xl:h-11 xl:w-auto xl:py-1 xl:pr-3 xl:pl-1"
           >
             <span className="mx-auto xl:mx-0">
-              <Avatar inicial={v.inicial} tamanho="p" />
+              <Avatar inicial={v.inicial} tamanho="p" foto={v.avatar} />
             </span>
             <span className="hidden min-w-0 flex-col items-start xl:flex">
               <span className="max-w-[10rem] truncate text-[0.9rem] leading-tight font-semibold">{v.nome}</span>
@@ -157,10 +160,10 @@ export function UserMenu() {
           {aberto && (
             <div id="menu-usuario" role="menu" className="absolute top-[calc(100%+8px)] right-0 z-40 max-h-[calc(100dvh-90px)] w-[min(18rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-1.5 text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]">
               <div className="flex items-center gap-3 px-3 py-2.5">
-                <Avatar inicial={v.inicial} tamanho="g" />
+                <Avatar inicial={v.inicial} tamanho="g" foto={v.avatar} />
                 <div className="min-w-0">
                   <p className="truncate font-bold">{v.nome}</p>
-                  <p className="text-[0.8rem] text-ink-soft">Equipe Anime Profile</p>
+                  <p className="truncate text-[0.8rem] text-ink-soft">{legenda(v)}</p>
                 </div>
               </div>
               <Itens papeis={v.papeis} refPrimeiro={primeiro} />
@@ -182,10 +185,10 @@ export function UserMenuDrawer({ onNavigate }: { onNavigate: () => void }) {
       {v.fase === "pronto" ? (
         <>
           <div className="flex items-center gap-3 px-2 py-2">
-            <Avatar inicial={v.inicial} tamanho="g" />
+            <Avatar inicial={v.inicial} tamanho="g" foto={v.avatar} />
             <div className="min-w-0">
               <p className="truncate font-bold">{v.nome}</p>
-              <p className="text-[0.8rem] text-ink-soft">Equipe Anime Profile</p>
+              <p className="truncate text-[0.8rem] text-ink-soft">{legenda(v)}</p>
             </div>
           </div>
           <Itens papeis={v.papeis} onNavigate={onNavigate} />

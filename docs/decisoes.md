@@ -2,6 +2,21 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-06 (plano) — Fechar os menus e abrir aos cadastrados em ondas
+
+Detalhes em [plano-fechar-menus-e-abrir-usuarios.md](plano-fechar-menus-e-abrir-usuarios.md). Pedido do dono: "deixar no ponto para liberar
+o acesso dos usuários" hoje. Revê o "login só com tudo 100%" (29/11), como o dono já tinha pedido em 05/12. Propostas (o dono pode mudar):
+- **Interruptor `contas.abertura` (`fechado`/`lista`/`todos`) em `system_config` + `users.released_at`.** Em `fechado`, sessões existentes
+  são ignoradas. **Por quê:** abrir em ondas e desligar na hora, sem deploy.
+- **Parte B enxuta:** sessão no banco (`ap_session`, só o hash), senha do Supabase conferida com `bcryptjs` e regravada em scrypt, criar
+  ou recuperar senha por e-mail (Zoho), `/aceite` no 1º login; sem cadastro novo e sem Google por enquanto. **Por quê:** 107 das 171
+  contas só tinham Google; o link por e-mail resolve sem esperar o cliente OAuth.
+- **Contas do banco entram sem papéis nesta fase** (painel só pelo admin das variáveis). **Por quê:** os papéis importados não foram conferidos.
+- **Painel:** Eventos sai da barra; Sistemas vira a tela das chaves (abertura e sessões); Segurança, E-mails e Denúncias nascem mínimas e só
+  leitura; Figurinhas, Custos e Níveis com a etapa 2; o resto depois. **Por quê:** só o que a abertura exige entra hoje.
+- **Menus sem tela continuam no menu**, com página "volta em breve" de recurso (sem falar de login). Comentários e chat seguem fechados.
+- **Migration 028** (`sessions`, `login_attempts`, `auth_tokens`, `email_log`, `users.released_at`, linha `contas.abertura`).
+
 ## 2026-12-03 (plano) — Navegação no celular, site e painel
 
 Detalhes em [plano-navegacao-celular.md](plano-navegacao-celular.md). Propostas (o dono pode mudar; sem resposta, valem estas):

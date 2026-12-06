@@ -40,6 +40,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-quarto-voxel-chibi.md](plano-quarto-voxel-chibi.md) | Plano (temporário): boneco, roupas e móveis em **voxel chibi** (cabeça grande ~44%, boneco de 1,33 m, cubinhos de 3,5 a 5 cm com 2–3 tons, acessórios grandes em pirâmide de degraus), forma nova `voxel` no JSON v1 gerada por helpers, render nítido (sem pixelação; o "pixel" é o detalhe em voxel), mesmo rig e `lookSchema`, sem migration; fatias A a F, passos 1 a 30 |
 | [plano-sidebars.md](plano-sidebars.md) | Plano (temporário): inventário das barras laterais do site antigo e o sistema único de lateral (blocos por página, cache curto) para a matéria, Central, categoria/tag, blog, Otaku TV e quiz |
 | [plano-navegacao-celular.md](plano-navegacao-celular.md) | Plano (temporário): navegação no celular do site **e do painel `/admin`**: auditoria por página e componente (bugs x melhorias, com arquivo e linha), 21 ideias de implementar e 10 de remover para o dono escolher, design dos componentes novos (cookies compacto, topo que some, voltar ao topo, voltar no app instalado, gaveta central, calendário em abas, barra de baixo e barra de ações do painel, editor em abas, filtros), 5 fatias (a 1ª só correções seguras), 3 perguntas |
+| [plano-fechar-menus-e-abrir-usuarios.md](plano-fechar-menus-e-abrir-usuarios.md) | **Plano de 2026-12-06 (temporário): fechar os menus e abrir aos cadastrados.** Triagem dos 16 itens do painel, dos menus do site e do dropdown; Parte B enxuta do login (sessão no banco, senha do Supabase, criar senha por e-mail, aceite, interruptor fechado/lista/todos com rollback); migration 028; fatias 0 a 11 (marco do dia: fatias 1 a 5 e o dono entrando em "Só a lista"); 6 perguntas |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
@@ -79,6 +80,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Quarto otaku em 3D com avatar (three.js, formas arredondadas de anime): catálogo `/admin/quarto`, montador, provador do boneco e quarto de teste; o `/quarto` dos usuários depois das contas ([plano](plano-quarto-otaku.md)) | 🚧 **entregas 1, 2 e 3 feitas em 2026-12-01** (motor 3D, migration 023, catálogo, montador de móveis e roupas, kit de 24 móveis e 30 roupas, boneco chibi com rosto e animações, provador, quarto de teste com o boneco andando, sentando e deitando). Painel pronto; o `/quarto` dos usuários espera as contas (entrega 5). Perguntas 1 a 3 respondidas: as recomendadas. **Entrega 4 planejada em 2026-12-01** (passos 32 a 62, migration 024): fatia A tampos → B quartos-modelo → C `.glb`; 3 perguntas, nenhuma bloqueia (seguidas as recomendadas). **Entrega 4 feita em 2026-12-01** (A: tampos e itens pequenos, migration 024, 4 pequenos novos no kit; B: quartos-modelo com foto; C: móveis de arquivo `.glb`, com textura desde 2026-12-01). **Entrega 5 planejada em 2026-12-01** (passos 63 a 91, migration 025 `world_inventory` + `avatars.face_url`): quarto e boneco de cada usuário prontos atrás do login fechado + prévia "ver como" na ficha `/admin/users/:id`; 5 fatias; 5 perguntas, seguidas as recomendadas. **Entrega 5 feita em 2026-12-01** (migration 025; prévia "ver como" do quarto e do avatar na ficha do usuário, com inventário, dar/tirar itens e retrato; `/quarto` e `/quarto/avatar` prontos e fechados até o login abrir). **Entrega 6 planejada em 2026-12-01** (passos 92 a 124, migration 026: colunas de visibilidade/foto/destaque/escondido em `places`, `place_likes`, `reports`): visita `/u/:username/quarto`, vitrine `/quartos` (escolhidos + Em alta/Mais curtidos/Novos), foto do quarto ao salvar, cartão "Visitas" no Meu quarto, moderação `/admin/quarto/vitrine` e `/admin/denuncias`; pronta atrás de `VISITAS_ABERTAS = false` com prévia `?como=` no painel; 7 fatias (A dados → B foto → C visita e curtidas → D vitrine → E Visitas e moderação → F denúncias → G docs); 5 perguntas, nenhuma bloqueia |
 | 2 | Quarto otaku com o **visual do QG** (blocos, luz e sombra, sem contorno, boneco de blocos de ~1,80 m), pedido do dono em 2026-12-01 ([plano](plano-quarto-visual-qg.md)) | ⏳ **plano pronto em 2026-12-01**, vem **antes** das fatias B–G da entrega 6 (pausadas; a fatia A, só dados, fica). 6 fatias: A motor/luz/sombra/câmera → B boneco → C formato e montador → D roupas em blocos + "Atualizar kit" → E móveis em blocos → F fotos dos quartos-modelo e docs. Sem migration. 5 perguntas, nenhuma bloqueia |
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
+| 2 | **Fechar os menus e abrir aos cadastrados** (login em ondas, perfil, editar perfil, coleção real, quarto e avatar, Sistemas/Usuários no painel) ([plano](plano-fechar-menus-e-abrir-usuarios.md)) | ⏳ plano pronto em 2026-12-06: fatias 0 a 10 hoje (marco: 1 a 5), fatia 11 (aviso por e-mail e "Todos") depois do dono aprovar; migration 028; 6 perguntas, nenhuma bloqueia |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | Economia e coleção: check-in, missões, níveis, figurinhas, loja, Premium | 💤 |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
@@ -132,9 +134,14 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Reabrir aos usuários já cadastrados, aos poucos (pedido do dono em 2026-12-05; revê o "login só com tudo 100%" de 29/11):** planejar em
-  06/12 depois das 15h, em etapas: (1) login, criar senha por e-mail, perfil, saldo de AP Coins e Rubis e coleção para ver (base: B2 a B5
-  do [plano-contas-fase2.md](plano-contas-fase2.md)); (2) check-in e abrir pacotes; (3) loja, missões e compra de Rubis.
+- **AGORA (2026-12-06): fechar os menus e abrir aos cadastrados, [plano-fechar-menus-e-abrir-usuarios.md](plano-fechar-menus-e-abrir-usuarios.md).**
+  Ordem: 0. barra do painel (Eventos sai) → 1. migration 028 + sessão (bcryptjs, interruptor `contas.abertura` em `fechado`) →
+  2. `/login` para todos, `/sair`, `/api/eu` com saldos reais, regex `no-store` → 3. criar ou recuperar senha por e-mail (Zoho) →
+  4. `/aceite` e textos legais → 5. painel: Sistemas (chaves) e ações na ficha do usuário → **marco: o dono entra em "Só a lista"** →
+  6. quarto, avatar, "Meu blog" no menu → 7. `/u/:username` e `/configuracoes` → 8. páginas "em breve" de recurso →
+  9. figurinhas com a coleção real → 10. (se sobrar) Segurança, E-mails e Denúncias só leitura → 11. (amanhã, depois do dono)
+  aviso por e-mail aos 171 e modo "Todos". Depois: etapa 2 (Custos, check-in, pacotes; plano próprio), etapa 3 (loja, missões, Rubis).
+  Se o uso apertar, parar depois do marco e anotar aqui onde parou.
 
 - **Artigos com IA no celular (2026-12-05): corrigida a rolagem lateral** (o `fieldset` do "Tipo" não encolhia; agora tem `min-w-0`, e a grade de
   ideias tem `grid-cols-1`). Falta o dono conferir no celular. Regra: `fieldset` com faixa que rola precisa de `min-w-0`.
@@ -432,6 +439,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Abertura aos cadastrados ([plano-fechar-menus-e-abrir-usuarios.md](plano-fechar-menus-e-abrir-usuarios.md), 2026-12-06):**
+  depois do marco (fatias 1 a 5 no ar): em `/admin/users` abrir a sua conta → "Liberar" → entrar (senha antiga ou "Enviar link de
+  criar senha") e pôr `/admin/sistemas` em "Só a lista"; testar perfil, editar perfil, figurinhas e quarto. Opcional: criar as chaves
+  do Turnstile (Cloudflare) no Coolify; conferir o limite diário de envio do Zoho; aprovar o texto do aviso por e-mail (fatia 11).
+  Responder, se quiser, as 6 perguntas do fim do plano (sem resposta, valem as recomendadas).
 
 - **Imagens quebradas no blog (conferido em 05/12, 13 posts):** no tamago sando (_Blenzing_) uma imagem de peteandgerrys.com dá 404 e em
   outra foi colado o link da página do post de onigiri; no Geek Adventurers (j4p0n) um link do Instagram expirou (403). Trocar ou apagar

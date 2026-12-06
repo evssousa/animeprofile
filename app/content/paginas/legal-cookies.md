@@ -33,7 +33,8 @@ Permitem exibir **anúncios do Google AdSense** de acordo com os seus interesses
 | Nome | Tipo | Categoria | Finalidade | Duração |
 |---|---|---|---|---|
 | __ap_admin | Cookie (HttpOnly) | Essencial | Manter a sessão da equipe do site (login do painel) | 7 dias |
-| ap_logado | Cookie | Essencial | Avisar ao navegador que há uma sessão da equipe (não guarda dados pessoais) | 7 dias |
+| ap_session | Cookie (HttpOnly) | Essencial | Manter você conectado à sua conta (guarda só um código aleatório) | 60 dias |
+| ap_logado | Cookie | Essencial | Avisar ao navegador que há uma sessão aberta (não guarda dados pessoais) | 7 dias (equipe) ou 60 dias |
 | ap-theme | localStorage | Essencial | Preferência de tema claro/escuro | Persistente |
 | ap-cookie-consent | localStorage | Essencial | Registrar suas escolhas de cookies (Estatística e Anúncios) | 12 meses |
 | ap-nao-medir | localStorage | Essencial | Marca que este navegador não deve ser medido (usado pela equipe) | Persistente |

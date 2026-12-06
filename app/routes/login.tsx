@@ -1,28 +1,36 @@
 // Login (/login), no formato do site antigo: uma página só com o login (sem topo, menu lateral nem rodapé; ver root.tsx). Fase 1 das contas (2026-11-19): só o administrador entra; sem cadastro.
 // Contas de todos, "esqueci a senha" e o Google voltam nas próximas fases (docs/plano-contas-login.md).
 import { useEffect, useRef } from "react";
-import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { data, Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
 import { Clock, Info, User } from "lucide-react";
 import type { Route } from "./+types/login";
+import { AuthMoldura } from "~/components/AuthMoldura";
 import { Honeypot, Notice, PasswordField, SubmitButton, TextField } from "~/components/form";
 import { safeRedirect } from "~/lib/safe-redirect";
-import { login, registerFail } from "~/server/admin/auth.server";
+import { adminConfig, login, registerFail } from "~/server/admin/auth.server";
+import { lerAbertura, type ModoAbertura } from "~/server/auth/abertura.server";
+import { entrarUsuario } from "~/server/auth/entrar.server";
+import { hasDatabase } from "~/server/db.server";
 import { getViewer } from "~/server/auth/viewer.server";
 import { clientIp, sameOrigin } from "~/server/http.server";
 
 export const meta = () => [{ title: "Entrar | Anime Profile" }, { name: "robots", content: "noindex, follow" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  if (await getViewer(request)) throw redirect(safeRedirect(new URL(request.url).searchParams.get("redirect")));
-  return null;
+  const v = await getViewer(request);
+  if (v) throw redirect(safeRedirect(new URL(request.url).searchParams.get("redirect"), v.papeis.includes("admin") ? "/admin" : "/"));
+  return { modo: (hasDatabase() ? await lerAbertura() : "fechado") as ModoAbertura };
 }
 
-type Erro = "credenciais" | "bloqueado" | "origem" | "config";
+type Erro = "credenciais" | "bloqueado" | "origem" | "config" | "fora_da_lista" | "suspenso" | "fechado";
 const MENSAGENS: Record<Erro, string> = {
   credenciais: "E-mail ou senha incorretos.",
   bloqueado: "Muitas tentativas. Espere 15 minutos e tente de novo.",
   origem: "Pedido recusado. Recarregue a página e tente de novo.",
   config: "O login está indisponível agora. Tente mais tarde.",
+  fora_da_lista: "Sua conta entra numa das próximas levas. Avisaremos por e-mail.",
+  suspenso: "Sua conta está suspensa.",
+  fechado: "O login dos usuários está fechado agora. Volte em breve.",
 };
 
 export async function action({ request }: Route.ActionArgs) {
@@ -34,11 +42,24 @@ export async function action({ request }: Route.ActionArgs) {
     registerFail(clientIp(request) || "local");
     return data({ erro: "credenciais" as Erro, email }, { status: 401 });
   }
-  const result = await login(request, email, String(form.get("senha") ?? "").slice(0, 200));
-  if (!result.ok) return data({ erro: result.error as Erro, email }, { status: result.error === "bloqueado" ? 429 : result.error === "config" ? 503 : 401 });
+  const senha = String(form.get("senha") ?? "").slice(0, 200);
+  const pedido = new URL(request.url).searchParams.get("redirect");
   const headers = new Headers();
-  for (const c of result.cookies) headers.append("Set-Cookie", c);
-  return redirect(safeRedirect(new URL(request.url).searchParams.get("redirect")), { headers });
+  // O administrador das variáveis entra como antes; qualquer outra pessoa tenta como conta do banco.
+  const cfg = adminConfig();
+  const quem = email.trim().replace(/^@/, "").toLowerCase();
+  if (quem && (quem === cfg.email || quem === cfg.username)) {
+    const result = await login(request, email, senha);
+    if (!result.ok) return data({ erro: result.error as Erro, email }, { status: result.error === "bloqueado" ? 429 : result.error === "config" ? 503 : 401 });
+    for (const c of result.cookies) headers.append("Set-Cookie", c);
+    return redirect(safeRedirect(pedido), { headers });
+  }
+  if (!hasDatabase()) return data({ erro: "config" as Erro, email }, { status: 503 });
+  const r = await entrarUsuario(request, email, senha);
+  if (!r.ok) return data({ erro: r.erro as Erro, email }, { status: r.erro === "bloqueado" ? 429 : 401 });
+  for (const c of r.cookies) headers.append("Set-Cookie", c);
+  const destino = safeRedirect(pedido, "/");
+  return redirect(r.precisaAceite ? `/aceite?redirect=${encodeURIComponent(destino)}` : destino, { headers });
 }
 
 function GoogleG() {
@@ -52,7 +73,9 @@ function GoogleG() {
   );
 }
 
-export default function Login({ actionData }: Route.ComponentProps) {
+export default function Login({ actionData, loaderData }: Route.ComponentProps) {
+  const aberto = loaderData.modo !== "fechado";
+  const senhaCriada = useSearchParams()[0].get("senha") === "ok";
   const busy = useNavigation().state === "submitting";
   const erro = actionData?.erro as Erro | undefined;
   const avisoRef = useRef<HTMLDivElement>(null);
@@ -60,34 +83,48 @@ export default function Login({ actionData }: Route.ComponentProps) {
     if (erro) avisoRef.current?.focus();
   }, [erro, actionData]);
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-paper bg-[radial-gradient(60%_45%_at_50%_0%,color-mix(in_oklab,var(--brand)_10%,transparent),transparent)] px-4 py-10 sm:py-16 dark:bg-[radial-gradient(60%_45%_at_50%_0%,color-mix(in_oklab,var(--brand)_16%,transparent),transparent)]">
-      <div className="w-full max-w-[440px]">
-        <div className="flex flex-col items-center text-center">
-          <Link to="/" className="rounded-2xl" aria-label="Anime Profile, página inicial">
-            <img
-              src="/logo-192.png"
-              alt=""
-              width={72}
-              height={72}
-              className="size-16 rounded-2xl shadow-[0_12px_32px_rgba(194,53,43,.25)] ring-2 ring-brand/20 transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:size-[72px]"
-            />
+    <AuthMoldura
+      titulo="Entrar na conta"
+      rodape={
+        <>
+        <p className="mt-6 text-center text-[0.95rem] text-ink-soft">
+          Ainda não tem conta? O cadastro de contas novas volta em breve.{" "}
+          <Link to="/site-novo" className="font-semibold text-link underline">
+            Saiba mais
           </Link>
-          <p className="mt-3 text-[1.6rem] leading-tight font-extrabold tracking-[-0.02em]">
-            Anime <span className="text-brand dark:text-glow">Profile</span>
-          </p>
-          <p className="mt-1 text-[0.72rem] font-semibold tracking-[0.2em] text-ink-soft uppercase">Sua comunidade otaku</p>
-          <h1 className="sr-only">Entrar na conta</h1>
-        </div>
-
-        <div className="mt-5 rounded-3xl border border-line bg-surface p-6 shadow-[0_20px_50px_-20px_rgba(28,20,20,.18)] sm:p-8 dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,.6)]">
+        </p>
+        <p className="mt-3 text-center text-[0.8rem] text-ink-soft">
+          Ao entrar, você aceita os{" "}
+          <Link to="/legal/termos" className="text-link underline">
+            Termos de Uso
+          </Link>{" "}
+          e a{" "}
+          <Link to="/legal/privacidade" className="text-link underline">
+            Política de Privacidade
+          </Link>
+          .
+        </p>
+        </>
+      }
+    >
           <div role="note" className="flex gap-3 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-[0.9rem]">
             <Info className="mt-0.5 size-[18px] shrink-0 text-brand dark:text-glow" aria-hidden />
-            <p>
-              As contas da comunidade voltam em breve. Por enquanto, só a equipe entra por aqui. O que é seu está guardado.{" "}
-              <Link to="/site-novo" className="font-semibold text-link underline">
-                Saiba mais
-              </Link>
-            </p>
+            {aberto ? (
+              <p>
+                {senhaCriada ? "Senha criada! " : ""}Bem-vindo de volta! Entre com o mesmo e-mail (ou @usuário) e a senha do site antigo. Entrava com o Google? Use{" "}
+                <Link to="/esqueci-senha" className="font-semibold text-link underline">
+                  Criar ou recuperar senha
+                </Link>
+                .
+              </p>
+            ) : (
+              <p>
+                As contas da comunidade voltam em breve. Por enquanto, só a equipe entra por aqui. O que é seu está guardado.{" "}
+                <Link to="/site-novo" className="font-semibold text-link underline">
+                  Saiba mais
+                </Link>
+              </p>
+            )}
           </div>
 
           <button
@@ -122,30 +159,15 @@ export default function Login({ actionData }: Route.ComponentProps) {
             <Honeypot />
             <TextField label="E-mail ou usuário" name="usuario" type="text" icon={User} autoComplete="username" placeholder="voce@email.com ou usuário" maxLength={255} defaultValue={actionData?.email} />
             <PasswordField label="Senha" name="senha" autoComplete="current-password" maxLength={200} />
+            {aberto && (
+              <Link to="/esqueci-senha" className="-mt-2 self-end text-[0.85rem] font-semibold text-link">
+                Criar ou recuperar senha
+              </Link>
+            )}
             <SubmitButton busy={busy} busyLabel="Entrando..." className="h-12 w-full shadow-[0_8px_24px_rgba(194,53,43,.35)]">
               Entrar
             </SubmitButton>
           </Form>
-        </div>
-
-        <p className="mt-6 text-center text-[0.95rem] text-ink-soft">
-          Ainda não tem conta? O cadastro volta em breve.{" "}
-          <Link to="/site-novo" className="font-semibold text-link underline">
-            Saiba mais
-          </Link>
-        </p>
-        <p className="mt-3 text-center text-[0.8rem] text-ink-soft">
-          Ao entrar, você aceita os{" "}
-          <Link to="/legal/termos" className="text-link underline">
-            Termos de Uso
-          </Link>{" "}
-          e a{" "}
-          <Link to="/legal/privacidade" className="text-link underline">
-            Política de Privacidade
-          </Link>
-          .
-        </p>
-      </div>
-    </div>
+            </AuthMoldura>
   );
 }
