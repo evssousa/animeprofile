@@ -17,10 +17,12 @@ const TEXT_PAGES = [
 
 // Endereços que dependem de conta (login, perfil, economia, feed...): mostram "volta em breve" (200, noindex) até as
 // contas voltarem. Cada um sai desta lista quando a página for construída.
-const ACCOUNT_PENDING = [
-  "cadastro", "configuracoes", "perfil", "notificacoes", "salvos", "u/:username",
-  "check-in", "missoes", "conquistas", "ranking", "loja", "premium", "rubi", "pagamentos", "convidar", "indicacoes",
-  "convite/:code", "w/:code", "feed", "feed/post/:id", "mensagens", "explorar", "animes/favoritos", "animes/seguindo",
+const ACCOUNT_PENDING = ["cadastro", "convite/:code", "w/:code"];
+
+// Recursos que ainda estão sendo refeitos (loja, missões, feed...): mostram "volta em breve" de recurso (200, noindex).
+const FEATURE_SOON = [
+  "check-in", "notificacoes", "salvos", "missoes", "conquistas", "ranking", "loja", "premium", "rubi", "pagamentos", "convidar", "indicacoes",
+  "feed", "feed/post/:id", "mensagens", "explorar", "animes/favoritos", "animes/seguindo",
 ];
 
 export default [
@@ -59,6 +61,11 @@ export default [
   route("login", "routes/login.tsx"),
   route("sair", "routes/sair.ts"),
   route("aceite", "routes/aceite.tsx"),
+  route("perfil", "routes/perfil.ts"),
+  route("u/:username", "routes/perfil-publico.tsx"),
+  route("configuracoes", "routes/configuracoes.tsx"),
+  route("configuracoes/foto", "routes/configuracoes-foto.ts"),
+  route("configuracoes/dados", "routes/configuracoes-dados.ts"),
   route("esqueci-senha", "routes/esqueci-senha.tsx"),
   route("redefinir-senha", "routes/redefinir-senha.tsx"),
   route("admin/login", "routes/admin/login.tsx"),
@@ -69,6 +76,7 @@ export default [
   route("quarto/avatar", "routes/quarto-avatar.tsx"),
   route("quarto/avatar/rosto", "routes/quarto-rosto.ts"),
   ...ACCOUNT_PENDING.map((path) => route(path, "routes/contas-em-breve.tsx", { id: `contas-${path}` })),
+  ...FEATURE_SOON.map((path) => route(path, "routes/contas-em-breve.tsx", { id: `recurso-${path}` })),
   route("robots.txt", "routes/robots.ts"),
   ...["sitemap.xml", "sitemap-static.xml", "sitemap-news.xml", "sitemap-articles.xml", "sitemap-taxonomy.xml", "sitemap-animes.xml", "sitemap-quiz.xml", "sitemap-blog.xml", "sitemap-figurinhas.xml", "rss.xml"].map((f) =>
     route(f, "routes/feeds.ts", { id: `feed-${f}` }),
@@ -80,6 +88,7 @@ export default [
   // Resumo das visitas para o Escritório Claude (protegido pelo CRON_TOKEN).
   route("api/escritorio/:what", "routes/api.escritorio.ts"),
   route("api/eu", "routes/api.eu.ts"),
+  route("api/eu/colecao", "routes/api.eu-colecao.ts"),
   route("api/sugestoes", "routes/api.sugestoes.ts"),
   route("api/agora", "routes/api.agora.ts"),
   route("api/v", "routes/api.v.ts"),

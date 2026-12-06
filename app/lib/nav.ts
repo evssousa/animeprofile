@@ -19,6 +19,7 @@ import {
   Puzzle,
   Receipt,
   Settings2,
+  Shirt,
   ShieldCheck,
   ShoppingBag,
   Smartphone,
@@ -67,7 +68,7 @@ export const NAV: NavGroup[] = [
     label: "Coleção",
     items: [
       { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true },
-      { label: "Quarto Otaku", to: "/quarto", icon: Sofa, soon: true, auth: true },
+      { label: "Quarto Otaku", to: "/quarto", icon: Sofa, auth: true },
     ],
   },
   {
@@ -107,7 +108,9 @@ export type UserMenuItem = { label: string; to: string; icon: LucideIcon; papeis
 export const USER_MENU: UserMenuItem[][] = [
   [
     { label: "Meu perfil", to: "/perfil", icon: User },
+    { label: "Meu avatar", to: "/quarto/avatar", icon: Shirt },
     { label: "Editar perfil", to: "/configuracoes", icon: Settings2 },
+    { label: "Meu blog", to: "/blog/dashboard", icon: PenSquare },
     { label: "App e notificações", to: "/notificacoes", icon: Smartphone },
     { label: "Loja", to: "/loja", icon: ShoppingBag },
     { label: "Premium", to: "/premium", icon: Crown },
@@ -116,7 +119,7 @@ export const USER_MENU: UserMenuItem[][] = [
     { label: "Salvos", to: "/salvos", icon: Bookmark },
     { label: "Indicações", to: "/indicacoes", icon: Gift },
     { label: "Pagamentos", to: "/pagamentos", icon: Receipt },
-    { label: "Privacidade e dados", to: "/configuracoes", icon: ShieldCheck },
+    { label: "Privacidade e dados", to: "/configuracoes?aba=privacidade", icon: ShieldCheck },
     { label: "Reportar um problema", to: "/contato", icon: Bug },
   ],
   [{ label: "Administração", to: "/admin", icon: LayoutDashboard, papeis: EQUIPE }],

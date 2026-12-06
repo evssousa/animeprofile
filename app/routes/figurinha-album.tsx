@@ -3,6 +3,7 @@ import { AdSlot } from "~/components/ads/AdSlot";
 import { useMemo, useState } from "react";
 import { data, Link } from "react-router";
 import type { Route } from "./+types/figurinha-album";
+import { useColecao } from "~/lib/use-colecao";
 import { PageHeader } from "~/components/PageHeader";
 import { StickerCard, StickerDialog } from "~/components/stickers";
 import { RARITIES, RARITY_LABEL, albumPath, rarityCount, type Rarity, type StickerData } from "~/lib/stickers";
@@ -42,6 +43,8 @@ export default function Album({ loaderData }: Route.ComponentProps) {
   const { album, stickers } = loaderData;
   const [rarity, setRarity] = useState<Rarity | "todas">("todas");
   const [sort, setSort] = useState<Sort>("numero");
+  const col = useColecao();
+  const meus = stickers.filter((x) => (col.figurinhas[x.id] ?? 0) > 0).length;
   const [open, setOpen] = useState<StickerData | null>(null);
   const shown = useMemo(() => {
     const list = stickers.filter((s) => rarity === "todas" || s.rarity === rarity);
@@ -74,7 +77,9 @@ export default function Album({ loaderData }: Route.ComponentProps) {
         </div>
       </PageHeader>
       <div className="mx-auto flex max-w-[1328px] flex-col gap-6 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
-        <p className="rounded-xl bg-brand-soft px-4 py-3 text-[0.92rem] font-semibold">Comece a sua coleção: crie sua conta grátis (em breve). Por enquanto as figurinhas aparecem em silhueta.</p>
+        <p className="rounded-xl bg-brand-soft px-4 py-3 text-[0.92rem] font-semibold">
+          {col.logado ? `Você tem ${meus} de ${album.total} figurinhas deste álbum. As que faltam aparecem em silhueta.` : "As figurinhas aparecem em silhueta. Entre na sua conta para ver as que você já tem."}
+        </p>
         {album.total === 0 ? (
           <p className="text-ink-soft">Este álbum ainda não tem figurinhas.</p>
         ) : (

@@ -17,13 +17,20 @@ const LINKS = [
   { to: "/figurinhas", label: "Figurinhas" },
 ];
 
-export function ContasEmBreveConteudo({ label, invite = false }: { label: string | null; invite?: boolean }) {
+const LINKS_RECURSO = [
+  { to: "/figurinhas", label: "Ir para Figurinhas" },
+  { to: "/quarto", label: "Meu quarto" },
+  { to: "/noticias", label: "Notícias" },
+];
+
+export function ContasEmBreveConteudo({ label, invite = false, recurso = false }: { label: string | null; invite?: boolean; recurso?: boolean }) {
+  const links = recurso ? LINKS_RECURSO : LINKS;
   return (
     <>
       <PageHeader
-        label="Contas"
-        title={label ? `${label} volta em breve` : "Login e contas voltam em breve"}
-        intro="O Anime Profile mudou de casa. Notícias, animes, quiz, blog e figurinhas já estão aqui. Entrar, comentar, AP Coins, Rubis e o resto que depende da sua conta voltam em breve: dá uma passada por aqui mais tarde."
+        label={recurso ? "Em breve" : "Contas"}
+        title={label ? `${label} volta em breve` : recurso ? "Esta parte volta em breve" : "Login e contas voltam em breve"}
+        intro={recurso ? "Estamos refazendo esta parte. O que você tinha em 15/11 está guardado e aparece aqui quando ela voltar." : "O Anime Profile mudou de casa. Notícias, animes, quiz, blog e figurinhas já estão aqui. Entrar, comentar, AP Coins, Rubis e o resto que depende da sua conta voltam em breve: dá uma passada por aqui mais tarde."}
       />
       <div className="mx-auto flex max-w-[1328px] flex-col gap-12 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
         {invite && <Notice tone="ok">O seu convite continua valendo: guarde este link e abra de novo quando as contas voltarem.</Notice>}
@@ -50,7 +57,7 @@ export function ContasEmBreveConteudo({ label, invite = false }: { label: string
             Enquanto isso
           </h2>
           <div className="mt-4 flex flex-wrap gap-3">
-            {LINKS.map((l, i) => (
+            {links.map((l, i) => (
               <Link
                 key={l.to}
                 to={l.to}

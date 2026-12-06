@@ -1,6 +1,7 @@
 // Figurinhas: cartão de álbum, barra de raridades e cartão de figurinha (silhueta ou aberta, com ampliação).
 import { useState } from "react";
 import { Link } from "react-router";
+import { useColecao } from "~/lib/use-colecao";
 import { MOSTRAR_ABERTAS, RARITIES, RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard, type Rarity, type StickerData } from "~/lib/stickers";
 
 const RARITY_BAR: Record<Rarity, string> = { comum: "bg-white/40", raro: "bg-[#63e6be]", epico: "bg-[#b197fc]", lendario: "bg-[#f2c14e]" };
@@ -45,11 +46,14 @@ export function AlbumTile({ album }: { album: AlbumCard }) {
 /** Figurinha: em silhueta (blur + brilho baixo) enquanto não há contas; ao clicar abre o original só se MOSTRAR_ABERTAS. */
 export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen: (s: StickerData) => void }) {
   const style = RARITY_STYLE[sticker.rarity];
-  const hidden = !MOSTRAR_ABERTAS;
+  const col = useColecao();
+  const tem = col.figurinhas[sticker.id] ?? 0;
+  const hidden = !MOSTRAR_ABERTAS && tem === 0;
   const name = sticker.name ?? `Figurinha ${sticker.number}`;
   const inner = (
     <>
       <span className="absolute top-2 left-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[0.7rem] font-bold text-white">#{sticker.number}</span>
+      {tem > 1 && <span className="absolute top-2 right-2 z-10 rounded-full bg-brand px-2 py-0.5 text-[0.7rem] font-bold text-brand-ink">×{tem}</span>}
       <Img src={sticker.thumbUrl} name={name} className={`aspect-[3/4] w-full ${hidden ? "scale-110 blur-[6px] brightness-[.15] grayscale" : ""}`} />
       {hidden && <span className="absolute inset-0 grid place-items-center text-4xl font-extrabold text-white/50" aria-hidden>?</span>}
       {!sticker.active && !hidden && <span className="absolute inset-x-0 bottom-[3.4rem] bg-black/70 py-1 text-center text-[0.7rem] font-bold text-white">Não sai mais no sorteio</span>}
@@ -61,7 +65,7 @@ export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen:
   );
   const cls = `relative flex flex-col overflow-hidden rounded-[14px] border-2 bg-[#0d0d10] ${style.border} ${style.glow}`;
   return hidden ? (
-    <div className={cls} title="Entre para colecionar (em breve)">
+    <div className={cls} title={col.logado ? "Você ainda não tem esta figurinha" : "Entre para colecionar"}>
       {inner}
     </div>
   ) : (

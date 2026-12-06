@@ -10,13 +10,14 @@ export function loader({ request }: Route.LoaderArgs) {
   const path = routePath(request);
   const label = path === "/cadastro" ? "Cadastro" : ([...NAV.flatMap((g) => g.items), ...USER_MENU.flat()].find((i) => i.to === path)?.label ?? null);
   const invite = /^\/(convite|w)\//.test(path);
-  return { label, invite };
+  const recurso = !/^\/(cadastro|convite|w)(\/|$)/.test(path);
+  return { label, invite, recurso };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
-  return [{ title: `${d?.label ? `${d.label} volta em breve` : "Contas voltam em breve"} | Anime Profile` }, { name: "robots", content: "noindex" }];
+  return [{ title: `${d?.label ? `${d.label} volta em breve` : "Volta em breve"} | Anime Profile` }, { name: "robots", content: "noindex" }];
 }
 
 export default function ContasEmBreve({ loaderData }: Route.ComponentProps) {
-  return <ContasEmBreveConteudo label={loaderData.label} invite={loaderData.invite} />;
+  return <ContasEmBreveConteudo label={loaderData.label} invite={loaderData.invite} recurso={loaderData.recurso} />;
 }

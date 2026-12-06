@@ -1,0 +1,163 @@
+// Perfil dos usuários: página pública, edição (nome, @, bio, fotos), senha e exportação dos dados.
+// docs/plano-fechar-menus-e-abrir-usuarios.md, fatia 7.
+import { createHash } from "node:crypto";
+import sharp from "sharp";
+import { chaveUsername, motivoUsernameInvalido } from "~/lib/username";
+import { levelForXp } from "~/lib/nivel";
+import { isImageBytes, MediaError, saveOwnMedia } from "../content/media-import.server";
+import { exec, query } from "../db.server";
+import { lerAbertura, podeEntrar } from "../auth/abertura.server";
+import { conferirSenha, hashPassword } from "../auth/senha.server";
+import { encerrarTodas } from "../auth/sessao.server";
+
+export type PerfilPublico = {
+  id: string;
+  username: string;
+  nome: string;
+  bio: string | null;
+  avatar: string | null;
+  capa: string | null;
+  desde: string;
+  nivel: number;
+  premium: boolean;
+  seguidores: number;
+  seguindo: number;
+  figurinhas: { total: number; albuns: { slug: string; nome: string; tem: number; total: number }[] };
+};
+
+export async function perfilPublico(username: string): Promise<PerfilPublico | null> {
+  const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
+    `SELECT p.id, p.username, p.display_name, p.bio, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, a.face_url, w.level, w.xp, w.premium_until
+       FROM profiles p JOIN users u ON u.id = p.id LEFT JOIN avatars a ON a.user_id = p.id LEFT JOIN wallets w ON w.user_id = p.id
+      WHERE p.username = ? LIMIT 1`,
+    [username],
+  );
+  // Só aparece quem poderia entrar agora (fechado: ninguém; lista: os liberados; todos: as contas ativas).
+  if (!p || !podeEntrar(p, await lerAbertura()).ok) return null;
+  const [soc] = await query<{ seguidores: number; seguindo: number }>(
+    "SELECT (SELECT COUNT(*) FROM user_follows WHERE following_id = ?) AS seguidores, (SELECT COUNT(*) FROM user_follows WHERE follower_id = ?) AS seguindo",
+    [p.id, p.id],
+  );
+  const albuns = await query<{ slug: string; name: string; tem: number; total: number }>(
+    `SELECT a.slug, a.name, COUNT(DISTINCT us.sticker_id) AS tem, (SELECT COUNT(*) FROM sticker_catalog c2 WHERE c2.album_id = a.id AND c2.active = 1) AS total
+       FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id JOIN sticker_albums a ON a.id = c.album_id
+      WHERE us.user_id = ? AND us.count > 0 GROUP BY a.id, a.slug, a.name ORDER BY tem DESC LIMIT 3`,
+    [p.id],
+  );
+  const [tot] = await query<{ total: number }>("SELECT COUNT(DISTINCT sticker_id) AS total FROM user_stickers WHERE user_id = ? AND count > 0", [p.id]);
+  return {
+    id: p.id,
+    username: p.username,
+    nome: p.display_name?.trim() || p.username,
+    bio: p.bio,
+    avatar: p.avatar_url ?? p.face_url,
+    capa: p.cover_url,
+    desde: p.created_at,
+    nivel: p.level ? Number(p.level) : levelForXp(Number(p.xp ?? 0)),
+    premium: !!p.premium_until && Date.parse(p.premium_until.replace(" ", "T") + "Z") > Date.now(),
+    seguidores: Number(soc?.seguidores ?? 0),
+    seguindo: Number(soc?.seguindo ?? 0),
+    figurinhas: { total: Number(tot?.total ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total) })) },
+  };
+}
+
+export type MeuPerfil = { username: string | null; nome: string; bio: string; avatar: string | null; capa: string | null; email: string; temSenha: boolean; sessoes: number; usernameLivreEm: string | null };
+
+const TRINTA_DIAS = 30 * 24 * 3600 * 1000;
+
+export async function meuPerfil(userId: string): Promise<MeuPerfil | null> {
+  const [r] = await query<{ username: string | null; display_name: string | null; bio: string | null; avatar_url: string | null; cover_url: string | null; email: string; senha: number; sessoes: number; username_changed_at: string | null }>(
+    `SELECT p.username, p.display_name, p.bio, p.avatar_url, p.cover_url, p.username_changed_at, u.email, u.password_hash IS NOT NULL AS senha,
+            (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > UTC_TIMESTAMP(3)) AS sessoes
+       FROM users u LEFT JOIN profiles p ON p.id = u.id WHERE u.id = ?`,
+    [userId],
+  );
+  if (!r) return null;
+  const livre = r.username_changed_at ? Date.parse(r.username_changed_at.replace(" ", "T") + "Z") + TRINTA_DIAS : 0;
+  return {
+    username: r.username,
+    nome: r.display_name ?? "",
+    bio: r.bio ?? "",
+    avatar: r.avatar_url,
+    capa: r.cover_url,
+    email: r.email,
+    temSenha: !!Number(r.senha),
+    sessoes: Number(r.sessoes),
+    usernameLivreEm: livre > Date.now() ? new Date(livre).toISOString() : null,
+  };
+}
+
+export type ResultadoSalvar = { ok: true } | { ok: false; campo: "nome" | "username" | "bio" | "geral"; erro: string };
+
+export async function salvarPerfil(userId: string, d: { nome: string; username: string; bio: string }): Promise<ResultadoSalvar> {
+  const nome = d.nome.trim().replace(/\s+/g, " ");
+  const bio = d.bio.trim();
+  const username = d.username.trim().replace(/^@/, "").toLowerCase();
+  if (nome.length > 40) return { ok: false, campo: "nome", erro: "O nome pode ter até 40 caracteres." };
+  if (bio.length > 300) return { ok: false, campo: "bio", erro: "A bio pode ter até 300 caracteres." };
+  const atual = await meuPerfil(userId);
+  if (!atual) return { ok: false, campo: "geral", erro: "Conta não encontrada." };
+  const mudouUsername = !!username && chaveUsername(username) !== chaveUsername(atual.username ?? "");
+  if (!username && !atual.username) return { ok: false, campo: "username", erro: "Escolha um @." };
+  if (mudouUsername) {
+    const motivo = motivoUsernameInvalido(username);
+    if (motivo) return { ok: false, campo: "username", erro: `@ inválido: ${motivo}.` };
+    if (atual.usernameLivreEm) return { ok: false, campo: "username", erro: `Você só pode trocar o @ de novo depois de ${new Intl.DateTimeFormat("pt-BR").format(new Date(atual.usernameLivreEm))}.` };
+    const [outro] = await query<{ id: string }>("SELECT id FROM profiles WHERE username = ? AND id <> ?", [username, userId]);
+    if (outro) return { ok: false, campo: "username", erro: "Esse @ já está em uso." };
+  }
+  await exec(
+    "INSERT INTO profiles (id, username, display_name, bio, edited_at) VALUES (?,?,?,?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), bio = VALUES(bio), edited_at = UTC_TIMESTAMP(3)" + (mudouUsername ? ", username = VALUES(username), username_changed_at = UTC_TIMESTAMP(3)" : ""),
+    [userId, mudouUsername ? username : atual.username, nome || null, bio || null],
+  );
+  return { ok: true };
+}
+
+export async function salvarFoto(userId: string, tipo: "avatar" | "capa", arquivo: FormDataEntryValue | null): Promise<{ ok: true; url: string | null } | { ok: false; erro: string }> {
+  if (arquivo === "remover") {
+    await exec(`UPDATE profiles SET ${tipo === "avatar" ? "avatar_url" : "cover_url"} = NULL, edited_at = UTC_TIMESTAMP(3) WHERE id = ?`, [userId]);
+    return { ok: true, url: null };
+  }
+  if (!(arquivo instanceof File)) return { ok: false, erro: "Escolha uma imagem." };
+  if (arquivo.size > 5 * 1024 * 1024) return { ok: false, erro: "Imagem muito grande: até 5 MB." };
+  const bytes = Buffer.from(await arquivo.arrayBuffer());
+  if (!isImageBytes(bytes)) return { ok: false, erro: "Esse arquivo não é uma imagem (use JPG, PNG ou WebP)." };
+  try {
+    const meta = await sharp(bytes).metadata();
+    if ((meta.pages ?? 1) > 1) return { ok: false, erro: "Imagem animada não é aceita. Use JPG, PNG ou WebP." };
+    const img = sharp(bytes).rotate();
+    const webp = await (tipo === "avatar" ? img.resize(512, 512, { fit: "cover", position: "centre" }) : img.resize({ width: 1600, withoutEnlargement: true })).webp({ quality: 82 }).toBuffer();
+    const url = await saveOwnMedia("perfil", createHash("sha1").update(bytes).update(tipo).digest("hex").slice(0, 24), webp);
+    await exec(`UPDATE profiles SET ${tipo === "avatar" ? "avatar_url" : "cover_url"} = ?, edited_at = UTC_TIMESTAMP(3) WHERE id = ?`, [url, userId]);
+    return { ok: true, url };
+  } catch (e) {
+    if (e instanceof MediaError) return { ok: false, erro: e.message };
+    console.error(`[perfil] foto não processada: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+    return { ok: false, erro: "Não consegui processar essa imagem. Tente outra." };
+  }
+}
+
+export async function trocarSenha(userId: string, atual: string, nova: string): Promise<{ ok: true } | { ok: false; erro: string }> {
+  if (nova.length < 8 || nova.length > 200) return { ok: false, erro: "A nova senha precisa ter pelo menos 8 caracteres." };
+  const [u] = await query<{ password_hash: string | null }>("SELECT password_hash FROM users WHERE id = ?", [userId]);
+  if (!u?.password_hash) return { ok: false, erro: "Esta conta ainda não tem senha. Use “Criar senha”." };
+  if (!(await conferirSenha(u.password_hash, atual))) return { ok: false, erro: "A senha atual não confere." };
+  await exec("UPDATE users SET password_hash = ?, edited_at = UTC_TIMESTAMP(3) WHERE id = ?", [await hashPassword(nova), userId]);
+  return { ok: true };
+}
+
+export const sairDeTodos = (userId: string) => encerrarTodas(userId);
+
+/** Tudo o que o site guarda da pessoa, em JSON, sem o hash da senha. */
+export async function exportarDados(userId: string) {
+  const um = async <T,>(sql: string) => (await query<T>(sql, [userId]))[0] ?? null;
+  const [conta, perfil, carteira, figurinhas, cosmeticos, posts] = await Promise.all([
+    um("SELECT id, email, email_confirmed_at, status, created_at, terms_version, terms_accepted_at FROM users WHERE id = ?"),
+    um("SELECT username, display_name, bio, avatar_url, cover_url, gender, location, birthdate, preferred_lang, created_at FROM profiles WHERE id = ?"),
+    um("SELECT ap_coins, rubis, xp, level, streak_days, max_streak_days, premium_until FROM wallets WHERE user_id = ?"),
+    query("SELECT sticker_id, count, stars, favorite, first_obtained_at FROM user_stickers WHERE user_id = ?", [userId]),
+    query("SELECT * FROM user_equipped WHERE user_id = ?", [userId]).catch(() => []),
+    query("SELECT b.title, b.slug, b.status, b.created_at FROM blog_posts b JOIN post_authors a ON a.id = b.author_id JOIN profiles p ON p.username = a.slug WHERE p.id = ? AND a.kind = 'user'", [userId]).catch(() => []),
+  ]);
+  return { gerado_em: new Date().toISOString(), conta, perfil, carteira, figurinhas, equipado: cosmeticos, blog: posts };
+}

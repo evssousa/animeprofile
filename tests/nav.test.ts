@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { BOTTOM_NAV, HEADER_LINKS, MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
 import { podeVer } from "~/lib/papeis";
 
-const ACCOUNT_PENDING = ["/feed", "/missoes", "/ranking", "/quarto", "/login"];
+const ACCOUNT_PENDING = ["/feed", "/missoes", "/ranking", "/login"];
 
 describe("nav", () => {
   it("isActive", () => {
@@ -55,7 +55,7 @@ describe("menu do usuário", () => {
     const { USER_MENU } = await import("~/lib/nav");
     const todos = USER_MENU.flat();
     expect(todos.map((i) => i.label)).toEqual([
-      "Meu perfil", "Editar perfil", "App e notificações", "Loja", "Premium",
+      "Meu perfil", "Meu avatar", "Editar perfil", "Meu blog", "App e notificações", "Loja", "Premium",
       "Salvos", "Indicações", "Pagamentos", "Privacidade e dados", "Reportar um problema", "Administração",
     ]);
     expect(todos.find((i) => i.label === "Reportar um problema")?.to).toBe("/contato");
