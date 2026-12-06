@@ -121,3 +121,31 @@ export function marcoDoDia(diaCiclo: number, seq: number, premium: boolean, cfg:
 
 /** AAAAMMDD (corte da configuração) → AAAA-MM-DD. */
 export const corteIso = (n: number) => `${String(n).slice(0, 4)}-${String(n).slice(4, 6)}-${String(n).slice(6, 8)}`;
+
+// ---- Baú do dia ----
+export type NivelBau = "comum" | "bom" | "incomum" | "raro" | "lendario";
+export type PremioBau = { nivel: NivelBau; coins: number; xp: number };
+
+/** Tabela do baú com os números da configuração: chance em pontos-base (de 10.000) e prêmio de cada nível. */
+export function tabelaBau(cfg: Config): (PremioBau & { bp: number })[] {
+  const comum = cfg["bau.comum_bp"], bom = cfg["bau.bom_bp"], incomum = cfg["bau.incomum_bp"], raro = cfg["bau.raro_bp"];
+  return [
+    { nivel: "comum", bp: comum, coins: cfg["bau.comum_coins"], xp: 0 },
+    { nivel: "bom", bp: bom, coins: 0, xp: cfg["bau.bom_xp"] },
+    { nivel: "incomum", bp: incomum, coins: cfg["bau.incomum_coins"], xp: cfg["bau.incomum_xp"] },
+    { nivel: "raro", bp: raro, coins: cfg["bau.raro_coins"], xp: 0 },
+    { nivel: "lendario", bp: Math.max(0, 10000 - comum - bom - incomum - raro), coins: cfg["bau.lendario_coins"], xp: 0 },
+  ];
+}
+
+/** `roll` é um inteiro de 0 a 9999 (sorteado no servidor). Sem multiplicador Premium. */
+export function sortearBau(roll: number, cfg: Config): PremioBau {
+  let acumulado = 0;
+  const tabela = tabelaBau(cfg);
+  for (const t of tabela) {
+    acumulado += t.bp;
+    if (roll < acumulado) return { nivel: t.nivel, coins: t.coins, xp: t.xp };
+  }
+  const l = tabela[4];
+  return { nivel: "lendario", coins: l.coins, xp: l.xp };
+}

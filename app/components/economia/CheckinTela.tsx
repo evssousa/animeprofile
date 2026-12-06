@@ -1,7 +1,7 @@
 // Tela do check-in: pílulas na faixa escura, cartão "Hoje" (resgatar / resgatado / sem sessão), saves, calendário do ciclo e regras.
 import { useEffect, useMemo, useState } from "react";
 import { Link, useFetcher } from "react-router";
-import { Check, ChevronDown, Clock, Coins, Flame, Gem, Gift, Loader2, Shield, Sofa, Sparkles, Trophy } from "lucide-react";
+import { Check, ChevronDown, Clock, Coins, Crown, Flame, Gem, Gift, Loader2, Shield, Sofa, Sparkles, Trophy } from "lucide-react";
 import { PageHeader } from "~/components/PageHeader";
 import { recarregarViewer } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, ResultadoCheckin } from "~/server/economia/checkin.server";
@@ -10,6 +10,9 @@ const nf = new Intl.NumberFormat("pt-BR");
 const pilula = "inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.08] px-3 text-[0.85rem] font-bold tabular-nums";
 
 type Resposta = { ok?: true; intent?: "resgatar" | "comprar-save"; resultado?: ResultadoCheckin; estado?: EstadoCheckin; erro?: string };
+
+const NOME_BAU = { comum: "comum", bom: "bom", incomum: "incomum", raro: "raro", lendario: "lendário" } as const;
+const ESTILO_BAU = { comum: "bg-sunken text-ink-soft", bom: "bg-info-soft text-info", incomum: "bg-ok-soft text-ok", raro: "bg-[#efeafe] text-[#6d4fd6] dark:bg-[#2a2140] dark:text-[#c8b6ff]", lendario: "bg-warn-soft text-warn" } as const;
 
 function falta(proxima: string, agora: number) {
   const min = Math.max(0, Math.ceil((Date.parse(proxima) - agora) / 60_000));
@@ -161,6 +164,10 @@ function Resgatado({ r }: { r: ResultadoCheckin }) {
       <p className="mt-4 text-[1.15rem] font-bold">
         +{nf.format(r.coins)} AP Coins · +{nf.format(r.xp)} XP
       </p>
+      <p className={`mx-auto mt-2 inline-flex w-fit animate-[ap-pop_280ms_ease-out] items-center gap-1.5 rounded-full px-3 py-1 text-[0.85rem] font-bold motion-reduce:animate-none ${ESTILO_BAU[r.bau.nivel]}`}>
+        {r.bau.nivel === "lendario" && <Crown className="size-4" aria-hidden />}
+        Baú {NOME_BAU[r.bau.nivel]}: {[r.bau.coins > 0 && `+${nf.format(r.bau.coins)} AP Coins`, r.bau.xp > 0 && `+${nf.format(r.bau.xp)} XP`].filter(Boolean).join(" · ")}
+      </p>
       {r.mult > 1 && <p className="text-[0.85rem] text-warn">Bônus Premium {r.mult}× aplicado</p>}
       {r.marcoCoins > 0 && <p className="mt-2 rounded-xl bg-ok-soft px-3 py-2 text-[0.9rem] font-semibold text-ok">Marco: +{nf.format(r.marcoCoins)} AP Coins de bônus{r.emblema ? " e um emblema novo" : ""}</p>}
       {r.saveGanho > 0 && <p className="mt-2 text-[0.9rem] font-semibold text-ok">+1 save de sequência</p>}
@@ -254,7 +261,21 @@ function Regras({ estado }: { estado: EstadoCheckin | null }) {
         <li>Nos dias 7, 14 e 21 do ciclo, quem tem Premium ganha 1 save.</li>
         <li>Um save cobre um dia em que você faltou e mantém a sequência. Sem saves suficientes, a sequência recomeça.</li>
         <li>Premium multiplica os AP Coins do dia (não o XP).</li>
+        <li>Cada resgate abre um baú surpresa (sem multiplicador). Chances:</li>
       </ul>
+      {estado && (
+        <table className="mt-2 w-full text-[0.85rem]">
+          <tbody>
+            {estado.bau.map((b) => (
+              <tr key={b.nivel} className="border-t border-line">
+                <td className="py-1.5 font-semibold">Baú {NOME_BAU[b.nivel]}</td>
+                <td className="py-1.5 text-ink-soft tabular-nums">{(b.bp / 100).toLocaleString("pt-BR")}%</td>
+                <td className="py-1.5 text-right tabular-nums">{[b.coins > 0 && `${nf.format(b.coins)} AP`, b.xp > 0 && `${nf.format(b.xp)} XP`].filter(Boolean).join(" + ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </details>
   );
 }

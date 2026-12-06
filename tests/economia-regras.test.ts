@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Config } from "~/lib/economia/config-chaves";
-import { calcularSequencia, corteIso, diaCheckin, diaDoCiclo, marcoDoDia, multiplicadorPremium, proximaVirada, recompensaDoDia, sequenciaVisivel } from "~/lib/economia/regras";
+import { calcularSequencia, corteIso, diaCheckin, diaDoCiclo, marcoDoDia, multiplicadorPremium, proximaVirada, recompensaDoDia, sequenciaVisivel, sortearBau } from "~/lib/economia/regras";
 
 const cfg: Config = {};
 for (const [, k, v] of readFileSync("db/migrations/029_economia.sql", "utf8").matchAll(/\('([a-z0-9_.]+)',\s*(\d+)\)/g)) cfg[k] = Number(v);
@@ -70,5 +70,19 @@ describe("sequência", () => {
     expect(sequenciaVisivel({ ...base, ultimo: "2026-12-09", seq: 8, hoje: "2026-12-10" })).toBe(8);
     expect(sequenciaVisivel({ ...base, ultimo: "2026-12-01", seq: 8, hoje: "2026-12-10" })).toBe(0);
     expect(sequenciaVisivel({ ...base, ultimo: "2026-12-07", seq: 8, hoje: "2026-12-10", saves: 2 })).toBe(8);
+  });
+});
+
+describe("baú do dia", () => {
+  it("limites das faixas: 5999 comum, 6000 bom, 8499 bom, 8500 incomum, 9989 incomum, 9990 raro, 9997 raro, 9998 lendário", () => {
+    const n = (r: number) => sortearBau(r, cfg).nivel;
+    expect([n(0), n(5999), n(6000), n(8499), n(8500), n(9989), n(9990), n(9997), n(9998), n(9999)]).toEqual(["comum", "comum", "bom", "bom", "incomum", "incomum", "raro", "raro", "lendario", "lendario"]);
+  });
+  it("prêmios: comum 20 AP, bom 10 XP, incomum 15 AP + 8 XP, raro 200 AP, lendário 500 AP", () => {
+    expect(sortearBau(0, cfg)).toMatchObject({ coins: 20, xp: 0 });
+    expect(sortearBau(6000, cfg)).toMatchObject({ coins: 0, xp: 10 });
+    expect(sortearBau(8500, cfg)).toMatchObject({ coins: 15, xp: 8 });
+    expect(sortearBau(9990, cfg)).toMatchObject({ coins: 200 });
+    expect(sortearBau(9999, cfg)).toMatchObject({ coins: 500 });
   });
 });

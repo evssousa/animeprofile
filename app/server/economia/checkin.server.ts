@@ -1,9 +1,9 @@
 // Check-in diário (docs/plano-economia-etapa2.md): o dia vira ao meio-dia de Brasília; AP Coins e XP do dia do ciclo de 30,
 // Premium multiplica os AP Coins, marcos nos dias 7/14/21 (save, Premium), 30 (AP) e em 365 dias seguidos (AP + emblema).
 // Tudo roda dentro de `operacao` (uma vez por dia por conta, mesmo com duas abas ou clique duplo).
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { levelForXp } from "~/lib/nivel";
-import { CICLO, calcularSequencia, corteIso, diaCheckin, diaDoCiclo, marcoDoDia, maxSaves, multiplicadorPremium, premiumAtivo, proximaVirada, recompensaDoDia, sequenciaVisivel } from "~/lib/economia/regras";
+import { CICLO, calcularSequencia, corteIso, diaCheckin, diaDoCiclo, marcoDoDia, maxSaves, multiplicadorPremium, premiumAtivo, proximaVirada, recompensaDoDia, sequenciaVisivel, sortearBau, tabelaBau, type NivelBau } from "~/lib/economia/regras";
 import { exec, query } from "../db.server";
 import { ErroEconomia, SaldoInsuficiente, operacao, type Ctx } from "./carteira.server";
 import { lerConfig } from "./config.server";
@@ -22,6 +22,7 @@ export type EstadoCheckin = {
   custoSave: number;
   ciclo: { coins: number; xp: number }[]; // prêmio de cada dia 1..30 (sem Premium)
   viradaHora: number;
+  bau: { nivel: NivelBau; bp: number; coins: number; xp: number }[];
 };
 
 type Linha = { streak_days: number; last_check_in: string | null; max_streak_days: number; streak_saves: number; bought_streak_saves: number; rubis: number; premium_plan: string | null; premium_until: string | null };
@@ -56,6 +57,7 @@ export async function estadoCheckin(userId: string, agora = new Date()): Promise
     custoSave: cfg["save.custo_rubis"],
     ciclo: Array.from({ length: CICLO }, (_, i) => recompensaDoDia(i + 1, cfg)),
     viradaHora: hora,
+    bau: tabelaBau(cfg),
   };
 }
 
@@ -72,9 +74,10 @@ export type ResultadoCheckin = {
   perdeu: boolean;
   nivel: { antes: number; depois: number };
   emblema: boolean;
+  bau: { nivel: NivelBau; coins: number; xp: number };
 };
 
-async function regraCheckin(ctx: Ctx, hoje: string): Promise<ResultadoCheckin> {
+async function regraCheckin(ctx: Ctx, hoje: string, rng: () => number): Promise<ResultadoCheckin> {
   const { carteira: c, cfg, agora } = ctx;
   if (c.last_check_in === hoje) throw new ErroEconomia("ja_feito", "Você já resgatou o check-in de hoje.");
   const [dup] = await query<{ id: string }>("SELECT id FROM check_ins WHERE user_id = ? AND check_in_date = ? FOR UPDATE", [ctx.userId, hoje], ctx.conn);
@@ -102,6 +105,10 @@ async function regraCheckin(ctx: Ctx, hoje: string): Promise<ResultadoCheckin> {
   if (marco.coinsAno) await ctx.creditar("ap", marco.coinsAno, "checkin_marco");
   const saveGanho = marco.save ? await ctx.darSave(1, "checkin_marco") : 0;
   await ctx.creditar("xp", dia.xp, "checkin");
+  // Baú do dia: sorteio no servidor, sem multiplicador Premium.
+  const bau = sortearBau(rng(), cfg);
+  await ctx.creditar("ap", bau.coins, "checkin_bau");
+  await ctx.creditar("xp", bau.xp, "checkin_bau");
 
   let emblema = false;
   if (marco.ano) {
@@ -116,18 +123,18 @@ async function regraCheckin(ctx: Ctx, hoje: string): Promise<ResultadoCheckin> {
   }
 
   await exec(
-    "INSERT INTO check_ins (id, user_id, check_in_date, streak_day, coins_earned, xp_earned, milestone_coins, saves_used, op_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    [randomUUID(), ctx.userId, hoje, calc.nova, coins, dia.xp, marcoCoins, calc.savesUsados, ctx.opId],
+    "INSERT INTO check_ins (id, user_id, check_in_date, streak_day, coins_earned, xp_earned, milestone_coins, saves_used, op_id, chest_tier, chest_coins, chest_xp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [randomUUID(), ctx.userId, hoje, calc.nova, coins, dia.xp, marcoCoins, calc.savesUsados, ctx.opId, bau.nivel, bau.coins, bau.xp],
     ctx.conn,
   );
-  return { dia: hoje, sequencia: calc.nova, diaCiclo, coins, xp: dia.xp, mult, marcoCoins, saveGanho, savesUsados: calc.savesUsados, perdeu: calc.perdeu, nivel: { antes: nivelAntes, depois: levelForXp(c.xp) }, emblema };
+  return { dia: hoje, sequencia: calc.nova, diaCiclo, coins, xp: dia.xp, mult, marcoCoins, saveGanho, savesUsados: calc.savesUsados, perdeu: calc.perdeu, nivel: { antes: nivelAntes, depois: levelForXp(c.xp) }, emblema, bau };
 }
 
 /** Resgata o check-in do dia. Repetir (aba duplicada, rede) devolve o mesmo resultado com `repetido: true`. */
-export async function fazerCheckin(userId: string, agora = new Date()) {
+export async function fazerCheckin(userId: string, agora = new Date(), rng: () => number = () => randomInt(10000)) {
   const cfg = await lerConfig();
   const hoje = diaCheckin(agora, cfg["checkin.virada_hora"]);
-  return operacao(userId, "checkin", `checkin:${userId}:${hoje}`, (ctx) => regraCheckin(ctx, hoje), agora);
+  return operacao(userId, "checkin", `checkin:${userId}:${hoje}`, (ctx) => regraCheckin(ctx, hoje, rng), agora);
 }
 
 /** Compra um save com Rubis (só se ainda não está no máximo do plano). `pedido` é um UUID gerado na tela. */
