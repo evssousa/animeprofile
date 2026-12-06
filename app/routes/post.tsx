@@ -4,6 +4,7 @@ import { MobileRow, MobileRowItem } from "~/components/MobileRow";
 import { medir } from "~/analytics/gtag";
 import { data, Link, redirect } from "react-router";
 import type { Route } from "./+types/post";
+import { BotaoSalvar } from "~/components/BotaoSalvar";
 import { Comments, ShareBar } from "~/components/post-extras";
 import { Sidebar } from "~/components/sidebar";
 import { PostCard } from "~/components/posts";
@@ -182,7 +183,10 @@ export default function Post({ loaderData }: Route.ComponentProps) {
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <div className="mb-8">
-            <ShareBar url={absoluteUrl(post.url)} title={post.title} />
+            <div className="flex flex-wrap items-center gap-3">
+              <ShareBar url={absoluteUrl(post.url)} title={post.title} />
+              <BotaoSalvar postId={post.id} />
+            </div>
           </div>
           {video && <div className="prose-ap mb-8 max-w-none" dangerouslySetInnerHTML={{ __html: video }} />}
           {showCover && post.image && <img src={post.image} alt="" className="mb-10 -mx-4 aspect-video w-[calc(100%+2rem)] max-w-none rounded-none object-cover sm:mx-0 sm:w-full sm:rounded-[18px] sm:shadow-[0_20px_40px_rgba(60,20,20,.16)]" />}
