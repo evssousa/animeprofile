@@ -4,11 +4,11 @@ import { ADMIN_NAV, adminAtivo, adminBottomNav, adminItem, adminNavVisivel, semB
 const todos = ADMIN_NAV.flatMap((g) => g.items);
 
 describe("barra lateral do painel", () => {
-  it("tem os grupos do antigo, endereços únicos em /admin e Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes, Quarto otaku, Blog dos usuários, Importação, Usuários e Sistemas prontos", () => {
+  it("tem os grupos do antigo, endereços únicos em /admin e Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes, Quarto otaku, Blog dos usuários, Denúncias, Importação, Usuários, Segurança, Sistemas e E-mails prontos", () => {
     expect(ADMIN_NAV.map((g) => g.label)).toEqual(["Visão geral", "Conteúdo", "Moderação", "Usuários", "Economia e gamificação", "Financeiro", "Sistema"]);
     expect(new Set(todos.map((i) => i.href)).size).toBe(todos.length);
     expect(todos.every((i) => i.href === "/admin" || i.href.startsWith("/admin/"))).toBe(true);
-    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Artigos com IA", "Quizzes", "Quarto otaku", "Blog dos usuários", "Importação", "Usuários", "Sistemas"]);
+    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Artigos com IA", "Quizzes", "Quarto otaku", "Blog dos usuários", "Denúncias", "Importação", "Usuários", "Segurança", "Sistemas", "E-mails"]);
     expect(todos).toHaveLength(25);
   });
 

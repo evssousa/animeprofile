@@ -63,7 +63,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Moderação",
     items: [
-      { label: "Denúncias", href: "/admin/denuncias", icon: Flag, desc: "Conteúdos denunciados pela comunidade.", papeis: ["admin", "moderator"] },
+      { label: "Denúncias", href: "/admin/denuncias", icon: Flag, desc: "Conteúdos denunciados pela comunidade.", papeis: ["admin", "moderator"], pronto: true },
       { label: "Bug reports", href: "/admin/bug-reports", icon: Bug, desc: "Problemas relatados e recompensas.", papeis: ADMIN },
     ],
   },
@@ -72,7 +72,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { label: "Importação", href: "/admin/importacao", icon: DatabaseBackup, desc: "Trazer do site antigo (cópia de 15/11) contas, perfis, saldos, coleção e o resto, com ensaio antes.", papeis: ADMIN, pronto: true },
       { label: "Usuários", href: "/admin/users", icon: Users, desc: "Contas, papéis, saldo, planos e bonificações.", papeis: ADMIN, pronto: true },
-      { label: "Segurança", href: "/admin/seguranca", icon: ShieldAlert, desc: "Cadastros suspeitos, e-mails bloqueados, captcha, limites de contas novas e registro do painel.", papeis: ADMIN },
+      { label: "Segurança", href: "/admin/seguranca", icon: ShieldAlert, desc: "Cadastros suspeitos, e-mails bloqueados, captcha, limites de contas novas e registro do painel.", papeis: ADMIN, pronto: true },
     ],
   },
   {
@@ -94,7 +94,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { label: "Sistemas", href: "/admin/sistemas", icon: Power, desc: "Chaves do site: abertura do login e sessões.", papeis: ADMIN, pronto: true },
       { label: "Agendamentos", href: "/admin/agendamentos", icon: CalendarClock, desc: "Tarefas automáticas: ligadas, última execução e erros.", papeis: ADMIN },
-      { label: "E-mails", href: "/admin/emails", icon: Mail, desc: "Registro de e-mails enviados e falhas.", papeis: ADMIN },
+      { label: "E-mails", href: "/admin/emails", icon: Mail, desc: "Registro de e-mails enviados e falhas.", papeis: ADMIN, pronto: true },
     ],
   },
 ];
