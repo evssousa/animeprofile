@@ -43,6 +43,17 @@ export class SaldoInsuficiente extends Error {
   }
 }
 
+/** Erro de regra com texto para o usuário e status HTTP (409 já feito/sem saldo, 429 limite...). */
+export class ErroEconomia extends Error {
+  constructor(
+    public codigo: string,
+    mensagem: string,
+    public status = 409,
+  ) {
+    super(mensagem);
+  }
+}
+
 export type Ctx = {
   conn: PoolConnection;
   userId: string;
@@ -53,7 +64,7 @@ export type Ctx = {
   creditar(moeda: "ap" | "rubi" | "xp", n: number, source: string): Promise<void>;
   debitar(moeda: "ap" | "rubi", n: number, source: string): Promise<void>;
   /** Dá até `n` saves, respeitando o máximo do plano; devolve quantos entraram (o resto se perde). */
-  darSave(n: number, source: string): Promise<number>;
+  darSave(n: number, source: string, comprado?: boolean): Promise<number>;
   /** Gasta saves (os grátis antes dos comprados). */
   gastarSaves(n: number, source: string): void;
   notificar(type: string, message: string, link?: string | null): Promise<void>;
@@ -147,11 +158,12 @@ export async function operacao<T>(userId: string, kind: string, idemKey: string,
         }
         linhas.push({ currency: moeda, delta: -n, balance_after: moeda === "ap" ? carteira.ap_coins : carteira.rubis, source });
       },
-      async darSave(n, source) {
+      async darSave(n, source, comprado = false) {
         const max = maxSaves(carteira.premium_plan, carteira.premium_until, agora, cfg);
         const entram = Math.max(0, Math.min(n, max - carteira.streak_saves - carteira.bought_streak_saves));
         if (entram > 0) {
-          carteira.streak_saves += entram;
+          if (comprado) carteira.bought_streak_saves += entram;
+          else carteira.streak_saves += entram;
           linhas.push({ currency: "save", delta: entram, balance_after: carteira.streak_saves + carteira.bought_streak_saves, source });
         }
         return entram;

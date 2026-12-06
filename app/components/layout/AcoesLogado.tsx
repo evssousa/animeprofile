@@ -6,6 +6,7 @@ import { Link, useLocation } from "react-router";
 import { Bell } from "lucide-react";
 import { HEADER_ACOES } from "~/lib/nav";
 import { useMarcador } from "~/lib/use-marcador";
+import { useViewer } from "./UserMenu";
 
 const botao = "grid size-10 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white focus-visible:bg-white/10 sm:size-11";
 
@@ -65,13 +66,16 @@ function Sino() {
 
 export function AcoesLogado() {
   const { logado } = useMarcador();
+  const v = useViewer();
+  const checkinPendente = v.fase === "pronto" && v.economia?.checkinDisponivel === true;
   if (!logado) return null;
   return (
     <div className="flex items-center gap-0.5 sm:gap-1">
       {HEADER_ACOES.map((a) =>
         a.to ? (
-          <Link key={a.id} to={a.to} aria-label={a.label} title={a.label} className={botao}>
+          <Link key={a.id} to={a.to} aria-label={a.id === "checkin" && checkinPendente ? `${a.label} (disponível)` : a.label} title={a.label} className={`${botao} relative`}>
             <a.icon className="size-5" aria-hidden />
+            {a.id === "checkin" && checkinPendente && <span aria-hidden className="absolute top-2 right-2 size-2.5 rounded-full bg-brand ring-2 ring-night" />}
           </Link>
         ) : (
           <Sino key={a.id} />

@@ -21,7 +21,7 @@ const ACCOUNT_PENDING = ["cadastro", "convite/:code", "w/:code"];
 
 // Recursos que ainda estão sendo refeitos (loja, missões, feed...): mostram "volta em breve" de recurso (200, noindex).
 const FEATURE_SOON = [
-  "check-in", "notificacoes", "missoes", "conquistas", "ranking", "loja", "premium", "rubi", "pagamentos", "convidar", "indicacoes",
+  "notificacoes", "missoes", "conquistas", "ranking", "loja", "premium", "rubi", "pagamentos", "convidar", "indicacoes",
   "feed", "feed/post/:id", "mensagens", "explorar", "animes/favoritos", "animes/seguindo",
 ];
 
@@ -63,6 +63,7 @@ export default [
   route("aceite", "routes/aceite.tsx"),
   route("perfil", "routes/perfil.ts"),
   route("salvos", "routes/salvos.tsx"),
+  route("check-in", "routes/check-in.tsx"),
   route("u/:username", "routes/perfil-publico.tsx"),
   route("configuracoes", "routes/configuracoes.tsx"),
   route("configuracoes/foto", "routes/configuracoes-foto.ts"),

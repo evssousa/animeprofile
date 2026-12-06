@@ -1,0 +1,118 @@
+// Check-in com banco de verdade: prêmio do dia, uma vez por dia (inclusive simultâneo), sequência, saves, Premium e marcos.
+import { randomUUID } from "node:crypto";
+import { createDB } from "mysql-memory-server";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { migrate } from "../db/migrate.mjs";
+import { createPool, exec, query, setPool } from "~/server/db.server";
+import { comprarSave, estadoCheckin, fazerCheckin } from "~/server/economia/checkin.server";
+import { ErroEconomia } from "~/server/economia/carteira.server";
+
+let server: Awaited<ReturnType<typeof createDB>>;
+const dia = (d: number, hora = 18) => new Date(Date.UTC(2026, 11, d, hora)); // 18h UTC = 15h em Brasília (depois da virada de meio-dia)
+
+async function conta(w: Record<string, string | number> = {}) {
+  const id = randomUUID();
+  await exec("INSERT INTO users (id, email, status, origin) VALUES (?, ?, 'ativo', 'novo')", [id, `${id}@example.com`]);
+  const cols = ["user_id", ...Object.keys(w)];
+  await exec(`INSERT INTO wallets (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, [id, ...Object.values(w)]);
+  return id;
+}
+const carteira = async (id: string) => (await query<Record<string, number | string | null>>("SELECT * FROM wallets WHERE user_id = ?", [id]))[0];
+
+beforeAll(async () => {
+  server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
+  const config = { host: "127.0.0.1", port: server.port, user: server.username, database: server.dbName, charset: "utf8mb4", timezone: "Z" };
+  await migrate(config, () => {});
+  setPool(createPool({ ...config, connectionLimit: 6 }));
+}, 120_000);
+afterAll(async () => {
+  await server?.stop();
+});
+
+describe("check-in", () => {
+  it("o primeiro paga o dia 1 (60 AP, 30 XP), grava a linha, o extrato e a carteira", async () => {
+    const u = await conta();
+    const r = await fazerCheckin(u, dia(10));
+    expect(r.resultado).toMatchObject({ sequencia: 1, diaCiclo: 1, coins: 60, xp: 30, saveGanho: 0 });
+    const w = await carteira(u);
+    expect(w).toMatchObject({ ap_coins: 60, xp: 30, streak_days: 1, last_check_in: "2026-12-10" });
+    const [ci] = await query<{ coins_earned: number; streak_day: number; op_id: number | null }>("SELECT coins_earned, streak_day, op_id FROM check_ins WHERE user_id = ?", [u]);
+    expect(Number(ci.coins_earned)).toBe(60);
+    expect(ci.op_id).not.toBeNull();
+    const est = await estadoCheckin(u, dia(10));
+    expect(est.jaFeito).toBe(true);
+    expect(est.sequencia).toBe(1);
+  });
+
+  it("repetir no mesmo dia lógico não paga de novo", async () => {
+    const u = await conta();
+    await fazerCheckin(u, dia(10));
+    const r = await fazerCheckin(u, dia(10, 20));
+    expect(r.repetido).toBe(true);
+    expect(Number((await carteira(u)).ap_coins)).toBe(60);
+  });
+
+  it("duas chamadas simultâneas = um pagamento e respostas iguais", async () => {
+    const u = await conta();
+    const [a, b] = await Promise.all([fazerCheckin(u, dia(10)), fazerCheckin(u, dia(10))]);
+    expect(a.resultado).toEqual(b.resultado);
+    expect(Number((await carteira(u)).ap_coins)).toBe(60);
+    expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM check_ins WHERE user_id = ?", [u]))[0].n)).toBe(1);
+  });
+
+  it("no dia seguinte a sequência sobe; antes do meio-dia ainda é o dia de ontem", async () => {
+    const u = await conta();
+    await fazerCheckin(u, dia(10));
+    const manha = await fazerCheckin(u, dia(11, 14)); // 11h em Brasília do dia 11: ainda é o dia lógico 10
+    expect(manha.repetido).toBe(true);
+    const r = await fazerCheckin(u, dia(11, 18));
+    expect(r.resultado).toMatchObject({ sequencia: 2, coins: 70, xp: 35 });
+  });
+
+  it("faltou 2 dias com 2 saves: continua e gasta os saves; sem saves: recomeça", async () => {
+    const com = await conta({ streak_days: 4, last_check_in: "2026-12-07", streak_saves: 1, bought_streak_saves: 1 });
+    const r = await fazerCheckin(com, dia(10));
+    expect(r.resultado).toMatchObject({ sequencia: 5, savesUsados: 2, perdeu: false });
+    expect(await carteira(com)).toMatchObject({ streak_saves: 0, bought_streak_saves: 0 });
+    const sem = await conta({ streak_days: 4, last_check_in: "2026-12-07", streak_saves: 1 });
+    const r2 = await fazerCheckin(sem, dia(10));
+    expect(r2.resultado).toMatchObject({ sequencia: 1, perdeu: true });
+    expect(await carteira(sem)).toMatchObject({ streak_saves: 0, streak_days: 1 });
+  });
+
+  it("Premium Ouro multiplica os AP Coins (3×) e não o XP", async () => {
+    const u = await conta({ premium_plan: "ouro", premium_until: "2027-01-01 00:00:00.000" });
+    const r = await fazerCheckin(u, dia(10));
+    expect(r.resultado).toMatchObject({ coins: 180, xp: 30, mult: 3 });
+  });
+
+  it("dia 30 do ciclo paga +500 e avisa; dia 7 dá save só no Premium", async () => {
+    const u = await conta({ streak_days: 29, last_check_in: "2026-12-09" });
+    const r = await fazerCheckin(u, dia(10));
+    expect(r.resultado).toMatchObject({ diaCiclo: 30, coins: 350, marcoCoins: 500 });
+    expect(Number((await carteira(u)).ap_coins)).toBe(850);
+    expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM notifications WHERE user_id = ? AND type = 'checkin_marco'", [u]))[0].n)).toBe(1);
+    const premium = await conta({ streak_days: 6, last_check_in: "2026-12-09", premium_plan: "prata", premium_until: "2027-01-01 00:00:00.000" });
+    expect((await fazerCheckin(premium, dia(10))).resultado.saveGanho).toBe(1);
+    const comum = await conta({ streak_days: 6, last_check_in: "2026-12-09" });
+    expect((await fazerCheckin(comum, dia(10))).resultado.saveGanho).toBe(0);
+  });
+
+  it("quem parou antes do corte da importação não perde a sequência", async () => {
+    const u = await conta({ streak_days: 20, last_check_in: "2026-11-10" });
+    const r = await fazerCheckin(u, dia(10));
+    expect(r.resultado).toMatchObject({ sequencia: 21, perdeu: false, savesUsados: 0 });
+  });
+
+  it("comprar save: sem Rubis falha sem mudar nada; com Rubi compra; no máximo recusa", async () => {
+    const u = await conta();
+    await expect(comprarSave(u, randomUUID(), dia(10))).rejects.toBeInstanceOf(ErroEconomia);
+    await exec("UPDATE wallets SET rubis = 3 WHERE user_id = ?", [u]);
+    const pedido = randomUUID();
+    await comprarSave(u, pedido, dia(10));
+    expect(await carteira(u)).toMatchObject({ rubis: 2, bought_streak_saves: 1 });
+    expect((await comprarSave(u, pedido, dia(10))).repetido).toBe(true); // mesmo pedido: não cobra de novo
+    expect(Number((await carteira(u)).rubis)).toBe(2);
+    await expect(comprarSave(u, randomUUID(), dia(10))).rejects.toThrow("máximo de saves"); // sem plano o máximo é 1
+  });
+});

@@ -143,7 +143,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   lateral → **3** contadores do painel (denúncias, rascunhos, falhas) → **4** menu do usuário em blocos e cartão da conta no alto da gaveta →
   **5** docs. Sem resposta às 3 perguntas, valem as recomendadas.
 
-- **ECONOMIA, ETAPA 2 (planejada em 2026-12-06; fatias 0 e 1 FEITAS em 2026-12-06: migration 029, `economy_config`, porta única `operacao` em `app/server/economia/carteira.server.ts`, nível pago na mesma transação; próxima: fatia 2, `/check-in`): [plano-economia-etapa2.md](plano-economia-etapa2.md).** Executar as fatias na ordem,
+- **ECONOMIA, ETAPA 2 (planejada em 2026-12-06; fatias 0, 1 e 2 FEITAS em 2026-12-06: migration 029, `economy_config`, porta única `operacao` em `app/server/economia/carteira.server.ts`, nível pago na mesma transação, `/check-in` com saves, Premium e marcos 30/365 (sem baú ainda); próxima: fatia 3, baú e recompensas de nível): [plano-economia-etapa2.md](plano-economia-etapa2.md).** Executar as fatias na ordem,
   uma por commit (build antes do push; migrations aplicadas pelo Claude): **0** conferir os valores reais no dump de 15/11 + `importStickers`
   sem apagar figurinha com dono + `recarregarViewer()` → **1** migration 029 (configuração, operações, extrato) e a porta única da carteira →
   **2** `/check-in` com marco simples (30 e 365) e o ponto no ícone do topo → **3** baú, saves e recompensas de nível → **4** notificações
