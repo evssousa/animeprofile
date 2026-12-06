@@ -4,6 +4,7 @@ import { publishWeeklyAgenda } from "../agenda/agenda.server";
 import { syncAnimes } from "../anime/anime.server";
 import { rebuildPostVideos } from "../tv/tv.server";
 import { exec } from "../db.server";
+import { limparAntigas } from "../notificacoes/notificacoes.server";
 import { limparVisitas } from "~/visitas/server/limpeza.server";
 import { runRobot } from "../robot/run.server";
 import { processarFila } from "../robot/artigos/pedidos.server";
@@ -39,8 +40,10 @@ export const JOBS: Job[] = [
       const sessoes = await exec("DELETE FROM sessions WHERE expires_at < UTC_TIMESTAMP(3)");
       const tentativas = await exec("DELETE FROM login_attempts WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 30 DAY");
       const tokens = await exec("DELETE FROM auth_tokens WHERE expires_at < UTC_TIMESTAMP(3) - INTERVAL 1 DAY");
+      const avisos = await limparAntigas();
+      const configAntiga = await exec("DELETE FROM economy_config_log WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 1 YEAR");
       const runs = await exec("DELETE FROM ai_news_runs WHERE started_at < UTC_TIMESTAMP(3) - INTERVAL 60 DAY");
-      return { execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, ...visitas };
+      return { execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, avisosApagados: avisos, historicoConfigApagado: configAntiga.affected, ...visitas };
     },
   },
   {

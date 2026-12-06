@@ -56,7 +56,7 @@ describe("menu do usuário", () => {
     const todos = USER_MENU_ITENS;
     expect(todos.map((i) => i.label)).toEqual([
       "Administração", "Meu perfil", "Meu avatar", "Meu blog", "Salvos", "Editar perfil", "Privacidade e dados",
-      "App e notificações", "Loja", "Premium", "Pagamentos", "Indicações", "Reportar um problema",
+      "Notificações", "Loja", "Premium", "Pagamentos", "Indicações", "Reportar um problema",
     ]);
     expect(todos.find((i) => i.label === "Reportar um problema")?.to).toBe("/contato");
     expect(todos.every((i) => i.to.startsWith("/"))).toBe(true);

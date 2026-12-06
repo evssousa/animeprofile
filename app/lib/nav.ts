@@ -122,7 +122,7 @@ export const USER_MENU: UserMenuBloco[] = [
     itens: [
       { label: "Editar perfil", to: "/configuracoes", icon: Settings2 },
       { label: "Privacidade e dados", to: "/configuracoes?aba=privacidade", icon: ShieldCheck },
-      { label: "App e notificações", to: "/notificacoes", icon: Smartphone },
+      { label: "Notificações", to: "/notificacoes", icon: Smartphone },
     ],
   },
   {

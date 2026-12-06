@@ -4,11 +4,12 @@ import { levelForXp, progressoNivel } from "~/lib/nivel";
 import { corteIso, diaCheckin, sequenciaVisivel } from "~/lib/economia/regras";
 import { lerConfig } from "./economia/config.server";
 import { query } from "./db.server";
+import { contarNaoLidas } from "./notificacoes/notificacoes.server";
 import type { Viewer } from "./auth/viewer.server";
 
-export type EconomiaTopo = { sequencia: number; apCoins: number; rubis: number; nivel: number; xp: number; xpProximo: number; checkinDisponivel: boolean };
+export type EconomiaTopo = { sequencia: number; apCoins: number; rubis: number; nivel: number; xp: number; xpProximo: number; checkinDisponivel: boolean; naoLidas: number };
 
-const VAZIA: EconomiaTopo = { sequencia: 0, apCoins: 0, rubis: 0, nivel: 1, xp: 0, xpProximo: 100, checkinDisponivel: false };
+const VAZIA: EconomiaTopo = { sequencia: 0, apCoins: 0, rubis: 0, nivel: 1, xp: 0, xpProximo: 100, checkinDisponivel: false, naoLidas: 0 };
 
 export async function economiaDoUsuario(viewer: Viewer): Promise<EconomiaTopo> {
   if (viewer.id === "admin") return VAZIA;
@@ -17,14 +18,15 @@ export async function economiaDoUsuario(viewer: Viewer): Promise<EconomiaTopo> {
       "SELECT ap_coins, rubis, xp, level, streak_days, last_check_in, streak_saves, bought_streak_saves FROM wallets WHERE user_id = ?",
       [viewer.id],
     );
-    if (!w) return { ...VAZIA, checkinDisponivel: true };
+    if (!w) return { ...VAZIA, checkinDisponivel: true, naoLidas: await contarNaoLidas(viewer.id).catch(() => 0) };
     const nivel = levelForXp(Number(w.xp)); // o nível sai do XP (a coluna level pode estar atrasada)
     const cfg = await lerConfig().catch(() => null);
     const hoje = cfg ? diaCheckin(new Date(), cfg["checkin.virada_hora"]) : null;
     const sequencia = cfg && hoje
       ? sequenciaVisivel({ ultimo: w.last_check_in, seq: Number(w.streak_days), saves: Number(w.streak_saves), comprados: Number(w.bought_streak_saves), hoje, corte: corteIso(cfg["checkin.corte_importacao"]), maxSeq: cfg["checkin.max_sequencia"] })
       : Number(w.streak_days);
-    return { checkinDisponivel: Boolean(hoje) && w.last_check_in !== hoje, sequencia, apCoins: Number(w.ap_coins), rubis: Number(w.rubis), nivel, ...progressoNivel(Number(w.xp), nivel) };
+    const naoLidas = await contarNaoLidas(viewer.id).catch(() => 0);
+    return { naoLidas, checkinDisponivel: Boolean(hoje) && w.last_check_in !== hoje, sequencia, apCoins: Number(w.ap_coins), rubis: Number(w.rubis), nivel, ...progressoNivel(Number(w.xp), nivel) };
   } catch {
     return VAZIA;
   }
