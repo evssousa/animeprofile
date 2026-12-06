@@ -10,11 +10,29 @@ import { adminMeta } from "~/lib/admin-meta";
 import { contagens, listar, type LinhaUsuario } from "~/server/admin/usuarios.server";
 import { FILTROS, ORDENS, POR_PAGINA, type Filtro, type Ordem } from "~/server/admin/usuarios-filtros";
 import { requireAdmin } from "~/server/auth/viewer.server";
+import { CartaoAbertura } from "~/components/admin/CartaoAbertura";
+import { MODOS, type ModoAbertura } from "~/lib/abertura";
+import { encerrarTodasAsSessoes, mudarAbertura, resumoAbertura } from "~/server/admin/contas-admin.server";
 
 export const meta = () => adminMeta("Usuários");
 
+export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
+  const f = await request.formData();
+  const intent = String(f.get("intent") ?? "");
+  if (intent === "abertura") {
+    const modo = String(f.get("modo") ?? "") as ModoAbertura;
+    if (!MODOS.includes(modo)) return { ok: false, msg: "Modo inválido." };
+    await mudarAbertura(modo);
+    return { ok: true, msg: modo === "fechado" ? "Login fechado. As sessões dos usuários pararam de valer." : modo === "lista" ? "Só a lista pode entrar." : "Todas as contas podem entrar." };
+  }
+  if (intent === "encerrar") return { ok: true, msg: `${await encerrarTodasAsSessoes()} sessão(ões) encerrada(s).` };
+  return { ok: false, msg: "Ação desconhecida." };
+}
+
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
+  const resumo = await resumoAbertura().catch(() => null);
   const sp = new URL(request.url).searchParams;
   const q = (sp.get("q") ?? "").slice(0, 100);
   const filtro = (FILTROS as readonly string[]).includes(sp.get("filtro") ?? "") ? (sp.get("filtro") as Filtro) : "todos";
@@ -22,10 +40,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   const pagina = Math.max(1, Number(sp.get("pagina")) || 1);
   try {
     const [lista, n] = await Promise.all([listar({ q, filtro, ordem, pagina }), contagens()]);
-    return { q, filtro, ordem, lista, n, erro: false as const };
+    return { q, filtro, ordem, lista, n, resumo, erro: false as const };
   } catch (e) {
     console.error(`[usuarios] lista: ${String((e as Error)?.message ?? e).slice(0, 160)}`);
-    return { q, filtro, ordem, lista: null, n: null, erro: true as const };
+    return { q, filtro, ordem, lista: null, n: null, resumo, erro: true as const };
   }
 }
 
@@ -97,7 +115,8 @@ export default function Usuarios({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="space-y-5">
-      <Cabecalho titulo="Usuários" desc={`${n ? fmt.format(n.todos) : "—"} contas importadas do site antigo. Ninguém entra por enquanto: aqui é só para conferir.`} />
+      <Cabecalho titulo="Usuários" desc={`${n ? fmt.format(n.todos) : "—"} contas importadas do site antigo. Quem pode entrar depende da chave abaixo.`} />
+      {loaderData.resumo && <CartaoAbertura resumo={loaderData.resumo} />}
       {erro && <Aviso tom="erro">Não deu para ler os usuários agora.</Aviso>}
 
       <Form ref={form} method="get" className="flex flex-col gap-2 lg:flex-row" onChange={(e) => (e.target as HTMLElement).tagName === "SELECT" && submit(e.currentTarget)}>

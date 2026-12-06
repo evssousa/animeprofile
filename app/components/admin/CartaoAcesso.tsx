@@ -17,7 +17,7 @@ export function CartaoAcesso({ acesso }: { acesso: Acesso }) {
   const enviar = (intent: string, extra: Record<string, string> = {}) => f.submit({ intent, ...extra }, { method: "post" });
   const suspenso = acesso.status === "suspenso";
   return (
-    <Cartao titulo="Acesso" icone={ShieldCheck} dica="Quem pode entrar depende da chave em Sistemas.">
+    <Cartao titulo="Acesso" icone={ShieldCheck} dica="Quem pode entrar depende da chave no topo de Usuários.">
       <div className="flex flex-wrap items-center gap-2">
         {acesso.liberado_em ? <Selo tom="ok">Liberado em {dataBR(acesso.liberado_em)}</Selo> : <Selo>Fora da lista</Selo>}
         {suspenso && <Selo tom="erro">Suspenso{acesso.suspended_until ? ` até ${dataBR(acesso.suspended_until)}` : ""}</Selo>}

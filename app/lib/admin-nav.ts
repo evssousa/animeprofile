@@ -1,7 +1,7 @@
 // Barra lateral do painel /admin, nos grupos e na ordem do site antigo (components/admin/AdminLayout.tsx).
 // `pronto`: a tela existe. As demais abrem uma página "em construção" (rota coringa do painel) até serem feitas, na ordem
 // combinada com o dono (docs/plano-menus-logado.md): primeiro o que o recebimento de usuários exige, depois o resto.
-// Títulos no Google saiu (dono, 2026-12-01); Eventos saiu (2026-12-06); Sistemas = chaves do site. A reavaliar: Agendamentos e
+// Títulos no Google saiu (dono, 2026-12-01); Eventos saiu (2026-12-06); Sistemas saiu (2026-12-06; a chave do login está em Usuários). A reavaliar: Agendamentos e
 // Quarto otaku: refeito em 3D (docs/plano-quarto-otaku.md).
 import {
   Activity,
@@ -21,7 +21,6 @@ import {
   Mail,
   Newspaper,
   PenLine,
-  Power,
   Puzzle,
   Share2,
   ShieldAlert,
@@ -92,7 +91,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Sistema",
     items: [
-      { label: "Sistemas", href: "/admin/sistemas", icon: Power, desc: "Chaves do site: abertura do login e sessões.", papeis: ADMIN, pronto: true },
       { label: "Agendamentos", href: "/admin/agendamentos", icon: CalendarClock, desc: "Tarefas automáticas: ligadas, última execução e erros.", papeis: ADMIN },
       { label: "E-mails", href: "/admin/emails", icon: Mail, desc: "Registro de e-mails enviados e falhas.", papeis: ADMIN, pronto: true },
     ],

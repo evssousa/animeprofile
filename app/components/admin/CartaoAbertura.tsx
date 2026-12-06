@@ -1,38 +1,11 @@
-// Sistemas (/admin/sistemas): as chaves do site. Hoje: a abertura do login dos usuários (fechado, só a lista, todos) e
-// "Encerrar todas as sessões". docs/plano-fechar-menus-e-abrir-usuarios.md, fatia 5.
+// Chave do login dos usuários (Fechado · Só a lista · Todos) e "Encerrar todas as sessões", no topo de Usuários.
+// As ações vão para a action de /admin/users.
 import { useState } from "react";
 import { useFetcher } from "react-router";
 import { LogOut, ShieldCheck } from "lucide-react";
-import type { Route } from "./+types/sistemas";
-import { Aviso, Botao, Cabecalho, Cartao, Confirmar } from "~/components/admin/ui";
-import { adminMeta } from "~/lib/admin-meta";
+import { Aviso, Botao, Confirmar } from "~/components/admin/ui";
 import { MODOS, type ModoAbertura } from "~/lib/abertura";
-import { encerrarTodasAsSessoes, mudarAbertura, resumoAbertura } from "~/server/admin/contas-admin.server";
-import { requireAdmin } from "~/server/auth/viewer.server";
-
-export const meta = () => adminMeta("Sistemas");
-
-export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
-  return { resumo: await resumoAbertura() };
-}
-
-export async function action({ request }: Route.ActionArgs) {
-  await requireAdmin(request);
-  const f = await request.formData();
-  const intent = String(f.get("intent") ?? "");
-  if (intent === "abertura") {
-    const modo = String(f.get("modo") ?? "") as ModoAbertura;
-    if (!MODOS.includes(modo)) return { ok: false, msg: "Modo inválido." };
-    await mudarAbertura(modo);
-    return { ok: true, msg: modo === "fechado" ? "Login fechado. As sessões dos usuários pararam de valer." : modo === "lista" ? "Só a lista pode entrar." : "Todas as contas podem entrar." };
-  }
-  if (intent === "encerrar") {
-    const n = await encerrarTodasAsSessoes();
-    return { ok: true, msg: `${n} sessão(ões) encerrada(s).` };
-  }
-  return { ok: false, msg: "Ação desconhecida." };
-}
+import type { Resumo } from "~/server/admin/contas-admin.server";
 
 const ROTULOS: Record<ModoAbertura, string> = { fechado: "Fechado", lista: "Só a lista", todos: "Todos" };
 const EXPLICA: Record<ModoAbertura, string> = {
@@ -41,8 +14,7 @@ const EXPLICA: Record<ModoAbertura, string> = {
   todos: "Qualquer conta ativa entra com e-mail e senha.",
 };
 
-export default function Sistemas({ loaderData }: Route.ComponentProps) {
-  const { resumo } = loaderData;
+export function CartaoAbertura({ resumo }: { resumo: Resumo }) {
   const f = useFetcher<{ ok: boolean; msg: string }>();
   const [pedido, setPedido] = useState<ModoAbertura | "encerrar" | null>(null);
   const ocupado = f.state !== "idle";
@@ -50,8 +22,7 @@ export default function Sistemas({ loaderData }: Route.ComponentProps) {
   const escolher = (m: ModoAbertura) => (m === "todos" && resumo.modo !== "todos" ? setPedido("todos") : enviar({ intent: "abertura", modo: m }));
   return (
     <div className="space-y-5">
-      <Cabecalho titulo="Sistemas" desc="Chaves do site." />
-      {f.data && <Aviso tom={f.data.ok ? "ok" : "erro"}>{f.data.msg}</Aviso>}
+            {f.data && <Aviso tom={f.data.ok ? "ok" : "erro"}>{f.data.msg}</Aviso>}
 
       <section className="rounded-[14px] bg-night p-5 text-night-ink">
         <h2 className="flex items-center gap-2 text-[1.05rem] font-bold">
@@ -76,13 +47,11 @@ export default function Sistemas({ loaderData }: Route.ComponentProps) {
         <p className="mt-3 text-[0.85rem] text-night-ink/70 tabular-nums">
           Liberados: {resumo.liberados} de {resumo.total} · Sessões ativas agora: {resumo.sessoes}
         </p>
+        <button type="button" disabled={ocupado} onClick={() => setPedido("encerrar")} className="mt-3 inline-flex h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-[0.9rem] font-bold hover:bg-white/10 disabled:opacity-60">
+          <LogOut className="size-4" aria-hidden /> Encerrar todas as sessões
+        </button>
       </section>
 
-      <Cartao titulo="Sessões" icone={LogOut} dica="Derruba todos os usuários de uma vez (a equipe, que usa outro login, não é afetada).">
-        <Botao variante="perigo" icone={LogOut} disabled={ocupado} onClick={() => setPedido("encerrar")}>
-          Encerrar todas as sessões
-        </Botao>
-      </Cartao>
 
       <Confirmar
         aberto={pedido === "todos"}
