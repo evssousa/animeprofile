@@ -26,6 +26,10 @@ const CARREGANDO: Estado = { fase: "carregando" };
 function consultar() {
   if (iniciou || typeof document === "undefined" || !document.documentElement.dataset.logado) return;
   iniciou = true;
+  buscar();
+}
+
+function buscar() {
   fetch("/api/eu", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((j: { logado: boolean; nome?: string; inicial?: string; username?: string | null; avatar?: string | null; papeis?: string[]; painel?: PainelEquipe; economia?: EconomiaTopo }) => {
@@ -41,6 +45,13 @@ function consultar() {
       delete document.documentElement.dataset.logado; // erro de rede: "Entrar" só nesta visita, sem apagar o cookie
       publicar({ fase: "erro" });
     });
+}
+
+/** Refaz a consulta (ex.: depois de resgatar o check-in, para o topo mostrar os saldos novos). Mantém o estado atual até a resposta. */
+export function recarregarViewer() {
+  if (typeof document === "undefined" || !document.documentElement.dataset.logado) return;
+  iniciou = true;
+  buscar();
 }
 
 export function useViewer(): Estado {

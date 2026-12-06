@@ -176,6 +176,7 @@ export type OldStickerSnapshot = {
 
 export async function importStickers(s: OldStickerSnapshot) {
   const skipped: string[] = [];
+  const foraDoAntigo: string[] = [];
   const albums = (s.sticker_albums ?? []).map((a) => ({
     id: a.id,
     slug: a.slug,
@@ -219,12 +220,33 @@ export async function importStickers(s: OldStickerSnapshot) {
     await upsert(conn, "sticker_albums", albums, ["id"]);
     await upsert(conn, "sticker_catalog", stickers, ["id"]);
     await upsert(conn, "weekly_featured_album", weeks, ["week_key"]);
-    // O que saiu do site antigo sai daqui (ninguém tem coleção neste site ainda).
+    // O que saiu do site antigo sai daqui, MAS nunca uma figurinha que alguém tem (user_stickers) nem um álbum que ainda tem figurinha:
+    // essas ficam e só são listadas como "fora do antigo".
     for (const [table, keep] of [["sticker_catalog", stickerIds], ["sticker_albums", albumIds]] as const) {
       const [existing] = await conn.query<import("mysql2/promise").RowDataPacket[]>(`SELECT id FROM ${table}`);
-      const gone = existing.map((r) => r.id as string).filter((id) => !keep.has(id));
+      let gone = existing.map((r) => r.id as string).filter((id) => !keep.has(id));
+      if (gone.length) {
+        const protegidos = new Set<string>();
+        for (let i = 0; i < gone.length; i += 500) {
+          const lote = gone.slice(i, i + 500);
+          const [rows] = await conn.query<import("mysql2/promise").RowDataPacket[]>(
+            table === "sticker_catalog"
+              ? "SELECT DISTINCT sticker_id AS id FROM user_stickers WHERE sticker_id IN (?)"
+              : "SELECT DISTINCT album_id AS id FROM sticker_catalog WHERE album_id IN (?)",
+            [lote],
+          );
+          for (const r of rows) protegidos.add(r.id as string);
+        }
+        // um álbum também fica se alguma figurinha protegida pertence a ele
+        if (table === "sticker_albums") {
+          const [rows] = await conn.query<import("mysql2/promise").RowDataPacket[]>("SELECT DISTINCT album_id AS id FROM sticker_catalog WHERE album_id IS NOT NULL");
+          for (const r of rows) protegidos.add(r.id as string);
+        }
+        for (const id of gone) if (protegidos.has(id)) foraDoAntigo.push(`${table}:${id}`);
+        gone = gone.filter((id) => !protegidos.has(id));
+      }
       for (let i = 0; i < gone.length; i += 500) await conn.query(`DELETE FROM ${table} WHERE id IN (?)`, [gone.slice(i, i + 500)]);
     }
   });
-  return { albuns: albums.length, figurinhas: stickers.length, semImagem: stickers.filter((x) => !x.image_url).length, pulados: skipped.slice(0, 10) };
+  return { albuns: albums.length, figurinhas: stickers.length, semImagem: stickers.filter((x) => !x.image_url).length, pulados: skipped.slice(0, 10), foraDoAntigo: foraDoAntigo.slice(0, 20) };
 }
