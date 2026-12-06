@@ -15,15 +15,13 @@ async function render(element: React.ReactElement) {
 }
 
 describe("página /login", () => {
-  it("mostra o formato do antigo: título, aviso das contas, Google desativado, e-mail, senha com olho e rodapé", async () => {
+  it("mostra o formato do antigo: título, aviso das contas, sem Google, e-mail, senha com olho e rodapé", async () => {
     const html = await render(<Login actionData={undefined} loaderData={{ modo: "fechado" }} />);
     expect(html).toContain("Entrar na conta");
     expect(html).not.toContain("Continue de onde parou."); // o formulário sobe: sem título nem subtítulo na tela
     expect(html).toMatch(/<h1 class="sr-only">Entrar na conta<\/h1>/); // o título continua para leitores de tela
     expect(html).toContain("As contas da comunidade voltam em breve");
-    expect(html).toContain("Continuar com Google");
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>/);
-    expect(html).toContain("Em breve");
+    expect(html).not.toContain("Google");
     expect(html).toContain('name="usuario"');
     expect(html).toContain("E-mail ou usuário");
     expect(html).toContain('name="senha"');

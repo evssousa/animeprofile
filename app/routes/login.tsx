@@ -1,5 +1,5 @@
 // Login (/login), no formato do site antigo: uma página só com o login (sem topo, menu lateral nem rodapé; ver root.tsx). Fase 1 das contas (2026-11-19): só o administrador entra; sem cadastro.
-// Contas de todos, "esqueci a senha" e o Google voltam nas próximas fases (docs/plano-contas-login.md).
+// Contas de todos voltam nas próximas fases (docs/plano-contas-login.md).
 import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
 import { Clock, Info, User } from "lucide-react";
@@ -62,17 +62,6 @@ export async function action({ request }: Route.ActionArgs) {
   return redirect(r.precisaAceite ? `/aceite?redirect=${encodeURIComponent(destino)}` : destino, { headers });
 }
 
-function GoogleG() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
-      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z" />
-      <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
-      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
-    </svg>
-  );
-}
-
 export default function Login({ actionData, loaderData }: Route.ComponentProps) {
   const aberto = loaderData.modo !== "fechado";
   const senhaCriada = useSearchParams()[0].get("senha") === "ok";
@@ -111,7 +100,7 @@ export default function Login({ actionData, loaderData }: Route.ComponentProps) 
             <Info className="mt-0.5 size-[18px] shrink-0 text-brand dark:text-glow" aria-hidden />
             {aberto ? (
               <p>
-                {senhaCriada ? "Senha criada! " : ""}Bem-vindo de volta! Entre com o mesmo e-mail (ou @usuário) e a senha do site antigo. Entrava com o Google? Use{" "}
+                {senhaCriada ? "Senha criada! " : ""}Bem-vindo de volta! Entre com o mesmo e-mail (ou @usuário) e a senha do site antigo. Sua conta vai receber um link por e-mail para criar a senha. Use{" "}
                 <Link to="/esqueci-senha" className="font-semibold text-link underline">
                   Criar ou recuperar senha
                 </Link>
@@ -125,24 +114,6 @@ export default function Login({ actionData, loaderData }: Route.ComponentProps) 
                 </Link>
               </p>
             )}
-          </div>
-
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            title="Volta junto com as contas"
-            className="mt-6 flex h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-line bg-surface opacity-60"
-          >
-            <GoogleG />
-            <span className="truncate font-semibold">Continuar com Google</span>
-            <span className="shrink-0 rounded-full bg-sunken px-2 py-0.5 text-[0.68rem] font-bold tracking-wide text-ink-soft uppercase">Em breve</span>
-          </button>
-
-          <div className="my-6 flex items-center gap-3">
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-[0.7rem] font-bold tracking-[0.18em] text-ink-soft uppercase">Ou entre com e-mail ou usuário</span>
-            <span className="h-px flex-1 bg-line" />
           </div>
 
           <Form method="post" replace className="relative flex flex-col gap-4">
