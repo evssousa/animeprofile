@@ -2,6 +2,7 @@
 import { RARITIES, type AlbumCard, type Rarity, type StickerData } from "~/lib/stickers";
 import { hasDatabase, iso, query, tx } from "../db.server";
 import { toSqlDate, upsert } from "../content/import-old.server";
+import { lerConfig } from "../economia/config.server";
 
 type AlbumRow = {
   id: string;
@@ -116,7 +117,10 @@ export async function weeklyFeaturedAlbum(now = new Date()) {
       return n.length >= 3 && titles.some((t) => t.includes(n));
     });
     const pick = candidates.length ? candidates[hashString(weekKey) % candidates.length] : null;
-    const discount = pick ? 10 + (hashString(`${weekKey}:promo`) % 41) : 0;
+    const cfg = await lerConfig().catch(() => null);
+    const min = cfg?.["destaque.desconto_min"] ?? 10;
+    const max = Math.max(min, cfg?.["destaque.desconto_max"] ?? 50);
+    const discount = pick ? min + (hashString(`${weekKey}:promo`) % (max - min + 1)) : 0;
     await query("INSERT IGNORE INTO weekly_featured_album (week_key, album_id, discount_pct) VALUES (?, ?, ?)", [weekKey, pick?.id ?? null, discount]);
     [row] = await query("SELECT album_id, discount_pct FROM weekly_featured_album WHERE week_key = ?", [weekKey]);
   }

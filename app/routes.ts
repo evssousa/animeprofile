@@ -93,6 +93,7 @@ export default [
   route("api/eu", "routes/api.eu.ts"),
   route("api/eu/colecao", "routes/api.eu-colecao.ts"),
   route("api/eu/notificacoes", "routes/api.eu-notificacoes.ts"),
+  route("api/eu/pacotes", "routes/api.eu-pacotes.ts"),
   route("api/salvar", "routes/api.salvar.ts"),
   route("api/sugestoes", "routes/api.sugestoes.ts"),
   route("api/agora", "routes/api.agora.ts"),
