@@ -16,6 +16,9 @@ const COND: Record<Filtro, string> = {
   suspensos_no_antigo: "u.status = 'suspenso'",
   equipe: EQUIPE,
   liberados: "u.released_at IS NOT NULL",
+  // Nunca entrou: nem no site antigo nem no novo.
+  nunca_entrou: "u.old_last_sign_in_at IS NULL AND u.last_login_at IS NULL",
+  nivel_1: "COALESCE((SELECT w3.level FROM wallets w3 WHERE w3.user_id = u.id), 1) <= 1",
   premium: "EXISTS (SELECT 1 FROM wallets w2 WHERE w2.user_id = u.id AND w2.premium_until > UTC_TIMESTAMP(3))",
 };
 const ORDEM_SQL: Record<Ordem, string> = {
@@ -48,15 +51,20 @@ export type LinhaUsuario = {
 /** `LIKE` com o termo escapado. */
 const like = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
-export async function listar({ q = "", filtro = "todos", ordem = "cadastro", pagina = 1 }: { q?: string; filtro?: Filtro; ordem?: Ordem; pagina?: number }) {
+/** FROM + WHERE da lista (a mesma para listar e para "todas as contas deste filtro"). */
+function consulta(q: string, filtro: Filtro) {
   const where = [COND[filtro]];
   const params: unknown[] = [];
   const termo = q.trim().replace(/^@/, "").slice(0, 100);
   if (termo) {
     where.push("(p.username LIKE ? OR p.display_name LIKE ? OR u.email LIKE ? OR u.id LIKE ?)");
-    params.push(like(termo), like(termo), like(termo), `${termo.replace(/[\\%_]/g, (c) => `\\${c}`)}%`); // ID: começa com
+    params.push(like(termo), like(termo), like(termo), `${like(termo).slice(1)}`); // ID: começa com
   }
-  const sqlWhere = `FROM users u LEFT JOIN profiles p ON p.id = u.id LEFT JOIN wallets w ON w.user_id = u.id WHERE ${where.join(" AND ")}`;
+  return { sqlWhere: `FROM users u LEFT JOIN profiles p ON p.id = u.id LEFT JOIN wallets w ON w.user_id = u.id WHERE ${where.join(" AND ")}`, params };
+}
+
+export async function listar({ q = "", filtro = "todos", ordem = "cadastro", pagina = 1 }: { q?: string; filtro?: Filtro; ordem?: Ordem; pagina?: number }) {
+  const { sqlWhere, params } = consulta(q, filtro);
   const [{ n }] = await query<{ n: number }>(`SELECT COUNT(*) n ${sqlWhere}`, params);
   const total = Number(n);
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
