@@ -8,13 +8,13 @@ export function SectionHead({ label, title, more, id }: { label?: string; title:
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
-        {label && <p className="text-[0.82rem] font-bold text-brand">{label}</p>}
-        <h2 id={id} className="mt-1.5 text-[1.6rem] leading-tight font-extrabold tracking-[-0.025em] sm:text-[1.9rem]">
+        {label && <p className="text-[11px] font-bold tracking-[0.22em] text-brand uppercase dark:text-glow">{label}</p>}
+        <h2 id={id} className="mt-1 font-display text-2xl leading-tight font-bold md:text-3xl">
           {title}
         </h2>
       </div>
       {more && (
-        <Link to={more.to} className="inline-flex min-h-11 items-center text-[0.9rem] font-bold whitespace-nowrap text-link hover:underline">
+        <Link to={more.to} className="inline-flex min-h-11 items-center text-sm font-semibold whitespace-nowrap text-link hover:underline">
           {more.text}
         </Link>
       )}
@@ -61,7 +61,7 @@ export function PostCard({ post, priority = false }: { post: Card; priority?: bo
 /** Cartão grande com o texto sobre a imagem (destaques). */
 export function PostOverlay({ post, className = "", titleClass = "text-[1.6rem]" }: { post: Card; className?: string; titleClass?: string }) {
   return (
-    <article className={`group relative flex items-end overflow-hidden rounded-[20px] bg-night text-white shadow-[0_20px_40px_rgba(60,20,20,.18)] ${className}`}>
+    <article className={`group relative flex items-end overflow-hidden rounded-3xl border border-line bg-night text-white shadow-card ${className}`}>
       <Img src={post.image} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.03]" />
       <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,13,13,.95)_0%,rgba(13,13,13,.15)_62%)]" aria-hidden />
       <div className="relative flex flex-col gap-2 p-6">

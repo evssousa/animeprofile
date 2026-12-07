@@ -253,7 +253,7 @@ Depois do push, conferir o deploy no Coolify e a tela no ar.
 4.3. `CookieConsent.tsx` e `AvisoContas.tsx`: cartão `rounded-2xl border border-line bg-surface shadow-card`, botão aceitar `BotaoMarca`.
 4.4. Commit: "Visual do antigo: celular, gaveta e rodapé".
 
-**Fatia 5. Home** (seção "Home" acima): `routes/home.tsx` e os componentes que ela usa (`posts.tsx`, `anime.tsx`, `stickers.tsx`,
+**Fatia 5. Home** ✅ (seção "Home" acima): `routes/home.tsx` e os componentes que ela usa (`posts.tsx`, `anime.tsx`, `stickers.tsx`,
 `quiz.tsx`, `otaku-tv.tsx`, `blog.tsx`, `MobileRow.tsx`), mais a consulta do pódio em `app/server/` com teste de banco
 (`tests/home-podio-db.test.ts`: só contas liberadas, ordem por XP do mês, no máximo 3). Commit: "Home no formato do antigo".
 

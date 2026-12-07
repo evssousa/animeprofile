@@ -802,3 +802,7 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - O admin das variáveis (`ADMIN_*`) ganha uma conta de verdade no banco (`app/server/auth/conta-admin.server.ts`): reaproveita a que tem o `ADMIN_EMAIL` (ex.: importada) ou cria uma, com @ `ADMIN_USERNAME` (padrão `animeprofile`), carteira, papel admin, liberada e com termos aceitos.
 - `getViewer` e `obterUsuarioLogado` devolvem essa conta para o admin, então perfil, check-in, pacotes, coleção, notificações, quarto e blog funcionam para ele mesmo com o site **fechado** (é onde o dono testa tudo antes de liberar as contas).
 - O perfil de quem tem papel admin aparece mesmo com a abertura "fechado" (o dono precisa ver o próprio perfil); as outras contas continuam escondidas.
+
+## 2026-12-07 — Home no formato do antigo (fatia 5)
+- Destaque virou grade (1 grande + 2 menores, sem carrossel); Top 10 da semana saiu da home (D14); "Top 3 do mês" (`podioDoMes`, só contas liberadas, XP do mês) divide a linha com "Animes no ar hoje" e some com menos de 3 contas.
+- Coleção e Otaku TV deixaram de ser painéis escuros: cartões do tema. "Últimos comentários" fica para quando os comentários voltarem.
