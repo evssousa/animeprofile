@@ -8,7 +8,7 @@ import { MOSTRAR_ABERTAS, RARITIES, RARITY_LABEL, RARITY_STYLE, albumPath, type 
 
 const RARITY_BAR: Record<Rarity, string> = { comum: "bg-white/40", raro: "bg-[#63e6be]", epico: "bg-[#b197fc]", lendario: "bg-[#f2c14e]" };
 
-function Img({ src, name, className }: { src: string | null; name: string; className: string }) {
+export function Img({ src, name, className }: { src: string | null; name: string; className: string }) {
   const [bad, setBad] = useState(false);
   if (!src || bad)
     return (
