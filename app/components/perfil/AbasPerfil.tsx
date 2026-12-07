@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 
 export type Aba<T extends string> = { chave: T; rotulo: string; icone: LucideIcon };
 
-export function AbasPerfil<T extends string>({ abas, ativa, onMudar }: { abas: Aba<T>[]; ativa: T; onMudar: (c: T) => void }) {
+export function AbasPerfil<T extends string>({ abas, ativa, onMudar, rotulo = "Seções do perfil" }: { abas: Aba<T>[]; ativa: T; onMudar: (c: T) => void; rotulo?: string }) {
   function tecla(e: React.KeyboardEvent, i: number) {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
@@ -12,7 +12,7 @@ export function AbasPerfil<T extends string>({ abas, ativa, onMudar }: { abas: A
     document.getElementById(`aba-${n.chave}`)?.focus();
   }
   return (
-    <div role="tablist" aria-label="Seções do perfil" className="mt-6 mb-6 flex items-center gap-1 overflow-x-auto border-b border-line pb-px [scrollbar-width:none]">
+    <div role="tablist" aria-label={rotulo} className="mt-6 mb-6 flex items-center gap-1 overflow-x-auto border-b border-line pb-px [scrollbar-width:none]">
       {abas.map((a, i) => {
         const on = a.chave === ativa;
         return (

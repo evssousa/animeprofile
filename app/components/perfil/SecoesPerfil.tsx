@@ -1,7 +1,7 @@
 // Cartões do perfil, no estilo do site antigo: título com ícone colorido, "Ver tudo ›" e cantos de 16 px.
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { Album, CalendarDays, Check, ChevronRight, Crown, MapPin, PenSquare, Sparkles, type LucideIcon } from "lucide-react";
+import { Album, Cake, CalendarDays, Check, ChevronRight, Crown, MapPin, PenSquare, Sparkles, type LucideIcon } from "lucide-react";
 import { RARITY_STYLE, type Rarity } from "~/lib/stickers";
 import type { BlogCardData } from "~/lib/blog";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
@@ -173,22 +173,21 @@ export function AlbunsResumo({ figurinhas, vitrine, dono, verTudo }: { figurinha
   );
 }
 
-const IMG_MD = /!\[[^\]]*\]\(((?:https:\/\/|\/media\/)[^)\s]+)\)/;
 
 /** "Sobre mim": texto longo do perfil (importado). Mostra a primeira imagem como faixa e o resto como texto simples. */
-export function SobreMim({ sobre, local, desde }: { sobre: string | null; local: string | null; desde: string }) {
-  if (!sobre && !local) return null;
-  const imagem = sobre?.match(IMG_MD)?.[1] ?? null;
-  const texto = (sobre ?? "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/(\*\*|__)/g, "").replace(/^#+\s*/gm, "").trim();
+export function SobreMim({ html, local, desde, aniversario, genero }: { html: string | null; local: string | null; desde: string; aniversario?: string | null; genero?: string | null }) {
+  if (!html && !local && !aniversario && !genero) return null;
   const mes = new Intl.DateTimeFormat("pt-BR", { month: "short", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${desde.replace(" ", "T")}Z`));
   const chip = "inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[0.8rem] font-semibold";
   return (
     <Cartao titulo="Sobre mim" icone={Sparkles}>
-      {imagem && <img src={imagem} alt="" loading="lazy" className="mb-4 max-h-[420px] w-full rounded-xl object-cover" />}
-      {texto && <p className="text-[0.95rem] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">{texto}</p>}
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+      {/* HTML montado no servidor a partir do Markdown e limpo por sanitizeUserHtml. */}
+      {html && <div className="prose-ap text-[0.95rem] [overflow-wrap:anywhere] [&_img]:max-h-[420px] [&_img]:rounded-xl" dangerouslySetInnerHTML={{ __html: html }} />}
+      <div className={`flex flex-wrap gap-2 ${html ? "mt-4 border-t border-line pt-4" : ""}`}>
         <span className={chip}><CalendarDays className="size-3.5 text-ink-soft" aria-hidden /> Membro desde {mes}</span>
+        {aniversario && <span className={chip}><Cake className="size-3.5 text-ink-soft" aria-hidden /> {aniversario}</span>}
         {local && <span className={chip}><MapPin className="size-3.5 text-ink-soft" aria-hidden /> {local}</span>}
+        {genero && <span className={chip}>{genero}</span>}
       </div>
     </Cartao>
   );

@@ -5,6 +5,8 @@ import sharp from "sharp";
 import { chaveUsername, motivoUsernameInvalido } from "~/lib/username";
 import { levelForXp } from "~/lib/nivel";
 import { LIMITE_VITRINE, ordenarVitrine } from "~/lib/perfil/vitrine";
+import { diaEMes, LIMITES, rotuloGenero, validarDetalhes } from "~/lib/perfil/validar";
+import { markdownToHtml } from "../blog/markdown.server";
 import { isImageBytes, MediaError, saveOwnMedia } from "../content/media-import.server";
 import { exec, query, tx } from "../db.server";
 import { lerAbertura, podeEntrar } from "../auth/abertura.server";
@@ -18,7 +20,13 @@ export type PerfilPublico = {
   bio: string | null;
   /** "Sobre mim" (texto longo do perfil, importado do site antigo). */
   sobre: string | null;
+  /** "Sobre mim" já em HTML limpo (Markdown montado no servidor). */
+  sobreHtml: string | null;
   local: string | null;
+  /** "12 de março" só se a pessoa mostrou; nunca o ano. */
+  aniversario: string | null;
+  /** Rótulo do gênero, só se a pessoa escolheu um valor público. */
+  genero: string | null;
   avatar: string | null;
   capa: string | null;
   desde: string;
@@ -36,8 +44,8 @@ export type PerfilPublico = {
 };
 
 export async function perfilPublico(username: string): Promise<PerfilPublico | null> {
-  const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; personal_bio: string | null; location: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
-    `SELECT p.id, p.username, p.display_name, p.bio, p.personal_bio, p.location, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, a.face_url, w.level, w.xp, w.premium_until
+  const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; personal_bio: string | null; location: string | null; birthdate: string | null; show_birthday: number; gender: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
+    `SELECT p.id, p.username, p.display_name, p.bio, p.personal_bio, p.location, p.birthdate, p.show_birthday, p.gender, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, a.face_url, w.level, w.xp, w.premium_until
        FROM profiles p JOIN users u ON u.id = p.id LEFT JOIN avatars a ON a.user_id = p.id LEFT JOIN wallets w ON w.user_id = p.id
       WHERE p.username = ? LIMIT 1`,
     [username],
@@ -78,7 +86,10 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     nome: p.display_name?.trim() || p.username,
     bio: p.bio,
     sobre: p.personal_bio?.trim() || null,
+    sobreHtml: p.personal_bio?.trim() ? markdownToHtml(p.personal_bio.trim()) : null,
     local: p.location?.trim() || null,
+    aniversario: Number(p.show_birthday) ? diaEMes(p.birthdate) : null,
+    genero: rotuloGenero(p.gender),
     avatar: p.avatar_url ?? p.face_url,
     capa: p.cover_url,
     desde: p.created_at,
@@ -105,15 +116,15 @@ export async function fixarFigurinha(userId: string, stickerId: string, fixar: b
   });
 }
 
-export type MeuPerfil = { username: string | null; nome: string; bio: string; avatar: string | null; capa: string | null; email: string; temSenha: boolean; sessoes: number; usernameLivreEm: string | null };
+export type MeuPerfil = { username: string | null; nome: string; bio: string; sobre: string; local: string; genero: string; aniversario: string; mostrarAniversario: boolean; nivel: number; desde: string; avatar: string | null; capa: string | null; email: string; temSenha: boolean; sessoes: number; usernameLivreEm: string | null };
 
 const TRINTA_DIAS = 30 * 24 * 3600 * 1000;
 
 export async function meuPerfil(userId: string): Promise<MeuPerfil | null> {
-  const [r] = await query<{ username: string | null; display_name: string | null; bio: string | null; avatar_url: string | null; cover_url: string | null; email: string; senha: number; sessoes: number; username_changed_at: string | null }>(
-    `SELECT p.username, p.display_name, p.bio, p.avatar_url, p.cover_url, p.username_changed_at, u.email, u.password_hash IS NOT NULL AS senha,
+  const [r] = await query<{ username: string | null; display_name: string | null; bio: string | null; avatar_url: string | null; cover_url: string | null; email: string; senha: number; sessoes: number; username_changed_at: string | null; personal_bio: string | null; location: string | null; gender: string | null; birthdate: string | null; show_birthday: number | null; level: number | null; xp: number | null; created_at: string }>(
+    `SELECT p.username, p.display_name, p.bio, p.avatar_url, p.cover_url, p.username_changed_at, p.personal_bio, p.location, p.gender, p.birthdate, p.show_birthday, w.level, w.xp, u.created_at, u.email, u.password_hash IS NOT NULL AS senha,
             (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > UTC_TIMESTAMP(3)) AS sessoes
-       FROM users u LEFT JOIN profiles p ON p.id = u.id WHERE u.id = ?`,
+       FROM users u LEFT JOIN profiles p ON p.id = u.id LEFT JOIN wallets w ON w.user_id = u.id WHERE u.id = ?`,
     [userId],
   );
   if (!r) return null;
@@ -122,6 +133,13 @@ export async function meuPerfil(userId: string): Promise<MeuPerfil | null> {
     username: r.username,
     nome: r.display_name ?? "",
     bio: r.bio ?? "",
+    sobre: r.personal_bio ?? "",
+    local: r.location ?? "",
+    genero: r.gender ?? "",
+    aniversario: r.birthdate ? String(r.birthdate).slice(0, 10) : "",
+    mostrarAniversario: !!Number(r.show_birthday),
+    nivel: r.level ? Number(r.level) : levelForXp(Number(r.xp ?? 0)),
+    desde: r.created_at,
     avatar: r.avatar_url,
     capa: r.cover_url,
     email: r.email,
@@ -131,14 +149,17 @@ export async function meuPerfil(userId: string): Promise<MeuPerfil | null> {
   };
 }
 
-export type ResultadoSalvar = { ok: true } | { ok: false; campo: "nome" | "username" | "bio" | "geral"; erro: string };
+export type ResultadoSalvar = { ok: true } | { ok: false; campo: "nome" | "username" | "bio" | "sobre" | "local" | "genero" | "aniversario" | "geral"; erro: string };
+export type DadosPerfil = { nome: string; username: string; bio: string; sobre: string; local: string; genero: string; aniversario: string; mostrarAniversario: boolean };
 
-export async function salvarPerfil(userId: string, d: { nome: string; username: string; bio: string }): Promise<ResultadoSalvar> {
+export async function salvarPerfil(userId: string, d: DadosPerfil): Promise<ResultadoSalvar> {
   const nome = d.nome.trim().replace(/\s+/g, " ");
   const bio = d.bio.trim();
   const username = d.username.trim().replace(/^@/, "").toLowerCase();
-  if (nome.length > 40) return { ok: false, campo: "nome", erro: "O nome pode ter até 40 caracteres." };
-  if (bio.length > 300) return { ok: false, campo: "bio", erro: "A bio pode ter até 300 caracteres." };
+  if (nome.length > LIMITES.nome) return { ok: false, campo: "nome", erro: `O nome pode ter até ${LIMITES.nome} caracteres.` };
+  if (bio.length > LIMITES.bio) return { ok: false, campo: "bio", erro: `A bio pode ter até ${LIMITES.bio} caracteres.` };
+  const det = validarDetalhes({ sobre: d.sobre, local: d.local, genero: d.genero, aniversario: d.aniversario, mostrarAniversario: d.mostrarAniversario });
+  if (!det.ok) return det;
   const atual = await meuPerfil(userId);
   if (!atual) return { ok: false, campo: "geral", erro: "Conta não encontrada." };
   const mudouUsername = !!username && chaveUsername(username) !== chaveUsername(atual.username ?? "");
@@ -151,8 +172,8 @@ export async function salvarPerfil(userId: string, d: { nome: string; username: 
     if (outro) return { ok: false, campo: "username", erro: "Esse @ já está em uso." };
   }
   await exec(
-    "INSERT INTO profiles (id, username, display_name, bio, edited_at) VALUES (?,?,?,?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), bio = VALUES(bio), edited_at = UTC_TIMESTAMP(3)" + (mudouUsername ? ", username = VALUES(username), username_changed_at = UTC_TIMESTAMP(3)" : ""),
-    [userId, mudouUsername ? username : atual.username, nome || null, bio || null],
+    "INSERT INTO profiles (id, username, display_name, bio, personal_bio, location, gender, birthdate, show_birthday, edited_at) VALUES (?,?,?,?,?,?,?,?,?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), bio = VALUES(bio), personal_bio = VALUES(personal_bio), location = VALUES(location), gender = VALUES(gender), birthdate = VALUES(birthdate), show_birthday = VALUES(show_birthday), edited_at = UTC_TIMESTAMP(3)" + (mudouUsername ? ", username = VALUES(username), username_changed_at = UTC_TIMESTAMP(3)" : ""),
+    [userId, mudouUsername ? username : atual.username, nome || null, bio || null, det.valor.sobre || null, det.valor.local || null, det.valor.genero || null, det.valor.aniversario || null, det.valor.mostrarAniversario ? 1 : 0],
   );
   return { ok: true };
 }
@@ -204,4 +225,16 @@ export async function exportarDados(userId: string) {
     query("SELECT b.title, b.slug, b.status, b.created_at FROM blog_posts b JOIN post_authors a ON a.id = b.author_id JOIN profiles p ON p.username = a.slug WHERE p.id = ? AND a.kind = 'user'", [userId]).catch(() => []),
   ]);
   return { gerado_em: new Date().toISOString(), conta, perfil, carteira, figurinhas, equipado: cosmeticos, blog: posts };
+}
+
+/** @ livre para esta conta? Mesmas regras do `salvarPerfil`, para o aviso "Disponível" enquanto digita. */
+export async function conferirUsername(userId: string, bruto: string): Promise<{ ok: true } | { ok: false; motivo: string }> {
+  const username = bruto.trim().replace(/^@/, "").toLowerCase();
+  const atual = await meuPerfil(userId);
+  if (!atual) return { ok: false, motivo: "Conta não encontrada." };
+  if (username && chaveUsername(username) === chaveUsername(atual.username ?? "")) return { ok: true };
+  const motivo = motivoUsernameInvalido(username);
+  if (motivo) return { ok: false, motivo: `Não vale: ${motivo}.` };
+  const [outro] = await query<{ id: string }>("SELECT id FROM profiles WHERE username = ? AND id <> ?", [username, userId]);
+  return outro ? { ok: false, motivo: "Esse @ já está em uso." } : { ok: true };
 }

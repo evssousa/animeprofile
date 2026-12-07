@@ -83,7 +83,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
               <AnimesFavoritos animes={p.animes} nome={p.nome} />
-              <SobreMim sobre={p.sobre} local={p.local} desde={p.desde} />
+              <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />
               {temFig && p.animes.length === 0 && !p.sobre && !p.local && <VitrineFigurinhas itens={p.vitrine} />}
             </div>
             {(temFig || temBlog) && (

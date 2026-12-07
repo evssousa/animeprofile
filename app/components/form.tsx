@@ -34,7 +34,7 @@ function describedBy(id: string, error?: string, hint?: string) {
   return error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 }
 
-export function TextField({ defaultValue, type = "text", icon: Icon, ...props }: BaseProps & { defaultValue?: string; type?: string; autoComplete?: string; maxLength?: number; placeholder?: string; icon?: LucideIcon }) {
+export function TextField({ defaultValue, type = "text", icon: Icon, ...props }: BaseProps & { defaultValue?: string; type?: string; autoComplete?: string; maxLength?: number; placeholder?: string; icon?: LucideIcon; value?: string; onChange?: React.ChangeEventHandler<HTMLInputElement> }) {
   const id = useId();
   const { label, name, error, hint, optional, ...rest } = props;
   return (
