@@ -6,7 +6,7 @@ updated: 2026-11-26
 toc: true
 ---
 
-**Resumo rápido.** Tratamos seus dados para operar a conta, a gamificação e as trocas de figurinhas. *Não vendemos seus dados* e você exerce todos os direitos da LGPD direto no seu [Perfil → Privacidade](/perfil) (sem precisar enviar pedido nem aguardar análise).
+**Resumo rápido.** Tratamos seus dados para operar a conta, a gamificação e as trocas de figurinhas. *Não vendemos seus dados* e você exerce todos os direitos da LGPD direto no seu [Editar perfil → Privacidade](/configuracoes?aba=privacidade) (sem precisar enviar pedido nem aguardar análise).
 
 ## 1. Controlador
 
@@ -105,7 +105,7 @@ Por fim, você pode **revogar o consentimento** a qualquer momento, **se opor** 
 
 ### 8.1 Como exercer cada direito (passo a passo)
 
-**Pelo Perfil (mais rápido).** Entre na sua conta e acesse a aba [Perfil → Privacidade](/perfil). Lá você pode *exportar seus dados em JSON* (acesso + portabilidade), *revogar consentimentos* de cookies e marketing e *solicitar a exclusão da conta* (eliminação).
+**Pelo Perfil (mais rápido).** Entre na sua conta e acesse [Editar perfil → Privacidade](/configuracoes?aba=privacidade). Lá você pode *exportar seus dados em JSON* (acesso + portabilidade), *revogar consentimentos* de cookies e marketing e *solicitar a exclusão da conta* (eliminação).
 
 **Recurso.** Caso considere que algum direito não foi atendido pelas ferramentas do Perfil, você pode reclamar diretamente à **ANPD** em [gov.br/anpd](https://www.gov.br/anpd).
 

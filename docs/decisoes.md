@@ -2,6 +2,21 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-07 — Editar perfil e contêiner único das páginas: planejado
+
+Detalhes em [plano-editar-perfil.md](plano-editar-perfil.md). Propostas (o dono pode mudar pelas 7 perguntas):
+- **Contêiner único** (`app/lib/layout.ts`: `mx-auto w-full max-w-[1328px] px-4 sm:px-8 lg:px-14`, topo `pt-8 sm:pt-10`, base `pb-12 sm:pb-16`) em
+  todas as páginas do site. **Por quê:** é o padrão da maioria das páginas e do News já aprovado; em 1440 px dá os mesmos 1068 px de conteúdo de Meu
+  Perfil; acaba com a coluna de 720 px que "encolhia" em Editar perfil. Exceções: telas de entrada (`AuthMoldura`), faixas de capa de largura total
+  e o painel.
+- **Editar perfil em 2/3 + 1/3** como Meu Perfil, com prévia ao vivo (foto e capa) na lateral. **Por quê:** a pessoa vê o resultado enquanto edita.
+- **Sobre mim em Markdown com prévia montada no servidor** (mesmo `markdownToHtml` do blog). **Por quê:** a prévia é igual ao perfil e não há risco
+  de script no navegador.
+- **Campos de sistema fechado não aparecem e o servidor os ignora**; a lista vem do loader de `/configuracoes` (já sem cache). **Por quê:** regra
+  do dono e nada piscando depois de carregar.
+- **Aniversário nunca mostra o ano** e só aparece se a pessoa ligar. **Por quê:** proteção de menores e LGPD.
+- Achado na auditoria: `/salvos` estava fora da regra `no-store`; entra na fatia 0.
+
 ## 2026-12-07 — Sistemas com dois interruptores ("Para mim" e "Para todos"): feito
 
 **Feito em 2026-12-07** (fatias 1 a 7). O dono mandou seguir as recomendadas: Blog, Check-in e pacotes ficam ligados para todos; sistema fechado

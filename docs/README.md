@@ -46,6 +46,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-meu-perfil.md](plano-meu-perfil.md) | Plano (temporário, 2026-12-06): tela "Meu perfil", 1º item do redesenho do menu do usuário: `/u/:username` com cabeçalho novo, números públicos, vitrine de 6 figurinhas (fixar no diálogo), coleção, blog, animes favoritos e quarto; faixa só do dono no navegador (check-in, saldos, nível, atalhos, "complete seu perfil", "ver como visitante") sem mudar o HTML público; 5 fatias, sem migration, 5 perguntas |
 | [plano-paridade-lovable.md](plano-paridade-lovable.md) | **Plano (temporário, 2026-12-06): visual igual ao do site antigo (Lovable).** Escuro neutro padrão (claro como opção), vermelho/ouro/rubi, Outfit + Inter locais, raios e sombras do antigo; casca (lateral com logo, topo da cor do fundo, rodapé) e home na ordem do antigo; componentes base (`base.tsx`); `/admin` acompanha; 17 fatias (0 a 16), sem migration, sem perguntas em aberto (dono delegou: "o mais parecido possível") |
 | [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md) | **Plano (temporário, 2026-12-07): Sistemas com dois interruptores.** `/admin/sistemas` de volta com os 16 sistemas (Quiz, Otaku TV, Feed, Blog, Figurinhas, Quarto Otaku, Missões, Ranking, Mensagens, Check-in, Meu Perfil, Salvos, Loja, Premium, Indicações, Reportar), cada um com "Para mim" (prévia do admin) e "Para todos"; catálogo único `app/lib/sistemas.ts`; menus, páginas (404 + noindex quando fechado), APIs, sitemap e home obedecem; estado público no loader da raiz e o do admin pelo `/api/eu` (cache intacto); migration 031; 7 fatias; 6 perguntas |
+| [plano-editar-perfil.md](plano-editar-perfil.md) | **Plano (temporário, 2026-12-07): Editar perfil e contêiner único.** `/configuracoes` em 2 colunas como Meu Perfil (formulários + prévia ao vivo com foto e capa), Sobre mim em Markdown com barra e prévia, aniversário (só dia e mês), gênero, local, ideias para escolher (Top animes, redes, vitrine...), abas Conta (aparelhos, trocar e-mail) e Privacidade (cookies, e-mails, dados, documentos, consentimentos, excluir conta) auditadas com o antigo; contêiner padrão `app/lib/layout.ts` para todas as páginas; migrations 032–033; fatias 0 a 8; 7 perguntas |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
@@ -90,6 +91,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | **Fechar os menus e abrir aos cadastrados** (login em ondas, perfil, editar perfil, coleção real, quarto e avatar, chave de abertura e Acesso em Usuários) ([plano](plano-fechar-menus-e-abrir-usuarios.md)) | 🚧 **fatias 0 a 10 no ar em 2026-12-06** (login fechado por padrão; falta o dono liberar a própria conta; a chave fica no topo de `/admin/users`); falta a fatia 11 (aviso por e-mail e "Todos"); migration 028 |
 | 2 | **Tela "Meu perfil"** (`/u/:username` novo + faixa do dono), 1º item do redesenho do menu do usuário ([plano](plano-meu-perfil.md)) | ✅ **fatias 1 a 5 no ar em 2026-12-06** (dono aprovou as recomendadas e pediu visual parecido com o site antigo); falta ele conferir em 390/1100/1440 px |
 | 2 | **Sistemas com dois interruptores** ("Para mim" e "Para todos") em `/admin/sistemas`, obedecidos por menus, páginas, APIs, sitemap e home ([plano](plano-sistemas-interruptores.md)) | ✅ feito em 2026-12-07 (fatias 1 a 7, migration 031); as 6 perguntas seguiram as recomendadas; falta o dono conferir `/admin/sistemas` no navegador e ligar o que quiser |
+| 2 | **Editar perfil** (`/configuracoes` em 2 colunas, Sobre mim em Markdown, Conta e Privacidade completas) e **contêiner único** das páginas ([plano](plano-editar-perfil.md)) | ⏳ plano pronto em 2026-12-07: fatias 0 a 8, migrations 032–033; 7 perguntas (nenhuma bloqueia; sem resposta, valem as recomendadas) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | **Economia, etapa 2:** check-in `/check-in`, abrir pacotes e coleção, notificações, painel Custos, Figurinhas e Níveis ([plano](plano-economia-etapa2.md)) | ⏳ plano pronto em 2026-12-06: fatias 0 a 11, migrations 029–030; 6 perguntas (nenhuma bloqueia) |
 | 3 | Economia, etapa 3: missões, loja, Premium, Rubis (Mercado Pago), Molduras, Emblemas, Receita | 💤 |
@@ -143,6 +145,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   dono; modo continua `desligado`. Falta: ligar `publicar` na virada.
 
 ## Próximos passos
+
+- **EDITAR PERFIL + CONTÊINER ÚNICO (planejado em 2026-12-07, pedido do dono): [plano-editar-perfil.md](plano-editar-perfil.md).** Uma fatia por
+  commit (typecheck, testes de `C:\`, build antes do push): **0** `/salvos` sem cache (bug achado), `/aceite` grava consentimentos, link da Privacidade →
+  **1** contêiner padrão `app/lib/layout.ts` em todas as páginas → **2** casca de Editar perfil em 2 colunas com prévia ao vivo → **3** migration 032,
+  Detalhes e Sobre mim em Markdown → **4** ideias aprovadas (sem resposta: Top animes, redes, vitrine, @ disponível, aviso de saída) → **5** Conta
+  (migration 033, aparelhos, trocar e-mail) → **6** Privacidade (cookies, e-mails, documentos, histórico, exportação completa) → **7** excluir conta com
+  7 dias para desistir → **8** docs.
 
 - **SISTEMAS COM DOIS INTERRUPTORES (FEITO em 2026-12-07, pedido do dono): [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md).**
   Fatias 1 a 7 no ar: catálogo `app/lib/sistemas.ts` (16 sistemas) → migration 031 + `app/server/sistemas/sistemas.server.ts` (leitura com cache de 30 s,
@@ -488,6 +497,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Editar perfil ([plano-editar-perfil.md](plano-editar-perfil.md), 2026-12-07):** responder, se quiser, as 7 perguntas do fim do plano (as principais:
+  1, quais ideias da aba Perfil entram; 2, a home também no contêiner padrão; 6, como fica a exclusão da conta). Sem resposta, valem as recomendadas.
+  Depois da fatia 1, conferir as margens em 390, 1100 e 1440 px; depois da 2, a tela nova.
 
 - **Sistemas com dois interruptores ([plano-sistemas-interruptores.md](plano-sistemas-interruptores.md), 2026-12-07):** conferir no navegador e, se
   quiser, mudar alguma das 6 respostas (aplicadas as recomendadas: Blog segue para todos; Check-in ligado até o login "Todos"; sistema fechado dá 404 + noindex;

@@ -6,10 +6,11 @@ import { AuthMoldura } from "~/components/AuthMoldura";
 import { SubmitButton } from "~/components/form";
 import { safeRedirect } from "~/lib/safe-redirect";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
-import { exec } from "~/server/db.server";
+import { TERMOS_VERSAO } from "~/lib/legal";
+import { tx, uuidv7 } from "~/server/db.server";
 import { sameOrigin } from "~/server/http.server";
 
-export const TERMOS_VERSAO = "2026-12";
+export { TERMOS_VERSAO };
 export const meta = () => [{ title: "Bem-vindo de volta | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -22,8 +23,14 @@ export async function action({ request }: Route.ActionArgs) {
   if (!sameOrigin(request)) return new Response("Origem inválida", { status: 403 });
   const u = await obterUsuarioLogado(request);
   if (!u) throw redirect("/login");
-  await exec("UPDATE users SET terms_version = ?, terms_accepted_at = UTC_TIMESTAMP(3) WHERE id = ?", [TERMOS_VERSAO, u.userId]);
-  await exec("UPDATE profiles SET tos_accepted_version = ?, tos_accepted_at = UTC_TIMESTAMP(3), privacy_accepted_version = ?, privacy_accepted_at = UTC_TIMESTAMP(3) WHERE id = ?", [TERMOS_VERSAO, TERMOS_VERSAO, u.userId]);
+  // Uma transação só: a aceitação e o registro no histórico de consentimentos (aba Privacidade) andam juntos.
+  await tx(async (conn) => {
+    await conn.execute("UPDATE users SET terms_version = ?, terms_accepted_at = UTC_TIMESTAMP(3) WHERE id = ?", [TERMOS_VERSAO, u.userId]);
+    await conn.execute("UPDATE profiles SET tos_accepted_version = ?, tos_accepted_at = UTC_TIMESTAMP(3), privacy_accepted_version = ?, privacy_accepted_at = UTC_TIMESTAMP(3) WHERE id = ?", [TERMOS_VERSAO, TERMOS_VERSAO, u.userId]);
+    for (const purpose of ["termos", "privacidade"]) {
+      await conn.execute("INSERT INTO user_consents (id, user_id, purpose, granted, version) VALUES (?, ?, ?, 1, ?)", [uuidv7(), u.userId, purpose, TERMOS_VERSAO]);
+    }
+  });
   throw redirect(safeRedirect(new URL(request.url).searchParams.get("redirect"), "/"));
 }
 
