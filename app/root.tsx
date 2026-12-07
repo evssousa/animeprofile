@@ -58,8 +58,8 @@ export function shouldRevalidate({ formMethod, defaultShouldRevalidate }: { form
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  // O painel (/admin) e o login (/login) são páginas à parte: sem topo, menu, aviso, rodapé nem barra de baixo do site.
-  const inAdmin = /^\/(admin|login)(\/|$)/.test(useLocation().pathname);
+  // O painel (/admin), o login (/login) e a criação/recuperação de senha são páginas à parte: sem topo, menu, aviso, rodapé nem barra de baixo do site.
+  const inAdmin = /^\/(admin|login|esqueci-senha|redefinir-senha)(\/|$)/.test(useLocation().pathname);
   return (
     <html lang="pt-BR" data-theme="dark" suppressHydrationWarning>
       <head>
