@@ -1,7 +1,7 @@
 // Barra lateral do painel /admin, nos grupos e na ordem do site antigo (components/admin/AdminLayout.tsx).
 // `pronto`: a tela existe. As demais abrem uma página "em construção" (rota coringa do painel) até serem feitas, na ordem
 // combinada com o dono (docs/plano-menus-logado.md): primeiro o que o recebimento de usuários exige, depois o resto.
-// Títulos no Google saiu (dono, 2026-12-01); Eventos saiu (2026-12-06); Mídias (já tem a biblioteca no editor), Redes sociais e Bug reports saíram (2026-12-06); Sistemas saiu (a chave do login está em Usuários). Grupos refeitos em 2026-12-06 (5 grupos). A reavaliar: Agendamentos e
+// Títulos no Google saiu (dono, 2026-12-01); Eventos saiu (2026-12-06); Mídias (já tem a biblioteca no editor), Redes sociais e Bug reports saíram (2026-12-06); Sistemas voltou em 2026-12-07 (interruptores por sistema; a chave do login segue em Usuários). Grupos refeitos em 2026-12-06 (5 grupos). A reavaliar: Agendamentos e
 // Quarto otaku: refeito em 3D (docs/plano-quarto-otaku.md).
 import {
   Activity,
@@ -24,6 +24,7 @@ import {
   SlidersHorizontal,
   Sofa,
   Sparkles,
+  ToggleRight,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -75,6 +76,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Sistema",
     items: [
+      { label: "Sistemas", href: "/admin/sistemas", icon: ToggleRight, desc: "Ligar cada parte do site para você (prévia) e para todos.", papeis: ADMIN, pronto: true },
       { label: "Segurança", href: "/admin/seguranca", icon: ShieldAlert, desc: "Cadastros suspeitos, e-mails bloqueados, captcha, limites de contas novas e registro do painel.", papeis: ADMIN, pronto: true },
       { label: "E-mails", href: "/admin/emails", icon: Mail, desc: "Registro de e-mails enviados e falhas.", papeis: ADMIN, pronto: true },
       { label: "Agendamentos", href: "/admin/agendamentos", icon: CalendarClock, desc: "Tarefas automáticas: ligadas, última execução e erros.", papeis: ADMIN, pronto: true },

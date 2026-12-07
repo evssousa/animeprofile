@@ -146,3 +146,10 @@ export function avisosDependencia(estados: Record<SistemaId, EstadoSistema>): Pa
   }
   return out;
 }
+
+/** Pura: aplica a regra do interruptor. Ligar "todos" liga "admin"; desligar "admin" com "todos" ligado é erro. */
+export function proximoEstado(atual: EstadoSistema, campo: "admin" | "todos", valor: boolean): EstadoSistema {
+  if (campo === "todos") return { admin: valor ? true : atual.admin, todos: valor };
+  if (!valor && atual.todos) throw new Error("Desligue para todos primeiro.");
+  return { admin: valor, todos: atual.todos };
+}

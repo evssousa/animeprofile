@@ -1,6 +1,6 @@
 // Kit visual do painel /admin (docs/plano-telas-painel.md, "Base visual"): o mesmo jeito do painel de Visitas em todas as telas.
 // Cartões brancos com borda fina, vermelho só no que é ação ou ativo, números com tabular-nums. Entram aqui só os componentes
-// que as telas feitas já usam; os demais (Abas, Interruptor, Confirmar...) entram junto com a primeira tela que precisar deles.
+// que as telas feitas já usam; os demais entram junto com a primeira tela que precisar deles.
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { AlertTriangle, Loader2, MoreHorizontal, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
@@ -319,5 +319,28 @@ export function FiltrosCelular({ busca, ativos, children }: { busca: ReactNode; 
         </div>
       )}
     </>
+  );
+}
+
+/** Interruptor liga/desliga com rótulo visível (área de toque de 44 px). `tom` escolhe a cor de "ligado": ok (verde) ou info (azul). */
+export function Interruptor({ ligado, rotulo, tom = "ok", ocupado, disabled, dica, onMudar }: { ligado: boolean; rotulo: string; tom?: "ok" | "info"; ocupado?: boolean; disabled?: boolean; dica?: string; onMudar: (v: boolean) => void }) {
+  const travado = disabled || ocupado;
+  return (
+    <label title={dica} className={`inline-flex min-h-11 items-center gap-2 text-[0.85rem] font-semibold ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}>
+      {rotulo}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={ligado}
+        aria-label={rotulo}
+        disabled={travado}
+        onClick={() => onMudar(!ligado)}
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150 motion-reduce:transition-none ${ligado ? `border-transparent ${tom === "info" ? "bg-info" : "bg-ok"}` : "border-line bg-sunken hover:bg-line"}`}
+      >
+        <span className={`grid size-5 place-items-center rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.3)] transition-transform duration-150 motion-reduce:transition-none ${ligado ? "translate-x-6" : "translate-x-1"}`}>
+          {ocupado && <Loader2 className="size-3 animate-spin text-ink-soft motion-reduce:animate-none" aria-hidden />}
+        </span>
+      </button>
+    </label>
   );
 }

@@ -8,8 +8,8 @@ describe("barra lateral do painel", () => {
     expect(ADMIN_NAV.map((g) => g.label)).toEqual(["Visão geral", "Conteúdo", "Comunidade", "Economia", "Sistema"]);
     expect(new Set(todos.map((i) => i.href)).size).toBe(todos.length);
     expect(todos.every((i) => i.href === "/admin" || i.href.startsWith("/admin/"))).toBe(true);
-    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Artigos com IA", "Quizzes", "Categorias e tags", "Usuários", "Denúncias", "Blog dos usuários", "Quarto otaku", "Figurinhas", "Níveis", "Custos", "Segurança", "E-mails", "Agendamentos", "Importação"]);
-    expect(todos).toHaveLength(21);
+    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Artigos com IA", "Quizzes", "Categorias e tags", "Usuários", "Denúncias", "Blog dos usuários", "Quarto otaku", "Figurinhas", "Níveis", "Custos", "Sistemas", "Segurança", "E-mails", "Agendamentos", "Importação"]);
+    expect(todos).toHaveLength(22);
   });
 
   it("não tem WhatsApp, e os nomes são Níveis e Custos", () => {
@@ -22,7 +22,7 @@ describe("barra lateral do painel", () => {
   });
 
   it("admin vê tudo; moderador, só Painel e Denúncias; autor, só Posts", () => {
-    expect(adminNavVisivel(["admin"]).flatMap((g) => g.items)).toHaveLength(21);
+    expect(adminNavVisivel(["admin"]).flatMap((g) => g.items)).toHaveLength(22);
     const nomes = (p: string[]) => adminNavVisivel(p).flatMap((g) => g.items.map((i) => i.label));
     expect(nomes(["moderator"])).toEqual(["Painel", "Denúncias"]);
     expect(nomes(["author"])).toEqual(["Posts"]);

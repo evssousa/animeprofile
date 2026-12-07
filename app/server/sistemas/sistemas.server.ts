@@ -3,7 +3,7 @@
 //   - "todos": visitantes e contas (e o admin). O portão devolve na hora, SEM ler cookie nem sessão (a página segue pública e em cache).
 //   - "admin": só quem traz o cookie do admin e tem sessão válida (o server-app.js marca esses pedidos como no-store).
 import { data } from "react-router";
-import { SISTEMA_IDS, ehSistemaId, padroes, sistemaPorId, type EstadoSistema, type SistemaId } from "~/lib/sistemas";
+import { SISTEMA_IDS, ehSistemaId, padroes, proximoEstado, sistemaPorId, type EstadoSistema, type SistemaId } from "~/lib/sistemas";
 import { isAdmin, temCookieAdmin } from "../admin/auth.server";
 import { log } from "../admin/log.server";
 import { cached, clearCache } from "../cache.server";
@@ -48,12 +48,7 @@ export async function sistemasDoAdmin(): Promise<SistemaId[]> {
   return SISTEMA_IDS.filter((id) => e[id].admin || e[id].todos);
 }
 
-/** Pura: aplica a regra do interruptor. Ligar "todos" liga "admin"; desligar "admin" com "todos" ligado é erro. */
-export function proximoEstado(atual: EstadoSistema, campo: "admin" | "todos", valor: boolean): EstadoSistema {
-  if (campo === "todos") return { admin: valor ? true : atual.admin, todos: valor };
-  if (!valor && atual.todos) throw new Error("Desligue para todos primeiro.");
-  return { admin: valor, todos: atual.todos };
-}
+export { proximoEstado };
 
 export async function gravarSistema(id: SistemaId, campo: "admin" | "todos", valor: boolean): Promise<EstadoSistema> {
   if (!ehSistemaId(id)) throw new Error("Sistema inválido");
