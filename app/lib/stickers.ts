@@ -7,10 +7,6 @@ export const RARITY_LABEL: Record<Rarity, string> = { comum: "Comum", raro: "Rar
 const PLURAL: Record<Rarity, [string, string]> = { comum: ["comum", "comuns"], raro: ["rara", "raras"], epico: ["épica", "épicas"], lendario: ["lendária", "lendárias"] };
 export const rarityCount = (r: Rarity, n: number) => `${n} ${PLURAL[r][n === 1 ? 0 : 1]}`;
 
-/** Chance de cada raridade num pacote (%), como no site antigo. */
-export const RARITY_WEIGHTS: Record<Rarity, number> = { comum: 60, raro: 28, epico: 10, lendario: 2 };
-export const GOLD_PULL_PCT = 0.5;
-
 /** Cores por raridade (as da seção Coleção da home). */
 export const RARITY_STYLE: Record<Rarity, { text: string; border: string; glow: string }> = {
   comum: { text: "text-white/80", border: "border-white/25", glow: "" },

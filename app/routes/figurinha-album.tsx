@@ -6,6 +6,7 @@ import type { Route } from "./+types/figurinha-album";
 import { useColecao } from "~/lib/use-colecao";
 import { PageHeader } from "~/components/PageHeader";
 import { StickerCard, StickerDialog } from "~/components/stickers";
+import { BarraAlbum } from "~/components/pacotes/LojaPacotes";
 import { RARITIES, RARITY_LABEL, albumPath, rarityCount, type Rarity, type StickerData } from "~/lib/stickers";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
@@ -80,6 +81,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
         <p className="rounded-xl bg-brand-soft px-4 py-3 text-[0.92rem] font-semibold">
           {col.logado ? `Você tem ${meus} de ${album.total} figurinhas deste álbum. As que faltam aparecem em silhueta.` : "As figurinhas aparecem em silhueta. Entre na sua conta para ver as que você já tem."}
         </p>
+        <BarraAlbum albumId={album.id} />
         {album.total === 0 ? (
           <p className="text-ink-soft">Este álbum ainda não tem figurinhas.</p>
         ) : (

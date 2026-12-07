@@ -1,6 +1,8 @@
 // Figurinhas: cartão de álbum, barra de raridades e cartão de figurinha (silhueta ou aberta, com ampliação).
 import { useState } from "react";
 import { Link } from "react-router";
+import { Star } from "lucide-react";
+import { evoluirApi } from "~/lib/use-pacotes";
 import { useColecao } from "~/lib/use-colecao";
 import { MOSTRAR_ABERTAS, RARITIES, RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard, type Rarity, type StickerData } from "~/lib/stickers";
 
@@ -76,11 +78,25 @@ export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen:
 }
 
 export function StickerDialog({ sticker, onClose }: { sticker: StickerData | null; onClose: () => void }) {
+  const col = useColecao();
+  const [msg, setMsg] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
   if (!sticker) return null;
+  const tem = col.figurinhas[sticker.id] ?? 0;
+  const det = col.detalhes[sticker.id] ?? { estrelas: 0, fragmentos: 0 };
+  const custo = det.estrelas >= 5 ? null : col.evolucao[det.estrelas];
+  async function evoluir() {
+    if (!sticker || ocupado) return;
+    setOcupado(true);
+    setMsg(null);
+    const r = await evoluirApi(sticker.id, crypto.randomUUID());
+    setOcupado(false);
+    setMsg(r.ok ? `Evoluiu para ${r.estrelas} ${r.estrelas === 1 ? "estrela" : "estrelas"}!` : r.erro);
+  }
   return (
     <div role="dialog" aria-modal="true" aria-label={sticker.name ?? "Figurinha"} className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" onClick={onClose}>
       <div className="max-h-full max-w-md overflow-auto rounded-2xl bg-night p-3 text-night-ink" onClick={(e) => e.stopPropagation()}>
-        {sticker.imageUrl && <img src={sticker.imageUrl} alt={sticker.name ?? ""} className="max-h-[75vh] w-full rounded-xl object-contain" />}
+        {sticker.imageUrl && <img src={sticker.imageUrl} alt={sticker.name ?? ""} className="max-h-[65vh] w-full rounded-xl object-contain" />}
         <div className="flex items-center justify-between gap-3 p-3">
           <span>
             <span className="block font-bold">{sticker.name}</span>
@@ -90,6 +106,38 @@ export function StickerDialog({ sticker, onClose }: { sticker: StickerData | nul
             Fechar
           </button>
         </div>
+        {tem > 0 && (
+          <div className="border-t border-white/10 p-3 text-[0.9rem]">
+            <p className="flex items-center gap-2">
+              <span className="font-bold">Você tem ×{tem}</span>
+              <span className="flex" aria-label={`${det.estrelas} de 5 estrelas`}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <Star key={i} className={`size-4 ${i < det.estrelas ? "fill-[#f2c14e] text-[#f2c14e]" : "text-white/25"}`} aria-hidden />
+                ))}
+              </span>
+            </p>
+            {custo !== null ? (
+              <>
+                <p className="mt-2 text-white/70">
+                  Fragmentos {det.fragmentos}/{custo}
+                </p>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/15">
+                  <div className="h-full rounded-full bg-[#f2c14e]" style={{ width: `${Math.min(100, (det.fragmentos / custo) * 100)}%` }} />
+                </div>
+                <button type="button" onClick={evoluir} disabled={det.fragmentos < custo || ocupado} className="mt-3 h-11 w-full rounded-full bg-brand font-bold text-brand-ink disabled:bg-white/12 disabled:text-white/50">
+                  {det.fragmentos < custo ? `Faltam ${custo - det.fragmentos} fragmentos` : `Evoluir para ${det.estrelas + 1} ${det.estrelas + 1 === 1 ? "estrela" : "estrelas"}`}
+                </button>
+              </>
+            ) : (
+              <p className="mt-2 text-white/70">Esta figurinha já está no máximo.</p>
+            )}
+            {msg && (
+              <p role="status" className="mt-2 text-white/80">
+                {msg}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

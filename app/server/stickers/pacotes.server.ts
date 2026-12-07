@@ -61,6 +61,7 @@ export async function ofertaPacotes(userId: string, albumId?: string | null, ago
     saldo: { ap: Number(w?.ap_coins ?? 0), rubis: Number(w?.rubis ?? 0) },
     gratis: await primeiroGratisDisponivel(userId),
     ap: p.ap,
+    base: { album1: cfg["pacote.album1"], album3: cfg["pacote.album3"] },
     rubis: p.rubis,
     desconto: p.desconto,
     destaque: p.destaque ? { slug: p.destaque.album.slug, nome: p.destaque.album.name, capa: p.destaque.album.coverUrl, id: p.destaque.album.id, desconto: p.destaque.discountPct } : null,

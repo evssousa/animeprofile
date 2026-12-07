@@ -6,14 +6,18 @@ import { Search } from "lucide-react";
 import type { Route } from "./+types/figurinhas";
 import { PageHeader } from "~/components/PageHeader";
 import { AlbumTile } from "~/components/stickers";
-import { GOLD_PULL_PCT, RARITIES, RARITY_LABEL, RARITY_STYLE, RARITY_WEIGHTS, albumPath } from "~/lib/stickers";
+import { RARITIES, RARITY_LABEL, RARITY_STYLE, albumPath } from "~/lib/stickers";
+import { LojaPacotes } from "~/components/pacotes/LojaPacotes";
+import { lerConfig } from "~/server/economia/config.server";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { listAlbums, weeklyFeaturedAlbum } from "~/server/stickers/stickers.server";
 
 export async function loader() {
-  const [albums, weekly] = await Promise.all([listAlbums(), weeklyFeaturedAlbum()]);
-  return { albums, featured: weekly?.album ?? null };
+  const [albums, weekly, cfg] = await Promise.all([listAlbums(), weeklyFeaturedAlbum(), lerConfig().catch(() => null)]);
+  // As chances vêm da configuração da economia (o painel Custos edita); sem ela a página só esconde os números.
+  const chances = cfg ? { comum: cfg["sorteio.peso_comum"], raro: cfg["sorteio.peso_raro"], epico: cfg["sorteio.peso_epico"], lendario: cfg["sorteio.peso_lendario"], dourado: cfg["sorteio.dourado_bp"] / 100 } : null;
+  return { albums, featured: weekly?.album ?? null, chances };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -39,7 +43,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 type Sort = "destaques" | "recentes" | "az" | "maior";
 
 export default function Figurinhas({ loaderData }: Route.ComponentProps) {
-  const { albums, featured } = loaderData;
+  const { albums, featured, chances } = loaderData;
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("destaques");
   const shown = useMemo(() => {
@@ -52,24 +56,24 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
   }, [albums, q, sort]);
   return (
     <>
-      <PageHeader label="Figurinhas" title="Sorteie. Colecione. Lendárias esperam." intro="Álbuns dos animes que você ama, com figurinhas de quatro raridades. Abrir pacotes e montar a sua coleção chega com as contas." />
+      <PageHeader label="Figurinhas" title="Sorteie. Colecione. Lendárias esperam." intro="Álbuns dos animes que você ama, com figurinhas de quatro raridades. Entre na sua conta para abrir pacotes e montar a sua coleção." />
       <div className="mx-auto flex max-w-[1328px] flex-col gap-10 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
+        <LojaPacotes />
         <section aria-labelledby="pacotes" className="flex flex-wrap items-center justify-between gap-6 rounded-[26px] bg-[#17141a] p-6 text-night-ink sm:p-9">
           <div className="flex max-w-[560px] flex-col gap-3">
             <h2 id="pacotes" className="text-[1.6rem] font-extrabold tracking-[-0.02em]">
               Pacotes e chances
             </h2>
             <ul className="flex flex-wrap gap-2 text-[0.8rem] font-bold">
-              {RARITIES.map((r) => (
-                <li key={r} className={`rounded-full bg-white/10 px-3 py-1.5 ${RARITY_STYLE[r].text}`}>
-                  {RARITY_LABEL[r]} · {RARITY_WEIGHTS[r]}%
-                </li>
-              ))}
-              <li className="rounded-full bg-[rgba(242,193,78,.18)] px-3 py-1.5 text-[#f2c14e]">Gold Pull · {String(GOLD_PULL_PCT).replace(".", ",")}%</li>
+              {chances &&
+                RARITIES.map((r) => (
+                  <li key={r} className={`rounded-full bg-white/10 px-3 py-1.5 ${RARITY_STYLE[r].text}`}>
+                    {RARITY_LABEL[r]} · {chances[r]}%
+                  </li>
+                ))}
+              {chances && <li className="rounded-full bg-[rgba(242,193,78,.18)] px-3 py-1.5 text-[#f2c14e]">Gold Pull · {String(chances.dourado).replace(".", ",")}%</li>}
             </ul>
-            <button type="button" disabled className="mt-1 self-start rounded-[9px] bg-white/12 px-5 py-3 font-bold opacity-70">
-              Abrir pacotes chega com as contas
-            </button>
+            <p className="text-[0.9rem] text-white/70">Entre na sua conta para abrir pacotes. O primeiro é por nossa conta.</p>
           </div>
           {featured && (
             <Link to={albumPath(featured.slug)} className="rounded-2xl border border-white/15 px-5 py-4 hover:bg-white/8">
