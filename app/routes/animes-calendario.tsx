@@ -60,7 +60,7 @@ export default function Calendario({ loaderData }: Route.ComponentProps) {
       <div className="mx-auto flex max-w-[1328px] flex-col gap-12 px-4 py-8 sm:px-8 lg:px-14 lg:py-12">
         {loaderData.days.map((day) => (
           <section key={day.key} aria-labelledby={`dia-${day.key}`} className={`flex flex-col gap-5 ${dia !== null && dia !== day.key ? "max-lg:hidden" : ""}`}>
-            <h2 id={`dia-${day.key}`} className="text-[1.5rem] font-extrabold capitalize">
+            <h2 id={`dia-${day.key}`} className="font-display text-2xl font-bold capitalize">
               {day.label}
               <span className="ml-2 text-[0.95rem] font-semibold text-ink-soft normal-case">
                 {day.items.length === 1 ? "1 episódio" : `${day.items.length} episódios`}

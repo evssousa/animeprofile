@@ -93,16 +93,16 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
 
   return (
     <article>
-      <header className="relative overflow-hidden rounded-b-[28px] bg-night text-night-ink shadow-[0_24px_50px_rgba(60,20,20,.16)]">
+      <header className="relative overflow-hidden border-b border-line">
         {(a.banner || a.cover) && (
           <img
             src={a.banner ?? a.cover!}
             alt=""
-            className={`absolute inset-0 size-full object-cover ${a.banner ? "opacity-50" : "scale-110 opacity-40 blur-2xl"}`}
+            className={`absolute inset-0 size-full object-cover ${a.banner ? "opacity-30" : "scale-110 opacity-25 blur-2xl"}`}
           />
         )}
         <div
-          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,13,13,.97)_0%,rgba(13,13,13,.8)_45%,rgba(13,13,13,.35)_100%),linear-gradient(0deg,rgba(13,13,13,.95)_0%,rgba(13,13,13,0)_55%)]"
+          className="absolute inset-0 bg-gradient-to-t from-paper via-paper/60 to-paper/20"
           aria-hidden
         />
         <div className="relative mx-auto flex max-w-[1328px] flex-wrap items-end gap-8 px-4 pt-8 pb-12 sm:px-8 sm:pt-12 lg:px-14">
@@ -110,25 +110,25 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
             <img
               src={a.cover}
               alt={`Pôster de ${a.title}`}
-              className="w-[150px] shrink-0 rounded-[14px] shadow-[0_20px_40px_rgba(0,0,0,.5)] sm:w-[200px]"
+              className="w-[150px] shrink-0 rounded-2xl border border-line shadow-card sm:w-[200px]"
             />
           )}
           <div className="min-w-0 flex-[1_1_320px]">
             <nav
               aria-label="Você está em"
-              className="flex gap-2 text-[0.85rem] text-white/70"
+              className="flex gap-2 text-sm text-ink-soft"
             >
-              <Link to="/animes" className="hover:text-white">
+              <Link to="/animes" className="hover:text-ink">
                 Animes
               </Link>
               <span aria-hidden>/</span>
               <span className="truncate">{a.title}</span>
             </nav>
-            <h1 className="mt-3 text-[2rem] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance sm:text-[3rem]">
+            <h1 className="mt-3 font-display text-3xl leading-tight font-bold text-balance md:text-5xl">
               {a.title}
             </h1>
             {(a.titleEnglish || a.titleNative) && (
-              <p className="mt-2 text-white/65">
+              <p className="mt-2 text-ink-soft">
                 {[
                   a.titleEnglish !== a.title ? a.titleEnglish : null,
                   a.titleNative,
@@ -141,14 +141,14 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
               {a.genres.slice(0, 5).map((g) => (
                 <span
                   key={g}
-                  className="rounded-[7px] bg-white/14 px-2.5 py-1.5 font-semibold"
+                  className="rounded-full border border-line bg-surface/80 px-3 py-1.5 font-semibold text-ink-soft"
                 >
                   {genrePt(g)}
                 </span>
               ))}
             </div>
             {a.nextAiringAt && a.nextEpisode && (
-              <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-[10px] bg-brand/90 px-3.5 py-2 text-[0.92rem] font-semibold">
+              <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-full bg-gradient-brand px-4 py-2 text-sm font-semibold shadow-glow">
                 Episódio {a.nextEpisode}: {brDayLabel(a.nextAiringAt)}, às{" "}
                 {airTime(a.nextAiringAt)}
               </p>
@@ -163,7 +163,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
             {album && (
               <Link
                 to={`/figurinhas/${album.slug}`}
-                className="flex items-center gap-4 rounded-[18px] bg-[#141414] p-4 text-night-ink hover:brightness-110"
+                className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:border-brand/40"
               >
                 {album.image && (
                   <img
@@ -173,17 +173,17 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
                   />
                 )}
                 <span>
-                  <span className="block text-[0.8rem] font-bold text-glow">
+                  <span className="block text-[11px] font-bold tracking-[0.22em] text-brand uppercase dark:text-glow">
                     Figurinhas
                   </span>
-                  <span className="block font-extrabold">
+                  <span className="block font-display font-bold">
                     Colecione o álbum de {album.name}: {album.total} figurinhas
                   </span>
                 </span>
               </Link>
             )}
             <section aria-labelledby="sinopse">
-              <h2 id="sinopse" className="text-[1.5rem] font-extrabold">
+              <h2 id="sinopse" className="font-display text-2xl font-bold">
                 Sinopse
               </h2>
               {a.synopsis ? (
@@ -210,7 +210,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
               <section aria-labelledby="noticias-anime">
                 <h2
                   id="noticias-anime"
-                  className="text-[1.5rem] font-extrabold"
+                  className="font-display text-2xl font-bold"
                 >
                   Notícias sobre {a.title}
                 </h2>
@@ -226,9 +226,9 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
           <aside className="flex flex-col gap-6">
             <section
               aria-labelledby="onde-assistir"
-              className="rounded-[18px] border border-line bg-surface p-5"
+              className="rounded-2xl border border-line bg-surface p-5 shadow-card"
             >
-              <h2 id="onde-assistir" className="text-[1.05rem] font-extrabold">
+              <h2 id="onde-assistir" className="font-display text-lg font-bold">
                 Onde assistir
               </h2>
               {a.streamers.length ? (
@@ -236,7 +236,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
                   {a.streamers.map((s) => (
                     <li
                       key={s}
-                      className="rounded-[8px] px-3 py-1.5 text-[0.85rem] font-bold text-white"
+                      className="rounded-full px-3 py-1.5 text-[0.85rem] font-bold text-white"
                       style={{ backgroundColor: STREAMERS[s].color }}
                     >
                       {STREAMERS[s].label}
@@ -251,9 +251,9 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
             </section>
             <section
               aria-labelledby="ficha"
-              className="rounded-[18px] border border-line bg-surface p-5"
+              className="rounded-2xl border border-line bg-surface p-5 shadow-card"
             >
-              <h2 id="ficha" className="text-[1.05rem] font-extrabold">
+              <h2 id="ficha" className="font-display text-lg font-bold">
                 Ficha
               </h2>
               <dl className="mt-3 flex flex-col gap-2.5 text-[0.9rem]">
@@ -278,7 +278,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
 
         {a.characters.length > 0 && (
           <section aria-labelledby="personagens">
-            <h2 id="personagens" className="text-[1.5rem] font-extrabold">
+            <h2 id="personagens" className="font-display text-2xl font-bold">
               Personagens
             </h2>
             <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -344,10 +344,10 @@ function Trailer({ id, title }: { id: string; title: string }) {
   const [playing, setPlaying] = useState(false);
   return (
     <section aria-labelledby="trailer">
-      <h2 id="trailer" className="text-[1.5rem] font-extrabold">
+      <h2 id="trailer" className="font-display text-2xl font-bold">
         Trailer
       </h2>
-      <div className="relative mt-4 aspect-video overflow-hidden rounded-[18px] bg-night shadow-[0_20px_40px_rgba(60,20,20,.16)]">
+      <div className="relative mt-4 aspect-video overflow-hidden rounded-2xl border border-line bg-night shadow-card">
         {playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}

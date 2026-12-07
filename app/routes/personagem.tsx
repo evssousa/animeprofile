@@ -38,28 +38,28 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
   const { character: c } = loaderData;
   return (
     <article>
-      <header className="relative overflow-hidden rounded-b-[28px] bg-night text-night-ink shadow-[0_24px_50px_rgba(60,20,20,.16)]">
-        {c.image && <img src={c.image} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-30 blur-2xl" />}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,13,13,.95)_0%,rgba(13,13,13,.7)_60%,rgba(13,13,13,.5)_100%)]" aria-hidden />
+      <header className="relative overflow-hidden border-b border-line">
+        {c.image && <img src={c.image} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-20 blur-2xl" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-paper/30" aria-hidden />
         <div className="relative mx-auto flex max-w-[1328px] flex-wrap items-end gap-8 px-4 pt-8 pb-12 sm:px-8 sm:pt-12 lg:px-14">
-          {c.image && <img src={c.image} alt={`Imagem de ${c.name}`} className="w-[150px] shrink-0 rounded-[14px] shadow-[0_20px_40px_rgba(0,0,0,.5)] sm:w-[190px]" />}
+          {c.image && <img src={c.image} alt={`Imagem de ${c.name}`} className="w-[150px] shrink-0 rounded-2xl border border-line shadow-card sm:w-[190px]" />}
           <div className="min-w-0 flex-[1_1_300px]">
-            <nav aria-label="Você está em" className="flex flex-wrap gap-2 text-[0.85rem] text-white/70">
-              <Link to="/animes" className="hover:text-white">
+            <nav aria-label="Você está em" className="flex flex-wrap gap-2 text-sm text-ink-soft">
+              <Link to="/animes" className="hover:text-ink">
                 Animes
               </Link>
               {c.appearances[0] && (
                 <>
                   <span aria-hidden>/</span>
-                  <Link to={c.appearances[0].url} className="hover:text-white">
+                  <Link to={c.appearances[0].url} className="hover:text-ink">
                     {c.appearances[0].title}
                   </Link>
                 </>
               )}
             </nav>
-            <h1 className="mt-3 text-[2rem] leading-[1.05] font-extrabold tracking-[-0.035em] sm:text-[3rem]">{c.name}</h1>
-            {c.native && <p className="mt-2 text-lg text-white/70">{c.native}</p>}
-            {c.alternative.length > 0 && <p className="mt-2 text-[0.9rem] text-white/55">Também chamado de {c.alternative.join(", ")}</p>}
+            <h1 className="mt-3 font-display text-3xl leading-tight font-bold md:text-5xl">{c.name}</h1>
+            {c.native && <p className="mt-2 text-lg text-ink-soft">{c.native}</p>}
+            {c.alternative.length > 0 && <p className="mt-2 text-sm text-ink-soft">Também chamado de {c.alternative.join(", ")}</p>}
           </div>
         </div>
       </header>
@@ -68,7 +68,7 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
         <div className="flex min-w-0 flex-col gap-12">
           {c.about.length > 0 && (
             <section aria-labelledby="sobre">
-              <h2 id="sobre" className="text-[1.5rem] font-extrabold">
+              <h2 id="sobre" className="font-display text-2xl font-bold">
                 Sobre
               </h2>
               <p className="mt-2 text-[0.85rem] text-ink-soft">Texto original do AniList, em inglês. Os spoilers ficam escondidos.</p>
@@ -91,14 +91,14 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
 
           {c.appearances.length > 0 && (
             <section aria-labelledby="aparece">
-              <h2 id="aparece" className="text-[1.5rem] font-extrabold">
+              <h2 id="aparece" className="font-display text-2xl font-bold">
                 Aparece em
               </h2>
               <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-5">
                 {c.appearances.map((a) => (
                   <article key={a.id} className="group relative flex flex-col gap-2">
                     {a.cover ? (
-                      <img src={a.cover} alt="" loading="lazy" className="aspect-[2/3] w-full rounded-xl object-cover shadow-[0_10px_22px_rgba(60,20,20,.16)]" style={{ backgroundColor: a.color ?? undefined }} />
+                      <img src={a.cover} alt="" loading="lazy" className="aspect-[2/3] w-full rounded-xl object-cover shadow-card" style={{ backgroundColor: a.color ?? undefined }} />
                     ) : (
                       <div className="aspect-[2/3] w-full rounded-xl bg-sunken" />
                     )}
@@ -117,8 +117,8 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
 
         <aside className="flex flex-col gap-6">
           {c.facts.length > 0 && (
-            <section aria-labelledby="ficha" className="rounded-[18px] border border-line bg-surface p-5">
-              <h2 id="ficha" className="text-[1.05rem] font-extrabold">
+            <section aria-labelledby="ficha" className="rounded-2xl border border-line bg-surface p-5 shadow-card">
+              <h2 id="ficha" className="font-display text-lg font-bold">
                 Ficha
               </h2>
               <dl className="mt-3 flex flex-col gap-2.5 text-[0.9rem]">
@@ -132,8 +132,8 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
             </section>
           )}
           {c.voices.length > 0 && (
-            <section aria-labelledby="dubladores" className="rounded-[18px] border border-line bg-surface p-5">
-              <h2 id="dubladores" className="text-[1.05rem] font-extrabold">
+            <section aria-labelledby="dubladores" className="rounded-2xl border border-line bg-surface p-5 shadow-card">
+              <h2 id="dubladores" className="font-display text-lg font-bold">
                 Dublagem japonesa
               </h2>
               <ul className="mt-3 flex flex-col gap-3">

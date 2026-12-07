@@ -18,7 +18,7 @@ export function AnimePoster({ anime, detail }: { anime: AnimeCard; detail?: stri
   const meta = detail ?? [anime.format ? FORMAT_PT[anime.format] ?? anime.format : null, anime.genres[0] ? genrePt(anime.genres[0]) : null].filter(Boolean).join(" · ");
   return (
     <article className="group relative flex flex-col gap-2">
-      <div className="relative overflow-hidden rounded-xl shadow-[0_10px_22px_rgba(60,20,20,.16)]">
+      <div className="relative overflow-hidden rounded-xl shadow-card">
         <Cover src={anime.cover} color={anime.color} className="aspect-[2/3] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
         {anime.score != null && (
           <span className="absolute top-2 right-2 rounded-md bg-night/80 px-1.5 py-1 text-[0.7rem] font-bold text-white">{anime.score}%</span>
@@ -38,7 +38,7 @@ export function AnimePoster({ anime, detail }: { anime: AnimeCard; detail?: stri
 export function AiringPoster({ item }: { item: AiringItem }) {
   return (
     <article className="group relative flex flex-col gap-2">
-      <div className="relative overflow-hidden rounded-xl shadow-[0_10px_22px_rgba(60,20,20,.16)]">
+      <div className="relative overflow-hidden rounded-xl shadow-card">
         <Cover src={item.anime.cover} color={item.anime.color} className="aspect-[2/3] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
         <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0))] px-2.5 pt-7 pb-2 text-[0.72rem] font-bold text-white">
           {airTime(item.airingAt)} · Ep. {item.episode}
@@ -58,8 +58,8 @@ export function AiringRow({ item, passou }: { item: AiringItem; passou?: boolean
   const hora = airTime(item.airingAt);
   return (
     <article className={`group relative grid grid-cols-[3.25rem_2.75rem_minmax(0,1fr)] items-center gap-3 border-b border-line py-2.5 lg:flex lg:flex-col lg:items-stretch lg:gap-2 lg:border-0 lg:py-0 ${passou ? "max-lg:opacity-60" : ""}`}>
-      <span className="text-[0.95rem] font-extrabold tabular-nums lg:hidden">{hora}</span>
-      <div className="relative overflow-hidden rounded-md lg:rounded-xl lg:shadow-[0_10px_22px_rgba(60,20,20,.16)]">
+      <span className="font-display text-[0.95rem] font-bold tabular-nums lg:hidden">{hora}</span>
+      <div className="relative overflow-hidden rounded-md lg:rounded-xl lg:shadow-card">
         <Cover src={item.anime.cover} color={item.anime.color} className="h-[3.9rem] w-11 transition-transform duration-300 group-hover:scale-[1.03] lg:aspect-[2/3] lg:h-auto lg:w-full" />
         <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0))] px-2.5 pt-7 pb-2 text-[0.72rem] font-bold text-white max-lg:hidden">
           {hora} · Ep. {item.episode}
@@ -108,7 +108,7 @@ export function TopTen({ items }: { items: AnimeCard[] }) {
               {i + 1}
             </span>
             <div className="relative flex w-[124px] flex-col gap-2 sm:w-[140px]">
-              <Cover src={a.cover} color={a.color} className="aspect-[2/3] w-full rounded-[10px] shadow-[0_14px_28px_rgba(60,20,20,.25)] transition-transform group-hover:-translate-y-1" />
+              <Cover src={a.cover} color={a.color} className="aspect-[2/3] w-full rounded-xl shadow-card transition-transform group-hover:-translate-y-1" />
               <Link to={a.url} className="line-clamp-2 h-[2.5rem] text-[0.85rem] leading-[1.25rem] font-semibold after:absolute after:inset-0 hover:underline">
                 <span className="sr-only">{i + 1}º lugar: </span>
                 {a.title}

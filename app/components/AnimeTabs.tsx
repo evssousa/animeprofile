@@ -23,7 +23,7 @@ export function AnimeTabs() {
               title={soon ? `${label} (em breve)` : label}
               className={({ isActive }) =>
                 `inline-flex h-11 items-center gap-2 rounded-full px-4 text-[0.9rem] font-semibold whitespace-nowrap ${
-                  isActive ? "bg-brand text-brand-ink" : "border border-line bg-surface text-ink-soft hover:bg-sunken hover:text-ink"
+                  isActive ? "bg-gradient-brand shadow-glow" : "border border-line bg-surface text-ink-soft hover:border-brand/40 hover:text-ink"
                 }`
               }
             >
