@@ -2,10 +2,11 @@
 // curtidas). Com `acoes` (quem está logado, desenhado no navegador) entram curtir, responder e o menu Mais (editar e apagar o próprio).
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { Heart, MessageCircle, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Flag, Heart, MessageCircle, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Avatar } from "~/components/sidebar";
 import { formatDate, timeAgo } from "~/lib/format";
 import { Composer } from "./Composer";
+import { DialogoReportar } from "./DialogoReportar";
 import type { ItemTela } from "./use-comentarios";
 
 export type AcoesItem = {
@@ -16,6 +17,8 @@ export type AcoesItem = {
   onResponder: () => void;
   onEditar: (texto: string) => Promise<string | null>;
   onApagar: () => Promise<string | null>;
+  reportado: boolean;
+  onReportar: (motivo: string, nota: string) => Promise<string | null>;
   /** Quem está logado (para o campo de edição). */
   eu: { nome: string; avatar: string | null };
 };
@@ -31,7 +34,7 @@ function Placeholder({ estado }: { estado: ItemTela["estado"] }) {
   );
 }
 
-function MenuMais({ podeEditar, onEditar, onApagar }: { podeEditar: boolean; onEditar: () => void; onApagar: () => void }) {
+function MenuMais({ meu, podeEditar, reportado, onEditar, onApagar, onReportar }: { meu: boolean; podeEditar: boolean; reportado: boolean; onEditar: () => void; onApagar: () => void; onReportar: () => void }) {
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -53,14 +56,20 @@ function MenuMais({ podeEditar, onEditar, onApagar }: { podeEditar: boolean; onE
       </button>
       {aberto && (
         <div role="menu" className="absolute right-0 z-20 mt-1 w-44 rounded-xl border border-line bg-surface p-1 shadow-card">
-          {podeEditar && (
+          {meu && podeEditar && (
             <button type="button" role="menuitem" className={linha} onClick={() => (setAberto(false), onEditar())}>
               <Pencil className="size-4" aria-hidden /> Editar
             </button>
           )}
-          <button type="button" role="menuitem" className={`${linha} text-brand`} onClick={() => (setAberto(false), onApagar())}>
-            <Trash2 className="size-4" aria-hidden /> Apagar
-          </button>
+          {meu ? (
+            <button type="button" role="menuitem" className={`${linha} text-brand`} onClick={() => (setAberto(false), onApagar())}>
+              <Trash2 className="size-4" aria-hidden /> Apagar
+            </button>
+          ) : (
+            <button type="button" role="menuitem" disabled={reportado} className={`${linha} disabled:opacity-60 disabled:hover:bg-transparent`} onClick={() => (setAberto(false), onReportar())}>
+              <Flag className="size-4" aria-hidden /> {reportado ? "Reportado" : "Reportar"}
+            </button>
+          )}
         </div>
       )}
     </span>
@@ -70,12 +79,13 @@ function MenuMais({ podeEditar, onEditar, onApagar }: { podeEditar: boolean; onE
 export function ItemComentario({ c, acoes, destaque = false }: { c: ItemTela; acoes?: AcoesItem; destaque?: boolean }) {
   const [editando, setEditando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
+  const [reportando, setReportando] = useState(false);
+  const [agradecido, setAgradecido] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   if (c.estado !== "ok" || !c.autor) return <Placeholder estado={c.estado} />;
   const a = c.autor;
   const avatar = <Avatar src={a.avatar} name={a.nome} size="size-10" />;
   const podeEditar = !!acoes?.meu && !!acoes.editarAte && Date.parse(acoes.editarAte) > Date.now();
-  const mostrarMenu = !!acoes?.meu;
   return (
     <div className={`flex gap-3 rounded-xl transition-colors duration-500 motion-reduce:transition-none ${destaque ? "bg-brand-soft/60" : ""} ${c.pendente ? "opacity-60" : ""}`}>
       {a.link ? (
@@ -143,7 +153,7 @@ export function ItemComentario({ c, acoes, destaque = false }: { c: ItemTela; ac
             <button type="button" onClick={acoes.onResponder} className={acaoBtn}>
               <MessageCircle className="size-4" aria-hidden /> Responder
             </button>
-            {mostrarMenu && <MenuMais podeEditar={podeEditar} onEditar={() => setEditando(true)} onApagar={() => setConfirmando(true)} />}
+            <MenuMais meu={acoes.meu} podeEditar={podeEditar} reportado={acoes.reportado} onEditar={() => setEditando(true)} onApagar={() => setConfirmando(true)} onReportar={() => setReportando(true)} />
           </div>
         )}
         {confirmando && acoes && (
@@ -163,6 +173,25 @@ export function ItemComentario({ c, acoes, destaque = false }: { c: ItemTela; ac
               Cancelar
             </button>
           </p>
+        )}
+        {agradecido && (
+          <p role="status" className="mt-1 text-[0.8rem] text-ink-soft">
+            Obrigado. A equipe vai olhar.
+          </p>
+        )}
+        {acoes && !acoes.meu && (
+          <DialogoReportar
+            aberto={reportando}
+            onFechar={() => setReportando(false)}
+            onEnviar={async (m, n) => {
+              const e = await acoes.onReportar(m, n);
+              if (!e) {
+                setReportando(false);
+                setAgradecido(true);
+              }
+              return e;
+            }}
+          />
         )}
         {erro && (
           <p role="alert" className="mt-1 text-[0.8rem] text-brand">

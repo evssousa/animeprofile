@@ -57,6 +57,8 @@ export function Comentarios({ lista, postId, url }: { lista: ListaComAgo; postId
           onResponder: () => setRespondendo({ raiz: raizId, alvo: item.id, arroba: item.autor?.username ? `@${item.autor.username} ` : "" }),
           onEditar: (t: string) => c.editar(item.id, t),
           onApagar: () => c.apagar(item.id),
+          reportado: c.reportados.has(item.id),
+          onReportar: (motivo: string, nota: string) => c.reportar(item.id, motivo, nota),
           eu: { nome: eu.nome, avatar: eu.avatar },
         }
       : undefined;

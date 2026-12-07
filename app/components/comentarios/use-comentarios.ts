@@ -53,6 +53,7 @@ export function useComentarios(postId: string, inicial: ListaInicial, ativo: boo
   const total = useMemo(() => arvore.reduce((n, r) => n + (r.estado === "ok" ? 1 : 0) + r.respostas.length, 0), [arvore]);
   const curtidos = useMemo(() => new Set(leitor?.curtidos ?? []), [leitor]);
   const editarAte = useCallback((id: string) => leitor?.meus.find((m) => m.id === id)?.editarAte ?? null, [leitor]);
+  const reportados = useMemo(() => new Set(leitor?.reportados ?? []), [leitor]);
   const meu = useCallback((id: string) => !!leitor?.meus.some((m) => m.id === id), [leitor]);
 
   /** Devolve a mensagem de erro, ou null se publicou. */
@@ -131,5 +132,12 @@ export function useComentarios(postId: string, inicial: ListaInicial, ativo: boo
     [itens],
   );
 
-  return { arvore, total, leitor, curtidos, editarAte, meu, destaque, publicar, curtir, editar, apagar };
+  const reportar = useCallback(async (id: string, motivo: string, nota: string): Promise<string | null> => {
+    const j = await chamar("reportar", { id, motivo, ...(nota.trim() ? { nota: nota.trim() } : {}) });
+    if (!j.ok) return j.erro ?? "Não foi possível enviar agora.";
+    setLeitor((l) => (l ? { ...l, reportados: [...l.reportados, id] } : l));
+    return null;
+  }, []);
+
+  return { arvore, total, leitor, curtidos, reportados, reportar, editarAte, meu, destaque, publicar, curtir, editar, apagar };
 }

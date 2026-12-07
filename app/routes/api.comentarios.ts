@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Route } from "./+types/api.comentarios";
 import { exigirUsuario } from "~/server/auth/usuario.server";
 import { hash16 } from "~/server/auth/senha.server";
-import { apagar, comentar, curtir, editar, estadoDoLeitor, type Falha } from "~/server/comentarios/escrita.server";
+import { apagar, comentar, curtir, editar, estadoDoLeitor, reportar, type Falha } from "~/server/comentarios/escrita.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
 import { clientIp } from "~/server/http.server";
 import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
@@ -27,6 +27,7 @@ const esquemas = {
   editar: z.object({ id, texto: z.string().max(5000) }),
   apagar: z.object({ id }),
   curtir: z.object({ id, ligar: z.enum(["1", "0"]) }),
+  reportar: z.object({ id, motivo: z.string().max(16), nota: z.string().max(300).optional() }),
 };
 
 export async function action({ request }: Route.ActionArgs) {
@@ -49,6 +50,10 @@ export async function action({ request }: Route.ActionArgs) {
   }
   if (intent === "apagar") {
     const r = await apagar(u.userId, d.id);
+    return r.ok ? json({ ok: true }) : falha(r);
+  }
+  if (intent === "reportar") {
+    const r = await reportar(u.userId, d.id, d.motivo, d.nota);
     return r.ok ? json({ ok: true }) : falha(r);
   }
   const r = await curtir(u.userId, d.id, d.ligar === "1");

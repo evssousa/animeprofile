@@ -1,10 +1,11 @@
-// Escrever nos comentários das matérias: comentar, editar, apagar e curtir (reportar entra na fatia 5). O usuário vem SEMPRE da sessão,
+// Escrever nos comentários das matérias: comentar, editar, apagar e curtir (e reportar). O usuário vem SEMPRE da sessão,
 // nunca do formulário. Texto simples; limites por conta e por IP (hash16, nunca o IP). docs/plano-comentarios-materias.md.
 import { createHash } from "node:crypto";
 import { exec, query, sqlDate, tx, uuidv7, iso } from "../db.server";
 import { VISIBLE } from "../content/posts.server";
 import { comentarioPorId, type ComentarioItem } from "./leitura.server";
-import { chaveTexto, conferirTexto, podeEditar, REGRAS_COMENTARIO } from "~/lib/comentarios-regras";
+import { chaveTexto, conferirTexto, MOTIVOS_COMENTARIO, podeEditar, REGRAS_COMENTARIO } from "~/lib/comentarios-regras";
+import { log } from "../admin/log.server";
 
 export type MotivoNegado = "sem_arroba" | "termos" | "email" | "exclusao" | "suspenso";
 export type PodeComentar = { ok: true } | { ok: false; motivo: MotivoNegado };
@@ -140,6 +141,36 @@ export async function curtir(userId: string, id: string, ligar: boolean): Promis
     const [n] = await query<{ likes_count: number }>("SELECT likes_count FROM post_comments WHERE id = ?", [id], conn);
     return { ok: true as const, curtiu: ligar, curtidas: Number(n?.likes_count ?? 0) };
   });
+}
+
+/**
+ * Denunciar o comentário de outra pessoa. Uma vez por conta (repetir é aceito sem efeito), até 20 por dia. Quando contas diferentes somam
+ * REGRAS_COMENTARIO.ocultarCom denúncias abertas, o comentário é ocultado sozinho até a equipe revisar (reversível em /admin/comentarios).
+ */
+export async function reportar(userId: string, id: string, motivo: string, nota?: string | null, agora = new Date()): Promise<{ ok: true; ocultado: boolean } | Falha> {
+  if (!(MOTIVOS_COMENTARIO as readonly string[]).includes(motivo)) return { ok: false, erro: "Escolha um motivo.", codigo: 400 };
+  const c = await lerComentario(id);
+  if (!c || c.deleted_at || c.hidden_at) return { ok: false, erro: "Comentário não encontrado.", codigo: 404 };
+  if (c.author_id === userId) return { ok: false, erro: "Você não pode denunciar o seu próprio comentário.", codigo: 400 };
+  const pode = await podeComentar(userId, agora);
+  if (!pode.ok) return negado(pode.motivo);
+  const [ja] = await query<{ n: number }>("SELECT COUNT(*) n FROM reports WHERE target_type = 'post_comment' AND target_id = ? AND reporter_id = ?", [id, userId]);
+  if (Number(ja?.n) > 0) return { ok: true, ocultado: false };
+  const [dia] = await query<{ n: number }>("SELECT COUNT(*) n FROM reports WHERE reporter_id = ? AND created_at >= ?", [userId, sqlDate(new Date(agora.getTime() - 24 * 3_600_000))]);
+  if (Number(dia?.n) >= REGRAS_COMENTARIO.denunciasPorDia) return { ok: false, erro: "Você já enviou muitas denúncias hoje. Tente amanhã.", codigo: 429 };
+  const ocultado = await tx(async (conn) => {
+    await exec("INSERT IGNORE INTO reports (target_type, target_id, reporter_id, reason, note) VALUES ('post_comment', ?, ?, ?, ?)", [id, userId, motivo, (nota ?? "").trim().slice(0, 300) || null], conn);
+    const [n] = await query<{ n: number }>("SELECT COUNT(DISTINCT reporter_id) n FROM reports WHERE target_type = 'post_comment' AND target_id = ? AND status = 'aberta'", [id], conn);
+    if (Number(n?.n) < REGRAS_COMENTARIO.ocultarCom) return false;
+    const r = await exec(
+      "UPDATE post_comments SET hidden_at = ?, hidden_by = 'denuncias', hidden_reason = 'Ocultado por denúncias, aguardando revisão' WHERE id = ? AND hidden_at IS NULL AND deleted_at IS NULL",
+      [sqlDate(agora), id],
+      conn,
+    );
+    return r.affected > 0;
+  });
+  if (ocultado) await log(c.author_id, "comentario_ocultar_auto", { id, postId: c.post_id }, "Ocultado por denúncias");
+  return { ok: true, ocultado };
 }
 
 export type EstadoLeitor = { pode: PodeComentar; curtidos: string[]; meus: { id: string; editarAte: string | null }[]; reportados: string[] };

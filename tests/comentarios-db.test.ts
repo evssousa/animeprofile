@@ -5,7 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { gravarAbertura } from "~/server/auth/abertura.server";
-import { apagar, comentar, curtir, editar, estadoDoLeitor, podeComentar } from "~/server/comentarios/escrita.server";
+import { apagar, comentar, curtir, editar, estadoDoLeitor, podeComentar, reportar } from "~/server/comentarios/escrita.server";
+import { apagarModeracao, descartarDenuncias, filaComentarios, numerosComentarios, ocultar, reexibir } from "~/server/comentarios/moderacao.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
 import { latestComments } from "~/server/content/posts.server";
 
@@ -168,5 +169,74 @@ describe("comentar, editar, apagar e curtir", () => {
     expect(lin.deleted_at).not.toBeNull();
     expect((await query("SELECT * FROM post_comment_likes WHERE comment_id = ?", [r.item.id])).length).toBe(0);
     expect(await curtir(b, r.item.id, true)).toMatchObject({ ok: false, codigo: 404 });
+  });
+});
+
+describe("reportar e moderação", () => {
+  it("uma denúncia por conta, não o próprio, 3 contas ocultam sozinho, e a equipe resolve com log", async () => {
+    const autor = await apta("rep_autor");
+    const [r1, r2, r3, r4] = [await apta("rep_1"), await apta("rep_2"), await apta("rep_3"), await apta("rep_4")];
+    const c = await comentar(autor, { postId: POST, texto: "Comentário bem polêmico" }, "ipRep", t0);
+    if (!c.ok) throw new Error();
+    const id = c.item.id;
+
+    expect(await reportar(autor, id, "spam")).toMatchObject({ ok: false, codigo: 400 }); // o próprio
+    expect(await reportar(r1, id, "inventado")).toMatchObject({ ok: false, codigo: 400 });
+    expect(await reportar(r1, randomUUID(), "spam")).toMatchObject({ ok: false, codigo: 404 });
+    expect(await reportar(r1, id, "ofensivo", "muito feio")).toEqual({ ok: true, ocultado: false });
+    expect(await reportar(r1, id, "ofensivo")).toEqual({ ok: true, ocultado: false }); // repetir não conta de novo
+    expect(await reportar(r2, id, "spam")).toEqual({ ok: true, ocultado: false });
+    expect((await estadoDoLeitor(r1, POST)).reportados).toContain(id);
+
+    const fila = await filaComentarios({ aba: "denunciados" });
+    const linha = fila.linhas.find((l) => l.id === id);
+    expect(linha?.denuncias.map((d) => d.motivo).sort()).toEqual(["ofensivo", "spam"]);
+    expect(linha?.denuncias.find((d) => d.motivo === "ofensivo")?.nota).toBe("muito feio");
+    expect(linha?.autor.username).toBe("rep_autor");
+    expect(linha?.materia.url).toBe(`/noticias/materia-teste#c-${id}`);
+    expect((await numerosComentarios()).denunciados).toBeGreaterThanOrEqual(1);
+
+    expect(await reportar(r3, id, "outro")).toEqual({ ok: true, ocultado: true }); // 3ª conta
+    const [oc] = await query<{ hidden_at: string | null; hidden_by: string }>("SELECT hidden_at, hidden_by FROM post_comments WHERE id = ?", [id]);
+    expect(oc.hidden_at).not.toBeNull();
+    expect(oc.hidden_by).toBe("denuncias");
+    expect((await comentariosDaMateria(POST)).raizes.find((x) => x.id === id)).toBeUndefined(); // oculto sem respostas some
+    expect(await reportar(r4, id, "spam")).toMatchObject({ ok: false, codigo: 404 }); // já oculto
+    expect((await filaComentarios({ aba: "ocultos" })).linhas.some((l) => l.id === id)).toBe(true);
+
+    // a equipe reexibe: volta, denúncias fecham como descartadas e fica no log
+    expect(await reexibir(id, "admin-1")).toEqual({ ok: true });
+    expect((await comentariosDaMateria(POST)).raizes.find((x) => x.id === id)?.estado).toBe("ok");
+    expect((await query("SELECT id FROM reports WHERE target_id = ? AND status = 'aberta'", [id])).length).toBe(0);
+    expect((await query("SELECT id FROM reports WHERE target_id = ? AND status = 'descartada'", [id])).length).toBe(3);
+
+    // ocultar exige motivo; apagar também, e não tem volta
+    expect(await ocultar(id, "  ", "admin-1")).toMatchObject({ ok: false });
+    expect(await ocultar(id, "Ofensivo", "admin-1")).toEqual({ ok: true });
+    expect(await apagarModeracao(id, "", "admin-1")).toMatchObject({ ok: false });
+    expect(await apagarModeracao(id, "Reincidente", "admin-1")).toEqual({ ok: true });
+    const [ap] = await query<{ content: string; deleted_at: string | null }>("SELECT content, deleted_at FROM post_comments WHERE id = ?", [id]);
+    expect(ap.content).toBe("");
+    expect(ap.deleted_at).not.toBeNull();
+    expect((await filaComentarios({ aba: "recentes" })).linhas.some((l) => l.id === id)).toBe(false);
+
+    const acoes = (await query<{ action: string; target_user_id: string }>("SELECT action, target_user_id FROM admin_log WHERE action LIKE 'comentario_%' ORDER BY id")).map((a) => a.action);
+    expect(acoes).toEqual(["comentario_ocultar_auto", "comentario_reexibir", "comentario_ocultar", "comentario_apagar"]);
+  });
+
+  it("descartar denúncias de um comentário oculto por elas devolve o comentário; limite de 20 por dia", async () => {
+    const autor = await apta("rep2_autor");
+    const c = await comentar(autor, { postId: POST, texto: "Comentário que será denunciado" }, "ipRep2", t0);
+    if (!c.ok) throw new Error();
+    for (const n of ["rep2_a", "rep2_b", "rep2_c"]) await reportar(await apta(n), c.item.id, "spam");
+    expect((await comentariosDaMateria(POST)).raizes.find((x) => x.id === c.item.id)).toBeUndefined();
+    expect(await descartarDenuncias(c.item.id, "admin-1")).toEqual({ ok: true });
+    expect((await comentariosDaMateria(POST)).raizes.find((x) => x.id === c.item.id)?.estado).toBe("ok");
+    expect(await descartarDenuncias(c.item.id, "admin-1")).toMatchObject({ ok: false }); // nada aberto
+
+    const chato = await apta("rep2_chato");
+    const alvo = await comentario(autor, "alvo", "2026-12-01 10:00:00");
+    for (let i = 0; i < 20; i++) await exec("INSERT INTO reports (target_type, target_id, reporter_id, reason) VALUES ('quarto', ?, ?, 'outro')", [String(i), chato]);
+    expect(await reportar(chato, alvo, "spam")).toMatchObject({ ok: false, codigo: 429 });
   });
 });

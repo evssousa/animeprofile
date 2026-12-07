@@ -26,12 +26,14 @@ export async function contadoresBarraPainel(papeis: readonly string[]): Promise<
   const denuncias = await contar("SELECT COUNT(*) AS n FROM reports WHERE status = 'aberta'");
   if (denuncias > 0) valor["/admin/denuncias"] = { tipo: "acao", n: denuncias, texto: `${denuncias} abertas` };
   if (admin) {
-    const [rascunhos, fontes, tarefas, emails] = await Promise.all([
+    const [rascunhos, fontes, tarefas, emails, comentarios] = await Promise.all([
       contar("SELECT COUNT(*) AS n FROM posts WHERE origin = 'robo' AND status = 'draft'"),
       contar("SELECT COUNT(*) AS n FROM ai_news_sources WHERE active = 1 AND fail_streak >= 3"),
       contar("SELECT COUNT(DISTINCT job) AS n FROM cron_runs WHERE status = 'error' AND started_at > UTC_TIMESTAMP(3) - INTERVAL 24 HOUR"),
       contar("SELECT COUNT(*) AS n FROM email_log WHERE status = 'falhou' AND created_at > UTC_TIMESTAMP(3) - INTERVAL 24 HOUR"),
+      contar("SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE target_type = 'post_comment' AND status = 'aberta'"),
     ]);
+    if (comentarios > 0) valor["/admin/comentarios"] = { tipo: "acao", n: comentarios, texto: `${comentarios} denunciados` };
     if (fontes > 0) valor["/admin/ai-news"] = { tipo: "alerta", texto: `${fontes} fontes com falha` };
     else if (rascunhos > 0) valor["/admin/ai-news"] = { tipo: "neutro", n: rascunhos, texto: `${rascunhos} rascunhos para revisar` };
     if (tarefas > 0) valor["/admin/agendamentos"] = { tipo: "alerta", texto: "tarefa com erro nas últimas 24 h" };
