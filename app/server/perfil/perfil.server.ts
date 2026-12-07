@@ -39,8 +39,10 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
       WHERE p.username = ? LIMIT 1`,
     [username],
   );
-  // Só aparece quem poderia entrar agora (fechado: ninguém; lista: os liberados; todos: as contas ativas).
-  if (!p || !podeEntrar(p, await lerAbertura()).ok) return null;
+  // Só aparece quem poderia entrar agora; a conta da equipe (papel admin) aparece sempre, para o dono ver o perfil antes de abrir o site.
+  if (!p) return null;
+  const [papel] = await query<{ n: number }>("SELECT COUNT(*) n FROM user_roles WHERE user_id = ? AND role = 'admin'", [p.id]);
+  if (!Number(papel?.n) && !podeEntrar(p, await lerAbertura()).ok) return null;
   const [soc] = await query<{ seguidores: number; seguindo: number }>(
     "SELECT (SELECT COUNT(*) FROM user_follows WHERE following_id = ?) AS seguidores, (SELECT COUNT(*) FROM user_follows WHERE follower_id = ?) AS seguindo",
     [p.id, p.id],

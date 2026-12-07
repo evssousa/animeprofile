@@ -777,3 +777,9 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - Página única `/u/:username` com faixa do dono no cliente; sem migration. Visual aproximado do `animeprofile-old` (selo Nv. na foto, bio no cabeçalho, figurinha na capa, Top animes).
 - Fixar figurinha usa `POST /api/eu/pacotes` (`acao: "fixar"`), não a rota da coleção, para reaproveitar origem, JSON e recarga; trava de linha mantém o limite de 6.
 - Saldos, XP exato e sequência ficam só na faixa do dono; nunca no loader público (teste `perfil-sem-sessao`).
+
+## 2026-12-06: o admin também é uma conta de usuário
+
+- O admin das variáveis (`ADMIN_*`) ganha uma conta de verdade no banco (`app/server/auth/conta-admin.server.ts`): reaproveita a que tem o `ADMIN_EMAIL` (ex.: importada) ou cria uma, com @ `ADMIN_USERNAME` (padrão `animeprofile`), carteira, papel admin, liberada e com termos aceitos.
+- `getViewer` e `obterUsuarioLogado` devolvem essa conta para o admin, então perfil, check-in, pacotes, coleção, notificações, quarto e blog funcionam para ele mesmo com o site **fechado** (é onde o dono testa tudo antes de liberar as contas).
+- O perfil de quem tem papel admin aparece mesmo com a abertura "fechado" (o dono precisa ver o próprio perfil); as outras contas continuam escondidas.

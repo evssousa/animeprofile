@@ -5,13 +5,19 @@ import { isAdmin } from "../admin/auth.server";
 import type { Papel } from "~/lib/papeis";
 import { sameOrigin } from "../http.server";
 import { hasDatabase } from "../db.server";
+import { contaDoAdmin } from "./conta-admin.server";
 import { lerSessao } from "./sessao.server";
 
 export type { Papel };
 export type Viewer = { id: string; nome: string; inicial: string; papeis: Papel[]; username?: string | null; avatar?: string | null };
 
 export async function getViewer(request: Request): Promise<Viewer | null> {
-  if (await isAdmin(request)) return { id: "admin", nome: "Administrador", inicial: "A", papeis: ["admin"] };
+  if (await isAdmin(request)) {
+    // Com banco, o admin é também uma conta de verdade (perfil, carteira, coleção); sem banco, só o painel.
+    const a = await contaDoAdmin();
+    if (a) return { id: a.userId, nome: a.nome, inicial: (a.nome.trim()[0] ?? "A").toUpperCase(), papeis: ["admin"], username: a.username, avatar: a.avatar };
+    return { id: "admin", nome: "Administrador", inicial: "A", papeis: ["admin"] };
+  }
   if (!hasDatabase()) return null;
   try {
     const s = await lerSessao(request);
