@@ -68,3 +68,23 @@ describe("editar perfil", () => {
     expect(await conferirUsername(id, "a")).toMatchObject({ ok: false });
   });
 });
+
+describe("redes e animes favoritos", () => {
+  it("grava redes e a lista de animes; mantém o que já tinha e ignora id inexistente", async () => {
+    const id = await conta("gabi");
+    await exec("INSERT INTO anime_catalog (anilist_id, title, is_adult) VALUES (1, 'Cowboy Bebop', 0), (2, 'Frieren', 0)");
+    await exec("INSERT INTO anime_favorites (user_id, anime_id, title, pinned_position) VALUES (?, 99, 'Importado antigo', 1)", [id]);
+    const r = await salvarPerfil(id, { ...dados, nome: "Gabi", username: "gabi", redes: [{ rede: "instagram", usuario: "@gabi.ap" }], animes: [2, 99, 1, 777] });
+    expect(r).toEqual({ ok: true });
+    const meu = await meuPerfil(id);
+    expect(meu?.animes.map((a) => [a.id, a.titulo])).toEqual([[2, "Frieren"], [99, "Importado antigo"], [1, "Cowboy Bebop"]]);
+    expect(meu?.redes).toEqual([{ rede: "instagram", usuario: "gabi.ap" }]);
+    const pub = await perfilPublico("gabi");
+    expect(pub?.redes[0]).toMatchObject({ nome: "Instagram", url: "https://instagram.com/gabi.ap" });
+    expect(pub?.animes.map((a) => a.id)).toEqual([2, 99, 1]);
+  });
+  it("rede inválida recusa sem mexer nos animes", async () => {
+    const id = await conta("hugo");
+    expect(await salvarPerfil(id, { ...dados, nome: "Hugo", username: "hugo", redes: [{ rede: "x", usuario: "https://x.com/a" }], animes: [] })).toMatchObject({ ok: false, campo: "redes" });
+  });
+});

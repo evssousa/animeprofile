@@ -1,7 +1,7 @@
 // Editar perfil e conta (/configuracoes?aba=perfil|conta|privacidade). Só para quem está logado. Foto e capa vão por /configuracoes/foto.
 import { useEffect, useState } from "react";
 import { data, Form, Link, redirect, useBlocker, useNavigation, useSearchParams } from "react-router";
-import { CalendarDays, Download, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound } from "lucide-react";
+import { CalendarDays, Crown, Download, Link2, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound } from "lucide-react";
 import type { Route } from "./+types/configuracoes";
 import { PageHeader } from "~/components/PageHeader";
 import { Pagina } from "~/components/layout/Pagina";
@@ -9,10 +9,15 @@ import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { BarraSalvar } from "~/components/conta/BarraSalvar";
 import { CampoUsername } from "~/components/conta/CampoUsername";
 import { EditorMarkdown } from "~/components/conta/EditorMarkdown";
+import { RedesLinks } from "~/components/conta/RedesLinks";
+import { TopAnimes, type AnimeFav } from "~/components/conta/TopAnimes";
 import { PreviaPerfil } from "~/components/conta/PreviaPerfil";
 import { Secao } from "~/components/conta/Secao";
 import { Interruptor } from "~/components/Interruptor";
 import { Notice, PasswordField, SubmitButton, TextField } from "~/components/form";
+import { useSistemas } from "~/components/layout/UserMenu";
+import { Img } from "~/components/stickers";
+import { limparUsuario, type LinkRede } from "~/lib/perfil/redes";
 import { diaEMes, GENEROS, LIMITES, rotuloGenero } from "~/lib/perfil/validar";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { enviarLinkSenha } from "~/server/auth/emails.server";
@@ -57,6 +62,8 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
       genero: String(f.get("genero") ?? ""),
       aniversario: String(f.get("aniversario") ?? ""),
       mostrarAniversario: f.get("mostrarAniversario") === "1",
+      redes: lerJson(f.get("redes")),
+      animes: lerJson(f.get("animes")),
     });
     return r.ok ? { intent, ok: true } : { intent, ok: false, campo: r.campo, erro: r.erro };
   }
@@ -79,6 +86,13 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
   return { intent, ok: false, erro: "Ação desconhecida." };
 }
 
+function lerJson(v: FormDataEntryValue | null): never | undefined {
+  try {
+    return typeof v === "string" && v ? JSON.parse(v) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 type Perfil = Route.ComponentProps["loaderData"]["p"];
 
 const norm = {
@@ -93,12 +107,13 @@ const inputCls = select;
 function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
   const nav = useNavigation();
   const salvando = nav.state === "submitting" && nav.formData?.get("intent") === "perfil";
-  const inicial = () => ({ nome: p.nome, username: p.username ?? "", bio: p.bio, sobre: p.sobre, local: p.local, genero: p.genero, aniversario: p.aniversario, mostrar: p.mostrarAniversario });
+  const inicial = () => ({ nome: p.nome, username: p.username ?? "", bio: p.bio, sobre: p.sobre, local: p.local, genero: p.genero, aniversario: p.aniversario, mostrar: p.mostrarAniversario, redes: p.redes as LinkRede[], animes: p.animes as AnimeFav[] });
   const [v, setV] = useState(inicial);
   const ini = inicial();
   const mudou =
     norm.nome(v.nome) !== norm.nome(ini.nome) || norm.username(v.username) !== norm.username(ini.username) || norm.texto(v.bio) !== norm.texto(ini.bio) || norm.texto(v.sobre) !== norm.texto(ini.sobre) ||
-    norm.local(v.local) !== norm.local(ini.local) || v.genero !== ini.genero || v.aniversario !== ini.aniversario || (!!v.aniversario && v.mostrar !== ini.mostrar);
+    norm.local(v.local) !== norm.local(ini.local) || v.genero !== ini.genero || v.aniversario !== ini.aniversario || (!!v.aniversario && v.mostrar !== ini.mostrar) ||
+    JSON.stringify(v.animes.map((a) => a.id)) !== JSON.stringify(ini.animes.map((a) => a.id)) || JSON.stringify(v.redes.filter((x) => x.usuario.trim()).map((x) => ({ ...x, usuario: limparUsuario(x.usuario) }))) !== JSON.stringify(ini.redes);
   // Depois de salvar e recarregar, o servidor manda os valores já normalizados.
   useEffect(() => {
     if (!mudou) setV(inicial());
@@ -122,6 +137,7 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
   const erroDe = (campo: string) => (r?.intent === "perfil" && !r.ok && r.campo === campo ? r.erro : undefined);
   const hoje = new Date().toISOString().slice(0, 10);
   const contBio = v.bio.length;
+  const figurinhasAbertas = useSistemas()("figurinhas").visivel;
   return (
     <Form method="post" className="grid gap-6 lg:grid-cols-3">
       <input type="hidden" name="intent" value="perfil" />
@@ -177,6 +193,26 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
           <input type="hidden" name="mostrarAniversario" value={v.mostrar && v.aniversario ? "1" : "0"} />
           <Interruptor ligado={v.mostrar && !!v.aniversario} disabled={!v.aniversario} rotulo="Mostrar dia e mês no perfil" onMudar={set("mostrar")} />
         </Secao>
+        <Secao id="top-animes" titulo="Top animes" descricao="Os 5 primeiros formam o Top 5 do seu perfil. Os outros aparecem em “Outros favoritos”." icone={Crown}>
+          <input type="hidden" name="animes" value={JSON.stringify(v.animes.map((a) => a.id))} />
+          <TopAnimes lista={v.animes} onChange={set("animes")} />
+          {erroDe("animes") && <p className="text-[0.9rem] font-medium text-brand">{erroDe("animes")}</p>}
+        </Secao>
+        <Secao id="redes" titulo="Redes e links" descricao={`Até 5. Digite só o usuário; nós montamos o link.`} icone={Link2}>
+          <input type="hidden" name="redes" value={JSON.stringify(v.redes)} />
+          <RedesLinks lista={v.redes} onChange={set("redes")} erro={erroDe("redes")} />
+        </Secao>
+        {figurinhasAbertas && (
+          <Secao id="vitrine" titulo="Vitrine de figurinhas" descricao="As figurinhas que você fixou aparecem no seu perfil (até 6)." icone={Sparkles} aside={<Link to="/figurinhas" className="text-sm font-semibold text-link hover:underline">Escolher no álbum</Link>}>
+            {p.vitrine.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-line p-4 text-center text-sm text-ink-soft">Fixe até 6 figurinhas no diálogo da figurinha.</p>
+            ) : (
+              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {p.vitrine.map((f) => <li key={f.id}><Img src={f.thumb} name={f.nome} className="aspect-[3/4] w-full rounded-lg" /></li>)}
+              </ul>
+            )}
+          </Secao>
+        )}
         <BarraSalvar mudou={mudou} salvando={salvando} salvo={r?.intent === "perfil" && r.ok} erro={r?.intent === "perfil" && !r.ok && r.campo ? "Confira o campo destacado." : null} onDescartar={() => setV(inicial())} />
       </div>
     </Form>

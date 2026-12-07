@@ -6,6 +6,7 @@ import { chaveUsername, motivoUsernameInvalido } from "~/lib/username";
 import { levelForXp } from "~/lib/nivel";
 import { LIMITE_VITRINE, ordenarVitrine } from "~/lib/perfil/vitrine";
 import { diaEMes, LIMITES, rotuloGenero, validarDetalhes } from "~/lib/perfil/validar";
+import { lerRedes, redesPublicas, validarRedes, type LinkRede } from "~/lib/perfil/redes";
 import { markdownToHtml } from "../blog/markdown.server";
 import { isImageBytes, MediaError, saveOwnMedia } from "../content/media-import.server";
 import { exec, query, tx } from "../db.server";
@@ -39,13 +40,15 @@ export type PerfilPublico = {
   vitrine: { id: string; nome: string; raridade: string; thumb: string | null; albumSlug: string | null; estrelas: number; fixada: boolean }[];
   /** Animes favoritos importados (só leitura). `link` só quando a rota /animes/:id aceita o id. */
   animes: { id: number; titulo: string; capa: string | null; posicao: number | null; link: string }[];
+  /** Redes que a pessoa mostrou; o link é montado pelo site. */
+  redes: { rede: string; nome: string; usuario: string; url: string | null }[];
   /** Foto do quarto, quando as visitas estiverem abertas (hoje sempre null). */
   quarto: { foto: string } | null;
 };
 
 export async function perfilPublico(username: string): Promise<PerfilPublico | null> {
-  const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; personal_bio: string | null; location: string | null; birthdate: string | null; show_birthday: number; gender: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
-    `SELECT p.id, p.username, p.display_name, p.bio, p.personal_bio, p.location, p.birthdate, p.show_birthday, p.gender, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, a.face_url, w.level, w.xp, w.premium_until
+  const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; personal_bio: string | null; location: string | null; birthdate: string | null; show_birthday: number; gender: string | null; links: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
+    `SELECT p.id, p.username, p.display_name, p.bio, p.personal_bio, p.location, p.birthdate, p.show_birthday, p.gender, p.links, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, a.face_url, w.level, w.xp, w.premium_until
        FROM profiles p JOIN users u ON u.id = p.id LEFT JOIN avatars a ON a.user_id = p.id LEFT JOIN wallets w ON w.user_id = p.id
       WHERE p.username = ? LIMIT 1`,
     [username],
@@ -74,7 +77,7 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
       [p.id],
     ),
     query<{ anime_id: number; title: string; cover_image: string | null; pinned_position: number | null }>(
-      "SELECT anime_id, title, cover_image, pinned_position FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT 8",
+      "SELECT anime_id, title, cover_image, pinned_position FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT 12",
       [p.id],
     ).catch(() => []),
     query<{ n: number }>("SELECT COUNT(*) n FROM sticker_catalog WHERE active = 1"),
@@ -100,6 +103,7 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     figurinhas: { total: Number(tot?.total ?? 0), catalogo: Number(cat?.n ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total), capa: a.cover_url })) },
     vitrine: vitrine.map((v) => ({ id: v.id, nome: v.name?.trim() || "Figurinha", raridade: v.rarity, thumb: v.thumb_url, albumSlug: v.slug, estrelas: v.stars, fixada: v.favorite })),
     animes: animes.map((a) => ({ id: Number(a.anime_id), titulo: a.title, capa: a.cover_image, posicao: a.pinned_position == null ? null : Number(a.pinned_position), link: `/animes/${a.anime_id}` })),
+    redes: redesPublicas(lerRedes(p.links)),
     quarto: null,
   };
 }
@@ -116,20 +120,31 @@ export async function fixarFigurinha(userId: string, stickerId: string, fixar: b
   });
 }
 
-export type MeuPerfil = { username: string | null; nome: string; bio: string; sobre: string; local: string; genero: string; aniversario: string; mostrarAniversario: boolean; nivel: number; desde: string; avatar: string | null; capa: string | null; email: string; temSenha: boolean; sessoes: number; usernameLivreEm: string | null };
+export type AnimeFav = { id: number; titulo: string; capa: string | null };
+export type MeuPerfil = { animes: AnimeFav[]; redes: LinkRede[]; vitrine: { id: string; nome: string; thumb: string | null }[]; username: string | null; nome: string; bio: string; sobre: string; local: string; genero: string; aniversario: string; mostrarAniversario: boolean; nivel: number; desde: string; avatar: string | null; capa: string | null; email: string; temSenha: boolean; sessoes: number; usernameLivreEm: string | null };
 
 const TRINTA_DIAS = 30 * 24 * 3600 * 1000;
 
 export async function meuPerfil(userId: string): Promise<MeuPerfil | null> {
-  const [r] = await query<{ username: string | null; display_name: string | null; bio: string | null; avatar_url: string | null; cover_url: string | null; email: string; senha: number; sessoes: number; username_changed_at: string | null; personal_bio: string | null; location: string | null; gender: string | null; birthdate: string | null; show_birthday: number | null; level: number | null; xp: number | null; created_at: string }>(
-    `SELECT p.username, p.display_name, p.bio, p.avatar_url, p.cover_url, p.username_changed_at, p.personal_bio, p.location, p.gender, p.birthdate, p.show_birthday, w.level, w.xp, u.created_at, u.email, u.password_hash IS NOT NULL AS senha,
+  const [r] = await query<{ username: string | null; display_name: string | null; bio: string | null; avatar_url: string | null; cover_url: string | null; email: string; senha: number; sessoes: number; username_changed_at: string | null; personal_bio: string | null; location: string | null; gender: string | null; birthdate: string | null; show_birthday: number | null; links: string | null; level: number | null; xp: number | null; created_at: string }>(
+    `SELECT p.username, p.display_name, p.bio, p.avatar_url, p.cover_url, p.username_changed_at, p.personal_bio, p.location, p.gender, p.birthdate, p.show_birthday, p.links, w.level, w.xp, u.created_at, u.email, u.password_hash IS NOT NULL AS senha,
             (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > UTC_TIMESTAMP(3)) AS sessoes
        FROM users u LEFT JOIN profiles p ON p.id = u.id LEFT JOIN wallets w ON w.user_id = u.id WHERE u.id = ?`,
     [userId],
   );
   if (!r) return null;
+  const [animes, vitrine] = await Promise.all([
+    query<{ anime_id: number; title: string; cover_image: string | null }>("SELECT anime_id, title, cover_image FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT 10", [userId]).catch(() => []),
+    query<{ id: string; name: string | null; thumb_url: string | null }>(
+      "SELECT c.id, c.name, c.thumb_url FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id WHERE us.user_id = ? AND us.count > 0 AND us.favorite = 1 ORDER BY us.first_obtained_at LIMIT 6",
+      [userId],
+    ).catch(() => []),
+  ]);
   const livre = r.username_changed_at ? Date.parse(r.username_changed_at.replace(" ", "T") + "Z") + TRINTA_DIAS : 0;
   return {
+    animes: animes.map((a) => ({ id: Number(a.anime_id), titulo: a.title, capa: a.cover_image })),
+    redes: lerRedes(r.links),
+    vitrine: vitrine.map((v) => ({ id: v.id, nome: v.name?.trim() || "Figurinha", thumb: v.thumb_url })),
     username: r.username,
     nome: r.display_name ?? "",
     bio: r.bio ?? "",
@@ -149,8 +164,8 @@ export async function meuPerfil(userId: string): Promise<MeuPerfil | null> {
   };
 }
 
-export type ResultadoSalvar = { ok: true } | { ok: false; campo: "nome" | "username" | "bio" | "sobre" | "local" | "genero" | "aniversario" | "geral"; erro: string };
-export type DadosPerfil = { nome: string; username: string; bio: string; sobre: string; local: string; genero: string; aniversario: string; mostrarAniversario: boolean };
+export type ResultadoSalvar = { ok: true } | { ok: false; campo: "nome" | "username" | "bio" | "sobre" | "local" | "genero" | "aniversario" | "redes" | "animes" | "geral"; erro: string };
+export type DadosPerfil = { nome: string; username: string; bio: string; sobre: string; local: string; genero: string; aniversario: string; mostrarAniversario: boolean; /** JSON do formulário (lista de {rede, usuario}). */ redes?: unknown; /** Ids do AniList, em ordem (até 10). */ animes?: number[] };
 
 export async function salvarPerfil(userId: string, d: DadosPerfil): Promise<ResultadoSalvar> {
   const nome = d.nome.trim().replace(/\s+/g, " ");
@@ -160,6 +175,10 @@ export async function salvarPerfil(userId: string, d: DadosPerfil): Promise<Resu
   if (bio.length > LIMITES.bio) return { ok: false, campo: "bio", erro: `A bio pode ter até ${LIMITES.bio} caracteres.` };
   const det = validarDetalhes({ sobre: d.sobre, local: d.local, genero: d.genero, aniversario: d.aniversario, mostrarAniversario: d.mostrarAniversario });
   if (!det.ok) return det;
+  const redes = validarRedes(d.redes);
+  if (!redes.ok) return { ok: false, campo: "redes", erro: redes.erro };
+  const ids = d.animes ? [...new Set(d.animes.filter((n) => Number.isInteger(n) && n > 0))] : null;
+  if (ids && ids.length > 10) return { ok: false, campo: "animes", erro: "Até 10 animes favoritos." };
   const atual = await meuPerfil(userId);
   if (!atual) return { ok: false, campo: "geral", erro: "Conta não encontrada." };
   const mudouUsername = !!username && chaveUsername(username) !== chaveUsername(atual.username ?? "");
@@ -172,9 +191,10 @@ export async function salvarPerfil(userId: string, d: DadosPerfil): Promise<Resu
     if (outro) return { ok: false, campo: "username", erro: "Esse @ já está em uso." };
   }
   await exec(
-    "INSERT INTO profiles (id, username, display_name, bio, personal_bio, location, gender, birthdate, show_birthday, edited_at) VALUES (?,?,?,?,?,?,?,?,?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), bio = VALUES(bio), personal_bio = VALUES(personal_bio), location = VALUES(location), gender = VALUES(gender), birthdate = VALUES(birthdate), show_birthday = VALUES(show_birthday), edited_at = UTC_TIMESTAMP(3)" + (mudouUsername ? ", username = VALUES(username), username_changed_at = UTC_TIMESTAMP(3)" : ""),
-    [userId, mudouUsername ? username : atual.username, nome || null, bio || null, det.valor.sobre || null, det.valor.local || null, det.valor.genero || null, det.valor.aniversario || null, det.valor.mostrarAniversario ? 1 : 0],
+    "INSERT INTO profiles (id, username, display_name, bio, personal_bio, location, gender, birthdate, show_birthday, links, edited_at) VALUES (?,?,?,?,?,?,?,?,?,?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), bio = VALUES(bio), personal_bio = VALUES(personal_bio), location = VALUES(location), gender = VALUES(gender), birthdate = VALUES(birthdate), show_birthday = VALUES(show_birthday), links = VALUES(links), edited_at = UTC_TIMESTAMP(3)" + (mudouUsername ? ", username = VALUES(username), username_changed_at = UTC_TIMESTAMP(3)" : ""),
+    [userId, mudouUsername ? username : atual.username, nome || null, bio || null, det.valor.sobre || null, det.valor.local || null, det.valor.genero || null, det.valor.aniversario || null, det.valor.mostrarAniversario ? 1 : 0, redes.valor.length ? JSON.stringify(redes.valor) : null],
   );
+  if (ids) await gravarAnimesFavoritos(userId, ids);
   return { ok: true };
 }
 
@@ -237,4 +257,26 @@ export async function conferirUsername(userId: string, bruto: string): Promise<{
   if (motivo) return { ok: false, motivo: `Não vale: ${motivo}.` };
   const [outro] = await query<{ id: string }>("SELECT id FROM profiles WHERE username = ? AND id <> ?", [username, userId]);
   return outro ? { ok: false, motivo: "Esse @ já está em uso." } : { ok: true };
+}
+
+/**
+ * Troca a lista de animes favoritos da pessoa. O que ela já tinha (inclusive os importados do site antigo) mantém título e capa;
+ * um anime novo só entra se existir no nosso catálogo, e título e capa vêm do catálogo, nunca do navegador.
+ */
+async function gravarAnimesFavoritos(userId: string, ids: number[]) {
+  const antigos = await query<{ anime_id: number; title: string; cover_image: string | null; format: string | null }>("SELECT anime_id, title, cover_image, format FROM anime_favorites WHERE user_id = ?", [userId]);
+  const mapa = new Map<number, { title: string; cover: string | null; format: string | null }>(antigos.map((a) => [Number(a.anime_id), { title: a.title, cover: a.cover_image, format: a.format }]));
+  const novos = ids.filter((id) => !mapa.has(id));
+  if (novos.length) {
+    const achados = await query<{ anilist_id: number; title: string; cover_url: string | null; format: string | null }>(`SELECT anilist_id, title, cover_url, format FROM anime_catalog WHERE is_adult = 0 AND anilist_id IN (${novos.map(() => "?").join(",")})`, novos);
+    for (const a of achados) mapa.set(Number(a.anilist_id), { title: a.title, cover: a.cover_url, format: a.format });
+  }
+  const validos = ids.filter((id) => mapa.has(id));
+  await tx(async (conn) => {
+    await exec("DELETE FROM anime_favorites WHERE user_id = ?", [userId], conn);
+    for (const [i, id] of validos.entries()) {
+      const a = mapa.get(id)!;
+      await exec("INSERT INTO anime_favorites (user_id, anime_id, title, cover_image, format, pinned_position) VALUES (?,?,?,?,?,?)", [userId, id, a.title, a.cover, a.format, i + 1], conn);
+    }
+  });
 }

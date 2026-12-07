@@ -54,6 +54,21 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, figurinha
           </div>
           <p className="text-[0.9rem] text-ink-soft lg:text-white/85 lg:drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]">@{p.username} · entrou em {mesAno(p.desde)}</p>
           {p.bio && <p className="mt-3 max-w-2xl text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-5">{p.bio}</p>}
+          {p.redes.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Redes">
+              {p.redes.map((r) => (
+                <li key={r.rede}>
+                  {r.url ? (
+                    <a href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${r.nome} de @${p.username}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[0.8rem] font-semibold hover:border-brand/40">
+                      {r.nome} <span className="text-ink-soft">{r.usuario}</span>
+                    </a>
+                  ) : (
+                    <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[0.8rem] font-semibold">{r.nome} <span className="text-ink-soft">{r.usuario}</span></span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
           <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] lg:mt-4">
             {numeros.map((n) => {
               const c = (
