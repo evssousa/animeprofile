@@ -539,14 +539,16 @@ a.anime-news-card:hover,
 :root { --altura-topo: 60px; }
 @media (min-width: 64rem) { :root { --altura-topo: 72px; } }
 
-/* Anúncios automáticos do Google que grudam no fundo da tela (âncora e tela cheia): o site só usa os espaços da página
-   (AdSlot). Isto esconde o que o Google insere por conta própria e desfaz a folga que ele põe no fim da página.
-   O definitivo é desligar em AdSense > Anúncios > Anúncios automáticos > Anúncios de âncora / de tela cheia. */
+/* Anúncios automáticos do Google (âncora, tela cheia e "em página", este último vai no fim do <body>, abaixo do rodapé): o site só
+   usa os espaços da página (AdSlot, dentro de .ap-ad-slot). Isto esconde tudo o que o Google coloca por conta própria e desfaz a folga
+   que ele põe no fim da página. O definitivo é desligar os formatos em AdSense > Anúncios > Anúncios automáticos. */
+.google-auto-placed,
 ins.adsbygoogle[data-anchor-status],
 ins.adsbygoogle[data-vignette-status],
 ins.adsbygoogle-noablate,
-.google-auto-placed.ap-anchor,
-body > ins.adsbygoogle:not([data-ad-slot]) {
+body > ins.adsbygoogle,
+body > div:has(> ins.adsbygoogle),
+body > div:has(> iframe[id^="aswift"]) {
   display: none !important;
 }
 body { padding-bottom: 0 !important; }
