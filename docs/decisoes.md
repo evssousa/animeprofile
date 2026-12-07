@@ -749,3 +749,12 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
   renderização em fração da resolução (`PIXEL`) foi desfeita e a cena fica nítida.
 - **Produção:** boneco e roupas sobem juntos (os pivôs mudam); "Atualizar kit" compara com o v1 **e** com a cópia congelada do kit de blocos.
 - **Referências só de estilo:** nenhum personagem, nome ou arte das imagens.
+
+## 2026-12-06: economia da etapa 2
+
+- **Porta única com idempotência** (`economy_ops`): repetir a chamada devolve o resultado guardado, sem pagar de novo.
+- **Valores no banco, não no código:** `economy_config` com histórico e Voltar; mudanças grandes pedem confirmação.
+- **Baú do dia sem multiplicador Premium**; prêmio do check-in com multiplicador (arredondado para baixo).
+- **Álbum completo conta só figurinhas ativas** e paga uma vez.
+- **Rubi é moeda paga:** a trilha de níveis deve dar 0, salvo decisão do dono.
+- **Valores reais do dump de 15/11 ainda não conferidos** (fatia 0.1): os padrões vêm das migrations antigas; ajustar em Custos.

@@ -108,6 +108,8 @@ permissão e grava.
   `mp:<payment_id>`). Repetir a chamada não paga duas vezes. Isso substitui as travas que o antigo fazia no banco.
 - **Mesmo cuidado em tudo que dá ou tira algo:** abrir pacote de figurinhas, resgatar missão, comprar na loja e
   ativar o Premium seguem o mesmo padrão: transação, trava e chave única.
+- **Nomes reais:** a porta única é `operacao(userId, kind, idemKey, regra, agora)` em `app/server/economia/carteira.server.ts`. A regra recebe `creditar`, `debitar`, `darSave`, `gastarSaves` e `notificar`; o extrato e a carteira são gravados no fim, na mesma transação. A configuração (`lerConfig`) é lida ANTES da transação, para não travar o pool. XP creditado paga os níveis pendentes na mesma transação.
+- **Quem usa:** check-in e baú (`checkin.server.ts`), pacotes e evolução (`stickers/pacotes.server.ts`), níveis (`niveis.server.ts`).
 - **Testes:** cada regra de dinheiro tem teste com banco de verdade, incluindo duas chamadas ao mesmo tempo.
 
 ## Tempo real sem conexão permanente

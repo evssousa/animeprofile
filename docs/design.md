@@ -59,6 +59,13 @@ item de 40 px (44 px na gaveta), ícone de 20 px, ativo em `brand-soft` com barr
 - **Site:** Coleção antes de Recompensas. Menu do usuário em blocos (Seu espaço, Conta, Loja; Administração com selo "Equipe"
   no alto); na gaveta do celular a conta é um cartão recolhível no alto.
 
+## Economia na tela (2026-12-06)
+
+- **Check-in:** `/check-in`, ciclo de 30 dias, baú do dia e marcos; o ponto no ícone do topo some depois de resgatar.
+- **Pacotes:** loja no alto de `/figurinhas`; a revelação mostra carta por carta, e as chances vêm da configuração (Custos).
+- **Sino:** painel de avisos no topo (consulta a cada 60 s com a aba visível) e a página `/notificacoes`.
+- **Painéis:** Custos, Figurinhas e Níveis no grupo Economia do `/admin`.
+
 ## Página inicial (seções, na ordem do site atual)
 
 1. Destaques em carrossel, na capa escura, com miniaturas e barra de progresso.
