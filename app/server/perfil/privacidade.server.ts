@@ -128,6 +128,8 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
     for (const t of POR_USER_ID) await conn.query(`DELETE FROM ${t} WHERE user_id = ?`, [userId]);
     await conn.query("DELETE FROM user_follows WHERE follower_id = ? OR following_id = ?", [userId, userId]);
     await conn.query("DELETE FROM blog_author_followers WHERE reader_id = ? OR author_id = ?", [userId, userId]);
+    // A matéria mostrava o autor pela cópia em post_authors: nome, @ e foto também saem dali (o slug precisa continuar único).
+    await conn.query("UPDATE post_authors SET name = 'Conta excluída', slug = CONCAT('excluido-', LEFT(id, 13)), avatar_url = NULL, bio = NULL WHERE id = ? AND kind = 'user'", [userId]);
     await conn.query("DELETE FROM chat_messages WHERE sender_id = ?", [userId]);
     await conn.query("DELETE FROM referrals WHERE referred_user_id = ? OR referrer_user_id = ?", [userId, userId]);
     await conn.query(

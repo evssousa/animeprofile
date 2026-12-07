@@ -10,6 +10,7 @@ import {
   Gift,
   MessageCircle,
   MessagesSquare,
+  MessageSquareText,
   MonitorPlay,
   PenSquare,
   Puzzle,
@@ -23,7 +24,7 @@ import {
 
 export const SISTEMA_IDS = [
   "quiz", "otaku-tv", "feed", "blog", "figurinhas", "quarto", "missoes", "ranking",
-  "mensagens", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar",
+  "mensagens", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios",
 ] as const;
 export type SistemaId = (typeof SISTEMA_IDS)[number];
 export type EstadoSistema = { admin: boolean; todos: boolean };
@@ -93,6 +94,8 @@ export const SISTEMAS: Sistema[] = [
     rotas: ["/indicacoes", "/convidar"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["checkin"], telaExiste: false, padrao: DESLIGADO },
   { id: "reportar", nome: "Reportar um problema", icone: Bug, grupo: "Seu espaço", desc: "Atalho do menu do usuário para o Contato.", conta: "nao",
     rotas: [], arquivos: [], telaExiste: true, padrao: LIGADO },
+  { id: "comentarios", nome: "Comentários", icone: MessageSquareText, grupo: "Comunidade", desc: "Comentar nas notícias e artigos. Os comentários já publicados continuam visíveis.", conta: "parte",
+    rotas: ["/api/comentarios"], arquivos: ["routes/api.comentarios.ts"], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
 ];
 
 const POR_ID = new Map<SistemaId, Sistema>(SISTEMAS.map((s) => [s.id, s]));

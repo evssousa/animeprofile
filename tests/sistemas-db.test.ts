@@ -29,9 +29,9 @@ afterAll(async () => {
 });
 
 describe("migration 031 e leitura", () => {
-  it("cria as 16 linhas iguais aos padrões do catálogo", async () => {
+  it("cria as 17 linhas iguais aos padrões do catálogo", async () => {
     const rows = await query<{ name: string; value: unknown }>("SELECT name, value FROM system_config WHERE name LIKE 'sistema.%'");
-    expect(rows).toHaveLength(16);
+    expect(rows).toHaveLength(17);
     const estados = await lerSistemas();
     for (const s of SISTEMAS) expect([s.id, estados[s.id]]).toEqual([s.id, s.padrao]);
   });

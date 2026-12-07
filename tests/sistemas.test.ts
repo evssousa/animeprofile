@@ -16,10 +16,10 @@ import {
 } from "~/lib/sistemas";
 
 describe("catálogo", () => {
-  it("16 sistemas com ids únicos, na ordem de SISTEMA_IDS", () => {
-    expect(SISTEMAS).toHaveLength(16);
+  it("17 sistemas com ids únicos, na ordem de SISTEMA_IDS", () => {
+    expect(SISTEMAS).toHaveLength(17);
     expect(SISTEMAS.map((s) => s.id)).toEqual([...SISTEMA_IDS]);
-    expect(new Set(SISTEMAS.map((s) => s.id)).size).toBe(16);
+    expect(new Set(SISTEMAS.map((s) => s.id)).size).toBe(17);
   });
 
   it("rotas sem sobreposição entre sistemas", () => {
@@ -34,7 +34,7 @@ describe("catálogo", () => {
       ["/admin/blog", null], ["/admin", null], ["/contato", null], ["/u/ana", "perfil"], ["/conquistas", "missoes"],
       ["/", null], ["/noticias", null], ["/quarto/avatar", "quarto"], ["/api/eu/colecao", "figurinhas"], ["/api/eu", null],
       ["/api/salvar", "salvos"], ["/api/blog/leitor", "blog"], ["/check-in/", "checkin"], ["/configuracoes?aba=privacidade", null],
-      ["/api/public/payments/webhook", null], ["/notificacoes", null],
+      ["/api/public/payments/webhook", null], ["/notificacoes", null], ["/api/comentarios", "comentarios"], ["/noticias/x", null],
     ];
     for (const [p, id] of casos) expect([p, sistemaDaRota(p)]).toEqual([p, id]);
   });
@@ -73,7 +73,8 @@ describe("catálogo", () => {
 
   it("padrões: o que está no ar fica ligado; o que não existe, desligado", () => {
     const p = padroes();
-    for (const s of SISTEMAS) expect(p[s.id].todos).toBe(s.telaExiste);
+    for (const s of SISTEMAS) if (!s.telaExiste) expect(p[s.id].todos).toBe(false);
+    expect(p.comentarios).toEqual({ admin: false, todos: false }); // nasce desligado até o dono abrir
     expect(padroesPublicos()).not.toContain("feed");
     expect(padroesPublicos()).toContain("blog");
   });

@@ -2,6 +2,21 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-07 — Comentários das matérias abertos: planejado
+
+Detalhes em [plano-comentarios-materias.md](plano-comentarios-materias.md). Decisões do planejador (as 6 do dono estão no fim do plano):
+- **Sistema novo "Comentários"** (grupo Comunidade, requer Meu Perfil), **nasce desligado**; desligado, só a escrita some (API 404) e a matéria
+  continua com os comentários antigos. **Por quê:** regra dos sistemas; abrir aos poucos sem mexer no que o público vê.
+- **Migration 034** fica com os comentários; as "visitas ao perfil" (antes citadas como 034) vão para o próximo número livre. **Por quê:** visitas
+  estão adiadas e sem aprovação.
+- **Autor lido ao vivo** de `users`/`profiles`/`wallets`, com `post_authors` só de reserva; comentários novos não gravam em `post_authors`.
+  **Por quê:** a cópia em `post_authors` mostrava nome e foto de conta excluída (achado) e tem `slug` único que pode colidir.
+- **Importador só apaga `origin = 'old'`.** **Por quê:** `applySnapshot` apagava todos os comentários (achado), o que apagaria os novos.
+- **Texto simples, 2 a 1.000 caracteres, respostas de 1 nível, mais novo em cima, editar até 15 min, apagar lógico (texto esvaziado).**
+  **Por quê:** sem HTML não há XSS; 15 min corrige digitação sem reescrever conversa já respondida; com 3 visíveis o novo precisa ficar em cima.
+- **HTML da matéria igual para todos**; escrita, curtidas e estado da pessoa desenhados no navegador pela `/api/comentarios` (já `no-store`).
+  **Por quê:** manter o cache público da CDN.
+
 ## 2026-12-07 — Editar perfil e contêiner único: feito (o dono mandou seguir as recomendadas)
 
 Decididas: ideias I1 a I5 (Top animes, redes, vitrine, @ disponível, aviso ao sair sem salvar) **entram**; home no contêiner padrão; sem botão de imagem no Sobre mim (as
@@ -49,7 +64,7 @@ Detalhes em [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md). 
 um interruptor para o admin (ver enquanto desenvolve) e outro para os demais. Propostas (o dono pode mudar pelas 6 perguntas):
 - **Estado em `system_config`, uma linha `sistema.<id>` por sistema** (migration 031 só semeia). **Por quê:** tabela e padrão já existem
   (`contas.abertura`); gravação atômica e `updated_at` por sistema; quem mudou e quando vai para o `admin_log`.
-- **Catálogo único `app/lib/sistemas.ts`** (16 sistemas: rotas, arquivos com portão, sitemaps, dependências, padrão); menus marcam
+- **Catálogo único `app/lib/sistemas.ts`** (17 sistemas: rotas, arquivos com portão, sitemaps, dependências, padrão); menus marcam
   `sistema` e um teste confere tudo contra o catálogo e a migration. **Por quê:** menus, páginas, painel e SEO lendo do mesmo lugar.
 - **"Para todos" inclui o admin** (efetivo do admin = admin OU todos). **Por quê:** não faz sentido o admin não ver o que todos veem.
 - **Independente da chave do login**, que continua em `/admin/users`. **Por quê:** sistema diz o que existe; a chave diz quem tem sessão.

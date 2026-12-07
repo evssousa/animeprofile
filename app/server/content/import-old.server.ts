@@ -158,13 +158,12 @@ export async function applySnapshot(s: OldSnapshot) {
     }
     await replaceLinks(conn, "post_categories", "category_id", s.post_categories.filter((r) => postIds.has(r.post_id)).map((r) => ({ post_id: r.post_id, id: r.category_id })));
     await replaceLinks(conn, "post_tags", "tag_id", s.post_tags.filter((r) => postIds.has(r.post_id)).map((r) => ({ post_id: r.post_id, id: r.tag_id })));
-    // Comentários: por enquanto todos vêm do site antigo, então o retrato manda (o que saiu de lá sai daqui).
-    // Quando o site novo aceitar comentários, esta parte passa a apagar só os que vieram do site antigo.
+    // Comentários: o retrato do site antigo manda só nos que vieram de lá (origin = 'old'); os escritos aqui nunca são apagados.
     const knownAuthors = new Set(authors.map((a) => a.id));
     const commentRows = comments
       .filter((c) => postIds.has(c.post_id) && knownAuthors.has(c.author_id) && c.content?.trim())
       .map((c) => ({ id: c.id, post_id: c.post_id, author_id: c.author_id, parent_id: c.parent_id, content: c.content.trim().slice(0, 5000), created_at: toSqlDate(c.created_at) }));
-    await conn.query("DELETE FROM post_comments");
+    await conn.query("DELETE FROM post_comments WHERE origin = 'old'");
     await upsert(conn, "post_comments", commentRows, ["id"]);
     await conn.query("DELETE FROM tag_redirects");
     await upsert(conn, "tag_redirects", s.tag_redirects, ["old_slug"]);

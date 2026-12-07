@@ -48,6 +48,7 @@ export default [
   route("blog/u/:username/rss.xml", "routes/blog-feeds.ts", { id: "blog-rss-autor" }),
   route("blog/u/:username", "routes/blog-author.tsx"),
   route("api/blog/leitor", "routes/api.blog-leitor.ts"),
+  route("api/comentarios", "routes/api.comentarios.ts"),
   route("blog/imagem", "routes/blog-imagem.ts"),
   route("blog/editor", "routes/blog-editor.tsx"),
   route("blog/dashboard", "routes/blog-dashboard.tsx"),

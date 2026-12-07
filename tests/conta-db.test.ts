@@ -150,6 +150,7 @@ describe("excluir a conta", () => {
   it("só anonimiza quem venceu o prazo; depois não sobra e-mail, nome, @ nem foto, e o extrato fica", async () => {
     const id = await comPerfil("ex3@example.com", "ex3");
     const outro = await comPerfil("ex4@example.com", "ex4");
+    await exec("INSERT INTO post_authors (id, kind, slug, name, avatar_url) VALUES (?, 'user', 'ex3', 'Nome Real', 'https://x/a.png')", [id]);
     await pedirExclusao(id, "senha-boa-123", "EXCLUIR");
     await pedirExclusao(outro, "senha-boa-123", "EXCLUIR");
     expect(await anonimizarVencidas()).toEqual({ anonimizadas: 0, falhas: 0 });
@@ -159,6 +160,10 @@ describe("excluir a conta", () => {
     expect(u).toMatchObject({ email: `excluido-${id}@invalid.local`, status: "excluido", password_hash: null });
     const [p] = await query<Record<string, unknown>>("SELECT username, display_name, bio, personal_bio, location, avatar_url, birthdate FROM profiles WHERE id = ?", [id]);
     expect(p).toMatchObject({ username: null, display_name: "Conta excluída", bio: null, personal_bio: null, location: null, avatar_url: null, birthdate: null });
+    // a cópia do autor (usada nos comentários das matérias) também perde nome, @ e foto
+    const [a] = await query<{ name: string; slug: string; avatar_url: string | null }>("SELECT name, slug, avatar_url FROM post_authors WHERE id = ?", [id]);
+    expect(a).toMatchObject({ name: "Conta excluída", avatar_url: null });
+    expect(a.slug).toMatch(/^excluido-/);
     expect((await query("SELECT * FROM wallet_ledger WHERE user_id = ?", [id])).length).toBe(1);
     expect((await query("SELECT * FROM user_consents WHERE user_id = ?", [id])).length).toBeGreaterThan(0);
     // o outro pedido continua pendente e intacto
