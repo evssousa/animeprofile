@@ -133,7 +133,14 @@ export default function Post({ loaderData }: Route.ComponentProps) {
   const section = post.type === "news" ? { label: "Notícias", to: "/noticias?tipo=noticias" } : { label: "Artigos", to: "/artigos" };
   return (
     <article>
-      <header className="relative mx-auto max-w-[1328px] px-4 pt-6 pb-4 sm:px-8 sm:pt-8 lg:px-14">
+      <header className="relative isolate overflow-hidden border-b border-line">
+        {post.image && (
+          <>
+            <img src={post.image} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 -z-20 size-full object-cover ${isWideImage(post) ? "opacity-70" : "scale-110 opacity-60 blur-2xl"}`} />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-paper via-paper/80 to-paper/30" />
+          </>
+        )}
+        <div className="mx-auto max-w-[1328px] px-4 pt-6 pb-8 sm:px-8 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-16">
         <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           <Link to="/" className="inline-flex min-h-11 items-center hover:text-ink">
             Início
@@ -166,6 +173,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
           )}
           <time dateTime={post.publishedAt ?? undefined}>{formatDateTime(post.publishedAt)}</time>
           <span>{readingLabel(post.readingMinutes)}</span>
+        </div>
         </div>
       </header>
 

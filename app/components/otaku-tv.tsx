@@ -62,7 +62,7 @@ const metaOf = (item: TvItem) => (item.date ? `${item.badge} · ${formatDate(ite
 /** O palco escuro do topo (modo cinema): cabeçalho, abas, player e fila. */
 export function Stage({ children }: { children: ReactNode }) {
   return (
-    <section aria-labelledby="otaku-tv-titulo" className="relative overflow-hidden rounded-b-3xl bg-night text-night-ink shadow-[0_24px_50px_rgba(60,20,20,.16)] sm:rounded-b-[28px]">
+    <section aria-labelledby="otaku-tv-titulo" className="relative mx-3 mt-4 overflow-hidden rounded-3xl border border-line bg-night text-night-ink shadow-card sm:mx-4 lg:mx-10 lg:mt-6">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(620px_320px_at_85%_0%,rgba(194,53,43,.38),rgba(13,13,13,0)_70%)]" />
       <div className="relative mx-auto max-w-[1328px] px-4 pt-5 pb-7 sm:px-8 lg:px-14 lg:pt-7 lg:pb-10">{children}</div>
     </section>
@@ -74,11 +74,11 @@ export function StageHead({ search }: { search: ReactNode }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="inline-flex items-center gap-1.5 text-[0.82rem] font-bold text-glow">
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.22em] text-glow uppercase">
           <MonitorPlay className="size-3.5" aria-hidden /> Otaku TV
         </p>
-        <h1 id="otaku-tv-titulo" className="mt-1 text-[1.6rem] leading-tight font-extrabold tracking-[-0.03em] sm:text-[2rem]">
-          Vídeos de anime
+        <h1 id="otaku-tv-titulo" className="mt-1 font-display text-2xl leading-tight font-bold md:text-3xl">
+          Vídeos de <span className="text-gradient-brand">anime</span>
         </h1>
       </div>
       {search}
@@ -211,7 +211,7 @@ export function PlayerSkeleton({ text }: { text: string }) {
   );
 }
 
-const btnSecondary = "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] bg-white/10 px-3 font-semibold text-white hover:bg-white/[.18]";
+const btnSecondary = "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-white/10 px-3 font-semibold text-white hover:bg-white/[.18]";
 
 /** Título, resumo e botões do vídeo. `shareUrl`: o endereço para copiar/compartilhar (sem ele, esses dois botões somem). */
 export function Info({ item, shareUrl }: { item: TvItem; shareUrl: string | null }) {
@@ -231,11 +231,11 @@ export function Info({ item, shareUrl }: { item: TvItem; shareUrl: string | null
   return (
     <div className="mt-4">
       <p className="text-[0.8rem] font-bold tracking-[0.08em] text-glow uppercase">{metaOf(item)}</p>
-      <h2 className="mt-1.5 line-clamp-3 text-[1.2rem] leading-tight font-extrabold tracking-[-0.02em] sm:text-[1.5rem]">{item.title}</h2>
+      <h2 className="mt-1.5 line-clamp-3 font-display text-xl leading-tight font-bold sm:text-2xl">{item.title}</h2>
       {item.excerpt && <p className="mt-2 line-clamp-2 max-w-[70ch] text-white/70">{item.excerpt}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         {primary && (
-          <Link to={primary.to} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-brand px-4 font-bold text-brand-ink hover:brightness-110 sm:w-auto">
+          <Link to={primary.to} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-brand px-5 font-semibold shadow-glow hover:opacity-90 sm:w-auto">
             <primary.icon className="size-4" aria-hidden />
             {primary.label}
           </Link>
@@ -421,14 +421,14 @@ export function Shelf({
   };
   const arrow = "hidden size-9 place-items-center rounded-full border border-line bg-surface hover:bg-sunken md:grid";
   return (
-    <section aria-labelledby={id} className="rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby={id} className="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand dark:text-glow">
             <Icon className="size-[18px]" aria-hidden />
           </span>
           <div className="min-w-0">
-            <h3 id={id} className="text-[1.15rem] font-extrabold">
+            <h3 id={id} className="font-display text-lg font-bold">
               {title}
             </h3>
             <p className="text-[0.85rem] text-ink-soft">{tagline}</p>
@@ -522,7 +522,7 @@ export function TypeSwitch({ value, onChange }: { value: "ALL" | "OP" | "ED"; on
           type="button"
           aria-pressed={value === t}
           onClick={() => onChange(t)}
-          className={`h-9 rounded-full px-3.5 text-[0.85rem] font-semibold ${value === t ? "bg-brand text-brand-ink" : "text-white/70 hover:text-white"}`}
+          className={`h-9 rounded-full px-3.5 text-[0.85rem] font-semibold ${value === t ? "bg-gradient-brand shadow-glow" : "text-white/70 hover:text-white"}`}
         >
           {t === "ALL" ? "Tudo" : t === "OP" ? "Aberturas" : "Encerramentos"}
         </button>

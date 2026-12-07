@@ -166,11 +166,11 @@ function VideoPage({ data }: { data: Route.ComponentProps["loaderData"] }) {
             text={emptyText}
             action={
               q ? (
-                <Link to={tab === "materias" ? "/otaku-tv" : `/otaku-tv?tab=${tab}`} className="inline-flex h-11 items-center rounded-[10px] bg-white/10 px-4 font-semibold hover:bg-white/[.18]">
+                <Link to={tab === "materias" ? "/otaku-tv" : `/otaku-tv?tab=${tab}`} className="inline-flex h-11 items-center rounded-full bg-white/10 px-4 font-semibold hover:bg-white/[.18]">
                   Limpar busca
                 </Link>
               ) : (
-                <Link to={tab === "trailers" ? "/otaku-tv" : "/otaku-tv?tab=trailers"} className="inline-flex h-11 items-center rounded-[10px] bg-brand px-4 font-bold text-brand-ink hover:brightness-110">
+                <Link to={tab === "trailers" ? "/otaku-tv" : "/otaku-tv?tab=trailers"} className="inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 font-semibold shadow-glow hover:opacity-90">
                   {tab === "trailers" ? "Ver os vídeos das matérias" : "Ver os trailers da temporada"}
                 </Link>
               )
@@ -182,7 +182,7 @@ function VideoPage({ data }: { data: Route.ComponentProps["loaderData"] }) {
       {items.length > 0 && (
         <div className="mx-auto max-w-[1328px] px-4 py-8 sm:px-8 lg:px-14 lg:py-10">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="lista" className="scroll-mt-24 text-[1.35rem] font-extrabold tracking-[-0.025em] sm:text-[1.6rem]">
+            <h2 id="lista" className="scroll-mt-24 font-display text-xl font-bold md:text-2xl">
               {title}
             </h2>
             {list && <span className="text-[0.9rem] text-ink-soft">{list.total} vídeos</span>}
@@ -237,7 +237,7 @@ function MusicPage() {
           <div className="mt-5 rounded-2xl border border-white/15 bg-white/[.04] p-5">
             <p className="font-semibold">Não consegui carregar as músicas agora.</p>
             <p className="mt-1 text-[0.9rem] text-white/70">O serviço que guarda os vídeos (AnimeThemes) está fora do ar ou lento. Isso não afeta o resto do site.</p>
-            <button type="button" onClick={t.retry} className="mt-3 inline-flex h-11 items-center rounded-[10px] bg-brand px-4 font-bold text-brand-ink hover:brightness-110">
+            <button type="button" onClick={t.retry} className="mt-3 inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 font-semibold shadow-glow hover:opacity-90">
               Tentar de novo
             </button>
           </div>
@@ -261,7 +261,7 @@ function MusicPage() {
 
       {all.length > 0 && (
         <div className="mx-auto max-w-[1328px] px-4 py-8 sm:px-8 lg:px-14 lg:py-10">
-          <h2 id="lista" className="scroll-mt-24 text-[1.35rem] font-extrabold tracking-[-0.025em] sm:text-[1.6rem]">
+          <h2 id="lista" className="scroll-mt-24 font-display text-xl font-bold md:text-2xl">
             {t.term.length >= 2 ? `Músicas de “${t.term}”` : `Aberturas e encerramentos de ${t.label}`}
           </h2>
           <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-5">
@@ -272,7 +272,7 @@ function MusicPage() {
           <AdSlot slot="list" className="mt-8" />
           {t.hasMore && (
             <div className="mt-10 text-center">
-              <button type="button" onClick={t.loadMore} className="rounded-[9px] border border-line bg-surface px-6 py-3 font-semibold hover:bg-sunken">
+              <button type="button" onClick={t.loadMore} className="rounded-full border border-line bg-surface px-6 py-3 font-semibold hover:bg-sunken">
                 Carregar mais
               </button>
             </div>

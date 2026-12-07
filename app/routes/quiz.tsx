@@ -84,12 +84,12 @@ export default function QuizPage({ loaderData }: Route.ComponentProps) {
   return (
     <div className="mx-auto grid max-w-[1328px] gap-8 px-4 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-14">
       <main className="flex flex-col gap-5">
-        <h1 className="text-[1.9rem] leading-tight font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">{quiz.title}</h1>
+        <h1 className="font-display text-3xl leading-tight font-bold md:text-4xl">{quiz.title}</h1>
         {shared && <p className="rounded-xl bg-brand-soft px-4 py-3 font-semibold">Alguém tirou “{shared.title}” neste quiz. E você?</p>}
         <QuizPlayer key={quiz.id} quiz={quiz} challenge={challenge} next={more[0] ?? null} />
       </main>
       <aside aria-label="Mais quizzes" className="flex flex-col gap-4 lg:sticky lg:top-[92px] lg:self-start">
-        <h2 className="text-[1.15rem] font-extrabold">Continue jogando</h2>
+        <h2 className="font-display text-xl font-bold">Continue jogando</h2>
         <div className="grid gap-4">
           {more.slice(0, 4).map((q) => (
             <QuizCard key={q.id} quiz={q} />

@@ -37,15 +37,15 @@ function FotoQuiz({ src, label, className }: { src: string; label: string; class
 
 export function QuizCard({ quiz }: { quiz: QuizCardData }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[18px] border border-line bg-surface">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-brand/40 hover:shadow-glow">
       <div className="relative">
         <SafeImg src={quiz.coverUrl} label={quiz.title} className="aspect-[16/10] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
-        <span className={`absolute top-3 left-3 rounded-full px-2.5 py-1.5 text-[0.7rem] font-bold text-white ${quiz.kind === "conhecimento" ? "bg-[#2b3fb0]" : "bg-brand"}`}>
+        <span className={`absolute top-3 left-3 rounded-full px-2.5 py-1.5 text-[0.7rem] font-bold text-white ${quiz.kind === "conhecimento" ? "bg-[#2b3fb0]" : "bg-gradient-brand"}`}>
           {QUIZ_KIND_INFO[quiz.kind].label}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="text-[1rem] leading-snug font-bold">
+        <h3 className="font-display text-base leading-snug font-bold">
           <Link to={quizPath(quiz.slug)} className="line-clamp-3 after:absolute after:inset-0 hover:underline">
             {quiz.title}
           </Link>
@@ -139,12 +139,12 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
   const url = absoluteUrl(quizPath(quiz.slug));
 
   return (
-    <div ref={topRef} className="overflow-hidden rounded-[22px] border border-line bg-surface shadow-[0_20px_40px_rgba(60,20,20,.08)]">
+    <div ref={topRef} className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
       {step === "capa" && (
         <div>
           <SafeImg src={quiz.coverUrl} label={quiz.title} className="aspect-[16/8] w-full" />
           <div className="flex flex-col items-start gap-4 p-6 sm:p-8">
-            <span className="rounded-full bg-brand-soft px-3 py-1.5 text-[0.78rem] font-bold text-brand">{QUIZ_KIND_INFO[quiz.kind].label}</span>
+            <span className="rounded-full bg-brand-soft px-3 py-1.5 text-[0.78rem] font-bold text-brand dark:text-glow">{QUIZ_KIND_INFO[quiz.kind].label}</span>
             <p className="max-w-[60ch] text-ink-soft">{quiz.description || QUIZ_KIND_INFO[quiz.kind].hint}</p>
             {challenge && (
               <p className="rounded-xl bg-brand-soft px-4 py-3 text-[0.92rem] font-semibold">
@@ -152,7 +152,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
               </p>
             )}
             <p className="text-[0.85rem] text-ink-soft">{total} perguntas{quiz.plays > 0 ? ` · ${quiz.plays.toLocaleString("pt-BR")} pessoas já fizeram` : ""}</p>
-            <button type="button" onClick={() => setStep(0)} className="w-full rounded-[10px] bg-brand px-7 py-3.5 font-extrabold text-brand-ink shadow-[0_10px_30px_rgba(194,53,43,.35)] hover:brightness-110 sm:w-auto">
+            <button type="button" onClick={() => setStep(0)} className="w-full rounded-full bg-gradient-brand px-7 py-3.5 font-semibold shadow-glow hover:opacity-90 sm:w-auto">
               Começar o quiz
             </button>
           </div>
@@ -163,13 +163,13 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
         <div className="p-6 sm:p-8">
           <div className="flex items-center gap-3">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step + 1}>
-              <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((step + 1) / total) * 100}%` }} />
+              <div className="h-full rounded-full bg-gradient-brand transition-all" style={{ width: `${((step + 1) / total) * 100}%` }} />
             </div>
             <span className="text-[0.85rem] font-semibold text-ink-soft">
               {step + 1} de {total}
             </span>
           </div>
-          <h2 className="mt-6 text-[1.35rem] leading-snug font-extrabold sm:text-[1.6rem]">{quiz.questions[step].text}</h2>
+          <h2 className="mt-6 font-display text-xl leading-snug font-bold sm:text-2xl">{quiz.questions[step].text}</h2>
           {quiz.questions[step].image && <FotoQuiz src={quiz.questions[step].image} label={quiz.questions[step].text} className="mt-5 aspect-video w-full rounded-2xl" />}
           <ul className={`mt-6 grid gap-3 ${quiz.questions[step].options.some((o) => o.image) ? "grid-cols-2 sm:grid-cols-3" : ""}`}>
             {quiz.questions[step].options.map((o) => {
@@ -181,7 +181,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
                     disabled={Boolean(picked)}
                     onClick={() => pick(o.id)}
                     aria-pressed={o.id === picked}
-                    className={`flex min-h-[52px] w-full items-center gap-3 rounded-[14px] border-2 p-4 text-left font-semibold transition-colors ${
+                    className={`flex min-h-[52px] w-full items-center gap-3 rounded-2xl border-2 p-4 text-left font-semibold transition-colors ${
                       state === "certa"
                         ? "border-[#2e9e5b] bg-[#2e9e5b]/12"
                         : state === "errada"
@@ -211,7 +211,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
           {fb?.explicacao && (
             <div className="mt-5 rounded-xl bg-sunken p-4">
               <p className="text-[0.95rem]">{fb.explicacao}</p>
-              <button type="button" onClick={() => advance(picked!, answers)} className="mt-3 w-full rounded-[9px] bg-ink px-5 py-3 font-bold text-paper sm:w-auto sm:py-2.5">
+              <button type="button" onClick={() => advance(picked!, answers)} className="mt-3 w-full rounded-full bg-ink px-6 py-3 font-semibold text-paper sm:w-auto sm:py-2.5">
                 {answers.length + 1 < total ? "Próxima pergunta" : "Ver o resultado"}
               </button>
             </div>
@@ -232,7 +232,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
           )}
           {finish && (
             <div className="flex flex-col gap-5">
-              <p className="text-[0.85rem] font-bold text-brand">{knowledge && finish.score != null ? `Você acertou ${finish.score} de ${finish.total}` : "Seu resultado"}</p>
+              <p className="text-[11px] font-bold tracking-[0.22em] text-brand uppercase dark:text-glow">{knowledge && finish.score != null ? `Você acertou ${finish.score} de ${finish.total}` : "Seu resultado"}</p>
               {/* Imagem do final: a do resultado; sem ela (ex.: faixas do quiz de conhecimento), a capa do quiz. */}
               {(finish.result.image || quiz.coverUrl) && (
                 <div className="relative w-full max-w-[520px]">
@@ -244,7 +244,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
                   )}
                 </div>
               )}
-              <h2 className="text-[1.8rem] leading-tight font-extrabold tracking-[-0.025em]">{finish.result.title}</h2>
+              <h2 className="font-display text-3xl leading-tight font-bold">{finish.result.title}</h2>
               {finish.result.description && <p className="max-w-[62ch] text-[1.02rem] leading-relaxed text-ink-soft">{finish.result.description}</p>}
               {finish.sharePct != null && <p className="text-[0.9rem] font-semibold">{finish.sharePct}% das pessoas tiveram esse resultado.</p>}
               {challenge && knowledge && finish.score != null && (
@@ -258,7 +258,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
               )}
               <ShareRow quiz={quiz} finish={finish} url={`${url}?r=${encodeURIComponent(finish.result.id)}`} />
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-[10px] border border-line px-4 py-2.5 font-semibold hover:bg-sunken">
+                <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 font-semibold hover:bg-sunken">
                   <RotateCcw className="size-4" aria-hidden /> Refazer
                 </button>
                 {knowledge && finish.score != null && (
@@ -266,13 +266,13 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
                     href={`https://wa.me/?text=${encodeURIComponent(`Acertei ${finish.score} de ${finish.total} no quiz "${quiz.title}". Consegue bater? ${url}?desafio=${finish.score}-${finish.total}&de=Um%20amigo`)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-[10px] bg-[#1f9d55] px-4 py-2.5 font-semibold text-white hover:brightness-110"
+                    className="rounded-full bg-[#1f9d55] px-5 py-2.5 font-semibold text-white hover:brightness-110"
                   >
                     Desafiar um amigo
                   </a>
                 )}
                 {next && (
-                  <Link to={quizPath(next.slug)} className="rounded-[10px] bg-brand px-4 py-2.5 font-bold text-brand-ink hover:brightness-110">
+                  <Link to={quizPath(next.slug)} className="rounded-full bg-gradient-brand px-5 py-2.5 font-semibold shadow-glow hover:opacity-90">
                     Próximo quiz
                   </Link>
                 )}

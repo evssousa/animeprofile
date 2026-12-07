@@ -61,7 +61,7 @@ export default function QuizList({ loaderData }: Route.ComponentProps) {
                 key={t.label}
                 to={href(t.k, order)}
                 aria-current={t.k === kind ? "page" : undefined}
-                className={`rounded-full px-4 py-2 text-[0.88rem] font-semibold ${t.k === kind ? "bg-ink text-paper" : "border border-line bg-surface hover:bg-sunken"}`}
+                className={`rounded-full px-5 py-2 text-sm font-bold transition-all ${t.k === kind ? "bg-gradient-brand shadow-glow" : "border border-line bg-surface text-ink-soft hover:border-brand/40"}`}
               >
                 {t.label} <span className="opacity-60">{t.n}</span>
               </Link>
