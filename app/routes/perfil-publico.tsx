@@ -1,9 +1,10 @@
 // Perfil público (/u/:username). Não lê a sessão (cacheável); "Editar perfil" só aparece no navegador do dono.
 import { data, Link } from "react-router";
-import { ImagePlus, Pencil } from "lucide-react";
+import { Album, ImagePlus, LayoutGrid, Pencil, PenSquare } from "lucide-react";
 import type { Route } from "./+types/perfil-publico";
 import { useState } from "react";
 import { useViewer } from "~/components/layout/UserMenu";
+import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { FaixaDono } from "~/components/perfil/FaixaDono";
 import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
 import { AnimesFavoritos, BlogRecente, Colecao } from "~/components/perfil/SecoesPerfil";
@@ -16,7 +17,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   const username = params.username.toLowerCase();
   const perfil = hasDatabase() ? await perfilPublico(username) : null;
   if (!perfil) throw data("Perfil não encontrado", { status: 404 });
-  const blog = await listBlogPosts({ authorSlug: perfil.username }, 1, 3).catch(() => ({ items: [], total: 0 }));
+  const blog = await listBlogPosts({ authorSlug: perfil.username }, 1, 12).catch(() => ({ items: [], total: 0 }));
   return { perfil, posts: blog.items, totalPosts: blog.total };
 }
 
@@ -32,10 +33,18 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
   ];
 }
 
+type ChaveAba = "visao" | "album" | "blog";
+const ABAS: Aba<ChaveAba>[] = [
+  { chave: "visao", rotulo: "Visão geral", icone: LayoutGrid },
+  { chave: "album", rotulo: "Álbum", icone: Album },
+  { chave: "blog", rotulo: "Blog", icone: PenSquare },
+];
+
 export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   const { perfil: p, posts, totalPosts } = loaderData;
   const v = useViewer();
   const [comoVisitante, setComoVisitante] = useState(false);
+  const [aba, setAba] = useState<ChaveAba>("visao");
   const souDono = v.fase === "pronto" && v.username?.toLowerCase() === p.username;
   const dono = souDono && !comoVisitante;
   const editar = dono ? (
@@ -58,15 +67,28 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
         }
       />
       <FaixaDono p={p} comoVisitante={comoVisitante} onAlternar={() => setComoVisitante((c) => !c)} />
-      <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
-        <div className="space-y-6">
-          <VitrineFigurinhas itens={p.vitrine} />
-          <Colecao figurinhas={p.figurinhas} dono={dono} />
-          <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} />
-        </div>
-        <div className="space-y-6">
-          <AnimesFavoritos animes={p.animes} />
-        </div>
+      <AbasPerfil abas={ABAS} ativa={aba} onMudar={setAba} />
+      <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={0} className="focus-visible:outline-none">
+        {aba === "visao" && (
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              <AnimesFavoritos animes={p.animes} nome={p.nome} />
+              <VitrineFigurinhas itens={p.vitrine} />
+              {p.animes.length === 0 && p.vitrine.length === 0 && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
+            </div>
+            <div className="space-y-6">
+              <Colecao figurinhas={p.figurinhas} dono={dono} resumo verTudo={() => setAba("album")} />
+              {(p.animes.length > 0 || p.vitrine.length > 0) && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
+            </div>
+          </div>
+        )}
+        {aba === "album" && (
+          <div className="space-y-6">
+            <VitrineFigurinhas itens={p.vitrine} />
+            <Colecao figurinhas={p.figurinhas} dono={dono} />
+          </div>
+        )}
+        {aba === "blog" && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} />}
       </div>
     </div>
   );

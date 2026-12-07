@@ -18,10 +18,10 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa }: { p: Pe
     { rotulo: "Posts", valor: totalPosts, href: totalPosts > 0 ? `/blog/u/${p.username}` : undefined },
   ];
   return (
-    <header>
-      <div className={`relative h-[132px] overflow-hidden rounded-[18px] sm:h-[200px] lg:h-[240px] ${p.capa ? "bg-sunken" : "bg-night bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklab,var(--brand)_35%,transparent),transparent)]"}`}>
+    <header className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+      <div className={`relative h-40 overflow-hidden sm:h-48 ${p.capa ? "bg-sunken" : "bg-night bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklab,var(--brand)_35%,transparent),transparent)]"}`}>
         {p.capa && <img src={p.capa} alt="" className="size-full object-cover" />}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" aria-hidden />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 via-black/25 to-transparent" aria-hidden />
         {destaque && (
           <div className="absolute top-3 right-4 hidden w-[96px] overflow-hidden rounded-xl border-2 border-white/30 shadow-[0_8px_24px_rgba(0,0,0,.55)] md:block lg:w-[112px]" title={`Em destaque: ${destaque.nome}`}>
             <Img src={destaque.thumb} name={destaque.nome} className="aspect-[3/4] w-full" />
@@ -29,12 +29,12 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa }: { p: Pe
         )}
         {sobreCapa}
       </div>
-      <div className="relative -mt-11 flex flex-col gap-3 px-1 sm:-mt-14 sm:flex-row sm:items-end sm:gap-5 sm:px-4">
+      <div className="relative -mt-14 flex flex-col gap-4 px-4 sm:-mt-16 sm:flex-row sm:items-end sm:gap-6 sm:px-6 lg:px-8">
         <div className="relative shrink-0 self-start">
-          <div className="size-[92px] overflow-hidden rounded-full bg-brand ring-4 ring-paper sm:size-[120px]">
+          <div className="size-[104px] overflow-hidden rounded-full bg-brand shadow-lg ring-4 ring-surface sm:size-32">
             {p.avatar ? <img src={p.avatar} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-[2.4rem] font-extrabold text-brand-ink">{p.nome[0]?.toUpperCase()}</span>}
           </div>
-          <span className="absolute -right-1 -bottom-1 rounded-full bg-brand px-2.5 py-1 text-[0.75rem] font-bold text-brand-ink shadow-md ring-2 ring-paper">Nv. {p.nivel}</span>
+          <span className="absolute -right-1 -bottom-1 rounded-full bg-brand px-2.5 py-1 text-[0.75rem] font-bold text-brand-ink shadow-md ring-2 ring-surface">Nv. {p.nivel}</span>
         </div>
         <div className="min-w-0 flex-1 pb-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -53,7 +53,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa }: { p: Pe
           {acoesDono}
         </div>
       </div>
-      <dl className="mt-4 grid grid-cols-4 gap-2 px-1 sm:flex sm:gap-8 sm:px-4">
+      <dl className="mt-4 grid grid-cols-4 gap-2 px-4 pb-6 sm:flex sm:gap-8 sm:px-6 lg:px-8">
         {numeros.map((n) => {
           const conteudo = (
             <>
