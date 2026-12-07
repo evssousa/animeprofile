@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Route } from "./+types/api.eu-pacotes";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
+import { fixarFigurinha } from "~/server/perfil/perfil.server";
 import { sameOrigin } from "~/server/http.server";
 import { abrirPacote, evoluirFigurinha, ofertaPacotes } from "~/server/stickers/pacotes.server";
 
@@ -26,6 +27,7 @@ const Corpo = z.discriminatedUnion("acao", [
     precoVisto: z.object({ ap: z.number().int().optional(), rubis: z.number().int().optional() }).optional(),
   }),
   z.object({ acao: z.literal("evoluir"), stickerId: z.string().min(1).max(64), pedido: z.string().uuid() }),
+  z.object({ acao: z.literal("fixar"), stickerId: z.string().min(1).max(64), fixar: z.boolean() }),
 ]);
 
 export async function action({ request }: Route.ActionArgs) {
@@ -38,6 +40,10 @@ export async function action({ request }: Route.ActionArgs) {
     if (p.data.acao === "abrir") {
       const r = await abrirPacote(u.userId, p.data);
       return Response.json({ ok: true, ...r.resultado, oferta: await ofertaPacotes(u.userId, p.data.albumId) }, { headers });
+    }
+    if (p.data.acao === "fixar") {
+      const r = await fixarFigurinha(u.userId, p.data.stickerId, p.data.fixar);
+      return r.ok ? Response.json({ ok: true }, { headers }) : Response.json({ erro: r.erro }, { status: 409, headers });
     }
     const r = await evoluirFigurinha(u.userId, p.data.stickerId, p.data.pedido);
     return Response.json({ ok: true, ...r.resultado }, { headers });

@@ -1,8 +1,8 @@
 // Figurinhas: cartão de álbum, barra de raridades e cartão de figurinha (silhueta ou aberta, com ampliação).
 import { useState } from "react";
 import { Link } from "react-router";
-import { Star } from "lucide-react";
-import { evoluirApi } from "~/lib/use-pacotes";
+import { Loader2, Pin, Star } from "lucide-react";
+import { evoluirApi, fixarApi } from "~/lib/use-pacotes";
 import { useColecao } from "~/lib/use-colecao";
 import { MOSTRAR_ABERTAS, RARITIES, RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard, type Rarity, type StickerData } from "~/lib/stickers";
 
@@ -93,6 +93,15 @@ export function StickerDialog({ sticker, onClose }: { sticker: StickerData | nul
     setOcupado(false);
     setMsg(r.ok ? `Evoluiu para ${r.estrelas} ${r.estrelas === 1 ? "estrela" : "estrelas"}!` : r.erro);
   }
+  const fixada = col.favoritas.includes(sticker.id);
+  async function alternarFixa() {
+    if (!sticker || ocupado) return;
+    setOcupado(true);
+    setMsg(null);
+    const r = await fixarApi(sticker.id, !fixada);
+    setOcupado(false);
+    setMsg(r.ok ? (fixada ? "Tirada da vitrine." : "Fixada na vitrine do seu perfil!") : r.erro);
+  }
   return (
     <div role="dialog" aria-modal="true" aria-label={sticker.name ?? "Figurinha"} className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" onClick={onClose}>
       <div className="max-h-full max-w-md overflow-auto rounded-2xl bg-night p-3 text-night-ink" onClick={(e) => e.stopPropagation()}>
@@ -131,6 +140,10 @@ export function StickerDialog({ sticker, onClose }: { sticker: StickerData | nul
             ) : (
               <p className="mt-2 text-white/70">Esta figurinha já está no máximo.</p>
             )}
+            <button type="button" onClick={alternarFixa} disabled={ocupado} aria-pressed={fixada} className={`mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-white/25 font-bold disabled:opacity-60 ${fixada ? "bg-white/10" : ""}`}>
+              {ocupado ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Pin className="size-4" aria-hidden />}
+              {fixada ? "Fixada no perfil" : "Fixar no perfil"}
+            </button>
             {msg && (
               <p role="status" className="mt-2 text-white/80">
                 {msg}

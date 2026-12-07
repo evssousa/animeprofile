@@ -771,3 +771,9 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - **Álbum completo conta só figurinhas ativas** e paga uma vez.
 - **Rubi é moeda paga:** a trilha de níveis deve dar 0, salvo decisão do dono.
 - **Valores reais do dump de 15/11 ainda não conferidos** (fatia 0.1): os padrões vêm das migrations antigas; ajustar em Custos.
+
+## 2026-12-06: perfil (Meu perfil)
+
+- Página única `/u/:username` com faixa do dono no cliente; sem migration. Visual aproximado do `animeprofile-old` (selo Nv. na foto, bio no cabeçalho, figurinha na capa, Top animes).
+- Fixar figurinha usa `POST /api/eu/pacotes` (`acao: "fixar"`), não a rota da coleção, para reaproveitar origem, JSON e recarga; trava de linha mantém o limite de 6.
+- Saldos, XP exato e sequência ficam só na faixa do dono; nunca no loader público (teste `perfil-sem-sessao`).

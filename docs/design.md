@@ -66,6 +66,14 @@ item de 40 px (44 px na gaveta), ícone de 20 px, ativo em `brand-soft` com barr
 - **Sino:** painel de avisos no topo (consulta a cada 60 s com a aba visível) e a página `/notificacoes`.
 - **Painéis:** Custos, Figurinhas e Níveis no grupo Economia do `/admin`.
 
+## Perfil (2026-12-06)
+
+- **Uma página só**, `/u/:username`, com HTML igual para todos (cache da CDN). `/perfil` só redireciona. O que é do dono nasce no navegador (`useViewer`).
+- **Parecido com o site antigo:** capa com a figurinha em destaque no canto, foto com o selo "Nv. N", bio logo abaixo do @, números públicos (seguidores, seguindo, figurinhas, posts) e "Top animes" numerado.
+- **Vitrine** de até 6 figurinhas em painel escuro (as fixadas pelo dono primeiro, depois as mais raras); fixar é no diálogo da figurinha.
+- **Faixa do dono** ("Só você vê esta parte"): check-in do dia, AP e Rubis, barra de nível, atalhos e "Complete seu perfil"; botão "Ver como visitante".
+- **Fica de fora:** molduras, emblemas, conquistas, Seguir, mensagens e ranking (dependem de outras etapas).
+
 ## Página inicial (seções, na ordem do site atual)
 
 1. Destaques em carrossel, na capa escura, com miniaturas e barra de progresso.

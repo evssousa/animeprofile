@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
-import { createPool, exec, setPool } from "~/server/db.server";
+import { createPool, exec, query, setPool } from "~/server/db.server";
 import { gravarAbertura } from "~/server/auth/abertura.server";
-import { perfilPublico } from "~/server/perfil/perfil.server";
+import { fixarFigurinha, perfilPublico } from "~/server/perfil/perfil.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 const ALB = randomUUID();
@@ -65,5 +65,26 @@ describe("perfilPublico", () => {
     await gravarAbertura("lista");
     expect(await perfilPublico("duda")).toBeNull();
     await gravarAbertura("todos");
+  });
+});
+
+describe("fixarFigurinha", () => {
+  it("recusa figurinha que a pessoa não tem; fixa e desafixa", async () => {
+    const id = await conta("eva");
+    await exec("INSERT INTO user_stickers (user_id, sticker_id, `count`) VALUES (?, 's0', 1)", [id]);
+    expect(await fixarFigurinha(id, "s1", true)).toMatchObject({ ok: false });
+    expect(await fixarFigurinha(id, "s0", true)).toEqual({ ok: true });
+    expect((await perfilPublico("eva"))!.vitrine[0]).toMatchObject({ id: "s0", fixada: true });
+    expect(await fixarFigurinha(id, "s0", false)).toEqual({ ok: true });
+    expect((await perfilPublico("eva"))!.vitrine[0].fixada).toBe(false);
+  });
+
+  it("não passa de 6, nem com chamadas ao mesmo tempo", async () => {
+    const id = await conta("fabio");
+    for (let i = 0; i < 8; i++) await exec("INSERT INTO user_stickers (user_id, sticker_id, `count`) VALUES (?, ?, 1)", [id, `s${i}`]);
+    const r = await Promise.all(Array.from({ length: 8 }, (_, i) => fixarFigurinha(id, `s${i}`, true)));
+    expect(r.filter((x) => x.ok)).toHaveLength(6);
+    const [n] = await query<{ n: number }>("SELECT COUNT(*) n FROM user_stickers WHERE user_id = ? AND favorite = 1", [id]);
+    expect(Number(n.n)).toBe(6);
   });
 });

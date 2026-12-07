@@ -4,9 +4,9 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { chaveUsername, motivoUsernameInvalido } from "~/lib/username";
 import { levelForXp } from "~/lib/nivel";
-import { ordenarVitrine } from "~/lib/perfil/vitrine";
+import { LIMITE_VITRINE, ordenarVitrine } from "~/lib/perfil/vitrine";
 import { isImageBytes, MediaError, saveOwnMedia } from "../content/media-import.server";
-import { exec, query } from "../db.server";
+import { exec, query, tx } from "../db.server";
 import { lerAbertura, podeEntrar } from "../auth/abertura.server";
 import { conferirSenha, hashPassword } from "../auth/senha.server";
 import { encerrarTodas } from "../auth/sessao.server";
@@ -83,6 +83,18 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     animes: animes.map((a) => ({ id: Number(a.anime_id), titulo: a.title, capa: a.cover_image, posicao: a.pinned_position == null ? null : Number(a.pinned_position), link: `/animes/${a.anime_id}` })),
     quarto: null,
   };
+}
+
+/** Fixa ou desafixa uma figurinha na vitrine do perfil (máx. 6). Só de quem tem a figurinha; a trava de linha evita passar do limite. */
+export async function fixarFigurinha(userId: string, stickerId: string, fixar: boolean): Promise<{ ok: true } | { ok: false; erro: string }> {
+  return tx(async (conn) => {
+    const linhas = await query<{ sticker_id: string; count: number; favorite: number }>("SELECT sticker_id, `count`, favorite FROM user_stickers WHERE user_id = ? FOR UPDATE", [userId], conn);
+    const minha = linhas.find((l) => l.sticker_id === stickerId);
+    if (!minha || Number(minha.count) <= 0) return { ok: false as const, erro: "Você ainda não tem esta figurinha." };
+    if (fixar && !minha.favorite && linhas.filter((l) => l.favorite).length >= LIMITE_VITRINE) return { ok: false as const, erro: `Você já fixou ${LIMITE_VITRINE}. Desafixe uma antes.` };
+    await exec("UPDATE user_stickers SET favorite = ? WHERE user_id = ? AND sticker_id = ?", [fixar ? 1 : 0, userId, stickerId], conn);
+    return { ok: true as const };
+  });
 }
 
 export type MeuPerfil = { username: string | null; nome: string; bio: string; avatar: string | null; capa: string | null; email: string; temSenha: boolean; sessoes: number; usernameLivreEm: string | null };

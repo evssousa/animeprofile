@@ -43,4 +43,5 @@ async function enviar<T>(corpo: unknown): Promise<Resposta<T>> {
 
 export type RespostaPacote = Resposta<ResultadoPacote & { oferta: Oferta }>;
 export const abrirPacoteApi = (corpo: { tipo: TipoPacote; albumId?: string | null; pedido: string; precoVisto?: { ap?: number; rubis?: number } }) => enviar<ResultadoPacote & { oferta: Oferta }>({ acao: "abrir", ...corpo });
+export const fixarApi = (stickerId: string, fixar: boolean) => enviar<{ ok: true }>({ acao: "fixar", stickerId, fixar });
 export const evoluirApi = (stickerId: string, pedido: string) => enviar<{ estrelas: number; fragmentos: number }>({ acao: "evoluir", stickerId, pedido });
