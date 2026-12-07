@@ -4,6 +4,7 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
+import { gravarAbertura } from "~/server/auth/abertura.server";
 import { hashPassword } from "~/server/auth/senha.server";
 
 const enviados: { to: string; text: string }[] = [];
@@ -15,6 +16,8 @@ vi.mock("~/server/mail.server", () => ({
   mailConfigured: () => true,
 }));
 
+const { anonimizarConta, anonimizarVencidas, cancelarExclusao, lerExclusao, pedirExclusao } = await import("~/server/perfil/privacidade.server");
+const { perfilPublico } = await import("~/server/perfil/perfil.server");
 const { confirmarTrocaEmail, estadoTrocaEmail, listarAparelhos, pedirTrocaEmail, sairDoAparelho, sairDosOutros } = await import("~/server/perfil/conta.server");
 let server: Awaited<ReturnType<typeof createDB>>;
 const sha = (t: string) => createHash("sha256").update(t).digest("hex");
@@ -40,6 +43,7 @@ beforeAll(async () => {
   await migrate(config, () => {});
   Object.assign(process.env, { DB_NAME: server.dbName, DB_USER: server.username });
   setPool(createPool({ ...config, connectionLimit: 4 }));
+  await gravarAbertura("todos");
 }, 120_000);
 afterAll(async () => {
   setPool(undefined);
@@ -109,5 +113,56 @@ describe("trocar e-mail", () => {
   });
   it("token inventado é inválido", async () => {
     expect(await estadoTrocaEmail("x".repeat(43))).toEqual({ estado: "invalido" });
+  });
+});
+
+describe("excluir a conta", () => {
+  async function comPerfil(email: string, username: string) {
+    const id = await conta(email);
+    await exec("INSERT INTO profiles (id, username, display_name, bio, personal_bio, location, avatar_url, birthdate) VALUES (?, ?, ?, 'bio', 'sobre', 'Recife', '/media/perfil/x.webp', '2000-01-01')", [id, username, username]);
+    await exec("INSERT INTO wallets (user_id, ap_coins, rubis, xp, level) VALUES (?, 50, 2, 10, 1)", [id]);
+    await exec("INSERT INTO wallet_ledger (op_id, user_id, currency, delta, balance_after, source) VALUES (1, ?, 'ap', 50, 50, 'checkin')", [id]);
+    return id;
+  }
+  it("frase errada, senha errada e conta da equipe são recusadas", async () => {
+    const id = await comPerfil("ex1@example.com", "ex1");
+    expect(await pedirExclusao(id, "senha-boa-123", "excluir x")).toMatchObject({ ok: false });
+    expect(await pedirExclusao(id, "errada", "EXCLUIR")).toEqual({ ok: false, erro: "Senha errada." });
+    await exec("INSERT INTO user_roles (user_id, role) VALUES (?, 'admin')", [id]);
+    expect(await pedirExclusao(id, "senha-boa-123", "EXCLUIR")).toMatchObject({ ok: false });
+    expect(await lerExclusao(id)).toBeNull();
+    expect(await anonimizarConta(id, { forcar: true })).toBe(false);
+  });
+  it("pedir derruba as sessões, esconde o perfil e cancelar volta tudo", async () => {
+    const id = await comPerfil("ex2@example.com", "ex2");
+    await sessao(id);
+    expect(await perfilPublico("ex2")).not.toBeNull();
+    const r = await pedirExclusao(id, "senha-boa-123", "EXCLUIR");
+    expect(r.ok).toBe(true);
+    expect(await lerExclusao(id)).not.toBeNull();
+    expect(await listarAparelhos(id, null)).toHaveLength(0);
+    expect(await perfilPublico("ex2")).toBeNull();
+    expect(await pedirExclusao(id, "senha-boa-123", "EXCLUIR")).toMatchObject({ ok: false });
+    expect(await cancelarExclusao(id)).toBe(true);
+    expect(await lerExclusao(id)).toBeNull();
+    expect(await perfilPublico("ex2")).not.toBeNull();
+  });
+  it("só anonimiza quem venceu o prazo; depois não sobra e-mail, nome, @ nem foto, e o extrato fica", async () => {
+    const id = await comPerfil("ex3@example.com", "ex3");
+    const outro = await comPerfil("ex4@example.com", "ex4");
+    await pedirExclusao(id, "senha-boa-123", "EXCLUIR");
+    await pedirExclusao(outro, "senha-boa-123", "EXCLUIR");
+    expect(await anonimizarVencidas()).toEqual({ anonimizadas: 0, falhas: 0 });
+    await exec("UPDATE users SET deletion_due_at = UTC_TIMESTAMP(3) - INTERVAL 1 MINUTE WHERE id = ?", [id]);
+    expect(await anonimizarVencidas()).toEqual({ anonimizadas: 1, falhas: 0 });
+    const [u] = await query<{ email: string; status: string; password_hash: string | null }>("SELECT email, status, password_hash FROM users WHERE id = ?", [id]);
+    expect(u).toMatchObject({ email: `excluido-${id}@invalid.local`, status: "excluido", password_hash: null });
+    const [p] = await query<Record<string, unknown>>("SELECT username, display_name, bio, personal_bio, location, avatar_url, birthdate FROM profiles WHERE id = ?", [id]);
+    expect(p).toMatchObject({ username: null, display_name: "Conta excluída", bio: null, personal_bio: null, location: null, avatar_url: null, birthdate: null });
+    expect((await query("SELECT * FROM wallet_ledger WHERE user_id = ?", [id])).length).toBe(1);
+    expect((await query("SELECT * FROM user_consents WHERE user_id = ?", [id])).length).toBeGreaterThan(0);
+    // o outro pedido continua pendente e intacto
+    expect((await query<{ status: string }>("SELECT status FROM users WHERE id = ?", [outro]))[0].status).toBe("ativo");
+    expect(await anonimizarConta(id)).toBe(false);
   });
 });

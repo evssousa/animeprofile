@@ -59,12 +59,16 @@ export async function action({ request }: Route.ActionArgs) {
   if (!r.ok) return data({ erro: r.erro as Erro, email }, { status: r.erro === "bloqueado" ? 429 : 401 });
   for (const c of r.cookies) headers.append("Set-Cookie", c);
   const destino = safeRedirect(pedido, "/");
+  // Pedido de exclusão em andamento: leva direto ao cartão onde dá para cancelar.
+  if (r.exclusaoPendente) return redirect("/configuracoes?aba=privacidade#excluir-conta", { headers });
   return redirect(r.precisaAceite ? `/aceite?redirect=${encodeURIComponent(destino)}` : destino, { headers });
 }
 
 export default function Login({ actionData, loaderData }: Route.ComponentProps) {
   const aberto = loaderData.modo !== "fechado";
-  const senhaCriada = useSearchParams()[0].get("senha") === "ok";
+  const [sp] = useSearchParams();
+  const senhaCriada = sp.get("senha") === "ok";
+  const excluida = sp.get("excluida") === "1";
   const busy = useNavigation().state === "submitting";
   const erro = actionData?.erro as Erro | undefined;
   const avisoRef = useRef<HTMLDivElement>(null);
@@ -100,7 +104,7 @@ export default function Login({ actionData, loaderData }: Route.ComponentProps) 
             <Info className="mt-0.5 size-[18px] shrink-0 text-brand dark:text-glow" aria-hidden />
             {aberto ? (
               <p>
-                {senhaCriada ? "Senha criada! " : ""}Bem-vindo de volta! Entre com o mesmo e-mail (ou @usuário) e a senha do site antigo. Sua conta vai receber um link por e-mail para criar a senha. Use{" "}
+                {excluida ? "Pedido de exclusão registrado. Se mudar de ideia, entre na conta em até 7 dias e cancele. " : ""}{senhaCriada ? "Senha criada! " : ""}Bem-vindo de volta! Entre com o mesmo e-mail (ou @usuário) e a senha do site antigo. Sua conta vai receber um link por e-mail para criar a senha. Use{" "}
                 <Link to="/esqueci-senha" className="font-semibold text-link underline">
                   Criar ou recuperar senha
                 </Link>

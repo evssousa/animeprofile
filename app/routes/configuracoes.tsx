@@ -1,5 +1,5 @@
 // Editar perfil e conta (/configuracoes?aba=perfil|conta|privacidade). Só para quem está logado. Foto e capa vão por /configuracoes/foto.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useBlocker, useFetcher, useNavigation, useSearchParams } from "react-router";
 import { CheckCircle2, Cookie, History, XCircle, Mail, Monitor, Smartphone, CalendarDays, Crown, Download, Link2, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound } from "lucide-react";
 import type { Route } from "./+types/configuracoes";
@@ -20,11 +20,11 @@ import { Img } from "~/components/stickers";
 import { limparUsuario, type LinkRede } from "~/lib/perfil/redes";
 import { diaEMes, GENEROS, LIMITES, rotuloGenero } from "~/lib/perfil/validar";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
-import { idDaSessao, tokenDoCookie } from "~/server/auth/sessao.server";
+import { encerrarSessao, idDaSessao, tokenDoCookie } from "~/server/auth/sessao.server";
 import type { Aparelho } from "~/server/perfil/conta.server";
 import type { DadosPrivacidade } from "~/server/perfil/privacidade.server";
 import { Pilula } from "~/components/base";
-import { definirMarketing, lerPrivacidade } from "~/server/perfil/privacidade.server";
+import { cancelarExclusao, definirMarketing, lerExclusao, lerPrivacidade, pedirExclusao, type Exclusao } from "~/server/perfil/privacidade.server";
 import { nomeProposito } from "~/lib/legal";
 import { CookiesAparelho } from "~/components/conta/CookiesAparelho";
 import { listarAparelhos, pedirTrocaEmail, sairDoAparelho, sairDosOutros } from "~/server/perfil/conta.server";
@@ -53,7 +53,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const aparelhos = aba === "conta" ? await listarAparelhos(u.userId, cookie ? idDaSessao(cookie) : null) : [];
   const mais = new URL(request.url).searchParams.get("mais") === "1";
   const privacidade = aba === "privacidade" ? await lerPrivacidade(u.userId, mais ? 50 : 6) : null;
-  return { p, aba, aparelhos, privacidade };
+  const exclusao = aba === "privacidade" ? await lerExclusao(u.userId) : null;
+  return { p, aba, aparelhos, privacidade, exclusao };
 }
 
 type Resp = { intent: string; ok: boolean; campo?: string; erro?: string; msg?: string };
@@ -97,6 +98,18 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
     if (!p) return { intent, ok: false, erro: "Conta não encontrada." };
     const r = await enviarLinkSenha(u.userId, p.email, await criarTokenSenha(u.userId));
     return r === "enviado" ? { intent, ok: true, msg: "Enviamos o link para o seu e-mail." } : { intent, ok: false, erro: "Não foi possível enviar o e-mail agora." };
+  }
+  if (intent === "excluir-conta") {
+    const e = await pedirExclusao(u.userId, String(f.get("senha") ?? ""), String(f.get("frase") ?? ""));
+    if (!e.ok) return { intent, ok: false, erro: e.erro };
+    // O pedido derrubou todas as sessões; limpa também os cookies deste navegador.
+    const headers = new Headers();
+    for (const c of await encerrarSessao(request)) headers.append("Set-Cookie", c);
+    return redirect("/login?excluida=1", { headers });
+  }
+  if (intent === "cancelar-exclusao") {
+    const ok = await cancelarExclusao(u.userId);
+    return { intent, ok, msg: ok ? "Pedido cancelado. Sua conta continua como estava." : undefined, erro: ok ? undefined : "Não havia pedido para cancelar." };
   }
   if (intent === "marketing") {
     await definirMarketing(u.userId, f.get("aceito") === "1");
@@ -379,7 +392,60 @@ function CartaoNovidades({ inicial }: { inicial: boolean }) {
   );
 }
 
-function AbaPrivacidade({ p, d }: { p: Perfil; d: DadosPrivacidade }) {
+function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
+  const dlg = useRef<HTMLDialogElement>(null);
+  const busy = useNavigation().state === "submitting";
+  const [frase, setFrase] = useState("");
+  const ate = exclusao ? dataBr(exclusao.venceEm) : null;
+  useEffect(() => {
+    if (r?.intent === "excluir-conta" && !r.ok) dlg.current?.showModal();
+  }, [r]);
+  if (exclusao) {
+    return (
+      <Secao id="excluir-conta" titulo="Exclusão da conta pedida" icone={Trash2} perigo>
+        {r?.intent === "cancelar-exclusao" && !r.ok && <Notice tone="erro">{r.erro}</Notice>}
+        <p className="rounded-xl border border-warn/40 bg-warn-soft p-3 text-sm font-semibold text-warn">Sua conta será excluída em {ate}. Até lá, seu perfil está fora do ar.</p>
+        <p className="text-sm text-ink-soft">Se mudou de ideia, cancele agora. Depois dessa data, os dados pessoais são apagados e não dá para voltar atrás.</p>
+        <Form method="post">
+          <input type="hidden" name="intent" value="cancelar-exclusao" />
+          <SubmitButton busy={busy} busyLabel="Cancelando..." className="h-11">Cancelar exclusão</SubmitButton>
+        </Form>
+      </Secao>
+    );
+  }
+  const pronto = frase.trim() === "EXCLUIR";
+  return (
+    <Secao id="excluir-conta" titulo="Excluir minha conta" descricao="Você tem 7 dias para desistir." icone={Trash2} perigo>
+      <button type="button" onClick={() => dlg.current?.showModal()} className="inline-flex h-11 items-center gap-2 rounded-full border border-brand/50 px-4 font-bold text-brand dark:text-glow">
+        <Trash2 className="size-4" aria-hidden /> Excluir conta…
+      </button>
+      <dialog ref={dlg} aria-labelledby="excluir-titulo" className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-0 text-ink shadow-card backdrop:bg-black/50">
+        <Form method="post" className="space-y-4 p-5 sm:p-6">
+          <input type="hidden" name="intent" value="excluir-conta" />
+          <h2 id="excluir-titulo" className="font-display text-lg font-bold">Excluir minha conta</h2>
+          <ul className="space-y-2 text-sm">
+            {["Seu perfil sai do ar na hora.", "Em 7 dias seus dados pessoais são apagados e não dá para voltar atrás.", "Seus posts do blog são apagados. Seus comentários ficam como “Conta excluída”.", "AP Coins, Rubis, figurinhas e itens se perdem.", "Registros que a lei manda guardar (compras e consentimentos) ficam pelo prazo legal, sem seus dados pessoais."].map((t) => (
+              <li key={t} className="flex gap-2"><XCircle className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {t}</li>
+            ))}
+          </ul>
+          <p className="text-sm text-ink-soft">Quer guardar uma cópia? Baixe seus dados antes, no cartão “Seus dados”.</p>
+          {r?.intent === "excluir-conta" && !r.ok && <Notice tone="erro">{r.erro}</Notice>}
+          <div>
+            <label htmlFor="frase" className="mb-1.5 block font-semibold">Digite EXCLUIR para confirmar</label>
+            <input id="frase" name="frase" value={frase} onChange={(e) => setFrase(e.target.value)} autoComplete="off" className="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[1rem] focus:ring-2 focus:ring-link/40 focus:outline-none" />
+          </div>
+          <PasswordField label="Sua senha" name="senha" autoComplete="current-password" maxLength={200} />
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" onClick={() => dlg.current?.close()} className="h-11 rounded-full border border-line px-5 font-bold hover:bg-sunken">Cancelar</button>
+            <button type="submit" disabled={!pronto || busy} className="h-11 rounded-full bg-brand px-5 font-bold text-brand-ink disabled:opacity-50">Excluir conta</button>
+          </div>
+        </Form>
+      </dialog>
+    </Secao>
+  );
+}
+
+function AbaPrivacidade({ p, d, exclusao, r }: { p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; r?: Resp }) {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
@@ -395,11 +461,7 @@ function AbaPrivacidade({ p, d }: { p: Perfil; d: DadosPrivacidade }) {
             <Download className="size-4" aria-hidden /> Baixar meus dados
           </a>
         </Secao>
-        <Secao id="excluir-conta" titulo="Excluir minha conta" descricao="Respondemos em até 15 dias, como manda a LGPD." icone={Trash2} perigo>
-          <a href={`mailto:contato@animeprofile.com.br?subject=${encodeURIComponent(`Excluir minha conta - @${p.username ?? ""}`)}`} className="inline-flex h-11 items-center rounded-full border border-brand/40 px-4 font-bold text-brand dark:text-glow">
-            Pedir exclusão por e-mail
-          </a>
-        </Secao>
+        <ExcluirConta exclusao={exclusao} r={r} />
       </div>
       <div className="space-y-6">
         <Secao titulo="Documentos" icone={Shield}>
@@ -446,7 +508,7 @@ function AbaPrivacidade({ p, d }: { p: Perfil; d: DadosPrivacidade }) {
 }
 
 export default function Configuracoes({ loaderData, actionData }: Route.ComponentProps) {
-  const { p, aba, aparelhos, privacidade } = loaderData;
+  const { p, aba, aparelhos, privacidade, exclusao } = loaderData;
   const [, setSp] = useSearchParams();
   const r = actionData && "intent" in actionData ? actionData : undefined;
   return (
@@ -463,7 +525,7 @@ export default function Configuracoes({ loaderData, actionData }: Route.Componen
         <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={-1}>
           {aba === "perfil" && <AbaPerfil p={p} r={r} />}
           {aba === "conta" && <AbaConta p={p} aparelhos={aparelhos} r={r} />}
-          {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} />}
+          {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} exclusao={exclusao} r={r} />}
         </div>
       </Pagina>
     </>

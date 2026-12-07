@@ -47,14 +47,15 @@ export type PerfilPublico = {
 };
 
 export async function perfilPublico(username: string): Promise<PerfilPublico | null> {
-  const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; personal_bio: string | null; location: string | null; birthdate: string | null; show_birthday: number; gender: string | null; links: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
-    `SELECT p.id, p.username, p.display_name, p.bio, p.personal_bio, p.location, p.birthdate, p.show_birthday, p.gender, p.links, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, a.face_url, w.level, w.xp, w.premium_until
+  const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; personal_bio: string | null; location: string | null; birthdate: string | null; show_birthday: number; gender: string | null; links: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; deletion_requested_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
+    `SELECT p.id, p.username, p.display_name, p.bio, p.personal_bio, p.location, p.birthdate, p.show_birthday, p.gender, p.links, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, u.deletion_requested_at, a.face_url, w.level, w.xp, w.premium_until
        FROM profiles p JOIN users u ON u.id = p.id LEFT JOIN avatars a ON a.user_id = p.id LEFT JOIN wallets w ON w.user_id = p.id
       WHERE p.username = ? LIMIT 1`,
     [username],
   );
   // Só aparece quem poderia entrar agora; a conta da equipe (papel admin) aparece sempre, para o dono ver o perfil antes de abrir o site.
-  if (!p) return null;
+  // Conta com exclusão pedida some na hora (e a anonimizada já não tem @).
+  if (!p || p.deletion_requested_at) return null;
   const [papel] = await query<{ n: number }>("SELECT COUNT(*) n FROM user_roles WHERE user_id = ? AND role = 'admin'", [p.id]);
   if (!Number(papel?.n) && !podeEntrar(p, await lerAbertura()).ok) return null;
   const [soc] = await query<{ seguidores: number; seguindo: number }>(

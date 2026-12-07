@@ -120,6 +120,14 @@ A capa da home e o topo das matérias ocupam a largura da tela. Imagem pequena e
 | `app/components/PageHeader.tsx` | Cabeçalho escuro das páginas internas, com rótulo, título e introdução |
 | `app/components/form.tsx` | Campos, botão, avisos e campo-isca contra robôs |
 
+## Contêiner das páginas e Editar perfil
+
+- **Contêiner** (`app/lib/layout.ts`): largura máxima 1328 px, margens `px-4 sm:px-8 lg:px-14`. `PAGINA` = com topo (`pt-8 sm:pt-10`, base `pb-12`); `PAGINA_SEM_TOPO`
+  = logo depois de um `PageHeader` ou de uma faixa de capa (que já dão o espaço de cima). Exceções: tela de entrada (`AuthMoldura`), faixa de capa de largura total, rodapé,
+  abas do anime, coluna de leitura do editor do blog e o painel `/admin`.
+- **Editar perfil** (`/configuracoes`): `PageHeader` + abas Perfil, Conta e Privacidade; cada aba em `grid gap-6 lg:grid-cols-3` (formulários em 2/3, lateral em 1/3, sticky). Na aba Perfil a lateral
+  é a **prévia ao vivo** (foto e capa trocadas ali); a barra de salvar gruda embaixo só quando há mudança. Cada cartão é uma `Secao` (`app/components/conta/Secao.tsx`).
+
 ## Histórico
 
 O primeiro layout do código ("página de mangá carimbada", com Dela Gothic One e M PLUS 2) foi reprovado pelo dono

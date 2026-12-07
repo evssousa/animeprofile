@@ -2,6 +2,18 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-07 — Editar perfil e contêiner único: feito (o dono mandou seguir as recomendadas)
+
+Decididas: ideias I1 a I5 (Top animes, redes, vitrine, @ disponível, aviso ao sair sem salvar) **entram**; home no contêiner padrão; sem botão de imagem no Sobre mim (as
+imagens que já existem continuam aparecendo); **visitas ao perfil depois** (migration 034); **usuários bloqueados junto com o Social**; exclusão da conta com **7 dias para
+desistir**, posts do blog apagados e comentários mantidos como "Conta excluída"; tela "Editar perfil" com as abas Perfil, Conta e Privacidade.
+- **Contêiner único:** `app/lib/layout.ts` (`CONTEINER`, `PAGINA`, `PAGINA_SEM_TOPO`); o teste `tests/layout-conteiner.test.ts` impede escrever a largura solta nas páginas.
+  O topo e a base seguem o News aprovado (`pt-8 sm:pt-10` e `pb-12`). **Por quê:** o dono viu a coluna de Editar perfil "encolher"; agora todas as páginas têm as mesmas margens.
+- **Sem URL livre nas redes:** a pessoa digita só o usuário e o site monta o link (`rel="nofollow ugc noopener"`). **Por quê:** evita spam e phishing no perfil.
+- **Aniversário só com dia e mês**, e só se a pessoa ligar "mostrar". **Por quê:** o ano de nascimento protege menores (idade mínima 16, dos Termos).
+- **Troca de e-mail só vale depois do clique no link do endereço novo** (botão POST, para leitores de e-mail não gastarem o link) e avisa o endereço antigo.
+- **Exclusão:** o pedido só vale se o e-mail de confirmação sair; contas da equipe não podem ser excluídas por aqui; a tarefa `exclusao-contas` roda todo dia às 05:15.
+
 ## 2026-12-07 — Editar perfil e contêiner único das páginas: planejado
 
 Detalhes em [plano-editar-perfil.md](plano-editar-perfil.md). Propostas (o dono pode mudar pelas 7 perguntas):

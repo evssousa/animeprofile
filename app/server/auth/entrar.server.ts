@@ -6,9 +6,9 @@ import { conferirSenha, hashFalso, limiteLogin, regravarSeBcrypt, registrarTenta
 import { criarSessao } from "./sessao.server";
 
 export type ErroEntrar = "credenciais" | "bloqueado" | "fora_da_lista" | "suspenso" | "fechado";
-export type ResultadoEntrar = { ok: true; cookies: string[]; precisaAceite: boolean } | { ok: false; erro: ErroEntrar; ate?: string };
+export type ResultadoEntrar = { ok: true; cookies: string[]; precisaAceite: boolean; exclusaoPendente: boolean } | { ok: false; erro: ErroEntrar; ate?: string };
 
-type Conta = { id: string; password_hash: string | null; status: string; suspended_until: string | null; released_at: string | null; terms_version: string | null };
+type Conta = { id: string; password_hash: string | null; status: string; suspended_until: string | null; released_at: string | null; terms_version: string | null; deletion_requested_at: string | null };
 
 export async function entrarUsuario(request: Request, identificador: string, senha: string): Promise<ResultadoEntrar> {
   const ip = clientIp(request) || "local";
@@ -17,7 +17,7 @@ export async function entrarUsuario(request: Request, identificador: string, sen
   if (await limiteLogin(ip, ident)) return { ok: false, erro: "bloqueado" };
 
   const [conta] = await query<Conta>(
-    `SELECT u.id, u.password_hash, u.status, u.suspended_until, u.released_at, u.terms_version
+    `SELECT u.id, u.password_hash, u.status, u.suspended_until, u.released_at, u.terms_version, u.deletion_requested_at
        FROM users u LEFT JOIN profiles p ON p.id = u.id
       WHERE u.email = ? OR p.username = ? LIMIT 1`,
     [ident, ident],
@@ -37,5 +37,5 @@ export async function entrarUsuario(request: Request, identificador: string, sen
   await regravarSeBcrypt(conta.id, conta.password_hash, senha);
   const { cookies } = await criarSessao(conta.id, request);
   await registrarTentativa(ip, ident, true, null, conta.id);
-  return { ok: true, cookies, precisaAceite: !conta.terms_version };
+  return { ok: true, cookies, precisaAceite: !conta.terms_version, exclusaoPendente: !!conta.deletion_requested_at };
 }

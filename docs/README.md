@@ -91,7 +91,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | **Fechar os menus e abrir aos cadastrados** (login em ondas, perfil, editar perfil, coleção real, quarto e avatar, chave de abertura e Acesso em Usuários) ([plano](plano-fechar-menus-e-abrir-usuarios.md)) | 🚧 **fatias 0 a 10 no ar em 2026-12-06** (login fechado por padrão; falta o dono liberar a própria conta; a chave fica no topo de `/admin/users`); falta a fatia 11 (aviso por e-mail e "Todos"); migration 028 |
 | 2 | **Tela "Meu perfil"** (`/u/:username` novo + faixa do dono), 1º item do redesenho do menu do usuário ([plano](plano-meu-perfil.md)) | ✅ **fatias 1 a 5 no ar em 2026-12-06** (dono aprovou as recomendadas e pediu visual parecido com o site antigo); falta ele conferir em 390/1100/1440 px |
 | 2 | **Sistemas com dois interruptores** ("Para mim" e "Para todos") em `/admin/sistemas`, obedecidos por menus, páginas, APIs, sitemap e home ([plano](plano-sistemas-interruptores.md)) | ✅ feito em 2026-12-07 (fatias 1 a 7, migration 031); as 6 perguntas seguiram as recomendadas; falta o dono conferir `/admin/sistemas` no navegador e ligar o que quiser |
-| 2 | **Editar perfil** (`/configuracoes` em 2 colunas, Sobre mim em Markdown, Conta e Privacidade completas) e **contêiner único** das páginas ([plano](plano-editar-perfil.md)) | ⏳ plano pronto em 2026-12-07: fatias 0 a 8, migrations 032–033; 7 perguntas (nenhuma bloqueia; sem resposta, valem as recomendadas) |
+| 2 | **Editar perfil** (`/configuracoes` em 2 colunas, Sobre mim em Markdown, Conta e Privacidade completas) e **contêiner único** das páginas ([plano](plano-editar-perfil.md)) | ✅ **fatias 0 a 7 no ar em 2026-12-07** (o dono mandou seguir as recomendadas): contêiner único, casca em 2 colunas com prévia ao vivo, Sobre mim em Markdown, Detalhes, Top animes, redes, vitrine, @ disponível, aviso de saída, Conta (aparelhos, trocar e-mail), Privacidade (cookies, novidades, documentos, histórico, dados completos) e exclusão com 7 dias; migrations 032 e 033. **Falta o dono conferir no navegador e testar a exclusão com uma conta de teste** |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | **Economia, etapa 2:** check-in `/check-in`, abrir pacotes e coleção, notificações, painel Custos, Figurinhas e Níveis ([plano](plano-economia-etapa2.md)) | ⏳ plano pronto em 2026-12-06: fatias 0 a 11, migrations 029–030; 6 perguntas (nenhuma bloqueia) |
 | 3 | Economia, etapa 3: missões, loja, Premium, Rubis (Mercado Pago), Molduras, Emblemas, Receita | 💤 |
@@ -146,12 +146,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **EDITAR PERFIL + CONTÊINER ÚNICO (planejado em 2026-12-07, pedido do dono): [plano-editar-perfil.md](plano-editar-perfil.md).** Uma fatia por
-  commit (typecheck, testes de `C:\`, build antes do push): **0** `/salvos` sem cache (bug achado), `/aceite` grava consentimentos, link da Privacidade →
-  **1** contêiner padrão `app/lib/layout.ts` em todas as páginas → **2** casca de Editar perfil em 2 colunas com prévia ao vivo → **3** migration 032,
-  Detalhes e Sobre mim em Markdown → **4** ideias aprovadas (sem resposta: Top animes, redes, vitrine, @ disponível, aviso de saída) → **5** Conta
-  (migration 033, aparelhos, trocar e-mail) → **6** Privacidade (cookies, e-mails, documentos, histórico, exportação completa) → **7** excluir conta com
-  7 dias para desistir → **8** docs.
+- **EDITAR PERFIL + CONTÊINER ÚNICO (FEITO em 2026-12-07, falta conferência do dono): [plano-editar-perfil.md](plano-editar-perfil.md).** Fatias 0 a 7 no ar (uma por commit). **Não entrou (de propósito):** visitas ao perfil (migration 034, depois, quando o login abrir para todos), usuários bloqueados (junto com Feed/Mensagens), botão de imagem no Sobre mim, pronomes, recorte de foto e figurinha da capa. **Limite conhecido:** ao anonimizar uma conta, os arquivos de foto/capa continuam no disco (nome é um hash e nada aponta para eles); limpeza de arquivos órfãos fica para uma tarefa futura. Resta a fatia 8 (este texto e `design.md`).
+  Antes: planejado com fatias 0 a 8 — contêiner padrão `app/lib/layout.ts`, casca em 2 colunas, migration 032, ideias, Conta (033), Privacidade, exclusão.
 
 - **SISTEMAS COM DOIS INTERRUPTORES (FEITO em 2026-12-07, pedido do dono): [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md).**
   Fatias 1 a 7 no ar: catálogo `app/lib/sistemas.ts` (16 sistemas) → migration 031 + `app/server/sistemas/sistemas.server.ts` (leitura com cache de 30 s,
@@ -498,7 +494,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Editar perfil ([plano-editar-perfil.md](plano-editar-perfil.md), 2026-12-07):** responder, se quiser, as 7 perguntas do fim do plano (as principais:
+- **Editar perfil ([plano-editar-perfil.md](plano-editar-perfil.md), 2026-12-07, no ar):** conferir em 390, 1100 e 1440 px (claro e escuro) as telas `/configuracoes` (3 abas) e as margens das outras páginas (home, Salvos, Notificações, Check-in, Meu blog); escrever um Sobre mim com a barra e ver no `/u/<@>`; **testar a exclusão com uma conta de teste** (pedir, entrar de novo e cancelar). Nunca pedir a exclusão da sua conta principal. Confirmar que o e-mail do Zoho está enviando (troca de e-mail e exclusão dependem dele).
   1, quais ideias da aba Perfil entram; 2, a home também no contêiner padrão; 6, como fica a exclusão da conta). Sem resposta, valem as recomendadas.
   Depois da fatia 1, conferir as margens em 390, 1100 e 1440 px; depois da 2, a tela nova.
 

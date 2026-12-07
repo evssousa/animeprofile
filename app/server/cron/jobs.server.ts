@@ -12,6 +12,7 @@ import { processarFilaQuiz } from "../robot/quizzes/pedidos-quiz.server";
 import { gravarRetrato, ultimaSemanaCompleta } from "../admin/metricas.server";
 import { publicarAgendados } from "../admin/posts-edit.server";
 import { diaBrasilia } from "~/visitas/core/dia";
+import { anonimizarVencidas } from "../perfil/privacidade.server";
 
 export type JobStats = Record<string, unknown>;
 export type Job = {
@@ -45,6 +46,13 @@ export const JOBS: Job[] = [
       const runs = await exec("DELETE FROM ai_news_runs WHERE started_at < UTC_TIMESTAMP(3) - INTERVAL 60 DAY");
       return { execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, avisosApagados: avisos, historicoConfigApagado: configAntiga.affected, ...visitas };
     },
+  },
+  {
+    // Excluir a conta: depois dos 7 dias para desistir, anonimiza as contas com o pedido vencido (docs/plano-editar-perfil.md).
+    name: "exclusao-contas",
+    schedule: "15 5 * * *",
+    leaseMinutes: 10,
+    run: () => anonimizarVencidas(20),
   },
   {
     // Robô de notícias. Minuto 20: não cruza com animes-anilist (:10) nem videos-materias (:40). Com modo "desligado" não faz nada.

@@ -88,6 +88,15 @@ com o que estava no ar em 2026-12-07 (Feed, Missões, Ranking, Mensagens, Loja, 
 catálogo (`app/lib/sistemas.ts`; um teste confere que catálogo e migration batem). Mudanças vão para `admin_log` (`action = 'sistema'`). Ver
 [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md).
 
+## Editar perfil (migrations 032 e 033)
+
+- **032:** `profiles.show_birthday` (mostrar dia e mês; o ano nunca aparece) e `profiles.links` (JSON como texto: `[{"rede","usuario"}]`, até 5 redes; o link é montado pelo
+  site a partir do catálogo `app/lib/perfil/redes.ts`). `personal_bio` guarda o Markdown do "Sobre mim"; o HTML é montado no servidor.
+- **033:** `auth_tokens.payload` (no token `kind = 'email'`, o endereço novo) e `users.deletion_requested_at` / `deletion_due_at` (pedido de exclusão e fim dos 7 dias).
+  Anonimizar = `users.status = 'excluido'`, e-mail `excluido-<id>@invalid.local`, sem senha, perfil "Conta excluída" sem @; mantém extrato, compras, check-ins e consentimentos.
+- `user_consents` agora recebe: `termos` e `privacidade` (no `/aceite`), `marketing_email` (cartão de novidades e descadastro), `exclusao_pedida`.
+- Ver [plano-editar-perfil.md](plano-editar-perfil.md).
+
 ## Importação do site antigo (fase 6)
 
 1. O dono roda no SQL do Lovable as consultas de exportação, uma por tabela (JSON), e salva os arquivos na pasta
