@@ -5,7 +5,7 @@ import { Coins, Flame, Gem } from "lucide-react";
 import { useViewer } from "./UserMenu";
 
 const nf = new Intl.NumberFormat("pt-BR");
-const chip = "inline-flex h-8 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 text-[0.8rem] font-bold whitespace-nowrap tabular-nums hover:bg-white/[0.12]";
+const chip = "inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-sunken px-2.5 text-[0.8rem] font-bold whitespace-nowrap tabular-nums hover:bg-surface";
 
 export function EconomiaTopo() {
   const v = useViewer();
@@ -13,7 +13,7 @@ export function EconomiaTopo() {
   if (!e) return null;
   return (
     <div className="hidden items-center gap-1.5 xl:logado:flex!" aria-label="Seus números">
-      <Link to="/check-in" className={`${chip} text-white/85`} title={`Sequência de check-in: ${nf.format(e.sequencia)} ${e.sequencia === 1 ? "dia" : "dias"}`} aria-label={`Sequência de check-in: ${nf.format(e.sequencia)} dias`}>
+      <Link to="/check-in" className={`${chip} text-ink-soft`} title={`Sequência de check-in: ${nf.format(e.sequencia)} ${e.sequencia === 1 ? "dia" : "dias"}`} aria-label={`Sequência de check-in: ${nf.format(e.sequencia)} dias`}>
         <Flame className="size-4 text-orange-400" aria-hidden />
         {nf.format(e.sequencia)}
       </Link>

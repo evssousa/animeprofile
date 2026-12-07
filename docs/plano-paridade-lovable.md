@@ -234,7 +234,7 @@ Depois do push, conferir o deploy no Coolify e a tela no ar.
      `animes.tsx`, `figurinhas.tsx`, `figurinha-album.tsx`, `busca.tsx`, `posts-list.tsx`, `taxonomia.tsx`: trocar por tokens).
 2.4. Commit: "Visual do antigo: componentes base, menu e cabeçalho de página".
 
-**Fatia 3. Casca no computador**
+**Fatia 3. Casca no computador** — ✅ feita em 2026-12-07 (lateral de altura total com logo, topo da cor do fundo, chips/busca em tokens; falta ver no navegador e ajustar detalhes)
 3.1. `root.tsx`: nova estrutura (bloco acima).
 3.2. `SideNav.tsx`: `sticky top-0 h-dvh`, `bg-sidebar border-r border-sidebar-line`, larguras `lg:w-[72px] xl:w-[260px] xl:mini:w-[72px]`;
      bloco do logo no alto (novo `Logo variant="lateral"` em `Logo.tsx`); pé com a caixa de tema do antigo

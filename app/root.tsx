@@ -74,10 +74,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             >
               Pular para o conteúdo
             </a>
-            <Header />
             <div className="flex flex-1">
               <SideNav />
               <div className="flex min-w-0 flex-1 flex-col overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+                <Header />
                 <AvisoContas />
                 <main id="conteudo" className="flex-1">
                   {children}

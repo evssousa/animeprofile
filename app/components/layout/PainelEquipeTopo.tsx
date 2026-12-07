@@ -8,7 +8,7 @@ import { useViewer } from "./UserMenu";
 const DESTINO_VISITAS = "/admin";
 const DESTINO_ROBO = "/admin";
 
-const pilula = "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.06] px-2.5 text-[0.8rem] font-semibold text-white/80 tabular-nums hover:bg-white/[0.12] hover:text-white";
+const pilula = "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-sunken px-2.5 text-[0.8rem] font-semibold text-ink-soft tabular-nums hover:bg-surface hover:text-ink";
 const compacto = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
 const cheio = new Intl.NumberFormat("pt-BR");
 
@@ -18,7 +18,7 @@ export function PainelEquipeTopo() {
   if (!p) return null;
   const modo = p.robo.modo;
   const texto = modo === "publicar" ? `${p.robo.hoje}/${p.robo.teto}` : modo === "desligado" ? "desligado" : modo;
-  const bolinha = modo === "publicar" ? "bg-glow" : modo === "desligado" ? "bg-white/30" : "bg-white/60";
+  const bolinha = modo === "publicar" ? "bg-glow" : modo === "desligado" ? "bg-ink-soft/50" : "bg-ink-soft";
   const rotuloRobo = modo === "publicar" ? `Robô de notícias: ${p.robo.hoje} de ${p.robo.teto} publicadas hoje, modo publicar` : `Robô de notícias: modo ${modo}`;
   return (
     <div className="hidden items-center gap-1.5 min-[1500px]:equipe:flex!">

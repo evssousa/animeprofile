@@ -71,9 +71,9 @@ const legenda = (v: { papeis: string[]; username?: string | null }) => (v.papeis
 const item = "flex h-10 max-lg:h-11 w-full items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none";
 
 function Avatar({ inicial, tamanho, foto }: { inicial: string; tamanho: "g" | "p"; foto?: string | null }) {
-  if (foto) return <img src={foto} alt="" width={40} height={40} className={`shrink-0 rounded-full bg-sunken object-cover ${tamanho === "g" ? "size-10" : "size-9 ring-2 ring-white/15"}`} />;
+  if (foto) return <img src={foto} alt="" width={40} height={40} className={`shrink-0 rounded-full bg-sunken object-cover ${tamanho === "g" ? "size-10" : "size-9 ring-2 ring-brand/40"}`} />;
   return (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-brand font-extrabold text-brand-ink ${tamanho === "g" ? "size-10 text-[1.05rem]" : "size-9 text-[0.95rem] ring-2 ring-white/15"}`} aria-hidden>
+    <span className={`grid shrink-0 place-items-center rounded-full bg-brand font-extrabold text-brand-ink ${tamanho === "g" ? "size-10 text-[1.05rem]" : "size-9 text-[0.95rem] ring-2 ring-brand/40"}`} aria-hidden>
       {inicial}
     </span>
   );
@@ -157,7 +157,7 @@ export function UserMenu() {
             aria-controls="menu-usuario"
             aria-label="Menu da conta"
             onClick={() => setAberto((a) => !a)}
-            className="flex size-11 items-center gap-2.5 rounded-full hover:bg-white/10 xl:h-11 xl:w-auto xl:py-1 xl:pr-3 xl:pl-1"
+            className="flex size-11 items-center gap-2.5 rounded-full hover-soft xl:h-11 xl:w-auto xl:py-1 xl:pr-3 xl:pl-1"
           >
             <span className="mx-auto xl:mx-0">
               <Avatar inicial={v.inicial} tamanho="p" foto={v.avatar} />
@@ -165,15 +165,15 @@ export function UserMenu() {
             <span className="hidden min-w-0 flex-col items-start xl:flex">
               <span className="max-w-[10rem] truncate text-[0.9rem] leading-tight font-semibold">{v.nome}</span>
               {v.economia && (
-                <span className="mt-0.5 flex items-center gap-1.5 text-[0.68rem] leading-none whitespace-nowrap text-white/60 tabular-nums" title={`Nível ${v.economia.nivel}: ${v.economia.xp}/${v.economia.xpProximo} XP`}>
+                <span className="mt-0.5 flex items-center gap-1.5 text-[0.68rem] leading-none whitespace-nowrap text-ink-soft tabular-nums" title={`Nível ${v.economia.nivel}: ${v.economia.xp}/${v.economia.xpProximo} XP`}>
                   Nv. {v.economia.nivel}
-                  <span className="h-1 w-14 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin={0} aria-valuemax={v.economia.xpProximo} aria-valuenow={v.economia.xp}>
+                  <span className="h-1 w-14 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin={0} aria-valuemax={v.economia.xpProximo} aria-valuenow={v.economia.xp}>
                     <span className="block h-full rounded-full bg-glow" style={{ width: `${Math.min(100, Math.round((v.economia.xp / Math.max(1, v.economia.xpProximo)) * 100))}%` }} />
                   </span>
                 </span>
               )}
             </span>
-            <ChevronDown className={`hidden size-4 text-white/70 transition-transform motion-reduce:transition-none xl:block ${aberto ? "rotate-180" : ""}`} aria-hidden />
+            <ChevronDown className={`hidden size-4 text-ink-soft transition-transform motion-reduce:transition-none xl:block ${aberto ? "rotate-180" : ""}`} aria-hidden />
           </button>
           {aberto && (
             <div id="menu-usuario" role="menu" className="absolute top-[calc(100%+8px)] right-0 z-40 max-h-[calc(100dvh-90px)] w-[min(18rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-1.5 text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)] motion-safe:animate-[ap-pop_150ms_ease-out]">
@@ -189,7 +189,7 @@ export function UserMenu() {
           )}
         </>
       ) : (
-        <span className="size-9 animate-pulse rounded-full bg-white/15 motion-reduce:animate-none" aria-hidden />
+        <span className="size-9 animate-pulse rounded-full bg-sunken motion-reduce:animate-none" aria-hidden />
       )}
     </div>
   );

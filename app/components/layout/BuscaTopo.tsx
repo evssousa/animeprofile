@@ -280,7 +280,7 @@ export function BuscaTopo() {
       }}
       className="relative mx-auto hidden w-[min(22rem,26vw)] min-w-[13rem] lg:block xl:w-[min(28rem,30vw)]"
     >
-      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/60" aria-hidden />
+      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
       <input
         ref={campo}
         type="search"
@@ -302,7 +302,7 @@ export function BuscaTopo() {
         placeholder="Buscar notícias, animes, quizzes..."
         aria-label="Buscar no site"
         maxLength={60}
-        className="h-10 w-full rounded-full border border-white/10 bg-white/10 pr-12 pl-10 text-white placeholder:text-white/50 focus:border-white/25 focus:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 [&::-webkit-search-cancel-button]:hidden"
+        className="h-10 w-full rounded-full border border-line bg-sunken pr-12 pl-10 text-ink placeholder:text-ink-soft focus:border-brand/40 focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&::-webkit-search-cancel-button]:hidden"
       />
       {b.q ? (
         <button
@@ -312,12 +312,12 @@ export function BuscaTopo() {
             b.setQ("");
             campo.current?.focus();
           }}
-          className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+          className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover-soft hover:text-ink"
         >
           <X className="size-4" aria-hidden />
         </button>
       ) : (
-        <kbd className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-white/15 px-1.5 text-[0.7rem] font-semibold text-white/50 [@media(pointer:coarse)]:hidden">/</kbd>
+        <kbd className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-line px-1.5 text-[0.7rem] font-semibold text-ink-soft [@media(pointer:coarse)]:hidden">/</kbd>
       )}
       {aberto && (
         <div
@@ -384,7 +384,7 @@ export function BuscaCelular() {
           e.preventDefault();
           abrir();
         }}
-        className="grid size-11 place-items-center rounded-full bg-white/10 hover:bg-white/20 lg:hidden"
+        className="grid size-11 place-items-center rounded-full bg-sunken hover-soft lg:hidden"
       >
         <Search className="size-[19px]" aria-hidden />
       </Link>
@@ -403,10 +403,10 @@ export function BuscaCelular() {
           action="/busca"
           role="search"
           onSubmit={() => b.q.trim().length >= 2 && b.ir(`/busca?q=${encodeURIComponent(b.q.trim())}`, b.q)}
-          className="flex h-[60px] items-center gap-2 bg-night px-3 text-night-ink"
+          className="flex h-[60px] items-center gap-2 bg-paper px-3 text-ink"
         >
           <span className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/60" aria-hidden />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
             <input
               ref={campo}
               type="search"
@@ -426,10 +426,10 @@ export function BuscaCelular() {
               placeholder="Buscar notícias, animes, quizzes..."
               aria-label="Buscar no site"
               maxLength={60}
-              className="h-11 w-full rounded-full border border-white/10 bg-white/10 pr-4 pl-10 text-white placeholder:text-white/50 focus:border-white/25 focus:bg-white/15 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 w-full rounded-full border border-line bg-sunken pr-4 pl-10 text-ink placeholder:text-ink-soft focus:border-brand/40 focus:bg-surface focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
           </span>
-          <button type="button" onClick={fechar} className="px-2 font-semibold text-white/80 hover:text-white">
+          <button type="button" onClick={fechar} className="px-2 font-semibold text-ink-soft hover:text-ink">
             Cancelar
           </button>
         </Form>

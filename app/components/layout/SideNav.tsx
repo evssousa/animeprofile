@@ -8,6 +8,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { BOTTOM_NAV, MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
 import { EQUIPE, podeVer, type Papel } from "~/lib/papeis";
 import { useMarcador } from "~/lib/use-marcador";
+import { Logo } from "./Logo";
 import { RAIL_ITEM, RAIL_TEXTO, ROTULO_GRUPO, classeIcone, classeItem } from "./nav-estilo";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -119,9 +120,9 @@ export function MenuFooter({ variant }: { variant: Variant }) {
   const small = `text-[0.8rem] text-ink-soft hover:text-ink hover:underline ${rail ? "" : "inline-flex min-h-11 items-center px-1"}`;
   return (
     <>
-      <div className={`flex h-11 items-center justify-between rounded-xl px-3 text-[0.9rem] text-ink-soft ${rail ? "lg:justify-center lg:px-0 xl:justify-between xl:px-3 xl:mini:justify-center xl:mini:px-0" : ""}`}>
+      <div className={`flex h-11 items-center justify-between rounded-lg border border-line px-3 text-[0.8rem] text-ink-soft ${rail ? "lg:justify-center lg:px-0 xl:justify-between xl:px-3 xl:mini:justify-center xl:mini:px-0" : ""}`}>
         <span className={rail ? "lg:sr-only xl:not-sr-only xl:mini:sr-only" : ""}>Tema claro / escuro</span>
-        <ThemeToggle className="text-ink-soft hover:bg-sunken hover:text-ink" />
+        <ThemeToggle className="text-coin hover-soft" />
       </div>
       <p className={`flex flex-wrap gap-x-3 px-3 ${rail ? "lg:hidden xl:flex xl:mini:hidden" : ""}`}>
         <Link to="/sobre" className={small}>
@@ -191,13 +192,16 @@ export function SideNav() {
   return (
     <aside
       id="menu-lateral"
-      className="hidden shrink-0 border-r border-line bg-surface lg:block lg:w-[72px] xl:w-64 xl:mini:w-[72px] motion-safe:transition-[width] motion-safe:duration-200"
+      className="sticky top-0 hidden h-dvh shrink-0 self-start border-r border-sidebar-line bg-sidebar lg:block lg:w-[72px] xl:w-[260px] xl:mini:w-[72px] motion-safe:transition-[width] motion-safe:duration-200"
     >
-      <div className="sticky top-[72px] z-20 flex h-[calc(100dvh-72px)] flex-col">
+      <div className="z-20 flex h-full flex-col">
+        <div className="flex h-[72px] shrink-0 items-center border-b border-sidebar-line px-3 xl:px-5 xl:mini:px-3">
+          <Logo lateral className="w-full" />
+        </div>
         <FadeScroll label="Menu principal">
           <NavGroups variant="rail" />
         </FadeScroll>
-        <div className="flex flex-col gap-1 border-t border-line px-3 py-3">
+        <div className="flex flex-col gap-1 border-t border-sidebar-line px-3 py-3">
           <MenuFooter variant="rail" />
           <button
             type="button"
@@ -206,7 +210,7 @@ export function SideNav() {
             aria-expanded={!mini}
             aria-label={mini ? "Expandir menu" : "Recolher menu"}
             title={mini ? "Expandir menu" : "Recolher menu"}
-            className="hidden h-11 items-center gap-3 rounded-xl px-3 text-[0.9rem] font-semibold text-ink-soft hover:bg-sunken hover:text-ink xl:flex xl:mini:justify-center xl:mini:px-0"
+            className="hidden h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink-soft hover-soft hover:text-ink xl:flex xl:mini:justify-center xl:mini:px-0"
           >
             {mini ? <PanelLeftOpen className="size-5" aria-hidden /> : <PanelLeftClose className="size-5" aria-hidden />}
             <span className="xl:mini:sr-only">{mini ? "Expandir menu" : "Recolher menu"}</span>

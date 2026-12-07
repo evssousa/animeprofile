@@ -74,9 +74,9 @@ export function AgoraTopo() {
         aria-expanded={aberto}
         aria-controls="painel-agora"
         aria-label={novidade ? "Agora: notícia nova" : "Agora"}
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 text-[0.85rem] font-semibold text-white/85 hover:bg-white/[0.12] hover:text-white"
+        className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-sunken px-3 text-[0.85rem] font-semibold text-ink-soft hover:bg-surface hover:text-ink"
       >
-        <span className={`relative size-2 rounded-full ${novidade ? "bg-brand" : "bg-white/40"}`} aria-hidden>
+        <span className={`relative size-2 rounded-full ${novidade ? "bg-brand" : "bg-ink-soft/50"}`} aria-hidden>
           {novidade && <span className="absolute inset-0 rounded-full bg-brand/70 motion-safe:animate-ping" />}
         </span>
         Agora

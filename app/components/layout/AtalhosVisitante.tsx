@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { CalendarDays, Hash } from "lucide-react";
 import { useAgora } from "~/lib/use-agora";
 
-const chip = "h-8 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 text-[0.82rem] font-semibold whitespace-nowrap text-white/80 hover:bg-white/[0.12] hover:text-white";
+const chip = "h-8 items-center gap-1.5 rounded-full border border-line bg-sunken px-3 text-[0.82rem] font-semibold whitespace-nowrap text-ink-soft hover:bg-surface hover:text-ink";
 
 const APARECE_EM = ["hidden min-[1400px]:inline-flex", "hidden min-[1700px]:inline-flex", "hidden min-[1900px]:inline-flex"];
 

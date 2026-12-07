@@ -28,10 +28,10 @@ export function Header() {
   const oculto = useTopoEscondido();
   useEffect(registrarApp, []);
   return (
-    <header className={`sticky top-0 z-30 bg-night/95 text-night-ink backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 ${oculto ? "max-lg:-translate-y-full" : ""}`}>
+    <header className={`sticky top-0 z-30 border-b border-line bg-paper/95 text-ink backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 ${oculto ? "max-lg:-translate-y-full" : ""}`}>
       <div className="flex h-[60px] items-center gap-3 lg:h-[72px] px-4 sm:gap-5 sm:px-6 lg:px-5">
         {pathname !== "/" && (
-          <button type="button" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} className="-ml-2 hidden size-11 place-items-center rounded-full hover:bg-white/10 app:grid lg:app:hidden">
+          <button type="button" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} className="-ml-2 hidden size-11 place-items-center rounded-full hover-soft app:grid lg:app:hidden">
             <ChevronLeft className="size-6" aria-hidden />
           </button>
         )}
@@ -47,7 +47,7 @@ export function Header() {
                   to={item.to}
                   {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
                   aria-current={active ? "page" : undefined}
-                  className={`border-b-2 py-2 text-[0.95rem] font-semibold ${active ? "border-brand text-white" : "border-transparent text-white/70 hover:text-white"}`}
+                  className={`border-b-2 py-2 text-[0.95rem] font-semibold ${active ? "border-brand text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
                 >
                   {item.label}
                   {item.badge && <span className="ml-1.5 rounded-full bg-brand px-1.5 text-[0.65rem] font-bold text-brand-ink">{item.badge}</span>}
@@ -63,11 +63,11 @@ export function Header() {
           <PainelEquipeTopo />
           <InstalarTopo />
           <BuscaCelular />
-          <ThemeToggle className="text-white/80 hover:bg-white/10 hover:text-white max-lg:hidden lg:logado:hidden!" />
-          <Link to="/login" className="hidden px-2 py-2 font-semibold hover:text-glow sm:inline-block logado:hidden!">
+          <ThemeToggle className="text-white/80 hover-soft hover:text-white max-lg:hidden lg:logado:hidden!" />
+          <Link to="/login" className="hidden px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink sm:inline-block logado:hidden!">
             Entrar
           </Link>
-          <Link to="/login" className="logado:hidden! max-sm:hidden rounded-[9px] bg-brand px-3.5 py-2.5 text-[0.9rem] font-bold whitespace-nowrap sm:px-4 sm:text-[0.95rem] text-brand-ink shadow-[0_8px_24px_rgba(194,53,43,.35)] hover:brightness-110">
+          <Link to="/login" className="logado:hidden! max-sm:hidden rounded-full bg-gradient-brand px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-glow hover:opacity-90">
             <span className="min-[400px]:hidden">Em breve</span>
             <span className="hidden min-[400px]:inline">Contas em breve</span>
           </Link>
@@ -90,7 +90,7 @@ function MobileMenu() {
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        id="abrir-menu" className="-ml-2 hidden size-11 place-items-center rounded-full hover:bg-white/10 lg:grid xl:hidden"
+        id="abrir-menu" className="-ml-2 hidden size-11 place-items-center rounded-full hover-soft lg:grid xl:hidden"
         aria-label="Abrir menu"
       >
         <Menu className="size-6" aria-hidden />
@@ -99,12 +99,12 @@ function MobileMenu() {
         ref={ref}
         id="menu-gaveta"
         onClick={(e) => e.target === ref.current && close()}
-        className="m-0 h-dvh max-h-none w-[min(21rem,88vw)] max-w-none bg-surface pb-[env(safe-area-inset-bottom)] text-ink backdrop:bg-black/60"
+        className="m-0 h-dvh max-h-none w-[min(21rem,88vw)] max-w-none bg-sidebar pb-[env(safe-area-inset-bottom)] text-ink backdrop:bg-black/60"
         aria-label="Menu"
       >
         <div className="flex h-[60px] items-center justify-between bg-night px-4 text-night-ink lg:h-[72px]">
           <Logo />
-          <button type="button" onClick={close} className="grid size-11 place-items-center rounded-full hover:bg-white/10" aria-label="Fechar menu">
+          <button type="button" onClick={close} className="grid size-11 place-items-center rounded-full hover-soft" aria-label="Fechar menu">
             <X className="size-6" aria-hidden />
           </button>
         </div>

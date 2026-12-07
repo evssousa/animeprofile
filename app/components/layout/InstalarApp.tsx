@@ -8,7 +8,7 @@ export function InstalarTopo() {
   const oferta = useOfertaInstalar();
   if (oferta === "nenhuma") return null;
   const classes =
-    "hidden h-9 items-center justify-center gap-2 rounded-full border border-white/15 px-0 text-[0.85rem] font-semibold text-white/85 hover:bg-white/10 hover:text-white size-9 lg:inline-flex xl:size-auto xl:px-3 motion-safe:animate-[ap-pop_120ms_ease-out]";
+    "hidden h-9 items-center justify-center gap-2 rounded-full border border-line px-0 text-[0.85rem] font-semibold text-ink-soft hover-soft hover:text-ink size-9 lg:inline-flex xl:size-auto xl:px-3 motion-safe:animate-[ap-pop_120ms_ease-out]";
   const conteudo = (
     <>
       <Download className="size-4" aria-hidden />

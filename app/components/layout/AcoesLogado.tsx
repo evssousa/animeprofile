@@ -10,7 +10,7 @@ import type { Aviso } from "~/server/notificacoes/notificacoes.server";
 import { useMarcador } from "~/lib/use-marcador";
 import { useViewer } from "./UserMenu";
 
-const botao = "grid size-10 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white focus-visible:bg-white/10 sm:size-11";
+const botao = "grid size-10 place-items-center rounded-full text-ink-soft hover-soft hover:text-ink focus-visible:bg-sunken sm:size-11";
 
 function Sino() {
   const v = useViewer();
@@ -90,7 +90,7 @@ function Sino() {
       <button ref={gatilho} type="button" aria-label={total > 0 ? `Notificações (${total} não lidas)` : "Notificações"} aria-haspopup="dialog" aria-expanded={aberto} aria-controls="painel-notificacoes" onClick={() => setAberto((a) => !a)} className={`${botao} relative`}>
         <Bell className="size-5" aria-hidden />
         {total > 0 && (
-          <span aria-hidden className="absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[0.65rem] font-bold text-white ring-2 ring-night">
+          <span aria-hidden className="absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[0.65rem] font-bold text-white ring-2 ring-paper">
             {total > 9 ? "9+" : total}
           </span>
         )}
@@ -160,7 +160,7 @@ export function AcoesLogado() {
         a.to ? (
           <Link key={a.id} to={a.to} aria-label={a.id === "checkin" && checkinPendente ? `${a.label} (disponível)` : a.label} title={a.label} className={`${botao} relative`}>
             <a.icon className="size-5" aria-hidden />
-            {a.id === "checkin" && checkinPendente && <span aria-hidden className="absolute top-2 right-2 size-2.5 rounded-full bg-brand ring-2 ring-night" />}
+            {a.id === "checkin" && checkinPendente && <span aria-hidden className="absolute top-2 right-2 size-2.5 rounded-full bg-brand ring-2 ring-paper" />}
           </Link>
         ) : (
           <Sino key={a.id} />
