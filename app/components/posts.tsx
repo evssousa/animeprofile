@@ -34,7 +34,7 @@ function Img({ src, className }: { src: string | null; className: string }) {
 /** Cartão padrão: imagem em cima, categoria, título e data. */
 export function PostCard({ post, priority = false }: { post: Card; priority?: boolean }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-brand/40 hover:shadow-glow">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-brand/40 hover:shadow-glow">
       <div className="overflow-hidden">
         {post.image ? (
           <img
@@ -49,8 +49,8 @@ export function PostCard({ post, priority = false }: { post: Card; priority?: bo
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        {post.category && <span className="text-[11px] font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category.name}</span>}
-        <h3 className="font-display text-base leading-snug font-bold transition-colors group-hover:text-link">
+        <span className="block h-4 truncate text-[11px] leading-4 font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category?.name}</span>
+        <h3 className="line-clamp-2 min-h-[2.75rem] font-display text-base leading-snug font-bold transition-colors group-hover:text-link">
           <Link to={post.url} className="after:absolute after:inset-0">
             {post.title}
           </Link>
@@ -83,17 +83,41 @@ export function PostOverlay({ post, className = "", titleClass = "text-[1.6rem]"
 /** Linha compacta: miniatura à esquerda (listas laterais, busca). */
 export function PostRow({ post, index, meta }: { post: Card; index?: number; meta?: string }) {
   return (
-    <article className="group relative flex items-center gap-3.5">
+    <article className="group relative flex min-h-[4.5rem] items-center gap-3.5">
       {index !== undefined && <span className="w-7 shrink-0 font-display text-[1.6rem] leading-none font-bold text-brand/30">{index}</span>}
       <Img src={post.image} className="aspect-[4/3] w-24 shrink-0 rounded-lg" />
       <div className="min-w-0">
         {post.category && <span className="text-[11px] font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category.name}</span>}
-        <h3 className="mt-0.5 text-[0.92rem] leading-snug font-semibold">
+        <h3 className="mt-0.5 line-clamp-2 text-[0.92rem] leading-snug font-semibold">
           <Link to={post.url} className="after:absolute after:inset-0 group-hover:underline">
             {post.title}
           </Link>
         </h3>
         {meta && <p className="mt-1 text-[0.78rem] text-ink-soft">{meta}</p>}
+      </div>
+    </article>
+  );
+}
+
+/** Cartão horizontal da Central de Notícias: miniatura à esquerda, texto à direita, um abaixo do outro. */
+export function PostHorizontal({ post }: { post: Card }) {
+  return (
+    <article className="group relative flex overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-brand/40 hover:shadow-glow">
+      <div className="relative w-28 shrink-0 overflow-hidden sm:w-44 md:w-64">
+        <Img src={post.image} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-105" />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold tracking-wider text-ink-soft uppercase">
+          {post.category && <span className="text-brand dark:text-glow">{post.category.name}</span>}
+          <span>{formatDate(post.publishedAt)}</span>
+        </div>
+        <h3 className="mt-1.5 line-clamp-3 font-display text-[15px] leading-tight font-bold transition-colors group-hover:text-link sm:mt-2 sm:line-clamp-2 sm:text-lg md:text-xl">
+          <Link to={post.url} className="after:absolute after:inset-0">
+            {post.title}
+          </Link>
+        </h3>
+        {post.excerpt && <p className="mt-2 line-clamp-2 hidden flex-1 text-sm text-ink-soft sm:block">{post.excerpt}</p>}
+        <p className="mt-2 text-[10px] font-bold tracking-wider text-ink-soft uppercase sm:mt-4 sm:border-t sm:border-line sm:pt-4">{readingLabel(post.readingMinutes)}</p>
       </div>
     </article>
   );

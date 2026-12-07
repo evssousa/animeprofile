@@ -28,30 +28,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!post) throw data(null, { status: 404 });
   const path = routePath(request);
   if (path !== post.url) throw redirect(post.url, 301);
-  // A capa aparece sempre como imagem de verdade no começo do texto (no cabeçalho ela é só o fundo escurecido atrás do título).
-  // Só não repete quando o texto JÁ COMEÇA com essa mesma imagem; se a imagem estiver mais para o meio, a capa continua no topo.
-  const coverFile = post.image?.split("?")[0].split("/").pop()?.replace(/-\d+(\.\w+)$/, "$1") ?? "";
-  const coverBase = coverFile.replace(/\.\w+$/, "");
-  const inicioDoTexto = post.html.slice(0, 700);
-  const textoComecaComCapa = !!coverBase && /<img/i.test(inicioDoTexto) && inicioDoTexto.includes(coverBase);
-  const showCover = Boolean(post.image) && !textoComecaComCapa;
+  // A capa fica só atrás do título (cabeçalho). No corpo, o primeiro item só é um vídeo, quando a matéria tem.
   // Parágrafos longos (as matérias do robô antigo vinham em blocos de 150+ palavras) viram parágrafos de 2 a 3 frases.
   const comCards = await injetarCardsAnime(post.html); // cards de anime colocados no texto pelo editor
   let { html, toc } = withToc(splitLongParagraphs(comCards));
-  // Vídeo no começo do texto: vai ANTES da matéria, em largura total. A capa, se existir, desce para logo abaixo do 1º título.
+  // Vídeo no começo do texto: vai ANTES da matéria, em largura total.
   let video: string | null = null;
-  let coverBelowHeading = false;
   const lead = html.match(/^\s*(<div class="aspect-video[^"]*">\s*<iframe[\s\S]*?<\/iframe>\s*<\/div>)/i);
   if (lead) {
     video = lead[1];
     html = html.slice(lead[0].length).trimStart();
-    if (showCover && post.image) {
-      const figure = `<figure class="my-6"><img src="${post.image}" alt="" class="aspect-video w-full rounded-2xl object-cover" loading="lazy" /></figure>`;
-      const h = html.search(/<\/h2>/i);
-      const at = h >= 0 ? h + 5 : html.search(/<\/p>/i) >= 0 ? html.search(/<\/p>/i) + 4 : 0;
-      html = html.slice(0, at) + figure + html.slice(at);
-      coverBelowHeading = true;
-    }
   }
 
   // Barra lateral (como no site antigo): anime da matéria, destaque, últimas, comentários, índice e em alta
@@ -78,7 +64,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     post: { ...post, html },
     animeCard,
     related,
-    showCover: showCover && !coverBelowHeading,
     video,
     // Vídeo do YouTube que a matéria mostra (o do topo, senão o primeiro do texto): vira VideoObject no JSON-LD.
     videoId: youtubeIds(video ?? "")[0] ?? youtubeIds(html)[0] ?? null,
@@ -129,7 +114,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 }
 
 export default function Post({ loaderData }: Route.ComponentProps) {
-  const { post, related, showCover, video, sidebar, comments, animeCard } = loaderData;
+  const { post, related, video, sidebar, comments, animeCard } = loaderData;
   const section = post.type === "news" ? { label: "Notícias", to: "/noticias?tipo=noticias" } : { label: "Artigos", to: "/artigos" };
   return (
     <article>
@@ -187,7 +172,6 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             </div>
           </div>
           {video && <div className="prose-ap mb-8 max-w-none" dangerouslySetInnerHTML={{ __html: video }} />}
-          {showCover && post.image && <img src={post.image} alt="" className="mb-10 -mx-4 aspect-video w-[calc(100%+2rem)] max-w-none rounded-none object-cover sm:mx-0 sm:w-full sm:rounded-2xl sm:shadow-card" />}
           {/* o texto é cortado em parágrafos de primeiro nível para o anúncio do meio entrar sem quebrar o HTML (spoiler, lista, citação) */}
           {textoComAnuncios(post.html, post.type).map((p, i) =>
             "anuncio" in p ? <AdSlot key={`ad-${i}`} slot="inArticle" /> : <div key={i} className="prose-ap max-w-none" dangerouslySetInnerHTML={{ __html: p.html }} />,
@@ -213,7 +197,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
                 <span className="grid size-14 place-items-center rounded-full bg-gradient-brand text-xl font-bold">{post.author.name[0]}</span>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-[0.8rem] font-bold text-brand">{post.isAi ? "Autor da redação (IA, com revisão humana)" : "Escrito por"}</p>
+                <p className="text-[0.8rem] font-bold text-brand">Escrito por</p>
                 <p className="font-display text-lg font-bold">{post.author.name}</p>
                 {post.authorBio && <p className="mt-1 text-[0.9rem] text-ink-soft">{post.authorBio}</p>}
               </div>
@@ -258,7 +242,6 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             </MobileRow>
           </section>
         )}
-        <AdSlot slot="multiplex" className="mt-10" />
       </div>
     </article>
   );

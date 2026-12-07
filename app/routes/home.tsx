@@ -103,23 +103,16 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         {leadArticle && (
           <section aria-labelledby="artigos" className="flex flex-col gap-6">
             <SectionHead id="artigos" label="Artigos" title="Guias, listas e indicações para o verdadeiro otaku" more={{ to: "/artigos", text: "Todos os artigos" }} />
-            <div className="grid gap-6 lg:grid-cols-12">
-              <PostOverlay post={leadArticle} className="min-h-[320px] sm:min-h-[420px] lg:col-span-5" titleClass="text-[1.5rem] sm:text-[1.7rem]" />
-              <MobileRow label="Mais artigos" className="sm:grid-cols-2 lg:col-span-4">
-                {moreArticles.map((p) => (
-                  <MobileRowItem key={p.id}>
-                    <PostCard post={p} />
-                  </MobileRowItem>
-                ))}
-              </MobileRow>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <PostOverlay post={leadArticle} className="min-h-[320px] sm:min-h-[420px]" titleClass="text-[1.5rem] sm:text-[1.9rem]" />
               {topArticles.length > 0 && (
-                <aside className="hidden rounded-2xl border border-line bg-surface p-5 shadow-card lg:col-span-3 lg:block">
+                <aside className="rounded-2xl border border-line bg-surface p-5 shadow-card">
                   <h3 className="font-display text-lg font-bold">Mais lidos do mês</h3>
                   <ol className="mt-4 flex flex-col gap-4">
                     {topArticles.map((p, i) => (
                       <li key={p.id} className="flex gap-3">
-                        <span className="w-6 shrink-0 text-[1.4rem] leading-none font-extrabold text-brand/25">{i + 1}</span>
-                        <Link to={p.url} className="text-[0.9rem] leading-snug font-semibold hover:underline">
+                        <span className="w-6 shrink-0 font-display text-[1.4rem] leading-none font-bold text-brand/30">{i + 1}</span>
+                        <Link to={p.url} className="line-clamp-2 text-[0.9rem] leading-snug font-semibold hover:underline">
                           {p.title}
                         </Link>
                       </li>
@@ -128,6 +121,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 </aside>
               )}
             </div>
+            {moreArticles.length > 0 && (
+              <MobileRow label="Mais artigos" className="sm:grid-cols-2 lg:grid-cols-4">
+                {moreArticles.slice(0, 4).map((p) => (
+                  <MobileRowItem key={p.id}>
+                    <PostCard post={p} />
+                  </MobileRowItem>
+                ))}
+              </MobileRow>
+            )}
           </section>
         )}
 

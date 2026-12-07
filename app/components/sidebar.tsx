@@ -111,7 +111,7 @@ function SideComments({ items }: { items: Labeled<CommentItem>[] }) {
 
 function BlogItem({ post, index, meta }: { post: BlogCardData; index?: number; meta?: string }) {
   return (
-    <li className="group relative flex items-center gap-3">
+    <li className="group relative flex min-h-[4.5rem] items-center gap-3">
       {index !== undefined && <span className="w-6 shrink-0 text-[1.4rem] leading-none font-display font-bold text-brand/30">{index}</span>}
       {post.coverUrl ? (
         <img src={post.coverUrl} alt="" loading="lazy" className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover" />
@@ -244,8 +244,15 @@ export function Sidebar({ blocks, label, anuncio = false }: { blocks: SideBlockD
     <aside aria-label={label} className="flex flex-col gap-6">
       {free.map(wrap)}
       {/* Fixos: acompanham a leitura. Se forem mais altos que a tela, rolam junto com a página até o fim e só então param (sem barra de rolagem própria). */}
-      {fixed.length > 0 && <StickyGroup>{fixed.map(wrap)}</StickyGroup>}
-      {anuncio && <AdSlot slot="sidebar" className="hidden lg:block" />}
+      {/* O anúncio anda junto com o grupo fixo (antes ficava parado embaixo e os blocos passavam por cima dele). */}
+      {fixed.length > 0 ? (
+        <StickyGroup>
+          {fixed.map(wrap)}
+          {anuncio && <AdSlot slot="sidebar" className="hidden lg:block" />}
+        </StickyGroup>
+      ) : (
+        anuncio && <AdSlot slot="sidebar" className="hidden lg:block" />
+      )}
     </aside>
   );
 }

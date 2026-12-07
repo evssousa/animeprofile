@@ -3,7 +3,12 @@
 import { data } from "react-router";
 import type { Route } from "./+types/posts-list";
 import { PageHeader } from "~/components/PageHeader";
-import { Chips, Pagination, PostGrid, PostOverlay } from "~/components/posts";
+import { Link } from "react-router";
+import { ChevronDown, Clock, Sparkles } from "lucide-react";
+import { BOTAO_MARCA } from "~/components/base";
+import { Pagination, PostHorizontal } from "~/components/posts";
+import { readingLabel } from "~/lib/format";
+import { isWideImage } from "~/lib/images";
 import { AdSlot } from "~/components/ads/AdSlot";
 import { Sidebar } from "~/components/sidebar";
 import { routePath } from "~/lib/route-path";
@@ -11,10 +16,11 @@ import { seo } from "~/lib/seo";
 import { listCategories, listPosts, type PostType } from "~/server/content/posts.server";
 import { loadSidebar } from "~/server/sidebar.server";
 
-const PAGES: Record<string, { type?: PostType; label: string; title: string; intro: string; description: string }> = {
+const PAGES: Record<string, { type?: PostType; label: string; title: string; destaque?: string; intro: string; description: string }> = {
   "/noticias": {
     label: "Central de notícias",
-    title: "O pulso do universo otaku",
+    title: "O pulso do",
+    destaque: "universo otaku",
     intro: "Notícias, artigos e guias sobre animes, mangás, games e cultura pop japonesa, num lugar só.",
     description: "Notícias e artigos de anime, mangá e cultura otaku em português, atualizados todos os dias.",
   },
@@ -43,7 +49,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const page = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
   const [list, categories, sidebar] = await Promise.all([listPosts({ type: cfg.type }, page, 24), listCategories(cfg.type), loadSidebar("central", { now: new Date(), type: cfg.type })]);
   if (page > list.pages && list.total > 0) throw data(null, { status: 404 });
-  return { path, cfg, list, categories: categories.slice(0, 12), sidebar };
+  return { path, cfg, list, categories: categories.slice(0, 30), sidebar };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -61,45 +67,85 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
   const first = list.page === 1;
   const [lead, ...rest] = list.items;
   const tabs = [
-    { label: "Tudo", to: "/noticias" },
+    { label: "Todos", to: "/noticias" },
     { label: "Notícias", to: "/noticias?tipo=noticias" },
     { label: "Artigos", to: "/artigos" },
   ];
+  const itens = first ? rest : list.items;
   return (
     <>
-      <PageHeader label={cfg.label} title={cfg.title} intro={cfg.intro}>
-        <div className="mt-7 flex flex-wrap gap-2">
-          {tabs.map((t) => (
-            <a
-              key={t.to}
-              href={t.to}
-              aria-current={t.to === path ? "page" : undefined}
-              className={`rounded-full px-6 py-2 text-sm font-bold transition-all ${t.to === path ? "bg-gradient-brand shadow-glow" : "border border-line bg-surface text-ink-soft hover:border-brand/40"}`}
-            >
-              {t.label}
-            </a>
-          ))}
-        </div>
-      </PageHeader>
+      <PageHeader label={cfg.label} title={cfg.title} destaque={cfg.destaque} intro={cfg.intro} />
 
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-12 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
-        {categories.length > 0 && <Chips items={categories.map((c) => ({ label: c.name, to: `/categoria/${c.slug}` }))} />}
+      <div className="mx-auto grid max-w-[1328px] gap-8 px-4 pb-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10 lg:px-14">
+        <div className="flex min-w-0 flex-col gap-8">
+          {first && lead && (
+            <article className="group relative h-[360px] overflow-hidden rounded-3xl border border-line shadow-card sm:h-[460px]">
+              {lead.image && <img src={lead.image} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isWideImage(lead) ? "" : "scale-110 blur-2xl"}`} />}
+              <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent" aria-hidden />
+              <div className="absolute inset-x-0 bottom-0 flex max-w-2xl flex-col items-start gap-3 p-5 sm:p-8">
+                <span className="inline-flex items-center gap-2 rounded-md bg-gradient-brand px-3 py-1.5 text-[11px] font-bold tracking-widest uppercase">
+                  <Sparkles className="size-3" aria-hidden /> Matéria de capa
+                </span>
+                <h2 className="font-display text-2xl leading-tight font-bold transition-colors group-hover:text-link sm:text-3xl md:text-4xl">
+                  <Link to={lead.url} className="after:absolute after:inset-0">
+                    {lead.title}
+                  </Link>
+                </h2>
+                {lead.excerpt && <p className="line-clamp-2 max-w-xl text-ink-soft">{lead.excerpt}</p>}
+                <div className="mt-1 flex flex-wrap items-center gap-4">
+                  <span className={`${BOTAO_MARCA} pointer-events-none`}>Ler agora</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm text-ink-soft">
+                    <Clock className="size-3.5" aria-hidden /> {readingLabel(lead.readingMinutes)}
+                  </span>
+                </div>
+              </div>
+            </article>
+          )}
 
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="flex min-w-0 flex-col gap-10">
-            {list.items.length === 0 ? (
-              <p className="text-ink-soft">Ainda não há matérias publicadas aqui.</p>
-            ) : (
-              <>
-                {first && lead && <PostOverlay post={lead} className="min-h-[300px] sm:min-h-[420px]" titleClass="text-[1.7rem] sm:text-[2.1rem]" />}
-                <PostGrid posts={first ? rest : list.items} cols={3} />
-                <AdSlot slot="list" />
-              </>
+          <div className="flex items-center justify-between gap-3">
+            <nav aria-label="Tipo de matéria" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+              {tabs.map((t) => (
+                <Link key={t.to} to={t.to} aria-current={t.to === path ? "page" : undefined} className={`shrink-0 rounded-full px-6 py-2 text-sm font-bold transition-all ${t.to === path ? "bg-gradient-brand shadow-glow" : "border border-line bg-surface text-ink-soft hover:border-brand/40"}`}>
+                  {t.label}
+                </Link>
+              ))}
+            </nav>
+            {categories.length > 0 && (
+              <details className="group/cat relative shrink-0">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-bold text-ink-soft hover:border-brand/40 [&::-webkit-details-marker]:hidden">
+                  Categorias <ChevronDown className="size-4 transition-transform group-open/cat:rotate-180" aria-hidden />
+                </summary>
+                <div className="absolute right-0 z-20 mt-2 max-h-80 w-72 overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-card">
+                  <ul>
+                    {categories.map((c) => (
+                      <li key={c.slug}>
+                        <Link to={`/categoria/${c.slug}`} className="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-sunken">
+                          {c.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
             )}
-            <Pagination page={list.page} pages={list.pages} basePath={path.split("?")[0]} query={path.includes("?") ? { tipo: "noticias" } : {}} />
           </div>
-          <Sidebar blocks={sidebar} label="Mais do Anime Profile" anuncio />
+
+          {list.items.length === 0 ? (
+            <p className="rounded-2xl border border-line bg-surface py-16 text-center text-ink-soft">Ainda não há matérias publicadas aqui.</p>
+          ) : (
+            <div className="flex flex-col gap-5">
+              {itens.slice(0, 8).map((p) => (
+                <PostHorizontal key={p.id} post={p} />
+              ))}
+              <AdSlot slot="list" />
+              {itens.slice(8).map((p) => (
+                <PostHorizontal key={p.id} post={p} />
+              ))}
+            </div>
+          )}
+          <Pagination page={list.page} pages={list.pages} basePath={path.split("?")[0]} query={path.includes("?") ? { tipo: "noticias" } : {}} />
         </div>
+        <Sidebar blocks={sidebar} label="Mais do Anime Profile" anuncio />
       </div>
     </>
   );
