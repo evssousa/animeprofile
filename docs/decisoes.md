@@ -2,6 +2,25 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-06 (plano) — Paridade visual com o site antigo (Lovable)
+
+Detalhes em [plano-paridade-lovable.md](plano-paridade-lovable.md). O dono achou o layout novo bem pior que o do antigo e mandou
+decidir tudo por um critério só: **o mais parecido possível com o antigo, salvo risco técnico real**. Decidido:
+- **O `/admin` acompanha** a mudança visual (resposta do dono). **Por quê:** painel e site com a mesma identidade.
+- **Tema escuro é o padrão** para quem não tem escolha salva (deixa de seguir o sistema); **o claro fica como opção**, com os tokens
+  claros do antigo. **Por quê:** é a cara do antigo que o dono conhece; quem já escolheu claro mantém.
+- **Paleta neutra do antigo** (preto `#0d0d0d`, cartão `#181818`, lateral `#070707`, vermelho, ouro, rubi) no lugar da quente.
+  **Por quê:** pedido explícito.
+- **Outfit + Inter hospedadas no site** (`public/fonts`, sem Google Fonts), no lugar da Sora. **Por quê:** iguais ao antigo e sem
+  conexão de terceiro; reservas com métricas para não mexer no CLS.
+- **Casca e home iguais às do antigo** (lateral de altura total com logo, topo da cor do fundo, rodapé em colunas, home na ordem do
+  `routes/index.tsx` antigo); `PageHeader` deixa de ser faixa escura; painéis `night` só na Otaku TV e na revelação de pacote.
+  **Por quê:** é o que mais muda a sensação; o "Top 10 claro" sai.
+- **Ficam do novo:** lateral recolhível, barra de baixo com "Menu", busca com sugestões, "Agora", instalar app, foco visível, HTML igual
+  para todos. **Por quê:** não mudam a aparência do antigo e são melhores.
+- **Ajustes por risco técnico:** vermelho dos botões `#c94a40` no escuro (o `#d5584f` do antigo dá 3,9:1 com texto branco) e ouro/rubi
+  mais escuros no claro (AA). Top 10 da semana sai da home (fica em `/animes`); recursos que não existem (Feed, VIP, sazonais) não entram.
+
 ## 2026-12-06 (plano) — Tela "Meu perfil"
 
 Detalhes em [plano-meu-perfil.md](plano-meu-perfil.md). Propostas (o dono pode mudar pelas 5 perguntas do plano):

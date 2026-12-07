@@ -9,7 +9,7 @@ function Cover({ src, color, className }: { src: string | null; color: string | 
   return src ? (
     <img src={src} alt="" loading="lazy" decoding="async" className={`${className} object-cover`} style={{ backgroundColor: color ?? undefined }} />
   ) : (
-    <div className={`${className} bg-[linear-gradient(160deg,#2a1311,#0d0d10)]`} aria-hidden />
+    <div className={`${className} bg-[linear-gradient(160deg,#2b2b2b,#0d0d0d)]`} aria-hidden />
   );
 }
 

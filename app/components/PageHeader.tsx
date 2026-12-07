@@ -7,7 +7,7 @@ export function PageHeader({ title, intro, label, children }: { title: string; i
     <header className="relative overflow-hidden rounded-b-[28px] bg-night text-night-ink shadow-[0_24px_50px_rgba(60,20,20,.16)]">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(620px_320px_at_85%_0%,rgba(194,53,43,.38),rgba(13,13,16,0)_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(620px_320px_at_85%_0%,rgba(194,53,43,.38),rgba(13,13,13,0)_70%)]"
       />
       <div className="relative mx-auto max-w-[1328px] px-4 pt-8 pb-12 sm:px-8 sm:pt-10 sm:pb-14 lg:px-14">
         {label && <p className="mb-3 text-[0.85rem] font-bold text-glow">{label}</p>}

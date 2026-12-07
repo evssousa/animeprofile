@@ -88,7 +88,7 @@ export function Vazio({ icone: Icone, titulo, texto, acao }: { icone?: LucideIco
 }
 
 const BOTOES = {
-  primario: "bg-brand text-brand-ink hover:bg-[#a92c23]",
+  primario: "bg-brand text-brand-ink hover:brightness-110",
   secundario: "border border-line bg-surface text-ink hover:bg-sunken",
   perigo: "border border-brand/40 text-brand hover:bg-brand-soft dark:text-glow",
   fantasma: "text-ink-soft hover:bg-sunken hover:text-ink",

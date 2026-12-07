@@ -61,6 +61,8 @@ async function main() {
 
   // Arquivos com hash no nome podem ficar em cache "para sempre".
   app.use("/assets", express.static("build/client/assets", { immutable: true, maxAge: "1y" }));
+  // Fontes: o nome só muda quando o arquivo muda.
+  app.use("/fonts", express.static("build/client/fonts", { immutable: true, maxAge: "1y" }));
   app.use(express.static("build/client", { maxAge: "1h" }));
   // Arquivos enviados (fora da pasta do app, sobrevivem aos deploys). Nome nunca é reaproveitado.
   app.use("/media", express.static(mediaDir(), { immutable: true, maxAge: "1y", index: false }));

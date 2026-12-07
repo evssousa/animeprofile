@@ -43,8 +43,8 @@ export function RevelacaoPacote({ r, onFechar, onOutro }: { r: ResultadoPacote; 
         {r.dourado && i === 0 && !virada && <p className="font-bold text-[#f2c14e]">Pacote dourado!</p>}
         <button ref={botao} type="button" onClick={avancar} aria-label={virada ? (i + 1 >= r.figurinhas.length ? "Ver resumo" : "Próxima figurinha") : "Virar figurinha"} className="[perspective:900px] focus-visible:outline-offset-8">
           <span className={`relative block h-[293px] w-[220px] transition-transform duration-[420ms] [transform-style:preserve-3d] motion-reduce:transition-none ${virada ? "[transform:rotateY(180deg)]" : ""}`}>
-            <span className="absolute inset-0 grid place-items-center rounded-2xl border-2 border-white/15 bg-[#1b171a] text-[0.8rem] font-bold tracking-[0.2em] text-white/50 uppercase [backface-visibility:hidden]">Anime Profile</span>
-            <span className={`absolute inset-0 overflow-hidden rounded-2xl border-2 bg-[#0d0d10] [backface-visibility:hidden] [transform:rotateY(180deg)] ${st.border} ${st.glow}`}>
+            <span className="absolute inset-0 grid place-items-center rounded-2xl border-2 border-white/15 bg-[#181818] text-[0.8rem] font-bold tracking-[0.2em] text-white/50 uppercase [backface-visibility:hidden]">Anime Profile</span>
+            <span className={`absolute inset-0 overflow-hidden rounded-2xl border-2 bg-[#0d0d0d] [backface-visibility:hidden] [transform:rotateY(180deg)] ${st.border} ${st.glow}`}>
               {f.thumb ? <img src={f.thumb} alt={f.name ?? "Figurinha"} className="size-full object-cover" /> : <span className="grid size-full place-items-center text-5xl font-extrabold text-white/50">?</span>}
               <span className="absolute inset-x-0 bottom-0 bg-black/70 p-2 text-center">
                 <span className="block text-[0.85rem] font-bold">{f.name ?? "Figurinha"}</span>
@@ -69,7 +69,7 @@ export function RevelacaoPacote({ r, onFechar, onOutro }: { r: ResultadoPacote; 
         </h2>
         <ul className="grid grid-cols-5 gap-2">
           {ordenadas.map((f, k) => (
-            <li key={k} className={`relative overflow-hidden rounded-lg border-2 bg-[#0d0d10] ${RARITY_STYLE[f.rarity].border}`} title={`${f.name ?? "Figurinha"} · ${RARITY_LABEL[f.rarity]}`}>
+            <li key={k} className={`relative overflow-hidden rounded-lg border-2 bg-[#0d0d0d] ${RARITY_STYLE[f.rarity].border}`} title={`${f.name ?? "Figurinha"} · ${RARITY_LABEL[f.rarity]}`}>
               {f.thumb ? <img src={f.thumb} alt={f.name ?? ""} className="aspect-[3/4] w-full object-cover" /> : <span className="grid aspect-[3/4] place-items-center text-white/50">?</span>}
               {f.novo && <span className="absolute top-0 left-0 rounded-br bg-ok px-1 text-[0.55rem] font-bold text-white">NOVA</span>}
             </li>

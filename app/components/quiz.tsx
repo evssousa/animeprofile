@@ -12,7 +12,7 @@ function SafeImg({ src, label, className }: { src?: string | null; label: string
   const [bad, setBad] = useState(false);
   if (!src || bad) {
     return (
-      <span className={`${className} grid place-items-center bg-[linear-gradient(135deg,#2a1311,#0d0d10)] text-[1.6rem] font-extrabold text-white/70`} aria-hidden>
+      <span className={`${className} grid place-items-center bg-[linear-gradient(135deg,#2b2b2b,#0d0d0d)] text-[1.6rem] font-extrabold text-white/70`} aria-hidden>
         {label.trim()[0]?.toUpperCase() ?? "?"}
       </span>
     );

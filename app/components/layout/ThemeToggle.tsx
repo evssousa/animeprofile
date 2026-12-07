@@ -6,7 +6,7 @@ const KEY = "ap-theme";
  * Roda no <head> antes da página aparecer: aplica o tema salvo (ou o do sistema) sem piscar.
  * Mesma chave do site antigo (ap-theme), então a escolha de quem já usava o site continua valendo.
  */
-export const themeBootstrap = `(function(){try{var t=localStorage.getItem("${KEY}");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})();`;
+export const themeBootstrap = `(function(){try{var t=localStorage.getItem("${KEY}");if(t!=="light"&&t!=="dark"){t="dark"}document.documentElement.dataset.theme=t}catch(e){}})();`;
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   function toggle() {

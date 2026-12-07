@@ -81,7 +81,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
     <article>
       <header className="relative overflow-hidden rounded-b-[28px] bg-night text-night-ink shadow-[0_24px_50px_rgba(60,20,20,.16)]">
         {post.coverUrl && <img src={post.coverUrl} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-2xl" />}
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,13,16,.9)_0%,rgba(13,13,16,.4)_100%)]" aria-hidden />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,13,13,.9)_0%,rgba(13,13,13,.4)_100%)]" aria-hidden />
         <div className="relative mx-auto max-w-[1328px] px-4 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16 lg:px-14">
           <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-[0.85rem] text-white/70">
             <Link to="/" className="hover:text-white">

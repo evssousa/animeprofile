@@ -12,7 +12,7 @@ export function Img({ src, name, className }: { src: string | null; name: string
   const [bad, setBad] = useState(false);
   if (!src || bad)
     return (
-      <span className={`${className} grid place-items-center bg-[linear-gradient(135deg,#2a1311,#0d0d10)] text-3xl font-extrabold text-white/60`} aria-hidden>
+      <span className={`${className} grid place-items-center bg-[linear-gradient(135deg,#2b2b2b,#0d0d0d)] text-3xl font-extrabold text-white/60`} aria-hidden>
         {name.trim()[0]?.toUpperCase() ?? "?"}
       </span>
     );
@@ -32,7 +32,7 @@ export function AlbumTile({ album }: { album: AlbumCard }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-[18px] border border-line bg-night text-night-ink">
       <Img src={album.coverUrl} name={album.name} className="aspect-[3/4] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
-      <div className="flex flex-col gap-2 bg-[linear-gradient(0deg,#0d0d10,rgba(13,13,16,.85))] p-4">
+      <div className="flex flex-col gap-2 bg-[linear-gradient(0deg,#0d0d0d,rgba(13,13,13,.85))] p-4">
         <h3 className="text-[1rem] leading-snug font-bold">
           <Link to={albumPath(album.slug)} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
             {album.name}
@@ -59,13 +59,13 @@ export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen:
       <Img src={sticker.thumbUrl} name={name} className={`aspect-[3/4] w-full ${hidden ? "scale-110 blur-[6px] brightness-[.15] grayscale" : ""}`} />
       {hidden && <span className="absolute inset-0 grid place-items-center text-4xl font-extrabold text-white/50" aria-hidden>?</span>}
       {!sticker.active && !hidden && <span className="absolute inset-x-0 bottom-[3.4rem] bg-black/70 py-1 text-center text-[0.7rem] font-bold text-white">Não sai mais no sorteio</span>}
-      <span className="flex flex-col gap-0.5 bg-[#0d0d10] p-2.5 text-left">
+      <span className="flex flex-col gap-0.5 bg-[#0d0d0d] p-2.5 text-left">
         <span className="line-clamp-1 text-[0.85rem] font-bold text-white">{hidden ? "Figurinha oculta" : name}</span>
         <span className={`text-[0.75rem] font-bold ${style.text}`}>{RARITY_LABEL[sticker.rarity]}</span>
       </span>
     </>
   );
-  const cls = `relative flex flex-col overflow-hidden rounded-[14px] border-2 bg-[#0d0d10] ${style.border} ${style.glow}`;
+  const cls = `relative flex flex-col overflow-hidden rounded-[14px] border-2 bg-[#0d0d0d] ${style.border} ${style.glow}`;
   return hidden ? (
     <div className={cls} title={col.logado ? "Você ainda não tem esta figurinha" : "Entre para colecionar"}>
       {inner}

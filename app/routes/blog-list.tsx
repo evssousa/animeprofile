@@ -50,7 +50,7 @@ export default function BlogList({ loaderData }: Route.ComponentProps) {
       <PageHeader label="Blog da comunidade" title="Onde a sua voz ganha vida" intro="Opiniões, listas e textos pessoais de quem vive o universo otaku.">
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {/* só aparecem para quem está logado (o HTML é igual para todos; o CSS mostra com data-logado) */}
-          <Link to="/blog/editor" className="hidden h-11 items-center gap-2 rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:bg-[#a92c23] logado:inline-flex!">
+          <Link to="/blog/editor" className="hidden h-11 items-center gap-2 rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110 logado:inline-flex!">
             <PenSquare className="size-4" aria-hidden /> Escrever post
           </Link>
           <Link to="/blog/dashboard" className="hidden text-white/80 underline logado:inline!">

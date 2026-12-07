@@ -141,7 +141,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             className={`absolute inset-0 size-full object-cover ${isWideImage(post) ? "opacity-45" : "scale-110 opacity-50 blur-2xl"}`}
           />
         )}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,13,16,.97)_0%,rgba(13,13,16,.8)_45%,rgba(13,13,16,.35)_100%),linear-gradient(0deg,rgba(13,13,16,.9)_0%,rgba(13,13,16,0)_45%)]" aria-hidden />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,13,13,.97)_0%,rgba(13,13,13,.8)_45%,rgba(13,13,13,.35)_100%),linear-gradient(0deg,rgba(13,13,13,.9)_0%,rgba(13,13,13,0)_45%)]" aria-hidden />
         <div className="relative mx-auto max-w-[1328px] px-4 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16 lg:px-14">
           <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-[0.85rem] text-white/70">
             <Link to="/" className="inline-flex min-h-11 items-center hover:text-white">

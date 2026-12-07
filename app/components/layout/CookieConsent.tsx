@@ -12,7 +12,7 @@ export { OPEN_CONSENT_EVENT };
 const TEM_GA = Boolean(gaIdValido(GA_MEASUREMENT_ID));
 
 const BTN_CONTORNO = "min-h-11 rounded-full border border-line px-5 text-[0.9rem] font-bold hover:bg-sunken";
-const BTN_ACEITAR = "min-h-11 rounded-full bg-brand px-5 text-[0.9rem] font-bold text-brand-ink hover:bg-[#a92c23]";
+const BTN_ACEITAR = "min-h-11 rounded-full bg-brand px-5 text-[0.9rem] font-bold text-brand-ink hover:brightness-110";
 const BTN_TEXTO = "order-last min-h-11 px-2 text-[0.9rem] font-bold text-ink-soft underline underline-offset-4 hover:text-ink sm:order-first sm:mr-auto";
 
 function textoResumo(analytics: boolean, ads: boolean) {

@@ -26,7 +26,7 @@ function Img({ src, className }: { src: string | null; className: string }) {
   return src ? (
     <img src={src} alt="" loading="lazy" decoding="async" className={`${className} object-cover`} />
   ) : (
-    <div className={`${className} bg-[linear-gradient(135deg,#2a1311,#0d0d10)]`} aria-hidden />
+    <div className={`${className} bg-[linear-gradient(135deg,#2b2b2b,#0d0d0d)]`} aria-hidden />
   );
 }
 
@@ -63,7 +63,7 @@ export function PostOverlay({ post, className = "", titleClass = "text-[1.6rem]"
   return (
     <article className={`group relative flex items-end overflow-hidden rounded-[20px] bg-night text-white shadow-[0_20px_40px_rgba(60,20,20,.18)] ${className}`}>
       <Img src={post.image} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.03]" />
-      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,13,16,.95)_0%,rgba(13,13,16,.15)_62%)]" aria-hidden />
+      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,13,13,.95)_0%,rgba(13,13,13,.15)_62%)]" aria-hidden />
       <div className="relative flex flex-col gap-2 p-6">
         {post.category && <span className="text-[0.75rem] font-bold text-glow">{post.category.name}</span>}
         <h3 className={`${titleClass} leading-tight font-extrabold tracking-[-0.02em]`}>

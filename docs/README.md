@@ -44,6 +44,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-economia-etapa2.md](plano-economia-etapa2.md) | **Plano de 2026-12-06 (temporário): economia, etapa 2.** Regras do antigo extraídas (check-in com virada ao meio-dia, ciclo de 30, baú, saves, Premium, níveis; pacotes 60/28/10/2, dourado, figurinha do dia, álbum, Rubis, estrelas) e o que não vale mais; migrations 029 (`economy_config` editável, `economy_ops` com chave única, `wallet_ledger`) e 030 (`sticker_pulls`); porta única da carteira com trava; telas `/check-in`, loja e revelação de pacotes, sino e `/notificacoes`, painel Custos, Figurinhas e Níveis; testes com banco de verdade; fatias 0 a 11; 6 perguntas |
 | [plano-design-menus.md](plano-design-menus.md) | Plano (temporário, 2026-12-06): design dos menus do painel e do site: painel em 5 grupos (Visão geral, Conteúdo, Comunidade, Economia, Sistema), "Em construção" recolhido também na lateral, um estilo de item único (tokens existentes), contadores no painel (denúncias, rascunhos, falhas), menu do usuário em blocos com título e cartão da conta recolhível no alto da gaveta; 5 fatias, sem migration, 3 perguntas |
 | [plano-meu-perfil.md](plano-meu-perfil.md) | Plano (temporário, 2026-12-06): tela "Meu perfil", 1º item do redesenho do menu do usuário: `/u/:username` com cabeçalho novo, números públicos, vitrine de 6 figurinhas (fixar no diálogo), coleção, blog, animes favoritos e quarto; faixa só do dono no navegador (check-in, saldos, nível, atalhos, "complete seu perfil", "ver como visitante") sem mudar o HTML público; 5 fatias, sem migration, 5 perguntas |
+| [plano-paridade-lovable.md](plano-paridade-lovable.md) | **Plano (temporário, 2026-12-06): visual igual ao do site antigo (Lovable).** Escuro neutro padrão (claro como opção), vermelho/ouro/rubi, Outfit + Inter locais, raios e sombras do antigo; casca (lateral com logo, topo da cor do fundo, rodapé) e home na ordem do antigo; componentes base (`base.tsx`); `/admin` acompanha; 17 fatias (0 a 16), sem migration, sem perguntas em aberto (dono delegou: "o mais parecido possível") |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
@@ -59,7 +60,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 0 | Renomear o repositório antigo para `animeprofile-old` e criar o `animeprofile` | ✅ |
 | 1 | Arquitetura, banco, endereços e deploy (no modelo do respawnou) | ✅ |
 | 2 | Esqueleto do app no ar em `novo.animeprofile.com.br` (build, banco, migrations, cron) | ✅ |
-| 2 | Layout novo "Top 10 claro" (topo, rodapé, cabeçalhos, tema claro e escuro) | ✅ |
+| 2 | Layout novo "Top 10 claro" (topo, rodapé, cabeçalhos, tema claro e escuro) | ✅ (será substituído pelo visual do antigo, linha abaixo) |
+| 2 | **Paridade visual com o site antigo**: tokens neutros e escuro padrão, Outfit + Inter locais, casca e home do antigo, telas e `/admin` ([plano](plano-paridade-lovable.md)) | ⏳ plano pronto em 2026-12-06; decisões tomadas pelo critério do dono ("o mais parecido possível"); 17 fatias, começar pela 0 e 1 |
 | 2 | Páginas institucionais e legais e formulário de Contato (a página "Faça parte" saiu em 2026-11-13) | ✅ |
 | 2 | Notícias e artigos: listas, matéria, categoria, tag, autor, busca e página inicial | ✅ |
 | 2 | Importação das matérias do site antigo pelo script `exportar-conteudo-antigo.mjs` (refazer na virada) | ✅ |
@@ -139,6 +141,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   dono; modo continua `desligado`. Falta: ligar `publicar` na virada.
 
 ## Próximos passos
+
+- **VISUAL DO SITE ANTIGO (planejado em 2026-12-06, prioridade do dono): [plano-paridade-lovable.md](plano-paridade-lovable.md).** Uma fatia
+  por commit (typecheck, testes de `C:\` e build antes do push): **0** prints "antes" → **1** tokens, Outfit + Inter locais, escuro padrão →
+  **2** componentes base, menu e `PageHeader` → **3** casca no computador → **4** celular, gaveta e rodapé → **5** home do antigo →
+  **6** notícias/artigos → **7** animes → **8** Otaku TV e quiz → **9** figurinhas → **10** perfil e conta → **11** check-in → **12** blog →
+  **13** institucionais, contas e 404 → **14** painel: casca e kit → **15** painel: telas → **16** docs (`design.md` novo). Sem migration.
 
 - **MEU PERFIL (FEITO em 2026-12-06, falta conferência visual do dono), 1º item do redesenho do menu do usuário: [plano-meu-perfil.md](plano-meu-perfil.md).** Uma fatia por
   commit (build antes do push): **1** dados (vitrine, animes, quarto) + testes → **2** layout público novo + teste "sem sessão no loader" →
@@ -468,6 +476,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Visual do site antigo ([plano-paridade-lovable.md](plano-paridade-lovable.md), 2026-12-06):** nada a decidir (você delegou: "o mais
+  parecido possível"; o `/admin` acompanha). Depois de cada fatia no ar, olhar os endereços que o Claude mandar em 1440 e 390 px, no escuro,
+  e responder "ok" ou o que ajustar. Só discorde se quiser: o vermelho dos botões e o ouro no claro ficaram um tom diferente do antigo para
+  passar no contraste AA, e quem já escolheu tema claro continua no claro.
 
 - **Meu perfil ([plano-meu-perfil.md](plano-meu-perfil.md), 2026-12-06):** as 5 recomendadas foram aprovadas (Seguir fica para o Social). Conferir seu perfil em 390, 1100 e 1440 px (claro e escuro) e com "Ver como visitante".
 

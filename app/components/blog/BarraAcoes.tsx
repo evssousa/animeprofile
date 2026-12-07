@@ -126,7 +126,7 @@ export function BarraAcoes({ postId, autor, postHref }: { postId: string; autor:
         {erro && <p role="alert" className="mt-2 text-[0.85rem] text-brand dark:text-glow">{erro}</p>}
         <div className="mt-4 flex justify-end gap-2">
           <button type="button" onClick={() => setDenunciando(false)} className="h-11 rounded-full border border-line px-4 font-bold hover:bg-sunken">Cancelar</button>
-          <button type="button" onClick={() => void denunciar()} className="h-11 rounded-full bg-brand px-4 font-bold text-brand-ink hover:bg-[#a92c23]">Enviar denúncia</button>
+          <button type="button" onClick={() => void denunciar()} className="h-11 rounded-full bg-brand px-4 font-bold text-brand-ink hover:brightness-110">Enviar denúncia</button>
         </div>
         <span className="sr-only">{postHref}</span>
       </dialog>

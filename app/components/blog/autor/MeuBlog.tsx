@@ -61,7 +61,7 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
     <>
       <PageHeader label="Blog da comunidade" title="Meu blog" intro="Seus posts, rascunhos e números.">
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Link to={editorHref} className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:bg-[#a92c23]">
+          <Link to={editorHref} className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110">
             <PenSquare className="size-4" aria-hidden /> Escrever post
           </Link>
           {username && (

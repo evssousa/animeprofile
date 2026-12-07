@@ -290,7 +290,7 @@ function Hero({ slides }: { slides: Card[] }) {
           />
         ))}
         <div
-          className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,13,16,1)_0%,rgba(13,13,16,0)_35%)] md:bg-[linear-gradient(90deg,rgba(13,13,16,.97)_0%,rgba(13,13,16,.78)_38%,rgba(13,13,16,.1)_75%),linear-gradient(0deg,rgba(13,13,16,.92)_0%,rgba(13,13,16,0)_42%)]"
+          className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,13,13,1)_0%,rgba(13,13,13,0)_35%)] md:bg-[linear-gradient(90deg,rgba(13,13,13,.97)_0%,rgba(13,13,13,.78)_38%,rgba(13,13,13,.1)_75%),linear-gradient(0deg,rgba(13,13,13,.92)_0%,rgba(13,13,13,0)_42%)]"
           aria-hidden
         />
       </div>
@@ -346,7 +346,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
   return (
     <section
       aria-labelledby="colecao"
-      className="relative flex flex-wrap items-center gap-10 overflow-hidden rounded-[26px] bg-[#17141a] bg-[radial-gradient(520px_340px_at_78%_50%,rgba(194,53,43,.35),rgba(23,20,26,0)_70%),radial-gradient(420px_260px_at_100%_0%,rgba(140,90,255,.22),rgba(23,20,26,0)_70%)] p-6 text-night-ink shadow-[0_30px_60px_rgba(60,20,20,.22)] sm:p-11"
+      className="relative flex flex-wrap items-center gap-10 overflow-hidden rounded-[26px] bg-[#141414] bg-[radial-gradient(520px_340px_at_78%_50%,rgba(194,53,43,.35),rgba(23,20,26,0)_70%),radial-gradient(420px_260px_at_100%_0%,rgba(140,90,255,.22),rgba(23,20,26,0)_70%)] p-6 text-night-ink shadow-[0_30px_60px_rgba(60,20,20,.22)] sm:p-11"
     >
       <div className="flex w-full max-w-[520px] min-w-0 flex-col gap-3.5 md:w-auto md:flex-[1_1_340px]">
         <p className="text-[0.82rem] font-bold text-glow">Coleção</p>
@@ -389,7 +389,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
           {teaser.legendary && <img src={teaser.legendary} alt="" className="size-full object-cover" />}
           <span className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0)_30%,rgba(255,255,255,.3)_45%,rgba(255,255,255,0)_60%)]" />
         </div>
-        <div className="absolute right-10 bottom-0 h-[150px] w-[110px] -rotate-3 overflow-hidden rounded-[14px] border-[5px] border-[#b197fc] bg-[linear-gradient(160deg,#3b2a6b,#17141a)] shadow-[0_20px_40px_rgba(0,0,0,.55),0_0_26px_rgba(177,151,252,.35)]">
+        <div className="absolute right-10 bottom-0 h-[150px] w-[110px] -rotate-3 overflow-hidden rounded-[14px] border-[5px] border-[#b197fc] bg-[linear-gradient(160deg,#3b2a6b,#141414)] shadow-[0_20px_40px_rgba(0,0,0,.55),0_0_26px_rgba(177,151,252,.35)]">
           {teaser.epic && <img src={teaser.epic} alt="" className="size-full object-cover" />}
         </div>
       </div>

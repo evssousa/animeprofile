@@ -40,7 +40,7 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
     <article>
       <header className="relative overflow-hidden rounded-b-[28px] bg-night text-night-ink shadow-[0_24px_50px_rgba(60,20,20,.16)]">
         {c.image && <img src={c.image} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-30 blur-2xl" />}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,13,16,.95)_0%,rgba(13,13,16,.7)_60%,rgba(13,13,16,.5)_100%)]" aria-hidden />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,13,13,.95)_0%,rgba(13,13,13,.7)_60%,rgba(13,13,13,.5)_100%)]" aria-hidden />
         <div className="relative mx-auto flex max-w-[1328px] flex-wrap items-end gap-8 px-4 pt-8 pb-12 sm:px-8 sm:pt-12 lg:px-14">
           {c.image && <img src={c.image} alt={`Imagem de ${c.name}`} className="w-[150px] shrink-0 rounded-[14px] shadow-[0_20px_40px_rgba(0,0,0,.5)] sm:w-[190px]" />}
           <div className="min-w-0 flex-[1_1_300px]">

@@ -15,7 +15,7 @@ function Cover({ src, title, className }: { src: string | null; title: string; c
   const [bad, setBad] = useState(false);
   if (!src || bad)
     return (
-      <span className={`${className} grid place-items-center bg-[linear-gradient(135deg,#2a1311,#0d0d10)] text-3xl font-extrabold text-white/60`} aria-hidden>
+      <span className={`${className} grid place-items-center bg-[linear-gradient(135deg,#2b2b2b,#0d0d0d)] text-3xl font-extrabold text-white/60`} aria-hidden>
         {title.trim()[0]?.toUpperCase() ?? "B"}
       </span>
     );

@@ -37,7 +37,7 @@ export function VitrineFigurinhas({ itens }: { itens: PerfilPublico["vitrine"] }
               </span>
             </>
           );
-          const classe = `block overflow-hidden rounded-[14px] border-2 bg-[#0d0d10] hover:brightness-110 ${st.border} ${st.glow}`;
+          const classe = `block overflow-hidden rounded-[14px] border-2 bg-[#0d0d0d] hover:brightness-110 ${st.border} ${st.glow}`;
           return <li key={f.id}>{f.albumSlug ? <Link to={`/figurinhas/${f.albumSlug}`} className={classe}>{cartao}</Link> : <div className={classe}>{cartao}</div>}</li>;
         })}
       </ul>

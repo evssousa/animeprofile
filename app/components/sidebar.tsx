@@ -116,7 +116,7 @@ function BlogItem({ post, index, meta }: { post: BlogCardData; index?: number; m
       {post.coverUrl ? (
         <img src={post.coverUrl} alt="" loading="lazy" className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover" />
       ) : (
-        <span className="aspect-[4/3] w-20 shrink-0 rounded-lg bg-[linear-gradient(135deg,#2a1311,#0d0d10)]" aria-hidden />
+        <span className="aspect-[4/3] w-20 shrink-0 rounded-lg bg-[linear-gradient(135deg,#2b2b2b,#0d0d0d)]" aria-hidden />
       )}
       <div className="min-w-0">
         <Link to={post.url} className="line-clamp-2 text-[0.88rem] leading-snug font-semibold after:absolute after:inset-0 group-hover:underline">
