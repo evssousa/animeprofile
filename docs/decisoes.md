@@ -14,6 +14,8 @@ implementação: `proximoEstado` (regra do interruptor) mora em `app/lib/sistema
 pista de que o sistema existe (o portão lança `data(null, 404)`; o `ErrorBoundary` da raiz não tem mais caso especial). "Volta em breve" só aparece
 onde ela já era a página do recurso ligado sem tela pronta e nas páginas de contas (cadastro, convite).
 
+**Ajustes seguintes (pedidos do dono, 2026-12-07):** (1) a faixa "Site novo no ar. Login, AP Coins e comentários voltam em breve..." (`AvisoContas`) saiu do site, porque os sistemas agora se ligam e desligam; (2) o **login faz parte do sistema Meu Perfil** (não há sistema à parte): o botão "Entrar" do topo e os de "Entre para..." (check-in, notificações) só aparecem com Meu Perfil aberto para todos, e o pílula "Contas em breve" foi removida; o admin entra digitando `/login` (a rota nunca fecha); (3) **AP Coins seguem o sistema Loja e Rubis seguem o Premium** nos chips do topo, na faixa do dono do perfil e nos cartões do check-in; a sequência de check-in segue o Check-in. Ficaram de fora (seguem o sistema onde estão): os textos de recompensa do check-in e a compra de pacotes de figurinhas com AP/Rubis.
+
 Proposta original do plano:
 
 Detalhes em [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md). Pedido do dono: Sistemas de volta no `/admin`, com

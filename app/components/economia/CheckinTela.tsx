@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useFetcher } from "react-router";
 import { CalendarCheck, Check, ChevronDown, ChevronRight, Clock, Coins, Crown, Flame, Gem, Gift, Info, Loader2, Lock, Newspaper, Puzzle, Shield, Sparkles, Trophy } from "lucide-react";
-import { recarregarViewer } from "~/components/layout/UserMenu";
+import { recarregarViewer, useSistemas } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, ResultadoCheckin } from "~/server/economia/checkin.server";
 
 const nf = new Intl.NumberFormat("pt-BR");
@@ -99,6 +99,7 @@ function Progresso({ estado, fetcher, pedido, resgatadoAgora }: { estado: Estado
   const feitoAte = Math.max(0, estado.jaFeito || resgatadoAgora ? estado.diaCiclo : estado.diaCiclo - 1);
   const { tem, max } = estado.saves;
   const cheio = tem >= max;
+  const sistema = useSistemas();
   const semRubi = estado.rubis < estado.custoSave;
   const motivo = cheio ? "No máximo do seu plano" : semRubi ? `Faltam ${estado.custoSave - estado.rubis} Rubis` : undefined;
   const comprando = fetcher.state !== "idle" && fetcher.formData?.get("intent") === "comprar-save";
@@ -127,7 +128,7 @@ function Progresso({ estado, fetcher, pedido, resgatadoAgora }: { estado: Estado
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Estatistica icone={Flame} cor="text-orange-500 dark:text-orange-400" rotulo="Sequência atual" valor={`${nf.format(estado.sequencia)} ${estado.sequencia === 1 ? "dia" : "dias"}`} />
         <Estatistica icone={Trophy} cor="text-warn" rotulo="Maior sequência" valor={`${nf.format(estado.recorde)} ${estado.recorde === 1 ? "dia" : "dias"}`} />
-        <Estatistica icone={Coins} cor="text-warn" rotulo="AP Coins" valor={nf.format(estado.apCoins)} />
+        {sistema("loja").visivel && <Estatistica icone={Coins} cor="text-warn" rotulo="AP Coins" valor={nf.format(estado.apCoins)} />}
         <Estatistica icone={Sparkles} cor="text-info" rotulo="XP total" valor={nf.format(estado.xp)} />
       </div>
 
@@ -196,14 +197,17 @@ function MaisXp({ estado }: { estado: EstadoCheckin }) {
 }
 
 function SemSessao() {
+  const loginAberto = useSistemas()("perfil").visivel;
   return (
     <div className="text-center">
       <Gift className="mx-auto size-10 text-brand dark:text-glow" aria-hidden />
       <p className="mt-3 font-bold">Entre para resgatar seu check-in</p>
       <p className="mt-1 text-[0.9rem] text-ink-soft">Com uma conta você ganha AP Coins e XP todo dia.</p>
-      <Link to="/login?redirect=/check-in" className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-brand font-bold text-brand-ink">
-        Entrar
-      </Link>
+      {loginAberto && (
+        <Link to="/login?redirect=/check-in" className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-brand font-bold text-brand-ink">
+          Entrar
+        </Link>
+      )}
     </div>
   );
 }

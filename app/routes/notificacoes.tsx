@@ -5,7 +5,7 @@ import { Smartphone } from "lucide-react";
 import type { Route } from "./+types/notificacoes";
 import { PageHeader } from "~/components/PageHeader";
 import { LinhaAviso, marcarNoServidor } from "~/components/notificacoes/avisos";
-import { recarregarViewer } from "~/components/layout/UserMenu";
+import { recarregarViewer, useSistemas } from "~/components/layout/UserMenu";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { contarNaoLidas, listarAvisos, type Aviso } from "~/server/notificacoes/notificacoes.server";
 
@@ -29,15 +29,18 @@ export default function Notificacoes({ loaderData }: Route.ComponentProps) {
   const [extra, setExtra] = useState<Aviso[]>([]);
   const [fim, setFim] = useState(false);
   const [lidas, setLidas] = useState<Set<string>>(new Set());
+  const loginAberto = useSistemas()("perfil").visivel;
   if (!loaderData.sessao) {
     return (
       <div>
         <PageHeader label="Sua conta" title="Notificações" />
         <div className="mx-auto max-w-[640px] px-4 py-10 text-center">
           <p className="font-bold">Entre para ver suas notificações</p>
-          <Link to="/login?redirect=/notificacoes" className="mt-4 inline-flex h-12 items-center rounded-full bg-brand px-8 font-bold text-brand-ink">
-            Entrar
-          </Link>
+          {loginAberto && (
+            <Link to="/login?redirect=/notificacoes" className="mt-4 inline-flex h-12 items-center rounded-full bg-brand px-8 font-bold text-brand-ink">
+              Entrar
+            </Link>
+          )}
         </div>
       </div>
     );

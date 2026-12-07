@@ -12,7 +12,6 @@ import {
 import type { Route } from "./+types/root";
 import "./app.css";
 import { Footer } from "./components/layout/Footer";
-import { AvisoContas } from "./components/layout/AvisoContas";
 import { CookieConsent } from "./components/layout/CookieConsent";
 import { BottomNav } from "./components/layout/BottomNav";
 import { VoltarTopo } from "./components/layout/VoltarTopo";
@@ -91,7 +90,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <SideNav />
               <div className="flex min-w-0 flex-1 flex-col overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
                 <Header />
-                <AvisoContas />
                 <main id="conteudo" className="flex-1">
                   {children}
                 </main>

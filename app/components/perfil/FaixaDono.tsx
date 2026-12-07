@@ -2,7 +2,7 @@
 // atalhos e a lista "Complete seu perfil". Para visitantes e para quem olha o perfil de outra pessoa, não renderiza nada.
 import { Link } from "react-router";
 import { CalendarCheck, Coins, EyeOff, Flame, Gem, Gift, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
-import { useViewer } from "~/components/layout/UserMenu";
+import { useSistemas, useViewer } from "~/components/layout/UserMenu";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
 
 const fmt = new Intl.NumberFormat("pt-BR");
@@ -27,6 +27,7 @@ export function itensFaltando(p: Pick<PerfilPublico, "avatar" | "capa" | "bio" |
 
 export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; comoVisitante: boolean; onAlternar: () => void }) {
   const v = useViewer();
+  const sistema = useSistemas();
   if (v.fase !== "pronto" || v.username?.toLowerCase() !== p.username) return null;
   if (comoVisitante)
     return (
@@ -70,12 +71,16 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link to="/figurinhas" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[0.85rem] font-bold tabular-nums">
-              <Coins className="size-4 text-warn" aria-hidden /> {fmt.format(e.apCoins)} AP
-            </Link>
-            <Link to="/loja" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[0.85rem] font-bold tabular-nums">
-              <Gem className="size-4 text-brand dark:text-glow" aria-hidden /> {fmt.format(e.rubis)} Rubis
-            </Link>
+            {sistema("loja").visivel && (
+              <Link to="/figurinhas" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[0.85rem] font-bold tabular-nums">
+                <Coins className="size-4 text-warn" aria-hidden /> {fmt.format(e.apCoins)} AP
+              </Link>
+            )}
+            {sistema("premium").visivel && (
+              <Link to="/loja" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[0.85rem] font-bold tabular-nums">
+                <Gem className="size-4 text-brand dark:text-glow" aria-hidden /> {fmt.format(e.rubis)} Rubis
+              </Link>
+            )}
           </div>
           <div className="min-w-0">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">

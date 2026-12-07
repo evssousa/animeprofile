@@ -2,29 +2,33 @@
 // No celular o topo fica só com Check-in, Mensagens e Notificações. Os números vêm de /api/eu.
 import { Link } from "react-router";
 import { Coins, Flame, Gem } from "lucide-react";
-import { useViewer } from "./UserMenu";
+import { useSistemas, useViewer } from "./UserMenu";
 
 const nf = new Intl.NumberFormat("pt-BR");
 const chip = "inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-sunken px-2.5 text-[0.8rem] font-bold whitespace-nowrap tabular-nums hover:bg-surface";
 
 export function EconomiaTopo() {
   const v = useViewer();
+  const sistema = useSistemas();
   const e = v.fase === "pronto" ? v.economia : undefined;
   if (!e) return null;
+  // AP Coins aparecem com o sistema Loja; Rubis com o Premium; a sequência com o Check-in (docs/plano-sistemas-interruptores.md).
+  const [vCheckin, vCoins, vRubis] = [sistema("checkin").visivel, sistema("loja").visivel, sistema("premium").visivel];
+  if (!vCheckin && !vCoins && !vRubis) return null;
   return (
     <div className="hidden items-center gap-1.5 xl:logado:flex!" aria-label="Seus números">
-      <Link to="/check-in" className={`${chip} text-ink-soft`} title={`Sequência de check-in: ${nf.format(e.sequencia)} ${e.sequencia === 1 ? "dia" : "dias"}`} aria-label={`Sequência de check-in: ${nf.format(e.sequencia)} dias`}>
+      {vCheckin && <Link to="/check-in" className={`${chip} text-ink-soft`} title={`Sequência de check-in: ${nf.format(e.sequencia)} ${e.sequencia === 1 ? "dia" : "dias"}`} aria-label={`Sequência de check-in: ${nf.format(e.sequencia)} dias`}>
         <Flame className="size-4 text-orange-400" aria-hidden />
         {nf.format(e.sequencia)}
-      </Link>
-      <Link to="/loja" className={`${chip} text-amber-300`} title={`${nf.format(e.apCoins)} AP Coins`} aria-label={`${nf.format(e.apCoins)} AP Coins`}>
+      </Link>}
+      {vCoins && <Link to="/loja" className={`${chip} text-amber-300`} title={`${nf.format(e.apCoins)} AP Coins`} aria-label={`${nf.format(e.apCoins)} AP Coins`}>
         <Coins className="size-4" aria-hidden />
         {nf.format(e.apCoins)}
-      </Link>
-      <Link to="/loja" className={`${chip} text-glow`} title={`${nf.format(e.rubis)} Rubis`} aria-label={`${nf.format(e.rubis)} Rubis`}>
+      </Link>}
+      {vRubis && <Link to="/loja" className={`${chip} text-glow`} title={`${nf.format(e.rubis)} Rubis`} aria-label={`${nf.format(e.rubis)} Rubis`}>
         <Gem className="size-4" aria-hidden />
         {nf.format(e.rubis)}
-      </Link>
+      </Link>}
     </div>
   );
 }

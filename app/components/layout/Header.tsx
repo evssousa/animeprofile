@@ -14,7 +14,7 @@ import { BuscaCelular, BuscaTopo } from "./BuscaTopo";
 import { Logo } from "./Logo";
 import { AtalhosGaveta, MenuFooter, NavGroups, OCULTAR_NA_GAVETA } from "./SideNav";
 import { ThemeToggle } from "./ThemeToggle";
-import { UserMenu, UserMenuDrawer } from "./UserMenu";
+import { UserMenu, UserMenuDrawer, useSistemas } from "./UserMenu";
 
 /**
  * Topo do site: faixa escura (a "night"), que continua no cabeçalho de cada página (PageHeader), como na capa
@@ -26,6 +26,8 @@ export function Header() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const oculto = useTopoEscondido();
+  // Login faz parte do sistema Meu Perfil: com ele desligado para todos, "Entrar" some (o admin entra digitando /login).
+  const loginAberto = useSistemas()("perfil").visivel;
   useEffect(registrarApp, []);
   return (
     <header className={`sticky top-0 z-30 border-b border-line bg-paper/95 text-ink backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 ${oculto ? "max-lg:-translate-y-full" : ""}`}>
@@ -64,13 +66,11 @@ export function Header() {
           <InstalarTopo />
           <BuscaCelular />
           <ThemeToggle className="text-white/80 hover-soft hover:text-white max-lg:hidden lg:logado:hidden!" />
-          <Link to="/login" className="hidden px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink sm:inline-block logado:hidden!">
-            Entrar
-          </Link>
-          <Link to="/login" className="logado:hidden! max-sm:hidden rounded-full bg-gradient-brand px-4 py-2 text-sm font-semibold whitespace-nowrap shadow-glow hover:opacity-90">
-            <span className="min-[400px]:hidden">Em breve</span>
-            <span className="hidden min-[400px]:inline">Contas em breve</span>
-          </Link>
+          {loginAberto && (
+            <Link to="/login" className="hidden px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink sm:inline-block logado:hidden!">
+              Entrar
+            </Link>
+          )}
           <AcoesLogado />
           <EconomiaTopo />
           <UserMenu />

@@ -81,7 +81,7 @@ export const SISTEMAS: Sistema[] = [
     rotas: ["/mensagens"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["perfil"], telaExiste: false, padrao: DESLIGADO },
   { id: "checkin", nome: "Check-in", icone: CalendarCheck, grupo: "Recompensas", desc: "Resgate diário, sequência e baú.", conta: "sim",
     rotas: ["/check-in"], arquivos: ["routes/check-in.tsx"], telaExiste: true, padrao: LIGADO },
-  { id: "perfil", nome: "Meu Perfil", icone: User, grupo: "Seu espaço", desc: "Página pública /u/ e a faixa do dono.", conta: "sim",
+  { id: "perfil", nome: "Meu Perfil", icone: User, grupo: "Seu espaço", desc: "Página pública /u/, a faixa do dono e o login (botões Entrar).", conta: "sim",
     rotas: ["/perfil", "/u"], arquivos: ["routes/perfil.ts", "routes/perfil-publico.tsx"], telaExiste: true, padrao: LIGADO },
   { id: "salvos", nome: "Salvos", icone: Bookmark, grupo: "Seu espaço", desc: "Matérias e posts guardados.", conta: "sim",
     rotas: ["/salvos", "/api/salvar"], arquivos: ["routes/salvos.tsx", "routes/api.salvar.ts"], telaExiste: true, padrao: LIGADO },
