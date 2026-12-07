@@ -2,7 +2,7 @@
 // Contas de todos voltam nas próximas fases (docs/plano-contas-login.md).
 import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
-import { Clock, Info, User } from "lucide-react";
+import { Clock, User } from "lucide-react";
 import type { Route } from "./+types/login";
 import { AuthMoldura } from "~/components/AuthMoldura";
 import { Honeypot, Notice, PasswordField, SubmitButton, TextField } from "~/components/form";
@@ -102,25 +102,9 @@ export default function Login({ actionData, loaderData }: Route.ComponentProps) 
         </>
       }
     >
-          <div role="note" className="flex gap-3 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-[0.9rem]">
-            <Info className="mt-0.5 size-[18px] shrink-0 text-brand dark:text-glow" aria-hidden />
-            {aberto ? (
-              <p>
-                {excluida ? "Pedido de exclusão registrado. Se mudar de ideia, entre na conta em até 7 dias e cancele. " : ""}{senhaCriada ? "Senha criada! " : ""}Bem-vindo de volta! Entre com o e-mail (ou @usuário) e a senha. Entrava com o Google ou não lembra a senha? Use{" "}
-                <Link to="/esqueci-senha" className="font-semibold text-link underline">
-                  Esqueceu sua senha?
-                </Link>
-                {" "}e informe o e-mail para criar ou redefinir.
-              </p>
-            ) : (
-              <p>
-                As contas da comunidade voltam em breve. Por enquanto, só a equipe entra por aqui. O que é seu está guardado.{" "}
-                <Link to="/site-novo" className="font-semibold text-link underline">
-                  Saiba mais
-                </Link>
-              </p>
-            )}
-          </div>
+          {(senhaCriada || excluida) && (
+            <Notice tone="ok">{excluida ? "Pedido de exclusão registrado. Se mudar de ideia, entre na conta em até 7 dias e cancele." : "Senha criada! Agora é só entrar."}</Notice>
+          )}
 
           <Form method="post" replace className="relative flex flex-col gap-4">
             {erro && (
