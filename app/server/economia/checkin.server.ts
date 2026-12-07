@@ -19,18 +19,20 @@ export type EstadoCheckin = {
   faltou: number; // dias fora (para o aviso de risco)
   saves: { tem: number; max: number; usariam: number; perderia: boolean };
   rubis: number;
+  apCoins: number;
+  xp: number;
   custoSave: number;
   ciclo: { coins: number; xp: number }[]; // prêmio de cada dia 1..30 (sem Premium)
   viradaHora: number;
   bau: { nivel: NivelBau; bp: number; coins: number; xp: number }[];
 };
 
-type Linha = { streak_days: number; last_check_in: string | null; max_streak_days: number; streak_saves: number; bought_streak_saves: number; rubis: number; premium_plan: string | null; premium_until: string | null };
+type Linha = { ap_coins?: number; xp?: number; streak_days: number; last_check_in: string | null; max_streak_days: number; streak_saves: number; bought_streak_saves: number; rubis: number; premium_plan: string | null; premium_until: string | null };
 
 /** Só leitura: tudo o que a tela precisa. `userId` sem carteira conta como conta nova. */
 export async function estadoCheckin(userId: string, agora = new Date()): Promise<EstadoCheckin> {
   const cfg = await lerConfig();
-  const [w] = await query<Linha>("SELECT streak_days, last_check_in, max_streak_days, streak_saves, bought_streak_saves, rubis, premium_plan, premium_until FROM wallets WHERE user_id = ?", [userId]);
+  const [w] = await query<Linha>("SELECT ap_coins, xp, streak_days, last_check_in, max_streak_days, streak_saves, bought_streak_saves, rubis, premium_plan, premium_until FROM wallets WHERE user_id = ?", [userId]);
   const c: Linha = w ?? { streak_days: 0, last_check_in: null, max_streak_days: 0, streak_saves: 0, bought_streak_saves: 0, rubis: 0, premium_plan: null, premium_until: null };
   const hora = cfg["checkin.virada_hora"];
   const hoje = diaCheckin(agora, hora);
@@ -54,6 +56,8 @@ export async function estadoCheckin(userId: string, agora = new Date()): Promise
     faltou: jaFeito ? 0 : calc.faltou,
     saves: { tem: total, max: maxSaves(c.premium_plan, c.premium_until, agora, cfg), usariam: jaFeito ? 0 : calc.savesUsados, perderia: !jaFeito && calc.perdeu && calc.faltou > 0 },
     rubis: Number(c.rubis),
+    apCoins: Number(c.ap_coins ?? 0),
+    xp: Number(c.xp ?? 0),
     custoSave: cfg["save.custo_rubis"],
     ciclo: Array.from({ length: CICLO }, (_, i) => recompensaDoDia(i + 1, cfg)),
     viradaHora: hora,
