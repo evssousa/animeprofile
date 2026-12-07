@@ -3,25 +3,27 @@
 import { Link } from "react-router";
 import { CalendarCheck, Coins, EyeOff, Flame, Gem, Gift, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
+import type { SistemaId } from "~/lib/sistemas";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
 
 const fmt = new Intl.NumberFormat("pt-BR");
 
-const ATALHOS = [
+// `sistema`: o atalho só aparece com o sistema dono dele aberto (Quarto Otaku, Blog, Figurinhas).
+const ATALHOS: { label: string; to: string; icon: typeof Settings2; sistema?: SistemaId }[] = [
   { label: "Editar perfil", to: "/configuracoes", icon: Settings2 },
-  { label: "Meu avatar", to: "/quarto/avatar", icon: Shirt },
-  { label: "Meu quarto", to: "/quarto", icon: Sofa },
-  { label: "Meu blog", to: "/blog/dashboard", icon: PenSquare },
-  { label: "Abrir pacotes", to: "/figurinhas", icon: Sparkles },
+  { label: "Meu avatar", to: "/quarto/avatar", icon: Shirt, sistema: "quarto" },
+  { label: "Meu quarto", to: "/quarto", icon: Sofa, sistema: "quarto" },
+  { label: "Meu blog", to: "/blog/dashboard", icon: PenSquare, sistema: "blog" },
+  { label: "Abrir pacotes", to: "/figurinhas", icon: Sparkles, sistema: "figurinhas" },
 ];
 
-export function itensFaltando(p: Pick<PerfilPublico, "avatar" | "capa" | "bio" | "vitrine" | "figurinhas">) {
+export function itensFaltando(p: Pick<PerfilPublico, "avatar" | "capa" | "bio" | "vitrine" | "figurinhas">, comFigurinhas = true) {
   const itens = [
     { chave: "foto", label: "Foto de perfil", to: "/configuracoes", feito: !!p.avatar },
     { chave: "capa", label: "Capa", to: "/configuracoes", feito: !!p.capa },
     { chave: "sobre", label: "Sobre você", to: "/configuracoes", feito: !!p.bio?.trim() },
   ];
-  if (p.figurinhas.total > 0) itens.push({ chave: "fixar", label: "Fixe uma figurinha", to: "/figurinhas", feito: p.vitrine.some((f) => f.fixada) });
+  if (comFigurinhas && p.figurinhas.total > 0) itens.push({ chave: "fixar", label: "Fixe uma figurinha", to: "/figurinhas", feito: p.vitrine.some((f) => f.fixada) });
   return { itens, feitos: itens.filter((i) => i.feito).length };
 }
 
@@ -37,7 +39,10 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
       </div>
     );
   const e = v.economia;
-  const { itens, feitos } = itensFaltando(p);
+  const comCheckin = sistema("checkin").visivel;
+  const comMoedas = sistema("loja").visivel || sistema("premium").visivel;
+  const colunas = ["", "lg:grid-cols-[auto_1fr]", "lg:grid-cols-[auto_auto_1fr]"][[comCheckin, comMoedas].filter(Boolean).length];
+  const { itens, feitos } = itensFaltando(p, sistema("figurinhas").visivel);
   const faltam = itens.filter((i) => !i.feito);
   const pct = e ? Math.min(100, Math.round((e.xp / Math.max(1, e.xpProximo)) * 100)) : 0;
   return (
@@ -49,7 +54,8 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
         <button type="button" onClick={onAlternar} aria-pressed={false} className="text-[0.8rem] font-semibold text-link hover:underline">Ver como visitante</button>
       </div>
       {e && (
-        <div className="mt-3 grid gap-3 lg:grid-cols-[auto_auto_1fr] lg:items-center">
+        <div className={`mt-3 grid gap-3 lg:items-center ${colunas}`}>
+          {comCheckin && (
           <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface p-3">
             {e.checkinDisponivel ? (
               <>
@@ -70,7 +76,8 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
               </>
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
+          )}
+          {comMoedas && <div className="flex flex-wrap gap-2">
             {sistema("loja").visivel && (
               <Link to="/figurinhas" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[0.85rem] font-bold tabular-nums">
                 <Coins className="size-4 text-warn" aria-hidden /> {fmt.format(e.apCoins)} AP
@@ -81,7 +88,7 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
                 <Gem className="size-4 text-brand dark:text-glow" aria-hidden /> {fmt.format(e.rubis)} Rubis
               </Link>
             )}
-          </div>
+          </div>}
           <div className="min-w-0">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="font-bold">Nível {e.nivel}</span>
@@ -94,7 +101,7 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
         </div>
       )}
       <ul className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:overflow-visible" aria-label="Atalhos">
-        {ATALHOS.map(({ label, to, icon: Icon }) => (
+        {ATALHOS.filter((a) => !a.sistema || sistema(a.sistema).visivel).map(({ label, to, icon: Icon }) => (
           <li key={to} className="shrink-0">
             <Link to={to} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[0.85rem] font-semibold hover:border-brand/40">
               <Icon className="size-4" aria-hidden /> {label}

@@ -10,13 +10,14 @@ import { BotaoCompartilhar } from "./BotaoCompartilhar";
 const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
 const fmt = new Intl.NumberFormat("pt-BR");
 
-export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa }: { p: PerfilPublico; totalPosts: number; acoesDono?: ReactNode; sobreCapa?: ReactNode }) {
-  const destaque = p.vitrine[0];
+/** `figurinhas` e `blog`: false quando o sistema está fechado (some a figurinha favorita e o número correspondente). */
+export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, figurinhas = true, blog = true }: { p: PerfilPublico; totalPosts: number; acoesDono?: ReactNode; sobreCapa?: ReactNode; figurinhas?: boolean; blog?: boolean }) {
+  const destaque = figurinhas ? p.vitrine[0] : undefined;
   const numeros: { rotulo: string; valor: number; href?: string }[] = [
     { rotulo: "seguidores", valor: p.seguidores },
     { rotulo: "seguindo", valor: p.seguindo },
-    { rotulo: "figurinhas", valor: p.figurinhas.total, href: p.figurinhas.total > 0 ? "#colecao" : undefined },
-    { rotulo: "posts", valor: totalPosts, href: totalPosts > 0 ? `/blog/u/${p.username}` : undefined },
+    ...(figurinhas ? [{ rotulo: "figurinhas", valor: p.figurinhas.total, href: p.figurinhas.total > 0 ? "#colecao" : undefined }] : []),
+    ...(blog ? [{ rotulo: "posts", valor: totalPosts, href: totalPosts > 0 ? `/blog/u/${p.username}` : undefined }] : []),
   ];
   return (
     <header className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">

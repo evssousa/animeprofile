@@ -3,7 +3,7 @@ import { data, Link } from "react-router";
 import { Album, ImagePlus, LayoutGrid, Pencil, PenSquare } from "lucide-react";
 import type { Route } from "./+types/perfil-publico";
 import { useState } from "react";
-import { useViewer } from "~/components/layout/UserMenu";
+import { useSistemas, useViewer } from "~/components/layout/UserMenu";
 import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { FaixaDono } from "~/components/perfil/FaixaDono";
 import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
@@ -36,17 +36,22 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 }
 
 type ChaveAba = "visao" | "album" | "blog";
-const ABAS: Aba<ChaveAba>[] = [
-  { chave: "visao", rotulo: "Visão geral", icone: LayoutGrid },
-  { chave: "album", rotulo: "Álbum", icone: Album },
-  { chave: "blog", rotulo: "Blog", icone: PenSquare },
-];
 
 export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   const { perfil: p, posts, totalPosts } = loaderData;
   const v = useViewer();
   const [comoVisitante, setComoVisitante] = useState(false);
-  const [aba, setAba] = useState<ChaveAba>("visao");
+  const [abaEscolhida, setAba] = useState<ChaveAba>("visao");
+  // Cada aba pertence a um sistema (Figurinhas, Blog); fechado, a aba e as seções somem (ver docs/plano-sistemas-interruptores.md).
+  const sistema = useSistemas();
+  const temFig = sistema("figurinhas").visivel;
+  const temBlog = sistema("blog").visivel;
+  const abas: Aba<ChaveAba>[] = [
+    { chave: "visao", rotulo: "Visão geral", icone: LayoutGrid },
+    ...(temFig ? [{ chave: "album" as const, rotulo: "Álbum", icone: Album }] : []),
+    ...(temBlog ? [{ chave: "blog" as const, rotulo: "Blog", icone: PenSquare }] : []),
+  ];
+  const aba: ChaveAba = abas.some((a) => a.chave === abaEscolhida) ? abaEscolhida : "visao";
   const souDono = v.fase === "pronto" && v.username?.toLowerCase() === p.username;
   const dono = souDono && !comoVisitante;
   const editar = dono ? (
@@ -59,6 +64,8 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
       <CabecalhoPerfil
         p={p}
         totalPosts={totalPosts}
+        figurinhas={temFig}
+        blog={temBlog}
         acoesDono={editar}
         sobreCapa={
           dono && !p.capa ? (
@@ -69,19 +76,21 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
         }
       />
       <FaixaDono p={p} comoVisitante={comoVisitante} onAlternar={() => setComoVisitante((c) => !c)} />
-      <AbasPerfil abas={ABAS} ativa={aba} onMudar={setAba} />
+      {abas.length > 1 && <AbasPerfil abas={abas} ativa={aba} onMudar={setAba} />}
       <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={0} className="focus-visible:outline-none">
         {aba === "visao" && (
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
               <AnimesFavoritos animes={p.animes} nome={p.nome} />
               <SobreMim sobre={p.sobre} local={p.local} desde={p.desde} />
-              {p.animes.length === 0 && !p.sobre && !p.local && <VitrineFigurinhas itens={p.vitrine} />}
+              {temFig && p.animes.length === 0 && !p.sobre && !p.local && <VitrineFigurinhas itens={p.vitrine} />}
             </div>
-            <div className="space-y-6">
-              <AlbunsResumo figurinhas={p.figurinhas} vitrine={p.vitrine} dono={dono} verTudo={() => setAba("album")} />
-              <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />
-            </div>
+            {(temFig || temBlog) && (
+              <div className="space-y-6">
+                {temFig && <AlbunsResumo figurinhas={p.figurinhas} vitrine={p.vitrine} dono={dono} verTudo={() => setAba("album")} />}
+                {temBlog && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
+              </div>
+            )}
           </div>
         )}
         {aba === "album" && (
