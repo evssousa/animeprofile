@@ -43,7 +43,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
   );
 }
 
-/** Comentários (só leitura por enquanto: comentar no site novo chega com as contas). */
+/** Comentários do BLOG (só leitura por enquanto). Os das matérias (notícias e artigos) estão em components/comentarios/. */
 export function Comments({ items }: { items: (Labeled<CommentItem> & { replies: Labeled<CommentItem>[] })[] }) {
   const total = items.reduce((n, c) => n + 1 + c.replies.length, 0);
   return (

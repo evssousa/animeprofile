@@ -1,5 +1,7 @@
 // Leitura de notícias e artigos. Só aparece o que está publicado e com data de publicação já passada.
+import { COLUNAS_AUTOR, JOINS_AUTOR, regraPerfilPublico } from "../comentarios/leitura.server";
 import { hasDatabase, iso, query } from "../db.server";
+import { autorExibido, type LinhaAutor } from "~/lib/comentarios-regras";
 
 export type PostType = "news" | "article";
 
@@ -260,39 +262,31 @@ type CommentRow = {
   p_slug?: string;
 };
 
-const toComment = (r: CommentRow): CommentItem => ({
+const toComment = (r: CommentRow, url = authorUrl("user", r.a_slug)): CommentItem => ({
   id: r.id,
   parentId: r.parent_id,
   content: r.content,
   createdAt: iso(r.created_at)!,
-  author: { name: r.a_name, slug: r.a_slug, avatar: r.a_avatar, url: authorUrl("user", r.a_slug) },
+  author: { name: r.a_name, slug: r.a_slug, avatar: r.a_avatar, url },
   ...(r.p_slug && r.p_type ? { post: { title: r.p_title!, url: postUrl(r.p_type, r.p_slug) } } : {}),
 });
 
-/** Comentários de uma matéria, do mais antigo ao mais novo (respostas logo abaixo de quem responderam). */
-export async function postComments(postId: string) {
-  if (!hasDatabase()) return [];
-  const rows = await query<CommentRow>(
-    `SELECT c.id, c.parent_id, c.content, c.created_at, a.name AS a_name, a.slug AS a_slug, a.avatar_url AS a_avatar
-     FROM post_comments c JOIN post_authors a ON a.id = c.author_id WHERE c.post_id = ? ORDER BY c.created_at`,
-    [postId],
-  );
-  const all = rows.map(toComment);
-  const roots = all.filter((c) => !c.parentId || !all.some((p) => p.id === c.parentId));
-  return roots.map((r) => ({ ...r, replies: all.filter((c) => c.parentId === r.id) }));
-}
-
-/** Últimos comentários das matérias do tipo (barra lateral). */
+/** Últimos comentários das matérias do tipo (barra lateral). Sem apagados nem ocultos; o autor vem da conta atual ("Conta excluída" quando anonimizada). */
 export async function latestComments(type: PostType, limit = 5) {
   if (!hasDatabase()) return [];
-  const rows = await query<CommentRow>(
-    `SELECT c.id, c.parent_id, c.content, c.created_at, a.name AS a_name, a.slug AS a_slug, a.avatar_url AS a_avatar,
-            p.title AS p_title, p.post_type AS p_type, p.slug AS p_slug
-     FROM post_comments c JOIN post_authors a ON a.id = c.author_id JOIN posts p ON p.id = c.post_id
-     WHERE ${VISIBLE} AND p.post_type = ? ORDER BY c.created_at DESC LIMIT ?`,
-    [type, limit],
-  );
-  return rows.map(toComment);
+  const [rows, perfilPublico] = await Promise.all([
+    query<CommentRow & LinhaAutor & { deletion_requested_at: string | null; released_at: string | null }>(
+      `SELECT c.id, c.parent_id, c.content, c.created_at, ${COLUNAS_AUTOR}, p.title AS p_title, p.post_type AS p_type, p.slug AS p_slug
+       FROM post_comments c ${JOINS_AUTOR} JOIN posts p ON p.id = c.post_id
+       WHERE ${VISIBLE} AND p.post_type = ? AND c.deleted_at IS NULL AND c.hidden_at IS NULL ORDER BY c.created_at DESC LIMIT ?`,
+      [type, limit],
+    ),
+    regraPerfilPublico(),
+  ]);
+  return rows.map((r) => {
+    const a = autorExibido(r, perfilPublico);
+    return toComment({ ...r, a_name: a.nome, a_slug: a.username ?? "", a_avatar: a.avatar }, a.link ?? "");
+  });
 }
 
 /** Mais lidas dos últimos 30 dias do tipo, sem a matéria aberta ("Em alta" da barra lateral). */
@@ -347,7 +341,7 @@ export async function mostCommentedSince(days: number, limit: number, type?: Pos
   const w = where({ type });
   const rows = await query<CardRow & { comments_n: number }>(
     `SELECT ${CARD_COLUMNS}, x.n AS comments_n FROM (
-       SELECT c.post_id, COUNT(*) AS n FROM post_comments c WHERE c.created_at > UTC_TIMESTAMP(3) - INTERVAL ? DAY GROUP BY c.post_id
+       SELECT c.post_id, COUNT(*) AS n FROM post_comments c WHERE c.created_at > UTC_TIMESTAMP(3) - INTERVAL ? DAY AND c.deleted_at IS NULL AND c.hidden_at IS NULL GROUP BY c.post_id
      ) x JOIN posts p ON p.id = x.post_id LEFT JOIN post_authors a ON a.id = p.author_id
      WHERE ${w.sql} ORDER BY x.n DESC, p.published_at DESC LIMIT ?`,
     [days, ...w.params, limit],

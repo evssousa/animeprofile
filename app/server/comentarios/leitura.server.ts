@@ -1,0 +1,73 @@
+// Leitura pública dos comentários de uma matéria. O autor vem AO VIVO da conta e do perfil (nome, foto, @ e nível atuais; "Conta excluída"
+// quando a conta foi anonimizada); a cópia em post_authors só serve de reserva para quem não foi importado. Nunca sai author_id, ip nem e-mail.
+import { lerAbertura } from "../auth/abertura.server";
+import { hasDatabase, iso, query } from "../db.server";
+import { sistemasPublicos } from "../sistemas/sistemas.server";
+import { autorExibido, montarArvore, type AutorExibido, type EstadoComentario, type LinhaAutor } from "~/lib/comentarios-regras";
+
+export type ComentarioItem = {
+  id: string;
+  parentId: string | null;
+  texto: string; // vazio quando apagado ou oculto
+  criadoEm: string;
+  editado: boolean;
+  curtidas: number;
+  estado: EstadoComentario;
+  autor: AutorExibido | null; // null quando apagado ou oculto (só o aviso aparece)
+};
+export type ListaComentarios = { total: number; raizes: (ComentarioItem & { respostas: ComentarioItem[] })[] };
+
+type Linha = LinhaAutor & {
+  id: string;
+  parent_id: string | null;
+  content: string;
+  created_at: string;
+  edited_at: string | null;
+  deleted_at: string | null;
+  hidden_at: string | null;
+  likes_count: number;
+  deletion_requested_at: string | null;
+  released_at: string | null;
+};
+
+export const COLUNAS_AUTOR = `u.status, pf.username, pf.display_name, pf.avatar_url, w.level, a.name AS a_name, a.slug AS a_slug, a.avatar_url AS a_avatar,
+            u.deletion_requested_at, u.released_at`;
+export const JOINS_AUTOR = `LEFT JOIN users u ON u.id = c.author_id LEFT JOIN profiles pf ON pf.id = c.author_id
+            LEFT JOIN wallets w ON w.user_id = c.author_id LEFT JOIN post_authors a ON a.id = c.author_id`;
+
+/** O perfil dessa pessoa abriria em /u/@? Mesma regra da busca de pessoas: lida uma vez por chamada, igual para todos (cabe no HTML em cache). */
+export async function regraPerfilPublico(): Promise<(l: LinhaAutor & { deletion_requested_at?: string | null; released_at?: string | null }) => boolean> {
+  const [modo, publicos] = await Promise.all([lerAbertura(), sistemasPublicos()]);
+  const aberto = modo !== "fechado" && publicos.includes("perfil");
+  return (l) => aberto && l.status === "ativo" && !l.deletion_requested_at && (modo !== "lista" || !!l.released_at);
+}
+
+export const estadoDe = (r: { deleted_at: string | null; hidden_at: string | null }): EstadoComentario => (r.deleted_at ? "apagado" : r.hidden_at ? "oculto" : "ok");
+
+export async function comentariosDaMateria(postId: string): Promise<ListaComentarios> {
+  if (!hasDatabase()) return { total: 0, raizes: [] };
+  const [rows, perfilPublico] = await Promise.all([
+    query<Linha>(
+      `SELECT c.id, c.parent_id, c.content, c.created_at, c.edited_at, c.deleted_at, c.hidden_at, c.likes_count, ${COLUNAS_AUTOR}
+         FROM post_comments c ${JOINS_AUTOR}
+        WHERE c.post_id = ? ORDER BY c.created_at LIMIT 500`,
+      [postId],
+    ),
+    regraPerfilPublico(),
+  ]);
+  const itens: ComentarioItem[] = rows.map((r) => {
+    const estado = estadoDe(r);
+    return {
+      id: r.id,
+      parentId: r.parent_id,
+      texto: estado === "ok" ? r.content : "",
+      criadoEm: iso(r.created_at)!,
+      editado: !!r.edited_at && estado === "ok",
+      curtidas: estado === "ok" ? Number(r.likes_count) : 0,
+      estado,
+      autor: estado === "ok" ? autorExibido(r, perfilPublico) : null,
+    };
+  });
+  const raizes = montarArvore(itens);
+  return { total: raizes.reduce((n, r) => n + (r.estado === "ok" ? 1 : 0) + r.respostas.length, 0), raizes };
+}

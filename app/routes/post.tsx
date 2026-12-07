@@ -5,7 +5,8 @@ import { medir } from "~/analytics/gtag";
 import { data, Link, redirect } from "react-router";
 import type { Route } from "./+types/post";
 import { BotaoSalvar } from "~/components/BotaoSalvar";
-import { Comments, ShareBar } from "~/components/post-extras";
+import { Comentarios } from "~/components/comentarios/Comentarios";
+import { ShareBar } from "~/components/post-extras";
 import { Sidebar } from "~/components/sidebar";
 import { PostCard } from "~/components/posts";
 import { formatDateLong, formatDateTime, readingLabel, timeAgo } from "~/lib/format";
@@ -14,7 +15,8 @@ import { seo } from "~/lib/seo";
 import { SITE, absoluteUrl } from "~/lib/site";
 import { isWideImage } from "~/lib/images";
 import { getAnime } from "~/server/anime/anime.server";
-import { getPost, postComments, relatedPosts, withToc } from "~/server/content/posts.server";
+import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
+import { getPost, relatedPosts, withToc } from "~/server/content/posts.server";
 import { acharAnimePorNomes, type AnimeFull } from "~/server/anime/anime.server";
 import { animeCardHtml, animeParaCard, injetarCardsAnime } from "~/server/anime/card-html.server";
 import { AdSlot } from "~/components/ads/AdSlot";
@@ -47,10 +49,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const anime = post.anilistId ? await getAnime(post.anilistId, { remote: false }).catch(() => null) : null;
   const [related, comments, sidebar] = await Promise.all([
     relatedPosts(post, 4),
-    postComments(post.id),
+    comentariosDaMateria(post.id),
     loadSidebar("materia", { now, type: post.type, excludeId: post.id, anilistId: post.anilistId, anime, toc }),
   ]);
-  const label = <T extends { createdAt: string }>(c: T) => ({ ...c, ago: timeAgo(c.createdAt, now) });
+  const labelComentario = <T extends { criadoEm: string }>(c: T) => ({ ...c, ago: timeAgo(c.criadoEm, now) });
   // Card "Sobre o anime" no fim da matéria (quando ela é sobre um anime), a não ser que o texto já tenha o card desse anime.
   // Quem não tem anime ligado (anilist_id) pode ter um com o mesmo nome da palavra-chave ou de uma tag; e o anime que ainda não tem ficha
   // no banco é buscado no AniList (que guarda para as próximas visitas).
@@ -69,7 +71,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     // Vídeo do YouTube que a matéria mostra (o do topo, senão o primeiro do texto): vira VideoObject no JSON-LD.
     videoId: youtubeIds(video ?? "")[0] ?? youtubeIds(html)[0] ?? null,
     sidebar,
-    comments: comments.map((c) => ({ ...label(c), replies: c.replies.map(label) })),
+    comments: { total: comments.total, raizes: comments.raizes.map((c) => ({ ...labelComentario(c), respostas: c.respostas.map(labelComentario) })) },
   };
 }
 
@@ -216,7 +218,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             .
           </p>
 
-          <Comments items={comments} />
+          <Comentarios lista={comments} />
         </div>
 
         <Sidebar blocks={sidebar} label="Mais do Anime Profile" anuncio />

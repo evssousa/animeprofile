@@ -11,7 +11,8 @@ import { isWideImage } from "~/lib/images";
 import { timeAgo } from "~/lib/format";
 import { findVideo, listAnimeVideos, listPostVideos, listShelves, youtubeIds } from "~/server/tv/tv.server";
 import { rssFeed, sitemapArticles, sitemapIndex, sitemapNews, sitemapStatic, sitemapTaxonomy } from "~/server/seo/feeds.server";
-import { getPost, getTag, latestComments, latestPosts, postComments, withToc, listCategories, listPosts, mostRead, relatedPosts, trendingTags } from "~/server/content/posts.server";
+import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
+import { getPost, getTag, latestComments, latestPosts, withToc, listCategories, listPosts, mostRead, relatedPosts, trendingTags } from "~/server/content/posts.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 let pool: mysql.Pool;
@@ -232,8 +233,9 @@ describe("sitemaps e RSS", () => {
 
 describe("comentários, índice e tempo relativo", () => {
   it("comentários da matéria com respostas, e os últimos só de matérias visíveis", async () => {
-    const list = await postComments("00000000-0000-4000-8000-000000000001");
-    expect(list.map((c) => [c.author.name, c.content, c.replies.map((r) => r.content)])).toEqual([["Kaiju", "Que arco final!", ["Também acho."]]]);
+    const list = await comentariosDaMateria("00000000-0000-4000-8000-000000000001");
+    expect(list.total).toBe(2);
+    expect(list.raizes.map((c) => [c.autor?.nome, c.texto, c.respostas.map((r) => r.texto)])).toEqual([["Kaiju", "Que arco final!", ["Também acho."]]]);
     const side = await latestComments("news", 5);
     expect(side.map((c) => c.content)).toEqual(["Também acho.", "Que arco final!"]); // o da matéria agendada fica de fora
     expect(side[0].post?.url).toBe("/noticias/sakamoto-days-arco-final");
