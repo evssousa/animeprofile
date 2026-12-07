@@ -3,8 +3,9 @@ import { randomUUID } from "node:crypto";
 import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
-import { createPool, exec, setPool } from "~/server/db.server";
+import { createPool, exec, query, setPool } from "~/server/db.server";
 import { gravarAbertura } from "~/server/auth/abertura.server";
+import { apagar, comentar, curtir, editar, estadoDoLeitor, podeComentar } from "~/server/comentarios/escrita.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
 import { latestComments } from "~/server/content/posts.server";
 
@@ -72,5 +73,100 @@ describe("comentariosDaMateria", () => {
     expect(lateral.map((c) => c.content)).not.toContain("apagado");
     expect(lateral.map((c) => c.content)).not.toContain("oculto");
     expect(lateral.find((c) => c.content === "de conta excluída")!.author).toMatchObject({ name: "Conta excluída", url: "" });
+  });
+});
+
+async function apta(username: string, ajuste = "") {
+  const id = await conta(username, username);
+  await exec(`UPDATE users SET terms_version = '2026-12', email_confirmed_at = NOW(3), created_at = NOW(3) - INTERVAL 30 DAY ${ajuste} WHERE id = ?`, [id]);
+  return id;
+}
+const t0 = new Date("2026-12-10T12:00:00Z");
+const depois = (seg: number) => new Date(t0.getTime() + seg * 1000);
+
+describe("podeComentar", () => {
+  it("cada motivo e o caso ok", async () => {
+    const ok = await apta("pode1");
+    expect(await podeComentar(ok, t0)).toEqual({ ok: true });
+    const semTermos = await apta("pode2", ", terms_version = NULL");
+    expect(await podeComentar(semTermos, t0)).toEqual({ ok: false, motivo: "termos" });
+    const semEmail = await apta("pode3", ", email_confirmed_at = NULL");
+    expect(await podeComentar(semEmail, t0)).toEqual({ ok: false, motivo: "email" });
+    const exclusao = await apta("pode4", ", deletion_requested_at = NOW(3)");
+    expect(await podeComentar(exclusao, t0)).toEqual({ ok: false, motivo: "exclusao" });
+    const suspensa = await apta("pode5", ", status = 'suspenso', suspended_until = '2999-01-01 00:00:00'");
+    expect(await podeComentar(suspensa, t0)).toEqual({ ok: false, motivo: "suspenso" });
+    const semArroba = await apta("pode6");
+    await exec("UPDATE profiles SET username = NULL WHERE id = ?", [semArroba]);
+    expect(await podeComentar(semArroba, t0)).toEqual({ ok: false, motivo: "sem_arroba" });
+  });
+});
+
+describe("comentar, editar, apagar e curtir", () => {
+  it("publica, responde (resposta de resposta sob a raiz), recusa matéria e pai errados e texto repetido", async () => {
+    const a = await apta("esc_a");
+    const b = await apta("esc_b");
+    const r1 = await comentar(a, { postId: POST, texto: "Primeiro comentário!" }, "ipA", t0);
+    expect(r1).toMatchObject({ ok: true, item: { texto: "Primeiro comentário!", autor: { nome: "esc_a" } } });
+    if (!r1.ok) throw new Error();
+    const r2 = await comentar(b, { postId: POST, texto: "Resposta", paiId: r1.item.id }, "ipB", t0);
+    if (!r2.ok) throw new Error();
+    const r3 = await comentar(a, { postId: POST, texto: "Resposta da resposta", paiId: r2.item.id }, "ipA", depois(60));
+    if (!r3.ok) throw new Error();
+    expect(r3.item.parentId).toBe(r1.item.id); // fica sob a raiz
+    const [linha] = await query<{ origin: string; ip_hash: string; content_hash: string }>("SELECT origin, ip_hash, content_hash FROM post_comments WHERE id = ?", [r1.item.id]);
+    expect(linha).toMatchObject({ origin: "site", ip_hash: "ipA" });
+    expect(linha.content_hash).toMatch(/^[0-9a-f]{16}$/);
+    expect(await comentar(a, { postId: randomUUID(), texto: "Matéria que não existe" }, "ipA", depois(120))).toMatchObject({ ok: false, codigo: 404 });
+    expect(await comentar(a, { postId: POST, texto: "Pai errado", paiId: randomUUID() }, "ipA", depois(120))).toMatchObject({ ok: false, codigo: 404 });
+    expect(await comentar(a, { postId: POST, texto: "  primeiro COMENTÁRIO! " }, "ipA", depois(180))).toEqual({ ok: false, erro: "Você já publicou esse comentário.", codigo: 400 });
+    expect(await comentar(a, { postId: POST, texto: "x" }, "ipA", depois(180))).toMatchObject({ ok: false, codigo: 400 });
+    const sem = await apta("esc_sem", ", terms_version = NULL");
+    expect(await comentar(sem, { postId: POST, texto: "Posso?" }, "ipS", t0)).toMatchObject({ ok: false, codigo: 403, motivo: "termos" });
+  });
+
+  it("limites: intervalo, 8 em 10 min, 5 no dia para conta nova e 100 por IP", async () => {
+    const u = await apta("lim_a");
+    expect(await comentar(u, { postId: POST, texto: "um comentário" }, "ipL", t0)).toMatchObject({ ok: true });
+    expect(await comentar(u, { postId: POST, texto: "outro logo em seguida" }, "ipL", depois(5))).toEqual({ ok: false, erro: "Espere alguns segundos.", codigo: 429 });
+    for (let i = 1; i < 8; i++) expect(await comentar(u, { postId: POST, texto: `comentário número ${i}` }, "ipL", depois(i * 20))).toMatchObject({ ok: true });
+    expect(await comentar(u, { postId: POST, texto: "o nono em dez minutos" }, "ipL", depois(8 * 20))).toMatchObject({ ok: false, codigo: 429 });
+    const nova = await apta("lim_nova", ", created_at = NOW(3)");
+    const dataNova = new Date(Date.now());
+    for (let i = 0; i < 5; i++) expect(await comentar(nova, { postId: POST, texto: `conta nova ${i}` }, "ipN", new Date(dataNova.getTime() + i * 20_000))).toMatchObject({ ok: true });
+    expect(await comentar(nova, { postId: POST, texto: "conta nova seis" }, "ipN", new Date(dataNova.getTime() + 6 * 20_000))).toMatchObject({ ok: false, codigo: 429 });
+    for (let i = 0; i < 100; i++) await exec("INSERT INTO post_comments (id, post_id, author_id, content, origin, created_at, ip_hash) VALUES (?, ?, ?, 'x', 'site', ?, 'ipCheio')", [randomUUID(), POST, u, new Date(depois(1000).getTime()).toISOString().replace("T", " ").replace("Z", "")]);
+    const outra = await apta("lim_ip");
+    expect(await comentar(outra, { postId: POST, texto: "mesmo IP lotado" }, "ipCheio", depois(1001))).toMatchObject({ ok: false, codigo: 429 });
+  });
+
+  it("editar: só o autor e só em 15 minutos; apagar esvazia e é idempotente; curtir é idempotente e não curte o próprio", async () => {
+    const a = await apta("ed_a");
+    const b = await apta("ed_b");
+    const r = await comentar(a, { postId: POST, texto: "Texto original" }, "ipE", t0);
+    if (!r.ok) throw new Error();
+    expect(await editar(b, r.item.id, "invasor", depois(10))).toMatchObject({ ok: false, codigo: 403 });
+    const e = await editar(a, r.item.id, "Texto corrigido", depois(14 * 60));
+    expect(e).toMatchObject({ ok: true, item: { texto: "Texto corrigido", editado: true } });
+    expect(await editar(a, r.item.id, "Tarde demais", depois(16 * 60))).toMatchObject({ ok: false, codigo: 403 });
+
+    expect(await curtir(a, r.item.id, true)).toMatchObject({ ok: false, codigo: 400 }); // o próprio
+    expect(await curtir(b, r.item.id, true)).toEqual({ ok: true, curtiu: true, curtidas: 1 });
+    expect(await curtir(b, r.item.id, true)).toEqual({ ok: true, curtiu: true, curtidas: 1 }); // repetir não soma
+    const eu = await estadoDoLeitor(b, POST, depois(20 * 60));
+    expect(eu.curtidos).toContain(r.item.id);
+    expect((await estadoDoLeitor(a, POST, depois(30))).meus.find((m) => m.id === r.item.id)?.editarAte).not.toBeNull();
+    expect((await estadoDoLeitor(a, POST, depois(20 * 60))).meus.find((m) => m.id === r.item.id)?.editarAte).toBeNull();
+    expect(await curtir(b, r.item.id, false)).toEqual({ ok: true, curtiu: false, curtidas: 0 });
+    expect(await curtir(b, r.item.id, true)).toMatchObject({ curtidas: 1 });
+
+    expect(await apagar(b, r.item.id)).toMatchObject({ ok: false, codigo: 403 });
+    expect(await apagar(a, r.item.id)).toEqual({ ok: true });
+    expect(await apagar(a, r.item.id)).toEqual({ ok: true }); // idempotente
+    const [lin] = await query<{ content: string; likes_count: number; deleted_at: string | null }>("SELECT content, likes_count, deleted_at FROM post_comments WHERE id = ?", [r.item.id]);
+    expect(lin).toMatchObject({ content: "", likes_count: 0 });
+    expect(lin.deleted_at).not.toBeNull();
+    expect((await query("SELECT * FROM post_comment_likes WHERE comment_id = ?", [r.item.id])).length).toBe(0);
+    expect(await curtir(b, r.item.id, true)).toMatchObject({ ok: false, codigo: 404 });
   });
 });

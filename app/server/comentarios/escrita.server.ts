@@ -1,0 +1,164 @@
+// Escrever nos comentários das matérias: comentar, editar, apagar e curtir (reportar entra na fatia 5). O usuário vem SEMPRE da sessão,
+// nunca do formulário. Texto simples; limites por conta e por IP (hash16, nunca o IP). docs/plano-comentarios-materias.md.
+import { createHash } from "node:crypto";
+import { exec, query, sqlDate, tx, uuidv7, iso } from "../db.server";
+import { VISIBLE } from "../content/posts.server";
+import { comentarioPorId, type ComentarioItem } from "./leitura.server";
+import { chaveTexto, conferirTexto, podeEditar, REGRAS_COMENTARIO } from "~/lib/comentarios-regras";
+
+export type MotivoNegado = "sem_arroba" | "termos" | "email" | "exclusao" | "suspenso";
+export type PodeComentar = { ok: true } | { ok: false; motivo: MotivoNegado };
+/** `codigo`: 400 = texto ou pedido inválido, 403 = conta, 404 = não existe, 429 = limite. */
+export type Falha = { ok: false; erro: string; codigo: 400 | 403 | 404 | 429; motivo?: MotivoNegado };
+
+const hashDe = (t: string) => createHash("sha256").update(chaveTexto(t)).digest("hex").slice(0, 16);
+const LIMITE = "Você atingiu o limite de comentários por agora.";
+
+type Conta = { status: string; suspended_until: string | null; deletion_requested_at: string | null; terms_version: string | null; email_confirmed_at: string | null; created_at: string; username: string | null };
+
+async function lerConta(userId: string): Promise<Conta | undefined> {
+  const [c] = await query<Conta>(
+    `SELECT u.status, u.suspended_until, u.deletion_requested_at, u.terms_version, u.email_confirmed_at, u.created_at, p.username
+       FROM users u LEFT JOIN profiles p ON p.id = u.id WHERE u.id = ?`,
+    [userId],
+  );
+  return c;
+}
+
+/** Quem pode comentar: conta ativa (suspensão vencida conta como ativa), sem exclusão pedida, com @, termos aceitos e e-mail confirmado. */
+export async function podeComentar(userId: string, agora = new Date()): Promise<PodeComentar> {
+  const c = await lerConta(userId);
+  if (!c) return { ok: false, motivo: "suspenso" };
+  if (c.deletion_requested_at || c.status === "excluido") return { ok: false, motivo: "exclusao" };
+  const ate = c.suspended_until ? Date.parse(String(iso(c.suspended_until))) : NaN;
+  if (c.status !== "ativo" && !(c.status === "suspenso" && !Number.isNaN(ate) && ate < agora.getTime())) return { ok: false, motivo: "suspenso" };
+  if (!c.username) return { ok: false, motivo: "sem_arroba" };
+  if (!c.terms_version) return { ok: false, motivo: "termos" };
+  if (!c.email_confirmed_at) return { ok: false, motivo: "email" };
+  return { ok: true };
+}
+
+const negado = (motivo: MotivoNegado): Falha => ({ ok: false, erro: "Sua conta não pode comentar agora.", codigo: 403, motivo });
+
+export async function comentar(
+  userId: string,
+  { postId, texto, paiId }: { postId: string; texto: string; paiId?: string | null },
+  ipHash: string,
+  agora = new Date(),
+): Promise<{ ok: true; item: ComentarioItem } | Falha> {
+  const pode = await podeComentar(userId, agora);
+  if (!pode.ok) return negado(pode.motivo);
+  const t = conferirTexto(texto);
+  if (!t.ok) return { ok: false, erro: t.erro, codigo: 400 };
+  const [materia] = await query<{ id: string }>(`SELECT p.id FROM posts p WHERE p.id = ? AND ${VISIBLE}`, [postId]);
+  if (!materia) return { ok: false, erro: "Matéria não encontrada.", codigo: 404 };
+
+  // Resposta: o pai tem de ser da mesma matéria e estar visível; resposta a uma resposta fica sob a raiz.
+  let raizId: string | null = null;
+  if (paiId) {
+    const [pai] = await query<{ id: string; post_id: string; parent_id: string | null; deleted_at: string | null; hidden_at: string | null }>(
+      "SELECT id, post_id, parent_id, deleted_at, hidden_at FROM post_comments WHERE id = ?",
+      [paiId],
+    );
+    if (!pai || pai.post_id !== postId || pai.deleted_at || pai.hidden_at) return { ok: false, erro: "Comentário não encontrado.", codigo: 404 };
+    raizId = pai.parent_id ?? pai.id;
+  }
+
+  // Limites (comentários escritos aqui, apagados contam).
+  const desde = (ms: number) => sqlDate(new Date(agora.getTime() - ms));
+  const conta = (await lerConta(userId))!;
+  const contaNova = agora.getTime() - Date.parse(String(iso(conta.created_at))) < REGRAS_COMENTARIO.contaNovaHoras * 3_600_000;
+  const [lim] = await query<{ ultimo: string | null; dez: number; dia: number }>(
+    `SELECT MAX(created_at) AS ultimo, COALESCE(SUM(created_at >= ?), 0) AS dez, COUNT(*) AS dia
+       FROM post_comments WHERE author_id = ? AND origin = 'site' AND created_at >= ?`,
+    [desde(10 * 60_000), userId, desde(24 * 3_600_000)],
+  );
+  if (lim?.ultimo && agora.getTime() - Date.parse(String(iso(lim.ultimo))) < REGRAS_COMENTARIO.intervaloSeg * 1000) return { ok: false, erro: "Espere alguns segundos.", codigo: 429 };
+  if (Number(lim?.dez) >= REGRAS_COMENTARIO.porDezMin || Number(lim?.dia) >= (contaNova ? REGRAS_COMENTARIO.porDiaContaNova : REGRAS_COMENTARIO.porDia)) return { ok: false, erro: LIMITE, codigo: 429 };
+  const [porIp] = await query<{ n: number }>("SELECT COUNT(*) n FROM post_comments WHERE ip_hash = ? AND origin = 'site' AND created_at >= ?", [ipHash, desde(24 * 3_600_000)]);
+  if (Number(porIp?.n) >= REGRAS_COMENTARIO.porDiaIp) return { ok: false, erro: LIMITE, codigo: 429 };
+
+  const hash = hashDe(t.texto);
+  const [igual] = await query<{ n: number }>("SELECT COUNT(*) n FROM post_comments WHERE author_id = ? AND content_hash = ? AND deleted_at IS NULL AND created_at >= ?", [userId, hash, desde(24 * 3_600_000)]);
+  if (Number(igual?.n) > 0) return { ok: false, erro: "Você já publicou esse comentário.", codigo: 400 };
+
+  const id = uuidv7(agora.getTime());
+  await exec(
+    "INSERT INTO post_comments (id, post_id, author_id, parent_id, content, origin, created_at, ip_hash, content_hash) VALUES (?, ?, ?, ?, ?, 'site', ?, ?, ?)",
+    [id, postId, userId, raizId, t.texto, sqlDate(agora), ipHash, hash],
+  );
+  const item = await comentarioPorId(id);
+  return item ? { ok: true, item } : { ok: false, erro: "Não foi possível publicar agora.", codigo: 400 };
+}
+
+type Dono = { author_id: string; post_id: string; created_at: string; deleted_at: string | null; hidden_at: string | null };
+const lerComentario = async (id: string) => (await query<Dono>("SELECT author_id, post_id, created_at, deleted_at, hidden_at FROM post_comments WHERE id = ?", [id]))[0];
+
+/** Só o autor, até 15 minutos depois de publicar, e só se não estiver apagado nem oculto. */
+export async function editar(userId: string, id: string, texto: string, agora = new Date()): Promise<{ ok: true; item: ComentarioItem } | Falha> {
+  const c = await lerComentario(id);
+  if (!c || c.deleted_at || c.hidden_at) return { ok: false, erro: "Comentário não encontrado.", codigo: 404 };
+  if (c.author_id !== userId) return { ok: false, erro: "Só quem escreveu pode editar.", codigo: 403 };
+  if (!podeEditar(String(iso(c.created_at)), agora.getTime())) return { ok: false, erro: `Só dá para editar até ${REGRAS_COMENTARIO.editarMin} minutos depois de publicar.`, codigo: 403 };
+  const pode = await podeComentar(userId, agora);
+  if (!pode.ok) return negado(pode.motivo);
+  const t = conferirTexto(texto);
+  if (!t.ok) return { ok: false, erro: t.erro, codigo: 400 };
+  await exec("UPDATE post_comments SET content = ?, content_hash = ?, edited_at = ? WHERE id = ?", [t.texto, hashDe(t.texto), sqlDate(agora), id]);
+  const item = await comentarioPorId(id);
+  return item ? { ok: true, item } : { ok: false, erro: "Comentário não encontrado.", codigo: 404 };
+}
+
+/** Só o autor. Apagado de verdade no texto (some do banco), a linha fica para não quebrar as respostas. Idempotente. */
+export async function apagar(userId: string, id: string, agora = new Date()): Promise<{ ok: true } | Falha> {
+  const c = await lerComentario(id);
+  if (!c) return { ok: false, erro: "Comentário não encontrado.", codigo: 404 };
+  if (c.author_id !== userId) return { ok: false, erro: "Só quem escreveu pode apagar.", codigo: 403 };
+  if (c.deleted_at) return { ok: true };
+  await tx(async (conn) => {
+    await exec("UPDATE post_comments SET deleted_at = ?, content = '', content_hash = NULL, likes_count = 0 WHERE id = ?", [sqlDate(agora), id], conn);
+    await exec("DELETE FROM post_comment_likes WHERE comment_id = ?", [id], conn);
+  });
+  return { ok: true };
+}
+
+/** Curtir ou tirar a curtida (idempotente). Não curte o próprio comentário nem um apagado ou oculto. */
+export async function curtir(userId: string, id: string, ligar: boolean): Promise<{ ok: true; curtiu: boolean; curtidas: number } | Falha> {
+  const c = await lerComentario(id);
+  if (!c || c.deleted_at || c.hidden_at) return { ok: false, erro: "Comentário não encontrado.", codigo: 404 };
+  if (c.author_id === userId) return { ok: false, erro: "Você não pode curtir o seu próprio comentário.", codigo: 400 };
+  const pode = await podeComentar(userId);
+  if (!pode.ok) return negado(pode.motivo);
+  return tx(async (conn) => {
+    if (ligar) {
+      const r = await exec("INSERT IGNORE INTO post_comment_likes (comment_id, user_id) VALUES (?, ?)", [id, userId], conn);
+      if (r.affected) await exec("UPDATE post_comments SET likes_count = likes_count + 1 WHERE id = ?", [id], conn);
+    } else {
+      const r = await exec("DELETE FROM post_comment_likes WHERE comment_id = ? AND user_id = ?", [id, userId], conn);
+      if (r.affected) await exec("UPDATE post_comments SET likes_count = GREATEST(likes_count, 1) - 1 WHERE id = ?", [id], conn);
+    }
+    const [n] = await query<{ likes_count: number }>("SELECT likes_count FROM post_comments WHERE id = ?", [id], conn);
+    return { ok: true as const, curtiu: ligar, curtidas: Number(n?.likes_count ?? 0) };
+  });
+}
+
+export type EstadoLeitor = { pode: PodeComentar; curtidos: string[]; meus: { id: string; editarAte: string | null }[]; reportados: string[] };
+
+/** O que a tela precisa saber de quem está logado nesta matéria (vem pela API, nunca no HTML público). */
+export async function estadoDoLeitor(userId: string, postId: string, agora = new Date()): Promise<EstadoLeitor> {
+  const [pode, curtidos, meus, reportados] = await Promise.all([
+    podeComentar(userId, agora),
+    query<{ comment_id: string }>("SELECT l.comment_id FROM post_comment_likes l JOIN post_comments c ON c.id = l.comment_id WHERE l.user_id = ? AND c.post_id = ?", [userId, postId]),
+    query<{ id: string; created_at: string }>("SELECT id, created_at FROM post_comments WHERE author_id = ? AND post_id = ? AND deleted_at IS NULL AND hidden_at IS NULL", [userId, postId]),
+    query<{ target_id: string }>("SELECT r.target_id FROM reports r JOIN post_comments c ON c.id = r.target_id WHERE r.reporter_id = ? AND r.target_type = 'post_comment' AND c.post_id = ?", [userId, postId]),
+  ]);
+  return {
+    pode,
+    curtidos: curtidos.map((r) => r.comment_id),
+    meus: meus.map((m) => {
+      const ate = Date.parse(String(iso(m.created_at))) + REGRAS_COMENTARIO.editarMin * 60_000;
+      return { id: m.id, editarAte: ate > agora.getTime() ? new Date(ate).toISOString() : null };
+    }),
+    reportados: reportados.map((r) => r.target_id),
+  };
+}

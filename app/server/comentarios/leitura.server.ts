@@ -71,3 +71,16 @@ export async function comentariosDaMateria(postId: string): Promise<ListaComenta
   const raizes = montarArvore(itens);
   return { total: raizes.reduce((n, r) => n + (r.estado === "ok" ? 1 : 0) + r.respostas.length, 0), raizes };
 }
+
+/** Um comentário já no formato da tela (depois de publicar ou editar). Sem estado "apagado" ou "oculto": devolve null. */
+export async function comentarioPorId(id: string): Promise<ComentarioItem | null> {
+  if (!hasDatabase()) return null;
+  const [r] = await query<Linha>(
+    `SELECT c.id, c.parent_id, c.content, c.created_at, c.edited_at, c.deleted_at, c.hidden_at, c.likes_count, ${COLUNAS_AUTOR}
+       FROM post_comments c ${JOINS_AUTOR} WHERE c.id = ?`,
+    [id],
+  );
+  if (!r || estadoDe(r) !== "ok") return null;
+  const perfilPublico = await regraPerfilPublico();
+  return { id: r.id, parentId: r.parent_id, texto: r.content, criadoEm: iso(r.created_at)!, editado: !!r.edited_at, curtidas: Number(r.likes_count), estado: "ok", autor: autorExibido(r, perfilPublico) };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autorExibido, montarArvore, normalizarTexto, type ItemBase, type LinhaAutor } from "~/lib/comentarios-regras";
+import { autorExibido, chaveTexto, conferirTexto, contarLinks, montarArvore, normalizarTexto, podeEditar, type ItemBase, type LinhaAutor } from "~/lib/comentarios-regras";
 
 const it_ = (id: string, parentId: string | null, hora: number, estado: ItemBase["estado"] = "ok"): ItemBase => ({ id, parentId, criadoEm: new Date(Date.UTC(2026, 11, 1, hora)).toISOString(), estado });
 
@@ -32,5 +32,30 @@ describe("autorExibido", () => {
     expect(autorExibido({ ...base, status: "excluido" }, () => true)).toEqual({ nome: "Conta excluída", username: null, avatar: null, nivel: null, link: null });
     expect(autorExibido({ ...base, status: null, username: null, display_name: null, avatar_url: null, level: null }, () => true)).toMatchObject({ nome: "Copia", username: "copia", nivel: null, link: null });
     expect(autorExibido({ status: null, username: null, display_name: null, avatar_url: null, level: null, a_name: null, a_slug: null, a_avatar: null }, () => true).nome).toBe("Conta removida");
+  });
+});
+
+describe("conferirTexto e links", () => {
+  it("tamanho, linhas, links e repetição", () => {
+    expect(conferirTexto("a")).toEqual({ ok: false, erro: "Escreva pelo menos 2 caracteres." });
+    expect(conferirTexto("oi")).toEqual({ ok: true, texto: "oi" });
+    expect(conferirTexto("a".repeat(1000) + "b".repeat(0)).ok).toBe(false); // 1.000 "a" seguidos é texto repetitivo
+    expect(conferirTexto("ab".repeat(500))).toMatchObject({ ok: true });
+    expect(conferirTexto("ab".repeat(500) + "c")).toEqual({ ok: false, erro: "Máximo de 1.000 caracteres." });
+    expect(conferirTexto(Array(21).fill("x").join("\n"))).toEqual({ ok: false, erro: "Máximo de 20 linhas." });
+    expect(conferirTexto("veja https://a.com e www.b.com.br e c.ru")).toEqual({ ok: false, erro: "No máximo 2 links por comentário." });
+    expect(conferirTexto("a".repeat(20))).toEqual({ ok: false, erro: "Texto repetitivo." });
+  });
+  it("contarLinks", () => {
+    expect(contarLinks("https://x.com")).toBe(1);
+    expect(contarLinks("www.x.com.br")).toBe(1);
+    expect(contarLinks("site.ru")).toBe(1);
+    expect(contarLinks("e.g. isso e aquilo")).toBe(0);
+  });
+  it("chaveTexto e podeEditar", () => {
+    expect(chaveTexto("  Olá   MUNDO ")).toBe(chaveTexto("ola mundo"));
+    const t0 = Date.UTC(2026, 11, 1, 12);
+    expect(podeEditar(new Date(t0).toISOString(), t0 + 14 * 60_000 + 59_000)).toBe(true);
+    expect(podeEditar(new Date(t0).toISOString(), t0 + 15 * 60_000 + 1000)).toBe(false);
   });
 });

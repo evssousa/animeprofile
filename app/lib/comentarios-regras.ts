@@ -92,3 +92,33 @@ export function montarArvore<T extends ItemBase>(linhas: T[]): (T & { respostas:
     .filter((r) => r.estado === "ok" || r.respostas.length > 0)
     .sort((a, b) => t(b) - t(a));
 }
+
+// ------------------------------------------------------------------------------------------------ texto
+
+/** Links no texto: http(s)://, www. e domínio solto de TLD comum. */
+export function contarLinks(t: string): number {
+  const re = /https?:\/\/\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|net|org|br|ru|xyz|io|me|ly|gg|tv)\b(?:\/\S*)?/gi;
+  return (t.match(re) ?? []).length;
+}
+
+/** Valida e normaliza o texto de um comentário. Só texto simples: nada de HTML é interpretado em lugar nenhum. */
+export function conferirTexto(bruto: string): { ok: true; texto: string } | { ok: false; erro: string } {
+  const texto = normalizarTexto(bruto);
+  const n = [...texto].length;
+  if (n < REGRAS_COMENTARIO.min) return { ok: false, erro: `Escreva pelo menos ${REGRAS_COMENTARIO.min} caracteres.` };
+  if (n > REGRAS_COMENTARIO.max) return { ok: false, erro: "Máximo de 1.000 caracteres." };
+  if (texto.split("\n").length > REGRAS_COMENTARIO.maxLinhas) return { ok: false, erro: `Máximo de ${REGRAS_COMENTARIO.maxLinhas} linhas.` };
+  if (contarLinks(texto) > REGRAS_COMENTARIO.maxLinks) return { ok: false, erro: `No máximo ${REGRAS_COMENTARIO.maxLinks} links por comentário.` };
+  if (/(.)\1{19,}/su.test(texto)) return { ok: false, erro: "Texto repetitivo." };
+  return { ok: true, texto };
+}
+
+/** Chave para achar o mesmo texto repetido: minúsculas, sem acentos e sem espaços repetidos (o servidor tira o hash dela). */
+export function chaveTexto(t: string): string {
+  return normalizarTexto(t).normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().replace(/\s+/g, " ");
+}
+
+/** Dá para editar? Só até 15 minutos depois de publicar. */
+export function podeEditar(criadoEm: string, agora = Date.now()): boolean {
+  return agora - Date.parse(criadoEm) < REGRAS_COMENTARIO.editarMin * 60_000;
+}
