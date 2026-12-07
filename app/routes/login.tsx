@@ -7,6 +7,7 @@ import type { Route } from "./+types/login";
 import { AuthMoldura } from "~/components/AuthMoldura";
 import { Honeypot, Notice, PasswordField, SubmitButton, TextField } from "~/components/form";
 import { safeRedirect } from "~/lib/safe-redirect";
+import { useSistemas } from "~/components/layout/UserMenu";
 import { adminConfig, login, registerFail } from "~/server/admin/auth.server";
 import { lerAbertura, type ModoAbertura } from "~/server/auth/abertura.server";
 import { entrarUsuario } from "~/server/auth/entrar.server";
@@ -65,7 +66,8 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Login({ actionData, loaderData }: Route.ComponentProps) {
-  const aberto = loaderData.modo !== "fechado";
+  // Com o sistema Meu Perfil ligado o login está de volta: o aviso de "contas em breve" só vale com ele desligado.
+  const aberto = useSistemas()("perfil").visivel || loaderData.modo !== "fechado";
   const [sp] = useSearchParams();
   const senhaCriada = sp.get("senha") === "ok";
   const excluida = sp.get("excluida") === "1";
