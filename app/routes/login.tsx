@@ -22,7 +22,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { modo: (hasDatabase() ? await lerAbertura() : "fechado") as ModoAbertura };
 }
 
-type Erro = "credenciais" | "bloqueado" | "origem" | "config" | "fora_da_lista" | "suspenso" | "fechado";
+type Erro = "credenciais" | "bloqueado" | "origem" | "config" | "fora_da_lista" | "suspenso" | "fechado" | "senha_enviada" | "senha_limite" | "senha_falhou";
 const MENSAGENS: Record<Erro, string> = {
   credenciais: "E-mail ou senha incorretos.",
   bloqueado: "Muitas tentativas. Espere 15 minutos e tente de novo.",
@@ -31,7 +31,11 @@ const MENSAGENS: Record<Erro, string> = {
   fora_da_lista: "Sua conta entra numa das próximas levas. Avisaremos por e-mail.",
   suspenso: "Sua conta está suspensa.",
   fechado: "O login dos usuários está fechado agora. Volte em breve.",
+  senha_enviada: "Esta conta ainda não tem senha. Enviamos um e-mail com o link para criar a sua. Ele vale por 30 minutos; olhe também o spam.",
+  senha_limite: "Já enviamos o link para criar a senha há pouco. Olhe o e-mail (e o spam) ou tente de novo mais tarde.",
+  senha_falhou: "Não deu para enviar o e-mail agora. Tente de novo em alguns minutos.",
 };
+const MENSAGEM_GOOGLE = "Esta conta foi criada com o Google e ainda não tem senha. Enviamos um e-mail com o link para criar a sua. Ele vale por 30 minutos; olhe também o spam.";
 
 export async function action({ request }: Route.ActionArgs) {
   if (!sameOrigin(request)) return data({ erro: "origem" as Erro, email: "" }, { status: 403 });
@@ -56,7 +60,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
   if (!hasDatabase()) return data({ erro: "config" as Erro, email }, { status: 503 });
   const r = await entrarUsuario(request, email, senha);
-  if (!r.ok) return data({ erro: r.erro as Erro, email }, { status: r.erro === "bloqueado" ? 429 : 401 });
+  if (!r.ok) return data({ erro: r.erro as Erro, email, google: !!r.google }, { status: r.erro === "bloqueado" ? 429 : r.erro === "senha_enviada" ? 200 : 401 });
   for (const c of r.cookies) headers.append("Set-Cookie", c);
   const destino = safeRedirect(pedido, "/");
   // Pedido de exclusão em andamento: leva direto ao cartão onde dá para cancelar.
@@ -123,17 +127,17 @@ export default function Login({ actionData, loaderData }: Route.ComponentProps) 
           <Form method="post" replace className="relative flex flex-col gap-4">
             {erro && (
               <div ref={avisoRef} tabIndex={-1} className="outline-none">
-                <Notice tone="erro">
+                <Notice tone={erro === "senha_enviada" ? "ok" : "erro"}>
                   <span className="flex items-start gap-2">
                     {erro === "bloqueado" && <Clock className="mt-0.5 size-[18px] shrink-0" aria-hidden />}
-                    {MENSAGENS[erro]}
+                    {erro === "senha_enviada" && "google" in (actionData ?? {}) && (actionData as { google?: boolean }).google ? MENSAGEM_GOOGLE : MENSAGENS[erro]}
                   </span>
                 </Notice>
               </div>
             )}
             <Honeypot />
             <TextField label="E-mail ou usuário" name="usuario" type="text" icon={User} autoComplete="username" placeholder="voce@email.com ou usuário" maxLength={255} defaultValue={actionData?.email} />
-            <PasswordField label="Senha" name="senha" autoComplete="current-password" maxLength={200} />
+            <PasswordField label="Senha" name="senha" autoComplete="current-password" maxLength={200} optional hint="Entrava com o Google? Deixe em branco: enviamos um link para criar a senha." />
             {aberto && (
               <Link to="/esqueci-senha" className="-mt-2 self-end text-[0.85rem] font-semibold text-link">
                 Criar ou recuperar senha

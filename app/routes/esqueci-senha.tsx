@@ -5,17 +5,11 @@ import { Mail } from "lucide-react";
 import type { Route } from "./+types/esqueci-senha";
 import { AuthMoldura } from "~/components/AuthMoldura";
 import { Honeypot, Notice, SubmitButton, TextField } from "~/components/form";
-import { lerAbertura, podeEntrar } from "~/server/auth/abertura.server";
-import { enviarLinkSenha, registrarEmail } from "~/server/auth/emails.server";
-import { hash16 } from "~/server/auth/senha.server";
-import { criarTokenSenha } from "~/server/auth/tokens.server";
-import { exec, hasDatabase, query } from "~/server/db.server";
+import { pedirLinkSenha } from "~/server/auth/link-senha.server";
+import { hasDatabase } from "~/server/db.server";
 import { clientIp, sameOrigin } from "~/server/http.server";
 
 export const meta = () => [{ title: "Criar ou recuperar senha | Anime Profile" }, { name: "robots", content: "noindex, follow" }];
-
-const POR_CONTA = 3;
-const POR_IP = 10;
 
 export async function action({ request }: Route.ActionArgs) {
   if (!sameOrigin(request)) return data({ estado: "origem" as const }, { status: 403 });
@@ -25,29 +19,7 @@ export async function action({ request }: Route.ActionArgs) {
   const igual = data({ estado: "enviado" as const });
   if (String(form.get("site") ?? "") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return String(form.get("site") ?? "") ? igual : data({ estado: "invalido" as const }, { status: 400 });
 
-  const ip = hash16(clientIp(request) || "local");
-  const ident = hash16(email);
-  const [uso] = await query<{ ip: number; conta: number }>(
-    "SELECT SUM(ip_hash = ?) AS ip, SUM(ident_hash = ?) AS conta FROM login_attempts WHERE motivo = 'senha_link' AND created_at > UTC_TIMESTAMP(3) - INTERVAL 1 HOUR",
-    [ip, ident],
-  );
-  if (Number(uso?.ip ?? 0) >= POR_IP || Number(uso?.conta ?? 0) >= POR_CONTA) return igual; // não envia, não avisa
-  // ok = 1 de propósito: o limite do login só conta tentativas erradas.
-  await exec("INSERT INTO login_attempts (ip_hash, ident_hash, ok, motivo) VALUES (?,?,1,'senha_link')", [ip, ident]);
-
-  const [conta] = await query<{ id: string; status: string; suspended_until: string | null; released_at: string | null }>(
-    "SELECT id, status, suspended_until, released_at FROM users WHERE email = ?",
-    [email],
-  );
-  if (conta) {
-    // Antes da abertura, ou para quem ainda não foi liberado, o link não sai (evita e-mail em massa sem querer).
-    if (podeEntrar(conta, await lerAbertura()).ok) {
-      const token = await criarTokenSenha(conta.id);
-      await enviarLinkSenha(conta.id, email, token);
-    } else {
-      await registrarEmail(conta.id, email, "senha", "barrado");
-    }
-  }
+  await pedirLinkSenha(clientIp(request) || "local", email); // a resposta é a mesma em qualquer resultado
   return igual;
 }
 
