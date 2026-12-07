@@ -4,10 +4,11 @@ import { Album, ImagePlus, LayoutGrid, Pencil, PenSquare } from "lucide-react";
 import type { Route } from "./+types/perfil-publico";
 import { useState } from "react";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
+import { BarraXp } from "~/components/perfil/BarraXp";
 import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { FaixaDono } from "~/components/perfil/FaixaDono";
 import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
-import { AlbunsResumo, AnimesFavoritos, BlogRecente, Colecao, SobreMim } from "~/components/perfil/SecoesPerfil";
+import { AlbunsResumo, BlogRecente, Colecao, SobreMim } from "~/components/perfil/SecoesPerfil";
 import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
@@ -68,6 +69,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
         figurinhas={temFig}
         blog={temBlog}
         acoesDono={editar}
+        barraXp={dono ? <BarraXp username={p.username} /> : null}
         sobreCapa={
           dono && !p.capa ? (
             <Link to="/configuracoes" className="absolute right-3 bottom-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-[0.8rem] font-bold text-white backdrop-blur hover:bg-black/70">
@@ -82,9 +84,8 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
         {aba === "visao" && (
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
-              <AnimesFavoritos animes={p.animes} nome={p.nome} />
               <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />
-              {temFig && p.animes.length === 0 && !p.sobre && !p.local && <VitrineFigurinhas itens={p.vitrine} />}
+              {temFig && !p.sobre && !p.local && <VitrineFigurinhas itens={p.vitrine} />}
             </div>
             {(temFig || temBlog) && (
               <div className="space-y-6">

@@ -11,7 +11,7 @@ const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", 
 const fmt = new Intl.NumberFormat("pt-BR");
 
 /** `figurinhas` e `blog`: false quando o sistema está fechado (some a figurinha favorita e o número correspondente). */
-export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, figurinhas = true, blog = true }: { p: PerfilPublico; totalPosts: number; acoesDono?: ReactNode; sobreCapa?: ReactNode; figurinhas?: boolean; blog?: boolean }) {
+export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, figurinhas = true, blog = true }: { p: PerfilPublico; totalPosts: number; acoesDono?: ReactNode; sobreCapa?: ReactNode; barraXp?: ReactNode; figurinhas?: boolean; blog?: boolean }) {
   const destaque = figurinhas ? p.vitrine[0] : undefined;
   const numeros: { rotulo: string; valor: number; href?: string }[] = [
     { rotulo: "seguidores", valor: p.seguidores },
@@ -83,6 +83,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, figurinha
               );
             })}
           </dl>
+          {barraXp}
         </div>
         <div className="flex items-center gap-2 lg:self-end">
           <BotaoCompartilhar titulo={`${p.nome} no Anime Profile`} />

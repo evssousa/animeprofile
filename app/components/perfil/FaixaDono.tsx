@@ -1,7 +1,7 @@
-// Faixa só do dono, desenhada no navegador depois de carregar (o HTML do servidor é igual para todos): check-in, saldos, nível,
+// Faixa só do dono, desenhada no navegador depois de carregar (o HTML do servidor é igual para todos): check-in, saldos,
 // atalhos e a lista "Complete seu perfil". Para visitantes e para quem olha o perfil de outra pessoa, não renderiza nada.
 import { Link } from "react-router";
-import { CalendarCheck, Coins, EyeOff, Flame, Gem, Gift, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
+import { CalendarCheck, Coins, Flame, Gem, Gift, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
 import type { SistemaId } from "~/lib/sistemas";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
@@ -41,20 +41,18 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
   const e = v.economia;
   const comCheckin = sistema("checkin").visivel;
   const comMoedas = sistema("loja").visivel || sistema("premium").visivel;
-  const colunas = ["", "lg:grid-cols-[auto_1fr]", "lg:grid-cols-[auto_auto_1fr]"][[comCheckin, comMoedas].filter(Boolean).length];
   const { itens, feitos } = itensFaltando(p, sistema("figurinhas").visivel);
   const faltam = itens.filter((i) => !i.feito);
-  const pct = e ? Math.min(100, Math.round((e.xp / Math.max(1, e.xpProximo)) * 100)) : 0;
   return (
     <section aria-labelledby="faixa-dono-titulo" className="mt-5 rounded-[20px] border border-line bg-sunken/70 p-4 motion-safe:animate-[ap-pop_150ms_ease-out] sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="faixa-dono-titulo" className="flex items-center gap-1.5 text-[0.72rem] font-bold tracking-[0.12em] text-ink-soft uppercase">
-          <EyeOff className="size-3.5" aria-hidden /> Só você vê esta parte
+        <h2 id="faixa-dono-titulo" title="Só você vê este painel" className="text-[0.72rem] font-bold tracking-[0.12em] text-ink-soft uppercase">
+          Seu painel
         </h2>
         <button type="button" onClick={onAlternar} aria-pressed={false} className="text-[0.8rem] font-semibold text-link hover:underline">Ver como visitante</button>
       </div>
-      {e && (
-        <div className={`mt-3 grid gap-3 lg:items-center ${colunas}`}>
+      {e && (comCheckin || comMoedas) && (
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           {comCheckin && (
           <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface p-3">
             {e.checkinDisponivel ? (
@@ -89,15 +87,6 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
               </Link>
             )}
           </div>}
-          <div className="min-w-0">
-            <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span className="font-bold">Nível {e.nivel}</span>
-              <span className="text-[0.8rem] text-ink-soft tabular-nums">{fmt.format(e.xp)} / {fmt.format(e.xpProximo)} XP</span>
-            </p>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-info-soft" role="progressbar" aria-label={`Progresso para o nível ${e.nivel + 1}`} aria-valuemin={0} aria-valuemax={e.xpProximo} aria-valuenow={e.xp}>
-              <div className="h-full rounded-full bg-info" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
         </div>
       )}
       <ul className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:overflow-visible" aria-label="Atalhos">
