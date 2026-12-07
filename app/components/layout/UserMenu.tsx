@@ -71,7 +71,11 @@ const legenda = (v: { papeis: string[]; username?: string | null }) => (v.papeis
 const item = "flex h-10 max-lg:h-11 w-full items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none";
 
 function Avatar({ inicial, tamanho, foto }: { inicial: string; tamanho: "g" | "p"; foto?: string | null }) {
-  if (foto) return <img src={foto} alt="" width={40} height={40} className={`aspect-square max-w-none shrink-0 rounded-full bg-sunken object-cover ${tamanho === "g" ? "size-10" : "size-9 ring-2 ring-brand/40"}`} />;
+  if (foto) {
+    const lado = tamanho === "g" ? 40 : 36;
+    // Largura e altura fixas (inclusive mínimas): dentro do flex a imagem não pode encolher para um lado só e virar oval.
+    return <img src={foto} alt="" width={lado} height={lado} style={{ width: lado, height: lado, minWidth: lado, minHeight: lado }} className={`aspect-square max-w-none shrink-0 rounded-full bg-sunken object-cover ${tamanho === "g" ? "" : "ring-2 ring-brand/40"}`} />;
+  }
   return (
     <span className={`grid shrink-0 place-items-center rounded-full bg-brand font-extrabold text-brand-ink ${tamanho === "g" ? "size-10 text-[1.05rem]" : "size-9 text-[0.95rem] ring-2 ring-brand/40"}`} aria-hidden>
       {inicial}
