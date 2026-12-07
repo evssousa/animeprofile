@@ -246,7 +246,7 @@ Depois do push, conferir o deploy no Coolify e a tela no ar.
      continuar grudando logo abaixo do topo.
 3.5. Commit: "Visual do antigo: lateral com logo e topo da cor do fundo".
 
-**Fatia 4. Casca no celular e rodapé**
+**Fatia 4. Casca no celular e rodapé** ✅
 4.1. Topo do celular, gaveta (`bg-sidebar`, cabeçalho = logo da lateral), `BottomNav.tsx` e `VoltarTopo` nos tokens novos.
 4.2. `Footer.tsx` no desenho do antigo (tabela). Os links continuam vindo de `~/lib/nav` (`FOOTER_LINKS`, `INSTITUTIONAL`, `LEGAL_LINKS`,
      `SOCIAL`; acrescentar o nome do ícone em `SOCIAL`). Rodapé continua igual para todos (sem itens de logado).

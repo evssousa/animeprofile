@@ -36,7 +36,7 @@ export function Header() {
           </button>
         )}
         <MobileMenu />
-        <Logo />
+        <Logo className="lg:hidden" />
         {HEADER_LINKS.length > 0 && (
           <nav aria-label="Atalhos" className="hidden items-center gap-6 lg:flex">
             {HEADER_LINKS.map((item) => {
@@ -102,8 +102,8 @@ function MobileMenu() {
         className="m-0 h-dvh max-h-none w-[min(21rem,88vw)] max-w-none bg-sidebar pb-[env(safe-area-inset-bottom)] text-ink backdrop:bg-black/60"
         aria-label="Menu"
       >
-        <div className="flex h-[60px] items-center justify-between bg-night px-4 text-night-ink lg:h-[72px]">
-          <Logo />
+        <div className="flex h-[60px] items-center justify-between border-b border-sidebar-line px-4 lg:h-[72px]">
+          <Logo lateral recolhivel={false} />
           <button type="button" onClick={close} className="grid size-11 place-items-center rounded-full hover-soft" aria-label="Fechar menu">
             <X className="size-6" aria-hidden />
           </button>

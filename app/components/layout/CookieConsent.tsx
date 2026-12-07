@@ -12,7 +12,7 @@ export { OPEN_CONSENT_EVENT };
 const TEM_GA = Boolean(gaIdValido(GA_MEASUREMENT_ID));
 
 const BTN_CONTORNO = "min-h-11 rounded-full border border-line px-5 text-[0.9rem] font-bold hover:bg-sunken";
-const BTN_ACEITAR = "min-h-11 rounded-full bg-brand px-5 text-[0.9rem] font-bold text-brand-ink hover:brightness-110";
+const BTN_ACEITAR = "min-h-11 rounded-full bg-gradient-brand px-5 text-[0.9rem] font-bold shadow-glow hover:opacity-90";
 const BTN_TEXTO = "order-last min-h-11 px-2 text-[0.9rem] font-bold text-ink-soft underline underline-offset-4 hover:text-ink sm:order-first sm:mr-auto";
 
 function textoResumo(analytics: boolean, ads: boolean) {
@@ -86,7 +86,7 @@ export function CookieConsent() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookies-titulo"
-      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-h-[calc(100dvh-6rem)] max-w-3xl animate-[cookies-in_180ms_ease-out] flex-col gap-3 overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-ink sm:gap-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,.45)] motion-reduce:animate-none sm:inset-x-6 lg:bottom-6"
+      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-h-[calc(100dvh-6rem)] max-w-3xl animate-[cookies-in_180ms_ease-out] flex-col gap-3 overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-ink sm:gap-4 sm:p-5 shadow-card motion-reduce:animate-none sm:inset-x-6 lg:bottom-6"
     >
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center">

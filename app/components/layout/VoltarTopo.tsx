@@ -35,7 +35,7 @@ export function VoltarTopo() {
         window.scrollTo({ top: 0, behavior: "smooth" });
         document.getElementById("conteudo")?.focus({ preventScroll: true });
       }}
-      className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 grid size-11 place-items-center rounded-full border border-line bg-surface/95 text-ink shadow-[0_8px_24px_rgba(28,20,20,.18)] backdrop-blur hover:bg-sunken lg:right-6 lg:bottom-6"
+      className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 grid size-11 place-items-center rounded-full border border-line bg-surface/95 text-ink shadow-card backdrop-blur hover:bg-sunken lg:right-6 lg:bottom-6"
     >
       <ArrowUp className="size-5" aria-hidden />
     </button>

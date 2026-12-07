@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Music2 } from "lucide-react";
 import { FOOTER_LINKS, INSTITUTIONAL, LEGAL_LINKS, SOCIAL } from "~/lib/nav";
 import { SITE } from "~/lib/site";
 import { CookiePrefsButton } from "./CookieConsent";
@@ -7,11 +8,11 @@ import { Logo } from "./Logo";
 function Column({ title, links }: { title: string; links: { label: string; to: string }[] }) {
   return (
     <div>
-      <h2 className="text-[0.9rem] font-extrabold">{title}</h2>
-      <ul className="mt-3 flex flex-col gap-0.5">
+      <h2 className="mb-3 text-xs font-bold tracking-[0.18em] text-ink uppercase">{title}</h2>
+      <ul className="flex flex-col gap-0.5">
         {links.map((l) => (
           <li key={l.to}>
-            <Link to={l.to} className="inline-block py-2 text-[0.92rem] text-ink-soft hover:text-ink hover:underline">
+            <Link to={l.to} className="inline-block py-1.5 text-sm text-ink-soft transition-colors hover:text-link">
               {l.label}
             </Link>
           </li>
@@ -21,25 +22,44 @@ function Column({ title, links }: { title: string; links: { label: string; to: s
   );
 }
 
+type Icone = (p: { className?: string; "aria-hidden"?: boolean }) => React.ReactNode;
+const tracos = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const Instagram: Icone = (p) => (
+  <svg {...tracos} {...p}>
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <path d="M17.5 6.5h.01" />
+  </svg>
+);
+const XIcone: Icone = (p) => (
+  <svg {...tracos} {...p}>
+    <path d="M4 4l16 16M20 4L4 20" />
+  </svg>
+);
+const ICONES: Record<string, Icone> = { Instagram, "X (Twitter)": XIcone, TikTok: Music2 };
+
 /** O rodapé é igual para todos: sem os itens só de logado (e sem grupos que ficam vazios). */
 const publico = <T extends { items: { auth?: true }[] }>(groups: T[]) =>
   groups.map((g) => ({ ...g, items: g.items.filter((i) => !i.auth) })).filter((g) => g.items.length > 0);
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-[1328px] grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-8 sm:py-12 md:grid-cols-[1.6fr_repeat(4,1fr)] md:gap-10 lg:px-14">
-        <div className="col-span-2 max-w-xs md:col-span-1">
-          <Logo />
-          <p className="mt-4 text-[0.92rem] leading-relaxed text-ink-soft">Notícias, coleção de figurinhas e comunidade para quem vive anime, mangá e cultura otaku.</p>
-          <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
-            {SOCIAL.map((s) => (
-              <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noreferrer" className="inline-block py-2 text-[0.92rem] font-semibold text-link hover:underline">
-                  {s.label}
-                </a>
-              </li>
-            ))}
+    <footer className="relative mt-20 border-t border-line bg-sidebar">
+      <div className="mx-auto grid max-w-[1328px] grid-cols-2 gap-x-6 gap-y-8 px-6 py-12 md:grid-cols-4 md:gap-8 lg:grid-cols-6 lg:px-14">
+        <div className="col-span-2">
+          <Logo lateral recolhivel={false} />
+          <p className="mt-4 max-w-sm text-sm text-ink-soft">Notícias, coleção de figurinhas e comunidade para quem vive anime, mangá e cultura otaku.</p>
+          <ul className="mt-5 flex gap-3">
+            {SOCIAL.map((s) => {
+              const Icone = ICONES[s.label] ?? Instagram;
+              return (
+                <li key={s.href}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="grid size-11 place-items-center rounded-full border border-line bg-surface transition hover:border-brand/50 hover:text-link">
+                    <Icone className="size-4" aria-hidden />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </div>
         {publico(FOOTER_LINKS).map((g) => (
@@ -49,7 +69,7 @@ export function Footer() {
         <Column title="Políticas" links={LEGAL_LINKS} />
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-[1328px] flex-col gap-1 px-4 py-5 text-[0.85rem] text-ink-soft sm:flex-row sm:justify-between sm:px-8 lg:px-14">
+        <div className="mx-auto flex max-w-[1328px] flex-col gap-1 px-4 py-5 text-xs text-ink-soft md:flex-row md:items-center md:justify-between lg:px-14">
           <p>© {new Date().getFullYear()} Anime Profile. Imagens de animes pertencem aos seus detentores.</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <CookiePrefsButton className="hover:text-ink hover:underline" />

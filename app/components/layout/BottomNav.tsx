@@ -8,7 +8,7 @@ export function BottomNav() {
   const navigate = useNavigate();
   const item = "relative flex h-full flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold";
   return (
-    <nav aria-label="Navegação rápida" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+    <nav aria-label="Navegação rápida" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
       <ul className="grid h-16 grid-cols-5">
         {BOTTOM_NAV.map(({ label, to, icon: Icon, also }) => {
           const active = isActive(pathname, to, also);
@@ -28,9 +28,9 @@ export function BottomNav() {
                     navigate(to);
                   }
                 }}
-                className={`${item} ${active ? "text-brand dark:text-glow" : "text-ink-soft"}`}>
-                {active && <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-brand" />}
-                <Icon className="size-[22px]" aria-hidden />
+                className={`${item} ${active ? "text-ink" : "text-ink-soft"}`}>
+                {active && <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-gradient-brand" />}
+                <Icon className={`size-[22px] ${active ? "text-link" : ""}`} aria-hidden />
                 {label}
               </Link>
             </li>
