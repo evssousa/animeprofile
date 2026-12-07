@@ -117,6 +117,14 @@ export async function login(request: Request, identificador: string, password: s
   return { ok: true, cookies: [await sessions().commitSession(session), hintCookie(["admin"])] };
 }
 
+/** Abre a sessão de admin sem conferir a senha: quem chama já conferiu (ver `loginAdminPelaConta`). */
+export async function abrirSessaoAdmin(): Promise<string[]> {
+  const cfg = adminConfig();
+  const session = await sessions().getSession();
+  session.set("admin", cfg.email!);
+  return [await sessions().commitSession(session), hintCookie(["admin"])];
+}
+
 /** Os dois cookies, apagados. */
 export async function logout(request: Request): Promise<string[]> {
   const cfg = adminConfig();

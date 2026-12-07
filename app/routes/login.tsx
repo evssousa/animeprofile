@@ -10,6 +10,7 @@ import { safeRedirect } from "~/lib/safe-redirect";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { adminConfig, login, registerFail } from "~/server/admin/auth.server";
 import { lerAbertura, type ModoAbertura } from "~/server/auth/abertura.server";
+import { loginAdminPelaConta } from "~/server/auth/admin-conta.server";
 import { entrarUsuario } from "~/server/auth/entrar.server";
 import { hasDatabase } from "~/server/db.server";
 import { getViewer } from "~/server/auth/viewer.server";
@@ -50,7 +51,12 @@ export async function action({ request }: Route.ActionArgs) {
   const cfg = adminConfig();
   const quem = email.trim().replace(/^@/, "").toLowerCase();
   if (quem && (quem === cfg.email || quem === cfg.username)) {
-    const result = await login(request, email, senha);
+    let result = await login(request, email, senha);
+    // Senha das variáveis não bateu: a conta do admin também entra com a senha que tem no banco (criada por "Esqueceu sua senha?").
+    if (!result.ok && result.error === "credenciais" && hasDatabase()) {
+      const viaConta = await loginAdminPelaConta(request, email, senha);
+      if (viaConta.ok) result = viaConta;
+    }
     if (!result.ok) return data({ erro: result.error as Erro, email }, { status: result.error === "bloqueado" ? 429 : result.error === "config" ? 503 : 401 });
     for (const c of result.cookies) headers.append("Set-Cookie", c);
     return redirect(safeRedirect(pedido), { headers });
