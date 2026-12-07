@@ -47,7 +47,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const cfg = PAGES[path];
   if (!cfg) throw data(null, { status: 404 });
   const page = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
-  const [list, categories, sidebar] = await Promise.all([listPosts({ type: cfg.type }, page, 24), listCategories(cfg.type), loadSidebar("central", { now: new Date(), type: cfg.type })]);
+  const [list, categories, sidebar] = await Promise.all([listPosts({ type: cfg.type }, page, 10), listCategories(cfg.type), loadSidebar("central", { now: new Date(), type: cfg.type })]);
   if (page > list.pages && list.total > 0) throw data(null, { status: 404 });
   return { path, cfg, list, categories: categories.slice(0, 30), sidebar };
 }
@@ -133,12 +133,12 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
           {list.items.length === 0 ? (
             <p className="rounded-2xl border border-line bg-surface py-16 text-center text-ink-soft">Ainda não há matérias publicadas aqui.</p>
           ) : (
-            <div className="flex flex-col gap-5">
-              {itens.slice(0, 8).map((p) => (
+            <div className="flex flex-col gap-3">
+              {itens.slice(0, 5).map((p) => (
                 <PostHorizontal key={p.id} post={p} />
               ))}
               <AdSlot slot="list" />
-              {itens.slice(8).map((p) => (
+              {itens.slice(5).map((p) => (
                 <PostHorizontal key={p.id} post={p} />
               ))}
             </div>

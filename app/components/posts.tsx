@@ -102,22 +102,22 @@ export function PostRow({ post, index, meta }: { post: Card; index?: number; met
 /** Cartão horizontal da Central de Notícias: miniatura à esquerda, texto à direita, um abaixo do outro. */
 export function PostHorizontal({ post }: { post: Card }) {
   return (
-    <article className="group relative flex overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-brand/40 hover:shadow-glow">
-      <div className="relative w-28 shrink-0 overflow-hidden sm:w-44 md:w-64">
+    <article className="group relative flex overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="relative w-28 shrink-0 overflow-hidden sm:w-40 md:w-52">
         <Img src={post.image} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-105" />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-5">
+      <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:px-5 sm:py-3.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold tracking-wider text-ink-soft uppercase">
           {post.category && <span className="text-brand dark:text-glow">{post.category.name}</span>}
           <span>{formatDate(post.publishedAt)}</span>
         </div>
-        <h3 className="mt-1.5 line-clamp-3 font-display text-[15px] leading-tight font-bold transition-colors group-hover:text-link sm:mt-2 sm:line-clamp-2 sm:text-lg md:text-xl">
+        <h3 className="mt-1.5 line-clamp-3 font-display text-[15px] leading-tight font-bold transition-colors group-hover:text-link sm:mt-1.5 sm:line-clamp-2 sm:text-base md:text-lg">
           <Link to={post.url} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h3>
-        {post.excerpt && <p className="mt-2 line-clamp-2 hidden flex-1 text-sm text-ink-soft sm:block">{post.excerpt}</p>}
-        <p className="mt-2 text-[10px] font-bold tracking-wider text-ink-soft uppercase sm:mt-4 sm:border-t sm:border-line sm:pt-4">{readingLabel(post.readingMinutes)}</p>
+        {post.excerpt && <p className="mt-1 line-clamp-1 hidden text-sm text-ink-soft sm:block">{post.excerpt}</p>}
+        <p className="mt-1.5 text-[10px] font-bold tracking-wider text-ink-soft uppercase">{readingLabel(post.readingMinutes)}</p>
       </div>
     </article>
   );
