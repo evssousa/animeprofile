@@ -1,0 +1,69 @@
+// Dados do perfil público com banco de verdade: vitrine, álbuns com capa, animes e a regra de quem aparece.
+import { randomUUID } from "node:crypto";
+import { createDB } from "mysql-memory-server";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { migrate } from "../db/migrate.mjs";
+import { createPool, exec, setPool } from "~/server/db.server";
+import { gravarAbertura } from "~/server/auth/abertura.server";
+import { perfilPublico } from "~/server/perfil/perfil.server";
+
+let server: Awaited<ReturnType<typeof createDB>>;
+const ALB = randomUUID();
+
+async function conta(username: string, liberada = true) {
+  const id = randomUUID();
+  await exec("INSERT INTO users (id, email, status, origin, released_at) VALUES (?, ?, 'ativo', 'novo', ?)", [id, `${id}@example.com`, liberada ? new Date() : null]);
+  await exec("INSERT INTO profiles (id, username, display_name) VALUES (?, ?, ?)", [id, username, username]);
+  return id;
+}
+
+beforeAll(async () => {
+  server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
+  const config = { host: "127.0.0.1", port: server.port, user: server.username, database: server.dbName, charset: "utf8mb4", timezone: "Z" };
+  await migrate(config, () => {});
+  Object.assign(process.env, { DB_NAME: server.dbName, DB_USER: server.username });
+  setPool(createPool({ ...config, connectionLimit: 4 }));
+  await exec("INSERT INTO sticker_albums (id, slug, name, cover_url, created_at, updated_at) VALUES (?, 'alb', 'Álbum', '/media/capa.webp', NOW(3), NOW(3))", [ALB]);
+  const raridades = ["comum", "comum", "raro", "raro", "epico", "lendario", "comum", "comum"];
+  for (const [i, r] of raridades.entries()) await exec("INSERT INTO sticker_catalog (id, album_id, name, rarity, thumb_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(3), NOW(3))", [`s${i}`, ALB, `Fig ${i}`, r, `/t${i}.webp`]);
+  await gravarAbertura("todos");
+}, 120_000);
+afterAll(async () => {
+  await server?.stop();
+});
+
+describe("perfilPublico", () => {
+  it("vitrine com 6, as fixadas primeiro; álbum com capa", async () => {
+    const id = await conta("ana");
+    for (let i = 0; i < 8; i++) await exec("INSERT INTO user_stickers (user_id, sticker_id, `count`, favorite, first_obtained_at) VALUES (?, ?, 1, ?, NOW(3))", [id, `s${i}`, i === 0 || i === 1 ? 1 : 0]);
+    const p = (await perfilPublico("ana"))!;
+    expect(p.vitrine).toHaveLength(6);
+    expect(p.vitrine.slice(0, 2).every((v) => v.fixada)).toBe(true);
+    expect(p.vitrine[2].raridade).toBe("lendario");
+    expect(p.figurinhas.total).toBe(8);
+    expect(p.figurinhas.albuns[0]).toMatchObject({ slug: "alb", tem: 8, capa: "/media/capa.webp" });
+    expect(p.quarto).toBeNull();
+  });
+
+  it("sem figurinhas: vitrine vazia e total 0", async () => {
+    await conta("bia");
+    const p = (await perfilPublico("bia"))!;
+    expect(p.vitrine).toEqual([]);
+    expect(p.figurinhas.total).toBe(0);
+  });
+
+  it("animes favoritos pela posição fixada", async () => {
+    const id = await conta("caio");
+    await exec("INSERT INTO anime_favorites (user_id, anime_id, title, pinned_position) VALUES (?, 1, 'Sem posição', NULL), (?, 2, 'Segundo', 2), (?, 3, 'Primeiro', 1)", [id, id, id]);
+    const p = (await perfilPublico("caio"))!;
+    expect(p.animes.map((a) => a.titulo)).toEqual(["Primeiro", "Segundo", "Sem posição"]);
+    expect(p.animes[0].link).toBe("/animes/3");
+  });
+
+  it("conta fora da lista não aparece", async () => {
+    await conta("duda", false);
+    await gravarAbertura("lista");
+    expect(await perfilPublico("duda")).toBeNull();
+    await gravarAbertura("todos");
+  });
+});

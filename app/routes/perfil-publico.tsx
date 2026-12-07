@@ -11,8 +11,8 @@ export async function loader({ params }: Route.LoaderArgs) {
   const username = params.username.toLowerCase();
   const perfil = hasDatabase() ? await perfilPublico(username) : null;
   if (!perfil) throw data("Perfil não encontrado", { status: 404 });
-  const blog = await listBlogPosts({ authorSlug: perfil.username }, 1, 3).catch(() => ({ items: [] }));
-  return { perfil, posts: blog.items };
+  const blog = await listBlogPosts({ authorSlug: perfil.username }, 1, 3).catch(() => ({ items: [], total: 0 }));
+  return { perfil, posts: blog.items, totalPosts: blog.total };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {

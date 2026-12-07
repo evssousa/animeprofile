@@ -43,6 +43,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-fechar-menus-e-abrir-usuarios.md](plano-fechar-menus-e-abrir-usuarios.md) | **Plano de 2026-12-06 (temporário): fechar os menus e abrir aos cadastrados.** Triagem dos 16 itens do painel, dos menus do site e do dropdown; Parte B enxuta do login (sessão no banco, senha do Supabase, criar senha por e-mail, aceite, interruptor fechado/lista/todos com rollback); migration 028; fatias 0 a 11 (marco do dia: fatias 1 a 5 e o dono entrando em "Só a lista"); 6 perguntas |
 | [plano-economia-etapa2.md](plano-economia-etapa2.md) | **Plano de 2026-12-06 (temporário): economia, etapa 2.** Regras do antigo extraídas (check-in com virada ao meio-dia, ciclo de 30, baú, saves, Premium, níveis; pacotes 60/28/10/2, dourado, figurinha do dia, álbum, Rubis, estrelas) e o que não vale mais; migrations 029 (`economy_config` editável, `economy_ops` com chave única, `wallet_ledger`) e 030 (`sticker_pulls`); porta única da carteira com trava; telas `/check-in`, loja e revelação de pacotes, sino e `/notificacoes`, painel Custos, Figurinhas e Níveis; testes com banco de verdade; fatias 0 a 11; 6 perguntas |
 | [plano-design-menus.md](plano-design-menus.md) | Plano (temporário, 2026-12-06): design dos menus do painel e do site: painel em 5 grupos (Visão geral, Conteúdo, Comunidade, Economia, Sistema), "Em construção" recolhido também na lateral, um estilo de item único (tokens existentes), contadores no painel (denúncias, rascunhos, falhas), menu do usuário em blocos com título e cartão da conta recolhível no alto da gaveta; 5 fatias, sem migration, 3 perguntas |
+| [plano-meu-perfil.md](plano-meu-perfil.md) | Plano (temporário, 2026-12-06): tela "Meu perfil", 1º item do redesenho do menu do usuário: `/u/:username` com cabeçalho novo, números públicos, vitrine de 6 figurinhas (fixar no diálogo), coleção, blog, animes favoritos e quarto; faixa só do dono no navegador (check-in, saldos, nível, atalhos, "complete seu perfil", "ver como visitante") sem mudar o HTML público; 5 fatias, sem migration, 5 perguntas |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
@@ -84,6 +85,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | **Design dos menus** do painel e do site: grupos, estilo único de item, "Em construção" recolhido, contadores no painel, menu do usuário em blocos ([plano](plano-design-menus.md)) | ✅ feito em 2026-12-06 (fatias 1 a 5, sem migration; valeram as respostas recomendadas); falta só o dono conferir no navegador |
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
 | 2 | **Fechar os menus e abrir aos cadastrados** (login em ondas, perfil, editar perfil, coleção real, quarto e avatar, chave de abertura e Acesso em Usuários) ([plano](plano-fechar-menus-e-abrir-usuarios.md)) | 🚧 **fatias 0 a 10 no ar em 2026-12-06** (login fechado por padrão; falta o dono liberar a própria conta em `/admin/sistemas`); falta a fatia 11 (aviso por e-mail e "Todos"); migration 028 |
+| 2 | **Tela "Meu perfil"** (`/u/:username` novo + faixa do dono), 1º item do redesenho do menu do usuário ([plano](plano-meu-perfil.md)) | ⏳ plano pronto em 2026-12-06: fatias 1 a 5, sem migration; 5 perguntas (nenhuma bloqueia) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | **Economia, etapa 2:** check-in `/check-in`, abrir pacotes e coleção, notificações, painel Custos, Figurinhas e Níveis ([plano](plano-economia-etapa2.md)) | ⏳ plano pronto em 2026-12-06: fatias 0 a 11, migrations 029–030; 6 perguntas (nenhuma bloqueia) |
 | 3 | Economia, etapa 3: missões, loja, Premium, Rubis (Mercado Pago), Molduras, Emblemas, Receita | 💤 |
@@ -137,6 +139,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   dono; modo continua `desligado`. Falta: ligar `publicar` na virada.
 
 ## Próximos passos
+
+- **MEU PERFIL (planejado em 2026-12-06), 1º item do redesenho do menu do usuário: [plano-meu-perfil.md](plano-meu-perfil.md).** Uma fatia por
+  commit (build antes do push): **1** dados (vitrine, animes, quarto) + testes → **2** layout público novo + teste "sem sessão no loader" →
+  **3** faixa do dono no cliente e vazios do dono → **4** fixar figurinha na vitrine → **5** docs. Sem resposta às 5 perguntas, valem as
+  recomendadas. Depois: o dono revisa o próximo item do menu do usuário.
 
 - **DESIGN DOS MENUS (FEITO em 2026-12-06; abaixo, o roteiro que foi seguido): [plano-design-menus.md](plano-design-menus.md).** Uma fatia por commit (build antes do push):
   **1** painel em 5 grupos (dados + testes) → **2** estilo único de item (`nav-estilo.ts`) no painel e no site, "Em construção" recolhido na
@@ -461,6 +468,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Meu perfil ([plano-meu-perfil.md](plano-meu-perfil.md), 2026-12-06):** responder, se quiser, as 5 perguntas do fim do plano (página única
+  com faixa do dono; animes favoritos importados; "Seguir" agora ou depois; Premium e nível públicos; vitrine de 6). Sem resposta, valem as
+  recomendadas. Depois das fatias 2 e 3, conferir seu perfil em 390, 1100 e 1440 px (claro e escuro) e com "Ver como visitante".
 
 - **Design dos menus ([plano-design-menus.md](plano-design-menus.md), 2026-12-06):** conferir no navegador (claro e escuro; 1440, 1100 e 390 px) painel e site; as 3 perguntas do plano ficaram com as respostas recomendadas
   (ordem nova do menu do usuário; continuar sem selo "em breve"; quais contadores no painel). Sem resposta, valem as recomendadas. Depois de

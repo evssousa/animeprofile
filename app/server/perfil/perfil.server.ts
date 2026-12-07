@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { chaveUsername, motivoUsernameInvalido } from "~/lib/username";
 import { levelForXp } from "~/lib/nivel";
+import { ordenarVitrine } from "~/lib/perfil/vitrine";
 import { isImageBytes, MediaError, saveOwnMedia } from "../content/media-import.server";
 import { exec, query } from "../db.server";
 import { lerAbertura, podeEntrar } from "../auth/abertura.server";
@@ -22,7 +23,13 @@ export type PerfilPublico = {
   premium: boolean;
   seguidores: number;
   seguindo: number;
-  figurinhas: { total: number; albuns: { slug: string; nome: string; tem: number; total: number }[] };
+  figurinhas: { total: number; albuns: { slug: string; nome: string; tem: number; total: number; capa: string | null }[] };
+  /** Até 6: as fixadas pelo dono e, se faltar, as mais raras. */
+  vitrine: { id: string; nome: string; raridade: string; thumb: string | null; albumSlug: string | null; estrelas: number; fixada: boolean }[];
+  /** Animes favoritos importados (só leitura). `link` só quando a rota /animes/:id aceita o id. */
+  animes: { id: number; titulo: string; capa: string | null; posicao: number | null; link: string }[];
+  /** Foto do quarto, quando as visitas estiverem abertas (hoje sempre null). */
+  quarto: { foto: string } | null;
 };
 
 export async function perfilPublico(username: string): Promise<PerfilPublico | null> {
@@ -38,13 +45,27 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     "SELECT (SELECT COUNT(*) FROM user_follows WHERE following_id = ?) AS seguidores, (SELECT COUNT(*) FROM user_follows WHERE follower_id = ?) AS seguindo",
     [p.id, p.id],
   );
-  const albuns = await query<{ slug: string; name: string; tem: number; total: number }>(
-    `SELECT a.slug, a.name, COUNT(DISTINCT us.sticker_id) AS tem, (SELECT COUNT(*) FROM sticker_catalog c2 WHERE c2.album_id = a.id AND c2.active = 1) AS total
-       FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id JOIN sticker_albums a ON a.id = c.album_id
-      WHERE us.user_id = ? AND us.count > 0 GROUP BY a.id, a.slug, a.name ORDER BY tem DESC LIMIT 3`,
-    [p.id],
-  );
-  const [tot] = await query<{ total: number }>("SELECT COUNT(DISTINCT sticker_id) AS total FROM user_stickers WHERE user_id = ? AND count > 0", [p.id]);
+  const [albuns, [tot], candidatas, animes] = await Promise.all([
+    query<{ slug: string; name: string; cover_url: string | null; tem: number; total: number }>(
+      `SELECT a.slug, a.name, a.cover_url, COUNT(DISTINCT us.sticker_id) AS tem, (SELECT COUNT(*) FROM sticker_catalog c2 WHERE c2.album_id = a.id AND c2.active = 1) AS total
+         FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id JOIN sticker_albums a ON a.id = c.album_id
+        WHERE us.user_id = ? AND us.count > 0 GROUP BY a.id, a.slug, a.name, a.cover_url ORDER BY tem DESC LIMIT 6`,
+      [p.id],
+    ),
+    query<{ total: number }>("SELECT COUNT(DISTINCT sticker_id) AS total FROM user_stickers WHERE user_id = ? AND count > 0", [p.id]),
+    query<{ id: string; name: string | null; rarity: string; thumb_url: string | null; slug: string | null; stars: number; favorite: number; first_obtained_at: string }>(
+      `SELECT c.id, c.name, c.rarity, c.thumb_url, a.slug, us.stars, us.favorite, us.first_obtained_at
+         FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id LEFT JOIN sticker_albums a ON a.id = c.album_id
+        WHERE us.user_id = ? AND us.count > 0
+        ORDER BY us.favorite DESC, FIELD(c.rarity, 'lendario', 'epico', 'raro', 'comum'), us.stars DESC, us.first_obtained_at LIMIT 24`,
+      [p.id],
+    ),
+    query<{ anime_id: number; title: string; cover_image: string | null; pinned_position: number | null }>(
+      "SELECT anime_id, title, cover_image, pinned_position FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT 8",
+      [p.id],
+    ).catch(() => []),
+  ]);
+  const vitrine = ordenarVitrine(candidatas.map((c) => ({ ...c, favorite: !!c.favorite, stars: Number(c.stars), obtidaEm: String(c.first_obtained_at) })));
   return {
     id: p.id,
     username: p.username,
@@ -57,7 +78,10 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     premium: !!p.premium_until && Date.parse(p.premium_until.replace(" ", "T") + "Z") > Date.now(),
     seguidores: Number(soc?.seguidores ?? 0),
     seguindo: Number(soc?.seguindo ?? 0),
-    figurinhas: { total: Number(tot?.total ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total) })) },
+    figurinhas: { total: Number(tot?.total ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total), capa: a.cover_url })) },
+    vitrine: vitrine.map((v) => ({ id: v.id, nome: v.name?.trim() || "Figurinha", raridade: v.rarity, thumb: v.thumb_url, albumSlug: v.slug, estrelas: v.stars, fixada: v.favorite })),
+    animes: animes.map((a) => ({ id: Number(a.anime_id), titulo: a.title, capa: a.cover_image, posicao: a.pinned_position == null ? null : Number(a.pinned_position), link: `/animes/${a.anime_id}` })),
+    quarto: null,
   };
 }
 

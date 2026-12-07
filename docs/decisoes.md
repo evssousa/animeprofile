@@ -2,6 +2,19 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-06 (plano) — Tela "Meu perfil"
+
+Detalhes em [plano-meu-perfil.md](plano-meu-perfil.md). Propostas (o dono pode mudar pelas 5 perguntas do plano):
+- **Uma página só (`/u/:username`) com uma faixa do dono desenhada só no navegador**; `/perfil` continua redirecionando. **Por quê:** o dono
+  vê o mesmo que os visitantes (com "Ver como visitante"), uma tela só para manter, e o HTML público continua igual para todos (cacheável).
+- **Público:** nome, @, foto, capa, sobre, membro desde, nível, selo Premium, seguidores/seguindo, figurinhas, posts, vitrine, coleção,
+  animes favoritos e quarto (quando as visitas abrirem). **Privado (só na faixa do dono):** AP Coins, Rubis, XP exato, sequência e
+  check-in do dia. **Por quê:** saldos e sequência são da pessoa; o resto já era público no antigo.
+- **Faixa do dono sem endpoint novo:** usa o `economia` que o `/api/eu` já devolve. **Por quê:** menos código e nada de sessão no loader.
+- **Vitrine de 6 figurinhas:** fixadas (`user_stickers.favorite`, importada) primeiro, completando com as mais raras. **Por quê:** nunca
+  fica vazia para quem coleciona e dá uso a um dado que já existe.
+- **Fora agora:** molduras, emblemas, conquistas, "Seguir", mensagens, ranking. **Por quê:** dependem da etapa 3 ou do Social.
+
 ## 2026-12-06 (plano) — Design dos menus do painel e do site
 
 Detalhes em [plano-design-menus.md](plano-design-menus.md). Pedido do dono: "menus organizados e bonitos". Propostas (o dono pode mudar
