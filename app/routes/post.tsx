@@ -218,7 +218,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             .
           </p>
 
-          <Comentarios lista={comments} />
+          <Comentarios lista={comments} postId={post.id} url={post.url} />
         </div>
 
         <Sidebar blocks={sidebar} label="Mais do Anime Profile" anuncio />
