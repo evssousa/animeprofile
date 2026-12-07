@@ -1,7 +1,7 @@
 // Editar perfil e conta (/configuracoes?aba=perfil|conta|privacidade). Só para quem está logado. Foto e capa vão por /configuracoes/foto.
 import { useEffect, useState } from "react";
-import { data, Form, Link, redirect, useBlocker, useNavigation, useSearchParams } from "react-router";
-import { Mail, Monitor, Smartphone, CalendarDays, Crown, Download, Link2, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound } from "lucide-react";
+import { data, Form, Link, redirect, useBlocker, useFetcher, useNavigation, useSearchParams } from "react-router";
+import { CheckCircle2, Cookie, History, XCircle, Mail, Monitor, Smartphone, CalendarDays, Crown, Download, Link2, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound } from "lucide-react";
 import type { Route } from "./+types/configuracoes";
 import { PageHeader } from "~/components/PageHeader";
 import { Pagina } from "~/components/layout/Pagina";
@@ -22,7 +22,11 @@ import { diaEMes, GENEROS, LIMITES, rotuloGenero } from "~/lib/perfil/validar";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { idDaSessao, tokenDoCookie } from "~/server/auth/sessao.server";
 import type { Aparelho } from "~/server/perfil/conta.server";
+import type { DadosPrivacidade } from "~/server/perfil/privacidade.server";
 import { Pilula } from "~/components/base";
+import { definirMarketing, lerPrivacidade } from "~/server/perfil/privacidade.server";
+import { nomeProposito } from "~/lib/legal";
+import { CookiesAparelho } from "~/components/conta/CookiesAparelho";
 import { listarAparelhos, pedirTrocaEmail, sairDoAparelho, sairDosOutros } from "~/server/perfil/conta.server";
 import { enviarLinkSenha } from "~/server/auth/emails.server";
 import { criarTokenSenha } from "~/server/auth/tokens.server";
@@ -47,7 +51,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const aba = (ABAS.some((a) => a.chave === new URL(request.url).searchParams.get("aba")) ? new URL(request.url).searchParams.get("aba") : "perfil") as ChaveAba;
   const cookie = tokenDoCookie(request);
   const aparelhos = aba === "conta" ? await listarAparelhos(u.userId, cookie ? idDaSessao(cookie) : null) : [];
-  return { p, aba, aparelhos };
+  const mais = new URL(request.url).searchParams.get("mais") === "1";
+  const privacidade = aba === "privacidade" ? await lerPrivacidade(u.userId, mais ? 50 : 6) : null;
+  return { p, aba, aparelhos, privacidade };
 }
 
 type Resp = { intent: string; ok: boolean; campo?: string; erro?: string; msg?: string };
@@ -91,6 +97,10 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
     if (!p) return { intent, ok: false, erro: "Conta não encontrada." };
     const r = await enviarLinkSenha(u.userId, p.email, await criarTokenSenha(u.userId));
     return r === "enviado" ? { intent, ok: true, msg: "Enviamos o link para o seu e-mail." } : { intent, ok: false, erro: "Não foi possível enviar o e-mail agora." };
+  }
+  if (intent === "marketing") {
+    await definirMarketing(u.userId, f.get("aceito") === "1");
+    return { intent, ok: true };
   }
   if (intent === "trocar-email") {
     const r = await pedirTrocaEmail(u.userId, String(f.get("novo") ?? ""), String(f.get("senha") ?? ""));
@@ -354,13 +364,35 @@ function AbaConta({ p, aparelhos, r }: { p: Perfil; aparelhos: Aparelho[]; r?: R
   );
 }
 
-function AbaPrivacidade({ p }: { p: Perfil }) {
+const dataBr = (iso: string | null) => (iso ? new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${iso.replace(" ", "T")}Z`)) : null);
+const dataHoraBr = (iso: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(`${iso.replace(" ", "T")}Z`));
+
+function CartaoNovidades({ inicial }: { inicial: boolean }) {
+  const f = useFetcher();
+  const enviado = f.formData ? f.formData.get("aceito") === "1" : null;
+  const ligado = enviado ?? inicial;
+  return (
+    <div className="space-y-3">
+      <Interruptor ligado={ligado} ocupado={f.state !== "idle"} rotulo="Aceito receber novidades, recompensas e eventos" onMudar={(v) => f.submit({ intent: "marketing", aceito: v ? "1" : "0" }, { method: "post" })} />
+      <p className="text-sm text-ink-soft">Hoje não enviamos e-mails de novidades. Se um dia enviarmos, será só para quem aceitar aqui. Você pode desistir a qualquer momento.</p>
+    </div>
+  );
+}
+
+function AbaPrivacidade({ p, d }: { p: Perfil; d: DadosPrivacidade }) {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
-        <Secao id="seus-dados" titulo="Seus dados" descricao="Um arquivo com o que guardamos da sua conta (sem a senha)." icone={Download}>
+        <Secao id="cookies" titulo="Cookies neste aparelho" descricao="A escolha vale só para este navegador." icone={Cookie}>
+          <CookiesAparelho />
+        </Secao>
+        <Secao id="novidades" titulo="E-mails de novidades" icone={Mail}>
+          <CartaoNovidades inicial={d.marketing} />
+        </Secao>
+        <Secao id="seus-dados" titulo="Seus dados" descricao="Uma cópia do que guardamos da sua conta, em JSON (LGPD)." icone={Download}>
+          <p className="text-sm text-ink-soft">Vem dentro: conta e perfil, carteira e extrato, figurinhas, seus posts e comentários, salvos, quem você segue e quem segue você, animes favoritos, check-ins, notificações, aparelhos e consentimentos. Nunca a senha.</p>
           <a href="/configuracoes/dados" className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 font-bold hover:bg-sunken">
-            <Download className="size-4" aria-hidden /> Baixar JSON
+            <Download className="size-4" aria-hidden /> Baixar meus dados
           </a>
         </Secao>
         <Secao id="excluir-conta" titulo="Excluir minha conta" descricao="Respondemos em até 15 dias, como manda a LGPD." icone={Trash2} perigo>
@@ -371,10 +403,42 @@ function AbaPrivacidade({ p }: { p: Perfil }) {
       </div>
       <div className="space-y-6">
         <Secao titulo="Documentos" icone={Shield}>
-          <ul className="space-y-2 text-sm font-semibold">
-            <li><Link to="/legal/termos" className="text-link hover:underline">Termos de Uso</Link></li>
-            <li><Link to="/legal/privacidade" className="text-link hover:underline">Política de Privacidade</Link></li>
+          <ul className="space-y-2">
+            <li>
+              <Link to="/legal/termos" className="block rounded-xl border border-line p-3 hover:border-brand/40">
+                <span className="font-semibold">Termos de Uso</span>
+                <span className="block text-xs text-ink-soft">{d.termos.aceitoEm ? `Aceitos em ${dataBr(d.termos.aceitoEm)}` : "Ainda não aceitos"}{d.termos.versao ? ` · versão ${d.termos.versao}` : ""}</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/legal/privacidade" className="block rounded-xl border border-line p-3 hover:border-brand/40">
+                <span className="font-semibold">Política de Privacidade</span>
+                <span className="block text-xs text-ink-soft">Versão atual {d.versaoAtual}</span>
+              </Link>
+            </li>
           </ul>
+          <Link to="/legal/cookies" className="text-sm font-semibold text-link hover:underline">Política de Cookies</Link>
+        </Secao>
+        <Secao id="consentimentos" titulo="Histórico de consentimentos" icone={History}>
+          {d.consentimentos.length === 0 ? (
+            <p className="text-sm text-ink-soft">Nenhum registro ainda.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {d.consentimentos.map((c, i) => (
+                <li key={i} className="flex items-start gap-2.5 py-2.5">
+                  {c.granted ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden /> : <XCircle className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-hidden />}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">{nomeProposito(c.purpose)}</p>
+                    <p className="text-xs text-ink-soft">{c.granted ? "Concedido" : "Recusado"} · {dataHoraBr(c.em)}</p>
+                  </div>
+                  <span className="font-mono text-[10px] text-ink-soft">{c.version}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {d.totalConsentimentos > d.consentimentos.length && (
+            <Link to="/configuracoes?aba=privacidade&mais=1" preventScrollReset className="text-sm font-semibold text-link hover:underline">Ver mais</Link>
+          )}
         </Secao>
       </div>
     </div>
@@ -382,7 +446,7 @@ function AbaPrivacidade({ p }: { p: Perfil }) {
 }
 
 export default function Configuracoes({ loaderData, actionData }: Route.ComponentProps) {
-  const { p, aba, aparelhos } = loaderData;
+  const { p, aba, aparelhos, privacidade } = loaderData;
   const [, setSp] = useSearchParams();
   const r = actionData && "intent" in actionData ? actionData : undefined;
   return (
@@ -399,7 +463,7 @@ export default function Configuracoes({ loaderData, actionData }: Route.Componen
         <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={-1}>
           {aba === "perfil" && <AbaPerfil p={p} r={r} />}
           {aba === "conta" && <AbaConta p={p} aparelhos={aparelhos} r={r} />}
-          {aba === "privacidade" && <AbaPrivacidade p={p} />}
+          {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} />}
         </div>
       </Pagina>
     </>

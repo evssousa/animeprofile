@@ -5,6 +5,7 @@ import type { Route } from "./+types/unsubscribe";
 import { Notice, SubmitButton } from "~/components/form";
 import { PageHeader } from "~/components/PageHeader";
 import { saveInbox } from "~/server/inbox.server";
+import { descadastrarPorToken } from "~/server/perfil/privacidade.server";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const TOKEN_RE = /^[A-Za-z0-9._-]{8,200}$/;
@@ -23,6 +24,7 @@ export async function action({ request }: Route.ActionArgs) {
   const token = String(form.get("token") ?? "");
   if (!TOKEN_RE.test(token)) return { ok: false as const };
   const ok = await saveInbox("descadastro", request, { subject: "Pedido de descadastro", body: "Descadastro pelo link do e-mail.", extra: { token } });
+  await descadastrarPorToken(token).catch(() => false);
   return { ok };
 }
 
