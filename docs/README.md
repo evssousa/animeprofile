@@ -142,7 +142,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **FOCO ATUAL (2026-12-07, decisão do dono): só Notícias e Artigos (News).** Fatias 9 a 15 do plano abaixo ficam PAUSADAS até o dono aprovar a parte de News (home: Artigos/Notícias; matéria; Em alta; Leia também; `/noticias`). Anúncio "abaixo do rodapé": se for anúncio automático (âncora) do AdSense, desligar em Anúncios > Anúncios automáticos no painel do Google (não é bloco do site).
+- **News (notícias e artigos) APROVADO pelo dono em 2026-12-07.** Pronto: home (Artigos 2 colunas, cartões iguais), matéria (capa só atrás do título, sem anúncio extra, "Em alta" e "Leia também" de tamanho fixo), `/noticias` e `/artigos` (12 por página, cartões horizontais, "Categorias" em painel), categorias/tags/autores em grade sem lateral. Próximo: retomar o plano de paridade na **fatia 9 (figurinhas)**, uma tela por vez e só com o "ok" do dono. Anúncio "abaixo do rodapé": se for automático (âncora) do AdSense, desligar em Anúncios > Anúncios automáticos no painel do Google (não é bloco do site).
 - **VISUAL DO SITE ANTIGO (planejado em 2026-12-06, prioridade do dono): [plano-paridade-lovable.md](plano-paridade-lovable.md).** Uma fatia
   por commit (typecheck, testes de `C:\` e build antes do push): **0** prints "antes" → **1** tokens, Outfit + Inter locais, escuro padrão →
   **2** componentes base, menu e `PageHeader` → **3** casca no computador → **4** celular, gaveta e rodapé → **5** home do antigo →
