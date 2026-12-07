@@ -12,8 +12,10 @@ import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
 import { perfilPublico } from "~/server/perfil/perfil.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  await portaoSistema(request, "perfil");
   const username = params.username.toLowerCase();
   const perfil = hasDatabase() ? await perfilPublico(username) : null;
   if (!perfil) throw data("Perfil não encontrado", { status: 404 });

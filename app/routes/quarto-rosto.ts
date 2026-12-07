@@ -5,8 +5,10 @@ import { exigirUsuario } from "~/server/auth/usuario.server";
 import { MediaError } from "~/server/content/media-import.server";
 import { salvarRostoDoUsuario } from "~/server/mundo/avatares.server";
 import { processarRosto } from "~/server/mundo/rosto.server";
+import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 export async function action({ request }: Route.ActionArgs) {
+  await exigirSistemaApi(request, "quarto");
   const u = await exigirUsuario(request);
   const json = (corpo: Record<string, unknown>, status = 200) => Response.json(corpo, { status, headers: { "Cache-Control": "no-store" } });
   try {

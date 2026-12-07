@@ -26,7 +26,9 @@ import { consentBootstrap } from "./analytics/consent";
 import { GoogleAnalytics } from "./analytics/GoogleAnalytics";
 import { sessionHintBootstrap } from "./lib/session-hint";
 import { SITE } from "./lib/site";
-import { padroesPublicos } from "./lib/sistemas";
+import { padroesPublicos, sistemaPorId, type SistemaId } from "./lib/sistemas";
+import { ContasEmBreveConteudo } from "./components/ContasEmBreveConteudo";
+import { FaixaPrevia } from "./components/layout/FaixaPrevia";
 import { sistemasPublicos } from "./server/sistemas/sistemas.server";
 import { VisitBeacon } from "./visitas/client/VisitBeacon";
 
@@ -111,6 +113,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <>
+      <FaixaPrevia />
       <Outlet />
       <CookieConsent />
       <VisitBeacon />
@@ -120,6 +123,18 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  // Sistema desligado (portão em app/server/sistemas): 404 + noindex com "<Nome> volta em breve".
+  const fechado = isRouteErrorResponse(error) ? (error.data as { sistemaFechado?: SistemaId } | null)?.sistemaFechado : undefined;
+  if (fechado) {
+    const nome = sistemaPorId(fechado).nome;
+    return (
+      <>
+        <title>{`${nome} volta em breve | ${SITE.name}`}</title>
+        <meta name="robots" content="noindex, nofollow" />
+        <ContasEmBreveConteudo label={nome} recurso />
+      </>
+    );
+  }
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   let details = notFound
     ? "Este endereço não existe ou foi removido. Confira se digitou certo, ou volte para o início."

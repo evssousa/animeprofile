@@ -8,6 +8,7 @@ import { requireAdmin } from "~/server/auth/viewer.server";
 import { processarImagem } from "~/server/content/imagem-envio.server";
 import { sameOrigin } from "~/server/http.server";
 import { usuarioParaPrevia } from "~/server/mundo/usuario.server";
+import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const POR_DIA = 40;
@@ -29,6 +30,7 @@ export function podeEnviarImagem(userId: string, agora = new Date()): boolean {
 export const reiniciarLimiteImagens = () => usos.clear();
 
 export async function action({ request }: Route.ActionArgs) {
+  await exigirSistemaApi(request, "blog");
   const headers = { "Cache-Control": "no-store" };
   const falha = (erro: string, status = 400) => Response.json({ erro }, { status, headers });
   const como = new URL(request.url).searchParams.get("como");

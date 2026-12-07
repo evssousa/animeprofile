@@ -11,10 +11,12 @@ import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { blogTaxonomy, listBlogPosts } from "~/server/blog/blog.server";
 import { loadSidebar } from "~/server/sidebar.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 const kindOf = (request: Request) => (routePath(request).startsWith("/blog/categoria/") ? ("categoria" as const) : ("tag" as const));
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  await portaoSistema(request, "blog");
   const kind = kindOf(request);
   const info = await blogTaxonomy(kind, params.slug);
   if (!info) throw data(null, { status: 404 });

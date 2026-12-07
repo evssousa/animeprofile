@@ -8,10 +8,12 @@ import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
 import { comprarSave, estadoCheckin, fazerCheckin } from "~/server/economia/checkin.server";
 import { sameOrigin } from "~/server/http.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export const meta = () => [{ title: "Check-in diário | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "checkin");
   const u = await obterUsuarioLogado(request);
   if (!u) return { sessao: false as const };
   return { sessao: true as const, estado: await estadoCheckin(u.userId) };
@@ -20,6 +22,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 const Pedido = z.object({ intent: z.enum(["resgatar", "comprar-save"]), pedido: z.string().uuid().optional() });
 
 export async function action({ request }: Route.ActionArgs) {
+  await portaoSistema(request, "checkin");
   const u = await obterUsuarioLogado(request);
   if (!u) throw data("Entre para continuar", { status: 401 });
   if (!sameOrigin(request)) throw data("Origem inválida", { status: 403 });

@@ -7,10 +7,12 @@ import { exigirUsuario, obterUsuarioLogado } from "~/server/auth/usuario.server"
 import { getViewer, hasRole } from "~/server/auth/viewer.server";
 import { executarAcaoBlog } from "~/server/blog/autoria-acoes.server";
 import { meusPosts, numerosDoAutor, type AbaBlog } from "~/server/blog/autoria.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export const meta = () => [{ title: "Meu blog | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "blog");
   const u = await obterUsuarioLogado(request);
   if (!u) return { fechado: true as const, admin: hasRole(await getViewer(request), "admin") };
   const a = new URL(request.url).searchParams.get("aba");
@@ -21,6 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await portaoSistema(request, "blog");
   const u = await exigirUsuario(request);
   return Response.json(await executarAcaoBlog(u.userId, await request.formData()), { headers: { "Cache-Control": "no-store" } });
 }

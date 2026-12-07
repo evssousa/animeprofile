@@ -3,10 +3,12 @@
 import type { Route } from "./+types/api.blog-leitor";
 import { exigirUsuario } from "~/server/auth/usuario.server";
 import { alternar, denunciarPost, estadoDoLeitor } from "~/server/blog/leitor.server";
+import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const json = (o: unknown, status = 200) => Response.json(o, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await exigirSistemaApi(request, "blog");
   const u = await exigirUsuario(request);
   const post = new URL(request.url).searchParams.get("post") ?? "";
   const estado = await estadoDoLeitor(u.userId, post);
@@ -14,6 +16,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await exigirSistemaApi(request, "blog");
   const u = await exigirUsuario(request);
   const f = await request.formData();
   const post = String(f.get("post") ?? "");

@@ -4,8 +4,10 @@ import type { Route } from "./+types/api.eu-colecao";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { query } from "~/server/db.server";
 import { lerConfig } from "~/server/economia/config.server";
+import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await exigirSistemaApi(request, "figurinhas");
   const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
   const u = await obterUsuarioLogado(request);
   if (!u) return Response.json({ logado: false, figurinhas: {}, detalhes: {}, favoritas: [] }, { headers });

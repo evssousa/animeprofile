@@ -15,8 +15,10 @@ import { seo } from "~/lib/seo";
 import { SITE, absoluteUrl } from "~/lib/site";
 import { blogComments, getBlogPost, relatedBlogPosts } from "~/server/blog/blog.server";
 import { loadSidebar } from "~/server/sidebar.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  await portaoSistema(request, "blog");
   const post = await getBlogPost(params.slug);
   if (!post) throw data(null, { status: 404 });
   // O endereço certo leva o username do autor; qualquer outro vai para ele (301).

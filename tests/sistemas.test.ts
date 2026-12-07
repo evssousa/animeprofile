@@ -1,5 +1,5 @@
 // Catálogo dos sistemas (docs/plano-sistemas-interruptores.md): ids, rotas, dependências e menus coerentes.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BOTTOM_NAV, FOOTER_LINKS, HEADER_ACOES, MENU_ATALHOS, NAV, USER_MENU_ITENS } from "~/lib/nav";
@@ -53,6 +53,22 @@ describe("catálogo", () => {
 
   it("cada arquivo de rota listado existe", () => {
     for (const s of SISTEMAS) for (const a of s.arquivos) expect([a, existsSync(resolve(__dirname, "../app", a))]).toEqual([a, true]);
+  });
+
+  it("todo arquivo de rota do sistema chama o portão (páginas) ou exigirSistemaApi (APIs) na primeira linha das funções", () => {
+    for (const s of SISTEMAS) {
+      for (const a of s.arquivos) {
+        const txt = readFileSync(resolve(__dirname, "../app", a), "utf8");
+        const chama = txt.includes(`portaoSistema(request, "${s.id}")`) || txt.includes(`exigirSistemaApi(request, "${s.id}")`);
+        const ok = a.endsWith("contas-em-breve.tsx") ? txt.includes("portaoSistema(request, sid)") : chama;
+        expect([a, ok]).toEqual([a, true]);
+        // cada loader/action começa pelo portão (antes de sessão e banco)
+        const linhas = txt.split("\n");
+        linhas.forEach((l, i) => {
+          if (!a.endsWith("contas-em-breve.tsx") && /^export async function (loader|action)/.test(l)) expect([a, l, /portaoSistema|exigirSistemaApi/.test(linhas[i + 1] ?? "")]).toEqual([a, l, true]);
+        });
+      }
+    }
   });
 
   it("padrões: o que está no ar fica ligado; o que não existe, desligado", () => {

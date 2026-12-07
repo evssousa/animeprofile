@@ -9,8 +9,10 @@ import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { clientIp, ipHash, sameOrigin } from "~/server/http.server";
 import { QuizError, checkAnswer, finishQuiz, getPublicQuiz, moreQuizzes, sharedResult } from "~/server/quiz/quiz.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  await portaoSistema(request, "quiz");
   const quiz = await getPublicQuiz(params.slug);
   if (!quiz) throw data(null, { status: 404 });
   const url = new URL(request.url);
@@ -20,6 +22,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
+  await portaoSistema(request, "quiz");
   if (!sameOrigin(request)) throw data({ erro: "Pedido não permitido." }, { status: 403 });
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");

@@ -11,8 +11,10 @@ import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { blogAuthor, listBlogPosts } from "~/server/blog/blog.server";
 import { loadSidebar } from "~/server/sidebar.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  await portaoSistema(request, "blog");
   const author = await blogAuthor(params.username);
   if (!author) throw data(null, { status: 404 });
   const url = new URL(request.url);

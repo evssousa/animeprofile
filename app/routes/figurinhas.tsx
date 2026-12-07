@@ -12,8 +12,10 @@ import { lerConfig } from "~/server/economia/config.server";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { listAlbums, weeklyFeaturedAlbum } from "~/server/stickers/stickers.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "figurinhas");
   const [albums, weekly, cfg] = await Promise.all([listAlbums(), weeklyFeaturedAlbum(), lerConfig().catch(() => null)]);
   // As chances vêm da configuração da economia (o painel Custos edita); sem ela a página só esconde os números.
   const chances = cfg ? { comum: cfg["sorteio.peso_comum"], raro: cfg["sorteio.peso_raro"], epico: cfg["sorteio.peso_epico"], lendario: cfg["sorteio.peso_lendario"], dourado: cfg["sorteio.dourado_bp"] / 100 } : null;

@@ -9,10 +9,12 @@ import { getViewer, hasRole } from "~/server/auth/viewer.server";
 import { obterBonecoDoUsuario, salvarBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { itensParaUsuario, obterItem, type ItemMundo } from "~/server/mundo/catalogo.server";
 import { Fechado } from "~/components/mundo/usuario/Fechado";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 const paraRoupa = (i: ItemMundo): Roupa => ({ id: i.id, name: i.name, slot: i.slot, freeColors: i.freeColors, model: i.model, thumbUrl: i.thumbUrl, status: i.status });
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "quarto");
   const u = await obterUsuarioLogado(request);
   if (!u) return { fechado: true as const, admin: hasRole(await getViewer(request), "admin") };
   const [roupas, boneco] = await Promise.all([itensParaUsuario("vestivel", u.userId), obterBonecoDoUsuario(u.userId)]);
@@ -26,6 +28,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await portaoSistema(request, "quarto");
   const u = await exigirUsuario(request);
   const f = await request.formData();
   if (f.get("intent") !== "salvar") throw data("Ação desconhecida", { status: 400 });

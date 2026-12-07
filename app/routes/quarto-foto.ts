@@ -3,8 +3,10 @@
 import type { Route } from "./+types/quarto-foto";
 import { exigirUsuario } from "~/server/auth/usuario.server";
 import { receberFotoDoQuarto } from "~/server/mundo/foto-quarto.server";
+import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 export async function action({ request }: Route.ActionArgs) {
+  await exigirSistemaApi(request, "quarto");
   const u = await exigirUsuario(request);
   return receberFotoDoQuarto(request, u.userId);
 }

@@ -5,9 +5,13 @@ import type { Route } from "./+types/contas-em-breve";
 import { ContasEmBreveConteudo } from "~/components/ContasEmBreveConteudo";
 import { NAV, USER_MENU_ITENS } from "~/lib/nav";
 import { routePath } from "~/lib/route-path";
+import { sistemaDaRota } from "~/lib/sistemas";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
-export function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
   const path = routePath(request);
+  const sid = sistemaDaRota(path);
+  if (sid) await portaoSistema(request, sid); // sistema fechado: 404 "volta em breve" (root ErrorBoundary)
   const label = path === "/cadastro" ? "Cadastro" : ([...NAV.flatMap((g) => g.items), ...USER_MENU_ITENS].find((i) => i.to === path)?.label ?? null);
   const invite = /^\/(convite|w)\//.test(path);
   const recurso = !/^\/(cadastro|convite|w)(\/|$)/.test(path);

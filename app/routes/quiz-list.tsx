@@ -8,8 +8,10 @@ import { QUIZ_KIND_INFO, quizPath, type QuizKind } from "~/lib/quiz";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { listQuizzes, quizCounts } from "~/server/quiz/quiz.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "quiz");
   const url = new URL(request.url);
   const t = url.searchParams.get("tipo");
   const kind: QuizKind | undefined = t === "personalidade" || t === "conhecimento" ? t : undefined;

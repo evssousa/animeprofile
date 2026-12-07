@@ -12,6 +12,7 @@ import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { cardHref, interleaveShelves, shelfCopy, upNext } from "~/lib/tv";
 import { findVideo, listAnimeVideos, listShelves, listTrailers, type TvVideo } from "~/server/tv/tv.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 type Tab = "materias" | "trailers" | "musicas";
 const TABS = [
@@ -26,6 +27,7 @@ export function links() {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "otaku-tv");
   const url = new URL(request.url);
   const raw = url.searchParams.get("tab");
   const tab: Tab = raw === "trailers" || raw === "musicas" ? raw : "materias";

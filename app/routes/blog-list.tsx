@@ -11,10 +11,12 @@ import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { blogFeatured, listBlogPosts, type BlogOrder } from "~/server/blog/blog.server";
 import { loadSidebar } from "~/server/sidebar.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 const ORDER_LABEL: Record<BlogOrder, string> = { recentes: "Mais recentes", populares: "Mais curtidos", comentados: "Mais comentados" };
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "blog");
   const url = new URL(request.url);
   const o = url.searchParams.get("ordem");
   const order: BlogOrder = o === "populares" || o === "comentados" ? o : "recentes";

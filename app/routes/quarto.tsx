@@ -10,8 +10,10 @@ import { getViewer, hasRole } from "~/server/auth/viewer.server";
 import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { dadosDoQuartoUsuario } from "~/server/mundo/editor-lugar.server";
 import { criarQuartoDoUsuario, obterQuartoDoUsuario, opcoesIniciais, salvarQuartoDoUsuario } from "~/server/mundo/usuario.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "quarto");
   const u = await obterUsuarioLogado(request);
   if (!u) return { fechado: true as const, admin: hasRole(await getViewer(request), "admin") };
   let quarto = await obterQuartoDoUsuario(u.userId);
@@ -36,6 +38,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean };
 
 export async function action({ request }: Route.ActionArgs): Promise<Resp | Response> {
+  await portaoSistema(request, "quarto");
   const u = await exigirUsuario(request);
   const f = await request.formData();
   const intent = String(f.get("intent") ?? "");

@@ -3,11 +3,13 @@ import type { Route } from "./+types/api.salvar";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { sameOrigin } from "~/server/http.server";
 import { alternarMateria, materiaSalva } from "~/server/perfil/salvos.server";
+import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 const ID = /^[0-9a-f-]{36}$/;
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await exigirSistemaApi(request, "salvos");
   const u = await obterUsuarioLogado(request);
   const id = new URL(request.url).searchParams.get("post") ?? "";
   if (!u || !ID.test(id)) return Response.json({ logado: !!u, salvo: false }, { headers });
@@ -15,6 +17,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await exigirSistemaApi(request, "salvos");
   const u = await obterUsuarioLogado(request);
   if (!u) return Response.json({ ok: false, erro: "Entre na sua conta para salvar." }, { status: 401, headers });
   if (!sameOrigin(request)) return Response.json({ ok: false, erro: "Origem inválida." }, { status: 403, headers });

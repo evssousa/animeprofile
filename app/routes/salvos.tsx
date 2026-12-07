@@ -5,16 +5,19 @@ import type { Route } from "./+types/salvos";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { sameOrigin } from "~/server/http.server";
 import { listarSalvos, removerSalvo } from "~/server/perfil/salvos.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export const meta = () => [{ title: "Salvos | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "salvos");
   const u = await obterUsuarioLogado(request);
   if (!u) throw redirect("/login?redirect=/salvos");
   return { itens: await listarSalvos(u.userId) };
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await portaoSistema(request, "salvos");
   const u = await obterUsuarioLogado(request);
   if (!u) throw redirect("/login?redirect=/salvos");
   if (!sameOrigin(request)) throw data("Origem inválida", { status: 403 });

@@ -11,8 +11,10 @@ import { RARITIES, RARITY_LABEL, albumPath, rarityCount, type Rarity, type Stick
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { getAlbum } from "~/server/stickers/stickers.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  await portaoSistema(request, "figurinhas");
   const found = await getAlbum(params.slug);
   if (!found) throw data(null, { status: 404 });
   return found;

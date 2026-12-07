@@ -8,10 +8,12 @@ import { ErroEconomia } from "~/server/economia/carteira.server";
 import { fixarFigurinha } from "~/server/perfil/perfil.server";
 import { sameOrigin } from "~/server/http.server";
 import { abrirPacote, evoluirFigurinha, ofertaPacotes } from "~/server/stickers/pacotes.server";
+import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await exigirSistemaApi(request, "figurinhas");
   const u = await obterUsuarioLogado(request);
   if (!u) return Response.json({ logado: false }, { headers });
   const album = new URL(request.url).searchParams.get("album");
@@ -31,6 +33,7 @@ const Corpo = z.discriminatedUnion("acao", [
 ]);
 
 export async function action({ request }: Route.ActionArgs) {
+  await exigirSistemaApi(request, "figurinhas");
   const u = await obterUsuarioLogado(request);
   if (!u) throw data("Entre para continuar", { status: 401 });
   if (!sameOrigin(request)) throw data("Origem inválida", { status: 403 });
