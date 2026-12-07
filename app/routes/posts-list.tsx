@@ -47,7 +47,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const cfg = PAGES[path];
   if (!cfg) throw data(null, { status: 404 });
   const page = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
-  const [list, categories, sidebar] = await Promise.all([listPosts({ type: cfg.type }, page, 10), listCategories(cfg.type), loadSidebar("central", { now: new Date(), type: cfg.type })]);
+  const [list, categories, sidebar] = await Promise.all([listPosts({ type: cfg.type }, page, 13), listCategories(cfg.type), loadSidebar("central", { now: new Date(), type: cfg.type })]);
   if (page > list.pages && list.total > 0) throw data(null, { status: 404 });
   return { path, cfg, list, categories: categories.slice(0, 30), sidebar };
 }
