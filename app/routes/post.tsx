@@ -236,7 +236,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             <MobileRow label="Leia também" className="mt-6 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((p) => (
                 <MobileRowItem key={p.id}>
-                  <PostCard post={p} />
+                  <PostCard post={p} hover={false} />
                 </MobileRowItem>
               ))}
             </MobileRow>

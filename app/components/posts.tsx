@@ -32,9 +32,9 @@ function Img({ src, className }: { src: string | null; className: string }) {
 }
 
 /** Cartão padrão: imagem em cima, categoria, título e data. */
-export function PostCard({ post, priority = false }: { post: Card; priority?: boolean }) {
+export function PostCard({ post, priority = false, hover = true }: { post: Card; priority?: boolean; /** `false`: sem a borda vermelha e o brilho ao passar o mouse. */ hover?: boolean }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-brand/40 hover:shadow-glow">
+    <article className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface ${hover ? "transition hover:border-brand/40 hover:shadow-glow" : ""}`}>
       <div className="overflow-hidden">
         {post.image ? (
           <img

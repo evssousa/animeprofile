@@ -63,7 +63,7 @@ export default function Taxonomia({ loaderData }: Route.ComponentProps) {
         {list.items.length ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {list.items.map((p, i) => (
-              <PostCard key={p.id} post={p} priority={i < 4} />
+              <PostCard key={p.id} post={p} priority={i < 4} hover={false} />
             ))}
           </div>
         ) : (
