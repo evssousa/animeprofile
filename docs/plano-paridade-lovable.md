@@ -260,7 +260,7 @@ Depois do push, conferir o deploy no Coolify e a tela no ar.
 **Fatias 6 a 13. Telas** (em cada uma: abrir a rota do antigo indicada, copiar estrutura e classes, trocar dados pelos do novo,
 `PageHeader`/`TituloSecao`/`Cartao`/`BotaoMarca`/`Abas`/`Pilula` no lugar das versões soltas, raios arbitrários `rounded-[9px|14px|18px|28px]`
 viram `rounded-xl`/`rounded-2xl`/`rounded-3xl`):
-6. **Notícias e artigos**: `posts-list.tsx`, `post.tsx`, `taxonomia.tsx`, `busca.tsx`, `components/sidebar.tsx`, `posts.tsx`, `post-extras.tsx`
+6. ✅ **Notícias e artigos**: `posts-list.tsx`, `post.tsx`, `taxonomia.tsx`, `busca.tsx`, `components/sidebar.tsx`, `posts.tsx`, `post-extras.tsx`
    ← antigo `news.tsx`, `noticias.$slug.tsx`, `artigos.$slug.tsx`, `categoria.$slug.tsx`, `tag.$slug.tsx`, `busca.tsx`, `components/posts/PostSidebar.tsx`, `NewsHubSidebar.tsx`.
    Atenção: `.prose-ap` (texto da matéria) troca só cores e fonte; medida de linha e espaçamentos ficam (são melhores para leitura).
 7. **Animes**: `animes.tsx`, `anime.tsx`, `personagem.tsx`, `animes-calendario.tsx`, `AnimeTabs.tsx`, `components/anime.tsx` ← antigo `animes.tsx`, `animes.index.tsx`, `animes.$id.tsx`. O Top 10 com números gigantes fica aqui.

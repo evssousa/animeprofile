@@ -1,5 +1,6 @@
 // Peças das listas de matérias: cabeçalho de seção, cartões e paginação.
 import { Link } from "react-router";
+import { Selo } from "~/components/base";
 import { formatDate, readingLabel } from "~/lib/format";
 import type { PostCard as Card } from "~/server/content/posts.server";
 
@@ -33,8 +34,8 @@ function Img({ src, className }: { src: string | null; className: string }) {
 /** Cartão padrão: imagem em cima, categoria, título e data. */
 export function PostCard({ post, priority = false }: { post: Card; priority?: boolean }) {
   return (
-    <article className="group relative flex flex-col gap-2.5">
-      <div className="overflow-hidden rounded-xl shadow-[0_10px_22px_rgba(60,20,20,.14)]">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-brand/40 hover:shadow-glow">
+      <div className="overflow-hidden">
         {post.image ? (
           <img
             src={post.image}
@@ -47,13 +48,15 @@ export function PostCard({ post, priority = false }: { post: Card; priority?: bo
           <Img src={null} className="aspect-video w-full" />
         )}
       </div>
-      {post.category && <span className="text-[0.75rem] font-bold text-brand">{post.category.name}</span>}
-      <h3 className="text-[1rem] leading-snug font-bold">
-        <Link to={post.url} className="after:absolute after:inset-0 hover:underline">
-          {post.title}
-        </Link>
-      </h3>
-      <p className="text-[0.82rem] text-ink-soft">{formatDate(post.publishedAt)}</p>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        {post.category && <span className="text-[11px] font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category.name}</span>}
+        <h3 className="font-display text-base leading-snug font-bold transition-colors group-hover:text-link">
+          <Link to={post.url} className="after:absolute after:inset-0">
+            {post.title}
+          </Link>
+        </h3>
+        <p className="mt-auto pt-1 text-xs text-ink-soft">{formatDate(post.publishedAt)}</p>
+      </div>
     </article>
   );
 }
@@ -61,17 +64,17 @@ export function PostCard({ post, priority = false }: { post: Card; priority?: bo
 /** Cartão grande com o texto sobre a imagem (destaques). */
 export function PostOverlay({ post, className = "", titleClass = "text-[1.6rem]" }: { post: Card; className?: string; titleClass?: string }) {
   return (
-    <article className={`group relative flex items-end overflow-hidden rounded-3xl border border-line bg-night text-white shadow-card ${className}`}>
+    <article className={`group relative flex items-end overflow-hidden rounded-3xl border border-line bg-sunken shadow-card ${className}`}>
       <Img src={post.image} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.03]" />
-      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,13,13,.95)_0%,rgba(13,13,13,.15)_62%)]" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent" aria-hidden />
       <div className="relative flex flex-col gap-2 p-6">
-        {post.category && <span className="text-[0.75rem] font-bold text-glow">{post.category.name}</span>}
-        <h3 className={`${titleClass} leading-tight font-extrabold tracking-[-0.02em]`}>
+        {post.category && <Selo className="w-fit bg-gradient-brand">{post.category.name}</Selo>}
+        <h3 className={`${titleClass} font-display leading-tight font-bold`}>
           <Link to={post.url} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h3>
-        <span className="text-[0.82rem] text-white/70">{readingLabel(post.readingMinutes)}</span>
+        <span className="text-xs text-ink-soft">{readingLabel(post.readingMinutes)}</span>
       </div>
     </article>
   );
@@ -81,10 +84,10 @@ export function PostOverlay({ post, className = "", titleClass = "text-[1.6rem]"
 export function PostRow({ post, index, meta }: { post: Card; index?: number; meta?: string }) {
   return (
     <article className="group relative flex items-center gap-3.5">
-      {index !== undefined && <span className="w-7 shrink-0 text-[1.6rem] leading-none font-extrabold text-brand/25">{index}</span>}
+      {index !== undefined && <span className="w-7 shrink-0 font-display text-[1.6rem] leading-none font-bold text-brand/30">{index}</span>}
       <Img src={post.image} className="aspect-[4/3] w-24 shrink-0 rounded-lg" />
       <div className="min-w-0">
-        {post.category && <span className="text-[0.72rem] font-bold text-brand">{post.category.name}</span>}
+        {post.category && <span className="text-[11px] font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category.name}</span>}
         <h3 className="mt-0.5 text-[0.92rem] leading-snug font-semibold">
           <Link to={post.url} className="after:absolute after:inset-0 group-hover:underline">
             {post.title}
@@ -116,7 +119,7 @@ export function Pagination({ page, pages, basePath, query = {} }: { page: number
     return s ? `${basePath}?${s}` : basePath;
   };
   const nums = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
-  const btn = "grid h-11 min-w-11 place-items-center rounded-[9px] border border-line bg-surface px-3 font-semibold hover:bg-sunken";
+  const btn = "grid h-11 min-w-11 place-items-center rounded-full border border-line bg-surface px-3 text-sm font-semibold hover:bg-sunken";
   return (
     <nav aria-label="Páginas" className="flex flex-wrap items-center justify-center gap-2">
       {page > 1 && (
@@ -128,7 +131,7 @@ export function Pagination({ page, pages, basePath, query = {} }: { page: number
         <span key={n} className="contents">
           {i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-ink-soft">…</span>}
           {n === page ? (
-            <span aria-current="page" className={`${btn} border-brand bg-brand text-brand-ink hover:bg-brand`}>
+            <span aria-current="page" className={`${btn} border-transparent bg-gradient-brand shadow-glow hover:bg-gradient-brand`}>
               {n}
             </span>
           ) : (
@@ -156,7 +159,7 @@ export function Chips({ items, active }: { items: { label: string; to: string }[
           key={c.to}
           to={c.to}
           aria-current={c.to === active ? "page" : undefined}
-          className={`inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-[0.85rem] font-semibold sm:h-auto sm:py-2 ${c.to === active ? "border-ink bg-ink text-paper" : "border-line bg-surface text-ink-soft hover:text-ink"}`}
+          className={`inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-[0.85rem] font-semibold sm:h-auto sm:py-2 ${c.to === active ? "border-transparent bg-gradient-brand shadow-glow" : "border-line bg-surface text-ink-soft hover:border-brand/40 hover:text-ink"}`}
         >
           {c.label}
         </Link>

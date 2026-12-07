@@ -74,7 +74,7 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
               key={t.to}
               href={t.to}
               aria-current={t.to === path ? "page" : undefined}
-              className={`rounded-full px-4 py-2 text-[0.88rem] font-semibold ${t.to === path ? "bg-gradient-brand shadow-glow" : "border border-line bg-surface text-ink hover:bg-sunken"}`}
+              className={`rounded-full px-6 py-2 text-sm font-bold transition-all ${t.to === path ? "bg-gradient-brand shadow-glow" : "border border-line bg-surface text-ink-soft hover:border-brand/40"}`}
             >
               {t.label}
             </a>

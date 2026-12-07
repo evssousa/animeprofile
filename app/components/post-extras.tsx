@@ -48,11 +48,11 @@ export function Comments({ items }: { items: (Labeled<CommentItem> & { replies: 
   const total = items.reduce((n, c) => n + 1 + c.replies.length, 0);
   return (
     <section id="comentarios" aria-labelledby="comentarios-titulo" className="mt-14 scroll-mt-24">
-      <h2 id="comentarios-titulo" className="flex items-center gap-2 text-[1.5rem] font-extrabold">
+      <h2 id="comentarios-titulo" className="flex items-center gap-2 font-display text-2xl font-bold">
         <MessageCircle className="size-6 text-brand" aria-hidden />
         {total === 0 ? "Comentários" : total === 1 ? "1 comentário" : `${total} comentários`}
       </h2>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
         <p className="text-[0.92rem] text-ink-soft">
           Comentar volta junto com as contas. {total > 0 && "Os comentários abaixo vieram do site anterior. "}
           <Link to="/site-novo" className="font-semibold text-link underline">

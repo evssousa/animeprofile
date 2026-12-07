@@ -12,9 +12,9 @@ import { PostOverlay, PostRow } from "./posts";
 
 export function SideCard({ title, more, children }: { title: string; more?: SideLink; children: React.ReactNode }) {
   return (
-    <section className="rounded-[18px] border border-line bg-surface p-5">
+    <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[1.05rem] font-extrabold">{title}</h2>
+        <h2 className="font-display text-lg font-bold">{title}</h2>
         {more && (
           <Link to={more.to} className="shrink-0 text-[0.85rem] font-bold text-link hover:underline">
             {more.text}
@@ -53,12 +53,12 @@ function SideAnime({ block }: { block: Extract<SideBlockData, { kind: "anime" }>
   );
   if (!anime) return <SideCard title={guideTitle}>{guideList}</SideCard>;
   return (
-    <section className="overflow-hidden rounded-[18px] border border-line bg-surface">
+    <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
       <div className="flex gap-4 p-5">
-        {anime.cover && <img src={anime.cover} alt="" className="w-[86px] shrink-0 rounded-[10px] object-cover shadow-md" />}
+        {anime.cover && <img src={anime.cover} alt="" className="w-[86px] shrink-0 rounded-xl object-cover shadow-md" />}
         <div className="min-w-0">
           <p className="text-[0.78rem] font-bold text-brand">O anime desta matéria</p>
-          <h2 className="mt-1 text-[1.05rem] leading-snug font-extrabold">{anime.title}</h2>
+          <h2 className="mt-1 font-display text-lg leading-snug font-bold">{anime.title}</h2>
           {anime.status && <p className="mt-1 text-[0.82rem] text-ink-soft">{STATUS_PT[anime.status] ?? anime.status}</p>}
           {anime.nextAiringAt && anime.nextEpisode && (
             <p className="mt-1 text-[0.82rem] font-semibold">
@@ -70,7 +70,7 @@ function SideAnime({ block }: { block: Extract<SideBlockData, { kind: "anime" }>
       {anime.streamers.length > 0 && (
         <ul className="flex flex-wrap gap-2 px-5 pb-4">
           {anime.streamers.map((s) => (
-            <li key={s} className="rounded-[7px] px-2.5 py-1 text-[0.78rem] font-bold text-white" style={{ backgroundColor: STREAMERS[s].color }}>
+            <li key={s} className="rounded-full px-2.5 py-1 text-[0.78rem] font-bold text-white" style={{ backgroundColor: STREAMERS[s].color }}>
               {STREAMERS[s].label}
             </li>
           ))}
@@ -112,7 +112,7 @@ function SideComments({ items }: { items: Labeled<CommentItem>[] }) {
 function BlogItem({ post, index, meta }: { post: BlogCardData; index?: number; meta?: string }) {
   return (
     <li className="group relative flex items-center gap-3">
-      {index !== undefined && <span className="w-6 shrink-0 text-[1.4rem] leading-none font-extrabold text-brand/25">{index}</span>}
+      {index !== undefined && <span className="w-6 shrink-0 text-[1.4rem] leading-none font-display font-bold text-brand/30">{index}</span>}
       {post.coverUrl ? (
         <img src={post.coverUrl} alt="" loading="lazy" className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover" />
       ) : (
@@ -180,7 +180,7 @@ function Block({ b }: { b: SideBlockData }) {
           <ul className="-mx-2.5 flex flex-col">
             {b.items.map((c) => (
               <li key={c.slug}>
-                <Link to={`/categoria/${c.slug}`} className="flex items-center justify-between gap-3 rounded-[9px] px-2.5 py-2 text-[0.92rem] font-semibold hover:bg-sunken">
+                <Link to={`/categoria/${c.slug}`} className="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-[0.92rem] font-semibold hover:bg-sunken">
                   {c.name}
                   <span className="rounded-full bg-brand-soft px-2 text-[0.78rem] font-bold text-link tabular-nums">{Number(c.total)}</span>
                 </Link>
@@ -219,7 +219,7 @@ function Block({ b }: { b: SideBlockData }) {
       );
     case "cta":
       return (
-        <section className="rounded-[18px] border border-line bg-brand-soft p-5">
+        <section className="rounded-2xl border border-line bg-brand-soft p-5">
           <p className="text-[0.82rem] font-bold text-brand">{b.label}</p>
           <p className="mt-1 text-[0.92rem] text-ink-soft">{b.text}</p>
           <Link to={b.link.to} className="mt-3 inline-flex items-center gap-1 font-bold text-link hover:underline">

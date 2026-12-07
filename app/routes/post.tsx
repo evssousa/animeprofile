@@ -46,7 +46,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     video = lead[1];
     html = html.slice(lead[0].length).trimStart();
     if (showCover && post.image) {
-      const figure = `<figure class="my-6"><img src="${post.image}" alt="" class="aspect-video w-full rounded-[18px] object-cover" loading="lazy" /></figure>`;
+      const figure = `<figure class="my-6"><img src="${post.image}" alt="" class="aspect-video w-full rounded-2xl object-cover" loading="lazy" /></figure>`;
       const h = html.search(/<\/h2>/i);
       const at = h >= 0 ? h + 5 : html.search(/<\/p>/i) >= 0 ? html.search(/<\/p>/i) + 4 : 0;
       html = html.slice(0, at) + figure + html.slice(at);
@@ -133,49 +133,39 @@ export default function Post({ loaderData }: Route.ComponentProps) {
   const section = post.type === "news" ? { label: "Notícias", to: "/noticias?tipo=noticias" } : { label: "Artigos", to: "/artigos" };
   return (
     <article>
-      <header className="relative overflow-hidden rounded-b-[28px] bg-night text-night-ink shadow-[0_24px_50px_rgba(60,20,20,.16)]">
-        {post.image && (
-          <img
-            src={post.image}
-            alt=""
-            className={`absolute inset-0 size-full object-cover ${isWideImage(post) ? "opacity-45" : "scale-110 opacity-50 blur-2xl"}`}
-          />
-        )}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,13,13,.97)_0%,rgba(13,13,13,.8)_45%,rgba(13,13,13,.35)_100%),linear-gradient(0deg,rgba(13,13,13,.9)_0%,rgba(13,13,13,0)_45%)]" aria-hidden />
-        <div className="relative mx-auto max-w-[1328px] px-4 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16 lg:px-14">
-          <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-[0.85rem] text-white/70">
-            <Link to="/" className="inline-flex min-h-11 items-center hover:text-white">
-              Início
-            </Link>
-            <span aria-hidden>/</span>
-            <Link to={section.to} className="inline-flex min-h-11 items-center hover:text-white">
-              {section.label}
-            </Link>
-            {post.category && (
-              <>
-                <span aria-hidden>/</span>
-                <Link to={`/categoria/${post.category.slug}`} className="inline-flex min-h-11 items-center font-semibold text-glow hover:text-white">
-                  {post.category.name}
-                </Link>
-              </>
-            )}
-          </nav>
-          <h1 className="mt-5 max-w-[24ch] text-[2rem] leading-[1.06] font-extrabold tracking-[-0.035em] text-balance sm:text-[3rem]">{post.title}</h1>
-          {post.excerpt && <p className="mt-5 max-w-[64ch] text-[1.05rem] leading-relaxed text-white/80 sm:text-lg">{post.excerpt}</p>}
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-[0.9rem] text-white/75">
-            {post.author && (
-              <Link to={post.author.url} className="flex items-center gap-2.5 font-semibold text-white hover:underline">
-                {post.author.avatar ? (
-                  <img src={post.author.avatar} alt="" className="size-9 rounded-full object-cover" />
-                ) : (
-                  <span className="grid size-9 place-items-center rounded-full bg-brand font-bold">{post.author.name[0]}</span>
-                )}
-                {post.author.name}
+      <header className="relative mx-auto max-w-[1328px] px-4 pt-6 pb-4 sm:px-8 sm:pt-8 lg:px-14">
+        <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+          <Link to="/" className="inline-flex min-h-11 items-center hover:text-ink">
+            Início
+          </Link>
+          <span aria-hidden>/</span>
+          <Link to={section.to} className="inline-flex min-h-11 items-center hover:text-ink">
+            {section.label}
+          </Link>
+          {post.category && (
+            <>
+              <span aria-hidden>/</span>
+              <Link to={`/categoria/${post.category.slug}`} className="inline-flex min-h-11 items-center font-semibold text-link hover:underline">
+                {post.category.name}
               </Link>
-            )}
-            <time dateTime={post.publishedAt ?? undefined}>{formatDateTime(post.publishedAt)}</time>
-            <span>{readingLabel(post.readingMinutes)}</span>
-          </div>
+            </>
+          )}
+        </nav>
+        <h1 className="mt-2 max-w-[28ch] font-display text-3xl leading-tight font-bold text-balance md:text-5xl">{post.title}</h1>
+        {post.excerpt && <p className="mt-4 max-w-[64ch] text-base leading-relaxed text-ink-soft sm:text-lg">{post.excerpt}</p>}
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-ink-soft">
+          {post.author && (
+            <Link to={post.author.url} className="flex items-center gap-2.5 font-semibold text-ink hover:underline">
+              {post.author.avatar ? (
+                <img src={post.author.avatar} alt="" className="size-9 rounded-full object-cover" />
+              ) : (
+                <span className="grid size-9 place-items-center rounded-full bg-gradient-brand font-bold">{post.author.name[0]}</span>
+              )}
+              {post.author.name}
+            </Link>
+          )}
+          <time dateTime={post.publishedAt ?? undefined}>{formatDateTime(post.publishedAt)}</time>
+          <span>{readingLabel(post.readingMinutes)}</span>
         </div>
       </header>
 
@@ -189,7 +179,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             </div>
           </div>
           {video && <div className="prose-ap mb-8 max-w-none" dangerouslySetInnerHTML={{ __html: video }} />}
-          {showCover && post.image && <img src={post.image} alt="" className="mb-10 -mx-4 aspect-video w-[calc(100%+2rem)] max-w-none rounded-none object-cover sm:mx-0 sm:w-full sm:rounded-[18px] sm:shadow-[0_20px_40px_rgba(60,20,20,.16)]" />}
+          {showCover && post.image && <img src={post.image} alt="" className="mb-10 -mx-4 aspect-video w-[calc(100%+2rem)] max-w-none rounded-none object-cover sm:mx-0 sm:w-full sm:rounded-2xl sm:shadow-card" />}
           {/* o texto é cortado em parágrafos de primeiro nível para o anúncio do meio entrar sem quebrar o HTML (spoiler, lista, citação) */}
           {textoComAnuncios(post.html, post.type).map((p, i) =>
             "anuncio" in p ? <AdSlot key={`ad-${i}`} slot="inArticle" /> : <div key={i} className="prose-ap max-w-none" dangerouslySetInnerHTML={{ __html: p.html }} />,
@@ -208,18 +198,18 @@ export default function Post({ loaderData }: Route.ComponentProps) {
           )}
 
           {post.author && (
-            <aside className="mt-10 flex flex-wrap items-center gap-4 rounded-[18px] border border-line bg-surface p-5">
+            <aside className="mt-10 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card">
               {post.author.avatar ? (
                 <img src={post.author.avatar} alt="" className="size-14 rounded-full object-cover" />
               ) : (
-                <span className="grid size-14 place-items-center rounded-full bg-brand text-xl font-bold text-brand-ink">{post.author.name[0]}</span>
+                <span className="grid size-14 place-items-center rounded-full bg-gradient-brand text-xl font-bold">{post.author.name[0]}</span>
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-[0.8rem] font-bold text-brand">{post.isAi ? "Autor da redação (IA, com revisão humana)" : "Escrito por"}</p>
-                <p className="text-[1.05rem] font-extrabold">{post.author.name}</p>
+                <p className="font-display text-lg font-bold">{post.author.name}</p>
                 {post.authorBio && <p className="mt-1 text-[0.9rem] text-ink-soft">{post.authorBio}</p>}
               </div>
-              <Link to={post.author.url} className="rounded-[9px] border border-line px-4 py-2.5 text-[0.9rem] font-semibold hover:bg-sunken">
+              <Link to={post.author.url} className="rounded-full border border-line px-4 py-2.5 text-sm font-semibold hover:bg-sunken">
                 Ver perfil
               </Link>
             </aside>
@@ -248,7 +238,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
               if (href) medir("select_content", { content_type: "leia_tambem", item_id: href });
             }}
           >
-            <h2 id="relacionadas" className="text-[1.6rem] font-extrabold tracking-[-0.02em]">
+            <h2 id="relacionadas" className="font-display text-2xl font-bold">
               Leia também
             </h2>
             <MobileRow label="Leia também" className="mt-6 sm:grid-cols-2 lg:grid-cols-4">

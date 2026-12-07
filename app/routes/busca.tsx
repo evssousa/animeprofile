@@ -34,10 +34,10 @@ export default function Busca({ loaderData }: Route.ComponentProps) {
               defaultValue={q}
               placeholder="Anime, mangá, personagem..."
               autoFocus={!q}
-              className="h-12 w-full rounded-[10px] border border-line bg-surface pr-4 pl-12 text-ink placeholder:text-ink-soft focus:bg-sunken focus:outline-none"
+              className="h-12 w-full rounded-full border border-line bg-surface pr-4 pl-12 text-ink placeholder:text-ink-soft focus:bg-sunken focus:outline-none"
             />
           </label>
-          <button type="submit" className="rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110">
+          <button type="submit" className="rounded-full bg-gradient-brand px-6 font-semibold shadow-glow hover:opacity-90">
             Buscar
           </button>
         </Form>
