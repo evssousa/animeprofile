@@ -2,15 +2,18 @@
 import { Link, useLocation, useNavigate } from "react-router";
 import { Menu } from "lucide-react";
 import { BOTTOM_NAV, isActive } from "~/lib/nav";
+import { useSistemas } from "./UserMenu";
 
 export function BottomNav() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const sistema = useSistemas();
+  const itens = BOTTOM_NAV.filter((i) => sistema(i.sistema).visivel);
   const item = "relative flex h-full flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold";
   return (
     <nav aria-label="Navegação rápida" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-      <ul className="grid h-16 grid-cols-5">
-        {BOTTOM_NAV.map(({ label, to, icon: Icon, also }) => {
+      <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${itens.length + 1}, minmax(0, 1fr))` }}>
+        {itens.map(({ label, to, icon: Icon, also }) => {
           const active = isActive(pathname, to, also);
           return (
             <li key={to}>

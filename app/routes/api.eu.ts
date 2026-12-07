@@ -7,6 +7,7 @@ import { SESSION_HINT } from "~/lib/session-hint";
 import { hintCookie } from "~/server/admin/auth.server";
 import { getViewer } from "~/server/auth/viewer.server";
 import { cached } from "~/server/cache.server";
+import { sistemasDoAdmin } from "~/server/sistemas/sistemas.server";
 import { economiaDoUsuario } from "~/server/economia-topo.server";
 import { getConfig, roboPostsToday } from "~/server/robot/config.server";
 import { diaBrasilia } from "~/visitas/core/dia";
@@ -36,5 +37,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     if (atual !== esperado) headers.append("Set-Cookie", hintCookie(v.papeis));
   }
   const painel = v && (v.papeis.includes("admin") || v.papeis.includes("moderator")) ? await painelEquipe() : undefined;
-  return Response.json(v ? { logado: true, nome: v.nome, inicial: v.inicial, username: v.username ?? null, avatar: v.avatar ?? null, papeis: v.papeis, economia: await economiaDoUsuario(v), ...(painel ? { painel } : {}) } : { logado: false }, { headers });
+  // Só o admin recebe a lista do que está ligado "para mim" (prévia): o menu dele a monta no navegador.
+  const sistemasAdmin = v?.papeis.includes("admin") ? await sistemasDoAdmin() : undefined;
+  return Response.json(v ? { logado: true, nome: v.nome, inicial: v.inicial, username: v.username ?? null, avatar: v.avatar ?? null, papeis: v.papeis, economia: await economiaDoUsuario(v), ...(painel ? { painel } : {}), ...(sistemasAdmin ? { sistemasAdmin } : {}) } : { logado: false }, { headers });
 }

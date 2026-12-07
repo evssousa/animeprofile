@@ -2,16 +2,18 @@
 // blocos nascem escondidos e o CSS (`data-logado`, posto pelo script do <head> quando há o cookie marcador) os mostra.
 // Quem está logado vem de GET /api/eu, perguntado só quando há o marcador.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Form, Link, useLocation } from "react-router";
+import { Form, Link, useLocation, useRouteLoaderData } from "react-router";
 import { ChevronDown, LogOut } from "lucide-react";
 import { USER_MENU } from "~/lib/nav";
 import { podeVer } from "~/lib/papeis";
 import { clearSessionHint, setPapeisAttr } from "~/lib/session-hint";
+import { padroesPublicos, type SistemaId } from "~/lib/sistemas";
+import { SeloPrevia } from "./SeloPrevia";
 
 import type { PainelEquipe } from "~/routes/api.eu";
 import type { EconomiaTopo } from "~/server/economia-topo.server";
 
-export type Estado = { fase: "carregando" } | { fase: "pronto"; nome: string; inicial: string; papeis: string[]; username?: string | null; avatar?: string | null; painel?: PainelEquipe; economia?: EconomiaTopo } | { fase: "erro" };
+export type Estado = { fase: "carregando" } | { fase: "pronto"; nome: string; inicial: string; papeis: string[]; username?: string | null; avatar?: string | null; painel?: PainelEquipe; economia?: EconomiaTopo; sistemasAdmin?: SistemaId[] } | { fase: "erro" };
 
 // Uma consulta só para o topo e a gaveta.
 let estado: Estado = { fase: "carregando" };
@@ -32,10 +34,10 @@ function consultar() {
 function buscar() {
   fetch("/api/eu", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-    .then((j: { logado: boolean; nome?: string; inicial?: string; username?: string | null; avatar?: string | null; papeis?: string[]; painel?: PainelEquipe; economia?: EconomiaTopo }) => {
+    .then((j: { logado: boolean; nome?: string; inicial?: string; username?: string | null; avatar?: string | null; papeis?: string[]; painel?: PainelEquipe; economia?: EconomiaTopo; sistemasAdmin?: SistemaId[] }) => {
       if (j.logado) {
         setPapeisAttr(j.papeis ?? []); // confirma os papéis no <html> (o menu lateral acompanha)
-        publicar({ fase: "pronto", nome: j.nome ?? "Conta", inicial: j.inicial ?? "?", papeis: j.papeis ?? [], username: j.username, avatar: j.avatar, painel: j.painel, economia: j.economia });
+        publicar({ fase: "pronto", nome: j.nome ?? "Conta", inicial: j.inicial ?? "?", papeis: j.papeis ?? [], username: j.username, avatar: j.avatar, painel: j.painel, economia: j.economia, sistemasAdmin: j.sistemasAdmin });
       } else {
         clearSessionHint(); // sessão vencida: volta ao "Entrar"
         publicar({ fase: "erro" });
@@ -66,6 +68,23 @@ export function useViewer(): Estado {
   );
 }
 
+/**
+ * Quais sistemas aparecem nos menus (docs/plano-sistemas-interruptores.md). Devolve uma função: `sistema(id)` → { visivel, previa }.
+ * Abertos a todos vêm do loader da raiz (igual para todos, o HTML não muda). Os "só para mim" só existem para o admin, montados
+ * no navegador pelo /api/eu; no servidor e na hidratação o viewer ainda "carrega", então nunca saem no HTML. Chamar 1 vez por componente.
+ */
+export function useSistemas() {
+  const raiz = useRouteLoaderData("root") as { sistemas?: SistemaId[] } | undefined;
+  const v = useViewer();
+  const publicos = raiz?.sistemas ?? padroesPublicos();
+  const doAdmin = v.fase === "pronto" ? v.sistemasAdmin : undefined;
+  return (id?: SistemaId): { visivel: boolean; previa: boolean } => {
+    if (!id || publicos.includes(id)) return { visivel: true, previa: false };
+    if (doAdmin?.includes(id)) return { visivel: true, previa: true };
+    return { visivel: false, previa: false };
+  };
+}
+
 const legenda = (v: { papeis: string[]; username?: string | null }) => (v.papeis.length ? "Equipe Anime Profile" : v.username ? `@${v.username}` : "Membro da comunidade");
 
 const item = "flex h-10 max-lg:h-11 w-full items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none";
@@ -84,7 +103,8 @@ function Avatar({ inicial, tamanho, foto }: { inicial: string; tamanho: "g" | "p
 }
 
 function Itens({ papeis, onNavigate, refPrimeiro }: { papeis: string[]; onNavigate?: () => void; refPrimeiro?: React.Ref<HTMLAnchorElement> }) {
-  const blocos = USER_MENU.map((b) => ({ ...b, itens: b.itens.filter((i) => podeVer(i.papeis, papeis)) })).filter((b) => b.itens.length > 0);
+  const sistema = useSistemas();
+  const blocos = USER_MENU.map((b) => ({ ...b, itens: b.itens.filter((i) => podeVer(i.papeis, papeis) && sistema(i.sistema).visivel) })).filter((b) => b.itens.length > 0);
   const linha = <div className="my-1 h-px bg-line" />;
   return (
     <>
@@ -94,10 +114,11 @@ function Itens({ papeis, onNavigate, refPrimeiro }: { papeis: string[]; onNaviga
         return (
           <div key={bi} role="group" aria-label={bloco.titulo}>
             {bloco.titulo && <p aria-hidden className="px-3 pt-2.5 pb-1 text-[0.68rem] font-bold tracking-[0.12em] text-ink-soft uppercase">{bloco.titulo}</p>}
-            {bloco.itens.map(({ label, to, icon: Icon }, i) => (
+            {bloco.itens.map(({ label, to, icon: Icon, sistema: sid }, i) => (
               <Link key={label} to={to} role="menuitem" onClick={onNavigate} className={item} ref={bi === 0 && i === 0 ? refPrimeiro : undefined}>
                 <Icon className={`size-[18px] shrink-0 ${equipe ? "text-brand dark:text-glow" : "text-ink-soft"}`} aria-hidden /> <span className="min-w-0 flex-1 truncate">{label}</span>
                 {equipe && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[0.68rem] font-bold text-brand dark:text-glow">Equipe</span>}
+                {sistema(sid).previa && <SeloPrevia />}
               </Link>
             ))}
             {bi < blocos.length - 1 && (equipe || bi === blocos.length - 2) && linha}

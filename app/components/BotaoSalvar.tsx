@@ -2,13 +2,15 @@
 import { useEffect, useState } from "react";
 import { Bookmark } from "lucide-react";
 import { useMarcador } from "~/lib/use-marcador";
+import { useSistemas } from "~/components/layout/UserMenu";
 
 export function BotaoSalvar({ postId }: { postId: string }) {
   const { logado } = useMarcador();
+  const aberto = useSistemas()("salvos").visivel;
   const [salvo, setSalvo] = useState<boolean | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   useEffect(() => {
-    if (!logado) return;
+    if (!logado || !aberto) return;
     let vivo = true;
     fetch(`/api/salvar?post=${encodeURIComponent(postId)}`, { credentials: "same-origin" })
       .then((r) => r.json())
@@ -17,8 +19,8 @@ export function BotaoSalvar({ postId }: { postId: string }) {
     return () => {
       vivo = false;
     };
-  }, [logado, postId]);
-  if (!logado || salvo === null) return null;
+  }, [logado, aberto, postId]);
+  if (!logado || !aberto || salvo === null) return null;
   async function alternar() {
     const antes = salvo;
     setSalvo(!antes);

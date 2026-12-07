@@ -2,8 +2,10 @@ import { Link } from "react-router";
 import { Music2 } from "lucide-react";
 import { FOOTER_LINKS, INSTITUTIONAL, LEGAL_LINKS, SOCIAL } from "~/lib/nav";
 import { SITE } from "~/lib/site";
+import type { SistemaId } from "~/lib/sistemas";
 import { CookiePrefsButton } from "./CookieConsent";
 import { Logo } from "./Logo";
+import { useSistemas } from "./UserMenu";
 
 function Column({ title, links }: { title: string; links: { label: string; to: string }[] }) {
   return (
@@ -39,10 +41,11 @@ const XIcone: Icone = (p) => (
 const ICONES: Record<string, Icone> = { Instagram, "X (Twitter)": XIcone, TikTok: Music2 };
 
 /** O rodapé é igual para todos: sem os itens só de logado (e sem grupos que ficam vazios). */
-const publico = <T extends { items: { auth?: true }[] }>(groups: T[]) =>
-  groups.map((g) => ({ ...g, items: g.items.filter((i) => !i.auth) })).filter((g) => g.items.length > 0);
+const publico = <T extends { items: { auth?: true; sistema?: SistemaId }[] }>(groups: T[], aberto: (id?: SistemaId) => { visivel: boolean; previa: boolean }) =>
+  groups.map((g) => ({ ...g, items: g.items.filter((i) => !i.auth && aberto(i.sistema).visivel && !aberto(i.sistema).previa) })).filter((g) => g.items.length > 0);
 
 export function Footer() {
+  const sistema = useSistemas();
   return (
     <footer className="relative mt-20 border-t border-line bg-sidebar">
       <div className="mx-auto grid max-w-[1328px] grid-cols-2 gap-x-6 gap-y-8 px-6 py-12 md:grid-cols-4 md:gap-8 lg:grid-cols-6 lg:px-14">
@@ -62,7 +65,7 @@ export function Footer() {
             })}
           </ul>
         </div>
-        {publico(FOOTER_LINKS).map((g) => (
+        {publico(FOOTER_LINKS, sistema).map((g) => (
           <Column key={g.label} title={g.label} links={g.items} />
         ))}
         <Column title="Anime Profile" links={INSTITUTIONAL} />

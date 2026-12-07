@@ -9,6 +9,8 @@ import { BOTTOM_NAV, MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
 import { EQUIPE, podeVer, type Papel } from "~/lib/papeis";
 import { useMarcador } from "~/lib/use-marcador";
 import { Logo } from "./Logo";
+import { SeloPrevia } from "./SeloPrevia";
+import { useSistemas } from "./UserMenu";
 import { RAIL_ITEM, RAIL_TEXTO, ROTULO_GRUPO, classeIcone, classeItem } from "./nav-estilo";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -34,9 +36,10 @@ function classeVisibilidade(item: { auth?: true; papeis?: Papel[] }) {
 export function NavGroups({ variant, onNavigate, ocultar = [] }: { variant: Variant; onNavigate?: () => void; ocultar?: string[] }) {
   const { pathname } = useLocation();
   const marcador = useMarcador();
+  const sistema = useSistemas();
   const rail = variant === "rail";
-  // `ocultar`: endereços que já aparecem em outro lugar (barra de baixo e atalhos da gaveta); grupo que ficar vazio some
-  const grupos = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !ocultar.includes(i.to)) })).filter((g) => g.items.length > 0);
+  // `ocultar`: endereços que já aparecem em outro lugar (barra de baixo e atalhos da gaveta); sistema desligado também some; grupo que ficar vazio some
+  const grupos = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !ocultar.includes(i.to) && sistema(i.sistema).visivel) })).filter((g) => g.items.length > 0);
   return (
     <div className="flex flex-col gap-5">
       {grupos.map((group, gi) => (
@@ -52,6 +55,7 @@ export function NavGroups({ variant, onNavigate, ocultar = [] }: { variant: Vari
                 <>
                   <Icon className={classeIcone(active)} aria-hidden />
                   <span className={`min-w-0 truncate ${rail ? RAIL_TEXTO : ""}`}>{label}</span>
+                  {sistema(item.sistema).previa && <SeloPrevia rail={rail} />}
                 </>
               );
               // Itens só de logado: no HTML público saem como texto (sem href), para o Google não indexar links de páginas
@@ -85,15 +89,19 @@ export const OCULTAR_NA_GAVETA = [...BOTTOM_NAV.map((i) => i.to), ...MENU_ATALHO
 export function AtalhosGaveta({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
   const marcador = useMarcador();
+  const sistema = useSistemas();
   return (
     <ul className="grid grid-cols-2 gap-2 px-3" aria-label="Atalhos">
-      {MENU_ATALHOS.map(({ label, to, icon: Icon, auth }) => {
+      {MENU_ATALHOS.filter((a) => sistema(a.sistema).visivel).map(({ label, to, icon: Icon, auth, sistema: sid }) => {
         const ativo = isActive(pathname, to);
         const classes = `flex h-16 flex-col justify-center gap-1 rounded-xl border px-3 text-[0.9rem] font-bold ${ativo ? "border-brand bg-brand-soft" : "border-line bg-surface hover:bg-sunken"}`;
         const conteudo = (
           <>
             <Icon className="size-5 text-brand dark:text-glow" aria-hidden />
-            {label}
+            <span className="flex items-center gap-2">
+              {label}
+              {sistema(sid).previa && <SeloPrevia />}
+            </span>
           </>
         );
         return (

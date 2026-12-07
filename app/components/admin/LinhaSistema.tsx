@@ -1,9 +1,10 @@
 // Uma linha da tela /admin/sistemas: ícone e estado, descrição, rotas, avisos e os dois interruptores (Para mim · Para todos).
 // Valor otimista pelo formData do fetcher; ligar "Para todos" e fechar "Para todos" pedem confirmação.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
 import { AlertTriangle } from "lucide-react";
 import { Confirmar, Interruptor, Selo } from "~/components/admin/ui";
+import { recarregarViewer } from "~/components/layout/UserMenu";
 import type { ModoAbertura } from "~/lib/abertura";
 import { proximoEstado, type EstadoSistema, type Sistema } from "~/lib/sistemas";
 
@@ -13,6 +14,10 @@ const dh = (iso: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", m
 export function LinhaSistema({ sistema: s, estado, mudou, avisos, login }: { sistema: Sistema; estado: EstadoSistema; mudou?: string; avisos: string[]; login: ModoAbertura }) {
   const f = useFetcher<{ ok: boolean; msg: string }>();
   const [pedido, setPedido] = useState<"abrir" | "fechar" | null>(null);
+  // Depois de salvar, o menu do admin no site (que lê o /api/eu) se atualiza.
+  useEffect(() => {
+    if (f.data?.ok) recarregarViewer();
+  }, [f.data]);
 
   // Valor otimista enquanto o envio não volta.
   let atual = estado;

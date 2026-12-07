@@ -26,6 +26,8 @@ import { consentBootstrap } from "./analytics/consent";
 import { GoogleAnalytics } from "./analytics/GoogleAnalytics";
 import { sessionHintBootstrap } from "./lib/session-hint";
 import { SITE } from "./lib/site";
+import { padroesPublicos } from "./lib/sistemas";
+import { sistemasPublicos } from "./server/sistemas/sistemas.server";
 import { VisitBeacon } from "./visitas/client/VisitBeacon";
 
 const TEM_GA = Boolean(gaIdValido(GA_MEASUREMENT_ID));
@@ -43,6 +45,16 @@ export const links: Route.LinksFunction = () => [
   { rel: "preload", href: "/fonts/inter-latin-var.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
   { rel: "preload", href: "/fonts/outfit-latin-var.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
 ];
+
+// Sistemas abertos a todos (docs/plano-sistemas-interruptores.md): igual para todos, sem ler o pedido, então o HTML segue em cache.
+// Nunca lança (o site não pode cair junto com o banco). Só recarrega depois de um envio (ex.: o painel mudando um interruptor).
+export async function loader() {
+  return { sistemas: await sistemasPublicos().catch(() => padroesPublicos()) };
+}
+
+export function shouldRevalidate({ formMethod, defaultShouldRevalidate }: { formMethod?: string; defaultShouldRevalidate: boolean }) {
+  return formMethod ? defaultShouldRevalidate : false;
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   // O painel (/admin) e o login (/login) são páginas à parte: sem topo, menu, aviso, rodapé nem barra de baixo do site.
