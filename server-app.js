@@ -67,6 +67,13 @@ async function main() {
   // Arquivos enviados (fora da pasta do app, sobrevivem aos deploys). Nome nunca é reaproveitado.
   app.use("/media", express.static(mediaDir(), { immutable: true, maxAge: "1y", index: false }));
 
+  // Quem traz o cookie do admin nunca recebe nem gera cópia em cache: o portão dos sistemas (docs/plano-sistemas-interruptores.md)
+  // lê a sessão só nesses pedidos. Fica depois dos estáticos (/assets, /fonts, /media) e antes do cache público abaixo.
+  app.use((req, res, next) => {
+    if (/(?:^|;\s*)__ap_admin=/.test(req.headers.cookie || "")) res.setHeader("Cache-Control", "private, no-store");
+    next();
+  });
+
   // Páginas públicas (sem sessão nem cookie): a CDN pode guardar 60 s e servir a versão antiga por mais 2 min enquanto
   // busca a nova. Aguenta a virada do domínio sem pesar no banco. Notícia nova demora no máximo ~1 min para aparecer.
   app.use((req, res, next) => {

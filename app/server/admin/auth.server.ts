@@ -125,6 +125,11 @@ export async function logout(request: Request): Promise<string[]> {
   return [await sessions().destroySession(session), hintCookie(null)];
 }
 
+/** O pedido traz o cookie do admin? (só presença, quem decide é `isAdmin`). Serve para o portão dos sistemas só ler sessão nesses pedidos. */
+export function temCookieAdmin(request: Request) {
+  return new RegExp(String.raw`(?:^|;\s*)${ADMIN_COOKIE}=`).test(request.headers.get("Cookie") ?? "");
+}
+
 /** Há sessão de admin válida? (sem redirecionar) */
 export async function isAdmin(request: Request) {
   const cfg = adminConfig();

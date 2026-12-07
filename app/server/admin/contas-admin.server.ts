@@ -1,14 +1,12 @@
 // Ações do painel sobre o acesso das contas (docs/plano-fechar-menus-e-abrir-usuarios.md, fatia 5): liberar, suspender,
 // encerrar sessões, enviar link de senha e o interruptor de abertura. Tudo vai para admin_log.
 import { exec, query } from "../db.server";
+import { log } from "./log.server";
 import { gravarAbertura, lerAbertura, type ModoAbertura } from "../auth/abertura.server";
 import { enviarLinkSenha, mascarar } from "../auth/emails.server";
 import { encerrarTodas } from "../auth/sessao.server";
 import { criarTokenSenha } from "../auth/tokens.server";
 
-async function log(alvo: string | null, acao: string, detalhe?: unknown, motivo?: string) {
-  await exec("INSERT INTO admin_log (admin_id, target_user_id, action, detail, reason) VALUES (NULL, ?, ?, ?, ?)", [alvo, acao, detalhe ? JSON.stringify(detalhe) : null, motivo?.slice(0, 500) ?? null]);
-}
 
 export type Resumo = { modo: ModoAbertura; total: number; liberados: number; sessoes: number };
 
