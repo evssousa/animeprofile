@@ -1,8 +1,10 @@
 // Perfil público (/u/:username). Não lê a sessão (cacheável); "Editar perfil" só aparece no navegador do dono.
 import { data, Link } from "react-router";
-import { Pencil } from "lucide-react";
+import { ImagePlus, Pencil } from "lucide-react";
 import type { Route } from "./+types/perfil-publico";
+import { useState } from "react";
 import { useViewer } from "~/components/layout/UserMenu";
+import { FaixaDono } from "~/components/perfil/FaixaDono";
 import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
 import { AnimesFavoritos, BlogRecente, Colecao } from "~/components/perfil/SecoesPerfil";
 import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
@@ -33,7 +35,9 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   const { perfil: p, posts, totalPosts } = loaderData;
   const v = useViewer();
-  const dono = v.fase === "pronto" && v.username?.toLowerCase() === p.username;
+  const [comoVisitante, setComoVisitante] = useState(false);
+  const souDono = v.fase === "pronto" && v.username?.toLowerCase() === p.username;
+  const dono = souDono && !comoVisitante;
   const editar = dono ? (
     <Link to="/configuracoes" className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[0.9rem] font-bold hover:bg-sunken">
       <Pencil className="size-4" aria-hidden /> Editar perfil
@@ -41,12 +45,24 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   ) : null;
   return (
     <div className="mx-auto max-w-[1100px] px-4 pt-4 pb-12 sm:pt-6">
-      <CabecalhoPerfil p={p} totalPosts={totalPosts} acoesDono={editar} />
+      <CabecalhoPerfil
+        p={p}
+        totalPosts={totalPosts}
+        acoesDono={editar}
+        sobreCapa={
+          dono && !p.capa ? (
+            <Link to="/configuracoes" className="absolute right-3 bottom-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-[0.8rem] font-bold text-white backdrop-blur hover:bg-black/70">
+              <ImagePlus className="size-4" aria-hidden /> Adicionar capa
+            </Link>
+          ) : null
+        }
+      />
+      <FaixaDono p={p} comoVisitante={comoVisitante} onAlternar={() => setComoVisitante((c) => !c)} />
       <div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
         <div className="space-y-6">
           <VitrineFigurinhas itens={p.vitrine} />
-          <Colecao figurinhas={p.figurinhas} />
-          <BlogRecente posts={posts} total={totalPosts} username={p.username} />
+          <Colecao figurinhas={p.figurinhas} dono={dono} />
+          <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} />
         </div>
         <div className="space-y-6">
           <AnimesFavoritos animes={p.animes} />

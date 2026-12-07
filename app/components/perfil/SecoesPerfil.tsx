@@ -20,12 +20,16 @@ export function Cartao({ id, titulo, extra, children }: { id?: string; titulo: s
   );
 }
 
-export function Colecao({ figurinhas }: { figurinhas: PerfilPublico["figurinhas"] }) {
+export function Colecao({ figurinhas, dono = false }: { figurinhas: PerfilPublico["figurinhas"]; dono?: boolean }) {
   return (
     <Cartao id="colecao" titulo="Coleção" extra={figurinhas.total > 0 ? <span className="text-[0.85rem] text-ink-soft tabular-nums">{fmt.format(figurinhas.total)} figurinhas diferentes</span> : null}>
       {figurinhas.total === 0 ? (
         <p className="flex items-center gap-2 text-ink-soft"><Album className="size-7 text-ink-soft/60" aria-hidden /> Ainda sem figurinhas por aqui.</p>
-      ) : (
+      ) : null}
+      {figurinhas.total === 0 && dono ? (
+        <Link to="/figurinhas" className="mt-3 inline-flex h-11 items-center rounded-full bg-brand px-5 text-[0.9rem] font-bold text-brand-ink">Abrir meu primeiro pacote</Link>
+      ) : null}
+      {figurinhas.total === 0 ? null : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {figurinhas.albuns.map((a) => {
             const completo = a.total > 0 && a.tem >= a.total;
@@ -55,11 +59,14 @@ export function Colecao({ figurinhas }: { figurinhas: PerfilPublico["figurinhas"
   );
 }
 
-export function BlogRecente({ posts, total, username }: { posts: BlogCardData[]; total: number; username: string }) {
+export function BlogRecente({ posts, total, username, dono = false }: { posts: BlogCardData[]; total: number; username: string; dono?: boolean }) {
   return (
     <Cartao titulo="Blog" extra={total > 3 ? <Link to={`/blog/u/${username}`} className="text-[0.85rem] font-semibold text-link hover:underline">Ver todos</Link> : null}>
       {posts.length === 0 ? (
-        <p className="text-ink-soft">Nenhum post publicado.</p>
+        <>
+          <p className="text-ink-soft">Nenhum post publicado.</p>
+          {dono && <Link to="/blog/editor" className="mt-3 inline-flex h-11 items-center rounded-full border border-line px-5 text-[0.9rem] font-bold hover:bg-sunken">Escreva seu primeiro post</Link>}
+        </>
       ) : (
         <ul className="space-y-3">
           {posts.map((b) => (
