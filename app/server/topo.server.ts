@@ -4,6 +4,7 @@ import { query } from "./db.server";
 import { airingBetween, sugerirAnimes } from "./anime/anime.server";
 import { latestPosts, sugerirPosts, trendingTags, VISIBLE } from "./content/posts.server";
 import { sugerirQuizzes } from "./quiz/quiz.server";
+import { buscarPessoas, type Pessoa } from "./perfil/busca.server";
 import { diaBrasilia, somarDias } from "~/visitas/core/dia";
 
 const norm = (q: string) => q.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 60);
@@ -14,6 +15,7 @@ export type Sugestoes = {
   animes: { id: number; titulo: string; url: string; capa: string | null; info: string }[];
   posts: { titulo: string; url: string; imagem: string | null; tipo: "news" | "article"; publicadoEm: string | null }[];
   quizzes: { titulo: string; url: string }[];
+  pessoas: Pessoa[];
 };
 
 const FORMATOS: Record<string, string> = { TV: "TV", TV_SHORT: "TV curta", MOVIE: "Filme", OVA: "OVA", ONA: "ONA", SPECIAL: "Especial", MUSIC: "Música" };
@@ -24,15 +26,16 @@ export function sugestoes(qBruto: string): Promise<Sugestoes> {
   return cached(`sug:${q}`, 5 * 60_000, async () => {
     if (q.length < 2) {
       const tags = await trendingTags(8);
-      return { q, emAlta: tags.map((t) => ({ nome: t.name, slug: t.slug })), animes: [], posts: [], quizzes: [] };
+      return { q, emAlta: tags.map((t) => ({ nome: t.name, slug: t.slug })), animes: [], posts: [], quizzes: [], pessoas: [] };
     }
-    const [animes, posts, quizzes] = await Promise.all([sugerirAnimes(q, 4), sugerirPosts(q, 4), sugerirQuizzes(q, 2)]);
+    const [animes, posts, quizzes, pessoas] = await Promise.all([sugerirAnimes(q, 4), sugerirPosts(q, 4), sugerirQuizzes(q, 2), buscarPessoas(q, 4).catch(() => [])]);
     return {
       q,
       emAlta: [],
       animes: animes.map((a) => ({ id: a.id, titulo: a.title, url: a.url, capa: a.cover, info: [a.seasonYear, a.format ? (FORMATOS[a.format] ?? a.format) : null].filter(Boolean).join(" · ") })),
       posts: posts.map((p) => ({ titulo: p.title, url: p.url, imagem: p.image, tipo: p.type, publicadoEm: p.publishedAt })),
       quizzes: quizzes.map((z) => ({ titulo: z.title, url: `/quiz/${z.slug}` })),
+      pessoas,
     };
   });
 }

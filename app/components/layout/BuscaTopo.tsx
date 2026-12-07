@@ -1,4 +1,4 @@
-// Busca do topo com sugestões (animes, matérias e quizzes), buscas recentes, "Em alta", atalhos "/" e Ctrl+K.
+// Busca do topo com sugestões (pessoas, animes, matérias e quizzes), buscas recentes, "Em alta", atalhos "/" e Ctrl+K.
 // Sem JavaScript o formulário continua funcionando (Enter leva a /busca). No celular, o ícone abre um diálogo de tela cheia.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Form, Link, useLocation, useNavigate } from "react-router";
@@ -68,6 +68,24 @@ function montar(estado: Estado, q: string, recentes: string[], emAlta: Sugestoes
   if (estado.fase === "erro") return { secoes: [], fixas: [], aviso: "Não deu para carregar as sugestões. Aperte Enter para buscar." };
   const d = estado.dados;
   const secoes: { titulo: string; opcoes: Opcao[] }[] = [];
+  if (d.pessoas?.length)
+    secoes.push({
+      titulo: "Pessoas",
+      opcoes: d.pessoas.map((u) => ({
+        id: `pessoa-${u.username}`,
+        href: `/u/${u.username}`,
+        termo,
+        node: (
+          <>
+            {u.avatar ? <img src={u.avatar} alt="" width={32} height={32} loading="lazy" className="size-8 shrink-0 rounded-full object-cover" /> : <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-[0.8rem] font-bold text-brand-ink">{u.nome[0]?.toUpperCase()}</span>}
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-1 text-[0.9rem] font-semibold">{u.nome}</span>
+              <span className="block text-[0.78rem] text-ink-soft">@{u.username} · Nv. {u.nivel}</span>
+            </span>
+          </>
+        ),
+      })),
+    });
   if (d.animes.length)
     secoes.push({
       titulo: "Animes",
