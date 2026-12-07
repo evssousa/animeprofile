@@ -65,7 +65,7 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
             <PenSquare className="size-4" aria-hidden /> Escrever post
           </Link>
           {username && (
-            <Link to={blogAuthorUrl(username)} className="text-white/80 underline">
+            <Link to={blogAuthorUrl(username)} className="text-ink-soft underline">
               Ver meu blog público
             </Link>
           )}

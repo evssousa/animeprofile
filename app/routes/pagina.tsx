@@ -27,7 +27,7 @@ export default function Pagina({ loaderData }: Route.ComponentProps) {
   return (
     <article>
       <PageHeader label={path.startsWith("/legal/") ? "Políticas do site" : "Anime Profile"} title={page.title} intro={page.intro}>
-        {updatedLabel && <p className="mt-5 text-[0.9rem] text-white/60">Atualizado em {updatedLabel}</p>}
+        {updatedLabel && <p className="mt-5 text-[0.9rem] text-ink-soft">Atualizado em {updatedLabel}</p>}
       </PageHeader>
       <div className={`mx-auto max-w-[1328px] px-4 py-10 sm:px-8 lg:px-14 sm:py-12 ${hasToc ? "lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-14" : ""}`}>
         {hasToc && (

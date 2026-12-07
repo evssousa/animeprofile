@@ -53,10 +53,10 @@ export default function BlogList({ loaderData }: Route.ComponentProps) {
           <Link to="/blog/editor" className="hidden h-11 items-center gap-2 rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110 logado:inline-flex!">
             <PenSquare className="size-4" aria-hidden /> Escrever post
           </Link>
-          <Link to="/blog/dashboard" className="hidden text-white/80 underline logado:inline!">
+          <Link to="/blog/dashboard" className="hidden text-ink-soft underline logado:inline!">
             Meu blog
           </Link>
-          <a href="/blog/rss.xml" className="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2 text-[0.88rem] font-semibold text-white hover:bg-white/20">
+          <a href="/blog/rss.xml" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-[0.88rem] font-semibold text-ink hover:bg-sunken">
             <Rss className="size-4" aria-hidden /> RSS do blog
           </a>
         </div>

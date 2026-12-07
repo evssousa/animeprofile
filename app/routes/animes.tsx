@@ -51,13 +51,13 @@ export default function Animes({ loaderData: d }: Route.ComponentProps) {
         <Form method="get" role="search" className="mt-7 flex max-w-xl gap-2">
           <label className="relative flex-1">
             <span className="sr-only">Buscar anime</span>
-            <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/60" aria-hidden />
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-soft" aria-hidden />
             <input
               type="search"
               name="q"
               defaultValue={d.q}
               placeholder="Buscar anime pelo nome"
-              className="h-12 w-full rounded-[10px] border border-white/15 bg-white/10 pr-4 pl-12 text-white placeholder:text-white/50 focus:bg-white/15 focus:outline-none"
+              className="h-12 w-full rounded-[10px] border border-line bg-surface pr-4 pl-12 text-ink placeholder:text-ink-soft focus:bg-sunken focus:outline-none"
             />
           </label>
           <button type="submit" className="rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110">

@@ -67,19 +67,19 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
             <ul className="flex flex-wrap gap-2 text-[0.8rem] font-bold">
               {chances &&
                 RARITIES.map((r) => (
-                  <li key={r} className={`rounded-full bg-white/10 px-3 py-1.5 ${RARITY_STYLE[r].text}`}>
+                  <li key={r} className={`rounded-full bg-night px-3 py-1.5 ${RARITY_STYLE[r].text}`}>
                     {RARITY_LABEL[r]} · {chances[r]}%
                   </li>
                 ))}
               {chances && <li className="rounded-full bg-[rgba(242,193,78,.18)] px-3 py-1.5 text-[#f2c14e]">Gold Pull · {String(chances.dourado).replace(".", ",")}%</li>}
             </ul>
-            <p className="text-[0.9rem] text-white/70">Entre na sua conta para abrir pacotes. O primeiro é por nossa conta.</p>
+            <p className="text-[0.9rem] text-ink-soft">Entre na sua conta para abrir pacotes. O primeiro é por nossa conta.</p>
           </div>
           {featured && (
-            <Link to={albumPath(featured.slug)} className="rounded-2xl border border-white/15 px-5 py-4 hover:bg-white/8">
+            <Link to={albumPath(featured.slug)} className="rounded-2xl border border-line bg-surface px-5 py-4 hover:bg-sunken">
               <span className="block text-[0.8rem] font-bold text-glow">Álbum da semana</span>
               <span className="block text-[1.15rem] font-extrabold">{featured.name}</span>
-              <span className="text-[0.85rem] text-white/70">{featured.total} figurinhas</span>
+              <span className="text-[0.85rem] text-ink-soft">{featured.total} figurinhas</span>
             </Link>
           )}
         </section>

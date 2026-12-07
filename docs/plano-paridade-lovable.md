@@ -226,7 +226,7 @@ Depois do push, conferir o deploy no Coolify e a tela no ar.
 1.7. Conferência: site no escuro por padrão, fontes certas (DevTools > Rede: só `/fonts/*`, nenhuma chamada a `fonts.googleapis.com`),
      nada ilegível nos dois temas. Commit: "Visual do antigo: tokens, Outfit + Inter locais e escuro padrão".
 
-**Fatia 2. Componentes base e estilo do menu**
+**Fatia 2. Componentes base e estilo do menu** — ✅ feita em 2026-12-06 (`base.tsx`, `nav-estilo.ts` do antigo, `PageHeader` sem faixa escura; cores `white/*` das telas trocadas por tokens)
 2.1. Criar `app/components/base.tsx` com os componentes da tabela, cada um com comentário de 1 linha.
 2.2. Trocar `nav-estilo.ts` pelo estilo do antigo (lateral do site e `AdminNav` mudam juntos).
 2.3. `PageHeader.tsx` no formato novo (props `icon` e `destaque` opcionais; `label`, `title`, `intro`, `children` continuam). As 20 telas

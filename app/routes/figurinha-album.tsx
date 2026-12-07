@@ -61,18 +61,18 @@ export default function Album({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <PageHeader label="Álbum de figurinhas" title={album.name} intro={album.description ?? undefined}>
-        <p className="mt-5 text-white/80">
+        <p className="mt-5 text-ink-soft">
           {album.total} {album.total === 1 ? "figurinha" : "figurinhas"}
           {counts && ` · ${counts}`}
           {album.inactive > 0 && ` · ${album.inactive} não ${album.inactive === 1 ? "sai" : "saem"} mais no sorteio`}
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           {album.anilistId && (
-            <Link to={`/animes/${album.anilistId}`} className="rounded-[9px] bg-white px-5 py-2.5 font-bold text-night hover:brightness-95">
+            <Link to={`/animes/${album.anilistId}`} className="rounded-[9px] bg-gradient-brand px-5 py-2.5 font-bold hover:opacity-90">
               Ver o anime
             </Link>
           )}
-          <Link to="/figurinhas" className="rounded-[9px] bg-white/12 px-5 py-2.5 font-semibold text-white hover:bg-white/20">
+          <Link to="/figurinhas" className="rounded-[9px] border border-line bg-surface px-5 py-2.5 font-semibold text-ink hover:bg-sunken">
             Todos os álbuns
           </Link>
         </div>

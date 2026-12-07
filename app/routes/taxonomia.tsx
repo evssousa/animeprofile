@@ -62,7 +62,7 @@ export default function Taxonomia({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <PageHeader label={head.label} title={head.title} intro={head.intro}>
-        <p className="mt-5 text-[0.9rem] text-white/60">{list.total === 1 ? "1 matéria" : `${list.total.toLocaleString("pt-BR")} matérias`}</p>
+        <p className="mt-5 text-[0.9rem] text-ink-soft">{list.total === 1 ? "1 matéria" : `${list.total.toLocaleString("pt-BR")} matérias`}</p>
       </PageHeader>
       <div className={`mx-auto max-w-[1328px] px-4 py-10 sm:px-8 sm:py-12 lg:px-14 ${sidebar.length ? "grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]" : "flex flex-col gap-12"}`}>
         <div className="flex min-w-0 flex-col gap-12">

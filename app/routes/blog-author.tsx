@@ -86,18 +86,18 @@ export default function BlogAuthor({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <PageHeader label="Blog da comunidade" title={`Blog de ${author.name}`} intro={author.bio ?? undefined}>
-        <nav aria-label="Você está em" className="mt-4 flex flex-wrap items-center gap-2 text-[0.85rem] text-white/70">
-          <Link to="/" className="hover:text-white">
+        <nav aria-label="Você está em" className="mt-4 flex flex-wrap items-center gap-2 text-[0.85rem] text-ink-soft">
+          <Link to="/" className="hover:text-ink">
             Início
           </Link>
           <span aria-hidden>/</span>
-          <Link to="/blog" className="hover:text-white">
+          <Link to="/blog" className="hover:text-ink">
             Blog
           </Link>
           <span aria-hidden>/</span>
-          <span className="text-white">{author.name}</span>
+          <span className="text-ink">{author.name}</span>
         </nav>
-        <div className="mt-6 flex items-center gap-3 text-white/80">
+        <div className="mt-6 flex items-center gap-3 text-ink-soft">
           <BlogAvatar src={author.avatar_url} name={author.name} size="size-12" />
           <span>
             @{author.slug} · {totalPosts} {totalPosts === 1 ? "post" : "posts"} ·{" "}
