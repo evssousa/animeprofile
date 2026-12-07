@@ -67,7 +67,7 @@ export function Header() {
           <BuscaCelular />
           <ThemeToggle className="text-white/80 hover-soft hover:text-white max-lg:hidden lg:logado:hidden!" />
           {loginAberto && (
-            <Link to="/login" className="hidden px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink sm:inline-block logado:hidden!">
+            <Link to="/login" className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-sm font-bold text-brand-ink shadow-[0_4px_14px_rgba(194,53,43,.35)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link logado:hidden!">
               Entrar
             </Link>
           )}
