@@ -11,12 +11,6 @@ const POR_IP = 10;
 
 export type ResultadoLink = "enviado" | "limite" | "barrado" | "falhou" | "sem_conta";
 
-/** Conta com a identidade Google? Serve para a mensagem e o texto do e-mail; não muda quem recebe o link. */
-export async function temGoogle(userId: string): Promise<boolean> {
-  const [r] = await query<{ n: number }>("SELECT COUNT(*) n FROM user_identities WHERE user_id = ? AND provider = 'google'", [userId]);
-  return Number(r?.n) > 0;
-}
-
 export async function pedirLinkSenha(ip: string, email: string): Promise<ResultadoLink> {
   const ipHash = hash16(ip || "local");
   const ident = hash16(email);

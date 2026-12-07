@@ -9,7 +9,7 @@ import { pedirLinkSenha } from "~/server/auth/link-senha.server";
 import { hasDatabase } from "~/server/db.server";
 import { clientIp, sameOrigin } from "~/server/http.server";
 
-export const meta = () => [{ title: "Criar ou recuperar senha | Anime Profile" }, { name: "robots", content: "noindex, follow" }];
+export const meta = () => [{ title: "Esqueceu sua senha? | Anime Profile" }, { name: "robots", content: "noindex, follow" }];
 
 export async function action({ request }: Route.ActionArgs) {
   if (!sameOrigin(request)) return data({ estado: "origem" as const }, { status: 403 });
@@ -28,7 +28,7 @@ export default function EsqueciSenha({ actionData }: Route.ComponentProps) {
   const estado = actionData?.estado;
   return (
     <AuthMoldura
-      titulo="Criar ou recuperar senha"
+      titulo="Esqueceu sua senha?"
       rodape={
         <p className="mt-6 text-center text-[0.95rem] text-ink-soft">
           <Link to="/login" className="font-semibold text-link underline">
@@ -37,8 +37,8 @@ export default function EsqueciSenha({ actionData }: Route.ComponentProps) {
         </p>
       }
     >
-      <h2 className="text-[1.25rem] font-extrabold">Criar ou recuperar senha</h2>
-      <p className="mt-1 text-[0.92rem] text-ink-soft">Entrava com o Google ou esqueceu a senha? Informe o e-mail da conta e enviaremos um link para criar uma senha nova.</p>
+      <h2 className="text-[1.25rem] font-extrabold">Esqueceu sua senha?</h2>
+      <p className="mt-1 text-[0.92rem] text-ink-soft">Entrava com o Google ou não lembra a senha? Informe o e-mail da conta e enviaremos um link para criar ou redefinir a senha.</p>
       {estado === "enviado" ? (
         <div className="mt-5">
           <Notice tone="ok">Se existir uma conta com esse e-mail, enviamos o link. Ele vale por 30 minutos. Olhe também o spam.</Notice>

@@ -1,9 +1,9 @@
-// Conta sem senha (Google ou importada): o login manda o link para criar a senha, só para o e-mail cadastrado e com limite.
+// Link para criar ou redefinir a senha (tela "Esqueceu sua senha?"): só para o e-mail cadastrado, com limite e respeitando a abertura.
 import { randomUUID } from "node:crypto";
 import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { migrate } from "../db/migrate.mjs";
-import { createPool, exec, query, setPool } from "~/server/db.server";
+import { createPool, exec, setPool } from "~/server/db.server";
 import { gravarAbertura } from "~/server/auth/abertura.server";
 
 const enviados: { to: string; text: string }[] = [];
@@ -11,7 +11,7 @@ vi.mock("~/server/mail.server", () => ({
   sendMail: async (m: { to: string; text: string }) => (enviados.push({ to: m.to, text: m.text }), { ok: true }),
   mailConfigured: () => true,
 }));
-const { entrarUsuario } = await import("~/server/auth/entrar.server");
+const { pedirLinkSenha } = await import("~/server/auth/link-senha.server");
 let server: Awaited<ReturnType<typeof createDB>>;
 const req = (ip = "1.1.1.1") => new Request("https://x.test/login", { headers: { "x-forwarded-for": ip, "user-agent": "t" } });
 
@@ -35,34 +35,31 @@ afterAll(async () => {
   await server?.stop();
 });
 
-describe("login de conta sem senha", () => {
-  it("conta do Google: envia o link ao e-mail cadastrado, mesmo sem digitar senha", async () => {
+describe("link para criar ou redefinir a senha", () => {
+  it("conta do Google: envia o link ao e-mail cadastrado", async () => {
     await gravarAbertura("todos");
     await conta("gente@example.com", true);
-    const r = await entrarUsuario(req(), "gente@example.com", "");
-    expect(r).toMatchObject({ ok: false, erro: "senha_enviada", google: true });
+    expect(await pedirLinkSenha("1.1.1.1", "gente@example.com")).toBe("enviado");
     expect(enviados.at(-1)).toMatchObject({ to: "gente@example.com" });
     expect(enviados.at(-1)!.text).toContain("/redefinir-senha?t=");
   });
-  it("por @usuário, o e-mail vai para o cadastrado (não para o digitado)", async () => {
-    const id = await conta("outra@example.com", false);
-    const [p] = await query<{ username: string }>("SELECT username FROM profiles WHERE id = ?", [id]);
-    const r = await entrarUsuario(req("2.2.2.2"), `@${p.username}`, "qualquer");
-    expect(r).toMatchObject({ ok: false, erro: "senha_enviada", google: false });
-    expect(enviados.at(-1)!.to).toBe("outra@example.com");
+  it("e-mail sem conta não envia nada", async () => {
+    const antes = enviados.length;
+    expect(await pedirLinkSenha("2.2.2.2", "ninguem@example.com")).toBe("sem_conta");
+    expect(enviados.length).toBe(antes);
   });
   it("limite de 3 e-mails por conta por hora", async () => {
     await conta("limite@example.com", true);
     const res = [];
-    for (let i = 0; i < 4; i++) res.push((await entrarUsuario(req(`3.3.3.${i}`), "limite@example.com", "")) as { erro: string });
-    expect(res.map((x) => x.erro)).toEqual(["senha_enviada", "senha_enviada", "senha_enviada", "senha_limite"]);
+    for (let i = 0; i < 4; i++) res.push(await pedirLinkSenha(`3.3.3.${i}`, "limite@example.com"));
+    expect(res).toEqual(["enviado", "enviado", "enviado", "limite"]);
   });
-  it("conta não liberada não recebe e-mail e a resposta é a genérica", async () => {
+  it("conta não liberada não recebe e-mail", async () => {
     await gravarAbertura("lista");
     const fora = await conta("fora@example.com", true);
     await exec("UPDATE users SET released_at = NULL WHERE id = ?", [fora]);
     const antes = enviados.length;
-    expect(await entrarUsuario(req("4.4.4.4"), "fora@example.com", "")).toEqual({ ok: false, erro: "credenciais" });
+    expect(await pedirLinkSenha("4.4.4.4", "fora@example.com")).toBe("barrado");
     expect(enviados.length).toBe(antes);
   });
 });
