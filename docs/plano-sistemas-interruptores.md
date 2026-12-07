@@ -1,5 +1,7 @@
 # Plano: Sistemas com dois interruptores (para mim · para todos) (2026-12-07)
 
+**Status: FEITO em 2026-12-07 (fatias 1 a 7), com as recomendadas das 6 perguntas.** Falta só a conferência visual do dono.
+
 Plano temporário, escrito em 2026-12-07 pelo planejador, a pedido do dono:
 
 > Voltar com o item **Sistemas** na barra do `/admin`. O site está voltando por inteiro e os sistemas serão ativados aos poucos

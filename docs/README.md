@@ -89,7 +89,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
 | 2 | **Fechar os menus e abrir aos cadastrados** (login em ondas, perfil, editar perfil, coleção real, quarto e avatar, chave de abertura e Acesso em Usuários) ([plano](plano-fechar-menus-e-abrir-usuarios.md)) | 🚧 **fatias 0 a 10 no ar em 2026-12-06** (login fechado por padrão; falta o dono liberar a própria conta; a chave fica no topo de `/admin/users`); falta a fatia 11 (aviso por e-mail e "Todos"); migration 028 |
 | 2 | **Tela "Meu perfil"** (`/u/:username` novo + faixa do dono), 1º item do redesenho do menu do usuário ([plano](plano-meu-perfil.md)) | ✅ **fatias 1 a 5 no ar em 2026-12-06** (dono aprovou as recomendadas e pediu visual parecido com o site antigo); falta ele conferir em 390/1100/1440 px |
-| 2 | **Sistemas com dois interruptores** ("Para mim" e "Para todos") em `/admin/sistemas`, obedecidos por menus, páginas, APIs, sitemap e home ([plano](plano-sistemas-interruptores.md)) | ⏳ plano pronto em 2026-12-07: 7 fatias, migration 031; 6 perguntas (nenhuma bloqueia) |
+| 2 | **Sistemas com dois interruptores** ("Para mim" e "Para todos") em `/admin/sistemas`, obedecidos por menus, páginas, APIs, sitemap e home ([plano](plano-sistemas-interruptores.md)) | ✅ feito em 2026-12-07 (fatias 1 a 7, migration 031); as 6 perguntas seguiram as recomendadas; falta o dono conferir `/admin/sistemas` no navegador e ligar o que quiser |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | **Economia, etapa 2:** check-in `/check-in`, abrir pacotes e coleção, notificações, painel Custos, Figurinhas e Níveis ([plano](plano-economia-etapa2.md)) | ⏳ plano pronto em 2026-12-06: fatias 0 a 11, migrations 029–030; 6 perguntas (nenhuma bloqueia) |
 | 3 | Economia, etapa 3: missões, loja, Premium, Rubis (Mercado Pago), Molduras, Emblemas, Receita | 💤 |
@@ -144,12 +144,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **SISTEMAS COM DOIS INTERRUPTORES (planejado em 2026-12-07, pedido do dono): [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md).**
-  Uma fatia por commit (typecheck, testes de `C:\`, build antes do push; migration 031 aplicada e conferida pelo Claude): **1** catálogo
-  `app/lib/sistemas.ts` + campo `sistema` nos menus + testes → **2** migration 031, `sistemas.server.ts` (portão, cache), `no-store` para
-  pedidos com o cookie do admin + testes com banco → **3** tela `/admin/sistemas` (item de volta na barra, `Interruptor`) → **4** menus
-  obedecem (loader da raiz, `/api/eu` com `sistemasAdmin`, selo "Prévia") → **5** portões nas páginas e APIs, página fechada 404 + noindex,
-  faixa de prévia → **6** sitemap e home → **7** docs. Sem resposta às 6 perguntas, valem as recomendadas.
+- **SISTEMAS COM DOIS INTERRUPTORES (FEITO em 2026-12-07, pedido do dono): [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md).**
+  Fatias 1 a 7 no ar: catálogo `app/lib/sistemas.ts` (16 sistemas) → migration 031 + `app/server/sistemas/sistemas.server.ts` (leitura com cache de 30 s,
+  gravação com `admin_log`, portão `portaoSistema`/`exigirSistemaApi`) + `no-store` para pedidos com o cookie do admin → tela `/admin/sistemas` (de volta na
+  barra, componente `Interruptor`) → menus obedecem (loader da raiz, `/api/eu` com `sistemasAdmin`, selo "Prévia") → portões em todas as páginas e APIs
+  dos sistemas, página fechada 404 + noindex, faixa azul de prévia → sitemaps e home. Usar: ligar "Para mim" para ver; "Para todos" quando terminar.
+  **Falta:** conferir `/admin/sistemas` em 1440 e 390 px (claro e escuro) e o selo "Prévia" no menu depois de ligar "Para mim" num sistema; a tela
+  ainda não foi vista no navegador (só tipos, testes e o servidor local).
 
 - **News (notícias e artigos) APROVADO pelo dono em 2026-12-07.** Pronto: home (Artigos 2 colunas, cartões iguais), matéria (capa só atrás do título, sem anúncio extra, "Em alta" e "Leia também" de tamanho fixo), `/noticias` e `/artigos` (12 por página, cartões horizontais, "Categorias" em painel), categorias/tags/autores em grade sem lateral. Próximo: retomar o plano de paridade na **fatia 9 (figurinhas)**, uma tela por vez e só com o "ok" do dono. Anúncio "abaixo do rodapé": se for automático (âncora) do AdSense, desligar em Anúncios > Anúncios automáticos no painel do Google (não é bloco do site).
 - **VISUAL DO SITE ANTIGO (planejado em 2026-12-06, prioridade do dono): [plano-paridade-lovable.md](plano-paridade-lovable.md).** Uma fatia
@@ -487,8 +488,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Sistemas com dois interruptores ([plano-sistemas-interruptores.md](plano-sistemas-interruptores.md), 2026-12-07):** responder, se
-  quiser, as 6 perguntas do fim do plano (Blog segue para todos; Check-in ligado até o login "Todos"; sistema fechado dá 404 + noindex;
+- **Sistemas com dois interruptores ([plano-sistemas-interruptores.md](plano-sistemas-interruptores.md), 2026-12-07):** conferir no navegador e, se
+  quiser, mudar alguma das 6 respostas (aplicadas as recomendadas: Blog segue para todos; Check-in ligado até o login "Todos"; sistema fechado dá 404 + noindex;
   Editar perfil/Notificações fora do catálogo; sem prévia na home; dependências só avisam). Sem resposta, valem as recomendadas. Depois
   da fatia 3, conferir `/admin/sistemas` em 1440 e 390 px; depois da 4, ligar "Para mim" num sistema e ver o selo "Prévia" no menu.
 

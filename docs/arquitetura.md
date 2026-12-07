@@ -183,6 +183,10 @@ Tarefas previstas, vindas do site antigo, sem as dos recursos que saem:
 
 - **Páginas públicas (home, matérias, perfis):** cache curto em memória no servidor, de 60 s, para quem não está
   logado.
+- **Sistemas (`/admin/sistemas`):** a página pública nunca lê sessão por causa deles. O portão (`portaoSistema` nos loaders e actions, `exigirSistemaApi`
+  nas APIs) devolve na hora quando o sistema está "para todos"; só com o cookie `__ap_admin` ele confere a sessão do admin (sistema "só para mim"), e o
+  `server-app.js` marca todo pedido com esse cookie como `private, no-store`. A lista de abertos vem no loader da raiz (igual para todos); a prévia do
+  admin é desenhada no navegador pelo `/api/eu`.
 - **Quem está logado:** recebe `Cache-Control: private, no-store`. A CDN da Hostinger nunca guarda páginas com
   sessão.
 - **Arquivos com hash no nome e `/media`:** cache de 1 ano.

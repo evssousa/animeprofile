@@ -2,7 +2,15 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
-## 2026-12-07 (plano) — Sistemas com dois interruptores ("Para mim" e "Para todos")
+## 2026-12-07 — Sistemas com dois interruptores ("Para mim" e "Para todos"): feito
+
+**Feito em 2026-12-07** (fatias 1 a 7). O dono mandou seguir as recomendadas: Blog, Check-in e pacotes ficam ligados para todos; sistema fechado
+responde 404 + noindex; Editar perfil, Notificações e o sino ficam fora do catálogo; sem prévia na home; dependências só avisam. Detalhe de
+implementação: `proximoEstado` (regra do interruptor) mora em `app/lib/sistemas.ts` (puro, serve ao servidor e à tela); `useSistemas()` está em
+`UserMenu.tsx`, ao lado de `useViewer`, para evitar import circular; o 404 de sistema fechado sai com o cache público de 60 s do `server-app.js`
+(a mudança chega aos visitantes em até ~3 min), e só pedidos com o cookie do admin são `no-store`.
+
+Proposta original do plano:
 
 Detalhes em [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md). Pedido do dono: Sistemas de volta no `/admin`, com
 um interruptor para o admin (ver enquanto desenvolve) e outro para os demais. Propostas (o dono pode mudar pelas 6 perguntas):

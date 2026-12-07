@@ -15,7 +15,9 @@ describe("menu lateral no servidor (HTML público, igual para todos)", () => {
   it("itens de logado saem escondidos e sem link", async () => {
     const h = await html();
     for (const rota of ["feed", "missoes", "ranking", "quarto", "figurinhas", "admin"]) expect(h).not.toContain(`href="/${rota}"`);
-    for (const rotulo of ["Feed", "Missões", "Ranking", "Quarto Otaku", "Figurinhas", "Administração", "Equipe"]) expect(h).toContain(rotulo);
+    for (const rotulo of ["Quarto Otaku", "Figurinhas", "Administração", "Equipe"]) expect(h).toContain(rotulo);
+    // Sistemas desligados (Feed, Missões, Ranking: padrão do catálogo) nem saem no HTML (docs/plano-sistemas-interruptores.md)
+    for (const rotulo of ["Feed", "Missões", "Ranking"]) expect(h).not.toContain(rotulo);
     expect(h).toContain("hidden logado:block");
     expect(h).toContain("hidden equipe:block");
     expect(h).not.toContain("em breve");

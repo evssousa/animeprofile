@@ -81,6 +81,13 @@ Lista de partida, sem os detalhes de coluna. Cada área ganha o detalhe aqui qua
 | Avisos | `notifications`, `push_tokens`, `push_queue`, `email_queue` | 2–4 |
 | Sistema | `system_config`, `cron_jobs`, `cron_runs`, `ai_news_*` (configuração), `social_accounts`, `instagram_post_queue`, `content_reports`, `bug_reports` | 2–5 |
 
+## Sistemas (migration 031)
+
+Sem tabela nova: uma linha por sistema em `system_config` (`name = 'sistema.<id>'`, `value = {"admin":bool,"todos":bool}`), semeada com `INSERT IGNORE`
+com o que estava no ar em 2026-12-07 (Feed, Missões, Ranking, Mensagens, Loja, Premium e Indicações desligados). Linha apagada ou JSON ruim = padrão do
+catálogo (`app/lib/sistemas.ts`; um teste confere que catálogo e migration batem). Mudanças vão para `admin_log` (`action = 'sistema'`). Ver
+[plano-sistemas-interruptores.md](plano-sistemas-interruptores.md).
+
 ## Importação do site antigo (fase 6)
 
 1. O dono roda no SQL do Lovable as consultas de exportação, uma por tabela (JSON), e salva os arquivos na pasta
