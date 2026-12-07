@@ -3,7 +3,7 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
-import { limparCacheConfig, salvarConfig } from "~/server/economia/config.server";
+import { limparCacheConfig, mudancaGrande, salvarConfig, voltarValor, historicoConfig } from "~/server/economia/config.server";
 import { SaldoInsuficiente, extrato, operacao } from "~/server/economia/carteira.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
@@ -137,5 +137,16 @@ describe("carteira: operação única", () => {
     const r = await salvarConfig("admin", { "sorteio.peso_comum": 90 });
     expect(r.ok).toBe(false);
     expect(await n("SELECT value_int AS n FROM economy_config WHERE `key` = 'sorteio.peso_comum'")).toBe(60);
+  });
+
+  it("voltar desfaz uma mudança do histórico; mudança grande pede confirmação", async () => {
+    await salvarConfig("admin", { "checkin.base_coins": 80 });
+    const h = (await historicoConfig(5)).find((x) => x.key === "checkin.base_coins" && x.new_value === 80)!;
+    expect(await voltarValor("admin", h.id)).toEqual({ ok: true, mudou: 1 });
+    expect(await n("SELECT value_int AS n FROM economy_config WHERE `key` = 'checkin.base_coins'")).toBe(50);
+    expect(mudancaGrande(50, 150)).toBe(true);
+    expect(mudancaGrande(50, 0)).toBe(true);
+    expect(mudancaGrande(50, 16)).toBe(true);
+    expect(mudancaGrande(50, 60)).toBe(false);
   });
 });

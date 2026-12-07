@@ -8,7 +8,7 @@ describe("barra lateral do painel", () => {
     expect(ADMIN_NAV.map((g) => g.label)).toEqual(["Visão geral", "Conteúdo", "Comunidade", "Economia", "Sistema"]);
     expect(new Set(todos.map((i) => i.href)).size).toBe(todos.length);
     expect(todos.every((i) => i.href === "/admin" || i.href.startsWith("/admin/"))).toBe(true);
-    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Artigos com IA", "Quizzes", "Categorias e tags", "Usuários", "Denúncias", "Blog dos usuários", "Quarto otaku", "Segurança", "E-mails", "Agendamentos", "Importação"]);
+    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Artigos com IA", "Quizzes", "Categorias e tags", "Usuários", "Denúncias", "Blog dos usuários", "Quarto otaku", "Custos", "Segurança", "E-mails", "Agendamentos", "Importação"]);
     expect(todos).toHaveLength(21);
   });
 
@@ -39,10 +39,10 @@ describe("barra lateral do painel", () => {
 });
 
 describe("seção em construção e contadores", () => {
-  it("separa os itens que ainda não existem e some com o grupo Economia dos prontos", () => {
+  it("separa os itens que ainda não existem e o grupo Economia só mostra o que já existe", () => {
     const { prontos, construcao } = separarEmConstrucao(adminNavVisivel(["admin"]));
-    expect(construcao.map((i) => i.label)).toEqual(["Figurinhas", "Níveis", "Custos", "Molduras", "Emblemas", "Receita"]);
-    expect(prontos.map((g) => g.label)).not.toContain("Economia");
+    expect(construcao.map((i) => i.label)).toEqual(["Figurinhas", "Níveis", "Molduras", "Emblemas", "Receita"]);
+    expect(prontos.find((g) => g.label === "Economia")?.items.map((i) => i.label)).toEqual(["Custos"]);
   });
   it("formata o contador (99+ acima de 99)", () => {
     expect(formatarContador(7)).toBe("7");

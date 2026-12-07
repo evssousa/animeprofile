@@ -42,8 +42,18 @@ export async function salvarConfig(adminId: string, novas: Config): Promise<Resu
 }
 
 export async function historicoConfig(limite = 50) {
-  return query<{ key: string; old_value: number | null; new_value: number; admin_id: string | null; created_at: string }>(
-    "SELECT `key`, old_value, new_value, admin_id, created_at FROM economy_config_log ORDER BY id DESC LIMIT ?",
+  return query<{ id: number; key: string; old_value: number | null; new_value: number; admin_id: string | null; created_at: string }>(
+    "SELECT id, `key`, old_value, new_value, admin_id, created_at FROM economy_config_log ORDER BY id DESC LIMIT ?",
     [limite],
   );
 }
+
+/** Desfaz uma mudança do histórico (volta a chave ao valor antigo), passando pela mesma validação do painel. */
+export async function voltarValor(adminId: string, logId: number): Promise<ResultadoSalvar> {
+  const [l] = await query<{ key: string; old_value: number | null }>("SELECT `key`, old_value FROM economy_config_log WHERE id = ?", [logId]);
+  if (!l || l.old_value === null) return { ok: false, erros: ["Essa mudança não pode ser desfeita."] };
+  return salvarConfig(adminId, { [l.key]: Number(l.old_value) });
+}
+
+/** Mudança "grande" (3× maior, 3× menor ou zerar) que pede confirmação no painel. */
+export const mudancaGrande = (antes: number, depois: number) => (antes > 0 && depois === 0) || (antes > 0 && (depois >= antes * 3 || depois * 3 <= antes));
