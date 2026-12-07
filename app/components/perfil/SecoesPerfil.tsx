@@ -1,7 +1,8 @@
 // Cartões do perfil, no estilo do site antigo: título com ícone colorido, "Ver tudo ›" e cantos de 16 px.
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { Album, Check, ChevronRight, Crown, PenSquare, type LucideIcon } from "lucide-react";
+import { Album, CalendarDays, Check, ChevronRight, Crown, MapPin, PenSquare, Sparkles, type LucideIcon } from "lucide-react";
+import { RARITY_STYLE, type Rarity } from "~/lib/stickers";
 import type { BlogCardData } from "~/lib/blog";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
 
@@ -130,6 +131,65 @@ export function AnimesFavoritos({ animes, nome }: { animes: PerfilPublico["anime
           </ul>
         </>
       )}
+    </Cartao>
+  );
+}
+
+/** Resumo do álbum (como no antigo): quantas figurinhas de quantas, a barra e as mais raras. */
+export function AlbunsResumo({ figurinhas, vitrine, dono, verTudo }: { figurinhas: PerfilPublico["figurinhas"]; vitrine: PerfilPublico["vitrine"]; dono: boolean; verTudo: () => void }) {
+  const pct = figurinhas.catalogo > 0 ? Math.min(100, Math.round((figurinhas.total / figurinhas.catalogo) * 100)) : 0;
+  return (
+    <Cartao titulo="Álbuns" icone={Album} verTudo={figurinhas.total > 0 ? verTudo : undefined}>
+      {figurinhas.total === 0 ? (
+        <>
+          <p className="text-ink-soft">Ainda sem figurinhas por aqui.</p>
+          {dono && <Link to="/figurinhas" className="mt-3 inline-flex h-11 items-center rounded-full bg-brand px-5 text-[0.9rem] font-bold text-brand-ink">Abrir meu primeiro pacote</Link>}
+        </>
+      ) : (
+        <>
+          <div className="flex items-baseline justify-between text-[0.9rem]">
+            <p><b className="tabular-nums">{fmt.format(figurinhas.total)}</b> de <span className="tabular-nums">{fmt.format(figurinhas.catalogo)}</span> figurinhas</p>
+            <span className="font-bold text-brand tabular-nums dark:text-glow">{pct}%</span>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label="Álbum completo" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+            <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+          </div>
+          {vitrine.length > 0 && (
+            <>
+              <p className="mt-5 mb-2 text-[0.72rem] font-bold tracking-[0.12em] text-ink-soft uppercase">Mais raras</p>
+              <ul className="grid grid-cols-3 gap-2">
+                {vitrine.map((f) => {
+                  const st = RARITY_STYLE[(f.raridade in RARITY_STYLE ? f.raridade : "comum") as Rarity];
+                  const img = f.thumb ? <img src={f.thumb} alt={f.nome} loading="lazy" className="aspect-[3/4] w-full object-cover" /> : <span className="grid aspect-[3/4] place-items-center bg-night text-xl font-extrabold text-white/60" aria-label={f.nome}>{f.nome[0]}</span>;
+                  const cls = `block overflow-hidden rounded-lg border-2 bg-night hover:brightness-110 ${st.border} ${st.glow}`;
+                  return <li key={f.id}>{f.albumSlug ? <Link to={`/figurinhas/${f.albumSlug}`} title={f.nome} className={cls}>{img}</Link> : <span className={cls}>{img}</span>}</li>;
+                })}
+              </ul>
+            </>
+          )}
+        </>
+      )}
+    </Cartao>
+  );
+}
+
+const IMG_MD = /!\[[^\]]*\]\(((?:https:\/\/|\/media\/)[^)\s]+)\)/;
+
+/** "Sobre mim": texto longo do perfil (importado). Mostra a primeira imagem como faixa e o resto como texto simples. */
+export function SobreMim({ sobre, local, desde }: { sobre: string | null; local: string | null; desde: string }) {
+  if (!sobre && !local) return null;
+  const imagem = sobre?.match(IMG_MD)?.[1] ?? null;
+  const texto = (sobre ?? "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/(\*\*|__)/g, "").replace(/^#+\s*/gm, "").trim();
+  const mes = new Intl.DateTimeFormat("pt-BR", { month: "short", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${desde.replace(" ", "T")}Z`));
+  const chip = "inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[0.8rem] font-semibold";
+  return (
+    <Cartao titulo="Sobre mim" icone={Sparkles}>
+      {imagem && <img src={imagem} alt="" loading="lazy" className="mb-4 max-h-[420px] w-full rounded-xl object-cover" />}
+      {texto && <p className="text-[0.95rem] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">{texto}</p>}
+      <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+        <span className={chip}><CalendarDays className="size-3.5 text-ink-soft" aria-hidden /> Membro desde {mes}</span>
+        {local && <span className={chip}><MapPin className="size-3.5 text-ink-soft" aria-hidden /> {local}</span>}
+      </div>
     </Cartao>
   );
 }

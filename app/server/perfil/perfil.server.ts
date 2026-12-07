@@ -16,6 +16,9 @@ export type PerfilPublico = {
   username: string;
   nome: string;
   bio: string | null;
+  /** "Sobre mim" (texto longo do perfil, importado do site antigo). */
+  sobre: string | null;
+  local: string | null;
   avatar: string | null;
   capa: string | null;
   desde: string;
@@ -23,7 +26,7 @@ export type PerfilPublico = {
   premium: boolean;
   seguidores: number;
   seguindo: number;
-  figurinhas: { total: number; albuns: { slug: string; nome: string; tem: number; total: number; capa: string | null }[] };
+  figurinhas: { total: number; catalogo: number; albuns: { slug: string; nome: string; tem: number; total: number; capa: string | null }[] };
   /** Até 6: as fixadas pelo dono e, se faltar, as mais raras. */
   vitrine: { id: string; nome: string; raridade: string; thumb: string | null; albumSlug: string | null; estrelas: number; fixada: boolean }[];
   /** Animes favoritos importados (só leitura). `link` só quando a rota /animes/:id aceita o id. */
@@ -33,8 +36,8 @@ export type PerfilPublico = {
 };
 
 export async function perfilPublico(username: string): Promise<PerfilPublico | null> {
-  const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
-    `SELECT p.id, p.username, p.display_name, p.bio, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, a.face_url, w.level, w.xp, w.premium_until
+  const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; personal_bio: string | null; location: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
+    `SELECT p.id, p.username, p.display_name, p.bio, p.personal_bio, p.location, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, a.face_url, w.level, w.xp, w.premium_until
        FROM profiles p JOIN users u ON u.id = p.id LEFT JOIN avatars a ON a.user_id = p.id LEFT JOIN wallets w ON w.user_id = p.id
       WHERE p.username = ? LIMIT 1`,
     [username],
@@ -47,7 +50,7 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     "SELECT (SELECT COUNT(*) FROM user_follows WHERE following_id = ?) AS seguidores, (SELECT COUNT(*) FROM user_follows WHERE follower_id = ?) AS seguindo",
     [p.id, p.id],
   );
-  const [albuns, [tot], candidatas, animes] = await Promise.all([
+  const [albuns, [tot], candidatas, animes, [cat]] = await Promise.all([
     query<{ slug: string; name: string; cover_url: string | null; tem: number; total: number }>(
       `SELECT a.slug, a.name, a.cover_url, COUNT(DISTINCT us.sticker_id) AS tem, (SELECT COUNT(*) FROM sticker_catalog c2 WHERE c2.album_id = a.id AND c2.active = 1) AS total
          FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id JOIN sticker_albums a ON a.id = c.album_id
@@ -66,6 +69,7 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
       "SELECT anime_id, title, cover_image, pinned_position FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT 8",
       [p.id],
     ).catch(() => []),
+    query<{ n: number }>("SELECT COUNT(*) n FROM sticker_catalog WHERE active = 1"),
   ]);
   const vitrine = ordenarVitrine(candidatas.map((c) => ({ ...c, favorite: !!c.favorite, stars: Number(c.stars), obtidaEm: String(c.first_obtained_at) })));
   return {
@@ -73,6 +77,8 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     username: p.username,
     nome: p.display_name?.trim() || p.username,
     bio: p.bio,
+    sobre: p.personal_bio?.trim() || null,
+    local: p.location?.trim() || null,
     avatar: p.avatar_url ?? p.face_url,
     capa: p.cover_url,
     desde: p.created_at,
@@ -80,7 +86,7 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     premium: !!p.premium_until && Date.parse(p.premium_until.replace(" ", "T") + "Z") > Date.now(),
     seguidores: Number(soc?.seguidores ?? 0),
     seguindo: Number(soc?.seguindo ?? 0),
-    figurinhas: { total: Number(tot?.total ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total), capa: a.cover_url })) },
+    figurinhas: { total: Number(tot?.total ?? 0), catalogo: Number(cat?.n ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total), capa: a.cover_url })) },
     vitrine: vitrine.map((v) => ({ id: v.id, nome: v.name?.trim() || "Figurinha", raridade: v.rarity, thumb: v.thumb_url, albumSlug: v.slug, estrelas: v.stars, fixada: v.favorite })),
     animes: animes.map((a) => ({ id: Number(a.anime_id), titulo: a.title, capa: a.cover_image, posicao: a.pinned_position == null ? null : Number(a.pinned_position), link: `/animes/${a.anime_id}` })),
     quarto: null,

@@ -88,3 +88,14 @@ describe("fixarFigurinha", () => {
     expect(Number(n.n)).toBe(6);
   });
 });
+
+describe("perfilPublico: sobre mim e catálogo", () => {
+  it("traz o texto longo, o local e o total do catálogo ativo", async () => {
+    const id = await conta("gabi");
+    await exec("UPDATE profiles SET personal_bio = ' Oi! ', location = 'Fortaleza' WHERE id = ?", [id]);
+    const p = (await perfilPublico("gabi"))!;
+    expect(p.sobre).toBe("Oi!");
+    expect(p.local).toBe("Fortaleza");
+    expect(p.figurinhas.catalogo).toBe(8);
+  });
+});

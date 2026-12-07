@@ -1,75 +1,78 @@
-// Cabeçalho do perfil: capa (com a figurinha em destaque), foto com o selo de nível, nome, bio e números públicos.
+// Cabeçalho do perfil (como no site antigo): capa com a figurinha favorita no canto, foto grande com o selo de nível e, em telas
+// largas, nome e @ sobre a capa; bio e números logo abaixo.
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { Crown } from "lucide-react";
+import { Crown, Heart } from "lucide-react";
 import { Img } from "~/components/stickers";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
 import { BotaoCompartilhar } from "./BotaoCompartilhar";
 
-const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "short", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
+const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
 const fmt = new Intl.NumberFormat("pt-BR");
 
 export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa }: { p: PerfilPublico; totalPosts: number; acoesDono?: ReactNode; sobreCapa?: ReactNode }) {
   const destaque = p.vitrine[0];
   const numeros: { rotulo: string; valor: number; href?: string }[] = [
-    { rotulo: "Seguidores", valor: p.seguidores },
-    { rotulo: "Seguindo", valor: p.seguindo },
-    { rotulo: "Figurinhas", valor: p.figurinhas.total, href: p.figurinhas.total > 0 ? "#colecao" : undefined },
-    { rotulo: "Posts", valor: totalPosts, href: totalPosts > 0 ? `/blog/u/${p.username}` : undefined },
+    { rotulo: "seguidores", valor: p.seguidores },
+    { rotulo: "seguindo", valor: p.seguindo },
+    { rotulo: "figurinhas", valor: p.figurinhas.total, href: p.figurinhas.total > 0 ? "#colecao" : undefined },
+    { rotulo: "posts", valor: totalPosts, href: totalPosts > 0 ? `/blog/u/${p.username}` : undefined },
   ];
   return (
     <header className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className={`relative h-40 overflow-hidden sm:h-48 ${p.capa ? "bg-sunken" : "bg-night bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklab,var(--brand)_35%,transparent),transparent)]"}`}>
         {p.capa && <img src={p.capa} alt="" className="size-full object-cover" />}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 via-black/25 to-transparent" aria-hidden />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/30 to-transparent" aria-hidden />
         {destaque && (
-          <div className="absolute top-3 right-4 hidden w-[96px] overflow-hidden rounded-xl border-2 border-white/30 shadow-[0_8px_24px_rgba(0,0,0,.55)] md:block lg:w-[112px]" title={`Em destaque: ${destaque.nome}`}>
-            <Img src={destaque.thumb} name={destaque.nome} className="aspect-[3/4] w-full" />
+          <div className="absolute top-3 right-3 hidden w-[92px] sm:block lg:right-5 lg:w-[108px]">
+            <div className="overflow-hidden rounded-xl border-2 border-white/30 shadow-[0_8px_24px_rgba(0,0,0,.55)]" title={destaque.nome}>
+              <Img src={destaque.thumb} name={destaque.nome} className="aspect-[3/4] w-full" />
+            </div>
+            <span className="absolute inset-x-1 -bottom-2 inline-flex items-center justify-center gap-1 rounded-full bg-black/85 px-1.5 py-1 text-[0.6rem] font-extrabold tracking-wide whitespace-nowrap text-white uppercase">
+              <Heart className="size-2.5 fill-brand text-brand" aria-hidden /> {destaque.fixada ? "Figurinha favorita" : "Em destaque"}
+            </span>
           </div>
         )}
         {sobreCapa}
       </div>
-      <div className="relative -mt-14 flex flex-col gap-4 px-4 sm:-mt-16 sm:flex-row sm:items-end sm:gap-6 sm:px-6 lg:px-8">
+      <div className="relative -mt-14 flex flex-col gap-3 px-4 pb-6 sm:-mt-16 sm:px-6 lg:flex-row lg:items-start lg:gap-6 lg:px-8">
         <div className="relative shrink-0 self-start">
           <div className="size-[104px] overflow-hidden rounded-full bg-brand shadow-lg ring-4 ring-surface sm:size-32">
-            {p.avatar ? <img src={p.avatar} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-[2.4rem] font-extrabold text-brand-ink">{p.nome[0]?.toUpperCase()}</span>}
+            {p.avatar ? <img src={p.avatar} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-[2.6rem] font-extrabold text-brand-ink">{p.nome[0]?.toUpperCase()}</span>}
           </div>
           <span className="absolute -right-1 -bottom-1 rounded-full bg-brand px-2.5 py-1 text-[0.75rem] font-bold text-brand-ink shadow-md ring-2 ring-surface">Nv. {p.nivel}</span>
         </div>
-        <div className="min-w-0 flex-1 pb-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.25rem]">{p.nome}</h1>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2 lg:drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
+            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">{p.nome}</h1>
             {p.premium && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn">
+              <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn lg:drop-shadow-none">
                 <Crown className="size-3.5" aria-hidden /> Premium
               </span>
             )}
           </div>
-          <p className="text-[0.9rem] text-ink-soft">@{p.username} · Membro desde {mesAno(p.desde)}</p>
-          {p.bio && <p className="mt-2 line-clamp-3 max-w-2xl text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere]">{p.bio}</p>}
+          <p className="text-[0.9rem] text-ink-soft lg:text-white/85 lg:drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]">@{p.username} · entrou em {mesAno(p.desde)}</p>
+          {p.bio && <p className="mt-3 max-w-2xl text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-5">{p.bio}</p>}
+          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] lg:mt-4">
+            {numeros.map((n) => {
+              const c = (
+                <>
+                  <dd className="inline font-bold tabular-nums">{fmt.format(n.valor)}</dd> <dt className="inline text-ink-soft">{n.rotulo}</dt>
+                </>
+              );
+              return (
+                <div key={n.rotulo}>
+                  {n.href ? n.href.startsWith("#") ? <a href={n.href} className="hover:text-brand">{c}</a> : <Link to={n.href} className="hover:text-brand">{c}</Link> : c}
+                </div>
+              );
+            })}
+          </dl>
         </div>
-        <div className="flex items-center gap-2 sm:self-end">
+        <div className="flex items-center gap-2 lg:self-end">
           <BotaoCompartilhar titulo={`${p.nome} no Anime Profile`} />
           {acoesDono}
         </div>
       </div>
-      <dl className="mt-4 grid grid-cols-4 gap-2 px-4 pb-6 sm:flex sm:gap-8 sm:px-6 lg:px-8">
-        {numeros.map((n) => {
-          const conteudo = (
-            <>
-              <dt className="text-[0.75rem] text-ink-soft">{n.rotulo}</dt>
-              <dd className="text-[1.15rem] font-extrabold tabular-nums sm:text-[1.3rem]">{fmt.format(n.valor)}</dd>
-            </>
-          );
-          return n.href ? (
-            <div key={n.rotulo} className="flex flex-col">
-              {n.href.startsWith("#") ? <a href={n.href} className="flex flex-col-reverse hover:text-brand">{conteudo}</a> : <Link to={n.href} className="flex flex-col-reverse hover:text-brand">{conteudo}</Link>}
-            </div>
-          ) : (
-            <div key={n.rotulo} className="flex flex-col-reverse">{conteudo}</div>
-          );
-        })}
-      </dl>
     </header>
   );
 }

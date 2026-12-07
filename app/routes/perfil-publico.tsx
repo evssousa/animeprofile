@@ -7,7 +7,7 @@ import { useViewer } from "~/components/layout/UserMenu";
 import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { FaixaDono } from "~/components/perfil/FaixaDono";
 import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
-import { AnimesFavoritos, BlogRecente, Colecao } from "~/components/perfil/SecoesPerfil";
+import { AlbunsResumo, AnimesFavoritos, BlogRecente, Colecao, SobreMim } from "~/components/perfil/SecoesPerfil";
 import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
@@ -73,12 +73,12 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
               <AnimesFavoritos animes={p.animes} nome={p.nome} />
-              <VitrineFigurinhas itens={p.vitrine} />
-              {p.animes.length === 0 && p.vitrine.length === 0 && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
+              <SobreMim sobre={p.sobre} local={p.local} desde={p.desde} />
+              {p.animes.length === 0 && !p.sobre && !p.local && <VitrineFigurinhas itens={p.vitrine} />}
             </div>
             <div className="space-y-6">
-              <Colecao figurinhas={p.figurinhas} dono={dono} resumo verTudo={() => setAba("album")} />
-              {(p.animes.length > 0 || p.vitrine.length > 0) && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
+              <AlbunsResumo figurinhas={p.figurinhas} vitrine={p.vitrine} dono={dono} verTudo={() => setAba("album")} />
+              <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />
             </div>
           </div>
         )}
