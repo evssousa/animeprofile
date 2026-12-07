@@ -31,12 +31,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { EQUIPE, type Papel } from "./papeis";
+import type { SistemaId } from "./sistemas";
 
 /** `soon`: a página ainda é a "volta em breve" das contas (só serve de dado para os testes; o menu não mostra selo). */
 /** `also`: outros prefixos que mantêm o item ativo (ex.: News fica ativo em /noticias e em /artigos). */
 /** `auth`: só aparece para quem está logado. O HTML é igual para todos (cache da CDN): o CSS (`data-logado`) mostra, e o link só vira link no navegador de quem está logado. */
 /** `papeis`: além de logado, exige algum destes papéis (o admin vê tudo). */
-export type NavItem = { label: string; to: string; icon: LucideIcon; soon?: true; also?: string[]; auth?: true; papeis?: Papel[] };
+export type NavItem = { label: string; to: string; icon: LucideIcon; soon?: true; also?: string[]; auth?: true; papeis?: Papel[]; sistema?: SistemaId };
 export type NavGroup = { label: string; items: NavItem[] };
 
 export const NAV: NavGroup[] = [
@@ -46,29 +47,29 @@ export const NAV: NavGroup[] = [
       { label: "Início", to: "/", icon: Home },
       { label: "News", to: "/noticias", icon: Newspaper, also: ["/artigos"] },
       { label: "Animes", to: "/animes", icon: Tv },
-      { label: "Otaku TV", to: "/otaku-tv", icon: MonitorPlay },
-      { label: "Quiz", to: "/quiz", icon: Puzzle },
+      { label: "Otaku TV", to: "/otaku-tv", icon: MonitorPlay, sistema: "otaku-tv" },
+      { label: "Quiz", to: "/quiz", icon: Puzzle, sistema: "quiz" },
     ],
   },
   {
     label: "Comunidade",
     items: [
-      { label: "Feed", to: "/feed", icon: MessagesSquare, soon: true, auth: true },
-      { label: "Blog", to: "/blog", icon: PenSquare },
+      { label: "Feed", to: "/feed", icon: MessagesSquare, soon: true, auth: true, sistema: "feed" },
+      { label: "Blog", to: "/blog", icon: PenSquare, sistema: "blog" },
     ],
   },
   {
     label: "Coleção",
     items: [
-      { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true },
-      { label: "Quarto Otaku", to: "/quarto", icon: Sofa, auth: true },
+      { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true, sistema: "figurinhas" },
+      { label: "Quarto Otaku", to: "/quarto", icon: Sofa, auth: true, sistema: "quarto" },
     ],
   },
   {
     label: "Recompensas",
     items: [
-      { label: "Missões", to: "/missoes", icon: Award, soon: true, auth: true },
-      { label: "Ranking", to: "/ranking", icon: Trophy, soon: true, auth: true },
+      { label: "Missões", to: "/missoes", icon: Award, soon: true, auth: true, sistema: "missoes" },
+      { label: "Ranking", to: "/ranking", icon: Trophy, soon: true, auth: true, sistema: "ranking" },
     ],
   },
   {
@@ -78,43 +79,43 @@ export const NAV: NavGroup[] = [
 ];
 
 /** Barra inferior do celular (abaixo de 1024 px). "Menu" abre a gaveta; quando as contas voltarem, Quiz dá lugar a Perfil. */
-export const BOTTOM_NAV: { label: string; to: string; icon: LucideIcon; also?: string[] }[] = [
+export const BOTTOM_NAV: { label: string; to: string; icon: LucideIcon; also?: string[]; sistema?: SistemaId }[] = [
   { label: "Início", to: "/", icon: Home },
   { label: "News", to: "/noticias", icon: Newspaper, also: ["/artigos"] },
   { label: "Animes", to: "/animes", icon: Tv },
-  { label: "Quiz", to: "/quiz", icon: Puzzle },
+  { label: "Quiz", to: "/quiz", icon: Puzzle, sistema: "quiz" },
 ];
 
 /** Atalhos no alto da gaveta do celular (abaixo de 1024 px): o que não cabe na barra de baixo. Saem dos grupos da gaveta para não repetir. */
-export const MENU_ATALHOS: { label: string; to: string; icon: LucideIcon; auth?: true; also?: string[] }[] = [
-  { label: "Otaku TV", to: "/otaku-tv", icon: MonitorPlay },
-  { label: "Blog", to: "/blog", icon: PenSquare },
+export const MENU_ATALHOS: { label: string; to: string; icon: LucideIcon; auth?: true; also?: string[]; sistema?: SistemaId }[] = [
+  { label: "Otaku TV", to: "/otaku-tv", icon: MonitorPlay, sistema: "otaku-tv" },
+  { label: "Blog", to: "/blog", icon: PenSquare, sistema: "blog" },
   { label: "Calendário", to: "/animes/calendario", icon: CalendarDays },
-  { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true },
+  { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true, sistema: "figurinhas" },
 ];
 
 /** Menus extras do topo (ao lado do logo, a partir de `lg`). O menu principal fica na lateral esquerda. */
 export const HEADER_LINKS: { label: string; to: string; badge?: string; external?: boolean }[] = [];
 
 /** Ações do topo de quem está logado, na ordem do site antigo (Check-in, Mensagens, Notificações). Saldos e nível voltam com a economia. */
-export const HEADER_ACOES: { id: "checkin" | "mensagens" | "notificacoes"; label: string; icon: LucideIcon; to?: string }[] = [
-  { id: "checkin", label: "Check-in do dia", icon: CalendarCheck, to: "/check-in" },
-  { id: "mensagens", label: "Mensagens", icon: MessageCircle, to: "/mensagens" },
+export const HEADER_ACOES: { id: "checkin" | "mensagens" | "notificacoes"; label: string; icon: LucideIcon; to?: string; sistema?: SistemaId }[] = [
+  { id: "checkin", label: "Check-in do dia", icon: CalendarCheck, to: "/check-in", sistema: "checkin" },
+  { id: "mensagens", label: "Mensagens", icon: MessageCircle, to: "/mensagens", sistema: "mensagens" },
   { id: "notificacoes", label: "Notificações", icon: Bell },
 ];
 
 /** Menu do usuário (dropdown do topo e gaveta), em blocos com título. "Sair" fica fixo no fim. Os destinos que ainda não existem levam à página "volta em breve" das contas. */
-export type UserMenuItem = { label: string; to: string; icon: LucideIcon; papeis?: Papel[] };
+export type UserMenuItem = { label: string; to: string; icon: LucideIcon; papeis?: Papel[]; sistema?: SistemaId };
 export type UserMenuBloco = { titulo?: string; itens: UserMenuItem[] };
 export const USER_MENU: UserMenuBloco[] = [
   { itens: [{ label: "Administração", to: "/admin", icon: LayoutDashboard, papeis: EQUIPE }] },
   {
     titulo: "Seu espaço",
     itens: [
-      { label: "Meu perfil", to: "/perfil", icon: User },
-      { label: "Meu avatar", to: "/quarto/avatar", icon: Shirt },
-      { label: "Meu blog", to: "/blog/dashboard", icon: PenSquare },
-      { label: "Salvos", to: "/salvos", icon: Bookmark },
+      { label: "Meu perfil", to: "/perfil", icon: User, sistema: "perfil" },
+      { label: "Meu avatar", to: "/quarto/avatar", icon: Shirt, sistema: "quarto" },
+      { label: "Meu blog", to: "/blog/dashboard", icon: PenSquare, sistema: "blog" },
+      { label: "Salvos", to: "/salvos", icon: Bookmark, sistema: "salvos" },
     ],
   },
   {
@@ -128,13 +129,13 @@ export const USER_MENU: UserMenuBloco[] = [
   {
     titulo: "Loja",
     itens: [
-      { label: "Loja", to: "/loja", icon: ShoppingBag },
-      { label: "Premium", to: "/premium", icon: Crown },
-      { label: "Pagamentos", to: "/pagamentos", icon: Receipt },
-      { label: "Indicações", to: "/indicacoes", icon: Gift },
+      { label: "Loja", to: "/loja", icon: ShoppingBag, sistema: "loja" },
+      { label: "Premium", to: "/premium", icon: Crown, sistema: "premium" },
+      { label: "Pagamentos", to: "/pagamentos", icon: Receipt, sistema: "loja" },
+      { label: "Indicações", to: "/indicacoes", icon: Gift, sistema: "indicacoes" },
     ],
   },
-  { itens: [{ label: "Reportar um problema", to: "/contato", icon: Bug }] },
+  { itens: [{ label: "Reportar um problema", to: "/contato", icon: Bug, sistema: "reportar" }] },
 ];
 export const USER_MENU_ITENS: UserMenuItem[] = USER_MENU.flatMap((b) => b.itens);
 
@@ -145,16 +146,16 @@ export const FOOTER_LINKS: NavGroup[] = [
       { label: "Notícias", to: "/noticias", icon: Newspaper },
       { label: "Artigos", to: "/artigos", icon: BookOpen },
       { label: "Animes", to: "/animes", icon: Tv },
-      { label: "Quiz", to: "/quiz", icon: Puzzle },
+      { label: "Quiz", to: "/quiz", icon: Puzzle, sistema: "quiz" },
     ],
   },
   {
     label: "Comunidade",
     items: [
-      { label: "Feed", to: "/feed", icon: MessagesSquare, auth: true },
-      { label: "Blog", to: "/blog", icon: PenSquare },
-      { label: "Ranking", to: "/ranking", icon: Trophy, auth: true },
-      { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true },
+      { label: "Feed", to: "/feed", icon: MessagesSquare, auth: true, sistema: "feed" },
+      { label: "Blog", to: "/blog", icon: PenSquare, sistema: "blog" },
+      { label: "Ranking", to: "/ranking", icon: Trophy, auth: true, sistema: "ranking" },
+      { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true, sistema: "figurinhas" },
     ],
   },
 ];

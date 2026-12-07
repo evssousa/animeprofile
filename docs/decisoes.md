@@ -2,6 +2,23 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-07 (plano) — Sistemas com dois interruptores ("Para mim" e "Para todos")
+
+Detalhes em [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md). Pedido do dono: Sistemas de volta no `/admin`, com
+um interruptor para o admin (ver enquanto desenvolve) e outro para os demais. Propostas (o dono pode mudar pelas 6 perguntas):
+- **Estado em `system_config`, uma linha `sistema.<id>` por sistema** (migration 031 só semeia). **Por quê:** tabela e padrão já existem
+  (`contas.abertura`); gravação atômica e `updated_at` por sistema; quem mudou e quando vai para o `admin_log`.
+- **Catálogo único `app/lib/sistemas.ts`** (16 sistemas: rotas, arquivos com portão, sitemaps, dependências, padrão); menus marcam
+  `sistema` e um teste confere tudo contra o catálogo e a migration. **Por quê:** menus, páginas, painel e SEO lendo do mesmo lugar.
+- **"Para todos" inclui o admin** (efetivo do admin = admin OU todos). **Por quê:** não faz sentido o admin não ver o que todos veem.
+- **Independente da chave do login**, que continua em `/admin/users`. **Por quê:** sistema diz o que existe; a chave diz quem tem sessão.
+- **Desligado = some do menu, página 404 + noindex com "volta em breve", APIs 404, fora do sitemap e da home.** **Por quê:** proteção no
+  servidor e nada de casca vazia no Google.
+- **Cache intacto:** a lista pública vem no loader da raiz (igual para todos); a prévia do admin é desenhada no navegador pelo `/api/eu`;
+  a página só lê a sessão com o cookie `__ap_admin`, e o `server-app.js` marca esses pedidos como `private, no-store`.
+- **Estado inicial = o que está no ar hoje**; recursos que não existem (Feed, Missões, Ranking, Mensagens, Loja, Premium, Indicações)
+  saem do menu. **Por quê:** deploy seguro; o dono liga aos poucos. Revê a pergunta 5 de 06/12 ("manter no menu com 'volta em breve'").
+
 ## 2026-12-06 (plano) — Paridade visual com o site antigo (Lovable)
 
 Detalhes em [plano-paridade-lovable.md](plano-paridade-lovable.md). O dono achou o layout novo bem pior que o do antigo e mandou

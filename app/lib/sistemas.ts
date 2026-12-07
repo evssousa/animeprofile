@@ -1,0 +1,148 @@
+// Catálogo único dos "sistemas" do site (docs/plano-sistemas-interruptores.md). Menus, rotas, APIs, sitemaps, home e a tela
+// /admin/sistemas leem daqui. Sem nada de servidor: pode ir para o navegador.
+// Cada sistema tem 2 interruptores guardados separados: `admin` (só o admin vê, a "prévia") e `todos` (visitantes e contas).
+import {
+  Award,
+  Bookmark,
+  Bug,
+  CalendarCheck,
+  Crown,
+  Gift,
+  MessageCircle,
+  MessagesSquare,
+  MonitorPlay,
+  PenSquare,
+  Puzzle,
+  ShoppingBag,
+  Sofa,
+  Sparkles,
+  Trophy,
+  User,
+  type LucideIcon,
+} from "lucide-react";
+
+export const SISTEMA_IDS = [
+  "quiz", "otaku-tv", "feed", "blog", "figurinhas", "quarto", "missoes", "ranking",
+  "mensagens", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar",
+] as const;
+export type SistemaId = (typeof SISTEMA_IDS)[number];
+export type EstadoSistema = { admin: boolean; todos: boolean };
+export const GRUPOS_SISTEMA = ["Descobrir", "Comunidade", "Coleção", "Recompensas", "Seu espaço", "Loja"] as const;
+export type GrupoSistema = (typeof GRUPOS_SISTEMA)[number];
+
+export type Sistema = {
+  id: SistemaId;
+  nome: string;
+  icone: LucideIcon;
+  grupo: GrupoSistema;
+  desc: string;
+  /** "parte" = leitura pública, escrita com conta. */
+  conta: "nao" | "parte" | "sim";
+  /** Prefixos de página e de API (casam por segmento, sem /admin e sem ".data"). */
+  rotas: string[];
+  /** Arquivos de rota (relativos a app/) que precisam chamar o portão; um teste confere. */
+  arquivos: string[];
+  /** Sitemaps que somem junto (ex.: "/sitemap-quiz.xml"). */
+  sitemaps?: string[];
+  /** Entradas do sitemap-static que somem junto. */
+  fixas?: string[];
+  requer?: SistemaId[];
+  /** false = a tela ainda não existe (cai em "volta em breve"). */
+  telaExiste: boolean;
+  /** Estado inicial = o que estava no ar em 2026-12-07 (igual à migration 031; um teste confere). */
+  padrao: EstadoSistema;
+};
+
+const LIGADO: EstadoSistema = { admin: true, todos: true };
+const DESLIGADO: EstadoSistema = { admin: false, todos: false };
+
+export const SISTEMAS: Sistema[] = [
+  { id: "quiz", nome: "Quiz", icone: Puzzle, grupo: "Descobrir", desc: "Quizzes de personalidade e de conhecimento.", conta: "nao",
+    rotas: ["/quiz"], arquivos: ["routes/quiz-list.tsx", "routes/quiz.tsx"], sitemaps: ["/sitemap-quiz.xml"], fixas: ["/quiz"], telaExiste: true, padrao: LIGADO },
+  { id: "otaku-tv", nome: "Otaku TV", icone: MonitorPlay, grupo: "Descobrir", desc: "Vídeos, trailers e aberturas.", conta: "nao",
+    rotas: ["/otaku-tv"], arquivos: ["routes/otaku-tv.tsx"], fixas: ["/otaku-tv"], telaExiste: true, padrao: LIGADO },
+  { id: "feed", nome: "Feed", icone: MessagesSquare, grupo: "Comunidade", desc: "Publicações da comunidade.", conta: "sim",
+    rotas: ["/feed", "/explorar"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["perfil"], telaExiste: false, padrao: DESLIGADO },
+  { id: "blog", nome: "Blog", icone: PenSquare, grupo: "Comunidade", desc: "Leitura pública e escrita de quem tem conta.", conta: "parte",
+    rotas: ["/blog", "/api/blog"],
+    arquivos: ["routes/blog-list.tsx", "routes/blog-post.tsx", "routes/blog-author.tsx", "routes/blog-taxonomia.tsx", "routes/blog-feeds.ts", "routes/blog-editor.tsx", "routes/blog-dashboard.tsx", "routes/blog-imagem.ts", "routes/api.blog-leitor.ts"],
+    sitemaps: ["/sitemap-blog.xml"], fixas: ["/blog"], telaExiste: true, padrao: LIGADO },
+  { id: "figurinhas", nome: "Figurinhas", icone: Sparkles, grupo: "Coleção", desc: "Álbuns, coleção e pacotes.", conta: "parte",
+    rotas: ["/figurinhas", "/api/eu/colecao", "/api/eu/pacotes"],
+    arquivos: ["routes/figurinhas.tsx", "routes/figurinha-album.tsx", "routes/api.eu-colecao.ts", "routes/api.eu-pacotes.ts"],
+    sitemaps: ["/sitemap-figurinhas.xml"], fixas: ["/figurinhas"], telaExiste: true, padrao: LIGADO },
+  { id: "quarto", nome: "Quarto Otaku", icone: Sofa, grupo: "Coleção", desc: "Quarto em 3D e o avatar (Meu avatar).", conta: "sim",
+    rotas: ["/quarto"], arquivos: ["routes/quarto.tsx", "routes/quarto-foto.ts", "routes/quarto-avatar.tsx", "routes/quarto-rosto.ts"], telaExiste: true, padrao: LIGADO },
+  { id: "missoes", nome: "Missões", icone: Award, grupo: "Recompensas", desc: "Missões e conquistas.", conta: "sim",
+    rotas: ["/missoes", "/conquistas"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["checkin"], telaExiste: false, padrao: DESLIGADO },
+  { id: "ranking", nome: "Ranking", icone: Trophy, grupo: "Recompensas", desc: "Classificação por XP.", conta: "sim",
+    rotas: ["/ranking"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["checkin"], telaExiste: false, padrao: DESLIGADO },
+  { id: "mensagens", nome: "Mensagens", icone: MessageCircle, grupo: "Comunidade", desc: "Conversas entre membros.", conta: "sim",
+    rotas: ["/mensagens"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["perfil"], telaExiste: false, padrao: DESLIGADO },
+  { id: "checkin", nome: "Check-in", icone: CalendarCheck, grupo: "Recompensas", desc: "Resgate diário, sequência e baú.", conta: "sim",
+    rotas: ["/check-in"], arquivos: ["routes/check-in.tsx"], telaExiste: true, padrao: LIGADO },
+  { id: "perfil", nome: "Meu Perfil", icone: User, grupo: "Seu espaço", desc: "Página pública /u/ e a faixa do dono.", conta: "sim",
+    rotas: ["/perfil", "/u"], arquivos: ["routes/perfil.ts", "routes/perfil-publico.tsx"], telaExiste: true, padrao: LIGADO },
+  { id: "salvos", nome: "Salvos", icone: Bookmark, grupo: "Seu espaço", desc: "Matérias e posts guardados.", conta: "sim",
+    rotas: ["/salvos", "/api/salvar"], arquivos: ["routes/salvos.tsx", "routes/api.salvar.ts"], telaExiste: true, padrao: LIGADO },
+  { id: "loja", nome: "Loja", icone: ShoppingBag, grupo: "Loja", desc: "Loja, pagamentos e Rubis.", conta: "sim",
+    rotas: ["/loja", "/pagamentos", "/rubi"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["checkin"], telaExiste: false, padrao: DESLIGADO },
+  { id: "premium", nome: "Premium", icone: Crown, grupo: "Loja", desc: "Assinatura e benefícios.", conta: "sim",
+    rotas: ["/premium"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["loja", "checkin"], telaExiste: false, padrao: DESLIGADO },
+  { id: "indicacoes", nome: "Indicações", icone: Gift, grupo: "Loja", desc: "Convidar amigos.", conta: "sim",
+    rotas: ["/indicacoes", "/convidar"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["checkin"], telaExiste: false, padrao: DESLIGADO },
+  { id: "reportar", nome: "Reportar um problema", icone: Bug, grupo: "Seu espaço", desc: "Atalho do menu do usuário para o Contato.", conta: "nao",
+    rotas: [], arquivos: [], telaExiste: true, padrao: LIGADO },
+];
+
+const POR_ID = new Map<SistemaId, Sistema>(SISTEMAS.map((s) => [s.id, s]));
+
+export function sistemaPorId(id: SistemaId): Sistema {
+  return POR_ID.get(id)!;
+}
+
+export function ehSistemaId(v: unknown): v is SistemaId {
+  return typeof v === "string" && (SISTEMA_IDS as readonly string[]).includes(v);
+}
+
+/** Qual sistema é dono desta rota? Tira `.data`, query, hash e a barra final; casa por segmento. `/admin/*` nunca é de sistema. */
+export function sistemaDaRota(pathname: string): SistemaId | null {
+  let p = pathname.split(/[?#]/)[0].replace(/\.data$/, "");
+  if (p.length > 1) p = p.replace(/\/+$/, "");
+  if (p === "/admin" || p.startsWith("/admin/")) return null;
+  for (const s of SISTEMAS) {
+    if (s.rotas.some((r) => p === r || p.startsWith(`${r}/`))) return s.id;
+  }
+  return null;
+}
+
+/** Efetivo: "para todos" inclui o admin. */
+export function efetivo(e: EstadoSistema): { paraAdmin: boolean; paraTodos: boolean } {
+  return { paraAdmin: e.admin || e.todos, paraTodos: e.todos };
+}
+
+export function padroes(): Record<SistemaId, EstadoSistema> {
+  return Object.fromEntries(SISTEMAS.map((s) => [s.id, { ...s.padrao }])) as Record<SistemaId, EstadoSistema>;
+}
+
+/** Ids abertos a todos por padrão (quando o banco falha). */
+export function padroesPublicos(): SistemaId[] {
+  return SISTEMAS.filter((s) => s.padrao.todos).map((s) => s.id);
+}
+
+/** Avisos (não bloqueiam): sistema ligado sem o que ele precisa. */
+export function avisosDependencia(estados: Record<SistemaId, EstadoSistema>): Partial<Record<SistemaId, string[]>> {
+  const out: Partial<Record<SistemaId, string[]>> = {};
+  for (const s of SISTEMAS) {
+    const e = efetivo(estados[s.id]);
+    const msgs: string[] = [];
+    for (const r of s.requer ?? []) {
+      const re = efetivo(estados[r]);
+      const nome = sistemaPorId(r).nome;
+      if (e.paraTodos && !re.paraTodos) msgs.push(`Precisa de ${nome} ligado para todos.`);
+      else if (e.paraAdmin && !re.paraAdmin) msgs.push(`Precisa de ${nome} ligado para você.`);
+    }
+    if (msgs.length) out[s.id] = msgs;
+  }
+  return out;
+}

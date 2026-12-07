@@ -45,6 +45,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-design-menus.md](plano-design-menus.md) | Plano (temporário, 2026-12-06): design dos menus do painel e do site: painel em 5 grupos (Visão geral, Conteúdo, Comunidade, Economia, Sistema), "Em construção" recolhido também na lateral, um estilo de item único (tokens existentes), contadores no painel (denúncias, rascunhos, falhas), menu do usuário em blocos com título e cartão da conta recolhível no alto da gaveta; 5 fatias, sem migration, 3 perguntas |
 | [plano-meu-perfil.md](plano-meu-perfil.md) | Plano (temporário, 2026-12-06): tela "Meu perfil", 1º item do redesenho do menu do usuário: `/u/:username` com cabeçalho novo, números públicos, vitrine de 6 figurinhas (fixar no diálogo), coleção, blog, animes favoritos e quarto; faixa só do dono no navegador (check-in, saldos, nível, atalhos, "complete seu perfil", "ver como visitante") sem mudar o HTML público; 5 fatias, sem migration, 5 perguntas |
 | [plano-paridade-lovable.md](plano-paridade-lovable.md) | **Plano (temporário, 2026-12-06): visual igual ao do site antigo (Lovable).** Escuro neutro padrão (claro como opção), vermelho/ouro/rubi, Outfit + Inter locais, raios e sombras do antigo; casca (lateral com logo, topo da cor do fundo, rodapé) e home na ordem do antigo; componentes base (`base.tsx`); `/admin` acompanha; 17 fatias (0 a 16), sem migration, sem perguntas em aberto (dono delegou: "o mais parecido possível") |
+| [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md) | **Plano (temporário, 2026-12-07): Sistemas com dois interruptores.** `/admin/sistemas` de volta com os 16 sistemas (Quiz, Otaku TV, Feed, Blog, Figurinhas, Quarto Otaku, Missões, Ranking, Mensagens, Check-in, Meu Perfil, Salvos, Loja, Premium, Indicações, Reportar), cada um com "Para mim" (prévia do admin) e "Para todos"; catálogo único `app/lib/sistemas.ts`; menus, páginas (404 + noindex quando fechado), APIs, sitemap e home obedecem; estado público no loader da raiz e o do admin pelo `/api/eu` (cache intacto); migration 031; 7 fatias; 6 perguntas |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
@@ -86,8 +87,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | Quarto otaku com o **visual do QG** (blocos, luz e sombra, sem contorno, boneco de blocos de ~1,80 m), pedido do dono em 2026-12-01 ([plano](plano-quarto-visual-qg.md)) | ⏳ **plano pronto em 2026-12-01**, vem **antes** das fatias B–G da entrega 6 (pausadas; a fatia A, só dados, fica). 6 fatias: A motor/luz/sombra/câmera → B boneco → C formato e montador → D roupas em blocos + "Atualizar kit" → E móveis em blocos → F fotos dos quartos-modelo e docs. Sem migration. 5 perguntas, nenhuma bloqueia |
 | 2 | **Design dos menus** do painel e do site: grupos, estilo único de item, "Em construção" recolhido, contadores no painel, menu do usuário em blocos ([plano](plano-design-menus.md)) | ✅ feito em 2026-12-06 (fatias 1 a 5, sem migration; valeram as respostas recomendadas); falta só o dono conferir no navegador |
 | 2 | Contas: cadastro, login com senha (inclusive as do Supabase), sessão, recuperação de senha, Google ([plano](plano-contas-fase2.md); resumo antigo em [plano-contas-login.md](plano-contas-login.md), fases 2 e 3) | 💤 **login fechado até todos os menus e telas estarem 100%** (decisão do dono em 2026-11-29); decisões já registradas na Parte B do [plano-contas-fase2.md](plano-contas-fase2.md) |
-| 2 | **Fechar os menus e abrir aos cadastrados** (login em ondas, perfil, editar perfil, coleção real, quarto e avatar, chave de abertura e Acesso em Usuários) ([plano](plano-fechar-menus-e-abrir-usuarios.md)) | 🚧 **fatias 0 a 10 no ar em 2026-12-06** (login fechado por padrão; falta o dono liberar a própria conta em `/admin/sistemas`); falta a fatia 11 (aviso por e-mail e "Todos"); migration 028 |
+| 2 | **Fechar os menus e abrir aos cadastrados** (login em ondas, perfil, editar perfil, coleção real, quarto e avatar, chave de abertura e Acesso em Usuários) ([plano](plano-fechar-menus-e-abrir-usuarios.md)) | 🚧 **fatias 0 a 10 no ar em 2026-12-06** (login fechado por padrão; falta o dono liberar a própria conta; a chave fica no topo de `/admin/users`); falta a fatia 11 (aviso por e-mail e "Todos"); migration 028 |
 | 2 | **Tela "Meu perfil"** (`/u/:username` novo + faixa do dono), 1º item do redesenho do menu do usuário ([plano](plano-meu-perfil.md)) | ✅ **fatias 1 a 5 no ar em 2026-12-06** (dono aprovou as recomendadas e pediu visual parecido com o site antigo); falta ele conferir em 390/1100/1440 px |
+| 2 | **Sistemas com dois interruptores** ("Para mim" e "Para todos") em `/admin/sistemas`, obedecidos por menus, páginas, APIs, sitemap e home ([plano](plano-sistemas-interruptores.md)) | ⏳ plano pronto em 2026-12-07: 7 fatias, migration 031; 6 perguntas (nenhuma bloqueia) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | **Economia, etapa 2:** check-in `/check-in`, abrir pacotes e coleção, notificações, painel Custos, Figurinhas e Níveis ([plano](plano-economia-etapa2.md)) | ⏳ plano pronto em 2026-12-06: fatias 0 a 11, migrations 029–030; 6 perguntas (nenhuma bloqueia) |
 | 3 | Economia, etapa 3: missões, loja, Premium, Rubis (Mercado Pago), Molduras, Emblemas, Receita | 💤 |
@@ -141,6 +143,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   dono; modo continua `desligado`. Falta: ligar `publicar` na virada.
 
 ## Próximos passos
+
+- **SISTEMAS COM DOIS INTERRUPTORES (planejado em 2026-12-07, pedido do dono): [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md).**
+  Uma fatia por commit (typecheck, testes de `C:\`, build antes do push; migration 031 aplicada e conferida pelo Claude): **1** catálogo
+  `app/lib/sistemas.ts` + campo `sistema` nos menus + testes → **2** migration 031, `sistemas.server.ts` (portão, cache), `no-store` para
+  pedidos com o cookie do admin + testes com banco → **3** tela `/admin/sistemas` (item de volta na barra, `Interruptor`) → **4** menus
+  obedecem (loader da raiz, `/api/eu` com `sistemasAdmin`, selo "Prévia") → **5** portões nas páginas e APIs, página fechada 404 + noindex,
+  faixa de prévia → **6** sitemap e home → **7** docs. Sem resposta às 6 perguntas, valem as recomendadas.
 
 - **News (notícias e artigos) APROVADO pelo dono em 2026-12-07.** Pronto: home (Artigos 2 colunas, cartões iguais), matéria (capa só atrás do título, sem anúncio extra, "Em alta" e "Leia também" de tamanho fixo), `/noticias` e `/artigos` (12 por página, cartões horizontais, "Categorias" em painel), categorias/tags/autores em grade sem lateral. Próximo: retomar o plano de paridade na **fatia 9 (figurinhas)**, uma tela por vez e só com o "ok" do dono. Anúncio "abaixo do rodapé": se for automático (âncora) do AdSense, desligar em Anúncios > Anúncios automáticos no painel do Google (não é bloco do site).
 - **VISUAL DO SITE ANTIGO (planejado em 2026-12-06, prioridade do dono): [plano-paridade-lovable.md](plano-paridade-lovable.md).** Uma fatia
@@ -477,6 +486,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Sistemas com dois interruptores ([plano-sistemas-interruptores.md](plano-sistemas-interruptores.md), 2026-12-07):** responder, se
+  quiser, as 6 perguntas do fim do plano (Blog segue para todos; Check-in ligado até o login "Todos"; sistema fechado dá 404 + noindex;
+  Editar perfil/Notificações fora do catálogo; sem prévia na home; dependências só avisam). Sem resposta, valem as recomendadas. Depois
+  da fatia 3, conferir `/admin/sistemas` em 1440 e 390 px; depois da 4, ligar "Para mim" num sistema e ver o selo "Prévia" no menu.
 
 - **Visual do site antigo ([plano-paridade-lovable.md](plano-paridade-lovable.md), 2026-12-06):** nada a decidir (você delegou: "o mais
   parecido possível"; o `/admin` acompanha). Depois de cada fatia no ar, olhar os endereços que o Claude mandar em 1440 e 390 px, no escuro,
