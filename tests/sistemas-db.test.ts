@@ -91,11 +91,11 @@ describe("portão", () => {
     expect(await exigirSistemaApi(req(), "quiz")).toBe("todos");
   });
 
-  it("fechado para todos e sem prévia: 404 com sistemaFechado, noindex", async () => {
+  it("fechado para todos e sem prévia: 404 comum (sem pista do sistema), noindex", async () => {
     const e = await falha(portaoSistema(req(), "missoes"));
     expect(e).toBeTruthy();
     expect(e.init.status).toBe(404);
-    expect(e.data).toEqual({ sistemaFechado: "missoes" });
+    expect(e.data).toBeNull();
     expect(e.init.headers["X-Robots-Tag"]).toContain("noindex");
     // mesmo o admin: fechado é fechado
     expect((await falha(portaoSistema(req(cookieAdmin), "missoes"))).init.status).toBe(404);

@@ -1,6 +1,8 @@
 # Plano: Sistemas com dois interruptores (para mim · para todos) (2026-12-07)
 
 **Status: FEITO em 2026-12-07 (fatias 1 a 7), com as recomendadas das 6 perguntas.** Falta só a conferência visual do dono.
+**Mudança pedida pelo dono depois:** sistema desligado NÃO mostra "volta em breve": responde o 404 comum do site, como se não existisse (onde este plano fala de
+"404 com `sistemaFechado`" e "volta em breve" para sistema desligado, vale o 404 comum).
 
 Plano temporário, escrito em 2026-12-07 pelo planejador, a pedido do dono:
 

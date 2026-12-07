@@ -16,7 +16,7 @@ export function FaixaPrevia() {
       <div role="status" className="flex items-center gap-2 rounded-xl border border-info/40 bg-info-soft px-3 py-2 text-[0.85rem] text-info">
         <EyeOff className="size-4 shrink-0" aria-hidden />
         <p className="min-w-0 flex-1">
-          <strong>Prévia</strong> · Só você vê {nome}. Para os outros, esta página mostra “volta em breve”.
+          <strong>Prévia</strong> · Só você vê {nome}. Para os outros, esta página não existe (erro 404).
         </p>
         <Link to="/admin/sistemas" className="shrink-0 font-bold underline">
           Sistemas

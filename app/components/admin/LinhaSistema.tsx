@@ -113,7 +113,7 @@ export function LinhaSistema({ sistema: s, estado, mudou, avisos, login }: { sis
       <Confirmar
         aberto={pedido === "fechar"}
         titulo={`Fechar ${s.nome} para todos?`}
-        texto={`Visitantes e contas passam a ver “volta em breve” e o item sai do menu.${s.sitemaps?.length || s.fixas?.length ? " As páginas saem do sitemap; se ficar fechado por dias, o Google tira essas páginas da busca." : ""}`}
+        texto={`A página e o item do menu deixam de existir para visitantes e contas (erro 404, como se o sistema não existisse).${s.sitemaps?.length || s.fixas?.length ? " As páginas saem do sitemap; se ficar fechado por dias, o Google tira essas páginas da busca." : ""}`}
         botao="Fechar"
         onCancelar={() => setPedido(null)}
         onConfirmar={() => {

@@ -10,6 +10,10 @@ implementação: `proximoEstado` (regra do interruptor) mora em `app/lib/sistema
 `UserMenu.tsx`, ao lado de `useViewer`, para evitar import circular; o 404 de sistema fechado sai com o cache público de 60 s do `server-app.js`
 (a mudança chega aos visitantes em até ~3 min), e só pedidos com o cookie do admin são `no-store`.
 
+**Ajuste no mesmo dia (pedido do dono):** sistema desligado responde o **404 comum do site** ("Página não encontrada"), sem a tela "volta em breve" e sem
+pista de que o sistema existe (o portão lança `data(null, 404)`; o `ErrorBoundary` da raiz não tem mais caso especial). "Volta em breve" só aparece
+onde ela já era a página do recurso ligado sem tela pronta e nas páginas de contas (cadastro, convite).
+
 Proposta original do plano:
 
 Detalhes em [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md). Pedido do dono: Sistemas de volta no `/admin`, com
