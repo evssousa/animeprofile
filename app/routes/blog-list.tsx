@@ -12,6 +12,7 @@ import { absoluteUrl } from "~/lib/site";
 import { blogFeatured, listBlogPosts, type BlogOrder } from "~/server/blog/blog.server";
 import { loadSidebar } from "~/server/sidebar.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const ORDER_LABEL: Record<BlogOrder, string> = { recentes: "Mais recentes", populares: "Mais curtidos", comentados: "Mais comentados" };
 
@@ -63,7 +64,7 @@ export default function BlogList({ loaderData }: Route.ComponentProps) {
           </a>
         </div>
       </PageHeader>
-      <div className="mx-auto grid max-w-[1328px] gap-10 px-4 py-10 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]`}>
         <section aria-label="Posts" className="flex min-w-0 flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Ordem" className="flex flex-wrap gap-2">

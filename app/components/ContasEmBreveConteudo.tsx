@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Coins, Flame, Sparkles } from "lucide-react";
 import { Notice } from "~/components/form";
 import { PageHeader } from "~/components/PageHeader";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const KEPT = [
   { icon: Coins, title: "AP Coins e Rubis", text: "Seu saldo foi copiado e volta exatamente como estava." },
@@ -32,7 +33,7 @@ export function ContasEmBreveConteudo({ label, invite = false, recurso = false }
         title={label ? `${label} volta em breve` : recurso ? "Esta parte volta em breve" : "Login e contas voltam em breve"}
         intro={recurso ? "Estamos refazendo esta parte. O que você tinha em 15/11 está guardado e aparece aqui quando ela voltar." : "O Anime Profile mudou de casa. Notícias, animes, quiz, blog e figurinhas já estão aqui. Entrar, comentar, AP Coins, Rubis e o resto que depende da sua conta voltam em breve: dá uma passada por aqui mais tarde."}
       />
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-12 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-12`}>
         {invite && <Notice tone="ok">O seu convite continua valendo: guarde este link e abra de novo quando as contas voltarem.</Notice>}
 
         <section aria-labelledby="guardado">

@@ -25,6 +25,7 @@ import { latestBlogWithCover } from "~/server/blog/blog.server";
 import { podioDoMes, type PodioItem } from "~/server/economia/podio.server";
 import { collectionTeaser } from "~/server/stickers/stickers.server";
 import { latestPosts, mostRead, trendingTags, type PostCard as Card } from "~/server/content/posts.server";
+import { PAGINA } from "~/lib/layout";
 
 export async function loader() {
   // Capa grande: as 4 matérias mais recentes com imagem de resolução boa (>= 1280 px). Se faltar, completa com
@@ -67,7 +68,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [leadArticle, ...moreArticles] = articles;
   return (
     <>
-      <div className="flex flex-col gap-8 px-3 py-6 sm:gap-12 sm:px-4 sm:py-8 lg:px-10">
+      <div className={`${PAGINA} flex flex-col gap-8 sm:gap-12`}>
         {featured.length > 0 && <HeroGrid posts={featured} />}
         {(airing.length > 0 || podio.length === 3) && (
           <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">

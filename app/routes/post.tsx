@@ -22,6 +22,7 @@ import { textoComAnuncios } from "~/lib/anuncios-no-texto";
 import { loadSidebar } from "~/server/sidebar.server";
 import { splitLongParagraphs } from "~/server/robot/html";
 import { youtubeIds } from "~/server/tv/tv.server";
+import { CONTEINER, PAGINA } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const post = await getPost(params.slug);
@@ -125,7 +126,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-paper via-paper/80 to-paper/30" />
           </>
         )}
-        <div className="mx-auto max-w-[1328px] px-4 pt-6 pb-8 sm:px-8 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-16">
+        <div className={`${CONTEINER} pt-6 pb-8 sm:pt-10 sm:pb-10 lg:pt-16`}>
         <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           <Link to="/" className="inline-flex min-h-11 items-center hover:text-ink">
             Início
@@ -162,7 +163,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1328px] px-4 py-10 sm:px-8 sm:py-14 lg:px-14">
+      <div className={PAGINA}>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <div className="mb-8">

@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router";
 import { EyeOff } from "lucide-react";
 import { sistemaDaRota, sistemaPorId } from "~/lib/sistemas";
 import { useSistemas } from "./UserMenu";
+import { CONTEINER } from "~/lib/layout";
 
 export function FaixaPrevia() {
   const { pathname } = useLocation();
@@ -12,7 +13,7 @@ export function FaixaPrevia() {
   if (!id || !sistema(id).previa) return null;
   const nome = sistemaPorId(id).nome;
   return (
-    <div className="mx-auto max-w-[1328px] px-4 pt-4 sm:px-8 lg:px-14">
+    <div className={`${CONTEINER} pt-4`}>
       <div role="status" className="flex items-center gap-2 rounded-xl border border-info/40 bg-info-soft px-3 py-2 text-[0.85rem] text-info">
         <EyeOff className="size-4 shrink-0" aria-hidden />
         <p className="min-w-0 flex-1">

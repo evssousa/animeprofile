@@ -15,6 +15,7 @@ import { routePath } from "~/lib/route-path";
 import { seo } from "~/lib/seo";
 import { listCategories, listPosts, type PostType } from "~/server/content/posts.server";
 import { loadSidebar } from "~/server/sidebar.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const PAGES: Record<string, { type?: PostType; label: string; title: string; destaque?: string; intro: string; description: string }> = {
   "/noticias": {
@@ -76,7 +77,7 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
     <>
       <PageHeader label={cfg.label} title={cfg.title} destaque={cfg.destaque} intro={cfg.intro} />
 
-      <div className="mx-auto grid max-w-[1328px] gap-8 px-4 pb-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10 lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10`}>
         <div className="flex min-w-0 flex-col gap-8">
           {first && lead && (
             <article className="group relative h-[360px] overflow-hidden rounded-3xl border border-line shadow-card sm:h-[460px]">

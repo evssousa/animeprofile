@@ -1,4 +1,5 @@
 import { Eyebrow } from "~/components/base";
+import { CONTEINER } from "~/lib/layout";
 
 /**
  * Cabeçalho das páginas internas (como no antigo): sem faixa escura, direto no fundo da página.
@@ -6,7 +7,7 @@ import { Eyebrow } from "~/components/base";
  */
 export function PageHeader({ title, intro, label, destaque, children }: { title: string; intro?: string; label?: string; destaque?: string; children?: React.ReactNode }) {
   return (
-    <header className="relative mx-auto max-w-[1328px] px-4 pt-8 pb-8 sm:px-8 sm:pt-10 lg:px-14">
+    <header className={`relative ${CONTEINER} pt-8 pb-8 sm:pt-10`}>
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(620px_260px_at_85%_0%,color-mix(in_oklab,var(--brand)_18%,transparent),transparent_70%)]" />
       <div className="relative">
         {label && <Eyebrow>{label}</Eyebrow>}

@@ -5,6 +5,7 @@ import type { Route } from "./+types/unsubscribe";
 import { Notice, SubmitButton } from "~/components/form";
 import { PageHeader } from "~/components/PageHeader";
 import { saveInbox } from "~/server/inbox.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const TOKEN_RE = /^[A-Za-z0-9._-]{8,200}$/;
 
@@ -30,7 +31,8 @@ export default function Unsubscribe({ loaderData, actionData }: Route.ComponentP
   return (
     <>
       <PageHeader label="E-mails" title="Cancelar e-mails do Anime Profile" intro="Confirme para não receber mais e-mails do Anime Profile." />
-      <div className="mx-auto max-w-xl px-4 py-10 sm:px-8">
+      <div className={PAGINA_SEM_TOPO}>
+      <div className="max-w-xl">
         {actionData?.ok ? (
           <Notice tone="ok">Pronto: você não vai receber mais e-mails do Anime Profile.</Notice>
         ) : !loaderData.token ? (
@@ -44,6 +46,7 @@ export default function Unsubscribe({ loaderData, actionData }: Route.ComponentP
             </div>
           </Form>
         )}
+      </div>
       </div>
     </>
   );

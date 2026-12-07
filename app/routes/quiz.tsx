@@ -10,6 +10,7 @@ import { absoluteUrl } from "~/lib/site";
 import { clientIp, ipHash, sameOrigin } from "~/server/http.server";
 import { QuizError, checkAnswer, finishQuiz, getPublicQuiz, moreQuizzes, sharedResult } from "~/server/quiz/quiz.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "quiz");
@@ -85,7 +86,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 export default function QuizPage({ loaderData }: Route.ComponentProps) {
   const { quiz, more, challenge, shared } = loaderData;
   return (
-    <div className="mx-auto grid max-w-[1328px] gap-8 px-4 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-14">
+    <div className={`${PAGINA} grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]`}>
       <main className="flex flex-col gap-5">
         <h1 className="font-display text-3xl leading-tight font-bold md:text-4xl">{quiz.title}</h1>
         {shared && <p className="rounded-xl bg-brand-soft px-4 py-3 font-semibold">Alguém tirou “{shared.title}” neste quiz. E você?</p>}

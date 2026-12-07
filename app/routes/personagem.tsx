@@ -5,6 +5,7 @@ import type { Route } from "./+types/personagem";
 import { seo } from "~/lib/seo";
 import { getCharacter } from "~/server/anime/characters.server";
 import { canFetchRemote } from "~/server/anime/remote-guard.server";
+import { CONTEINER, PAGINA } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const id = Number(params.id);
@@ -41,7 +42,7 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
       <header className="relative overflow-hidden border-b border-line">
         {c.image && <img src={c.image} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-20 blur-2xl" />}
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-paper/30" aria-hidden />
-        <div className="relative mx-auto flex max-w-[1328px] flex-wrap items-end gap-8 px-4 pt-8 pb-12 sm:px-8 sm:pt-12 lg:px-14">
+        <div className={`${CONTEINER} relative flex flex-wrap items-end gap-8 pt-8 pb-12 sm:pt-12`}>
           {c.image && <img src={c.image} alt={`Imagem de ${c.name}`} className="w-[150px] shrink-0 rounded-2xl border border-line shadow-card sm:w-[190px]" />}
           <div className="min-w-0 flex-[1_1_300px]">
             <nav aria-label="Você está em" className="flex flex-wrap gap-2 text-sm text-ink-soft">
@@ -64,7 +65,7 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1328px] gap-12 px-4 py-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-14">
+      <div className={`${PAGINA} grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]`}>
         <div className="flex min-w-0 flex-col gap-12">
           {c.about.length > 0 && (
             <section aria-labelledby="sobre">

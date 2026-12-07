@@ -7,6 +7,7 @@ import { Pagination, PostCard } from "~/components/posts";
 import { routePath } from "~/lib/route-path";
 import { seo } from "~/lib/seo";
 import { getAiAuthor, getCategory, getTag, listPosts, type ListFilter } from "~/server/content/posts.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -59,7 +60,7 @@ export default function Taxonomia({ loaderData }: Route.ComponentProps) {
       <PageHeader label={head.label} title={head.title} intro={head.intro}>
         <p className="mt-5 text-[0.9rem] text-ink-soft">{list.total === 1 ? "1 matéria" : `${list.total.toLocaleString("pt-BR")} matérias`}</p>
       </PageHeader>
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-10 px-4 pb-12 sm:px-8 lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-10`}>
         {list.items.length ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {list.items.map((p, i) => (

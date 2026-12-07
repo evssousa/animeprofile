@@ -6,6 +6,7 @@ import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { sameOrigin } from "~/server/http.server";
 import { listarSalvos, removerSalvo } from "~/server/perfil/salvos.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA } from "~/lib/layout";
 
 export const meta = () => [{ title: "Salvos | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
 
@@ -29,7 +30,7 @@ export async function action({ request }: Route.ActionArgs) {
 export default function Salvos({ loaderData }: Route.ComponentProps) {
   const { itens } = loaderData;
   return (
-    <div className="mx-auto max-w-[900px] px-4 py-8">
+    <div className={PAGINA}>
       <h1 className="flex items-center gap-2 text-[1.75rem] font-extrabold">
         <Bookmark className="size-6 text-brand" aria-hidden /> Salvos
       </h1>

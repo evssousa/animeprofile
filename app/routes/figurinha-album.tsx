@@ -12,6 +12,7 @@ import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { getAlbum } from "~/server/stickers/stickers.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "figurinhas");
@@ -79,7 +80,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
           </Link>
         </div>
       </PageHeader>
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-6 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-6`}>
         <p className="rounded-xl bg-brand-soft px-4 py-3 text-[0.92rem] font-semibold">
           {col.logado ? `Você tem ${meus} de ${album.total} figurinhas deste álbum. As que faltam aparecem em silhueta.` : "As figurinhas aparecem em silhueta. Entre na sua conta para ver as que você já tem."}
         </p>

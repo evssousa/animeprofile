@@ -16,6 +16,7 @@ import { SITE, absoluteUrl } from "~/lib/site";
 import { blogComments, getBlogPost, relatedBlogPosts } from "~/server/blog/blog.server";
 import { loadSidebar } from "~/server/sidebar.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { CONTEINER, PAGINA } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "blog");
@@ -84,7 +85,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
       <header className="relative overflow-hidden rounded-b-[28px] bg-night text-night-ink shadow-[0_24px_50px_rgba(60,20,20,.16)]">
         {post.coverUrl && <img src={post.coverUrl} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-2xl" />}
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,13,13,.9)_0%,rgba(13,13,13,.4)_100%)]" aria-hidden />
-        <div className="relative mx-auto max-w-[1328px] px-4 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16 lg:px-14">
+        <div className={`${CONTEINER} relative pt-8 pb-12 sm:pt-12 sm:pb-16`}>
           <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-[0.85rem] text-white/70">
             <Link to="/" className="hover:text-white">
               Início
@@ -136,7 +137,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
         </div>
       )}
 
-      <div className="mx-auto max-w-[1328px] px-4 py-10 sm:px-8 sm:py-14 lg:px-14">
+      <div className={PAGINA}>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0">
             <div className="mb-8">

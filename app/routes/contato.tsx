@@ -4,6 +4,7 @@ import { Mail } from "lucide-react";
 import { PageHeader } from "~/components/PageHeader";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export function meta() {
   return seo({
@@ -32,7 +33,7 @@ export default function Contato() {
         title="Contato"
         intro="Escolha o canal e o e-mail já sai com o assunto certo. A equipe lê todas as mensagens e tenta responder em até 3 dias úteis."
       />
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-8 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-8`}>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {CHANNELS.map((c) => (
             <li key={c.title} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-6">

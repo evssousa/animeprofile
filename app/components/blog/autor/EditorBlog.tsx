@@ -8,6 +8,7 @@ import { Aviso, Botao, Confirmar } from "~/components/admin/ui";
 import { CATEGORIAS_BLOG, REGRAS, conferirPost, contarPalavras, normalizarTag, qualidade, slugDoTexto, tagsLimpas } from "~/lib/blog-regras";
 import { blogUrl } from "~/lib/blog";
 import type { PostEditavel } from "~/server/blog/autoria.server";
+import { CONTEINER, PAGINA } from "~/lib/layout";
 
 const EditorTexto = lazy(() => import("~/components/admin/EditorTexto").then((m) => ({ default: m.EditorTexto })));
 
@@ -248,7 +249,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
 
   const barra = (
     <div className="sticky top-[var(--altura-topo)] z-20 border-b border-line bg-surface">
-      <div className="mx-auto flex h-14 max-w-[1180px] items-center gap-3 px-4 sm:px-8">
+      <div className={`${CONTEINER} flex h-14 items-center gap-3`}>
         <Link to={voltarHref} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Meu blog
         </Link>
@@ -270,7 +271,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
           )}
         </div>
       </div>
-      <p aria-live="polite" className={`mx-auto max-w-[1180px] px-4 pb-2 text-[0.8rem] sm:px-8 sm:text-[0.82rem] ${estado === "erro" ? "font-semibold text-brand dark:text-glow" : "text-ink-soft"}`}>
+      <p aria-live="polite" className={`${CONTEINER} pb-2 text-[0.8rem] sm:text-[0.82rem] ${estado === "erro" ? "font-semibold text-brand dark:text-glow" : "text-ink-soft"}`}>
         {estado === "salvando" && <span className="mr-1.5 inline-block size-2 rounded-full bg-info align-middle motion-safe:animate-pulse" aria-hidden />}
         {textoEstado}
         {estado === "erro" && (
@@ -285,7 +286,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
   return (
     <div>
       {barra}
-      <div className="mx-auto grid max-w-[1180px] gap-10 px-4 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className={`${PAGINA} grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]`}>
         <div className="mx-auto w-full min-w-0 max-w-[720px]">
           {aviso && (
             <div className="mb-5">

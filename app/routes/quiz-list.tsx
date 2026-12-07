@@ -9,6 +9,7 @@ import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { listQuizzes, quizCounts } from "~/server/quiz/quiz.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "quiz");
@@ -55,7 +56,7 @@ export default function QuizList({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <PageHeader label="Quiz" title="Qual personagem você seria?" intro="Descubra com qual personagem você se parece ou teste o quanto você sabe de anime. Depois, compartilhe o resultado." />
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-8 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-8`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <nav aria-label="Tipo de quiz" className="flex flex-wrap gap-2">
             {tabs.map((t) => (

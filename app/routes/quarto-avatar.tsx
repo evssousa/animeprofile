@@ -10,6 +10,7 @@ import { obterBonecoDoUsuario, salvarBonecoDoUsuario } from "~/server/mundo/avat
 import { itensParaUsuario, obterItem, type ItemMundo } from "~/server/mundo/catalogo.server";
 import { Fechado } from "~/components/mundo/usuario/Fechado";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const paraRoupa = (i: ItemMundo): Roupa => ({ id: i.id, name: i.name, slot: i.slot, freeColors: i.freeColors, model: i.model, thumbUrl: i.thumbUrl, status: i.status });
 
@@ -44,7 +45,7 @@ export async function action({ request }: Route.ActionArgs) {
 export default function QuartoAvatar({ loaderData: d }: Route.ComponentProps) {
   if (d.fechado) return <Fechado label="Meu avatar" admin={d.admin} />;
   return (
-    <div className="mx-auto w-full max-w-[1328px] px-4 pb-12 sm:px-8 lg:px-14">
+    <div className={PAGINA_SEM_TOPO}>
       <AvatarDoUsuario roupas={d.roupas} boneco={d.boneco} acao="/quarto/avatar" rostoAcao="/quarto/avatar/rosto" linkQuarto="/quarto" linkAvatar="/quarto/avatar" />
     </div>
   );

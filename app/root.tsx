@@ -29,6 +29,7 @@ import { padroesPublicos } from "./lib/sistemas";
 import { FaixaPrevia } from "./components/layout/FaixaPrevia";
 import { sistemasPublicos } from "./server/sistemas/sistemas.server";
 import { VisitBeacon } from "./visitas/client/VisitBeacon";
+import { PAGINA } from "~/lib/layout";
 
 const TEM_GA = Boolean(gaIdValido(GA_MEASUREMENT_ID));
 
@@ -137,7 +138,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         title={notFound ? "Página não encontrada" : "Algo deu errado"}
         intro={details}
       />
-      <div className="mx-auto max-w-[1328px] px-4 py-10 sm:px-8 lg:px-14">
+      <div className={PAGINA}>
         <Link
           to="/"
           className="inline-block rounded-[9px] bg-brand px-5 py-3 font-bold text-brand-ink hover:brightness-110"

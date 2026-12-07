@@ -1,4 +1,5 @@
 // Editar perfil e conta (/configuracoes?aba=perfil|conta|privacidade). Só para quem está logado. Foto e capa vão por /configuracoes/foto.
+import { PAGINA } from "~/lib/layout";
 import { useRef } from "react";
 import { data, Form, Link, redirect, useFetcher, useNavigation, useRevalidator, useSearchParams } from "react-router";
 import { Check, Download, LogOut } from "lucide-react";
@@ -102,7 +103,7 @@ export default function Configuracoes({ loaderData, actionData }: Route.Componen
   const [, setSp] = useSearchParams();
   const r = actionData && "intent" in actionData ? actionData : undefined;
   return (
-    <div className="mx-auto max-w-[720px] px-4 py-6">
+    <div className={PAGINA}>
       <h1 className="text-[1.75rem] font-extrabold">Configurações</h1>
       <nav aria-label="Abas" className="mt-4 flex border-b border-line">
         {ABAS.map((a) => (

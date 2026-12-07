@@ -13,6 +13,7 @@ import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
 import { perfilPublico } from "~/server/perfil/perfil.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "perfil");
@@ -60,7 +61,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
     </Link>
   ) : null;
   return (
-    <div className="mx-auto max-w-[1100px] px-4 pt-4 pb-12 sm:pt-6">
+    <div className={PAGINA}>
       <CabecalhoPerfil
         p={p}
         totalPosts={totalPosts}

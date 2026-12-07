@@ -8,6 +8,7 @@ import { LinhaAviso, marcarNoServidor } from "~/components/notificacoes/avisos";
 import { recarregarViewer, useSistemas } from "~/components/layout/UserMenu";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { contarNaoLidas, listarAvisos, type Aviso } from "~/server/notificacoes/notificacoes.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export const meta = () => [{ title: "Notificações | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
 
@@ -34,7 +35,7 @@ export default function Notificacoes({ loaderData }: Route.ComponentProps) {
     return (
       <div>
         <PageHeader label="Sua conta" title="Notificações" />
-        <div className="mx-auto max-w-[640px] px-4 py-10 text-center">
+        <div className={`${PAGINA_SEM_TOPO} text-center`}>
           <p className="font-bold">Entre para ver suas notificações</p>
           {loginAberto && (
             <Link to="/login?redirect=/notificacoes" className="mt-4 inline-flex h-12 items-center rounded-full bg-brand px-8 font-bold text-brand-ink">
@@ -76,7 +77,7 @@ export default function Notificacoes({ loaderData }: Route.ComponentProps) {
   return (
     <div>
       <PageHeader label="Sua conta" title="Notificações" />
-      <div className="mx-auto max-w-[760px] px-4 py-8">
+      <div className={PAGINA_SEM_TOPO}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Filtro" className="flex gap-2">
             <Link to="/notificacoes" className={`${aba} ${!naoLidas ? "bg-brand-soft text-brand dark:text-glow" : "hover:bg-sunken"}`} aria-current={!naoLidas ? "page" : undefined}>

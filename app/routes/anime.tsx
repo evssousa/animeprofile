@@ -21,6 +21,7 @@ import { getAnime } from "~/server/anime/anime.server";
 import { canFetchRemote } from "~/server/anime/remote-guard.server";
 import { latestPosts } from "~/server/content/posts.server";
 import { albumForAnime } from "~/server/stickers/stickers.server";
+import { CONTEINER, PAGINA } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const id = Number(params.id);
@@ -105,7 +106,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
           className="absolute inset-0 bg-gradient-to-t from-paper via-paper/60 to-paper/20"
           aria-hidden
         />
-        <div className="relative mx-auto flex max-w-[1328px] flex-wrap items-end gap-8 px-4 pt-8 pb-12 sm:px-8 sm:pt-12 lg:px-14">
+        <div className={`${CONTEINER} relative flex flex-wrap items-end gap-8 pt-8 pb-12 sm:pt-12`}>
           {a.cover && (
             <img
               src={a.cover}
@@ -157,7 +158,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-12 px-4 py-12 sm:px-8 lg:px-14">
+      <div className={`${PAGINA} flex flex-col gap-12`}>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-w-0 flex-col gap-12">
             {album && (

@@ -12,6 +12,7 @@ import { absoluteUrl } from "~/lib/site";
 import { blogTaxonomy, listBlogPosts } from "~/server/blog/blog.server";
 import { loadSidebar } from "~/server/sidebar.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const kindOf = (request: Request) => (routePath(request).startsWith("/blog/categoria/") ? ("categoria" as const) : ("tag" as const));
 
@@ -50,7 +51,7 @@ export default function BlogTaxonomy({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <PageHeader label={kind === "categoria" ? "Categoria do blog" : "Tag do blog"} title={kind === "tag" ? `#${name}` : name} intro={`${total} ${total === 1 ? "post" : "posts"}`} />
-      <div className="mx-auto grid max-w-[1328px] gap-10 px-4 py-10 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]`}>
         <section aria-label="Posts" className="flex min-w-0 flex-col gap-4">
           {list.items.map((p) => (
             <BlogRow key={p.id} post={p} now={now} />

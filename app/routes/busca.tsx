@@ -6,6 +6,7 @@ import { PageHeader } from "~/components/PageHeader";
 import { Pagination, PostGrid } from "~/components/posts";
 import { seo } from "~/lib/seo";
 import { listPosts } from "~/server/content/posts.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -42,7 +43,7 @@ export default function Busca({ loaderData }: Route.ComponentProps) {
           </button>
         </Form>
       </PageHeader>
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-10 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-10`}>
         {!list ? (
           <p className="text-ink-soft">Digite pelo menos 2 letras para buscar nas notícias e nos artigos.</p>
         ) : list.total === 0 ? (

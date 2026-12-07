@@ -13,6 +13,7 @@ import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { listAlbums, weeklyFeaturedAlbum } from "~/server/stickers/stickers.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "figurinhas");
@@ -59,7 +60,7 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <PageHeader label="Figurinhas" title="Sorteie. Colecione. Lendárias esperam." intro="Álbuns dos animes que você ama, com figurinhas de quatro raridades. Entre na sua conta para abrir pacotes e montar a sua coleção." />
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-10 px-4 py-10 sm:px-8 sm:py-12 lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-10`}>
         <LojaPacotes />
         <section aria-labelledby="pacotes" className="flex flex-wrap items-center justify-between gap-6 rounded-[26px] bg-[#141414] p-6 text-night-ink sm:p-9">
           <div className="flex max-w-[560px] flex-col gap-3">

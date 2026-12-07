@@ -11,6 +11,7 @@ import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { dadosDoQuartoUsuario } from "~/server/mundo/editor-lugar.server";
 import { criarQuartoDoUsuario, obterQuartoDoUsuario, opcoesIniciais, salvarQuartoDoUsuario } from "~/server/mundo/usuario.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "quarto");
@@ -63,7 +64,7 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
 export default function Quarto({ loaderData: d }: Route.ComponentProps) {
   if (d.fechado) return <Fechado label="Quarto Otaku" admin={d.admin} />;
   return (
-    <div className="mx-auto w-full max-w-[1328px] px-4 pb-12 sm:px-8 lg:px-14">
+    <div className={PAGINA_SEM_TOPO}>
       <QuartoDoUsuario dados={d.dados} opcoes={d.opcoes} acao="/quarto" linkQuarto="/quarto" linkAvatar="/quarto/avatar" bonecoPadrao={d.bonecoPadrao} />
     </div>
   );

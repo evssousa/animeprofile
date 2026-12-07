@@ -8,6 +8,7 @@ import { formatDate } from "~/lib/format";
 import { fetchSeasonThemes, searchThemes, type ThemeItem } from "~/lib/themes";
 import type { ShelfIcon } from "~/lib/tv";
 import type { TvVideo } from "~/server/tv/tv.server";
+import { CONTEINER } from "~/lib/layout";
 
 export const ytThumb = (id: string, size: "mq" | "hq" = "hq") => `https://i.ytimg.com/vi/${id}/${size}default.jpg`;
 
@@ -64,7 +65,7 @@ export function Stage({ children }: { children: ReactNode }) {
   return (
     <section aria-labelledby="otaku-tv-titulo" className="relative mx-3 mt-4 overflow-hidden rounded-3xl border border-line bg-night text-night-ink shadow-card sm:mx-4 lg:mx-10 lg:mt-6">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(620px_320px_at_85%_0%,rgba(194,53,43,.38),rgba(13,13,13,0)_70%)]" />
-      <div className="relative mx-auto max-w-[1328px] px-4 pt-5 pb-7 sm:px-8 lg:px-14 lg:pt-7 lg:pb-10">{children}</div>
+      <div className={`${CONTEINER} relative pt-5 pb-7 lg:pt-7 lg:pb-10`}>{children}</div>
     </section>
   );
 }

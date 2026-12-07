@@ -11,6 +11,7 @@ import { Pagination, SectionHead } from "~/components/posts";
 import { SEASON_PT, brDay } from "~/lib/anime";
 import { seo } from "~/lib/seo";
 import { airingBetween, searchAnimes, seasonAnimes, trendingAnimes, type AnimeCard } from "~/server/anime/anime.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const PER_PAGE = 48;
 
@@ -67,7 +68,7 @@ export default function Animes({ loaderData: d }: Route.ComponentProps) {
       </PageHeader>
       <AnimeTabs />
 
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-16 px-4 py-12 sm:px-8 lg:px-14">
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-16`}>
         {d.mode === "busca" ? (
           <section aria-labelledby="resultados" className="flex flex-col gap-6">
             <SectionHead id="resultados" label="Busca" title={`Resultados para “${d.q}”`} more={{ to: "/animes", text: "Voltar para animes" }} />

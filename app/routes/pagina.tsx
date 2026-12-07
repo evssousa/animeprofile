@@ -6,6 +6,7 @@ import { PageHeader } from "~/components/PageHeader";
 import { routePath } from "~/lib/route-path";
 import { seo } from "~/lib/seo";
 import { getPage } from "~/server/pages.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const dateFmt = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -29,7 +30,7 @@ export default function Pagina({ loaderData }: Route.ComponentProps) {
       <PageHeader label={path.startsWith("/legal/") ? "Políticas do site" : "Anime Profile"} title={page.title} intro={page.intro}>
         {updatedLabel && <p className="mt-5 text-[0.9rem] text-ink-soft">Atualizado em {updatedLabel}</p>}
       </PageHeader>
-      <div className={`mx-auto max-w-[1328px] px-4 py-10 sm:px-8 lg:px-14 sm:py-12 ${hasToc ? "lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-14" : ""}`}>
+      <div className={`${PAGINA_SEM_TOPO} ${hasToc ? "lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-14" : ""}`}>
         {hasToc && (
           <>
             <details className="mb-8 rounded-xl border border-line bg-surface lg:hidden">

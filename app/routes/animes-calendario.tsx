@@ -8,6 +8,7 @@ import { PageHeader } from "~/components/PageHeader";
 import { brDay, brDayLabel } from "~/lib/anime";
 import { seo } from "~/lib/seo";
 import { airingBetween, type AiringItem } from "~/server/anime/anime.server";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader() {
   const start = new Date(`${brDay(new Date())}T00:00:00-03:00`);
@@ -57,7 +58,7 @@ export default function Calendario({ loaderData }: Route.ComponentProps) {
           ))}
         </ul>
       </nav>
-      <div className="mx-auto flex max-w-[1328px] flex-col gap-12 px-4 py-8 sm:px-8 lg:px-14 lg:py-12">
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-12`}>
         {loaderData.days.map((day) => (
           <section key={day.key} aria-labelledby={`dia-${day.key}`} className={`flex flex-col gap-5 ${dia !== null && dia !== day.key ? "max-lg:hidden" : ""}`}>
             <h2 id={`dia-${day.key}`} className="font-display text-2xl font-bold capitalize">

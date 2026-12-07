@@ -8,6 +8,7 @@ import { PageHeader } from "~/components/PageHeader";
 import { blogAuthorUrl, blogUrl } from "~/lib/blog";
 import { timeAgo } from "~/lib/format";
 import type { AbaBlog, NumerosDoAutor, PostDoAutor } from "~/server/blog/autoria.server";
+import { PAGINA } from "~/lib/layout";
 
 type Props = {
   username: string | null;
@@ -72,7 +73,7 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
         </div>
       </PageHeader>
 
-      <div className="mx-auto max-w-[1328px] px-4 py-8 sm:px-8 sm:py-10 lg:px-14">
+      <div className={PAGINA}>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             ["Posts publicados", numeros.publicados],

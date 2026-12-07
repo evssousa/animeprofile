@@ -13,6 +13,7 @@ import { absoluteUrl } from "~/lib/site";
 import { cardHref, interleaveShelves, shelfCopy, upNext } from "~/lib/tv";
 import { findVideo, listAnimeVideos, listShelves, listTrailers, type TvVideo } from "~/server/tv/tv.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { PAGINA } from "~/lib/layout";
 
 type Tab = "materias" | "trailers" | "musicas";
 const TABS = [
@@ -182,7 +183,7 @@ function VideoPage({ data }: { data: Route.ComponentProps["loaderData"] }) {
       </Stage>
 
       {items.length > 0 && (
-        <div className="mx-auto max-w-[1328px] px-4 py-8 sm:px-8 lg:px-14 lg:py-10">
+        <div className={PAGINA}>
           <div className="flex items-end justify-between gap-4">
             <h2 id="lista" className="scroll-mt-24 font-display text-xl font-bold md:text-2xl">
               {title}
@@ -262,7 +263,7 @@ function MusicPage() {
       </Stage>
 
       {all.length > 0 && (
-        <div className="mx-auto max-w-[1328px] px-4 py-8 sm:px-8 lg:px-14 lg:py-10">
+        <div className={PAGINA}>
           <h2 id="lista" className="scroll-mt-24 font-display text-xl font-bold md:text-2xl">
             {t.term.length >= 2 ? `Músicas de “${t.term}”` : `Aberturas e encerramentos de ${t.label}`}
           </h2>

@@ -4,6 +4,7 @@ import { Link, useFetcher } from "react-router";
 import { CalendarCheck, Check, ChevronDown, ChevronRight, Clock, Coins, Crown, Flame, Gem, Gift, Info, Loader2, Lock, Newspaper, Puzzle, Shield, Sparkles, Trophy } from "lucide-react";
 import { recarregarViewer, useSistemas } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, ResultadoCheckin } from "~/server/economia/checkin.server";
+import { PAGINA } from "~/lib/layout";
 
 const nf = new Intl.NumberFormat("pt-BR");
 
@@ -40,7 +41,7 @@ export function CheckinTela({ inicial }: { inicial: EstadoCheckin | null }) {
   }
 
   return (
-    <div className="mx-auto max-w-[1100px] px-4 pt-8 pb-16 sm:px-6 sm:pt-10">
+    <div className={PAGINA}>
       <header>
         <p className="flex items-center gap-2 text-[0.78rem] font-bold tracking-[0.2em] text-brand uppercase dark:text-glow">
           <CalendarCheck className="size-4" aria-hidden /> Recompensa diária
