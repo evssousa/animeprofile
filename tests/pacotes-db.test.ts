@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
+import { alternarSorteio, editarFigurinha, figurinhasDoAlbum } from "~/server/stickers/admin-figurinhas.server";
 import { abrirPacote, evoluirFigurinha, ofertaPacotes } from "~/server/stickers/pacotes.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
@@ -142,6 +143,22 @@ describe("pacotes", () => {
     await expect(evoluirFigurinha(u, "a1", pedido())).rejects.toThrow("Faltam 9 fragmentos");
     await exec("UPDATE user_stickers SET stars = 5, fragments = 500 WHERE user_id = ?", [u]);
     await expect(evoluirFigurinha(u, "a1", pedido())).rejects.toThrow("5 estrelas");
+  });
+
+  it("painel: tirar do sorteio faz parar de sair e a figurinha continua com quem tem; raridade só aceita as válidas", async () => {
+    const u = await conta();
+    await exec("INSERT INTO user_stickers (user_id, sticker_id, count) VALUES (?, 'b1', 1)", [u]);
+    await alternarSorteio("b1", false);
+    for (let k = 0; k < 4; k++) {
+      const r = await abrirPacote(u, { tipo: "album3", albumId: ALB2, pedido: pedido() }, (max) => k % max);
+      expect(r.resultado.figurinhas.every((f) => f.id !== "b1")).toBe(true);
+    }
+    expect(Number((await query<{ n: number }>("SELECT count n FROM user_stickers WHERE user_id = ? AND sticker_id = 'b1'", [u]))[0].n)).toBe(1);
+    await alternarSorteio("b1", true);
+    expect(await editarFigurinha("b1", { rarity: "mitico" })).toBe(0);
+    expect(await editarFigurinha("b1", { name: "Nome novo" })).toBe(1);
+    expect((await figurinhasDoAlbum(ALB2))!.figurinhas.find((f) => f.id === "b1")).toMatchObject({ name: "Nome novo", active: true });
+    expect((await figurinhasDoAlbum(ALB2))!.figurinhas.find((f) => f.id === "b1")!.donos).toBeGreaterThanOrEqual(1);
   });
 });
 

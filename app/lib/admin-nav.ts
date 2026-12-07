@@ -64,7 +64,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Economia",
     items: [
-      { label: "Figurinhas", href: "/admin/figurinhas", icon: Album, desc: "Álbuns, figurinhas, sorteio e atributos do Fig Battle.", papeis: ADMIN },
+      { label: "Figurinhas", href: "/admin/figurinhas", icon: Album, desc: "Álbuns, figurinhas, sorteio e atributos do Fig Battle.", papeis: ADMIN, pronto: true },
       { label: "Níveis", href: "/admin/gamificacao", icon: Sparkles, desc: "Trilha de níveis e o que cada um dá.", papeis: ADMIN },
       { label: "Custos", href: "/admin/configuracoes", icon: SlidersHorizontal, desc: "Valores do sistema: preços, prêmios e limites.", papeis: ADMIN, pronto: true },
       { label: "Molduras", href: "/admin/molduras", icon: Frame, desc: "Catálogo de molduras, encaixe e preços.", papeis: ADMIN },
