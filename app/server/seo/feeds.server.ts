@@ -8,6 +8,7 @@
 //   /rss.xml               as 30 matérias mais recentes (novo; o site antigo não tinha RSS de notícias)
 // Os sitemaps de quiz, blog e perfis entram aqui quando essas áreas existirem no site novo.
 import { SITE, absoluteUrl } from "~/lib/site";
+import { SISTEMAS, type SistemaId } from "~/lib/sistemas";
 import { hasDatabase, iso, query } from "../db.server";
 import { VISIBLE, latestPosts, postUrl, type PostType } from "../content/posts.server";
 import { animeIdsForSitemap } from "../anime/anime.server";
@@ -57,18 +58,26 @@ const url = (path: string, opts: { lastmod?: string | null; changefreq?: string;
     .filter(Boolean)
     .join("\n");
 
-export function sitemapIndex(now = new Date()) {
+/** O sitemap de um sistema desligado some (sem `publicos`, vale tudo). */
+export function sitemapAberto(path: string, publicos?: SistemaId[]) {
+  if (!publicos) return true;
+  const dono = SISTEMAS.find((s) => s.sitemaps?.includes(path));
+  return !dono || publicos.includes(dono.id);
+}
+
+export function sitemapIndex(now = new Date(), publicos?: SistemaId[]) {
   const lastmod = now.toISOString();
   return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
     `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
-    ...SITEMAPS.map((p) => `  <sitemap>\n    <loc>${xmlEscape(absoluteUrl(p))}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>`),
+    ...SITEMAPS.filter((p) => sitemapAberto(p, publicos)).map((p) => `  <sitemap>\n    <loc>${xmlEscape(absoluteUrl(p))}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>`),
     `</sitemapindex>`,
   ].join("\n");
 }
 
-export function sitemapStatic() {
-  return urlset(STATIC_PAGES.map((p) => url(p.path, p)));
+export function sitemapStatic(publicos?: SistemaId[]) {
+  const fechadas = publicos ? new Set(SISTEMAS.filter((s) => !publicos.includes(s.id)).flatMap((s) => s.fixas ?? [])) : new Set<string>();
+  return urlset(STATIC_PAGES.filter((p) => !fechadas.has(p.path)).map((p) => url(p.path, p)));
 }
 
 export async function sitemapArticles() {

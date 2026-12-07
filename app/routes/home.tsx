@@ -12,6 +12,7 @@ import { readingLabel } from "~/lib/format";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
 import { isWideImage } from "~/lib/images";
+import type { SistemaId } from "~/lib/sistemas";
 import { ytThumb } from "~/components/otaku-tv";
 import { QuizCard } from "~/components/quiz";
 import { BlogTile } from "~/components/blog";
@@ -19,6 +20,7 @@ import { MobileRow, MobileRowItem } from "~/components/MobileRow";
 import { airingBetween, seasonAnimes } from "~/server/anime/anime.server";
 import { latestTvVideos } from "~/server/tv/tv.server";
 import { listQuizzes } from "~/server/quiz/quiz.server";
+import { sistemasPublicos } from "~/server/sistemas/sistemas.server";
 import { latestBlogWithCover } from "~/server/blog/blog.server";
 import { podioDoMes, type PodioItem } from "~/server/economia/podio.server";
 import { collectionTeaser } from "~/server/stickers/stickers.server";
@@ -31,6 +33,9 @@ export async function loader() {
   const featured = [...recent.filter(isWideImage), ...recent.filter((p) => !isWideImage(p))].slice(0, 3);
   const exclude = featured.map((p) => p.id);
   const dayStart = new Date(`${brDay(new Date())}T00:00:00-03:00`);
+  // Sistemas desligados não aparecem na home e nem consultam o banco (docs/plano-sistemas-interruptores.md). Igual para todos.
+  const abertos = await sistemasPublicos();
+  const tem = (id: SistemaId) => abertos.includes(id);
   const [news, articles, topArticles, topAll, tags, airing, season, tv, quizzes, blog, teaser, podio] = await Promise.all([
     latestPosts({ type: "news", excludeIds: exclude }, 8),
     // Artigos sem tirar os da capa: um artigo novo vai para a capa grande e, se fosse tirado daqui, sumiria da seção Artigos.
@@ -40,13 +45,13 @@ export async function loader() {
     trendingTags(14),
     airingBetween(dayStart, new Date(dayStart.getTime() + 86400_000), 8),
     seasonAnimes(8),
-    latestTvVideos(5),
-    listQuizzes({ order: "novos", limit: 4 }),
-    latestBlogWithCover(6),
-    collectionTeaser(),
+    tem("otaku-tv") ? latestTvVideos(5) : Promise.resolve([] as Awaited<ReturnType<typeof latestTvVideos>>),
+    tem("quiz") ? listQuizzes({ order: "novos", limit: 4 }) : Promise.resolve([] as Awaited<ReturnType<typeof listQuizzes>>),
+    tem("blog") ? latestBlogWithCover(6) : Promise.resolve([] as Awaited<ReturnType<typeof latestBlogWithCover>>),
+    tem("figurinhas") ? collectionTeaser() : Promise.resolve(null),
     podioDoMes(),
   ]);
-  return { featured, news, articles, topArticles, topAll, tags, airing, season, tv, quizzes, blog, teaser, podio };
+  return { featured, news, articles, topArticles, topAll, tags, airing, season, tv, quizzes, blog, teaser, podio, quizAberto: tem("quiz") };
 }
 
 export function meta() {
@@ -58,7 +63,7 @@ export function meta() {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { featured, news, articles, topArticles, topAll, tags, airing, season, tv, quizzes, blog, teaser, podio } = loaderData;
+  const { featured, news, articles, topArticles, topAll, tags, airing, season, tv, quizzes, blog, teaser, podio, quizAberto } = loaderData;
   const [leadArticle, ...moreArticles] = articles;
   return (
     <>
@@ -163,7 +168,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </section>
         )}
 
-        <Collection teaser={teaser} />
+        {teaser && <Collection teaser={teaser} />}
 
         {blog.length > 0 && (
           <section aria-labelledby="blog" className="flex flex-col gap-6">
@@ -242,9 +247,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <Link to="/site-novo" className="inline-flex min-h-11 items-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#a8362d]">
               Contas em breve
             </Link>
-            <Link to="/quiz" className="inline-flex min-h-11 items-center rounded-full bg-white/15 px-6 py-3 text-sm font-semibold hover:bg-white/25">
-              Jogar um quiz
-            </Link>
+            {quizAberto && (
+              <Link to="/quiz" className="inline-flex min-h-11 items-center rounded-full bg-white/15 px-6 py-3 text-sm font-semibold hover:bg-white/25">
+                Jogar um quiz
+              </Link>
+            )}
           </div>
         </section>
       </div>

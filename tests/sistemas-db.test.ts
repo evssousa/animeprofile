@@ -122,3 +122,23 @@ describe("portão", () => {
     expect(SISTEMAS.map((s) => s.id)).toEqual([...SISTEMA_IDS]);
   });
 });
+
+describe("sitemaps seguem o estado", () => {
+  it("sistema desligado para todos sai do índice, do static e responde 404", async () => {
+    const { sitemapAberto, sitemapIndex, sitemapStatic } = await import("~/server/seo/feeds.server");
+    const todos = await sistemasPublicos();
+    expect(sitemapIndex(new Date(), todos)).toContain("/sitemap-quiz.xml");
+    expect(sitemapStatic(todos)).toContain("/quiz</loc>");
+    await gravarSistema("quiz", "todos", false);
+    const sem = await sistemasPublicos();
+    expect(sem).not.toContain("quiz");
+    expect(sitemapIndex(new Date(), sem)).not.toContain("/sitemap-quiz.xml");
+    expect(sitemapIndex(new Date(), sem)).toContain("/sitemap-blog.xml");
+    expect(sitemapStatic(sem)).not.toContain("/quiz</loc>");
+    expect(sitemapStatic(sem)).toContain("/blog</loc>");
+    expect(sitemapAberto("/sitemap-quiz.xml", sem)).toBe(false);
+    expect(sitemapAberto("/sitemap-news.xml", sem)).toBe(true);
+    await gravarSistema("quiz", "todos", true);
+    expect(sitemapAberto("/sitemap-quiz.xml", await sistemasPublicos())).toBe(true);
+  });
+});
