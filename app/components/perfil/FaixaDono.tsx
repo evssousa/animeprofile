@@ -40,80 +40,60 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
     );
   const e = v.economia;
   const comCheckin = sistema("checkin").visivel;
-  const comMoedas = sistema("loja").visivel || sistema("premium").visivel;
   const { itens, feitos } = itensFaltando(p, sistema("figurinhas").visivel);
   const faltam = itens.filter((i) => !i.feito);
+  const pill = "inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-[0.85rem] font-semibold hover:border-brand/40";
   return (
-    <section aria-labelledby="faixa-dono-titulo" className="mt-5 rounded-[20px] border border-line bg-sunken/70 p-4 motion-safe:animate-[ap-pop_150ms_ease-out] sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="faixa-dono-titulo" title="Só você vê este painel" className="text-[0.72rem] font-bold tracking-[0.12em] text-ink-soft uppercase">
-          Seu painel
-        </h2>
-        <button type="button" onClick={onAlternar} aria-pressed={false} className="text-[0.8rem] font-semibold text-link hover:underline">Ver como visitante</button>
-      </div>
-      {e && (comCheckin || comMoedas) && (
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          {comCheckin && (
-          <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface p-3">
+    <section aria-label="Atalhos do seu perfil" className="mt-4 motion-safe:animate-[ap-pop_150ms_ease-out]">
+      <ul className="flex flex-wrap items-center gap-2">
+        {e && comCheckin && (
+          <li>
             {e.checkinDisponivel ? (
-              <>
-                <Flame className="size-5 shrink-0 text-orange-500 dark:text-orange-400" aria-hidden />
-                <div className="min-w-0">
-                  <p className="font-extrabold tabular-nums">{e.sequencia > 0 ? `${e.sequencia} ${e.sequencia === 1 ? "dia" : "dias"}` : "Comece sua sequência"}</p>
-                  <p className="text-[0.8rem] text-ink-soft">{e.sequencia > 0 ? "Seu check-in de hoje está esperando" : "Faça o check-in de hoje"}</p>
-                </div>
-                <Link to="/check-in" className="ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-[0.85rem] font-bold text-brand-ink">
-                  <Gift className="size-4" aria-hidden /> Fazer check-in
-                </Link>
-              </>
+              <Link to="/check-in" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-[0.85rem] font-bold text-brand-ink">
+                <Gift className="size-4" aria-hidden /> Check-in de hoje
+                {e.sequencia > 0 && <span className="inline-flex items-center gap-0.5 opacity-90"><Flame className="size-3.5" aria-hidden />{e.sequencia}</span>}
+              </Link>
             ) : (
-              <>
-                <CalendarCheck className="size-5 shrink-0 text-ok" aria-hidden />
-                <p className="font-bold">Check-in feito · <span className="tabular-nums">{e.sequencia}</span> {e.sequencia === 1 ? "dia" : "dias"}</p>
-                <Link to="/check-in" className="ml-auto text-[0.85rem] font-semibold text-link hover:underline">Ver</Link>
-              </>
-            )}
-          </div>
-          )}
-          {comMoedas && <div className="flex flex-wrap gap-2">
-            {sistema("loja").visivel && (
-              <Link to="/figurinhas" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[0.85rem] font-bold tabular-nums">
-                <Coins className="size-4 text-warn" aria-hidden /> {fmt.format(e.apCoins)} AP
+              <Link to="/check-in" className={pill}>
+                <CalendarCheck className="size-4 text-ok" aria-hidden /> Check-in feito · {e.sequencia} {e.sequencia === 1 ? "dia" : "dias"}
               </Link>
             )}
-            {sistema("premium").visivel && (
-              <Link to="/loja" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[0.85rem] font-bold tabular-nums">
-                <Gem className="size-4 text-brand dark:text-glow" aria-hidden /> {fmt.format(e.rubis)} Rubis
-              </Link>
-            )}
-          </div>}
-        </div>
-      )}
-      <ul className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:overflow-visible" aria-label="Atalhos">
+          </li>
+        )}
+        {e && sistema("loja").visivel && (
+          <li>
+            <Link to="/figurinhas" className={`${pill} tabular-nums`}>
+              <Coins className="size-4 text-warn" aria-hidden /> {fmt.format(e.apCoins)} AP
+            </Link>
+          </li>
+        )}
+        {e && sistema("premium").visivel && (
+          <li>
+            <Link to="/loja" className={`${pill} tabular-nums`}>
+              <Gem className="size-4 text-brand dark:text-glow" aria-hidden /> {fmt.format(e.rubis)} Rubis
+            </Link>
+          </li>
+        )}
         {ATALHOS.filter((a) => !a.sistema || sistema(a.sistema).visivel).map(({ label, to, icon: Icon }) => (
-          <li key={to} className="shrink-0">
-            <Link to={to} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[0.85rem] font-semibold hover:border-brand/40">
+          <li key={to}>
+            <Link to={to} className={pill}>
               <Icon className="size-4" aria-hidden /> {label}
             </Link>
           </li>
         ))}
+        <li className="ml-auto">
+          <button type="button" onClick={onAlternar} aria-pressed={false} className="text-[0.8rem] font-semibold text-link hover:underline">Ver como visitante</button>
+        </li>
       </ul>
       {faltam.length > 0 && (
-        <div className="mt-3 border-t border-line pt-3">
-          <p className="text-[0.85rem] font-bold">Complete seu perfil · {feitos} de {itens.length}</p>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
-            <div className="h-full rounded-full bg-ok" style={{ width: `${(feitos / itens.length) * 100}%` }} />
-          </div>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {faltam.map((i) => (
-              <li key={i.chave}>
-                <Link to={i.to} className="inline-flex h-9 items-center gap-1 rounded-full border border-dashed border-line px-3 text-[0.8rem] font-semibold hover:bg-surface">
-                  <Plus className="size-3.5" aria-hidden /> {i.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.85rem] text-ink-soft">
+          <span className="font-semibold text-ink">Complete seu perfil ({feitos}/{itens.length}):</span>
+          {faltam.map((i) => (
+            <Link key={i.chave} to={i.to} className="inline-flex items-center gap-1 font-semibold text-link hover:underline">
+              <Plus className="size-3.5" aria-hidden /> {i.label}
+            </Link>
+          ))}
+        </p>
       )}
     </section>
   );
