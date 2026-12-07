@@ -71,7 +71,7 @@ const legenda = (v: { papeis: string[]; username?: string | null }) => (v.papeis
 const item = "flex h-10 max-lg:h-11 w-full items-center gap-3 rounded-xl px-3 text-[0.95rem] font-semibold hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none";
 
 function Avatar({ inicial, tamanho, foto }: { inicial: string; tamanho: "g" | "p"; foto?: string | null }) {
-  if (foto) return <img src={foto} alt="" width={40} height={40} className={`shrink-0 rounded-full bg-sunken object-cover ${tamanho === "g" ? "size-10" : "size-9 ring-2 ring-brand/40"}`} />;
+  if (foto) return <img src={foto} alt="" width={40} height={40} className={`aspect-square max-w-none shrink-0 rounded-full bg-sunken object-cover ${tamanho === "g" ? "size-10" : "size-9 ring-2 ring-brand/40"}`} />;
   return (
     <span className={`grid shrink-0 place-items-center rounded-full bg-brand font-extrabold text-brand-ink ${tamanho === "g" ? "size-10 text-[1.05rem]" : "size-9 text-[0.95rem] ring-2 ring-brand/40"}`} aria-hidden>
       {inicial}
@@ -159,7 +159,7 @@ export function UserMenu() {
             onClick={() => setAberto((a) => !a)}
             className="flex size-11 items-center gap-2.5 rounded-full hover-soft xl:h-11 xl:w-auto xl:py-1 xl:pr-3 xl:pl-1"
           >
-            <span className="mx-auto xl:mx-0">
+            <span className="mx-auto shrink-0 xl:mx-0">
               <Avatar inicial={v.inicial} tamanho="p" foto={v.avatar} />
             </span>
             <span className="hidden min-w-0 flex-col items-start xl:flex">
