@@ -37,20 +37,18 @@ export default function EsqueciSenha({ actionData }: Route.ComponentProps) {
         </p>
       }
     >
-      <h2 className="text-[1.25rem] font-extrabold">Esqueceu sua senha?</h2>
-      <p className="mt-1 text-[0.92rem] text-ink-soft">Entrava com o Google ou não lembra a senha? Informe o e-mail da conta e enviaremos um link para criar ou redefinir a senha.</p>
       {estado === "enviado" ? (
-        <div className="mt-5">
+        <div>
           <Notice tone="ok">Se existir uma conta com esse e-mail, enviamos o link. Ele vale por 30 minutos. Olhe também o spam.</Notice>
         </div>
       ) : (
-        <Form method="post" replace className="relative mt-5 flex flex-col gap-4">
+        <Form method="post" replace className="relative flex flex-col gap-4">
           {estado && (
             <Notice tone="erro">{estado === "invalido" ? "Digite um e-mail válido." : estado === "origem" ? "Pedido recusado. Recarregue a página e tente de novo." : "Não foi possível agora. Tente mais tarde."}</Notice>
           )}
           <Honeypot />
           <TextField label="E-mail da conta" name="email" type="email" icon={Mail} autoComplete="email" placeholder="voce@email.com" maxLength={255} />
-          <SubmitButton busy={busy} busyLabel="Enviando..." className="h-12 w-full">
+          <SubmitButton busy={busy} busyLabel="Enviando..." className="h-12 w-full shadow-[0_8px_24px_rgba(194,53,43,.35)]">
             Enviar o link
           </SubmitButton>
         </Form>
