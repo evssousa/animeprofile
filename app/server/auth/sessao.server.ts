@@ -11,6 +11,8 @@ export const SESSAO_COOKIE = "ap_session";
 const DIAS = 60;
 const MAXAGE = DIAS * 24 * 3600;
 
+/** Id da sessão no banco (sha256 do cookie). */
+export const idDaSessao = (t: string) => createHash("sha256").update(t).digest("hex");
 const sha = (t: string) => createHash("sha256").update(t).digest("hex");
 
 function cookieSessao(token: string | null) {
@@ -82,5 +84,11 @@ export async function encerrarSessao(request: Request): Promise<string[]> {
 /** Derruba todas as sessões de uma conta (ou de todas, sem `userId`). Devolve quantas. */
 export async function encerrarTodas(userId?: string): Promise<number> {
   const r = userId ? await exec("DELETE FROM sessions WHERE user_id = ?", [userId]) : await exec("DELETE FROM sessions");
+  return r.affected;
+}
+
+/** Derruba as sessões da conta menos a atual (`idAtual` = idDaSessao do cookie; sem ele, todas). */
+export async function encerrarOutras(userId: string, idAtual: string | null): Promise<number> {
+  const r = idAtual ? await exec("DELETE FROM sessions WHERE user_id = ? AND id <> ?", [userId, idAtual]) : await exec("DELETE FROM sessions WHERE user_id = ?", [userId]);
   return r.affected;
 }

@@ -68,6 +68,7 @@ export default [
   route("u/:username", "routes/perfil-publico.tsx"),
   route("configuracoes", "routes/configuracoes.tsx"),
   route("configuracoes/foto", "routes/configuracoes-foto.ts"),
+  route("configuracoes/email", "routes/confirmar-email.tsx"),
   route("configuracoes/previa", "routes/configuracoes-previa.ts"),
   route("configuracoes/username", "routes/configuracoes-username.ts"),
   route("configuracoes/dados", "routes/configuracoes-dados.ts"),

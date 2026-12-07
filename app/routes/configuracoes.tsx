@@ -1,7 +1,7 @@
 // Editar perfil e conta (/configuracoes?aba=perfil|conta|privacidade). Só para quem está logado. Foto e capa vão por /configuracoes/foto.
 import { useEffect, useState } from "react";
 import { data, Form, Link, redirect, useBlocker, useNavigation, useSearchParams } from "react-router";
-import { CalendarDays, Crown, Download, Link2, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound } from "lucide-react";
+import { Mail, Monitor, Smartphone, CalendarDays, Crown, Download, Link2, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound } from "lucide-react";
 import type { Route } from "./+types/configuracoes";
 import { PageHeader } from "~/components/PageHeader";
 import { Pagina } from "~/components/layout/Pagina";
@@ -20,6 +20,10 @@ import { Img } from "~/components/stickers";
 import { limparUsuario, type LinkRede } from "~/lib/perfil/redes";
 import { diaEMes, GENEROS, LIMITES, rotuloGenero } from "~/lib/perfil/validar";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
+import { idDaSessao, tokenDoCookie } from "~/server/auth/sessao.server";
+import type { Aparelho } from "~/server/perfil/conta.server";
+import { Pilula } from "~/components/base";
+import { listarAparelhos, pedirTrocaEmail, sairDoAparelho, sairDosOutros } from "~/server/perfil/conta.server";
 import { enviarLinkSenha } from "~/server/auth/emails.server";
 import { criarTokenSenha } from "~/server/auth/tokens.server";
 import { sameOrigin } from "~/server/http.server";
@@ -40,11 +44,18 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!u) throw redirect("/login?redirect=/configuracoes");
   const p = await meuPerfil(u.userId);
   if (!p) throw data("Conta não encontrada", { status: 404 });
-  const aba = new URL(request.url).searchParams.get("aba");
-  return { p, aba: (ABAS.some((a) => a.chave === aba) ? aba : "perfil") as ChaveAba };
+  const aba = (ABAS.some((a) => a.chave === new URL(request.url).searchParams.get("aba")) ? new URL(request.url).searchParams.get("aba") : "perfil") as ChaveAba;
+  const cookie = tokenDoCookie(request);
+  const aparelhos = aba === "conta" ? await listarAparelhos(u.userId, cookie ? idDaSessao(cookie) : null) : [];
+  return { p, aba, aparelhos };
 }
 
 type Resp = { intent: string; ok: boolean; campo?: string; erro?: string; msg?: string };
+
+const idAtualDe = (request: Request) => {
+  const t = tokenDoCookie(request);
+  return t ? idDaSessao(t) : null;
+};
 
 export async function action({ request }: Route.ActionArgs): Promise<Resp | Response> {
   const u = await obterUsuarioLogado(request);
@@ -71,13 +82,27 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
     const nova = String(f.get("nova") ?? "");
     if (nova !== String(f.get("repetir") ?? "")) return { intent, ok: false, erro: "As senhas novas não são iguais." };
     const r = await trocarSenha(u.userId, String(f.get("atual") ?? ""), nova);
-    return r.ok ? { intent, ok: true, msg: "Senha trocada." } : { intent, ok: false, erro: r.erro };
+    if (!r.ok) return { intent, ok: false, erro: r.erro };
+    if (f.get("sairOutros") === "1") await sairDosOutros(u.userId, idAtualDe(request));
+    return { intent, ok: true, msg: f.get("sairOutros") === "1" ? "Senha trocada. Os outros aparelhos saíram da conta." : "Senha trocada." };
   }
   if (intent === "criar-senha") {
     const p = await meuPerfil(u.userId);
     if (!p) return { intent, ok: false, erro: "Conta não encontrada." };
     const r = await enviarLinkSenha(u.userId, p.email, await criarTokenSenha(u.userId));
     return r === "enviado" ? { intent, ok: true, msg: "Enviamos o link para o seu e-mail." } : { intent, ok: false, erro: "Não foi possível enviar o e-mail agora." };
+  }
+  if (intent === "trocar-email") {
+    const r = await pedirTrocaEmail(u.userId, String(f.get("novo") ?? ""), String(f.get("senha") ?? ""));
+    return r.ok ? { intent, ok: true, msg: `Mandamos um link para ${r.para}. O e-mail só muda quando você confirmar (vale 30 minutos).` } : { intent, ok: false, erro: r.erro };
+  }
+  if (intent === "sair-aparelho") {
+    const ok = await sairDoAparelho(u.userId, String(f.get("chave") ?? ""), idAtualDe(request));
+    return { intent, ok, msg: ok ? "Aparelho desconectado." : undefined, erro: ok ? undefined : "Não encontrei esse aparelho." };
+  }
+  if (intent === "sair-outros") {
+    const n = await sairDosOutros(u.userId, idAtualDe(request));
+    return { intent, ok: true, msg: n > 0 ? `${n} ${n === 1 ? "aparelho saiu" : "aparelhos saíram"} da conta.` : "Não havia outros aparelhos." };
   }
   if (intent === "sair-todos") {
     await sairDeTodos(u.userId);
@@ -219,15 +244,32 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
   );
 }
 
-function AbaConta({ p, r }: { p: Perfil; r?: Resp }) {
+function AbaConta({ p, aparelhos, r }: { p: Perfil; aparelhos: Aparelho[]; r?: Resp }) {
   const busy = useNavigation().state === "submitting";
+  const [trocando, setTrocando] = useState(false);
   const desde = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${p.desde.replace(" ", "T")}Z`));
+  const campo = "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[1rem] focus:ring-2 focus:ring-link/40 focus:outline-none";
+  const outros = aparelhos.filter((a) => !a.atual).length;
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
-        <Secao id="email" titulo="E-mail" icone={FileText}>
-          <p className="[overflow-wrap:anywhere]">{p.email}</p>
-          <p className="text-sm text-ink-soft">Para trocar o e-mail, fale com a gente em <Link to="/contato" className="text-link underline">Contato</Link>.</p>
+        <Secao id="email" titulo="E-mail" descricao="O endereço que você usa para entrar e que recebe nossos avisos." icone={Mail}>
+          <p className="[overflow-wrap:anywhere] font-semibold">{p.email}</p>
+          {r?.intent === "trocar-email" && (r.ok ? <Notice tone="ok">{r.msg}</Notice> : <Notice tone="erro">{r.erro}</Notice>)}
+          {trocando && !(r?.intent === "trocar-email" && r.ok) ? (
+            <Form method="post" className="flex flex-col gap-4">
+              <input type="hidden" name="intent" value="trocar-email" />
+              <TextField label="Novo e-mail" name="novo" type="email" autoComplete="email" maxLength={254} />
+              <PasswordField label="Sua senha atual" name="senha" autoComplete="current-password" maxLength={200} />
+              <p className="text-sm text-ink-soft">Mandamos um link para o endereço novo. O e-mail só muda quando você confirmar, e avisamos o endereço antigo.</p>
+              <div className="flex flex-wrap gap-2">
+                <SubmitButton busy={busy} busyLabel="Enviando..." className="h-11">Enviar link de confirmação</SubmitButton>
+                <button type="button" onClick={() => setTrocando(false)} className="h-11 rounded-full px-4 text-sm font-semibold text-ink-soft hover:text-ink">Cancelar</button>
+              </div>
+            </Form>
+          ) : (
+            <button type="button" onClick={() => setTrocando(true)} className="inline-flex h-11 items-center rounded-full border border-line px-4 font-bold hover:bg-sunken">Trocar e-mail</button>
+          )}
         </Secao>
         {p.temSenha ? (
           <Secao id="senha" titulo="Trocar senha" icone={KeyRound}>
@@ -235,8 +277,12 @@ function AbaConta({ p, r }: { p: Perfil; r?: Resp }) {
               <input type="hidden" name="intent" value="senha" />
               {r?.intent === "senha" && (r.ok ? <Notice tone="ok">{r.msg}</Notice> : <Notice tone="erro">{r.erro}</Notice>)}
               <PasswordField label="Senha atual" name="atual" autoComplete="current-password" maxLength={200} />
+              <p className="-mt-2 text-sm"><Link to="/esqueci-senha" className="font-semibold text-link hover:underline">Esqueci a senha atual</Link></p>
               <PasswordField label="Nova senha" name="nova" autoComplete="new-password" maxLength={200} />
               <PasswordField label="Repetir a nova senha" name="repetir" autoComplete="new-password" maxLength={200} />
+              <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold">
+                <input type="checkbox" name="sairOutros" value="1" defaultChecked className="size-5 accent-[var(--brand)]" /> Sair dos outros aparelhos
+              </label>
               <SubmitButton busy={busy} busyLabel="Salvando..." className="h-12 w-full sm:w-auto">Trocar senha</SubmitButton>
             </Form>
           </Secao>
@@ -249,13 +295,45 @@ function AbaConta({ p, r }: { p: Perfil; r?: Resp }) {
             </Form>
           </Secao>
         )}
-        <Secao id="aparelhos" titulo="Aparelhos" descricao={`${p.sessoes} sessão(ões) aberta(s).`} icone={LogOut}>
-          <Form method="post">
-            <input type="hidden" name="intent" value="sair-todos" />
-            <button type="submit" className="inline-flex h-11 items-center gap-2 rounded-full border border-brand/40 px-4 font-bold text-brand dark:text-glow">
-              <LogOut className="size-4" aria-hidden /> Sair de todos os aparelhos
-            </button>
-          </Form>
+        <Secao id="aparelhos" titulo="Aparelhos" descricao="Onde sua conta está aberta agora." icone={Monitor}>
+          {(r?.intent === "sair-aparelho" || r?.intent === "sair-outros") && (r.ok ? <Notice tone="ok">{r.msg}</Notice> : <Notice tone="erro">{r.erro}</Notice>)}
+          <ul className="divide-y divide-line rounded-xl border border-line">
+            {aparelhos.map((a) => {
+              const Icone = a.celular ? Smartphone : Monitor;
+              return (
+                <li key={a.chave} className="flex items-center gap-3 p-3">
+                  <Icone className="size-5 shrink-0 text-ink-soft" aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{a.navegador} no {a.sistema}</p>
+                    <p className="text-sm text-ink-soft">{a.atual ? "Este aparelho" : `Último uso ${a.ultimoUso}`}</p>
+                  </div>
+                  {a.atual ? (
+                    <Pilula tom="neutro">Este aparelho</Pilula>
+                  ) : (
+                    <Form method="post">
+                      <input type="hidden" name="intent" value="sair-aparelho" />
+                      <input type="hidden" name="chave" value={a.chave} />
+                      <button type="submit" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold hover:bg-sunken" aria-label={`Sair de ${a.navegador} no ${a.sistema}`}>
+                        <LogOut className="size-4" aria-hidden /> Sair
+                      </button>
+                    </Form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {outros > 0 && (
+              <Form method="post">
+                <input type="hidden" name="intent" value="sair-outros" />
+                <button type="submit" className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 font-bold hover:bg-sunken">Sair dos outros aparelhos</button>
+              </Form>
+            )}
+            <Form method="post">
+              <input type="hidden" name="intent" value="sair-todos" />
+              <button type="submit" className="text-sm font-semibold text-brand underline dark:text-glow">Sair de todos (inclusive deste)</button>
+            </Form>
+          </div>
         </Secao>
       </div>
       <div className="space-y-6">
@@ -263,8 +341,13 @@ function AbaConta({ p, r }: { p: Perfil; r?: Resp }) {
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-3"><dt className="text-ink-soft">Membro desde</dt><dd className="text-right font-semibold">{desde}</dd></div>
             {p.username && <div className="flex justify-between gap-3"><dt className="text-ink-soft">Usuário</dt><dd className="font-semibold">@{p.username}</dd></div>}
-            <div className="flex justify-between gap-3"><dt className="text-ink-soft">Entrar com</dt><dd className="font-semibold">{p.temSenha ? "E-mail e senha" : "Link por e-mail"}</dd></div>
           </dl>
+        </Secao>
+        <Secao titulo="Formas de entrar" icone={KeyRound}>
+          <ul className="space-y-2 text-sm">
+            <li className="flex justify-between gap-3"><span>E-mail e senha</span><span className={`font-semibold ${p.temSenha ? "text-ok" : "text-ink-soft"}`}>{p.temSenha ? "Definida" : "Sem senha (crie ao lado)"}</span></li>
+            <li className="flex justify-between gap-3"><span>Google</span><span className="font-semibold text-ink-soft">Em breve</span></li>
+          </ul>
         </Secao>
       </div>
     </div>
@@ -299,7 +382,7 @@ function AbaPrivacidade({ p }: { p: Perfil }) {
 }
 
 export default function Configuracoes({ loaderData, actionData }: Route.ComponentProps) {
-  const { p, aba } = loaderData;
+  const { p, aba, aparelhos } = loaderData;
   const [, setSp] = useSearchParams();
   const r = actionData && "intent" in actionData ? actionData : undefined;
   return (
@@ -315,7 +398,7 @@ export default function Configuracoes({ loaderData, actionData }: Route.Componen
         <AbasPerfil abas={ABAS} ativa={aba} rotulo="Seções da conta" onMudar={(c) => setSp({ aba: c }, { replace: true, preventScrollReset: true })} />
         <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={-1}>
           {aba === "perfil" && <AbaPerfil p={p} r={r} />}
-          {aba === "conta" && <AbaConta p={p} r={r} />}
+          {aba === "conta" && <AbaConta p={p} aparelhos={aparelhos} r={r} />}
           {aba === "privacidade" && <AbaPrivacidade p={p} />}
         </div>
       </Pagina>
