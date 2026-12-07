@@ -182,7 +182,7 @@ export function SobreMim({ html, local, desde, aniversario, genero }: { html: st
   return (
     <Cartao titulo="Sobre mim" icone={Sparkles}>
       {/* HTML montado no servidor a partir do Markdown e limpo por sanitizeUserHtml. */}
-      {html && <div className="prose-ap text-[0.95rem] [overflow-wrap:anywhere] [&_img]:max-h-[420px] [&_img]:rounded-xl" dangerouslySetInnerHTML={{ __html: html }} />}
+      {html && <div className="prose-ap text-[0.95rem] [overflow-wrap:anywhere] [&>:first-child]:mt-0 [&_img]:max-h-[420px] [&_img]:rounded-xl" dangerouslySetInnerHTML={{ __html: html }} />}
       <div className={`flex flex-wrap gap-2 ${html ? "mt-4 border-t border-line pt-4" : ""}`}>
         <span className={chip}><CalendarDays className="size-3.5 text-ink-soft" aria-hidden /> Membro desde {mes}</span>
         {aniversario && <span className={chip}><Cake className="size-3.5 text-ink-soft" aria-hidden /> {aniversario}</span>}

@@ -33,7 +33,7 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
   if (v.fase !== "pronto" || v.username?.toLowerCase() !== p.username) return null;
   if (comoVisitante)
     return (
-      <div className="mt-5 flex h-11 items-center justify-between rounded-full bg-sunken px-4 text-[0.85rem]">
+      <div className="mt-5 mb-6 flex h-11 items-center justify-between rounded-full bg-sunken px-4 text-[0.85rem]">
         <span>Você está vendo seu perfil como um visitante</span>
         <button type="button" onClick={onAlternar} aria-pressed className="font-semibold text-link hover:underline">Voltar</button>
       </div>
@@ -44,7 +44,7 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
   const faltam = itens.filter((i) => !i.feito);
   const pill = "inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-[0.85rem] font-semibold hover:border-brand/40";
   return (
-    <section aria-label="Atalhos do seu perfil" className="mt-4 motion-safe:animate-[ap-pop_150ms_ease-out]">
+    <section aria-label="Atalhos do seu perfil" className="mt-4 mb-6 motion-safe:animate-[ap-pop_150ms_ease-out]">
       <ul className="flex flex-wrap items-center gap-2">
         {e && comCheckin && (
           <li>
