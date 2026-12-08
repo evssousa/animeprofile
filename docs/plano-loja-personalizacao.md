@@ -746,3 +746,7 @@ _(vazio)_
 Feita: migration 037 (21 linhas `sistema.p-*`), catálogo em `app/lib/sistemas.ts` (grupo "Personalização", campo `recurso`), `app/lib/loja/recursos.ts` (`RECURSOS`, `filtrarVisual`), `app/server/loja/recursos.server.ts` (`recursosAbertos`), perfil, comentários (post e API) e `/loja` (abas e `action` só dos recursos abertos) usando o conjunto, `/admin/sistemas` com o grupo recolhível e fora dos números do topo.
 Desvio do plano: `p-moldura`, `p-cor` e `p-emblema` ficam **sem `requer: loja`** (senão o admin mostraria 3 avisos fixos enquanto a Loja não abre); a Loja continua sendo exigida em `recursosAbertos`.
 Falta conferir no navegador: `/admin/sistemas` em 1440 e 390 px; com a Loja "Para mim", desligar `p-cor` tira a cor do nome e a aba Cores.
+
+## Conferência — fatia 1 (2026-12-08)
+Feita: migration 038 (12 cores sólidas 500–900 AP, 8 degradês 1.500–2.500 AP, 10 emblemas simples 300–400 AP, tudo em AP Coins) e 10 ícones novos em `ICONES_EMBLEMA`; teste confere ids únicos, chaves de ícone e contraste (sólidas >= 4,5 em branco no tema claro; degradês >= 3 por parada, `grad-gold` do site antigo fora da conta).
+Resultado esperado na Loja (com ela aberta): Cores → Simples com 20 cores, Coloridas com 8 degradês à venda; Emblemas → Simples com 19. Estes itens aparecem de imediato para quem tem a Loja aberta (hoje só você).

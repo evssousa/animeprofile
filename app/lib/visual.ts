@@ -1,6 +1,6 @@
 // Visual do perfil (moldura, cor do nome, emblema): contas de estilo, sem React nem banco. Porte do antigo (ProfileFrame.tsx).
 import type { CSSProperties } from "react";
-import { Cat, Crown, Gem, Flame, Ghost, Heart, Leaf, Medal, Moon, Rocket, Shield, Skull, Snowflake, Sparkles, Star, Sun, Swords, WandSparkles, Zap, type LucideIcon } from "lucide-react";
+import { BookOpen, Cat, Cloud, Clover, Coffee, Crown, Feather, Flame, Flower2, Gamepad2, Gem, Ghost, Heart, Leaf, Medal, Moon, Music, PawPrint, Rocket, Shield, Skull, Snowflake, Sparkles, Star, Sun, Swords, Umbrella, WandSparkles, Zap, type LucideIcon } from "lucide-react";
 
 export type Encaixe = { scale: number; x: number; y: number; rot: number };
 
@@ -36,5 +36,6 @@ export function estiloCor(cor: string, corClara?: string | null): { style: CSSPr
 /** Chave guardada em `cosmetic_items.value` → ícone. Chave desconhecida = sem ícone. */
 export const ICONES_EMBLEMA: Record<string, LucideIcon> = {
   sparkles: Sparkles, star: Star, heart: Heart, leaf: Leaf, snowflake: Snowflake, sun: Sun, moon: Moon, cat: Cat, ghost: Ghost,
+  flower: Flower2, music: Music, coffee: Coffee, cloud: Cloud, feather: Feather, paw: PawPrint, gamepad: Gamepad2, clover: Clover, umbrella: Umbrella, book: BookOpen,
   flame: Flame, zap: Zap, sword: Swords, skull: Skull, shield: Shield, rocket: Rocket, wand: WandSparkles, gem: Gem, crown: Crown, medal: Medal,
 };

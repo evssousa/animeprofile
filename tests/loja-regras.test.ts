@@ -96,3 +96,30 @@ describe("grupos da vitrine", () => {
     expect(grupoDe(item({ tipo: "emblema", visual: { icone: "star" } }))).toBe("simples");
   });
 });
+
+describe("catálogo das migrations 035 e 038", () => {
+  const sql = ["035_loja", "038_loja_mais_itens"].map((n) => readFileSync(`${__dirname}/../db/migrations/${n}.sql`, "utf8")).join("\n");
+  const linhas = [...sql.matchAll(/^\s*\('(cor|emblema)','([^']+)','[^']+','(\w+)',(\d+),'(\w+)',(?:NULL|\d+),'([^']+)',(NULL|'[^']+'),(NULL|'[^']+'),(\d+)\)/gm)];
+  const lum = (hex: string) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const contrasteBranco = (hex: string) => 1.05 / (lum(hex) + 0.05);
+
+  it("tem as linhas esperadas e ids únicos por tipo", () => {
+    expect(linhas.length).toBe(34 + 30);
+    expect(new Set(linhas.map((m) => `${m[1]}:${m[2]}`)).size).toBe(linhas.length);
+  });
+  it("toda chave de emblema existe em ICONES_EMBLEMA", () => {
+    for (const m of linhas.filter((x) => x[1] === "emblema")) expect([m[2], m[6] in ICONES_EMBLEMA]).toEqual([m[2], true]);
+  });
+  it("cor sólida: a versão para tema claro tem contraste >= 4,5 em branco; degradê: cada parada >= 3", () => {
+    for (const m of linhas.filter((x) => x[1] === "cor" && x[3] === "comum" && x[5] === "coins" && x[7] !== "NULL" && x[6].startsWith("#"))) {
+      const claro = m[7].replace(/'/g, "");
+      expect([m[2], contrasteBranco(claro) >= 4.5]).toEqual([m[2], true]);
+    }
+    for (const m of linhas.filter((x) => x[1] === "cor" && x[6].startsWith("linear") && x[7] !== "NULL" && x[2] !== "grad-gold")) { // grad-gold (Rubis, do site antigo) fica de fora
+      for (const hex of m[7].match(/#[0-9a-f]{6}/gi) ?? []) expect([m[2], hex, contrasteBranco(hex) >= 3]).toEqual([m[2], hex, true]);
+    }
+  });
+});
