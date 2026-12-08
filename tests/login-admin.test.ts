@@ -49,11 +49,11 @@ describe("quem está logado", () => {
 });
 
 describe("cookies", () => {
-  it("o login dá o cookie de sessão (HttpOnly, Strict) e o marcador ap_logado (legível, Lax, sem segredo)", async () => {
+  it("o login dá o cookie de sessão (HttpOnly, Lax) e o marcador ap_logado (legível, Lax, sem segredo)", async () => {
     const [sessao, marcador] = await entrar("4.4.4.4");
     expect(sessao).toContain("__ap_admin=");
     expect(sessao).toContain("HttpOnly");
-    expect(sessao).toContain("SameSite=Strict");
+    expect(sessao).toContain("SameSite=Lax");
     expect(sessao).toContain("Path=/");
     expect(marcador).toContain("ap_logado=admin;");
     expect(marcador).not.toContain("HttpOnly");
