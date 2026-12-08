@@ -103,12 +103,12 @@ function MobileMenu() {
         aria-label="Menu"
       >
         <div className="flex h-[60px] items-center justify-between border-b border-sidebar-line px-4 lg:h-[72px]">
-          <Logo lateral recolhivel={false} />
-          <button type="button" onClick={close} className="grid size-11 place-items-center rounded-full hover-soft" aria-label="Fechar menu">
+          <Logo lateral recolhivel={false} semFrase />
+          <button type="button" onClick={close} autoFocus className="grid size-11 place-items-center rounded-full hover-soft" aria-label="Fechar menu">
             <X className="size-6" aria-hidden />
           </button>
         </div>
-        <div className="flex h-[calc(100dvh-60px-env(safe-area-inset-bottom))] flex-col gap-6 overflow-y-auto px-3 py-5 lg:h-[calc(100dvh-72px-env(safe-area-inset-bottom))]">
+        <div className="flex h-[calc(100dvh-60px-env(safe-area-inset-bottom))] flex-col gap-5 overflow-y-auto px-4 py-5 lg:h-[calc(100dvh-72px-env(safe-area-inset-bottom))]">
           <UserMenuDrawer onNavigate={close} />
           <Form method="get" action="/busca" role="search" className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
@@ -117,7 +117,7 @@ function MobileMenu() {
               name="q"
               placeholder="Buscar notícias, animes, quizzes..."
               aria-label="Buscar no site"
-              className="h-11 w-full rounded-xl border border-line bg-sunken pr-4 pl-10 placeholder:text-ink-soft focus:bg-surface focus:outline-none"
+              className="h-11 w-full rounded-xl border border-transparent bg-sunken pr-4 pl-10 placeholder:text-ink-soft focus:border-line focus:bg-surface focus:outline-none"
             />
           </Form>
           <div className="lg:hidden">

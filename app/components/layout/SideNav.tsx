@@ -85,23 +85,21 @@ export function NavGroups({ variant, onNavigate, ocultar = [] }: { variant: Vari
 /** Endereços que a gaveta do celular não repete nos grupos: os da barra de baixo e os dos atalhos. */
 export const OCULTAR_NA_GAVETA = [...BOTTOM_NAV.map((i) => i.to), ...MENU_ATALHOS.map((i) => i.to)];
 
-/** Atalhos em grade 2 × 2 no alto da gaveta (celular). Os de logado saem como texto no HTML público e viram link para quem está logado. */
+/** Atalhos no alto da gaveta (celular): linhas simples, no mesmo estilo dos grupos. Os de logado saem como texto no HTML público e viram link para quem está logado. */
 export function AtalhosGaveta({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
   const marcador = useMarcador();
   const sistema = useSistemas();
   return (
-    <ul className="grid grid-cols-2 gap-2 px-3" aria-label="Atalhos">
+    <ul className="flex flex-col gap-0.5" aria-label="Atalhos">
       {MENU_ATALHOS.filter((a) => sistema(a.sistema).visivel).map(({ label, to, icon: Icon, auth, sistema: sid }) => {
         const ativo = isActive(pathname, to);
-        const classes = `flex h-16 flex-col justify-center gap-1 rounded-xl border px-3 text-[0.9rem] font-bold ${ativo ? "border-brand bg-brand-soft" : "border-line bg-surface hover:bg-sunken"}`;
+        const classes = classeItem(ativo, true);
         const conteudo = (
           <>
-            <Icon className="size-5 text-brand dark:text-glow" aria-hidden />
-            <span className="flex items-center gap-2">
-              {label}
-              {sistema(sid).previa && <SeloPrevia />}
-            </span>
+            <Icon className={classeIcone(ativo)} aria-hidden />
+            <span className="min-w-0 truncate">{label}</span>
+            {sistema(sid).previa && <SeloPrevia />}
           </>
         );
         return (
@@ -128,11 +126,11 @@ export function MenuFooter({ variant }: { variant: Variant }) {
   const small = `text-[0.8rem] text-ink-soft hover:text-ink hover:underline ${rail ? "" : "inline-flex min-h-11 items-center px-1"}`;
   return (
     <>
-      <div className={`flex h-11 items-center justify-between rounded-lg border border-line px-3 text-[0.8rem] text-ink-soft ${rail ? "lg:justify-center lg:px-0 xl:justify-between xl:px-3 xl:mini:justify-center xl:mini:px-0" : ""}`}>
+      <div className={`flex h-11 items-center justify-between rounded-lg px-3 text-[0.8rem] text-ink-soft ${rail ? "border border-line" : "bg-sunken"} ${rail ? "lg:justify-center lg:px-0 xl:justify-between xl:px-3 xl:mini:justify-center xl:mini:px-0" : ""}`}>
         <span className={rail ? "lg:sr-only xl:not-sr-only xl:mini:sr-only" : ""}>Tema claro / escuro</span>
         <ThemeToggle className="text-coin hover-soft" />
       </div>
-      <p className={`flex flex-wrap gap-x-3 px-3 ${rail ? "lg:hidden xl:flex xl:mini:hidden" : ""}`}>
+      <p className={`flex flex-wrap gap-x-3 ${rail ? "px-3" : "px-1"} ${rail ? "lg:hidden xl:flex xl:mini:hidden" : ""}`}>
         <Link to="/sobre" className={small}>
           Sobre
         </Link>

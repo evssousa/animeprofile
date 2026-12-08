@@ -30,10 +30,10 @@ export function InstalarTopo() {
 export function InstalarGaveta({ onNavigate }: { onNavigate: () => void }) {
   const oferta = useOfertaInstalar();
   if (oferta === "nenhuma") return null;
-  const classes = "mx-3 flex h-11 items-center gap-3 rounded-xl px-3 font-semibold hover:bg-sunken";
+  const classes = "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink/85 hover:bg-sunken";
   return oferta === "ios" ? (
     <Link to="/como-instalar" onClick={onNavigate} className={classes}>
-      <Download className="size-5 text-ink-soft" aria-hidden /> Instalar o app
+      <Download className="size-[18px] text-ink-soft" aria-hidden /> Instalar o app
     </Link>
   ) : (
     <button
@@ -44,7 +44,7 @@ export function InstalarGaveta({ onNavigate }: { onNavigate: () => void }) {
       }}
       className={classes}
     >
-      <Download className="size-5 text-ink-soft" aria-hidden /> Instalar o app
+      <Download className="size-[18px] text-ink-soft" aria-hidden /> Instalar o app
     </button>
   );
 }
