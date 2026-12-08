@@ -1,4 +1,4 @@
-// Grupos da aba (Simples · Animadas/Coloridas/Animados · De recompensa), contagem e o seletor "Tudo · Cabe no saldo · Meus itens" (links reais: ?aba= ?grupo= ?ver=).
+// Grupos do tipo (links de texto: Simples · destaque · De recompensa), contagem e o seletor "Tudo · Cabe no saldo · Meus itens" (links reais: ?tipo= ?grupo= ?ver=).
 import { Link } from "react-router";
 import type { Grupo } from "~/lib/loja/regras";
 
@@ -10,19 +10,21 @@ export function FiltrosLoja({ aba, ver, grupo, grupos, resumo, logado }: {
 }) {
   return (
     <div className="space-y-3">
-      <nav aria-label="Grupo" className="flex flex-wrap gap-2">
-        {grupos.map((g) => (
-          <Link
-            key={g.valor}
-            to={`?aba=${aba}&ver=${ver}&grupo=${g.valor}`}
-            preventScrollReset
-            replace
-            aria-current={grupo === g.valor ? "page" : undefined}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold ${grupo === g.valor ? "border-brand/60 bg-brand-soft text-brand dark:text-glow" : "border-line bg-surface text-ink-soft hover:text-ink"}`}
-          >
-            {g.rotulo}
-            <span className="text-xs font-medium tabular-nums opacity-70">{g.n}</span>
-          </Link>
+      <nav aria-label="Grupo" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
+        {grupos.map((g, i) => (
+          <span key={g.valor} className="inline-flex items-center gap-2">
+            {i > 0 && <span aria-hidden className="text-ink-soft">·</span>}
+            <Link
+              to={`?tipo=${aba}&ver=${ver}&grupo=${g.valor}`}
+              preventScrollReset
+              replace
+              aria-current={grupo === g.valor ? "page" : undefined}
+              className={`inline-flex min-h-10 items-center gap-1.5 ${grupo === g.valor ? "text-ink underline underline-offset-4" : "text-ink-soft hover:text-ink"}`}
+            >
+              {g.rotulo}
+              <span className="text-xs font-medium tabular-nums opacity-70">{g.n}</span>
+            </Link>
+          </span>
         ))}
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -30,7 +32,7 @@ export function FiltrosLoja({ aba, ver, grupo, grupos, resumo, logado }: {
         {logado && (
           <nav aria-label="Filtro" className="inline-flex rounded-full border border-line bg-surface p-1 text-sm font-semibold">
             {VERES.map(([v, rotulo]) => (
-              <Link key={v} to={`?aba=${aba}&ver=${v}&grupo=${grupo}`} preventScrollReset replace aria-current={ver === v ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-full px-3 ${ver === v ? "bg-sunken text-ink" : "text-ink-soft hover:text-ink"}`}>
+              <Link key={v} to={`?tipo=${aba}&ver=${v}&grupo=${grupo}`} preventScrollReset replace aria-current={ver === v ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-full px-3 ${ver === v ? "bg-sunken text-ink" : "text-ink-soft hover:text-ink"}`}>
                 {rotulo}
               </Link>
             ))}

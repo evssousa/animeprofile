@@ -14,6 +14,9 @@ import { FiltrosLoja, type Ver } from "~/components/loja/FiltrosLoja";
 import { PainelVisual } from "~/components/loja/PainelVisual";
 import { PLURAL_TIPO, chave, montarVisual, nf, type LinhaItem, type Resposta } from "~/components/loja/tipos";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
+import { AREAS, SLUG_TIPO, TIPO_POR_SLUG, areaDoTipo } from "~/lib/loja/areas";
+import { RECURSOS } from "~/lib/loja/recursos";
+import { NavLoja } from "~/components/loja/NavLoja";
 import { GRUPOS, ROTULO_GRUPO, estadoItem, grupoDe, precoFinal, type Grupo, type ItemLoja, type TipoLoja } from "~/lib/loja/regras";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { ErroEconomia, SaldoInsuficiente } from "~/server/economia/carteira.server";
@@ -26,17 +29,14 @@ import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export const meta = () => [{ title: "Loja | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
 
-const ABAS: [TipoLoja, string][] = [["moldura", "Molduras"], ["cor", "Cores do nome"], ["emblema", "Emblemas"]];
-const URL_ABA: Record<string, TipoLoja> = { molduras: "moldura", cores: "cor", emblemas: "emblema" };
-const NOME_ABA: Record<TipoLoja, string> = { moldura: "molduras", cor: "cores", emblema: "emblemas" };
-
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "loja");
   const url = new URL(request.url);
   const abertos = await recursosAbertos(request);
-  const tipos = ABAS.map(([t]) => t).filter((t) => abertos.has(t));
-  const pedida = URL_ABA[url.searchParams.get("aba") ?? ""] ?? "moldura";
-  const aba = tipos.includes(pedida) ? pedida : (tipos[0] ?? pedida);
+  const tipos = AREAS.flatMap((a) => a.tipos).filter((t) => abertos.has(t));
+  const pedido = TIPO_POR_SLUG[url.searchParams.get("tipo") ?? url.searchParams.get("aba") ?? ""]; // `?aba=` é o endereço antigo
+  const areaPedida = AREAS.find((a) => a.id === url.searchParams.get("area"));
+  const aba: TipoLoja = pedido && tipos.includes(pedido) ? pedido : (areaPedida?.tipos.find((t) => tipos.includes(t)) ?? tipos[0] ?? "moldura");
   const v = url.searchParams.get("ver");
   const ver: Ver = v === "cabe" || v === "meus" ? v : "tudo";
   const g = url.searchParams.get("grupo");
@@ -48,8 +48,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 const Pedido = z.discriminatedUnion("intent", [
-  z.object({ intent: z.literal("comprar"), tipo: z.enum(["moldura", "cor", "emblema"]), id: z.string().regex(/^[a-z0-9-]{1,64}$/), pedido: z.string().uuid(), precoVisto: z.coerce.number().int().min(0), usar: z.enum(["0", "1"]) }),
-  z.object({ intent: z.literal("equipar"), slot: z.enum(["moldura", "cor", "emblema", "especiais"]), id: z.string().max(64).optional(), ids: z.string().max(400).optional() }),
+  z.object({ intent: z.literal("comprar"), tipo: z.enum(RECURSOS), id: z.string().regex(/^[a-z0-9-]{1,64}$/), pedido: z.string().uuid(), precoVisto: z.coerce.number().int().min(0), usar: z.enum(["0", "1"]) }),
+  z.object({ intent: z.literal("equipar"), slot: z.enum([...RECURSOS, "especiais"]), id: z.string().max(64).optional(), ids: z.string().max(400).optional() }),
 ]);
 
 export async function action({ request }: Route.ActionArgs) {
@@ -121,13 +121,18 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
     if (ver === "cabe") return l.estado === "cabe";
     return l.estado !== "fora";
   });
-  const lista = pelaVisao.filter((l) => grupoDe(l.item) === grupo);
-  const grupos = GRUPOS.map((g) => ({ valor: g, rotulo: ROTULO_GRUPO[aba][g], n: pelaVisao.filter((l) => grupoDe(l.item) === g).length }));
+  // Grupo sem itens some (menos Simples); um grupo pedido que não existe neste tipo cai em Simples.
+  const grupos = GRUPOS.map((g) => ({ valor: g, rotulo: ROTULO_GRUPO[aba][g], n: pelaVisao.filter((l) => grupoDe(l.item) === g).length })).filter((g) => g.valor === "simples" || g.n > 0);
+  const grupoAtivo: Grupo = grupos.some((g) => g.valor === grupo) ? grupo : "simples";
+  const lista = pelaVisao.filter((l) => grupoDe(l.item) === grupoAtivo);
+  const area = areaDoTipo(aba);
+  const areasAbertas = AREAS.filter((a) => a.tipos.some((t) => tipos.includes(t)));
+  const tiposDaArea = area.tipos.filter((t) => tipos.includes(t));
   const meus = daAba.filter((l) => l.estado === "tem" || l.estado === "em_uso").length;
   const prova = provaId ? (todas.find((l) => chave(l.item) === provaId) ?? null) : null;
   const visual = estado ? montarVisual(catalogo, estado.equipado, estado.especiais, prova?.item ?? null) : montarVisual(catalogo, { moldura: null, cor: null, emblema: null, especiais: [] }, [], prova?.item ?? null);
   const nomeDe = (id: string | null, tipo: TipoLoja) => (id ? (catalogo.find((i) => i.tipo === tipo && i.id === id)?.nome ?? null) : null);
-  const usando: Record<TipoLoja, string | null> = { moldura: nomeDe(estado?.equipado.moldura ?? null, "moldura"), cor: nomeDe(estado?.equipado.cor ?? null, "cor"), emblema: nomeDe(estado?.equipado.emblema ?? null, "emblema") };
+  const usando = estado ? (tipos.map((t) => [t, nomeDe(estado.equipado[t], t)] as const).filter(([, n]) => n) as [TipoLoja, string][]) : [];
   const loginAberto = sistema("perfil").visivel;
 
   const equiparItem = (tipo: TipoLoja, id: string | null) => fetcher.submit({ intent: "equipar", slot: tipo, id: id ?? "" }, { method: "post" });
@@ -170,9 +175,10 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
             <PainelVisual avatar={avatar} nome={nome} username={username} visual={visual} usando={usando} prova={prova} aoVoltar={() => setProvaId(null)} aoComprar={() => prova && setComprando(chave(prova.item))} aoUsar={() => prova && equiparItem(prova.item.tipo, prova.item.id)} aoTirar={(t) => equiparItem(t, null)} ocupado={ocupado} logado={logado} checkinVisivel={sistema("checkin").visivel} />
           </div>
           <div className="min-w-0 lg:order-1">
-            <Abas itens={ABAS.filter(([t]) => tipos.includes(t)).map(([t, r]) => ({ to: `?aba=${NOME_ABA[t]}&ver=${ver}`, rotulo: r }))} ativo={`?aba=${NOME_ABA[aba]}&ver=${ver}`} />
+            {areasAbertas.length > 0 && <Abas itens={areasAbertas.map((a) => ({ to: `?area=${a.id}`, rotulo: a.rotulo }))} ativo={`?area=${area.id}`} />}
+            <NavLoja tipos={tiposDaArea} ativo={aba} ver={ver} />
             <div className="mt-4">
-              <FiltrosLoja aba={NOME_ABA[aba]} ver={ver} grupo={grupo} grupos={grupos} resumo={resumo} logado={logado} />
+              <FiltrosLoja aba={SLUG_TIPO[aba]} ver={ver} grupo={grupoAtivo} grupos={grupos} resumo={resumo} logado={logado} />
             </div>
             {aviso && (
               <p role="status" className="mt-4 text-sm text-ok">

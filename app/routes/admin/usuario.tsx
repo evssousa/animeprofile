@@ -269,7 +269,7 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
               )}
             </Cartao>
           )}
-          {f.colecao && (f.colecao.molduras.length > 0 || f.colecao.cores.length > 0 || f.colecao.nicks.length > 0 || f.colecao.emblemas.length > 0) && (
+          {f.colecao && (f.colecao.molduras.length > 0 || f.colecao.cores.length > 0 || f.colecao.nicks.length > 0 || f.colecao.emblemas.length > 0 || f.colecao.personalizados.length > 0) && (
             <Cartao titulo="Cosméticos" icone={Sparkles}>
               {(
                 [
@@ -277,6 +277,7 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
                   ["Cores do nome", f.colecao.cores.map((c) => ({ k: c.id, nome: c.id, emUso: c.emUso, img: null }))],
                   ["Emblemas de nick", f.colecao.nicks.map((c) => ({ k: c.id, nome: c.id, emUso: c.emUso, img: null }))],
                   ["Emblemas", f.colecao.emblemas.map((e) => ({ k: e.id, nome: e.nome, emUso: e.emUso, img: e.imagem }))],
+                  ["Personalização da Loja", f.colecao.personalizados.map((p) => ({ k: `${p.tipo}:${p.nome}`, nome: `${p.tipo} · ${p.nome} · ${p.pago} AP`, emUso: false, img: null }))],
                 ] as const
               )
                 .filter(([, itens]) => itens.length)

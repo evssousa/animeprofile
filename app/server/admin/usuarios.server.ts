@@ -119,6 +119,7 @@ export type Ficha = {
     molduras: { id: string; nome: string; emUso: boolean }[];
     cores: { id: string; emUso: boolean }[];
     nicks: { id: string; emUso: boolean }[];
+    personalizados: { tipo: string; nome: string; pago: number }[];
     emblemas: { id: string; nome: string; imagem: string | null; emUso: boolean }[];
     conquistas: number; missoes_concluidas: number; vitorias_ranking: number;
   } | null;
@@ -228,7 +229,12 @@ async function fichaColecao(id: string): Promise<Ficha["colecao"]> {
     "SELECT u.template_id id, t.name nome, t.image_url imagem FROM user_custom_emblems u LEFT JOIN custom_emblem_templates t ON t.id = u.template_id WHERE u.user_id = ? ORDER BY u.granted_at",
     [id],
   );
+  const personalizados = await query<{ kind: string; id: string; nome: string | null; pago: number }>(
+    "SELECT u.kind, u.item_id id, i.label nome, u.price_paid pago FROM user_cosmetics u LEFT JOIN cosmetic_items i ON i.kind = u.kind AND i.id = u.item_id WHERE u.user_id = ? ORDER BY u.unlocked_at",
+    [id],
+  );
   return {
+    personalizados: personalizados.map((p) => ({ tipo: p.kind, nome: p.nome ?? p.id, pago: Number(p.pago) })),
     distintas: Number(t.distintas), total: Number(t.total), desejos: Number(t.desejos),
     albuns: albuns.map((a) => ({ nome: a.nome, tem: Number(a.tem), total: Number(a.total), completo: !!Number(a.completo) })),
     molduras: molduras.map((m) => ({ id: m.id, nome: m.nome ?? m.id, emUso: m.id === eq?.equipped_frame_id })),

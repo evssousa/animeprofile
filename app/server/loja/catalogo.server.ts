@@ -1,5 +1,5 @@
 // Catálogo da Loja de perfil: molduras (profile_frames) + cores do nome e emblemas de nick (cosmetic_items), num formato só.
-import type { ItemLoja } from "~/lib/loja/regras";
+import { TIPOS, type ItemLoja, type TipoLoja } from "~/lib/loja/regras";
 import { cached, invalidar } from "../cache.server";
 import { iso, query, type Executor } from "../db.server";
 
@@ -9,8 +9,17 @@ type Moldura = {
   available_from: string | null; available_until: string | null; promo_price: number | null; promo_until: string | null;
 };
 type Cosmetico = {
-  kind: "cor" | "emblema"; id: string; label: string; category: string; price: number; currency: string; level_required: number | null;
+  kind: string; id: string; label: string; category: string; price: number; currency: string; level_required: number | null;
   value: string; value_light: string | null; tint: string | null; active: number; sort_order: number; promo_price: number | null; promo_until: string | null;
+  available_from: string | null; available_until: string | null;
+};
+
+/** Texto pequeno sob o nome do item, por tipo (cor e emblema dependem do valor). */
+const SUB: Record<string, string> = {
+  titulo: "Abaixo do seu nome", capa: "Capa do perfil", efeito: "Efeito no nome", comentario: "Nos seus comentários", forma: "Forma da foto",
+  aura: "Atrás da foto", destaque: "Cor do seu perfil", fundo: "Fundo do perfil", modelo: "Layout do perfil", visita: "Ao abrir seu perfil",
+  fonte: "Fonte do Sobre mim", favoritos: "Vagas de favoritos", status: "Vale por 24 horas", pilula: "Atrás do seu nome",
+  curtida: "Curtir nos seus comentários", assinatura: "Abaixo dos seus comentários", marca: "Cor do site para você", cartao: "Imagem para compartilhar",
 };
 
 const CATEGORIAS = ["comum", "especial", "animada", "evento"] as const;
@@ -19,7 +28,7 @@ const moeda = (v: string): ItemLoja["moeda"] => (v === "rubis" ? "rubis" : "coin
 const promo = (preco: number | null, ate: string | null) => (preco && ate ? { preco: Number(preco), ate: iso(ate)! } : null);
 
 const COLS_MOLDURA = "id, label, anime, category, tier, price, currency, image_url, scale, offset_x, offset_y, rotation, active, sort_order, level_required, available_from, available_until, promo_price, promo_until";
-const COLS_COSM = "kind, id, label, category, price, currency, level_required, value, value_light, tint, active, sort_order, promo_price, promo_until";
+const COLS_COSM = "kind, id, label, category, price, currency, level_required, value, value_light, tint, active, sort_order, promo_price, promo_until, available_from, available_until";
 
 function deMoldura(m: Moldura): ItemLoja {
   return {
@@ -32,11 +41,17 @@ function deMoldura(m: Moldura): ItemLoja {
 }
 
 function deCosmetico(c: Cosmetico): ItemLoja {
+  const tipo = c.kind as TipoLoja;
+  const visual: ItemLoja["visual"] =
+    tipo === "cor" ? { cor: c.value, corClara: c.value_light }
+    : tipo === "emblema" ? { icone: c.value, tom: c.tint ?? undefined, animado: c.category === "animada" || c.category === "especial" }
+    : { chave: c.value, tom: c.tint ?? undefined, corClara: c.value_light, qtd: Number.isFinite(Number(c.value)) ? Number(c.value) : undefined };
   return {
-    tipo: c.kind, id: c.id, nome: c.label, categoria: categoria(c.category),
-    sub: c.kind === "cor" ? (c.value.startsWith("linear-gradient") ? "Degradê" : "Cor sólida") : "Ao lado do seu nome",
+    tipo, id: c.id, nome: c.label, categoria: categoria(c.category),
+    sub: tipo === "cor" ? (c.value.startsWith("linear-gradient") ? "Degradê" : "Cor sólida") : tipo === "emblema" ? "Ao lado do seu nome" : (SUB[tipo] ?? ""),
     preco: Number(c.price), promo: promo(c.promo_price, c.promo_until), moeda: moeda(c.currency), nivel: c.level_required, ativo: Boolean(c.active),
-    visual: c.kind === "cor" ? { cor: c.value, corClara: c.value_light } : { icone: c.value, tom: c.tint ?? undefined, animado: c.category === "animada" || c.category === "especial" },
+    de: iso(c.available_from) ?? null, ate: iso(c.available_until) ?? null,
+    visual,
   };
 }
 
@@ -45,7 +60,7 @@ async function carregar(): Promise<ItemLoja[]> {
     query<Moldura>(`SELECT ${COLS_MOLDURA} FROM profile_frames ORDER BY sort_order, label`),
     query<Cosmetico>(`SELECT ${COLS_COSM} FROM cosmetic_items ORDER BY kind, sort_order, label`),
   ]);
-  return [...molduras.map(deMoldura), ...cosmeticos.map(deCosmetico)];
+  return [...molduras.map(deMoldura), ...cosmeticos.filter((c) => (TIPOS as readonly string[]).includes(c.kind)).map(deCosmetico)];
 }
 
 /** Todos os itens (vendáveis ou não), do cache de 60 s. */

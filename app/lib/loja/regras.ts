@@ -1,9 +1,14 @@
 // Regras da Loja de perfil que não precisam de banco (docs/plano-loja-coins.md). Puro: serve ao servidor e ao navegador.
 import type { Config } from "~/lib/economia/config-chaves";
 import { premiumAtivo } from "~/lib/economia/regras";
+import { RECURSOS, type Recurso } from "./recursos";
 
-export type TipoLoja = "moldura" | "cor" | "emblema";
-export const TIPOS: TipoLoja[] = ["moldura", "cor", "emblema"];
+/** Um tipo de item por recurso de personalização (mesmos nomes). */
+export type TipoLoja = Recurso;
+export const TIPOS: readonly TipoLoja[] = RECURSOS;
+/** Posse e equipado nas tabelas importadas do site antigo; os demais usam `user_cosmetics` e `user_slots`. */
+export const TIPOS_ANTIGOS = ["moldura", "cor", "emblema"] as const;
+export const ehTipoAntigo = (t: TipoLoja): t is (typeof TIPOS_ANTIGOS)[number] => (TIPOS_ANTIGOS as readonly string[]).includes(t);
 
 export type ItemLoja = {
   tipo: TipoLoja;
@@ -19,16 +24,19 @@ export type ItemLoja = {
   ativo: boolean;
   de?: string | null;
   ate?: string | null;
-  visual: { imagem?: string; encaixe?: { scale: number; x: number; y: number; rot: number }; cor?: string; corClara?: string | null; icone?: string; tom?: string; animado?: boolean };
+  visual: { imagem?: string; encaixe?: { scale: number; x: number; y: number; rot: number }; cor?: string; corClara?: string | null; icone?: string; tom?: string; animado?: boolean; chave?: string; qtd?: number };
 };
 
 /** Grupos da vitrine, os mesmos três em toda aba: simples, o "de destaque" (animadas / coloridas / animados) e de recompensa. */
 export type Grupo = "simples" | "destaque" | "recompensa";
 export const GRUPOS: Grupo[] = ["simples", "destaque", "recompensa"];
+const grupos = (destaque: string): Record<Grupo, string> => ({ simples: "Simples", destaque, recompensa: "De recompensa" });
 export const ROTULO_GRUPO: Record<TipoLoja, Record<Grupo, string>> = {
-  moldura: { simples: "Simples", destaque: "Animadas", recompensa: "De recompensa" },
-  cor: { simples: "Simples", destaque: "Coloridas", recompensa: "De recompensa" },
-  emblema: { simples: "Simples", destaque: "Animados", recompensa: "De recompensa" },
+  moldura: grupos("Animadas"), cor: grupos("Coloridas"), emblema: grupos("Animados"),
+  titulo: grupos("Raros"), capa: grupos("Estampadas"), efeito: grupos("Intensos"), comentario: grupos("Com realce"), forma: grupos("Especiais"),
+  aura: grupos("Pulsantes"), destaque: grupos("Especiais"), fundo: grupos("Temáticos"), modelo: grupos("Especiais"), visita: grupos("Sazonais"),
+  fonte: grupos("Especiais"), favoritos: grupos("Grandes"), status: grupos("Raros"), pilula: grupos("Especiais"), curtida: grupos("Especiais"),
+  assinatura: grupos("Especiais"), marca: grupos("Especiais"), cartao: grupos("Especiais"),
 };
 
 /** Recompensa: vem de nível ou de evento. Destaque: moldura animada (categoria ou GIF/APNG), cor em degradê, emblema animado. */
@@ -36,6 +44,7 @@ export function grupoDe(i: Pick<ItemLoja, "tipo" | "categoria" | "nivel" | "visu
   if (i.nivel != null || i.categoria === "evento") return "recompensa";
   if (i.tipo === "moldura") return i.categoria === "animada" || /\.(gif|apng)(\?|$)/i.test(i.visual.imagem ?? "") ? "destaque" : "simples";
   if (i.tipo === "cor") return i.categoria === "especial" || i.visual.cor?.startsWith("linear-gradient") ? "destaque" : "simples";
+  // emblema e os tipos novos: "especial" (ou "animada") é o grupo de destaque
   return i.categoria === "animada" || i.categoria === "especial" ? "destaque" : "simples";
 }
 

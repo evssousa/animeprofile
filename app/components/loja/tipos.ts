@@ -4,14 +4,13 @@ import type { EstadoLoja } from "~/server/loja/loja.server";
 import type { VisualConta } from "~/server/loja/visual.server";
 
 export const nf = new Intl.NumberFormat("pt-BR");
-export const ROTULO_TIPO: Record<TipoLoja, string> = { moldura: "Moldura", cor: "Cor do nome", emblema: "Emblema" };
-export const PLURAL_TIPO: Record<TipoLoja, string> = { moldura: "molduras", cor: "cores do nome", emblema: "emblemas" };
+export { PLURAL_TIPO, ROTULO_TIPO } from "~/lib/loja/areas";
 export const chave = (i: Pick<ItemLoja, "tipo" | "id">) => `${i.tipo}:${i.id}`;
 
 export type Resposta = { ok?: true; intent?: "comprar" | "equipar"; estado?: EstadoLoja; pago?: number; erro?: string; codigo?: string; preco?: number };
 
 /** Visual montado no navegador: o que a pessoa usa, com o item em prova por cima. */
-export function montarVisual(catalogo: ItemLoja[], eq: EstadoLoja["equipado"], especiais: EstadoLoja["especiais"], prova: ItemLoja | null): Pick<VisualConta, "moldura" | "cor" | "emblema" | "especiais"> {
+export function montarVisual(catalogo: ItemLoja[], eq: Pick<EstadoLoja["equipado"], "moldura" | "cor" | "emblema" | "especiais">, especiais: EstadoLoja["especiais"], prova: ItemLoja | null): Pick<VisualConta, "moldura" | "cor" | "emblema" | "especiais"> {
   const por = (tipo: TipoLoja, id: string | null) => (id ? catalogo.find((i) => i.tipo === tipo && i.id === id) : undefined);
   const moldura = prova?.tipo === "moldura" ? prova : por("moldura", eq.moldura);
   const cor = prova?.tipo === "cor" ? prova : por("cor", eq.cor);

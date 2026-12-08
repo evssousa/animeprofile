@@ -4,6 +4,7 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
+import type { TipoLoja } from "~/lib/loja/regras";
 import { ErroEconomia } from "~/server/economia/carteira.server";
 import { limparCatalogo } from "~/server/loja/catalogo.server";
 import { comprarItem, equipar, estadoLoja } from "~/server/loja/loja.server";
@@ -21,7 +22,7 @@ async function conta(ap = 2000, w: Record<string, string | number> = {}) {
   return id;
 }
 const saldo = async (id: string) => Number((await query<{ a: number }>("SELECT ap_coins a FROM wallets WHERE user_id = ?", [id]))[0].a);
-const compra = (u: string, tipo: "moldura" | "cor" | "emblema", id: string, precoVisto: number, usar = false, pedido = randomUUID()) => comprarItem(u, { tipo, id, pedido, precoVisto, usar }, agora);
+const compra = (u: string, tipo: TipoLoja, id: string, precoVisto: number, usar = false, pedido = randomUUID()) => comprarItem(u, { tipo, id, pedido, precoVisto, usar }, agora);
 
 beforeAll(async () => {
   server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
@@ -139,5 +140,58 @@ describe("visual público", () => {
     expect(v.moldura).toBeUndefined(); // idem
     const e = await estadoLoja(u, agora);
     expect(e.equipado).toMatchObject({ cor: "rose", emblema: null, moldura: null });
+  });
+});
+
+describe("tipos novos (user_cosmetics e user_slots)", () => {
+  it("compra grava em user_cosmetics, equipa em user_slots, exige posse e tira; favoritos só vale a posse", async () => {
+    clearCache();
+    await exec("INSERT INTO cosmetic_items (kind, id, label, category, price, currency, value, tint, sort_order) VALUES ('titulo','maratonista','Maratonista','comum',300,'coins','ceu',NULL,10), ('titulo','nakama','Nakama','especial',1000,'coins','ouro',NULL,20), ('favoritos','mais-3','+3 vagas','comum',1500,'coins','3',NULL,10), ('status','maratonando','Maratonando','comum',150,'coins','neutro',NULL,10)");
+    limparCatalogo();
+    const u = await conta(5000);
+    const r = await compra(u, "titulo", "maratonista", 300, true);
+    expect(r.resultado).toMatchObject({ pago: 300, jaTinha: false, usando: true });
+    expect(await saldo(u)).toBe(4700);
+    expect(Number((await query<{ p: number }>("SELECT price_paid p FROM user_cosmetics WHERE user_id = ? AND kind = 'titulo' AND item_id = 'maratonista'", [u]))[0].p)).toBe(300);
+    let e = await estadoLoja(u, agora);
+    expect(e.tem.titulo).toEqual(["maratonista"]);
+    expect(e.equipado.titulo).toBe("maratonista");
+    await expect(equipar(u, { slot: "titulo", id: "nakama" })).rejects.toMatchObject({ codigo: "sem_posse" });
+    await equipar(u, { slot: "titulo", id: null });
+    e = await estadoLoja(u, agora);
+    expect(e.equipado.titulo).toBeNull();
+    expect(e.tem.titulo).toEqual(["maratonista"]); // tirar não perde a posse
+    // comprar de novo não cobra
+    expect((await compra(u, "titulo", "maratonista", 300)).resultado.jaTinha).toBe(true);
+    expect(await saldo(u)).toBe(4700);
+    // favoritos: compra, mas não equipa
+    const f = await compra(u, "favoritos", "mais-3", 1500, true);
+    expect(f.resultado.usando).toBe(false);
+    expect((await estadoLoja(u, agora)).tem.favoritos).toEqual(["mais-3"]);
+    await expect(equipar(u, { slot: "favoritos", id: "mais-3" })).rejects.toMatchObject({ codigo: "so_posse" });
+  });
+
+  it("status do dia vale 24 h: depois de vencido, some do equipado", async () => {
+    const u = await conta(5000);
+    await compra(u, "status", "maratonando", 150, true);
+    expect((await estadoLoja(u, agora)).equipado.status).toBe("maratonando");
+    await exec("UPDATE user_slots SET expires_at = NOW(3) - INTERVAL 1 MINUTE WHERE user_id = ? AND slot = 'status'", [u]);
+    expect((await estadoLoja(u, agora)).equipado.status).toBeNull();
+  });
+
+  it("visuaisDe em lote devolve o mesmo que contas isoladas", async () => {
+    clearCache();
+    const a = await conta();
+    const b = await conta();
+    const c = await conta();
+    await exec("INSERT INTO user_name_colors (user_id, color_id) VALUES (?, 'rose'), (?, 'sky')", [a, b]);
+    await exec("INSERT INTO user_equipped (user_id, equipped_name_color) VALUES (?, 'rose'), (?, 'sky')", [a, b]);
+    const lote = await visuaisDe([a, b, c, a]);
+    expect(Object.keys(lote).sort()).toEqual([a, b, c].sort());
+    expect(lote[a].cor).toMatchObject({ cor: "#ec4899" });
+    expect(lote[b].cor).toMatchObject({ cor: "#3b82f6" });
+    expect(lote[c]).toEqual({ especiais: [] });
+    clearCache();
+    expect((await visuaisDe([b]))[b]).toEqual(lote[b]);
   });
 });

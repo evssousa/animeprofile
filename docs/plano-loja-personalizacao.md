@@ -750,3 +750,9 @@ Falta conferir no navegador: `/admin/sistemas` em 1440 e 390 px; com a Loja "Par
 ## Conferência — fatia 1 (2026-12-08)
 Feita: migration 038 (12 cores sólidas 500–900 AP, 8 degradês 1.500–2.500 AP, 10 emblemas simples 300–400 AP, tudo em AP Coins) e 10 ícones novos em `ICONES_EMBLEMA`; teste confere ids únicos, chaves de ícone e contraste (sólidas >= 4,5 em branco no tema claro; degradês >= 3 por parada, `grad-gold` do site antigo fora da conta).
 Resultado esperado na Loja (com ela aberta): Cores → Simples com 20 cores, Coloridas com 8 degradês à venda; Emblemas → Simples com 19. Estes itens aparecem de imediato para quem tem a Loja aberta (hoje só você).
+
+## Conferência — fatia 2 (2026-12-08)
+Feita: migration 039 (`user_cosmetics`, `user_slots`, `kind` até 12 caracteres, `available_from/until`); `TipoLoja` = os 21 recursos; `grupoDe` e `ROTULO_GRUPO` para todos os tipos; catálogo aceita qualquer `kind` conhecido (`sub` por tipo); `loja.server.ts` com posse e escolha genéricas (favoritos só posse; status vale 24 h); `visuaisDe` em lote (uma consulta por fonte; `lido`/`guardar` em `cache.server.ts`); Loja em áreas (Foto · Nome · Perfil · Comentários · Conta), fila de tipos (`NavLoja`), grupos em texto (vazios somem, menos Simples) e painel "Seu visual" listando só o que a pessoa usa; as 2 tabelas novas entram na exclusão de conta; a ficha do usuário no admin lista a posse nova.
+Compatibilidade: `?aba=molduras|cores|emblemas` continua abrindo o tipo certo; `?tipo=<slug>` e `?area=<id>` são os endereços novos.
+Fica para as fatias de cada recurso: `chaveValida` em `aVenda` (precisa do registro visual), o mini perfil com capa/aura/forma no painel e a `Previa` de cada tipo.
+Falta conferir no navegador: a Loja em 1440 e 390 px (áreas, fila de tipos rolando de lado, grupos em texto).

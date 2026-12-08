@@ -101,7 +101,7 @@ export async function cancelarExclusao(userId: string): Promise<boolean> {
 const POR_USER_ID = [
   "user_identities", "sessions", "auth_tokens", "anime_favorites", "post_bookmarks", "blog_post_bookmarks", "notifications", "user_push_tokens",
   "user_taste_prefs", "avatars", "user_stickers", "user_equipped", "user_album_completions", "wishlist", "user_profile_frames", "user_name_colors",
-  "user_nick_emblems", "user_custom_emblems", "user_achievements", "user_quest_slots", "quest_progress", "anime_follows", "anime_votes", "anime_reviews",
+  "user_nick_emblems", "user_cosmetics", "user_slots", "user_custom_emblems", "user_achievements", "user_quest_slots", "quest_progress", "anime_follows", "anime_votes", "anime_reviews",
   "anime_user_status", "tag_follows", "blog_post_reactions", "world_inventory", "places", "place_likes", "chat_participants", "referral_codes",
   "user_welcome_chests", "user_lucky_spins", "comeback_state", "user_streaks", "sticker_pulls", "post_comment_likes", "login_attempts",
 ] as const;

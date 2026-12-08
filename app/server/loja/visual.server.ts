@@ -1,6 +1,6 @@
 // Visual público de cada conta (moldura, cor do nome, emblemas), só do que a conta TEM (o "equipado sem ter" da importação some).
 import type { Encaixe } from "~/lib/visual";
-import { cached, invalidar } from "../cache.server";
+import { guardar, invalidar, lido } from "../cache.server";
 import { json, query } from "../db.server";
 
 export type VisualConta = {
@@ -10,47 +10,64 @@ export type VisualConta = {
   especiais: { nome: string; imagem: string | null }[];
 };
 
-const VAZIO: VisualConta = { especiais: [] };
+const marcas = (n: number) => Array.from({ length: n }, () => "?").join(",");
 
-async function carregar(userId: string): Promise<VisualConta> {
-  const [eq] = await query<{ f: string | null; c: string | null; n: string | null; ids: unknown; um: string | null }>(
-    "SELECT equipped_frame_id f, equipped_name_color c, equipped_nick_emblem n, equipped_custom_emblem_ids ids, equipped_custom_emblem_id um FROM user_equipped WHERE user_id = ?",
-    [userId],
-  );
-  if (!eq) return VAZIO;
-  const v: VisualConta = { especiais: [] };
-  if (eq.f) {
-    const [m] = await query<{ image_url: string; scale: string; offset_x: string; offset_y: string; rotation: string }>(
-      "SELECT f.image_url, f.scale, f.offset_x, f.offset_y, f.rotation FROM user_profile_frames u JOIN profile_frames f ON f.id = u.frame_id WHERE u.user_id = ? AND u.frame_id = ?",
-      [userId, eq.f],
-    );
-    if (m?.image_url?.startsWith("/media/")) v.moldura = { imagem: m.image_url, encaixe: { scale: Number(m.scale), x: Number(m.offset_x), y: Number(m.offset_y), rot: Number(m.rotation) } };
+/** Visual de várias contas de uma vez: UMA consulta por fonte (não uma por conta). Só vale o que a conta TEM. */
+async function carregarLote(ids: string[]): Promise<Record<string, VisualConta>> {
+  const out: Record<string, VisualConta> = Object.fromEntries(ids.map((id) => [id, { especiais: [] } as VisualConta]));
+  if (!ids.length) return out;
+  const em = `IN (${marcas(ids.length)})`;
+  const [eq, molduras, cores, emblemas, templates] = await Promise.all([
+    query<{ user_id: string; ids: unknown; um: string | null }>(`SELECT user_id, equipped_custom_emblem_ids ids, equipped_custom_emblem_id um FROM user_equipped WHERE user_id ${em}`, ids),
+    query<{ user_id: string; image_url: string; scale: string; offset_x: string; offset_y: string; rotation: string }>(
+      `SELECT e.user_id, f.image_url, f.scale, f.offset_x, f.offset_y, f.rotation FROM user_equipped e
+         JOIN user_profile_frames u ON u.user_id = e.user_id AND u.frame_id = e.equipped_frame_id JOIN profile_frames f ON f.id = e.equipped_frame_id WHERE e.user_id ${em}`,
+      ids,
+    ),
+    query<{ user_id: string; value: string; value_light: string | null }>(
+      `SELECT e.user_id, i.value, i.value_light FROM user_equipped e
+         JOIN user_name_colors u ON u.user_id = e.user_id AND u.color_id = e.equipped_name_color JOIN cosmetic_items i ON i.kind = 'cor' AND i.id = e.equipped_name_color WHERE e.user_id ${em}`,
+      ids,
+    ),
+    query<{ user_id: string; value: string; tint: string | null; label: string; category: string }>(
+      `SELECT e.user_id, i.value, i.tint, i.label, i.category FROM user_equipped e
+         JOIN user_nick_emblems u ON u.user_id = e.user_id AND u.emblem_id = e.equipped_nick_emblem JOIN cosmetic_items i ON i.kind = 'emblema' AND i.id = e.equipped_nick_emblem WHERE e.user_id ${em}`,
+      ids,
+    ),
+    query<{ user_id: string; template_id: string; name: string; image_url: string | null; display_order: number | null }>(
+      `SELECT u.user_id, u.template_id, t.name, t.image_url, t.display_order FROM user_custom_emblems u JOIN custom_emblem_templates t ON t.id = u.template_id WHERE u.user_id ${em} ORDER BY t.display_order`,
+      ids,
+    ),
+  ]);
+  for (const m of molduras) if (m.image_url?.startsWith("/media/")) out[m.user_id].moldura = { imagem: m.image_url, encaixe: { scale: Number(m.scale), x: Number(m.offset_x), y: Number(m.offset_y), rot: Number(m.rotation) } };
+  for (const c of cores) out[c.user_id].cor = { cor: c.value, corClara: c.value_light };
+  for (const e of emblemas) out[e.user_id].emblema = { icone: e.value, tom: e.tint, nome: e.label, animado: e.category === "animada" || e.category === "especial" };
+  for (const r of eq) {
+    const querem = new Set([r.um, ...json<string[]>(r.ids, [])].filter((x): x is string => Boolean(x)));
+    if (!querem.size) continue;
+    out[r.user_id].especiais = templates.filter((t) => t.user_id === r.user_id && querem.has(t.template_id)).map((t) => ({ nome: t.name, imagem: t.image_url }));
   }
-  if (eq.c) {
-    const [c] = await query<{ value: string; value_light: string | null }>("SELECT i.value, i.value_light FROM user_name_colors u JOIN cosmetic_items i ON i.kind = 'cor' AND i.id = u.color_id WHERE u.user_id = ? AND u.color_id = ?", [userId, eq.c]);
-    if (c) v.cor = { cor: c.value, corClara: c.value_light };
-  }
-  if (eq.n) {
-    const [e] = await query<{ value: string; tint: string | null; label: string; category: string }>("SELECT i.value, i.tint, i.label, i.category FROM user_nick_emblems u JOIN cosmetic_items i ON i.kind = 'emblema' AND i.id = u.emblem_id WHERE u.user_id = ? AND u.emblem_id = ?", [userId, eq.n]);
-    if (e) v.emblema = { icone: e.value, tom: e.tint, nome: e.label, animado: e.category === "animada" || e.category === "especial" };
-  }
-  const lista = [...new Set([eq.um, ...json<string[]>(eq.ids, [])].filter((x): x is string => Boolean(x)))];
-  if (lista.length) {
-    const marcas = lista.map(() => "?").join(",");
-    const rows = await query<{ name: string; image_url: string | null }>(
-      `SELECT t.name, t.image_url FROM user_custom_emblems u JOIN custom_emblem_templates t ON t.id = u.template_id WHERE u.user_id = ? AND u.template_id IN (${marcas}) ORDER BY t.display_order`,
-      [userId, ...lista],
-    );
-    v.especiais = rows.map((r) => ({ nome: r.name, imagem: r.image_url }));
-  }
-  return v;
+  return out;
 }
 
-/** Visual de várias contas (cache de 60 s por conta). */
+/** Visual de várias contas (cache de 60 s por conta; só as que faltam vão ao banco, todas numa rodada). */
 export async function visuaisDe(ids: string[]): Promise<Record<string, VisualConta>> {
   const unicos = [...new Set(ids)];
-  const lista = await Promise.all(unicos.map((id) => cached(`visual:${id}`, 60_000, () => carregar(id))));
-  return Object.fromEntries(unicos.map((id, i) => [id, lista[i]]));
+  const out: Record<string, VisualConta> = {};
+  const faltam: string[] = [];
+  for (const id of unicos) {
+    const v = lido<VisualConta>(`visual:${id}`);
+    if (v) out[id] = v;
+    else faltam.push(id);
+  }
+  if (faltam.length) {
+    const novos = await carregarLote(faltam);
+    for (const id of faltam) {
+      guardar(`visual:${id}`, 60_000, novos[id]);
+      out[id] = novos[id];
+    }
+  }
+  return out;
 }
 
 export const limparVisual = (userId: string) => invalidar(`visual:${userId}`);

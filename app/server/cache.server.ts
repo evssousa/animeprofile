@@ -21,6 +21,19 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
   return p;
 }
 
+/** O que está guardado e ainda vale (sem calcular nada). */
+export function lido<T>(key: string): T | undefined {
+  const hit = store.get(key);
+  return hit && hit.expires > Date.now() ? (hit.value as T) : undefined;
+}
+
+/** Grava direto (para quem calcula vários valores de uma vez). */
+export function guardar<T>(key: string, ttlMs: number, value: T) {
+  store.delete(key);
+  store.set(key, { value, expires: Date.now() + ttlMs });
+  while (store.size > MAX_KEYS) store.delete(store.keys().next().value as string);
+}
+
 /** Esquece uma chave (ex.: depois de gravar no painel ou de equipar algo). */
 export function invalidar(key: string) {
   store.delete(key);

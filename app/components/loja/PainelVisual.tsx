@@ -10,7 +10,7 @@ import { ROTULO_TIPO, nf, type LinhaItem, type montarVisual } from "./tipos";
 type Visual = ReturnType<typeof montarVisual>;
 
 export function PainelVisual({ avatar, nome, username, visual, usando, prova, aoVoltar, aoComprar, aoUsar, aoTirar, ocupado, logado, checkinVisivel }: {
-  avatar?: string | null; nome: string; username?: string | null; visual: Visual; usando: Record<TipoLoja, string | null>;
+  avatar?: string | null; nome: string; username?: string | null; visual: Visual; usando: [TipoLoja, string][];
   prova: LinhaItem | null; aoVoltar: () => void; aoComprar: () => void; aoUsar: () => void; aoTirar: (t: TipoLoja) => void; ocupado: boolean; logado: boolean; checkinVisivel: boolean;
   equipado?: EstadoLoja["equipado"];
 }) {
@@ -35,11 +35,7 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
       <p className="text-sm text-ink-soft">Este item não está à venda.</p>
     )
   ) : null;
-  const linhas: [TipoLoja, string | null][] = [
-    ["moldura", usando.moldura],
-    ["cor", usando.cor],
-    ["emblema", usando.emblema],
-  ];
+  const linhas = usando.slice(0, 8);
   return (
     <aside aria-label="Seu visual" className={`${CARTAO} p-5 lg:sticky lg:top-[calc(var(--altura-topo,64px)+16px)]`}>
       <p className={`text-[11px] font-bold tracking-[0.18em] uppercase ${prova ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{prova ? "Provando" : "Seu visual"}</p>
@@ -64,21 +60,30 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
         </div>
       ) : (
         logado && (
-          <ul className="mt-4 hidden divide-y divide-line border-t border-line text-sm lg:block">
-            {linhas.map(([t, nomeItem]) => (
-              <li key={t} className="flex min-h-11 items-center justify-between gap-2 py-1">
-                <span className="text-ink-soft">{ROTULO_TIPO[t]}</span>
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="truncate font-semibold">{nomeItem ?? "Nenhuma"}</span>
-                  {nomeItem && (
-                    <button type="button" onClick={() => aoTirar(t)} disabled={ocupado} className="min-h-11 text-xs font-semibold text-link">
-                      Tirar
-                    </button>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-4 hidden border-t border-line text-sm lg:block">
+            {linhas.length ? (
+              <ul className="divide-y divide-line">
+                {linhas.map(([t, nomeItem]) => (
+                  <li key={t} className="flex min-h-11 items-center justify-between gap-2 py-1">
+                    <span className="text-ink-soft">{ROTULO_TIPO[t]}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate font-semibold">{nomeItem}</span>
+                      <button type="button" onClick={() => aoTirar(t)} disabled={ocupado} className="min-h-11 text-xs font-semibold text-link">
+                        Tirar
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pt-3 text-ink-soft">Você ainda não usa nada. Toque numa prévia para provar.</p>
+            )}
+            {usando.length > 0 && (
+              <Link to="?ver=meus" preventScrollReset className="inline-flex min-h-11 items-center font-semibold text-link">
+                Ver tudo em Meus itens
+              </Link>
+            )}
+          </div>
         )
       )}
       <p className="mt-4 hidden border-t border-line pt-3 text-xs text-ink-soft lg:block">
