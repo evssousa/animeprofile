@@ -195,3 +195,21 @@ describe("tipos novos (user_cosmetics e user_slots)", () => {
     expect((await visuaisDe([b]))[b]).toEqual(lote[b]);
   });
 });
+
+describe("forma do avatar", () => {
+  it("compra, equipa e aparece no visual; tirar some; conta sem posse não mostra", async () => {
+    clearCache();
+    limparCatalogo();
+    const u = await conta(5000);
+    await compra(u, "forma", "hexagono", 1200, true);
+    expect((await visuaisDe([u]))[u].forma).toEqual({ chave: "hexagono" });
+    await equipar(u, { slot: "forma", id: null });
+    clearCache();
+    expect((await visuaisDe([u]))[u].forma).toBeUndefined();
+    // equipado sem posse (linha solta) não conta
+    const v = await conta();
+    await exec("INSERT INTO user_slots (user_id, slot, item_id) VALUES (?, 'forma', 'estrela')", [v]);
+    clearCache();
+    expect((await visuaisDe([v]))[v].forma).toBeUndefined();
+  });
+});

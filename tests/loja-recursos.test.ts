@@ -22,6 +22,11 @@ describe("filtrarVisual", () => {
     expect(temVisual(f)).toBe(false);
     expect(visual.cor).toBeDefined();
   });
+  it("a forma do avatar some quando p-forma está fechado", () => {
+    const v = { ...visual, forma: { chave: "estrela" } };
+    expect(filtrarVisual(v, abertos("moldura", "cor", "emblema", "forma")).forma).toEqual({ chave: "estrela" });
+    expect(filtrarVisual(v, abertos("moldura", "cor", "emblema")).forma).toBeUndefined();
+  });
   it("cada recurso fechado esconde só o seu campo", () => {
     expect(filtrarVisual(visual, abertos("moldura", "emblema")).cor).toBeUndefined();
     expect(filtrarVisual(visual, abertos("moldura", "emblema")).moldura).toBeDefined();

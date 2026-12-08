@@ -10,12 +10,14 @@ export const chave = (i: Pick<ItemLoja, "tipo" | "id">) => `${i.tipo}:${i.id}`;
 export type Resposta = { ok?: true; intent?: "comprar" | "equipar"; estado?: EstadoLoja; pago?: number; erro?: string; codigo?: string; preco?: number };
 
 /** Visual montado no navegador: o que a pessoa usa, com o item em prova por cima. */
-export function montarVisual(catalogo: ItemLoja[], eq: Pick<EstadoLoja["equipado"], "moldura" | "cor" | "emblema" | "especiais">, especiais: EstadoLoja["especiais"], prova: ItemLoja | null): Pick<VisualConta, "moldura" | "cor" | "emblema" | "especiais"> {
+export function montarVisual(catalogo: ItemLoja[], eq: Pick<EstadoLoja["equipado"], "moldura" | "cor" | "emblema" | "especiais"> & Partial<EstadoLoja["equipado"]>, especiais: EstadoLoja["especiais"], prova: ItemLoja | null): Pick<VisualConta, "moldura" | "cor" | "emblema" | "forma" | "especiais"> {
   const por = (tipo: TipoLoja, id: string | null) => (id ? catalogo.find((i) => i.tipo === tipo && i.id === id) : undefined);
   const moldura = prova?.tipo === "moldura" ? prova : por("moldura", eq.moldura);
   const cor = prova?.tipo === "cor" ? prova : por("cor", eq.cor);
   const emblema = prova?.tipo === "emblema" ? prova : por("emblema", eq.emblema);
+  const forma = prova?.tipo === "forma" ? prova : por("forma", eq.forma ?? null);
   return {
+    forma: forma?.visual.chave ? { chave: forma.visual.chave } : undefined,
     moldura: moldura?.visual.imagem && moldura.visual.encaixe ? { imagem: moldura.visual.imagem, encaixe: moldura.visual.encaixe } : undefined,
     cor: cor?.visual.cor ? { cor: cor.visual.cor, corClara: cor.visual.corClara ?? null } : undefined,
     emblema: emblema?.visual.icone ? { icone: emblema.visual.icone, tom: emblema.visual.tom ?? null, nome: emblema.nome, animado: emblema.visual.animado } : undefined,

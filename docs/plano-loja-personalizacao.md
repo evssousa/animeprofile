@@ -756,3 +756,8 @@ Feita: migration 039 (`user_cosmetics`, `user_slots`, `kind` até 12 caracteres,
 Compatibilidade: `?aba=molduras|cores|emblemas` continua abrindo o tipo certo; `?tipo=<slug>` e `?area=<id>` são os endereços novos.
 Fica para as fatias de cada recurso: `chaveValida` em `aVenda` (precisa do registro visual), o mini perfil com capa/aura/forma no painel e a `Previa` de cada tipo.
 Falta conferir no navegador: a Loja em 1440 e 390 px (áreas, fila de tipos rolando de lado, grupos em texto).
+
+## Conferência — fatia 3: forma do avatar (2026-12-08)
+Feita: `app/lib/visual-registro.ts` (`FORMAS_AVATAR`, `chaveValida`, `formaEfetiva`; chave fora do registro não se vende), migration 040 (5 formas: Quadrado 800, Losango 1.000 comuns; Hexágono 1.200, Coração 1.500, Estrela 2.000 especiais), `VisualConta.forma` (via `user_slots` com posse conferida, em lote), `AvatarMoldura` com forma e contorno próprio, perfil e comentários usam a forma, Loja: prévia no cartão e no painel ("Com moldura, a foto fica redonda."), `p-forma` com `telaExiste: true` e **desligado**.
+Para testar: `/admin/sistemas` → Personalização → Forma do avatar → "Para mim"; depois `/loja` → área Foto → Formas.
+Falta conferir no navegador: forma no perfil (104/128 px) e num comentário de 40 px, claro e escuro.

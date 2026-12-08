@@ -41,13 +41,13 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
       </div>
       <div className="relative -mt-14 flex flex-col gap-3 px-4 pb-6 sm:-mt-16 sm:px-6 lg:flex-row lg:items-start lg:gap-6 lg:px-8">
         <div className="relative shrink-0 self-start">
-          {visual?.moldura ? (
+          {visual?.moldura || visual?.forma ? (
             <>
               <span className="sm:hidden">
-                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={104} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" />
+                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={104} moldura={visual.moldura} forma={visual.forma} fotoClassName="shadow-lg ring-4 ring-surface" />
               </span>
               <span className="hidden sm:inline-block">
-                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={128} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" />
+                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={128} moldura={visual.moldura} forma={visual.forma} fotoClassName="shadow-lg ring-4 ring-surface" />
               </span>
             </>
           ) : (

@@ -78,6 +78,15 @@ describe("visual", () => {
   });
 });
 
+describe("tipos com registro", () => {
+  it("forma com chave desconhecida não se vende; com chave do registro, sim", () => {
+    const f = (chave?: string) => item({ tipo: "forma", categoria: "comum", visual: { chave } });
+    expect(aVenda(f("hexagono"), agora)).toBe(true);
+    expect(aVenda(f("banana"), agora)).toBe(false);
+    expect(aVenda(f(), agora)).toBe(false);
+  });
+});
+
 describe("grupos da vitrine", () => {
   it("cor: sólida é simples, degradê é de destaque, nível ou evento é recompensa", () => {
     expect(grupoDe(item())).toBe("simples");

@@ -1,6 +1,7 @@
 // Regras da Loja de perfil que não precisam de banco (docs/plano-loja-coins.md). Puro: serve ao servidor e ao navegador.
 import type { Config } from "~/lib/economia/config-chaves";
 import { premiumAtivo } from "~/lib/economia/regras";
+import { chaveValida } from "../visual-registro";
 import { RECURSOS, type Recurso } from "./recursos";
 
 /** Um tipo de item por recurso de personalização (mesmos nomes). */
@@ -72,6 +73,7 @@ export function aVenda(i: ItemLoja, agora: Date): boolean {
   if (i.de && Date.parse(i.de) > agora.getTime()) return false;
   if (i.ate && Date.parse(i.ate) <= agora.getTime()) return false;
   if (i.tipo === "moldura" && !i.visual.imagem?.startsWith("/media/")) return false;
+  if (!chaveValida(i.tipo, i.visual.chave)) return false; // chave que não está no registro do código não se vende
   return true;
 }
 
