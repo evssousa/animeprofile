@@ -17,7 +17,7 @@ type Cosmetico = {
 /** Texto pequeno sob o nome do item, por tipo (cor e emblema dependem do valor). */
 const SUB: Record<string, string> = {
   titulo: "Abaixo do seu nome", capa: "Capa do perfil", efeito: "Efeito no nome", comentario: "Nos seus comentários", forma: "Forma da foto",
-  aura: "Atrás da foto", destaque: "Cor do seu perfil", fundo: "Fundo do perfil", modelo: "Layout do perfil", visita: "Ao abrir seu perfil",
+  aura: "Atrás da foto", fundo: "Fundo do perfil", modelo: "Layout do perfil", visita: "Ao abrir seu perfil",
   fonte: "Fonte do Sobre mim", favoritos: "Vagas de favoritos", status: "Vale por 24 horas", pilula: "Atrás do seu nome",
   curtida: "Curtir nos seus comentários", assinatura: "Abaixo dos seus comentários", marca: "Cor do site para você", cartao: "Imagem para compartilhar",
 };

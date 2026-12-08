@@ -1,7 +1,6 @@
 // "Seu visual": a pessoa com o que usa (ou com o item em prova), e os 3 encaixes. Computador: lateral fixa. Celular: uma linha.
 import { Link } from "react-router";
 import { BOTAO_SECUNDARIO, CARTAO } from "~/components/base";
-import { variaveisPaleta } from "~/lib/visual-registro";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import type { TipoLoja } from "~/lib/loja/regras";
@@ -38,7 +37,7 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
   ) : null;
   const linhas = usando.slice(0, 8);
   return (
-    <aside aria-label="Seu visual" data-paleta={visual.destaque?.chave} style={visual.destaque ? variaveisPaleta(visual.destaque.chave) : undefined} className={`${CARTAO} p-5 lg:sticky lg:top-[calc(var(--altura-topo,64px)+16px)]`}>
+    <aside aria-label="Seu visual" className={`${CARTAO} p-5 lg:sticky lg:top-[calc(var(--altura-topo,64px)+16px)]`}>
       <p className={`text-[11px] font-bold tracking-[0.18em] uppercase ${prova ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{prova ? "Provando" : "Seu visual"}</p>
       <div className="mt-3 flex items-center gap-3 lg:flex-col lg:text-center">
         <AvatarMoldura src={avatar} nome={nome} tamanho={logado ? 64 : 64} moldura={visual.moldura} className="lg:hidden" />

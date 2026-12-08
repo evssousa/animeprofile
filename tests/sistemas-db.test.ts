@@ -151,12 +151,12 @@ describe("recursos de personalização (recursosAbertos)", () => {
     await gravarSistema("loja", "admin", true);
     expect(await lista()).toEqual([]); // visitante: Loja só para o admin
     expect(await lista(cookieAdmin)).toEqual(["cor", "emblema", "moldura"]); // os novos nascem desligados
-    await gravarSistema("p-destaque", "admin", true);
-    expect(await lista(cookieAdmin)).toEqual(["cor", "destaque", "emblema", "moldura"]);
+    await gravarSistema("p-visita", "admin", true);
+    expect(await lista(cookieAdmin)).toEqual(["cor", "emblema", "moldura", "visita"]);
     expect(await lista()).toEqual([]);
     await gravarSistema("p-cor", "todos", false);
     await gravarSistema("p-cor", "admin", false);
-    expect(await lista(cookieAdmin)).toEqual(["destaque", "emblema", "moldura"]);
+    expect(await lista(cookieAdmin)).toEqual(["emblema", "moldura", "visita"]);
     await gravarSistema("p-cor", "admin", true);
     await gravarSistema("p-cor", "todos", true);
     expect(await lista(cookieAdmin)).toContain("cor");
@@ -164,6 +164,6 @@ describe("recursos de personalização (recursosAbertos)", () => {
     expect(await lista()).toEqual(["cor", "emblema", "moldura"]);
     await gravarSistema("loja", "todos", false);
     await gravarSistema("loja", "admin", false);
-    await gravarSistema("p-destaque", "admin", false);
+    await gravarSistema("p-visita", "admin", false);
   });
 });

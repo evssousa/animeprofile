@@ -764,8 +764,6 @@ O dono testou a fatia 3 e decidiu tirar o recurso: com moldura equipada a forma 
 - A fatia 3 vira a antiga 4 (cor de destaque). A lista de recursos passa a ter 20. A área Foto fica com Molduras e Auras.
 - O registro visual (`visual-registro.ts`) volta a ser criado na primeira fatia que precisar dele.
 
-## Conferência — fatia 3: cor de destaque (2026-12-08)
-Feita: migration 042 (7 paletas, 1000 AP cada); `visual-registro.ts` (paletas claro/escuro, `variaveisPaleta`, `chaveValida`, contraste conferido em teste); `aVenda` volta a exigir `chaveValida`; `visuaisDe` lê `user_slots` com posse e validade; `[data-paleta]` em `app.css` troca marca, link e brilho só dentro do perfil público (topo e menu não mudam); prévia na Loja (mini cartão com botão "Seguir") e o painel "Seu visual" toma a cor; `p-destaque` com tela pronta e **desligado** (liga em `/admin/sistemas` > Personalização).
-Desvio do desenho: nas paletas escuras, Oceano `#2f6fd6`, Esmeralda `#047857`, Âmbar `#a85208` e Turquesa `#0d7d74` foram ajustadas para passar no contraste (texto branco no botão).
-Falta conferir no navegador: perfil em claro e escuro com cada paleta; botões, links e abas do perfil usando a cor.
+## Decisão (2026-12-08): cor de destaque RETIRADA
+O dono testou e achou a mudança pouco perceptível. Saem `p-destaque`, as 7 paletas, o registro `visual-registro.ts` e o CSS `[data-paleta]`; a migration 043 apaga o catálogo, as escolhas e a linha `sistema.p-destaque` (a posse em `user_cosmetics` fica para reembolso). A lista de recursos passa a ter 19; a área Perfil começa em Capa. O registro visual volta a ser criado na primeira fatia que precisar dele (a próxima com chave de código).
 

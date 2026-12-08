@@ -18,7 +18,6 @@ import { filtrarVisual } from "~/lib/loja/recursos";
 import { recursosAbertos } from "~/server/loja/recursos.server";
 import { visuaisDe } from "~/server/loja/visual.server";
 import { PAGINA } from "~/lib/layout";
-import { variaveisPaleta } from "~/lib/visual-registro";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "perfil");
@@ -69,9 +68,8 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
       <Pencil className="size-4" aria-hidden /> Editar perfil
     </Link>
   ) : null;
-  const paleta = visual?.destaque?.chave;
   return (
-    <div className={PAGINA} data-paleta={paleta} style={paleta ? variaveisPaleta(paleta) : undefined}>
+    <div className={PAGINA}>
       <CabecalhoPerfil
         p={p}
         visual={visual}

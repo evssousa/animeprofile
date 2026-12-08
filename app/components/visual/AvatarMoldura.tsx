@@ -1,8 +1,9 @@
 // Foto redonda do perfil com a moldura por cima (a arte é um PNG com vão no centro). Sem moldura, é só a foto.
+import type { ReactNode } from "react";
 import { estiloMoldura, sobraMoldura } from "~/lib/visual";
 import type { VisualConta } from "~/server/loja/visual.server";
 
-export function AvatarMoldura({ src, nome, tamanho, moldura, className = "", fotoClassName = "" }: { src?: string | null; nome: string; tamanho: number; moldura?: VisualConta["moldura"] | null; className?: string; fotoClassName?: string }) {
+export function AvatarMoldura({ src, nome, tamanho, moldura, className = "", fotoClassName = "", selo }: { src?: string | null; nome: string; tamanho: number; moldura?: VisualConta["moldura"] | null; className?: string; fotoClassName?: string; selo?: ReactNode }) {
   const sobra = moldura ? sobraMoldura(moldura.encaixe, tamanho) : null;
   return (
     <span className={`relative inline-block shrink-0 ${className}`} style={{ width: tamanho, height: tamanho, margin: sobra ? `${sobra.top}px ${sobra.right}px ${sobra.bottom}px ${sobra.left}px` : undefined }}>
@@ -14,6 +15,7 @@ export function AvatarMoldura({ src, nome, tamanho, moldura, className = "", fot
         </span>
       )}
       {moldura && <img src={moldura.imagem} alt="" aria-hidden loading="lazy" className="pointer-events-none absolute z-10 max-w-none select-none" style={estiloMoldura(moldura.encaixe)} />}
+      {selo}
     </span>
   );
 }

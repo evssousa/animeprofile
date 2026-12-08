@@ -8,6 +8,7 @@ import type { PerfilPublico } from "~/server/perfil/perfil.server";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import type { VisualConta } from "~/server/loja/visual.server";
+import { IconeRede } from "./IconeRede";
 import { BotaoCompartilhar } from "./BotaoCompartilhar";
 
 const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
@@ -22,6 +23,8 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
     ...(figurinhas ? [{ rotulo: "figurinhas", valor: p.figurinhas.total, href: p.figurinhas.total > 0 ? "#colecao" : undefined }] : []),
     ...(blog ? [{ rotulo: "posts", valor: totalPosts, href: totalPosts > 0 ? `/blog/u/${p.username}` : undefined }] : []),
   ];
+  // O selo de nível fica preso à foto (dentro do AvatarMoldura quando há moldura), senão a folga da moldura o empurrava para baixo.
+  const selo = <span className="absolute -right-1 -bottom-1 z-20 rounded-full bg-brand px-2.5 py-1 text-[0.75rem] font-bold text-brand-ink shadow-md ring-2 ring-surface">Nv. {p.nivel}</span>;
   return (
     <header className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className={`relative h-40 overflow-hidden sm:h-48 ${p.capa ? "bg-sunken" : "bg-night bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklab,var(--brand)_35%,transparent),transparent)]"}`}>
@@ -44,10 +47,10 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
           {visual?.moldura ? (
             <>
               <span className="sm:hidden">
-                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={104} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" />
+                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={104} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" selo={selo} />
               </span>
               <span className="hidden sm:inline-block">
-                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={128} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" />
+                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={128} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" selo={selo} />
               </span>
             </>
           ) : (
@@ -55,7 +58,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
             {p.avatar ? <img src={p.avatar} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-[2.6rem] font-extrabold text-brand-ink">{p.nome[0]?.toUpperCase()}</span>}
           </div>
           )}
-          <span className="absolute -right-1 -bottom-1 z-20 rounded-full bg-brand px-2.5 py-1 text-[0.75rem] font-bold text-brand-ink shadow-md ring-2 ring-surface">Nv. {p.nivel}</span>
+          {!visual?.moldura && selo}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 lg:drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
@@ -72,17 +75,22 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
           {p.bio && <p className="mt-3 max-w-2xl text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-5">{p.bio}</p>}
           {p.redes.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Redes">
-              {p.redes.map((r) => (
-                <li key={r.rede}>
-                  {r.url ? (
-                    <a href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${r.nome} de @${p.username}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[0.8rem] font-semibold hover:border-brand/40">
-                      {r.nome} <span className="text-ink-soft">{r.usuario}</span>
-                    </a>
-                  ) : (
-                    <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[0.8rem] font-semibold">{r.nome} <span className="text-ink-soft">{r.usuario}</span></span>
-                  )}
-                </li>
-              ))}
+              {p.redes.map((r) => {
+                const caixa = "grid size-10 place-items-center rounded-full border border-line text-ink-soft";
+                return (
+                  <li key={r.rede}>
+                    {r.url ? (
+                      <a href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${r.nome} de @${p.username}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={`${caixa} hover:border-brand/40 hover:text-brand`}>
+                        <IconeRede rede={r.rede} />
+                      </a>
+                    ) : (
+                      <span role="img" aria-label={`${r.nome}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={caixa}>
+                        <IconeRede rede={r.rede} />
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
           <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] lg:mt-4">

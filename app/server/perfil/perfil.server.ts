@@ -6,7 +6,7 @@ import { chaveUsername, motivoUsernameInvalido } from "~/lib/username";
 import { levelForXp } from "~/lib/nivel";
 import { LIMITE_VITRINE, ordenarVitrine } from "~/lib/perfil/vitrine";
 import { diaEMes, LIMITES, rotuloGenero, validarDetalhes } from "~/lib/perfil/validar";
-import { lerRedes, redesPublicas, validarRedes, type LinkRede } from "~/lib/perfil/redes";
+import { lerRedes, redesPublicas, validarRedes, type LinkRede, type RedeId } from "~/lib/perfil/redes";
 import { markdownToHtml } from "../blog/markdown.server";
 import { isImageBytes, MediaError, saveOwnMedia } from "../content/media-import.server";
 import { exec, query, tx } from "../db.server";
@@ -41,7 +41,7 @@ export type PerfilPublico = {
   /** Animes favoritos importados (só leitura). `link` só quando a rota /animes/:id aceita o id. */
   animes: { id: number; titulo: string; capa: string | null; posicao: number | null; link: string }[];
   /** Redes que a pessoa mostrou; o link é montado pelo site. */
-  redes: { rede: string; nome: string; usuario: string; url: string | null }[];
+  redes: { rede: RedeId; nome: string; usuario: string; url: string | null }[];
   /** Foto do quarto, quando as visitas estiverem abertas (hoje sempre null). */
   quarto: { foto: string } | null;
 };

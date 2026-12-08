@@ -143,24 +143,6 @@ describe("visual público", () => {
   });
 });
 
-describe("cor de destaque", () => {
-  it("compra, equipa e aparece no visual; tirar ou perder a posse some", async () => {
-    clearCache();
-    const u = await conta(3000);
-    const r = await compra(u, "destaque", "oceano", 1000, true);
-    expect(r.resultado).toMatchObject({ pago: 1000, usando: true });
-    clearCache();
-    expect((await visuaisDe([u]))[u].destaque).toEqual({ chave: "oceano" });
-    await equipar(u, { slot: "destaque", id: null });
-    clearCache();
-    expect((await visuaisDe([u]))[u].destaque).toBeUndefined();
-    await equipar(u, { slot: "destaque", id: "oceano" });
-    await exec("DELETE FROM user_cosmetics WHERE user_id = ? AND kind = 'destaque'", [u]);
-    clearCache();
-    expect((await visuaisDe([u]))[u].destaque).toBeUndefined(); // slot sem posse não vale
-  });
-});
-
 describe("tipos novos (user_cosmetics e user_slots)", () => {
   it("compra grava em user_cosmetics, equipa em user_slots, exige posse e tira; favoritos só vale a posse", async () => {
     clearCache();
