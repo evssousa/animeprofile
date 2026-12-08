@@ -44,5 +44,5 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function CheckIn({ loaderData }: Route.ComponentProps) {
-  return <CheckinTela inicial={loaderData.sessao ? loaderData.estado : null} />;
+  return <CheckinTela inicial={loaderData.sessao ? loaderData.estado : null} previa={loaderData.sessao ? null : loaderData.previa} />;
 }

@@ -143,9 +143,9 @@ export function proximoMarco(diaCiclo: number, seq: number, premium: boolean, cf
   for (let k = primeiro; k <= CICLO; k++) {
     const d = ((diaCiclo - 1 + k) % CICLO) + 1;
     const s = seq + k;
-    if (s === 365) return { dia: d, faltam: k - primeiro, coins: cfg["checkin.marco365_coins"], save: false, ano: true };
-    if (d === CICLO) return { dia: d, faltam: k - primeiro, coins: cfg["checkin.marco30_coins"], save: false, ano: false };
-    if (premium && [7, 14, 21].includes(d)) return { dia: d, faltam: k - primeiro, coins: 0, save: true, ano: false };
+    if (s === 365) return { dia: d, faltam: k, coins: cfg["checkin.marco365_coins"], save: false, ano: true };
+    if (d === CICLO) return { dia: d, faltam: k, coins: cfg["checkin.marco30_coins"], save: false, ano: false };
+    if (premium && [7, 14, 21].includes(d)) return { dia: d, faltam: k, coins: 0, save: true, ano: false };
   }
   return { dia: CICLO, faltam: 0, coins: cfg["checkin.marco30_coins"], save: false, ano: false };
 }

@@ -1,0 +1,79 @@
+// Calendário leve do ciclo de 30 dias: uma peça por dia, detalhe do dia tocado embaixo.
+import { useState } from "react";
+import { Check, Crown, Shield } from "lucide-react";
+import { Barra, CARTAO } from "~/components/base";
+import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
+import { nf, plural } from "./util";
+
+export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: EstadoCheckin | null; previa: PreviaCheckin | null; resgatadoAgora: boolean }) {
+  const ciclo = estado?.ciclo ?? previa?.ciclo ?? [];
+  const marco30 = estado?.marco.coins30 || previa?.marco30 || 500;
+  const feito = Boolean(estado && (estado.jaFeito || resgatadoAgora));
+  // Modo prévia: sem sessão ou antes do primeiro resgate (nada corre ainda).
+  const modoPrevia = !estado || estado.inicio === "nova";
+  const diaHoje = modoPrevia ? 1 : estado.diaCiclo;
+  const feitos = modoPrevia ? 0 : feito ? diaHoje : diaHoje - 1;
+  const premium = Boolean(estado?.premio.plano);
+  const [sel, setSel] = useState<number | null>(null);
+  const escolhido = sel ?? diaHoje;
+  const p = ciclo[escolhido - 1];
+  const nCiclo = estado && estado.sequencia > 30 ? Math.floor(estado.sequencia / 30) + 1 : 1;
+  return (
+    <section aria-labelledby="titulo-ciclo" className={`${CARTAO} p-5 sm:p-6`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="titulo-ciclo" className="font-display text-xl font-bold">
+          Ciclo de 30 dias {nCiclo > 1 && <span className="text-sm font-normal text-ink-soft">· ciclo {nCiclo}</span>}
+        </h2>
+        <span className="text-sm font-semibold text-ink-soft tabular-nums">{feitos}/30</span>
+      </div>
+      <Barra valor={feitos} max={30} rotulo="Progresso do ciclo de 30 dias" fina className="mt-3" />
+      <ol className="mt-4 grid grid-cols-6 gap-1.5 sm:grid-cols-10 sm:gap-2">
+        {ciclo.map((r, i) => {
+          const d = i + 1;
+          const ok = d <= feitos;
+          const hoje = d === diaHoje;
+          const marco = [7, 14, 21].includes(d);
+          const bonus = d === 30;
+          const estadoTxt = ok ? "resgatado" : hoje && !feito ? "hoje" : "ainda não chegou";
+          let cls = "bg-sunken text-ink-soft hover:text-ink";
+          if (ok) cls = "bg-ok-soft text-ok";
+          else if (hoje && !modoPrevia) cls = "bg-brand-soft text-brand ring-2 ring-brand dark:text-glow";
+          else if (hoje) cls = "bg-sunken text-ink ring-2 ring-brand";
+          else if (bonus) cls = "bg-coin-soft text-coin";
+          if (ok && hoje) cls += " ring-2 ring-ok";
+          return (
+            <li key={d}>
+              <button
+                type="button"
+                onClick={() => setSel(d)}
+                aria-pressed={escolhido === d}
+                aria-label={`Dia ${d}: +${nf.format(r.coins)} AP Coins e +${nf.format(r.xp)} XP, ${estadoTxt}`}
+                className={`relative grid h-12 w-full place-items-center rounded-xl font-display text-sm font-bold tabular-nums transition-colors motion-reduce:transition-none sm:h-14 ${cls} ${escolhido === d ? "outline-2 outline-offset-2 outline-ink/30" : ""}`}
+              >
+                {ok ? <Check className="size-4" aria-hidden /> : d}
+                {hoje && !ok && !modoPrevia && <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden />}
+                {marco && <Shield className={`absolute top-1 right-1 size-3 ${premium ? "text-ok" : "text-ink-soft/50"}`} aria-hidden />}
+                {bonus && <Crown className="absolute top-1 right-1 size-3" aria-hidden />}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {p && (
+        <div aria-live="polite" className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-sunken/70 px-4 py-3 text-sm">
+          <p>
+            Dia {escolhido} · <b className="text-coin tabular-nums">+{nf.format(p.coins)} AP</b> · <span className="text-info tabular-nums">+{nf.format(p.xp)} XP</span>
+            {escolhido === 30 && ` · +${nf.format(marco30)} bônus`}
+            {[7, 14, 21].includes(escolhido) && " · +1 save no Premium"}
+          </p>
+          <span className={`shrink-0 font-semibold ${escolhido <= feitos ? "text-ok" : escolhido === diaHoje && !feito ? "text-brand dark:text-glow" : "text-ink-soft"}`}>
+            {escolhido <= feitos ? "Resgatado" : escolhido === diaHoje && !feito ? "Hoje" : (() => {
+              const n = escolhido - diaHoje;
+              return `Em ${n} ${plural(n, "dia", "dias")}`;
+            })()}
+          </span>
+        </div>
+      )}
+    </section>
+  );
+}

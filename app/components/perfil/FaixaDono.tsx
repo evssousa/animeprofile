@@ -50,7 +50,7 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
           <li>
             {e.checkinDisponivel ? (
               <Link to="/check-in" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-[0.85rem] font-bold text-brand-ink">
-                <Gift className="size-4" aria-hidden /> Check-in de hoje
+                <Gift className="size-4" aria-hidden /> {e.sequencia === 0 ? "Começar sequência" : "Check-in de hoje"}
                 {e.sequencia > 0 && <span className="inline-flex items-center gap-0.5 opacity-90"><Flame className="size-3.5" aria-hidden />{e.sequencia}</span>}
               </Link>
             ) : (

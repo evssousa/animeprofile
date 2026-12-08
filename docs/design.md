@@ -61,7 +61,7 @@ item de 40 px (44 px na gaveta), ícone de 20 px, ativo em `brand-soft` com barr
 
 ## Economia na tela (2026-12-06)
 
-- **Check-in:** `/check-in`, ciclo de 30 dias, baú do dia e marcos; o ponto no ícone do topo some depois de resgatar.
+- **Check-in:** `/check-in` com um cartão herói "Hoje" (prêmio e botão; estados de primeira vez, sequência guardada, em risco, resgatado e já resgatado), "Rumo a" (pacote, próximo nível, bônus do ciclo), calendário leve de 30 dias com detalhe no toque, "Amanhã" com gancho e baú animado no resgate (nada animado com "reduzir movimento"); o ponto no ícone do topo some depois de resgatar. Código em `app/components/economia/checkin/`.
 - **Pacotes:** loja no alto de `/figurinhas`; a revelação mostra carta por carta, e as chances vêm da configuração (Custos).
 - **Sino:** painel de avisos no topo (consulta a cada 60 s com a aba visível) e a página `/notificacoes`.
 - **Painéis:** Custos, Figurinhas e Níveis no grupo Economia do `/admin`.

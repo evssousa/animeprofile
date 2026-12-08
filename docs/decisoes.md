@@ -2,6 +2,24 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-08 — Check-in v2: planejado e feito
+
+**Dono aprovou as respostas recomendadas (2026-12-08).** Sequência importada só continua se estava viva no corte de 15/11 (os dias parados cabem nos saves); quem já tinha quebrado recomeça do dia 1, sem perder saves, e o recorde fica. "N pessoas já resgataram hoje" e "você foi o nº N" aparecem só como número.
+
+Detalhes em [plano-checkin-v2.md](plano-checkin-v2.md). Decisões do planejador (as 4 do dono estão no fim do plano):
+- **O gatilho da sequência é o 1º resgate no site novo** (interpretação de "confirmar a primeira entrada", a validar). **Por quê:** já é o
+  que as regras fazem (conta nova começa no dia 1; importada com último check-in até o corte continua sem gastar save) e não pede migration.
+- **Corrigir `faltou` para conta importada** (achado: a tela dizia "Você ficou 22 dias fora. Ao resgatar, 0 saves serão usados").
+  **Por quê:** aviso falso que assusta quem volta do site antigo.
+- **Sair o bloco "Ganhe ainda mais XP hoje" (notícias e quiz).** **Por quê:** nada credita XP por notícia ou quiz; era promessa falsa.
+  Volta quando existir o sistema Missões.
+- **A finalidade vem do que já existe**, sem prêmio novo: progresso até o pacote de figurinha (300 AP; primeiro pacote grátis), até o
+  próximo nível com o prêmio real de `level_rewards`, até o bônus do dia 30; "Amanhã" com um gancho calculado; contagem de quem resgatou
+  hoje. **Por quê:** dá motivo para voltar sem inflar a economia; prêmios novos (meta semanal, boas-vindas) ficam para depois, com migration.
+- **Uma tela com um só foco:** cartão herói "Hoje" com o único brilho, calendário leve (detalhe no toque, sem AP/XP em cada peça),
+  regras recolhidas, baú em SVG animado só no resgate e nada animado com "reduzir movimento". **Por quê:** pedido do dono; a tela
+  antiga tinha 6 blocos com o mesmo peso.
+
 ## 2026-12-07 — Comentários das matérias abertos: planejado
 
 Detalhes em [plano-comentarios-materias.md](plano-comentarios-materias.md). Decisões do planejador (as 6 do dono estão no fim do plano):
