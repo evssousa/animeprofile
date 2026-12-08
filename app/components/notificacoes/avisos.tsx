@@ -9,7 +9,7 @@ export function IconeAviso({ tipo }: { tipo: string }) {
   if (tipo === "level_reward" || tipo.startsWith("album_")) return <Coins className={c} aria-hidden />;
   if (tipo.startsWith("checkin")) return <Flame className={c} aria-hidden />;
   if (tipo.includes("blog")) return <Sparkles className={c} aria-hidden />;
-  if (tipo.includes("comment") || tipo.includes("reply")) return <MessageCircle className={c} aria-hidden />;
+  if (tipo.includes("comment") || tipo.includes("comentario") || tipo.includes("reply")) return <MessageCircle className={c} aria-hidden />;
   return <Bell className={c} aria-hidden />;
 }
 

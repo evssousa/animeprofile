@@ -2,7 +2,8 @@
 // nunca do formulário. Texto simples; limites por conta e por IP (hash16, nunca o IP). docs/plano-comentarios-materias.md.
 import { createHash } from "node:crypto";
 import { exec, query, sqlDate, tx, uuidv7, iso } from "../db.server";
-import { VISIBLE } from "../content/posts.server";
+import { VISIBLE, postUrl, type PostType } from "../content/posts.server";
+import { notificar } from "../notificacoes/notificacoes.server";
 import { comentarioPorId, type ComentarioItem } from "./leitura.server";
 import { chaveTexto, conferirTexto, MOTIVOS_COMENTARIO, podeEditar, REGRAS_COMENTARIO } from "~/lib/comentarios-regras";
 import { log } from "../admin/log.server";
@@ -51,18 +52,20 @@ export async function comentar(
   if (!pode.ok) return negado(pode.motivo);
   const t = conferirTexto(texto);
   if (!t.ok) return { ok: false, erro: t.erro, codigo: 400 };
-  const [materia] = await query<{ id: string }>(`SELECT p.id FROM posts p WHERE p.id = ? AND ${VISIBLE}`, [postId]);
+  const [materia] = await query<{ id: string; title: string; slug: string; post_type: PostType }>(`SELECT p.id, p.title, p.slug, p.post_type FROM posts p WHERE p.id = ? AND ${VISIBLE}`, [postId]);
   if (!materia) return { ok: false, erro: "Matéria não encontrada.", codigo: 404 };
 
   // Resposta: o pai tem de ser da mesma matéria e estar visível; resposta a uma resposta fica sob a raiz.
   let raizId: string | null = null;
+  let autorDoPai: string | null = null;
   if (paiId) {
-    const [pai] = await query<{ id: string; post_id: string; parent_id: string | null; deleted_at: string | null; hidden_at: string | null }>(
-      "SELECT id, post_id, parent_id, deleted_at, hidden_at FROM post_comments WHERE id = ?",
+    const [pai] = await query<{ id: string; post_id: string; parent_id: string | null; author_id: string | null; deleted_at: string | null; hidden_at: string | null }>(
+      "SELECT id, post_id, parent_id, author_id, deleted_at, hidden_at FROM post_comments WHERE id = ?",
       [paiId],
     );
     if (!pai || pai.post_id !== postId || pai.deleted_at || pai.hidden_at) return { ok: false, erro: "Comentário não encontrado.", codigo: 404 };
     raizId = pai.parent_id ?? pai.id;
+    autorDoPai = pai.author_id;
   }
 
   // Limites (comentários escritos aqui, apagados contam).
@@ -84,10 +87,28 @@ export async function comentar(
   if (Number(igual?.n) > 0) return { ok: false, erro: "Você já publicou esse comentário.", codigo: 400 };
 
   const id = uuidv7(agora.getTime());
-  await exec(
-    "INSERT INTO post_comments (id, post_id, author_id, parent_id, content, origin, created_at, ip_hash, content_hash) VALUES (?, ?, ?, ?, ?, 'site', ?, ?, ?)",
-    [id, postId, userId, raizId, t.texto, sqlDate(agora), ipHash, hash],
-  );
+  await tx(async (conn) => {
+    await exec(
+      "INSERT INTO post_comments (id, post_id, author_id, parent_id, content, origin, created_at, ip_hash, content_hash) VALUES (?, ?, ?, ?, ?, 'site', ?, ?, ?)",
+      [id, postId, userId, raizId, t.texto, sqlDate(agora), ipHash, hash],
+      conn,
+    );
+    // Aviso no sino para quem recebeu a resposta (não para si mesmo, nem para conta excluída ou suspensa).
+    if (raizId && autorDoPai && autorDoPai !== userId) {
+      const [dest] = await query<{ status: string; deletion_requested_at: string | null }>("SELECT status, deletion_requested_at FROM users WHERE id = ?", [autorDoPai], conn);
+      if (dest && dest.status === "ativo" && !dest.deletion_requested_at) {
+        // Sem enxurrada: o link é o da conversa (a raiz); se já há aviso não lido dela, não cria outro.
+        const link = `${postUrl(materia.post_type, materia.slug)}#c-${raizId}`;
+        const [aberto] = await query<{ n: number }>("SELECT COUNT(*) n FROM notifications WHERE user_id = ? AND type = 'comentario_resposta' AND link = ? AND read_at IS NULL", [autorDoPai, link], conn);
+        if (Number(aberto?.n) === 0) {
+          const [eu] = await query<{ display_name: string | null; username: string | null }>("SELECT display_name, username FROM profiles WHERE id = ?", [userId], conn);
+          const nome = eu?.display_name || (eu?.username ? `@${eu.username}` : "Alguém");
+          const titulo = materia.title.length > 80 ? `${materia.title.slice(0, 79)}…` : materia.title;
+          await notificar(conn, autorDoPai, { type: "comentario_resposta", message: `${nome} respondeu ao seu comentário em “${titulo}”`, link });
+        }
+      }
+    }
+  });
   const item = await comentarioPorId(id);
   return item ? { ok: true, item } : { ok: false, erro: "Não foi possível publicar agora.", codigo: 400 };
 }

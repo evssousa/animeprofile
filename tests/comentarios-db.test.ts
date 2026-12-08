@@ -240,3 +240,31 @@ describe("reportar e moderação", () => {
     expect(await reportar(chato, alvo, "spam")).toMatchObject({ ok: false, codigo: 429 });
   });
 });
+
+describe("aviso de resposta no sino", () => {
+  it("avisa o autor do comentário respondido, sem duplicar não lido, sem avisar a si mesmo e de novo depois de lido", async () => {
+    const a = await apta("sino_a");
+    const b = await apta("sino_b");
+    const raiz = await comentar(a, { postId: POST, texto: "Minha opinião sobre a matéria" }, "ipSino", t0);
+    if (!raiz.ok) throw new Error();
+    const avisos = (u: string) => query<{ type: string; message: string; link: string; read_at: string | null }>("SELECT type, message, link, read_at FROM notifications WHERE user_id = ? AND type = 'comentario_resposta'", [u]);
+
+    expect(await comentar(a, { postId: POST, texto: "Respondendo a mim mesmo", paiId: raiz.item.id }, "ipSino", depois(60))).toMatchObject({ ok: true });
+    expect(await avisos(a)).toHaveLength(0);
+
+    const r1 = await comentar(b, { postId: POST, texto: "Concordo com você", paiId: raiz.item.id }, "ipSino2", depois(120));
+    expect(r1).toMatchObject({ ok: true });
+    let n = await avisos(a);
+    expect(n).toHaveLength(1);
+    expect(n[0].message).toContain("sino_b respondeu ao seu comentário em “Matéria de teste”");
+    expect(n[0].link).toBe(`/noticias/materia-teste#c-${raiz.item.id}`);
+
+    await comentar(b, { postId: POST, texto: "E mais uma coisa importante", paiId: raiz.item.id }, "ipSino2", depois(240));
+    expect(await avisos(a)).toHaveLength(1); // não lido: não cria outro
+
+    await exec("UPDATE notifications SET read_at = NOW(3) WHERE user_id = ?", [a]);
+    await comentar(b, { postId: POST, texto: "Última resposta por aqui", paiId: raiz.item.id }, "ipSino2", depois(360));
+    n = await avisos(a);
+    expect(n).toHaveLength(2);
+  });
+});
