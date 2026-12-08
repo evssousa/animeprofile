@@ -154,7 +154,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
         </div>
       </PageHeader>
       <div className={PAGINA_SEM_TOPO}>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="lg:order-2">
             <PainelVisual avatar={avatar} nome={nome} username={username} visual={visual} usando={usando} prova={prova} aoVoltar={() => setProvaId(null)} aoComprar={() => prova && setComprando(chave(prova.item))} aoUsar={() => prova && equiparItem(prova.item.tipo, prova.item.id)} aoTirar={(t) => equiparItem(t, null)} ocupado={ocupado} logado={logado} checkinVisivel={sistema("checkin").visivel} />
           </div>
