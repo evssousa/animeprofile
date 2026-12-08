@@ -24,13 +24,13 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
   const tituloMarco = m.ano ? "365 dias seguidos" : m.save ? `Save do dia ${m.dia}` : `Bônus do dia ${m.dia}`;
   const subMarco = `${m.faltam === 0 ? "É hoje!" : `Faltam ${m.faltam} ${plural(m.faltam, "dia", "dias")}`}${m.coins > 0 ? ` · +${nf.format(m.coins)} AP Coins` : m.save ? " · +1 save" : ""}`;
   return (
-    <section aria-labelledby="titulo-rumo" className={`${CARTAO} flex h-full flex-col p-5 sm:p-6`}>
+    <section aria-labelledby="titulo-rumo" className={`${CARTAO} p-5 sm:p-6`}>
       <TituloComIcone id="titulo-rumo" icone={Target}>
         Rumo a
       </TituloComIcone>
-      <ul className="mt-2 flex flex-1 flex-col divide-y divide-line">
+      <ul className="mt-4 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
         {figurinhas && (
-          <li className="relative flex flex-1 items-center gap-3 py-4 first:pt-3 hover:bg-sunken/50">
+          <li className="relative flex items-center gap-3 rounded-2xl bg-sunken/70 p-4 hover:bg-sunken">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-coin-soft text-coin">
               <Sparkles className="size-5" aria-hidden />
             </span>
@@ -70,7 +70,7 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
             )}
           </li>
         )}
-        <li className="flex flex-1 items-center gap-3 py-4 first:pt-3">
+        <li className="flex items-center gap-3 rounded-2xl bg-sunken/70 p-4">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-info-soft text-info">
             <TrendingUp className="size-5" aria-hidden />
           </span>
@@ -84,7 +84,7 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
             </div>
           </div>
         </li>
-        <li className="flex flex-1 items-center gap-3 py-4 last:pb-0">
+        <li className="flex items-center gap-3 rounded-2xl bg-sunken/70 p-4">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand dark:text-glow">
             <Crown className="size-5" aria-hidden />
           </span>
@@ -97,9 +97,9 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
           </div>
         </li>
       </ul>
-      <div className="mt-2 border-t border-line pt-5">
+      <div className="mt-6 border-t border-line pt-5">
         <h3 className="text-[11px] font-bold tracking-[0.18em] text-ink-soft uppercase">Seus números</h3>
-        <dl className="mt-3 grid grid-cols-2 gap-2.5">
+        <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             [Flame, "text-orange-500 dark:text-orange-400", "Sequência", `${nf.format(estado.sequencia)} ${plural(estado.sequencia, "dia", "dias")}`],
             [Trophy, "text-coin", "Recorde", `${nf.format(estado.recorde)} ${plural(estado.recorde, "dia", "dias")}`],
@@ -108,11 +108,11 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
           ].map(([Icone, cor, rotulo, valor]) => {
             const I = Icone as typeof Flame;
             return (
-              <div key={rotulo as string} className="rounded-xl bg-sunken/70 p-3">
+              <div key={rotulo as string} className="rounded-2xl bg-sunken/70 p-4">
                 <dt className={`flex items-center gap-1.5 text-[11px] font-bold tracking-wide uppercase ${cor as string}`}>
                   <I className="size-3.5" aria-hidden /> {rotulo as string}
                 </dt>
-                <dd className="mt-1 font-display text-lg font-bold tabular-nums">{valor as string}</dd>
+                <dd className="mt-1 font-display text-2xl font-bold tabular-nums">{valor as string}</dd>
               </div>
             );
           })}

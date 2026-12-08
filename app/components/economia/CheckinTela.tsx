@@ -34,10 +34,14 @@ export function CheckinTela({ inicial, previa }: { inicial: EstadoCheckin | null
         <p className="mt-1.5 text-sm text-ink-soft">Um resgate por dia. O dia vira {hora === 12 ? "ao meio-dia" : `às ${hora} h`} (horário de Brasília).</p>
       </header>
 
-      <div className="mt-6 grid gap-4 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch lg:gap-6">
+      <div className="mt-6 lg:mt-8">
         <HeroHoje estado={estado} previa={previa} agora={agora} fetcher={fetcher} pedido={pedidoSave} resultado={resultado} erro={resp?.erro} />
-        {estado && <RumoA estado={estado} />}
       </div>
+      {estado && (
+        <div className="mt-6 lg:mt-8">
+          <RumoA estado={estado} />
+        </div>
+      )}
 
       <div className="mt-6 lg:mt-8">
         <CicloCalendario estado={estado} previa={previa} resgatadoAgora={Boolean(resultado)} />
