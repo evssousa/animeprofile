@@ -367,6 +367,23 @@
     transform: none;
   }
 }
+/* Efeito de visita (Loja): a partícula cai da borda de cima até passar da de baixo, balançando de lado e girando. */
+@keyframes ap-cair {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--dx), 110vh, 0) rotate(var(--giro));
+  }
+}
 /* Loja: emblema animado (pulso suave com brilho na cor do ícone). */
 @keyframes ap-emblema {
   0%,

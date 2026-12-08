@@ -28,6 +28,9 @@ describe("à venda", () => {
   it("só AP Coins ativos, sem nível, fora de evento e no período", () => {
     expect(aVenda(item(), agora)).toBe(true);
     expect(aVenda(item({ moeda: "rubis" }), agora)).toBe(false);
+    expect(aVenda(item({ tipo: "visita", visual: { chave: "neve" } }), agora)).toBe(true);
+    expect(aVenda(item({ tipo: "visita", visual: { chave: "nao-existe" } }), agora)).toBe(false);
+    expect(aVenda(item({ tipo: "visita", visual: {} }), agora)).toBe(false);
     expect(aVenda(item({ nivel: 25 }), agora)).toBe(false);
     expect(aVenda(item({ categoria: "evento" }), agora)).toBe(false);
     expect(aVenda(item({ ativo: false }), agora)).toBe(false);

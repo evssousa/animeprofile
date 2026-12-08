@@ -32,6 +32,14 @@ describe("filtrarVisual", () => {
   });
 });
 
+describe("visita", () => {
+  const com: VisualConta = { ...visual, visita: { chave: "neve" } };
+  it("fechado esconde só a visita; aberto mantém", () => {
+    expect(filtrarVisual(com, abertos("moldura", "cor", "emblema")).visita).toBeUndefined();
+    expect(filtrarVisual(com, abertos("visita")).visita).toEqual({ chave: "neve" });
+  });
+});
+
 describe("recursos × sistemas", () => {
   it("todo recurso tem o sistema `p-<recurso>` no catálogo", () => {
     for (const r of RECURSOS) expect(sistemaPorId(sistemaDoRecurso(r)).recurso).toBe(r);

@@ -18,6 +18,7 @@ import { filtrarVisual } from "~/lib/loja/recursos";
 import { recursosAbertos } from "~/server/loja/recursos.server";
 import { visuaisDe } from "~/server/loja/visual.server";
 import { PAGINA } from "~/lib/layout";
+import { EfeitoVisita } from "~/components/visual/EfeitoVisita";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "perfil");
@@ -70,6 +71,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   ) : null;
   return (
     <div className={PAGINA}>
+      {visual?.visita && <EfeitoVisita key={p.username} chave={visual.visita.chave} />}
       <CabecalhoPerfil
         p={p}
         visual={visual}

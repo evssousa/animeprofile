@@ -1,6 +1,8 @@
 // "Seu visual": a pessoa com o que usa (ou com o item em prova), e os 3 encaixes. Computador: lateral fixa. Celular: uma linha.
+import { useState } from "react";
 import { Link } from "react-router";
 import { BOTAO_SECUNDARIO, CARTAO } from "~/components/base";
+import { EfeitoVisita } from "~/components/visual/EfeitoVisita";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import type { TipoLoja } from "~/lib/loja/regras";
@@ -14,6 +16,7 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
   prova: LinhaItem | null; aoVoltar: () => void; aoComprar: () => void; aoUsar: () => void; aoTirar: (t: TipoLoja) => void; ocupado: boolean; logado: boolean; checkinVisivel: boolean;
   equipado?: EstadoLoja["equipado"];
 }) {
+  const [repetir, setRepetir] = useState(0);
   const acao = prova ? (
     prova.estado === "cabe" ? (
       <button type="button" onClick={aoComprar} disabled={ocupado} className={`${BOTAO_SECUNDARIO} w-full`}>
@@ -38,6 +41,7 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
   const linhas = usando.slice(0, 8);
   return (
     <aside aria-label="Seu visual" className={`${CARTAO} p-5 lg:sticky lg:top-[calc(var(--altura-topo,64px)+16px)]`}>
+      {prova?.item.tipo === "visita" && visual.visita && <EfeitoVisita key={`${prova.item.id}:${repetir}`} chave={visual.visita.chave} />}
       <p className={`text-[11px] font-bold tracking-[0.18em] uppercase ${prova ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{prova ? "Provando" : "Seu visual"}</p>
       <div className="mt-3 flex items-center gap-3 lg:flex-col lg:text-center">
         <AvatarMoldura src={avatar} nome={nome} tamanho={logado ? 64 : 64} moldura={visual.moldura} className="lg:hidden" />
@@ -54,6 +58,11 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
           <p className="text-sm font-semibold">{prova.item.nome}</p>
           <p className="text-xs text-ink-soft">{ROTULO_TIPO[prova.item.tipo]}</p>
           <div className="mt-3">{acao}</div>
+          {prova.item.tipo === "visita" && (
+            <button type="button" onClick={() => setRepetir((n) => n + 1)} className="mt-2 min-h-11 text-sm font-semibold text-link">
+              Ver o efeito de novo
+            </button>
+          )}
           <button type="button" onClick={aoVoltar} className="mt-2 min-h-11 text-sm font-semibold text-link">
             Voltar ao meu visual
           </button>

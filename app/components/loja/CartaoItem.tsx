@@ -1,9 +1,11 @@
 // Cartão de um item da Loja: prévia que se toca para provar, nome, preço e o botão do estado.
 import { BOTAO_SECUNDARIO, CARTAO, Selo } from "~/components/base";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
+import { FormaParticula } from "~/components/visual/EfeitoVisita";
 import { EmblemaNick } from "~/components/visual/EmblemaNick";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { estiloCor } from "~/lib/visual";
+import { ehVisita, VISITAS } from "~/lib/visual-registro";
 import type { ItemLoja } from "~/lib/loja/regras";
 import { Link } from "react-router";
 import { montarVisual, nf, type LinhaItem } from "./tipos";
@@ -12,6 +14,17 @@ const RARIDADE = { raro: ["Raro", "bg-info-soft text-info"], epico: ["Épico", "
 
 function Previa({ item, avatar, nome }: { item: ItemLoja; avatar?: string | null; nome: string }) {
   if (item.tipo === "moldura") return <AvatarMoldura src={avatar} nome={nome} tamanho={64} moldura={montarVisual([item], { moldura: item.id, cor: null, emblema: null, especiais: [] }, [], null).moldura} />;
+  if (item.tipo === "visita" && ehVisita(item.visual.chave)) {
+    const k = item.visual.chave;
+    return (
+      <span className="flex flex-col items-center gap-2">
+        <span className="flex items-end gap-2.5" aria-hidden>
+          {[0, 1, 2, 3, 4].map((i) => <FormaParticula key={i} chave={k} i={i} className={i % 2 ? "translate-y-2 rotate-45" : "-rotate-12"} />)}
+        </span>
+        <span className="text-xs font-semibold text-ink-soft">{VISITAS[k].nome}</span>
+      </span>
+    );
+  }
   if (item.tipo === "cor" && item.visual.cor) {
     const c = estiloCor(item.visual.cor, item.visual.corClara);
     return (

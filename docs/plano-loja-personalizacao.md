@@ -767,3 +767,9 @@ O dono testou a fatia 3 e decidiu tirar o recurso: com moldura equipada a forma 
 ## Decisão (2026-12-08): cor de destaque RETIRADA
 O dono testou e achou a mudança pouco perceptível. Saem `p-destaque`, as 7 paletas, o registro `visual-registro.ts` e o CSS `[data-paleta]`; a migration 043 apaga o catálogo, as escolhas e a linha `sistema.p-destaque` (a posse em `user_cosmetics` fica para reembolso). A lista de recursos passa a ter 19; a área Perfil começa em Capa. O registro visual volta a ser criado na primeira fatia que precisar dele (a próxima com chave de código).
 
+## Conferência — fatia 5: efeito de visita (2026-12-08)
+Migrations 037 a 043 conferidas em produção (tabelas novas existem; destaque e forma sumiram; sistemas `p-*` presentes).
+Feita: migration 044 (Pétalas e Estrelas 2.500; Confete 3.000 e Neve 2.500 vendidos só de 1/12/2026 a 31/1/2027); `visual-registro.ts` volta com `VISITAS` e `chaveValida` (e `aVenda` volta a exigir chave conhecida); `visuaisDe` lê `user_slots` e devolve `visita`; `EfeitoVisita` (18 partículas, ~6,5 s, sem clique, sem `Math.random`, não roda com "reduzir movimento") no perfil público; na Loja a prévia do cartão é uma amostra parada e provar o item toca o efeito no painel, com "Ver o efeito de novo"; `p-visita` com tela pronta e **desligado**.
+Falta conferir no navegador: o efeito no perfil (computador e celular), o desempenho no celular, a prévia na Loja.
+Como testar: ligar "Efeito de visita" em "Para mim" (`/admin/sistemas`, Personalização) → `/loja`, área Perfil → Efeitos de visita → tocar num cartão → comprar e usar → abrir o próprio perfil.
+

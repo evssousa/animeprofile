@@ -143,6 +143,26 @@ describe("visual público", () => {
   });
 });
 
+describe("efeito de visita", () => {
+  it("compra, equipa e aparece no visual; tirar ou perder a posse some; neve respeita a época", async () => {
+    clearCache();
+    await exec("INSERT INTO cosmetic_items (kind, id, label, category, price, currency, value, tint, sort_order) VALUES ('visita','teste-neve','Neve teste','comum',2500,'coins','neve',NULL,99)");
+    limparCatalogo();
+    const u = await conta(6000);
+    const r = await compra(u, "visita", "teste-neve", 2500, true);
+    expect(r.resultado).toMatchObject({ pago: 2500, usando: true });
+    clearCache();
+    expect((await visuaisDe([u]))[u].visita).toEqual({ chave: "neve" });
+    await equipar(u, { slot: "visita", id: null });
+    clearCache();
+    expect((await visuaisDe([u]))[u].visita).toBeUndefined();
+    await equipar(u, { slot: "visita", id: "teste-neve" });
+    await exec("DELETE FROM user_cosmetics WHERE user_id = ? AND kind = 'visita'", [u]);
+    clearCache();
+    expect((await visuaisDe([u]))[u].visita).toBeUndefined(); // escolha sem posse não vale
+  });
+});
+
 describe("tipos novos (user_cosmetics e user_slots)", () => {
   it("compra grava em user_cosmetics, equipa em user_slots, exige posse e tira; favoritos só vale a posse", async () => {
     clearCache();

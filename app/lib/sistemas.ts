@@ -69,7 +69,7 @@ const PERSONALIZACAO: [Recurso, string, string, EstadoSistema, boolean][] = [
   ["moldura", "Molduras", "Moldura em volta da foto.", LIGADO, true],
   ["cor", "Cor do nome", "Cor sólida ou degradê no nome.", LIGADO, true],
   ["emblema", "Emblemas", "Ícone ao lado do nome (e os especiais).", LIGADO, true],
-  ["visita", "Efeito de visita", "Pétalas, neve ou estrelas ao abrir o perfil.", DESLIGADO, false],
+  ["visita", "Efeito de visita", "Pétalas, neve ou estrelas ao abrir o perfil.", DESLIGADO, true],
   ["cartao", "Cartão para compartilhar", "Imagem do perfil para Instagram.", DESLIGADO, false],
   ["titulo", "Título", "Frase curta abaixo do nome.", DESLIGADO, false],
   ["comentario", "Estilo do comentário", "Borda ou realce nos comentários.", DESLIGADO, false],

@@ -20,6 +20,7 @@ export function filtrarVisual(v: VisualConta, abertos: ReadonlySet<Recurso>): Vi
   if (!abertos.has("moldura")) delete out.moldura;
   if (!abertos.has("cor")) delete out.cor;
   if (!abertos.has("emblema")) delete out.emblema;
+  if (!abertos.has("visita")) delete out.visita;
   return out;
 }
 
