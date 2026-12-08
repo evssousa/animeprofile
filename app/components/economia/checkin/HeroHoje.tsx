@@ -16,12 +16,12 @@ type Fetcher = ReturnType<typeof useFetcher<Resposta>>;
 const SELO_MARCA = "bg-brand-soft text-brand dark:text-glow";
 const SELO_OK = "bg-ok-soft text-ok";
 
-export function HeroHoje({ estado, previa, fetcher, pedido, resultado, erro }: { estado: EstadoCheckin | null; previa: PreviaCheckin | null; fetcher: Fetcher; pedido: string; resultado?: ResultadoCheckin; erro?: string }) {
+export function HeroHoje({ estado, previa, agora, fetcher, pedido, resultado, erro }: { estado: EstadoCheckin | null; previa: PreviaCheckin | null; agora: number; fetcher: Fetcher; pedido: string; resultado?: ResultadoCheckin; erro?: string }) {
   return (
     <section aria-label="Check-in de hoje" className="relative h-full overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/15 via-surface to-surface p-6 shadow-glow sm:p-8">
       <CalendarCheck className="pointer-events-none absolute -right-10 -bottom-10 size-56 text-brand/5" aria-hidden />
       <div className="relative flex h-full flex-col justify-center text-center sm:text-left">
-        {!estado ? <SemSessao previa={previa} /> : resultado ? <ResgatadoAgora estado={estado} r={resultado} /> : estado.jaFeito ? <JaFeito estado={estado} /> : <Disponivel estado={estado} fetcher={fetcher} pedido={pedido} erro={erro} />}
+        {!estado ? <SemSessao previa={previa} /> : resultado ? <ResgatadoAgora estado={estado} r={resultado} agora={agora} /> : estado.jaFeito ? <JaFeito estado={estado} agora={agora} /> : <Disponivel estado={estado} fetcher={fetcher} pedido={pedido} erro={erro} />}
       </div>
     </section>
   );
@@ -183,7 +183,7 @@ function Disponivel({ estado, fetcher, pedido, erro }: { estado: EstadoCheckin; 
 
 const MOEDAS = [-48, -28, -10, 10, 28, 48];
 
-function ResgatadoAgora({ estado, r }: { estado: EstadoCheckin; r: ResultadoCheckin }) {
+function ResgatadoAgora({ estado, r, agora }: { estado: EstadoCheckin; r: ResultadoCheckin; agora: number }) {
   const reduz = useReduzirMovimento();
   const [fase, setFase] = useState<"oculto" | "tremendo" | "aberto">("oculto");
   const [brilho, setBrilho] = useState(false);
@@ -216,7 +216,7 @@ function ResgatadoAgora({ estado, r }: { estado: EstadoCheckin; r: ResultadoChec
   const atraso = (i: number) => (reduz ? 0 : 1100 + i * 80);
 
   return (
-    <div role="status" className={`rounded-2xl ${brilho ? "ring-2 ring-coin/60" : ""}`}>
+    <div role="status" className={`flex h-full flex-col rounded-2xl ${brilho ? "ring-2 ring-coin/60" : ""}`}>
       <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-between">
         <Selo className={SELO_OK}>Resgatado!</Selo>
         <Sequencia estado={estado} />
@@ -250,11 +250,14 @@ function ResgatadoAgora({ estado, r }: { estado: EstadoCheckin; r: ResultadoChec
           </li>
         ))}
       </ul>
+      <div className="flex flex-1 flex-col animate-[ap-subir_320ms_ease-out_both] motion-reduce:animate-none" style={{ animationDelay: `${atraso(linhas.length)}ms` }}>
+        <Amanha estado={estado} agora={agora} />
+      </div>
     </div>
   );
 }
 
-function JaFeito({ estado }: { estado: EstadoCheckin }) {
+function JaFeito({ estado, agora }: { estado: EstadoCheckin; agora: number }) {
   const bau = estado.hojeBau;
   return (
     <>
@@ -278,6 +281,7 @@ function JaFeito({ estado }: { estado: EstadoCheckin }) {
           )}
         </div>
       </div>
+      <Amanha estado={estado} agora={agora} />
       <Comunidade n={estado.resgatesHoje} />
     </>
   );

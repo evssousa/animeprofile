@@ -5,7 +5,6 @@ import { CARTAO, TituloComIcone } from "~/components/base";
 import { useSistemas } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, PremioNivel } from "~/server/economia/checkin.server";
 import { BarraMeta } from "./BarraMeta";
-import { Amanha } from "./HeroHoje";
 import { nf, plural } from "./util";
 
 function textoPremio(p: PremioNivel | null) {
@@ -14,7 +13,7 @@ function textoPremio(p: PremioNivel | null) {
   return l.length ? ` · prêmio: ${l.join(", ")}` : "";
 }
 
-export function RumoA({ estado, agora }: { estado: EstadoCheckin; agora: number }) {
+export function RumoA({ estado }: { estado: EstadoCheckin }) {
   const figurinhas = useSistemas()("figurinhas").visivel;
   const { metas, premio, jaFeito, apCoins } = estado;
   const hoje = jaFeito ? 0 : premio.coins;
@@ -29,9 +28,9 @@ export function RumoA({ estado, agora }: { estado: EstadoCheckin; agora: number 
       <TituloComIcone id="titulo-rumo" icone={Target}>
         Rumo a
       </TituloComIcone>
-      <ul className="mt-2 divide-y divide-line">
+      <ul className="mt-2 flex flex-1 flex-col divide-y divide-line">
         {figurinhas && (
-          <li className="relative flex gap-3 py-4 first:pt-3 hover:bg-sunken/50">
+          <li className="relative flex flex-1 items-center gap-3 py-4 first:pt-3 hover:bg-sunken/50">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-coin-soft text-coin">
               <Sparkles className="size-5" aria-hidden />
             </span>
@@ -71,7 +70,7 @@ export function RumoA({ estado, agora }: { estado: EstadoCheckin; agora: number 
             )}
           </li>
         )}
-        <li className="flex gap-3 py-4 first:pt-3">
+        <li className="flex flex-1 items-center gap-3 py-4 first:pt-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-info-soft text-info">
             <TrendingUp className="size-5" aria-hidden />
           </span>
@@ -85,7 +84,7 @@ export function RumoA({ estado, agora }: { estado: EstadoCheckin; agora: number 
             </div>
           </div>
         </li>
-        <li className="flex gap-3 py-4 last:pb-0">
+        <li className="flex flex-1 items-center gap-3 py-4 last:pb-0">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand dark:text-glow">
             <Crown className="size-5" aria-hidden />
           </span>
@@ -98,7 +97,6 @@ export function RumoA({ estado, agora }: { estado: EstadoCheckin; agora: number 
           </div>
         </li>
       </ul>
-      {jaFeito && <Amanha estado={estado} agora={agora} />}
     </section>
   );
 }

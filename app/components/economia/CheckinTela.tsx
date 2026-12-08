@@ -35,8 +35,8 @@ export function CheckinTela({ inicial, previa }: { inicial: EstadoCheckin | null
       </header>
 
       <div className="mt-6 grid gap-4 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch lg:gap-6">
-        <HeroHoje estado={estado} previa={previa} fetcher={fetcher} pedido={pedidoSave} resultado={resultado} erro={resp?.erro} />
-        {estado && <RumoA estado={estado} agora={agora} />}
+        <HeroHoje estado={estado} previa={previa} agora={agora} fetcher={fetcher} pedido={pedidoSave} resultado={resultado} erro={resp?.erro} />
+        {estado && <RumoA estado={estado} />}
       </div>
 
       <div className="mt-6 lg:mt-8">
