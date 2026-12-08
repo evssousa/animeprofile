@@ -45,7 +45,9 @@ function sessions() {
         name: ADMIN_COOKIE,
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
+        // Lax (não strict): no Safari do celular o strict não ia nas páginas abertas/recarregadas, e o servidor tratava o admin como visitante.
+        // Lax ainda não vai em POST vindo de outro site, então as ações do painel seguem protegidas.
+        sameSite: "lax",
         path: "/", // "/admin" não serve: a navegação por clique busca "/admin.data", fora desse caminho
         maxAge: 7 * 24 * 3600,
         secrets: [secret],

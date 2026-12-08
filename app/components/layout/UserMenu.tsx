@@ -6,7 +6,7 @@ import { Form, Link, useLocation, useRouteLoaderData } from "react-router";
 import { ChevronDown, LogOut } from "lucide-react";
 import { USER_MENU } from "~/lib/nav";
 import { podeVer } from "~/lib/papeis";
-import { clearSessionHint, setPapeisAttr } from "~/lib/session-hint";
+import { clearSessionHint, SESSION_HINT, setPapeisAttr } from "~/lib/session-hint";
 import { padroesPublicos, type SistemaId } from "~/lib/sistemas";
 import { SeloPrevia } from "./SeloPrevia";
 
@@ -26,6 +26,8 @@ const publicar = (e: Estado) => {
 const CARREGANDO: Estado = { fase: "carregando" };
 
 function consultar() {
+  // Entrou sem recarregar a página (login pela navegação do site): o script do <head> já rodou sem o marcador; refaz a marcação.
+  if (!iniciou && typeof document !== "undefined" && !document.documentElement.dataset.logado && new RegExp(`(?:^|; )${SESSION_HINT}=`).test(document.cookie)) document.documentElement.dataset.logado = "1";
   if (iniciou || typeof document === "undefined" || !document.documentElement.dataset.logado) return;
   iniciou = true;
   buscar();
@@ -57,7 +59,8 @@ export function recarregarViewer() {
 }
 
 export function useViewer(): Estado {
-  useEffect(consultar, []);
+  const { pathname } = useLocation();
+  useEffect(consultar, [pathname]); // a cada página: se o login aconteceu sem recarregar, a consulta começa agora
   return useSyncExternalStore(
     (f) => {
       ouvintes.add(f);
