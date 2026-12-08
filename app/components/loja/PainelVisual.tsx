@@ -5,7 +5,7 @@ import { BOTAO_SECUNDARIO, CARTAO } from "~/components/base";
 import { EfeitoVisita } from "~/components/visual/EfeitoVisita";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { NomeVisual } from "~/components/visual/NomeVisual";
-import type { TipoLoja } from "~/lib/loja/regras";
+import { SO_POSSE, type TipoLoja } from "~/lib/loja/regras";
 import type { EstadoLoja } from "~/server/loja/loja.server";
 import { ROTULO_TIPO, nf, type LinhaItem, type montarVisual } from "./tipos";
 
@@ -22,6 +22,8 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
       <button type="button" onClick={aoComprar} disabled={ocupado} className={`${BOTAO_SECUNDARIO} w-full`}>
         Comprar por {nf.format(prova.preco)} AP
       </button>
+    ) : prova.estado === "tem" && SO_POSSE.includes(prova.item.tipo) ? (
+      <p className="text-sm font-semibold text-ok">{prova.item.tipo === "cartao" ? "Comprado: escolha este modelo ao gerar o cartão" : "Comprado"}</p>
     ) : prova.estado === "tem" ? (
       <button type="button" onClick={aoUsar} disabled={ocupado} className={`${BOTAO_SECUNDARIO} w-full`}>
         Usar

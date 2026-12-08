@@ -1,8 +1,11 @@
 // Faixa só do dono, desenhada no navegador depois de carregar (o HTML do servidor é igual para todos): check-in, saldos,
 // atalhos e a lista "Complete seu perfil". Para visitantes e para quem olha o perfil de outra pessoa, não renderiza nada.
 import { apVisivel, destinoAp } from "~/lib/economia/visibilidade";
+import { useState } from "react";
 import { Link } from "react-router";
-import { CalendarCheck, Coins, Flame, Gem, Gift, Palette, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
+import { CartaoCompartilhar } from "./CartaoCompartilhar";
+import type { VisualConta } from "~/server/loja/visual.server";
+import { CalendarCheck, Coins, Flame, Gem, Gift, ImageDown, Palette, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
 import type { SistemaId } from "~/lib/sistemas";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
@@ -29,7 +32,8 @@ export function itensFaltando(p: Pick<PerfilPublico, "avatar" | "capa" | "bio" |
   return { itens, feitos: itens.filter((i) => i.feito).length };
 }
 
-export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; comoVisitante: boolean; onAlternar: () => void }) {
+export function FaixaDono({ p, comoVisitante, onAlternar, visual }: { p: PerfilPublico; comoVisitante: boolean; onAlternar: () => void; visual?: VisualConta | null }) {
+  const [cartao, setCartao] = useState(false);
   const v = useViewer();
   const sistema = useSistemas();
   if (v.fase !== "pronto" || v.username?.toLowerCase() !== p.username) return null;
@@ -83,10 +87,18 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
             </Link>
           </li>
         ))}
+        {sistema("loja").visivel && sistema("p-cartao").visivel && (
+          <li>
+            <button type="button" onClick={() => setCartao(true)} className={pill}>
+              <ImageDown className="size-4" aria-hidden /> Cartão para compartilhar
+            </button>
+          </li>
+        )}
         <li className="ml-auto">
           <button type="button" onClick={onAlternar} aria-pressed={false} className="text-[0.8rem] font-semibold text-link hover:underline">Ver como visitante</button>
         </li>
       </ul>
+      {sistema("loja").visivel && sistema("p-cartao").visivel && <CartaoCompartilhar aberto={cartao} onFechar={() => setCartao(false)} p={p} visual={visual} />}
       {faltam.length > 0 && (
         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.85rem] text-ink-soft">
           <span className="font-semibold text-ink">Complete seu perfil ({feitos}/{itens.length}):</span>

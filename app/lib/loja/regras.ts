@@ -28,6 +28,9 @@ export type ItemLoja = {
   visual: { imagem?: string; encaixe?: { scale: number; x: number; y: number; rot: number }; cor?: string; corClara?: string | null; icone?: string; tom?: string; animado?: boolean; chave?: string; qtd?: number };
 };
 
+/** Tipos que valem só por ter comprado (não há "usar" nem "tirar"): ficam como "Comprado". */
+export const SO_POSSE: readonly TipoLoja[] = ["favoritos", "cartao"];
+
 /** Grupos da vitrine, os mesmos três em toda aba: simples, o "de destaque" (animadas / coloridas / animados) e de recompensa. */
 export type Grupo = "simples" | "destaque" | "recompensa";
 export const GRUPOS: Grupo[] = ["simples", "destaque", "recompensa"];

@@ -5,8 +5,8 @@ import { FormaParticula } from "~/components/visual/EfeitoVisita";
 import { EmblemaNick } from "~/components/visual/EmblemaNick";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { estiloCor } from "~/lib/visual";
-import { ehVisita, VISITAS } from "~/lib/visual-registro";
-import type { ItemLoja } from "~/lib/loja/regras";
+import { ehModeloCartao, ehVisita, MODELOS_CARTAO, VISITAS } from "~/lib/visual-registro";
+import { SO_POSSE, type ItemLoja } from "~/lib/loja/regras";
 import { Link } from "react-router";
 import { montarVisual, nf, type LinhaItem } from "./tipos";
 
@@ -14,6 +14,16 @@ const RARIDADE = { raro: ["Raro", "bg-info-soft text-info"], epico: ["Épico", "
 
 function Previa({ item, avatar, nome }: { item: ItemLoja; avatar?: string | null; nome: string }) {
   if (item.tipo === "moldura") return <AvatarMoldura src={avatar} nome={nome} tamanho={64} moldura={montarVisual([item], { moldura: item.id, cor: null, emblema: null, especiais: [] }, [], null).moldura} />;
+  if (item.tipo === "cartao" && ehModeloCartao(item.visual.chave)) {
+    const k = item.visual.chave;
+    const miolo = { manga: "border-4 border-black bg-white text-black", neon: "border-2 border-pink-400 bg-[#120428] text-pink-300 shadow-[0_0_14px_#f472b6]", poster: "border border-white/20 bg-gradient-to-b from-neutral-500 to-black text-white", simples: "border border-line bg-[#0d0d0d] text-white" }[k];
+    return (
+      <span className={`flex h-24 w-[4.5rem] flex-col items-center justify-end gap-1 rounded-md p-1.5 ${miolo}`} aria-hidden>
+        <span className="size-7 rounded-full bg-current opacity-70" />
+        <span className="text-[0.6rem] font-extrabold">{MODELOS_CARTAO[k].nome}</span>
+      </span>
+    );
+  }
   if (item.tipo === "visita" && ehVisita(item.visual.chave)) {
     const k = item.visual.chave;
     return (
@@ -86,7 +96,8 @@ export function CartaoItem({ linha, avatar, nome, provando, desconto, comprado, 
             Entrar
           </Link>
         )}
-        {estado === "tem" && (
+        {estado === "tem" && SO_POSSE.includes(item.tipo) && <Selo className="bg-ok-soft text-ok">Comprado</Selo>}
+        {estado === "tem" && !SO_POSSE.includes(item.tipo) && (
           <button type="button" onClick={aoUsar} disabled={ocupado} aria-busy={ocupado} className={`${BOTAO_SECUNDARIO} min-h-11 px-4 py-2`}>
             {ocupado ? "Usando…" : "Usar"}
           </button>

@@ -1,7 +1,7 @@
 // Registro dos valores visuais: as chaves semeadas nas migrations existem no código e a validação de chave.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { VISITAS, chaveValida, ehVisita } from "~/lib/visual-registro";
+import { VISITAS, chaveValida, ehModeloCartao, ehVisita } from "~/lib/visual-registro";
 
 describe("efeitos de visita", () => {
   it("toda chave semeada na migration 044 existe no registro", () => {
@@ -16,6 +16,17 @@ describe("efeitos de visita", () => {
       expect(v.cores.length).toBeGreaterThan(0);
       for (const c of v.cores) expect(c).toMatch(/^#[0-9a-f]{6}$/);
     }
+  });
+});
+
+describe("modelos do cartão", () => {
+  it("toda chave semeada na migration 045 existe e o simples não é item", () => {
+    const sql = readFileSync(`${__dirname}/../db/migrations/045_p_cartao.sql`, "utf8");
+    const chaves = [...sql.matchAll(/\('cartao','([^']+)','[^']+','\w+',\d+,'coins',NULL,'([^']+)'/g)].map((m) => m[2]);
+    expect(chaves.sort()).toEqual(["manga", "neon", "poster"]);
+    for (const c of chaves) expect(ehModeloCartao(c)).toBe(true);
+    expect(chaveValida("cartao", "simples")).toBe(false);
+    expect(chaveValida("cartao", "neon")).toBe(true);
   });
 });
 

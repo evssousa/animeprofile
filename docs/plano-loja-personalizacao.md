@@ -773,3 +773,9 @@ Feita: migration 044 (Pétalas e Estrelas 2.500; Confete 3.000 e Neve 2.500 vend
 Falta conferir no navegador: o efeito no perfil (computador e celular), o desempenho no celular, a prévia na Loja.
 Como testar: ligar "Efeito de visita" em "Para mim" (`/admin/sistemas`, Personalização) → `/loja`, área Perfil → Efeitos de visita → tocar num cartão → comprar e usar → abrir o próprio perfil.
 
+## Conferência — fatia 6: cartão para compartilhar (2026-12-08)
+Feita: migration 045 (Mangá e Neon 800 AP, Pôster 1.200 AP; o Simples é grátis e não é item); `app/lib/cartao-canvas.ts` (desenho puro, 4 modelos × Feed 1080×1350 e Story 1080×1920; nome com a cor comprada, degradê esticado no texto, foto com moldura no mesmo encaixe do site, nome cortado com "…"); `CartaoCompartilhar.tsx` (janela com formato, modelo, prévia, "Baixar imagem" e "Compartilhar" quando o aparelho aceita arquivo); `GET /api/eu/cartao` (modelos que a pessoa tem; 404 com o recurso fechado); botão "Cartão para compartilhar" na faixa do dono; tipos "só posse" (`SO_POSSE`: favoritos e cartão) aparecem como "Comprado" na Loja, sem "Usar"; `p-cartao` com tela pronta e **desligado**.
+Decisão: o modelo é escolhido na hora de gerar o cartão (não há "modelo equipado").
+Falta conferir no navegador: o cartão nos 4 modelos, a foto/moldura/capa carregando, "Compartilhar" no celular (folha do sistema) e "Baixar imagem" no computador, texto longo.
+Como testar: ligar "Cartão para compartilhar" em "Para mim" (`/admin/sistemas`) → seu perfil → botão na faixa do topo; para ver os outros modelos, comprar em `/loja`, área Conta.
+

@@ -1,6 +1,6 @@
 // Loja de perfil (docs/plano-loja-coins.md): estado da conta, comprar (porta única da carteira) e equipar (só confere a posse).
 import { levelForXp } from "~/lib/nivel";
-import { TIPOS, aVenda, descontoPremium, ehTipoAntigo, precoFinal, type TipoLoja } from "~/lib/loja/regras";
+import { SO_POSSE, TIPOS, aVenda, descontoPremium, ehTipoAntigo, precoFinal, type TipoLoja } from "~/lib/loja/regras";
 import { exec, json, query, tx, type Executor } from "../db.server";
 import { ErroEconomia, SaldoInsuficiente, operacao } from "../economia/carteira.server";
 import { lerConfig } from "../economia/config.server";
@@ -28,7 +28,6 @@ async function darItem(conn: Executor, userId: string, tipo: TipoLoja, id: strin
   else await exec("INSERT INTO user_cosmetics (user_id, kind, item_id, price_paid) VALUES (?, ?, ?, ?)", [userId, tipo, id, pago], conn);
 }
 /** Tipos que se compram mas não se equipam (só vale a posse): as vagas extras de favoritos. */
-const SO_POSSE: readonly TipoLoja[] = ["favoritos"];
 /** Escolhe (ou tira, com `id` nulo) o item de um tipo. Status vale 24 h. */
 async function gravarEscolha(conn: Executor, userId: string, tipo: TipoLoja, id: string | null) {
   if (ehTipoAntigo(tipo)) return gravarEquipado(conn, userId, TABELA[tipo].equipado, id);

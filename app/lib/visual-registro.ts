@@ -12,8 +12,18 @@ export const VISITAS = {
 export type ChaveVisita = keyof typeof VISITAS;
 export const ehVisita = (c: unknown): c is ChaveVisita => typeof c === "string" && Object.hasOwn(VISITAS, c);
 
+/** Modelos do cartão para compartilhar. `simples` é grátis e não é item da Loja; os outros são itens (`cosmetic_items.kind = 'cartao'`). */
+export const MODELOS_CARTAO = {
+  simples: { nome: "Simples" },
+  manga: { nome: "Mangá" },
+  neon: { nome: "Neon" },
+  poster: { nome: "Pôster" },
+} as const;
+export type ChaveCartao = keyof typeof MODELOS_CARTAO;
+export const ehModeloCartao = (c: unknown): c is ChaveCartao => typeof c === "string" && Object.hasOwn(MODELOS_CARTAO, c);
+
 /** Registro de cada tipo que guarda uma chave. Tipo sem registro (moldura, cor, emblema e os que ainda não chegaram) não é validado aqui. */
-const REGISTROS: Partial<Record<TipoLoja, Record<string, unknown>>> = { visita: VISITAS };
+const REGISTROS: Partial<Record<TipoLoja, Record<string, unknown>>> = { visita: VISITAS, cartao: Object.fromEntries(Object.entries(MODELOS_CARTAO).filter(([k]) => k !== "simples")) };
 
 /** A chave do item existe no registro do tipo? Tipo sem registro vale. */
 export function chaveValida(tipo: TipoLoja, chave: string | undefined): boolean {

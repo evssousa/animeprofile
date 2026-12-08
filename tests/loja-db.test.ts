@@ -143,6 +143,24 @@ describe("visual público", () => {
   });
 });
 
+describe("cartão para compartilhar", () => {
+  it("compra vale só pela posse: não equipa, não aparece no visual, comprar de novo não cobra", async () => {
+    clearCache();
+    await exec("INSERT INTO cosmetic_items (kind, id, label, category, price, currency, value, tint, sort_order) VALUES ('cartao','teste-neon','Neon teste','comum',800,'coins','neon',NULL,99)");
+    limparCatalogo();
+    const u = await conta(3000);
+    const r = await compra(u, "cartao", "teste-neon", 800, true);
+    expect(r.resultado).toMatchObject({ pago: 800, usando: false });
+    expect(await saldo(u)).toBe(2200);
+    const e = await estadoLoja(u, agora);
+    expect(e.tem.cartao).toEqual(["teste-neon"]);
+    expect(e.equipado.cartao).toBeNull();
+    await expect(equipar(u, { slot: "cartao", id: "teste-neon" })).rejects.toMatchObject({ codigo: "so_posse" });
+    expect((await compra(u, "cartao", "teste-neon", 800)).resultado.jaTinha).toBe(true);
+    expect(await saldo(u)).toBe(2200);
+  });
+});
+
 describe("efeito de visita", () => {
   it("compra, equipa e aparece no visual; tirar ou perder a posse some; neve respeita a época", async () => {
     clearCache();
