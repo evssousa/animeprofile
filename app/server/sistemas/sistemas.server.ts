@@ -93,6 +93,11 @@ async function liberado(request: Request, id: SistemaId): Promise<"todos" | "adm
   return null;
 }
 
+/** Não lança: o sistema está aberto para quem pede? ("todos" sem ler cookie; "admin" só com o cookie e a sessão do admin.) */
+export async function sistemaAbertoPara(request: Request, id: SistemaId): Promise<boolean> {
+  return Boolean(await liberado(request, id));
+}
+
 /** Para loaders e actions de PÁGINAS: na primeira linha, antes de sessão e banco. Sistema fechado → o 404 comum do site (sem pista de que o sistema existe), noindex. */
 export async function portaoSistema(request: Request, id: SistemaId): Promise<"todos" | "admin"> {
   const r = await liberado(request, id);

@@ -44,7 +44,7 @@ export function setPool(p: Pool | undefined) {
   pool = p;
 }
 
-type Executor = Pool | PoolConnection;
+export type Executor = Pool | PoolConnection;
 
 /** SELECT tipado: devolve as linhas como `T[]`. */
 export async function query<T>(sql: string, params: unknown[] = [], conn: Executor = db()): Promise<T[]> {

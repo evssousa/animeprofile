@@ -21,6 +21,11 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
   return p;
 }
 
+/** Esquece uma chave (ex.: depois de gravar no painel ou de equipar algo). */
+export function invalidar(key: string) {
+  store.delete(key);
+}
+
 export function clearCache() {
   store.clear();
 }

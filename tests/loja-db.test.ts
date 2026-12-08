@@ -1,0 +1,143 @@
+// Loja de perfil com banco de verdade: comprar (uma cobrança só, preço do banco), equipar com posse e o visual público.
+import { randomUUID } from "node:crypto";
+import { createDB } from "mysql-memory-server";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { migrate } from "../db/migrate.mjs";
+import { createPool, exec, query, setPool } from "~/server/db.server";
+import { ErroEconomia } from "~/server/economia/carteira.server";
+import { limparCatalogo } from "~/server/loja/catalogo.server";
+import { comprarItem, equipar, estadoLoja } from "~/server/loja/loja.server";
+import { visuaisDe } from "~/server/loja/visual.server";
+import { clearCache } from "~/server/cache.server";
+
+let server: Awaited<ReturnType<typeof createDB>>;
+const agora = new Date("2026-12-10T15:00:00Z");
+
+async function conta(ap = 2000, w: Record<string, string | number> = {}) {
+  const id = randomUUID();
+  await exec("INSERT INTO users (id, email, status, origin) VALUES (?, ?, 'ativo', 'novo')", [id, `${id}@example.com`]);
+  const cols = ["user_id", "ap_coins", ...Object.keys(w)];
+  await exec(`INSERT INTO wallets (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, [id, ap, ...Object.values(w)]);
+  return id;
+}
+const saldo = async (id: string) => Number((await query<{ a: number }>("SELECT ap_coins a FROM wallets WHERE user_id = ?", [id]))[0].a);
+const compra = (u: string, tipo: "moldura" | "cor" | "emblema", id: string, precoVisto: number, usar = false, pedido = randomUUID()) => comprarItem(u, { tipo, id, pedido, precoVisto, usar }, agora);
+
+beforeAll(async () => {
+  server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
+  const config = { host: "127.0.0.1", port: server.port, user: server.username, database: server.dbName, charset: "utf8mb4", timezone: "Z" };
+  await migrate(config, () => {});
+  setPool(createPool({ ...config, connectionLimit: 8 }));
+  await exec("INSERT INTO profile_frames (id, label, anime, description, category, tier, price, currency, image_url) VALUES ('mold-ok','Folhas','Fofo','','comum','raro',1000,'coins','/media/cosmeticos/frames/ok.png'), ('mold-rubi','Chamas','Anime','','especial','raro',4,'rubis','/media/cosmeticos/frames/r.png'), ('mold-fora','Sem arte','Fofo','','comum','raro',500,'coins','https://antigo.example/x.png')");
+}, 120_000);
+afterAll(async () => {
+  await server?.stop();
+});
+
+describe("comprar", () => {
+  it("debita o preço do banco, cria a posse com price_paid e lança no extrato", async () => {
+    const u = await conta();
+    const r = await compra(u, "cor", "rose", 500);
+    expect(r.resultado).toMatchObject({ pago: 500, jaTinha: false });
+    expect(await saldo(u)).toBe(1500);
+    expect(Number((await query<{ p: number }>("SELECT price_paid p FROM user_name_colors WHERE user_id = ? AND color_id = 'rose'", [u]))[0].p)).toBe(500);
+    expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM wallet_ledger WHERE user_id = ? AND source = 'loja' AND delta = -500", [u]))[0].n)).toBe(1);
+  });
+
+  it("o mesmo pedido duas vezes cobra uma vez; pedidos diferentes ao mesmo tempo, também", async () => {
+    const u = await conta();
+    const pedido = randomUUID();
+    await compra(u, "emblema", "star", 300, false, pedido);
+    expect((await compra(u, "emblema", "star", 300, false, pedido)).repetido).toBe(true);
+    expect(await saldo(u)).toBe(1700);
+    const v = await conta();
+    const [a, b] = await Promise.all([compra(v, "emblema", "heart", 300), compra(v, "emblema", "heart", 300)]);
+    expect(await saldo(v)).toBe(1700);
+    expect([a.resultado.jaTinha, b.resultado.jaTinha].sort()).toEqual([false, true]);
+  });
+
+  it("sem saldo falha e nada muda; preço visto diferente avisa e não cobra", async () => {
+    const u = await conta(100);
+    await expect(compra(u, "cor", "rose", 500)).rejects.toMatchObject({ codigo: "sem_saldo" });
+    expect(await saldo(u)).toBe(100);
+    const v = await conta();
+    await expect(compra(v, "cor", "rose", 400)).rejects.toMatchObject({ codigo: "preco_mudou" });
+    expect(await saldo(v)).toBe(2000);
+    expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM user_name_colors WHERE user_id = ?", [v]))[0].n)).toBe(0);
+  });
+
+  it("não vende item de Rubis, de nível, inativo nem moldura sem arte; item inexistente = 404", async () => {
+    const u = await conta(100000);
+    await expect(compra(u, "cor", "grad-sunset", 30)).rejects.toMatchObject({ codigo: "nao_vende" });
+    await expect(compra(u, "cor", "lvl-prestige", 0)).rejects.toMatchObject({ codigo: "nao_vende" });
+    await expect(compra(u, "moldura", "mold-rubi", 4)).rejects.toMatchObject({ codigo: "nao_vende" });
+    await expect(compra(u, "moldura", "mold-fora", 500)).rejects.toMatchObject({ codigo: "nao_vende" });
+    await exec("UPDATE cosmetic_items SET active = 0 WHERE kind = 'cor' AND id = 'amber'");
+    await expect(compra(u, "cor", "amber", 500)).rejects.toMatchObject({ codigo: "nao_vende" });
+    await expect(compra(u, "cor", "nao-existe", 1)).rejects.toMatchObject({ codigo: "nao_existe", status: 404 });
+    expect(await saldo(u)).toBe(100000);
+  });
+
+  it("desconto do Premium Ouro (50%) é aplicado; moldura vendável compra normalmente", async () => {
+    const u = await conta(5000, { premium_plan: "ouro", premium_until: "2027-06-01 00:00:00.000" });
+    expect((await compra(u, "moldura", "mold-ok", 500)).resultado.pago).toBe(500);
+    expect(await saldo(u)).toBe(4500);
+  });
+
+  it("quem já tem item de Rubis (do antigo) pode 'comprar com usar' sem pagar: só equipa", async () => {
+    const u = await conta();
+    await exec("INSERT INTO user_name_colors (user_id, color_id) VALUES (?, 'grad-sunset')", [u]);
+    const r = await compra(u, "cor", "grad-sunset", 0, true);
+    expect(r.resultado).toMatchObject({ pago: 0, jaTinha: true, usando: true });
+    expect((await estadoLoja(u, agora)).equipado.cor).toBe("grad-sunset");
+  });
+
+  it("'usar agora' equipa na mesma compra", async () => {
+    const u = await conta();
+    await compra(u, "cor", "violet", 700, true);
+    expect((await estadoLoja(u, agora)).equipado.cor).toBe("violet");
+  });
+});
+
+describe("equipar", () => {
+  it("sem posse recusa; com posse equipa, inclusive item de nível; tirar zera", async () => {
+    const u = await conta();
+    await expect(equipar(u, { slot: "cor", id: "gold" })).rejects.toMatchObject({ codigo: "sem_posse", status: 403 });
+    await exec("INSERT INTO user_name_colors (user_id, color_id) VALUES (?, 'lvl-prestige')", [u]);
+    await equipar(u, { slot: "cor", id: "lvl-prestige" });
+    expect((await estadoLoja(u, agora)).equipado.cor).toBe("lvl-prestige");
+    await equipar(u, { slot: "cor", id: null });
+    expect((await estadoLoja(u, agora)).equipado.cor).toBeNull();
+  });
+
+  it("emblemas especiais: só os que tem, no máximo 3", async () => {
+    const u = await conta();
+    const ts: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const t = randomUUID();
+      ts.push(t);
+      await exec("INSERT INTO custom_emblem_templates (id, name, image_url) VALUES (?, ?, ?)", [t, `Emblema ${i}`, `/media/e${i}.png`]);
+      await exec("INSERT INTO user_custom_emblems (id, user_id, template_id) VALUES (?, ?, ?)", [randomUUID(), u, t]);
+    }
+    await expect(equipar(u, { slot: "especiais", ids: ts })).rejects.toMatchObject({ codigo: "limite" });
+    await expect(equipar(u, { slot: "especiais", ids: [randomUUID()] })).rejects.toMatchObject({ codigo: "sem_posse" });
+    await equipar(u, { slot: "especiais", ids: ts.slice(0, 2) });
+    expect((await estadoLoja(u, agora)).equipado.especiais).toEqual(ts.slice(0, 2));
+  });
+});
+
+describe("visual público", () => {
+  it("mostra só o que a conta tem: equipado sem ter some", async () => {
+    clearCache();
+    limparCatalogo();
+    const u = await conta();
+    await exec("INSERT INTO user_name_colors (user_id, color_id) VALUES (?, 'rose')", [u]);
+    await exec("INSERT INTO user_equipped (user_id, equipped_name_color, equipped_nick_emblem, equipped_frame_id) VALUES (?, 'rose', 'crown', 'mold-ok')", [u]);
+    const v = (await visuaisDe([u]))[u];
+    expect(v.cor).toMatchObject({ cor: "#ec4899" });
+    expect(v.emblema).toBeUndefined(); // 'crown' equipado, mas a conta não tem
+    expect(v.moldura).toBeUndefined(); // idem
+    const e = await estadoLoja(u, agora);
+    expect(e.equipado).toMatchObject({ cor: "rose", emblema: null, moldura: null });
+  });
+});
