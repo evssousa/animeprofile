@@ -2,6 +2,22 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-08 — AP Coins e Loja de perfil: planejado
+
+**Dono (2026-12-08):** ordem = Coins e Loja primeiro; Figurinhas por último. Detalhes em [plano-loja-coins.md](plano-loja-coins.md).
+Decisões do planejador (as 6 do dono estão no fim do plano):
+- **Saldo de AP visível com Check-in, Figurinhas ou Loja** (Rubis seguem Premium). **Por quê:** AP já se ganha no check-in; esconder o saldo
+  até a Loja abrir não faz sentido.
+- **Cores do nome e emblemas de nick ganham catálogo no banco** (`cosmetic_items`, migration 035, mesmos ids do antigo); molduras ficam em
+  `profile_frames`. **Por quê:** preço editável no painel, nunca no código; a posse importada já usa esses ids.
+- **Preço sempre do banco** (no antigo, cor e emblema recebiam o preço do navegador). Compra pela porta única com chave `loja:<user>:<pedido>`.
+- **Só se vende em AP agora**; itens de Rubis e de nível não estão à venda, mas quem tem usa. **Por quê:** Rubis/Premium voltam com o pagamento.
+- **Equipar na própria `/loja`** (Editar perfil e a faixa do dono só levam até lá). **Por quê:** um lugar só, com provador, como no antigo.
+- **Visual aparece só com a Loja aberta**, no perfil (moldura, cor, emblemas), nos comentários (cor e emblemas) e no cartão da conta; o topo
+  de 32 px fica sem moldura. **Por quê:** abrir em etapas; moldura pequena fica ilegível.
+- **`/pagamentos` e `/rubi` passam para o sistema Premium.** **Por quê:** abrir a Loja não pode abrir páginas de Rubis "volta em breve".
+- **"Avatar" vendável = roupas do boneco do Quarto Otaku**, numa fatia depois; a foto do perfil continua grátis.
+
 ## 2026-12-08 — Check-in v2: planejado e feito
 
 **Dono aprovou as respostas recomendadas (2026-12-08).** Sequência importada só continua se estava viva no corte de 15/11 (os dias parados cabem nos saves); quem já tinha quebrado recomeça do dia 1, sem perder saves, e o recorde fica. "N pessoas já resgataram hoje" e "você foi o nº N" aparecem só como número.

@@ -1,5 +1,6 @@
 // Faixa só do dono, desenhada no navegador depois de carregar (o HTML do servidor é igual para todos): check-in, saldos,
 // atalhos e a lista "Complete seu perfil". Para visitantes e para quem olha o perfil de outra pessoa, não renderiza nada.
+import { apVisivel, destinoAp } from "~/lib/economia/visibilidade";
 import { Link } from "react-router";
 import { CalendarCheck, Coins, Flame, Gem, Gift, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
@@ -60,16 +61,16 @@ export function FaixaDono({ p, comoVisitante, onAlternar }: { p: PerfilPublico; 
             )}
           </li>
         )}
-        {e && sistema("loja").visivel && (
+        {e && apVisivel((id) => sistema(id).visivel) && (
           <li>
-            <Link to="/figurinhas" className={`${pill} tabular-nums`}>
+            <Link to={destinoAp((id) => sistema(id).visivel)} className={`${pill} tabular-nums`}>
               <Coins className="size-4 text-warn" aria-hidden /> {fmt.format(e.apCoins)} AP
             </Link>
           </li>
         )}
         {e && sistema("premium").visivel && (
           <li>
-            <Link to="/loja" className={`${pill} tabular-nums`}>
+            <Link to="/premium" className={`${pill} tabular-nums`}>
               <Gem className="size-4 text-brand dark:text-glow" aria-hidden /> {fmt.format(e.rubis)} Rubis
             </Link>
           </li>
