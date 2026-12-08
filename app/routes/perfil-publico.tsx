@@ -80,7 +80,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
       />
       <FaixaDono p={p} comoVisitante={comoVisitante} onAlternar={() => setComoVisitante((c) => !c)} />
       {abas.length > 1 && <AbasPerfil abas={abas} ativa={aba} onMudar={setAba} />}
-      <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={0} className="focus-visible:outline-none">
+      <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={0} className={`focus-visible:outline-none ${abas.length <= 1 && !souDono ? "mt-6" : ""}`}>
         {aba === "visao" && (
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
