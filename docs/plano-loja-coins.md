@@ -548,7 +548,7 @@ especiais"; `text-sm text-ink-soft` "Ganhos em eventos e marcos. Use até 3 ao l
 _(vazio até a fatia 1)_
 
 ## Grupos da vitrine (2026-12-08, pedido do dono)
-Cada aba tem três grupos, além de "Todos" (filtro `?grupo=simples|destaque|recompensa`, vem junto de `?aba=` e `?ver=`):
+Cada aba tem três grupos, sem aba "Todos": abre em Simples (filtro `?grupo=simples|destaque|recompensa`, vem junto de `?aba=` e `?ver=`):
 - **Molduras:** Simples · Animadas (categoria `animada` ou imagem GIF/APNG) · De recompensa (nível ou evento).
 - **Cores do nome:** Simples (sólida) · Coloridas (degradê) · De recompensa.
 - **Emblemas:** Simples · Animados (categoria `animada`, pulso em CSS; respeita "reduzir movimento") · De recompensa.

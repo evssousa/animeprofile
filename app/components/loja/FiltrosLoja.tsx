@@ -4,10 +4,9 @@ import type { Grupo } from "~/lib/loja/regras";
 
 const VERES = [["tudo", "Tudo"], ["cabe", "Cabe no saldo"], ["meus", "Meus itens"]] as const;
 export type Ver = (typeof VERES)[number][0];
-export type FiltroGrupo = Grupo | "todos";
 
 export function FiltrosLoja({ aba, ver, grupo, grupos, resumo, logado }: {
-  aba: string; ver: Ver; grupo: FiltroGrupo; grupos: { valor: FiltroGrupo; rotulo: string; n: number }[]; resumo: string; logado: boolean;
+  aba: string; ver: Ver; grupo: Grupo; grupos: { valor: Grupo; rotulo: string; n: number }[]; resumo: string; logado: boolean;
 }) {
   return (
     <div className="space-y-3">
