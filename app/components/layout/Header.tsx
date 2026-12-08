@@ -59,10 +59,10 @@ export function Header() {
           </nav>
         )}
         <AgoraTopo />
+        <PainelEquipeTopo />
         <BuscaTopo />
         <div className="ml-auto flex items-center gap-1.5 sm:gap-3 lg:ml-0">
           <AtalhosVisitante />
-          <PainelEquipeTopo />
           <InstalarTopo />
           <BuscaCelular />
           <ThemeToggle className="text-white/80 hover-soft hover:text-white max-lg:hidden lg:logado:hidden!" />
