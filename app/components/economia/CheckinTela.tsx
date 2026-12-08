@@ -1,9 +1,10 @@
 // Tela do check-in (docs/plano-checkin-v2.md): cabeçalho curto, cartão herói "Hoje", "Rumo a", calendário leve e regras recolhidas.
 import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
-import { CARTAO, Eyebrow } from "~/components/base";
+import { CARTAO } from "~/components/base";
+import { PageHeader } from "~/components/PageHeader";
 import { recarregarViewer } from "~/components/layout/UserMenu";
-import { PAGINA } from "~/lib/layout";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
 import { CicloCalendario } from "./checkin/CicloCalendario";
 import { ComoFunciona } from "./checkin/ComoFunciona";
@@ -27,29 +28,24 @@ export function CheckinTela({ inicial, previa }: { inicial: EstadoCheckin | null
   const hora = estado?.viradaHora ?? previa?.viradaHora ?? 12;
 
   return (
-    <div className={PAGINA}>
-      <header>
-        <Eyebrow>Recompensa diária</Eyebrow>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">Check-in diário</h1>
-        <p className="mt-1.5 text-sm text-ink-soft">Um resgate por dia. O dia vira {hora === 12 ? "ao meio-dia" : `às ${hora} h`} (horário de Brasília).</p>
-      </header>
-
-      <div className="mt-5">
+    <div>
+      <PageHeader label="Recompensa diária" title="Check-in diário" intro={`Um resgate por dia. O dia vira ${hora === 12 ? "ao meio-dia" : `às ${hora} h`} (horário de Brasília).`} />
+      <div className={PAGINA_SEM_TOPO}>
         <HeroHoje estado={estado} previa={previa} agora={agora} fetcher={fetcher} pedido={pedidoSave} resultado={resultado} erro={resp?.erro} />
-      </div>
-      <div className={`${CARTAO} mt-4 p-5 sm:p-6`}>
-        {estado && (
-          <>
-            <RumoA estado={estado} />
-            <div className="mt-5 border-t border-line pt-5">
-              <CicloCalendario estado={estado} previa={previa} resgatadoAgora={Boolean(resultado)} />
-            </div>
-          </>
-        )}
-        {!estado && <CicloCalendario estado={estado} previa={previa} resgatadoAgora={false} />}
-      </div>
-      <div className="mt-4">
-        <ComoFunciona estado={estado} previa={previa} />
+        <div className={`${CARTAO} mt-4 p-5 sm:p-6`}>
+          {estado && (
+            <>
+              <RumoA estado={estado} />
+              <div className="mt-5 border-t border-line pt-5">
+                <CicloCalendario estado={estado} previa={previa} resgatadoAgora={Boolean(resultado)} />
+              </div>
+            </>
+          )}
+          {!estado && <CicloCalendario estado={estado} previa={previa} resgatadoAgora={false} />}
+        </div>
+        <div className="mt-4">
+          <ComoFunciona estado={estado} previa={previa} />
+        </div>
       </div>
     </div>
   );

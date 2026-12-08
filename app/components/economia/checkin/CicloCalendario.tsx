@@ -1,6 +1,5 @@
 // Calendário leve do ciclo de 30 dias: uma peça por dia, detalhe do dia tocado embaixo.
 import { useState } from "react";
-import { Check, Crown, Shield } from "lucide-react";
 import { Barra } from "~/components/base";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
 import { nf, plural } from "./util";
@@ -50,10 +49,8 @@ export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: Es
                 aria-label={`Dia ${d}: +${nf.format(r.coins)} AP Coins e +${nf.format(r.xp)} XP, ${estadoTxt}`}
                 className={`relative grid h-11 w-full place-items-center rounded-xl font-display text-sm font-bold tabular-nums transition-colors motion-reduce:transition-none sm:h-12 ${cls} ${escolhido === d ? "outline-2 outline-offset-2 outline-ink/30" : ""}`}
               >
-                {ok ? <Check className="size-4" aria-hidden /> : d}
-                {hoje && !ok && !modoPrevia && <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden />}
-                {marco && <Shield className={`absolute top-1 right-1 size-3 ${premium ? "text-ok" : "text-ink-soft/50"}`} aria-hidden />}
-                {bonus && <Crown className="absolute top-1 right-1 size-3" aria-hidden />}
+                {d}
+                                {(marco || bonus) && <span className={`absolute top-1 right-1 size-1.5 rounded-full ${bonus ? "bg-coin" : premium ? "bg-ok" : "bg-ink-soft/40"}`} aria-hidden />}
               </button>
             </li>
           );

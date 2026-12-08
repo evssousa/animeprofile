@@ -1,6 +1,5 @@
 // "Rumo a": para onde o resgate leva (pacote de figurinha, próximo nível, bônus do ciclo).
 import { Link } from "react-router";
-import { ChevronRight, Crown, Sparkles, TrendingUp } from "lucide-react";
 import { useSistemas } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, PremioNivel } from "~/server/economia/checkin.server";
 import { BarraMeta } from "./BarraMeta";
@@ -32,12 +31,9 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
           {nf.format(estado.totalCheckins)} {plural(estado.totalCheckins, "check-in feito", "check-ins feitos")} · {nf.format(estado.xp)} XP total
         </p>
       </div>
-      <ul className="mt-3 grid gap-x-6 gap-y-4 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
+      <ul className="mt-4 grid gap-x-8 gap-y-5 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
         {figurinhas && (
-          <li className="relative flex items-center gap-3 hover:bg-sunken/50">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-coin-soft text-coin">
-              <Sparkles className="size-5" aria-hidden />
-            </span>
+          <li className="relative flex items-center gap-3">
             <div className="min-w-0 flex-1">
               {pacote.gratis ? (
                 <>
@@ -69,15 +65,12 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
             </div>
             {(pacote.gratis || apCoins >= pacote.alvo) && (
               <Link to="/figurinhas" className="inline-flex items-center self-center text-sm font-semibold text-brand after:absolute after:inset-0 dark:text-glow">
-                Abrir <ChevronRight className="size-4" aria-hidden />
+                Abrir
               </Link>
             )}
           </li>
         )}
         <li className="flex items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-info-soft text-info">
-            <TrendingUp className="size-5" aria-hidden />
-          </span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold">Nível {metas.nivel.proximo}</p>
             <p className="text-xs text-ink-soft">
@@ -89,9 +82,6 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
           </div>
         </li>
         <li className="flex items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand dark:text-glow">
-            <Crown className="size-5" aria-hidden />
-          </span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{tituloMarco}</p>
             <p className="text-xs text-ink-soft">{subMarco}</p>

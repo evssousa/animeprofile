@@ -1,5 +1,4 @@
 // "Como funciona e chances do baú": regras curtas recolhidas.
-import { ChevronDown } from "lucide-react";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { ESTILO_BAU, NOME_BAU, nf } from "./util";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
@@ -13,7 +12,8 @@ export function ComoFunciona({ estado, previa }: { estado: EstadoCheckin | null;
     <details className="group px-1">
       <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
         Como funciona e chances do baú
-        <ChevronDown className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+        <span className="text-xs group-open:hidden">Abrir</span>
+        <span className="hidden text-xs group-open:inline">Fechar</span>
       </summary>
       <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-soft">
         <li>Um resgate por dia; o dia vira {hora === 12 ? "ao meio-dia" : `às ${hora} h`} (Brasília).</li>

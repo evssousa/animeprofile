@@ -356,7 +356,7 @@
   }
 }
 
-/* Check-in: entrada das linhas do resultado, baú tremendo e abrindo, moedas saindo do botão. */
+/* Check-in: entrada das linhas do resultado. */
 @keyframes ap-subir {
   from {
     opacity: 0;
@@ -367,43 +367,6 @@
     transform: none;
   }
 }
-@keyframes ap-bau-tremer {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  20% {
-    transform: rotate(-7deg);
-  }
-  40% {
-    transform: rotate(7deg);
-  }
-  60% {
-    transform: rotate(-4deg);
-  }
-  80% {
-    transform: rotate(4deg);
-  }
-}
-@keyframes ap-bau-tampa {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(-32deg) translateY(-3px);
-  }
-}
-@keyframes ap-moeda {
-  from {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(var(--dx), -56px) scale(0.6);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
