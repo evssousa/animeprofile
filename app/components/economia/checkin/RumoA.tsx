@@ -1,6 +1,6 @@
 // "Rumo a": para onde o resgate leva (pacote de figurinha, próximo nível, bônus do ciclo).
 import { Link } from "react-router";
-import { ChevronRight, Crown, Sparkles, Target, TrendingUp } from "lucide-react";
+import { CalendarCheck, ChevronRight, Crown, Flame, Sparkles, Target, TrendingUp, Trophy } from "lucide-react";
 import { CARTAO, TituloComIcone } from "~/components/base";
 import { useSistemas } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, PremioNivel } from "~/server/economia/checkin.server";
@@ -97,6 +97,27 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
           </div>
         </li>
       </ul>
+      <div className="mt-2 border-t border-line pt-5">
+        <h3 className="text-[11px] font-bold tracking-[0.18em] text-ink-soft uppercase">Seus números</h3>
+        <dl className="mt-3 grid grid-cols-2 gap-2.5">
+          {[
+            [Flame, "text-orange-500 dark:text-orange-400", "Sequência", `${nf.format(estado.sequencia)} ${plural(estado.sequencia, "dia", "dias")}`],
+            [Trophy, "text-coin", "Recorde", `${nf.format(estado.recorde)} ${plural(estado.recorde, "dia", "dias")}`],
+            [CalendarCheck, "text-ok", "Check-ins feitos", nf.format(estado.totalCheckins)],
+            [Sparkles, "text-info", "XP total", nf.format(estado.xp)],
+          ].map(([Icone, cor, rotulo, valor]) => {
+            const I = Icone as typeof Flame;
+            return (
+              <div key={rotulo as string} className="rounded-xl bg-sunken/70 p-3">
+                <dt className={`flex items-center gap-1.5 text-[11px] font-bold tracking-wide uppercase ${cor as string}`}>
+                  <I className="size-3.5" aria-hidden /> {rotulo as string}
+                </dt>
+                <dd className="mt-1 font-display text-lg font-bold tabular-nums">{valor as string}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
     </section>
   );
 }

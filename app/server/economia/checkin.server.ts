@@ -36,6 +36,7 @@ export type EstadoCheckin = {
   };
   hojeBau: { nivel: NivelBau; coins: number; xp: number } | null;
   resgatesHoje: number;
+  totalCheckins: number;
 };
 
 export type PremioNivel = { coins: number; rubis: number; saves: number; moldura: boolean; corNome: boolean; emblema: boolean };
@@ -102,6 +103,7 @@ export async function estadoCheckin(userId: string, agora = new Date()): Promise
     if (b?.chest_tier) hojeBau = { nivel: b.chest_tier, coins: Number(b.chest_coins ?? 0), xp: Number(b.chest_xp ?? 0) };
   }
   const ap = Number(c.ap_coins ?? 0);
+  const [tc] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM check_ins WHERE user_id = ?", [userId]);
   return {
     inicio: jaFeito ? null : inicioJornada(base),
     amanha: { diaCiclo: diaAmanha, coins: Math.floor(dAmanha.coins * mult), xp: dAmanha.xp },
@@ -112,6 +114,7 @@ export async function estadoCheckin(userId: string, agora = new Date()): Promise
     },
     hojeBau,
     resgatesHoje: await resgatesHoje(hoje),
+    totalCheckins: Number(tc?.n ?? 0),
     jaFeito,
     proxima: proximaVirada(agora, hora),
     sequencia: sequenciaVisivel(base),
