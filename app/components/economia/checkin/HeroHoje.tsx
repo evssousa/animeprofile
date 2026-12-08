@@ -16,12 +16,12 @@ type Fetcher = ReturnType<typeof useFetcher<Resposta>>;
 const SELO_MARCA = "bg-brand-soft text-brand dark:text-glow";
 const SELO_OK = "bg-ok-soft text-ok";
 
-export function HeroHoje({ estado, previa, agora, fetcher, pedido, resultado, erro }: { estado: EstadoCheckin | null; previa: PreviaCheckin | null; agora: number; fetcher: Fetcher; pedido: string; resultado?: ResultadoCheckin; erro?: string }) {
+export function HeroHoje({ estado, previa, fetcher, pedido, resultado, erro }: { estado: EstadoCheckin | null; previa: PreviaCheckin | null; fetcher: Fetcher; pedido: string; resultado?: ResultadoCheckin; erro?: string }) {
   return (
     <section aria-label="Check-in de hoje" className="relative h-full overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/15 via-surface to-surface p-6 shadow-glow sm:p-8">
       <CalendarCheck className="pointer-events-none absolute -right-10 -bottom-10 size-56 text-brand/5" aria-hidden />
-      <div className="relative text-center sm:text-left">
-        {!estado ? <SemSessao previa={previa} /> : resultado ? <ResgatadoAgora estado={estado} r={resultado} agora={agora} /> : estado.jaFeito ? <JaFeito estado={estado} agora={agora} /> : <Disponivel estado={estado} fetcher={fetcher} pedido={pedido} erro={erro} />}
+      <div className="relative flex h-full flex-col justify-center text-center sm:text-left">
+        {!estado ? <SemSessao previa={previa} /> : resultado ? <ResgatadoAgora estado={estado} r={resultado} /> : estado.jaFeito ? <JaFeito estado={estado} /> : <Disponivel estado={estado} fetcher={fetcher} pedido={pedido} erro={erro} />}
       </div>
     </section>
   );
@@ -183,7 +183,7 @@ function Disponivel({ estado, fetcher, pedido, erro }: { estado: EstadoCheckin; 
 
 const MOEDAS = [-48, -28, -10, 10, 28, 48];
 
-function ResgatadoAgora({ estado, r, agora }: { estado: EstadoCheckin; r: ResultadoCheckin; agora: number }) {
+function ResgatadoAgora({ estado, r }: { estado: EstadoCheckin; r: ResultadoCheckin }) {
   const reduz = useReduzirMovimento();
   const [fase, setFase] = useState<"oculto" | "tremendo" | "aberto">("oculto");
   const [brilho, setBrilho] = useState(false);
@@ -250,14 +250,11 @@ function ResgatadoAgora({ estado, r, agora }: { estado: EstadoCheckin; r: Result
           </li>
         ))}
       </ul>
-      <div className="animate-[ap-subir_320ms_ease-out_both] motion-reduce:animate-none" style={{ animationDelay: `${atraso(linhas.length)}ms` }}>
-        <Amanha estado={estado} agora={agora} />
-      </div>
     </div>
   );
 }
 
-function JaFeito({ estado, agora }: { estado: EstadoCheckin; agora: number }) {
+function JaFeito({ estado }: { estado: EstadoCheckin }) {
   const bau = estado.hojeBau;
   return (
     <>
@@ -281,13 +278,12 @@ function JaFeito({ estado, agora }: { estado: EstadoCheckin; agora: number }) {
           )}
         </div>
       </div>
-      <Amanha estado={estado} agora={agora} />
       <Comunidade n={estado.resgatesHoje} />
     </>
   );
 }
 
-function Amanha({ estado, agora }: { estado: EstadoCheckin; agora: number }) {
+export function Amanha({ estado, agora }: { estado: EstadoCheckin; agora: number }) {
   const figurinhas = useSistemas()("figurinhas").visivel;
   const { amanha, metas, apCoins, sequencia } = estado;
   const gancho =
@@ -299,7 +295,7 @@ function Amanha({ estado, agora }: { estado: EstadoCheckin; agora: number }) {
           ? `Amanhã você sobe para o nível ${metas.nivel.proximo}.`
           : `Não quebre a sequência de ${nf.format(sequencia)} ${plural(sequencia, "dia", "dias")}.`;
   return (
-    <div className="mt-6 rounded-2xl bg-sunken/70 p-4 text-left">
+    <div className="mt-4 flex flex-1 flex-col justify-center rounded-2xl bg-sunken/70 p-4 text-left">
       <p className="text-[11px] font-bold tracking-[0.18em] text-ink-soft uppercase">Amanhã</p>
       <p className="mt-1 text-sm">
         Dia {amanha.diaCiclo}: <b className="text-coin tabular-nums">+{nf.format(amanha.coins)} AP Coins</b> · <span className="text-info tabular-nums">+{nf.format(amanha.xp)} XP</span>

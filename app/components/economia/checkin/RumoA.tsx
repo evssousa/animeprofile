@@ -5,6 +5,7 @@ import { CARTAO, TituloComIcone } from "~/components/base";
 import { useSistemas } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, PremioNivel } from "~/server/economia/checkin.server";
 import { BarraMeta } from "./BarraMeta";
+import { Amanha } from "./HeroHoje";
 import { nf, plural } from "./util";
 
 function textoPremio(p: PremioNivel | null) {
@@ -13,7 +14,7 @@ function textoPremio(p: PremioNivel | null) {
   return l.length ? ` · prêmio: ${l.join(", ")}` : "";
 }
 
-export function RumoA({ estado }: { estado: EstadoCheckin }) {
+export function RumoA({ estado, agora }: { estado: EstadoCheckin; agora: number }) {
   const figurinhas = useSistemas()("figurinhas").visivel;
   const { metas, premio, jaFeito, apCoins } = estado;
   const hoje = jaFeito ? 0 : premio.coins;
@@ -24,7 +25,7 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
   const tituloMarco = m.ano ? "365 dias seguidos" : m.save ? `Save do dia ${m.dia}` : `Bônus do dia ${m.dia}`;
   const subMarco = `${m.faltam === 0 ? "É hoje!" : `Faltam ${m.faltam} ${plural(m.faltam, "dia", "dias")}`}${m.coins > 0 ? ` · +${nf.format(m.coins)} AP Coins` : m.save ? " · +1 save" : ""}`;
   return (
-    <section aria-labelledby="titulo-rumo" className={`${CARTAO} h-full p-5 sm:p-6`}>
+    <section aria-labelledby="titulo-rumo" className={`${CARTAO} flex h-full flex-col p-5 sm:p-6`}>
       <TituloComIcone id="titulo-rumo" icone={Target}>
         Rumo a
       </TituloComIcone>
@@ -97,6 +98,7 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
           </div>
         </li>
       </ul>
+      {jaFeito && <Amanha estado={estado} agora={agora} />}
     </section>
   );
 }
