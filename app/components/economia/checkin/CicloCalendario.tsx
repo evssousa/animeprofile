@@ -1,7 +1,7 @@
 // Calendário leve do ciclo de 30 dias: uma peça por dia, detalhe do dia tocado embaixo.
 import { useState } from "react";
 import { Check, Crown, Shield } from "lucide-react";
-import { Barra, CARTAO } from "~/components/base";
+import { Barra } from "~/components/base";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
 import { nf, plural } from "./util";
 
@@ -19,7 +19,7 @@ export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: Es
   const p = ciclo[escolhido - 1];
   const nCiclo = estado && estado.sequencia > 30 ? Math.floor(estado.sequencia / 30) + 1 : 1;
   return (
-    <section aria-labelledby="titulo-ciclo" className={`${CARTAO} p-5 sm:p-6`}>
+    <section aria-labelledby="titulo-ciclo" >
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="titulo-ciclo" className="font-display text-xl font-bold">
           Ciclo de 30 dias {nCiclo > 1 && <span className="text-sm font-normal text-ink-soft">· ciclo {nCiclo}</span>}
@@ -48,7 +48,7 @@ export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: Es
                 onClick={() => setSel(d)}
                 aria-pressed={escolhido === d}
                 aria-label={`Dia ${d}: +${nf.format(r.coins)} AP Coins e +${nf.format(r.xp)} XP, ${estadoTxt}`}
-                className={`relative grid h-12 w-full place-items-center rounded-xl font-display text-sm font-bold tabular-nums transition-colors motion-reduce:transition-none sm:h-14 ${cls} ${escolhido === d ? "outline-2 outline-offset-2 outline-ink/30" : ""}`}
+                className={`relative grid h-11 w-full place-items-center rounded-xl font-display text-sm font-bold tabular-nums transition-colors motion-reduce:transition-none sm:h-12 ${cls} ${escolhido === d ? "outline-2 outline-offset-2 outline-ink/30" : ""}`}
               >
                 {ok ? <Check className="size-4" aria-hidden /> : d}
                 {hoje && !ok && !modoPrevia && <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden />}
@@ -60,7 +60,7 @@ export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: Es
         })}
       </ol>
       {p && (
-        <div aria-live="polite" className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-sunken/70 px-4 py-3 text-sm">
+        <div aria-live="polite" className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-sunken/70 px-4 py-2.5 text-sm">
           <p>
             Dia {escolhido} · <b className="text-coin tabular-nums">+{nf.format(p.coins)} AP</b> · <span className="text-info tabular-nums">+{nf.format(p.xp)} XP</span>
             {escolhido === 30 && ` · +${nf.format(marco30)} bônus`}

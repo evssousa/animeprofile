@@ -1,6 +1,5 @@
 // "Como funciona e chances do baú": regras curtas recolhidas.
 import { ChevronDown } from "lucide-react";
-import { CARTAO } from "~/components/base";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { ESTILO_BAU, NOME_BAU, nf } from "./util";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
@@ -11,8 +10,8 @@ export function ComoFunciona({ estado, previa }: { estado: EstadoCheckin | null;
   const bonus = estado?.marco.coins30 || previa?.marco30 || 500;
   const bau = estado?.bau ?? previa?.bau ?? [];
   return (
-    <details className={`${CARTAO} group p-5 sm:p-6`}>
-      <summary className="flex cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
+    <details className="group px-1">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
         Como funciona e chances do baú
         <ChevronDown className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
       </summary>

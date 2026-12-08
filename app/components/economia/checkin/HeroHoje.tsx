@@ -19,13 +19,13 @@ const SELO_OK = "bg-ok-soft text-ok";
 export function HeroHoje({ estado, previa, agora, fetcher, pedido, resultado, erro }: { estado: EstadoCheckin | null; previa: PreviaCheckin | null; agora: number; fetcher: Fetcher; pedido: string; resultado?: ResultadoCheckin; erro?: string }) {
   const feito = Boolean(estado && (resultado || estado.jaFeito));
   return (
-    <section aria-label="Check-in de hoje" className="relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/15 via-surface to-surface p-6 shadow-glow sm:p-8">
+    <section aria-label="Check-in de hoje" className="relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/15 via-surface to-surface p-5 shadow-glow sm:p-6">
       <CalendarCheck className="pointer-events-none absolute -right-10 -bottom-10 size-56 text-brand/5" aria-hidden />
-      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-10">
+      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8">
         <div className="flex flex-col justify-center text-center sm:text-left">
           {!estado ? <SemSessao previa={previa} /> : resultado ? <ResgatadoAgora estado={estado} r={resultado} /> : estado.jaFeito ? <JaFeito estado={estado} /> : <Disponivel estado={estado} fetcher={fetcher} pedido={pedido} erro={erro} />}
         </div>
-        <div className="flex flex-col">
+        <div className="flex flex-col border-t border-line/60 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
           {!estado || estado.inicio === "nova" ? (
             <Passos />
           ) : (
@@ -41,7 +41,7 @@ export function HeroHoje({ estado, previa, agora, fetcher, pedido, resultado, er
 
 function Passos() {
   return (
-    <div className="flex flex-1 flex-col justify-center rounded-2xl bg-sunken/70 p-5 text-left">
+    <div className="flex flex-1 flex-col justify-center text-left">
       <p className="text-[11px] font-bold tracking-[0.18em] text-ink-soft uppercase">Como começa</p>
       <ul className="mt-3 space-y-3 text-sm">
         {[
@@ -93,7 +93,7 @@ function Premio({ coins, xp, plano, mult, opaco = false, contar = false }: { coi
   const n = useContagem(coins, contar);
   const x = useContagem(xp, contar);
   return (
-    <div className={`mt-6 ${opaco ? "opacity-60" : ""}`}>
+    <div className={`mt-4 ${opaco ? "opacity-60" : ""}`}>
       <p className="flex items-baseline justify-center gap-2 sm:justify-start">
         <Coins className="size-7 self-center text-coin" aria-hidden />
         <span className="font-display text-5xl leading-none font-bold tabular-nums sm:text-6xl">+{nf.format(n)}</span>
@@ -319,7 +319,7 @@ export function Amanha({ estado, agora, feito }: { estado: EstadoCheckin; agora:
           ? `Amanhã você sobe para o nível ${metas.nivel.proximo}.`
           : `Não quebre a sequência de ${nf.format(sequencia)} ${plural(sequencia, "dia", "dias")}.`;
   return (
-    <div className="flex flex-1 flex-col justify-center rounded-2xl bg-sunken/70 p-5 text-left">
+    <div className="flex flex-1 flex-col justify-center text-left">
       <p className="text-[11px] font-bold tracking-[0.18em] text-ink-soft uppercase">{feito ? "Amanhã" : "Amanhã, se você resgatar hoje"}</p>
       <p className="mt-2 font-display text-xl font-bold">
         Dia {amanha.diaCiclo}: <b className="text-coin tabular-nums">+{nf.format(amanha.coins)} AP Coins</b> · <span className="text-info tabular-nums">+{nf.format(amanha.xp)} XP</span>

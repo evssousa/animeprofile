@@ -1,7 +1,7 @@
 // Tela do check-in (docs/plano-checkin-v2.md): cabeçalho curto, cartão herói "Hoje", "Rumo a", calendário leve e regras recolhidas.
 import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
-import { Eyebrow } from "~/components/base";
+import { CARTAO, Eyebrow } from "~/components/base";
 import { recarregarViewer } from "~/components/layout/UserMenu";
 import { PAGINA } from "~/lib/layout";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
@@ -34,19 +34,21 @@ export function CheckinTela({ inicial, previa }: { inicial: EstadoCheckin | null
         <p className="mt-1.5 text-sm text-ink-soft">Um resgate por dia. O dia vira {hora === 12 ? "ao meio-dia" : `às ${hora} h`} (horário de Brasília).</p>
       </header>
 
-      <div className="mt-6 lg:mt-8">
+      <div className="mt-5">
         <HeroHoje estado={estado} previa={previa} agora={agora} fetcher={fetcher} pedido={pedidoSave} resultado={resultado} erro={resp?.erro} />
       </div>
-      {estado && (
-        <div className="mt-6 lg:mt-8">
-          <RumoA estado={estado} />
-        </div>
-      )}
-
-      <div className="mt-6 lg:mt-8">
-        <CicloCalendario estado={estado} previa={previa} resgatadoAgora={Boolean(resultado)} />
+      <div className={`${CARTAO} mt-4 p-5 sm:p-6`}>
+        {estado && (
+          <>
+            <RumoA estado={estado} />
+            <div className="mt-5 border-t border-line pt-5">
+              <CicloCalendario estado={estado} previa={previa} resgatadoAgora={Boolean(resultado)} />
+            </div>
+          </>
+        )}
+        {!estado && <CicloCalendario estado={estado} previa={previa} resgatadoAgora={false} />}
       </div>
-      <div className="mt-6 lg:mt-8">
+      <div className="mt-4">
         <ComoFunciona estado={estado} previa={previa} />
       </div>
     </div>
