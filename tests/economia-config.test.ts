@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CHAVES, validarMudancas, type Config } from "~/lib/economia/config-chaves";
 import { diaBrasilia, inicioMes, inicioSemana, maxSaves } from "~/lib/economia/regras";
 
-const sql = readFileSync("db/migrations/029_economia.sql", "utf8");
+const sql = readFileSync("db/migrations/029_economia.sql", "utf8") + readFileSync("db/migrations/035_loja.sql", "utf8");
 const padroes: Config = {};
 for (const [, k, v] of sql.matchAll(/\('([a-z0-9_.]+)',\s*(\d+)\)/g)) padroes[k] = Number(v);
 

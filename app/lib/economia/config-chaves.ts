@@ -5,7 +5,7 @@ export type Chave = { key: string; grupo: string; rotulo: string; unidade: Unida
 
 const c = (key: string, grupo: string, rotulo: string, unidade: Unidade, min: number, max: number): Chave => ({ key, grupo, rotulo, unidade, min, max });
 
-export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução"] as const;
+export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja"] as const;
 
 export const CHAVES: Chave[] = [
   c("checkin.base_coins", "Check-in", "AP Coins base do dia", "ap", 0, 100000),
@@ -61,6 +61,11 @@ export const CHAVES: Chave[] = [
   c("album.completo_xp_por_fig", "Álbuns", "Álbum completo: XP por figurinha", "xp", 0, 100000),
   c("album.quase_max", "Álbuns", "Aviso de 'quase completo' até faltar", "qtd", 0, 20),
   ...[1, 2, 3, 4, 5].map((n) => c(`evolucao.custo_${n}`, "Evolução", `Fragmentos para a estrela ${n}`, "qtd", 1, 10000)),
+  c("loja.desconto_bronze_pct", "Loja", "Desconto do Premium Bronze na Loja", "pct", 0, 90),
+  c("loja.desconto_prata_pct", "Loja", "Desconto do Premium Prata na Loja", "pct", 0, 90),
+  c("loja.desconto_ouro_pct", "Loja", "Desconto do Premium Ouro na Loja", "pct", 0, 90),
+  c("loja.limite_minuto", "Loja", "Compras por minuto, por conta", "qtd", 1, 120),
+  c("loja.max_emblemas_especiais", "Loja", "Emblemas especiais ao mesmo tempo", "qtd", 1, 5),
 ];
 
 export type Config = Record<string, number>;

@@ -1,0 +1,79 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import type { Config } from "~/lib/economia/config-chaves";
+import { ICONES_EMBLEMA, estiloCor, estiloMoldura, sobraMoldura } from "~/lib/visual";
+import { aVenda, descontoPremium, estadoItem, precoAtual, precoFinal, type ContextoItem, type ItemLoja } from "~/lib/loja/regras";
+
+const cfg: Config = { "loja.desconto_bronze_pct": 10, "loja.desconto_prata_pct": 25, "loja.desconto_ouro_pct": 50 };
+const agora = new Date("2026-12-10T15:00:00Z");
+const item = (o: Partial<ItemLoja> = {}): ItemLoja => ({ tipo: "cor", id: "rose", nome: "Rosa", sub: "Cor sólida", categoria: "comum", preco: 500, moeda: "coins", ativo: true, visual: { cor: "#ec4899" }, ...o });
+const ctx = (o: Partial<ContextoItem> = {}): ContextoItem => ({ logado: true, saldo: 1000, nivel: 5, desconto: 0, tem: false, emUso: false, agora, ...o });
+
+describe("preço", () => {
+  it("promoção vale só com prazo futuro e preço menor que o cheio", () => {
+    expect(precoAtual(item({ promo: { preco: 300, ate: "2026-12-11T00:00:00Z" } }), agora)).toBe(300);
+    expect(precoAtual(item({ promo: { preco: 300, ate: "2026-12-09T00:00:00Z" } }), agora)).toBe(500);
+    expect(precoAtual(item({ promo: { preco: 600, ate: "2026-12-11T00:00:00Z" } }), agora)).toBe(500);
+  });
+  it("desconto Premium: 0 sem plano ativo, e arredonda para baixo", () => {
+    expect(descontoPremium(null, null, agora, cfg)).toBe(0);
+    expect(descontoPremium("ouro", "2026-12-01 00:00:00.000", agora, cfg)).toBe(0); // vencido
+    expect(descontoPremium("bronze", "2027-01-01 00:00:00.000", agora, cfg)).toBe(10);
+    expect(precoFinal(item({ preco: 15000 }), agora, 10)).toBe(13500);
+    expect(precoFinal(item({ preco: 501 }), agora, 50)).toBe(250);
+  });
+});
+
+describe("à venda", () => {
+  it("só AP Coins ativos, sem nível, fora de evento e no período", () => {
+    expect(aVenda(item(), agora)).toBe(true);
+    expect(aVenda(item({ moeda: "rubis" }), agora)).toBe(false);
+    expect(aVenda(item({ nivel: 25 }), agora)).toBe(false);
+    expect(aVenda(item({ categoria: "evento" }), agora)).toBe(false);
+    expect(aVenda(item({ ativo: false }), agora)).toBe(false);
+    expect(aVenda(item({ de: "2026-12-11T00:00:00Z" }), agora)).toBe(false);
+    expect(aVenda(item({ ate: "2026-12-10T00:00:00Z" }), agora)).toBe(false);
+  });
+  it("moldura sem imagem em /media/ fica fora", () => {
+    expect(aVenda(item({ tipo: "moldura", visual: { imagem: "https://antigo.example/x.png" } }), agora)).toBe(false);
+    expect(aVenda(item({ tipo: "moldura", visual: { imagem: "/media/cosmeticos/frames/x.png" } }), agora)).toBe(true);
+  });
+});
+
+describe("estado do item", () => {
+  it("cobre todos os estados", () => {
+    expect(estadoItem(item(), ctx({ tem: true, emUso: true }))).toBe("em_uso");
+    expect(estadoItem(item(), ctx({ tem: true }))).toBe("tem");
+    expect(estadoItem(item({ nivel: 20 }), ctx({ nivel: 12 }))).toBe("nivel_bloqueado");
+    expect(estadoItem(item({ nivel: 20 }), ctx({ nivel: 20 }))).toBe("nivel_alcancado");
+    expect(estadoItem(item({ moeda: "rubis" }), ctx())).toBe("fora");
+    expect(estadoItem(item(), ctx({ logado: false }))).toBe("entrar");
+    expect(estadoItem(item(), ctx({ saldo: 500 }))).toBe("cabe");
+    expect(estadoItem(item(), ctx({ saldo: 499 }))).toBe("falta");
+    expect(estadoItem(item(), ctx({ saldo: 250, desconto: 50 }))).toBe("cabe");
+  });
+  it("quem já tem item de Rubis continua com ele (tem), mesmo fora de venda", () => {
+    expect(estadoItem(item({ moeda: "rubis" }), ctx({ tem: true }))).toBe("tem");
+  });
+});
+
+describe("visual", () => {
+  it("encaixe da moldura e sobra ao redor do avatar", () => {
+    expect(estiloMoldura({ scale: 138, x: 0, y: 0, rot: 0 })).toMatchObject({ width: "138%", left: "50%", top: "50%", transform: "translate(-50%, -50%)" });
+    expect(estiloMoldura({ scale: 120, x: 2, y: -3, rot: 15 }).transform).toBe("translate(-50%, -50%) rotate(15deg)");
+    const s = sobraMoldura({ scale: 140, x: 0, y: 0, rot: 0 }, 100);
+    for (const v of Object.values(s)) expect(v).toBeCloseTo(20, 5);
+    expect(sobraMoldura({ scale: 90, x: 0, y: 0, rot: 0 }, 100).left).toBe(0);
+  });
+  it("cor sólida e degradê usam classes diferentes e as duas variáveis", () => {
+    const a = estiloCor("#ec4899", "#be185d");
+    expect(a.className).toContain("text-[var(--nome-claro)]");
+    expect((a.style as Record<string, string>)["--nome-claro"]).toBe("#be185d");
+    expect(estiloCor("linear-gradient(90deg,#f00,#00f)").className).toContain("bg-clip-text");
+  });
+  it("os 19 ícones do seed existem e o seed tem 34 itens", () => {
+    const sql = readFileSync("db/migrations/035_loja.sql", "utf8");
+    expect([...sql.matchAll(/\('(?:cor|emblema)',/g)].length).toBe(34);
+    for (const [, v] of sql.matchAll(/\('emblema','[a-z-]+','[^']+','[a-z]+',\d+,'[a-z]+',(?:NULL|\d+),'([a-z]+)'/g)) expect(ICONES_EMBLEMA[v], v).toBeDefined();
+  });
+});
