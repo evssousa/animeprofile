@@ -1,7 +1,6 @@
 // Um comentário. Sem `acoes` é a versão estática (visitante, sistema fechado e HTML do servidor, igual para todos: só mostra o número de
 // curtidas). Com `acoes` (quem está logado, desenhado no navegador) entram curtir, responder e o menu Mais (editar e apagar o próprio).
 import { useEffect, useRef, useState } from "react";
-import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { Link } from "react-router";
 import { Flag, Heart, MessageCircle, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
@@ -86,7 +85,7 @@ export function ItemComentario({ c, acoes, destaque = false }: { c: ItemTela; ac
   const [erro, setErro] = useState<string | null>(null);
   if (c.estado !== "ok" || !c.autor) return <Placeholder estado={c.estado} />;
   const a = c.autor;
-  const avatar = a.visual?.forma ? <AvatarMoldura src={a.avatar} nome={a.nome} tamanho={40} forma={a.visual.forma} /> : <Avatar src={a.avatar} name={a.nome} size="size-10" />;
+  const avatar = <Avatar src={a.avatar} name={a.nome} size="size-10" />;
   const podeEditar = !!acoes?.meu && !!acoes.editarAte && Date.parse(acoes.editarAte) > Date.now();
   return (
     <div className={`flex gap-3 rounded-xl transition-colors duration-500 motion-reduce:transition-none ${destaque ? "bg-brand-soft/60" : ""} ${c.pendente ? "opacity-60" : ""}`}>

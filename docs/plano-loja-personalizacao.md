@@ -757,7 +757,9 @@ Compatibilidade: `?aba=molduras|cores|emblemas` continua abrindo o tipo certo; `
 Fica para as fatias de cada recurso: `chaveValida` em `aVenda` (precisa do registro visual), o mini perfil com capa/aura/forma no painel e a `Previa` de cada tipo.
 Falta conferir no navegador: a Loja em 1440 e 390 px (áreas, fila de tipos rolando de lado, grupos em texto).
 
-## Conferência — fatia 3: forma do avatar (2026-12-08)
-Feita: `app/lib/visual-registro.ts` (`FORMAS_AVATAR`, `chaveValida`, `formaEfetiva`; chave fora do registro não se vende), migration 040 (5 formas: Quadrado 800, Losango 1.000 comuns; Hexágono 1.200, Coração 1.500, Estrela 2.000 especiais), `VisualConta.forma` (via `user_slots` com posse conferida, em lote), `AvatarMoldura` com forma e contorno próprio, perfil e comentários usam a forma, Loja: prévia no cartão e no painel ("Com moldura, a foto fica redonda."), `p-forma` com `telaExiste: true` e **desligado**.
-Para testar: `/admin/sistemas` → Personalização → Forma do avatar → "Para mim"; depois `/loja` → área Foto → Formas.
-Falta conferir no navegador: forma no perfil (104/128 px) e num comentário de 40 px, claro e escuro.
+## Decisão (2026-12-08): forma do avatar RETIRADA
+O dono testou a fatia 3 e decidiu tirar o recurso: com moldura equipada a forma não vale (quem tem moldura não via nada) e as formas mais divertidas (estrela, coração, losango) cortavam demais a foto. Foi tudo revertido: sai `p-forma`, as 5 formas do catálogo e o código (`AvatarMoldura`, perfil, comentários, painel).
+- Migration 041 apaga as formas do catálogo, as escolhas (`user_slots`) e a linha `sistema.p-forma`. As linhas de posse ficam em `user_cosmetics` (kind `forma`) só para o reembolso.
+- Compra de teste a reembolsar: conta "animeprofile" comprou **Quadrado por 800 AP** em 2026-12-08 (reembolso integral, como a decisão 1 deste plano). Pendente de autorização para gravar em produção.
+- A fatia 3 vira a antiga 4 (cor de destaque). A lista de recursos passa a ter 20. A área Foto fica com Molduras e Auras.
+- O registro visual (`visual-registro.ts`) volta a ser criado na primeira fatia que precisar dele.

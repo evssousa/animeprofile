@@ -1,7 +1,6 @@
 // Regras da Loja de perfil que não precisam de banco (docs/plano-loja-coins.md). Puro: serve ao servidor e ao navegador.
 import type { Config } from "~/lib/economia/config-chaves";
 import { premiumAtivo } from "~/lib/economia/regras";
-import { chaveValida } from "../visual-registro";
 import { RECURSOS, type Recurso } from "./recursos";
 
 /** Um tipo de item por recurso de personalização (mesmos nomes). */
@@ -34,7 +33,7 @@ export const GRUPOS: Grupo[] = ["simples", "destaque", "recompensa"];
 const grupos = (destaque: string): Record<Grupo, string> => ({ simples: "Simples", destaque, recompensa: "De recompensa" });
 export const ROTULO_GRUPO: Record<TipoLoja, Record<Grupo, string>> = {
   moldura: grupos("Animadas"), cor: grupos("Coloridas"), emblema: grupos("Animados"),
-  titulo: grupos("Raros"), capa: grupos("Estampadas"), efeito: grupos("Intensos"), comentario: grupos("Com realce"), forma: grupos("Especiais"),
+  titulo: grupos("Raros"), capa: grupos("Estampadas"), efeito: grupos("Intensos"), comentario: grupos("Com realce"),
   aura: grupos("Pulsantes"), destaque: grupos("Especiais"), fundo: grupos("Temáticos"), modelo: grupos("Especiais"), visita: grupos("Sazonais"),
   fonte: grupos("Especiais"), favoritos: grupos("Grandes"), status: grupos("Raros"), pilula: grupos("Especiais"), curtida: grupos("Especiais"),
   assinatura: grupos("Especiais"), marca: grupos("Especiais"), cartao: grupos("Especiais"),
@@ -73,7 +72,6 @@ export function aVenda(i: ItemLoja, agora: Date): boolean {
   if (i.de && Date.parse(i.de) > agora.getTime()) return false;
   if (i.ate && Date.parse(i.ate) <= agora.getTime()) return false;
   if (i.tipo === "moldura" && !i.visual.imagem?.startsWith("/media/")) return false;
-  if (!chaveValida(i.tipo, i.visual.chave)) return false; // chave que não está no registro do código não se vende
   return true;
 }
 

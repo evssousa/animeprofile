@@ -40,9 +40,9 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
     <aside aria-label="Seu visual" className={`${CARTAO} p-5 lg:sticky lg:top-[calc(var(--altura-topo,64px)+16px)]`}>
       <p className={`text-[11px] font-bold tracking-[0.18em] uppercase ${prova ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{prova ? "Provando" : "Seu visual"}</p>
       <div className="mt-3 flex items-center gap-3 lg:flex-col lg:text-center">
-        <AvatarMoldura src={avatar} nome={nome} tamanho={64} moldura={visual.moldura} forma={visual.forma} className="lg:hidden" />
+        <AvatarMoldura src={avatar} nome={nome} tamanho={logado ? 64 : 64} moldura={visual.moldura} className="lg:hidden" />
         <span className="hidden lg:block">
-          <AvatarMoldura src={avatar} nome={nome} tamanho={104} moldura={visual.moldura} forma={visual.forma} />
+          <AvatarMoldura src={avatar} nome={nome} tamanho={104} moldura={visual.moldura} />
         </span>
         <div className="min-w-0">
           <NomeVisual nome={nome} visual={visual} className="font-display text-xl font-bold" tamanhoEmblema={20} />
@@ -53,7 +53,6 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
         <div className="mt-4 border-t border-line pt-3">
           <p className="text-sm font-semibold">{prova.item.nome}</p>
           <p className="text-xs text-ink-soft">{ROTULO_TIPO[prova.item.tipo]}</p>
-          {prova.item.tipo === "forma" && visual.moldura && <p className="mt-1 text-xs text-ink-soft">Com moldura, a foto fica redonda.</p>}
           <div className="mt-3">{acao}</div>
           <button type="button" onClick={aoVoltar} className="mt-2 min-h-11 text-sm font-semibold text-link">
             Voltar ao meu visual

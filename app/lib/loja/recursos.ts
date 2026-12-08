@@ -3,7 +3,7 @@
 import type { VisualConta } from "~/server/loja/visual.server";
 
 export const RECURSOS = [
-  "moldura", "cor", "emblema", "forma", "destaque", "visita", "cartao", "titulo", "comentario", "capa", "efeito",
+  "moldura", "cor", "emblema", "destaque", "visita", "cartao", "titulo", "comentario", "capa", "efeito",
   "aura", "pilula", "curtida", "fundo", "fonte", "status", "favoritos", "modelo", "assinatura", "marca",
 ] as const;
 export type Recurso = (typeof RECURSOS)[number];
@@ -20,9 +20,8 @@ export function filtrarVisual(v: VisualConta, abertos: ReadonlySet<Recurso>): Vi
   if (!abertos.has("moldura")) delete out.moldura;
   if (!abertos.has("cor")) delete out.cor;
   if (!abertos.has("emblema")) delete out.emblema;
-  if (!abertos.has("forma")) delete out.forma;
   return out;
 }
 
 /** O visual tem algo para mostrar? */
-export const temVisual = (v: VisualConta | null | undefined) => Boolean(v && (v.moldura || v.cor || v.emblema || v.forma || v.especiais.length));
+export const temVisual = (v: VisualConta | null | undefined) => Boolean(v && (v.moldura || v.cor || v.emblema || v.especiais.length));

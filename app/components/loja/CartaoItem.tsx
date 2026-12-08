@@ -11,7 +11,6 @@ import { montarVisual, nf, type LinhaItem } from "./tipos";
 const RARIDADE = { raro: ["Raro", "bg-info-soft text-info"], epico: ["Épico", "bg-brand-soft text-brand dark:text-glow"], lendario: ["Lendário", "bg-coin-soft text-coin"] } as const;
 
 function Previa({ item, avatar, nome }: { item: ItemLoja; avatar?: string | null; nome: string }) {
-  if (item.tipo === "forma") return <AvatarMoldura src={avatar} nome={nome} tamanho={64} forma={item.visual.chave ? { chave: item.visual.chave } : null} />;
   if (item.tipo === "moldura") return <AvatarMoldura src={avatar} nome={nome} tamanho={64} moldura={montarVisual([item], { moldura: item.id, cor: null, emblema: null, especiais: [] }, [], null).moldura} />;
   if (item.tipo === "cor" && item.visual.cor) {
     const c = estiloCor(item.visual.cor, item.visual.corClara);

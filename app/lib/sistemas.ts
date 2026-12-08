@@ -28,7 +28,7 @@ export const SISTEMA_IDS = [
   "quiz", "otaku-tv", "feed", "blog", "figurinhas", "quarto", "missoes", "ranking",
   "mensagens", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios",
   // Personalização da Loja (docs/plano-loja-personalizacao.md): um interruptor por recurso, ids `p-<recurso>` (ver RECURSOS).
-  "p-moldura", "p-cor", "p-emblema", "p-forma", "p-destaque", "p-visita", "p-cartao", "p-titulo", "p-comentario", "p-capa", "p-efeito",
+  "p-moldura", "p-cor", "p-emblema", "p-destaque", "p-visita", "p-cartao", "p-titulo", "p-comentario", "p-capa", "p-efeito",
   "p-aura", "p-pilula", "p-curtida", "p-fundo", "p-fonte", "p-status", "p-favoritos", "p-modelo", "p-assinatura", "p-marca",
 ] as const;
 export type SistemaId = (typeof SISTEMA_IDS)[number];
@@ -69,7 +69,6 @@ const PERSONALIZACAO: [Recurso, string, string, EstadoSistema, boolean][] = [
   ["moldura", "Molduras", "Moldura em volta da foto.", LIGADO, true],
   ["cor", "Cor do nome", "Cor sólida ou degradê no nome.", LIGADO, true],
   ["emblema", "Emblemas", "Ícone ao lado do nome (e os especiais).", LIGADO, true],
-  ["forma", "Forma do avatar", "Foto quadrada, hexágono, estrela...", DESLIGADO, true],
   ["destaque", "Cor de destaque", "Botões, links e bordas do perfil público.", DESLIGADO, false],
   ["visita", "Efeito de visita", "Pétalas, neve ou estrelas ao abrir o perfil.", DESLIGADO, false],
   ["cartao", "Cartão para compartilhar", "Imagem do perfil para Instagram.", DESLIGADO, false],
