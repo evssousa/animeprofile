@@ -146,6 +146,25 @@
   --color-info-soft: var(--info-soft);
 }
 
+/* Cor de destaque (Loja): o perfil público troca a cor da marca só dentro dele; o topo e o menu do site seguem como estão. */
+[data-paleta] {
+  --brand: var(--p-brand-c);
+  --brand-soft: var(--p-soft-c);
+  --link: var(--p-link-c);
+  --glow: var(--p-glow-c);
+  --gradient-brand: linear-gradient(135deg, var(--p-brand-c), color-mix(in oklab, var(--p-brand-c) 80%, black));
+  --shadow-glow: 0 0 32px color-mix(in oklab, var(--p-brand-c) 28%, transparent);
+}
+[data-theme="dark"] [data-paleta],
+[data-theme="dark"][data-paleta] {
+  --brand: var(--p-brand-e);
+  --brand-soft: var(--p-soft-e);
+  --link: var(--p-link-e);
+  --glow: var(--p-glow-e);
+  --gradient-brand: linear-gradient(135deg, var(--p-brand-e), color-mix(in oklab, var(--p-brand-e) 80%, black));
+  --shadow-glow: 0 0 40px color-mix(in oklab, var(--p-brand-e) 40%, transparent);
+}
+
 @utility bg-gradient-brand {
   background-image: var(--gradient-brand);
   color: var(--brand-ink);

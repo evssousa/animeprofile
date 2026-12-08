@@ -32,6 +32,17 @@ describe("filtrarVisual", () => {
   });
 });
 
+describe("destaque", () => {
+  const comDestaque: VisualConta = { ...visual, destaque: { chave: "oceano" } };
+  it("fechado esconde só o destaque; aberto mantém", () => {
+    expect(filtrarVisual(comDestaque, abertos("moldura", "cor", "emblema")).destaque).toBeUndefined();
+    expect(filtrarVisual(comDestaque, abertos("destaque")).destaque).toEqual({ chave: "oceano" });
+  });
+  it("conta como visual para mostrar", () => {
+    expect(temVisual({ especiais: [], destaque: { chave: "sakura" } })).toBe(true);
+  });
+});
+
 describe("recursos × sistemas", () => {
   it("todo recurso tem o sistema `p-<recurso>` no catálogo", () => {
     for (const r of RECURSOS) expect(sistemaPorId(sistemaDoRecurso(r)).recurso).toBe(r);

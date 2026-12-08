@@ -1,5 +1,6 @@
 // Cartão de um item da Loja: prévia que se toca para provar, nome, preço e o botão do estado.
-import { BOTAO_SECUNDARIO, CARTAO, Selo } from "~/components/base";
+import { BOTAO_SECUNDARIO, BotaoMarca, CARTAO, Selo } from "~/components/base";
+import { variaveisPaleta } from "~/lib/visual-registro";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { EmblemaNick } from "~/components/visual/EmblemaNick";
 import { NomeVisual } from "~/components/visual/NomeVisual";
@@ -12,6 +13,14 @@ const RARIDADE = { raro: ["Raro", "bg-info-soft text-info"], epico: ["Épico", "
 
 function Previa({ item, avatar, nome }: { item: ItemLoja; avatar?: string | null; nome: string }) {
   if (item.tipo === "moldura") return <AvatarMoldura src={avatar} nome={nome} tamanho={64} moldura={montarVisual([item], { moldura: item.id, cor: null, emblema: null, especiais: [] }, [], null).moldura} />;
+  if (item.tipo === "destaque" && item.visual.chave) {
+    return (
+      <span data-paleta={item.visual.chave} style={variaveisPaleta(item.visual.chave)} className="flex flex-col items-center gap-2 rounded-xl border-2 border-brand/60 bg-surface px-4 py-3">
+        <BotaoMarca className="pointer-events-none px-4 py-1.5 text-xs">Seguir</BotaoMarca>
+        <span className="text-xs font-semibold text-link underline">@{nome}</span>
+      </span>
+    );
+  }
   if (item.tipo === "cor" && item.visual.cor) {
     const c = estiloCor(item.visual.cor, item.visual.corClara);
     return (

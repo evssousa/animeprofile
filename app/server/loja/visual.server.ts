@@ -1,12 +1,14 @@
 // Visual público de cada conta (moldura, cor do nome, emblemas), só do que a conta TEM (o "equipado sem ter" da importação some).
 import type { Encaixe } from "~/lib/visual";
 import { guardar, invalidar, lido } from "../cache.server";
+import { ehPaleta } from "~/lib/visual-registro";
 import { json, query } from "../db.server";
 
 export type VisualConta = {
   moldura?: { imagem: string; encaixe: Encaixe };
   cor?: { cor: string; corClara: string | null };
   emblema?: { icone: string; tom: string | null; nome: string; animado?: boolean };
+  destaque?: { chave: string };
   especiais: { nome: string; imagem: string | null }[];
 };
 
@@ -17,7 +19,7 @@ async function carregarLote(ids: string[]): Promise<Record<string, VisualConta>>
   const out: Record<string, VisualConta> = Object.fromEntries(ids.map((id) => [id, { especiais: [] } as VisualConta]));
   if (!ids.length) return out;
   const em = `IN (${marcas(ids.length)})`;
-  const [eq, molduras, cores, emblemas, templates] = await Promise.all([
+  const [eq, molduras, cores, emblemas, templates, slots] = await Promise.all([
     query<{ user_id: string; ids: unknown; um: string | null }>(`SELECT user_id, equipped_custom_emblem_ids ids, equipped_custom_emblem_id um FROM user_equipped WHERE user_id ${em}`, ids),
     query<{ user_id: string; image_url: string; scale: string; offset_x: string; offset_y: string; rotation: string }>(
       `SELECT e.user_id, f.image_url, f.scale, f.offset_x, f.offset_y, f.rotation FROM user_equipped e
@@ -38,7 +40,16 @@ async function carregarLote(ids: string[]): Promise<Record<string, VisualConta>>
       `SELECT u.user_id, u.template_id, t.name, t.image_url, t.display_order FROM user_custom_emblems u JOIN custom_emblem_templates t ON t.id = u.template_id WHERE u.user_id ${em} ORDER BY t.display_order`,
       ids,
     ),
+    // Tipos novos: o que está escolhido (`user_slots`), conferindo a posse e a validade (status do dia).
+    query<{ user_id: string; slot: string; value: string }>(
+      `SELECT s.user_id, s.slot, i.value FROM user_slots s
+         JOIN user_cosmetics c ON c.user_id = s.user_id AND c.kind = s.slot AND c.item_id = s.item_id
+         JOIN cosmetic_items i ON i.kind = s.slot AND i.id = s.item_id
+        WHERE s.user_id ${em} AND (s.expires_at IS NULL OR s.expires_at > NOW(3))`,
+      ids,
+    ),
   ]);
+  for (const s of slots) if (s.slot === "destaque" && ehPaleta(s.value)) out[s.user_id].destaque = { chave: s.value };
   for (const m of molduras) if (m.image_url?.startsWith("/media/")) out[m.user_id].moldura = { imagem: m.image_url, encaixe: { scale: Number(m.scale), x: Number(m.offset_x), y: Number(m.offset_y), rot: Number(m.rotation) } };
   for (const c of cores) out[c.user_id].cor = { cor: c.value, corClara: c.value_light };
   for (const e of emblemas) out[e.user_id].emblema = { icone: e.value, tom: e.tint, nome: e.label, animado: e.category === "animada" || e.category === "especial" };
