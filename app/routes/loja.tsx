@@ -20,6 +20,7 @@ import { ErroEconomia, SaldoInsuficiente } from "~/server/economia/carteira.serv
 import { lerConfig } from "~/server/economia/config.server";
 import { sameOrigin } from "~/server/http.server";
 import { catalogoLoja } from "~/server/loja/catalogo.server";
+import { recursosAbertos } from "~/server/loja/recursos.server";
 import { comprarItem, equipar, estadoLoja } from "~/server/loja/loja.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
@@ -32,14 +33,18 @@ const NOME_ABA: Record<TipoLoja, string> = { moldura: "molduras", cor: "cores", 
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "loja");
   const url = new URL(request.url);
-  const aba = URL_ABA[url.searchParams.get("aba") ?? ""] ?? "moldura";
+  const abertos = await recursosAbertos(request);
+  const tipos = ABAS.map(([t]) => t).filter((t) => abertos.has(t));
+  const pedida = URL_ABA[url.searchParams.get("aba") ?? ""] ?? "moldura";
+  const aba = tipos.includes(pedida) ? pedida : (tipos[0] ?? pedida);
   const v = url.searchParams.get("ver");
   const ver: Ver = v === "cabe" || v === "meus" ? v : "tudo";
   const g = url.searchParams.get("grupo");
   const grupo: Grupo = g === "destaque" || g === "recompensa" ? g : "simples";
   const u = await obterUsuarioLogado(request);
-  const [catalogo, estado, cfg] = await Promise.all([catalogoLoja(), u ? estadoLoja(u.userId) : null, lerConfig()]);
-  return { catalogo, estado, aba, ver, grupo, maxEspeciais: cfg["loja.max_emblemas_especiais"], agora: Date.now() };
+  const [todos, estado, cfg] = await Promise.all([catalogoLoja(), u ? estadoLoja(u.userId) : null, lerConfig()]);
+  const catalogo = todos.filter((i) => abertos.has(i.tipo)); // recurso fechado some da Loja (a posse não é tocada)
+  return { catalogo, estado, aba, ver, grupo, tipos, maxEspeciais: cfg["loja.max_emblemas_especiais"], agora: Date.now() };
 }
 
 const Pedido = z.discriminatedUnion("intent", [
@@ -54,6 +59,8 @@ export async function action({ request }: Route.ActionArgs) {
   if (!sameOrigin(request)) throw new Response("Origem inválida", { status: 403 });
   const f = Pedido.safeParse(Object.fromEntries(await request.formData()));
   if (!f.success) return Response.json({ erro: "Pedido inválido." }, { status: 400 });
+  const recurso = f.data.intent === "comprar" ? f.data.tipo : f.data.slot === "especiais" ? "emblema" : f.data.slot;
+  if (!(await recursosAbertos(request)).has(recurso)) return Response.json({ erro: "Este item não está disponível agora.", codigo: "indisponivel" }, { status: 404 });
   try {
     if (f.data.intent === "comprar") {
       const r = await comprarItem(u.userId, { tipo: f.data.tipo, id: f.data.id, pedido: f.data.pedido, precoVisto: f.data.precoVisto, usar: f.data.usar === "1" });
@@ -72,7 +79,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Loja({ loaderData }: Route.ComponentProps) {
-  const { catalogo, aba, ver, grupo, maxEspeciais } = loaderData;
+  const { catalogo, aba, ver, grupo, tipos, maxEspeciais } = loaderData;
   const fetcher = useFetcher<Resposta>();
   const resp = fetcher.data;
   const estado = resp?.estado ?? loaderData.estado;
@@ -163,7 +170,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
             <PainelVisual avatar={avatar} nome={nome} username={username} visual={visual} usando={usando} prova={prova} aoVoltar={() => setProvaId(null)} aoComprar={() => prova && setComprando(chave(prova.item))} aoUsar={() => prova && equiparItem(prova.item.tipo, prova.item.id)} aoTirar={(t) => equiparItem(t, null)} ocupado={ocupado} logado={logado} checkinVisivel={sistema("checkin").visivel} />
           </div>
           <div className="min-w-0 lg:order-1">
-            <Abas itens={ABAS.map(([t, r]) => ({ to: `?aba=${NOME_ABA[t]}&ver=${ver}`, rotulo: r }))} ativo={`?aba=${NOME_ABA[aba]}&ver=${ver}`} />
+            <Abas itens={ABAS.filter(([t]) => tipos.includes(t)).map(([t, r]) => ({ to: `?aba=${NOME_ABA[t]}&ver=${ver}`, rotulo: r }))} ativo={`?aba=${NOME_ABA[aba]}&ver=${ver}`} />
             <div className="mt-4">
               <FiltrosLoja aba={NOME_ABA[aba]} ver={ver} grupo={grupo} grupos={grupos} resumo={resumo} logado={logado} />
             </div>

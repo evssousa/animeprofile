@@ -29,9 +29,9 @@ afterAll(async () => {
 });
 
 describe("migration 031 e leitura", () => {
-  it("cria as 17 linhas iguais aos padrões do catálogo", async () => {
+  it("cria uma linha por sistema, iguais aos padrões do catálogo", async () => {
     const rows = await query<{ name: string; value: unknown }>("SELECT name, value FROM system_config WHERE name LIKE 'sistema.%'");
-    expect(rows).toHaveLength(17);
+    expect(rows).toHaveLength(SISTEMAS.length);
     const estados = await lerSistemas();
     for (const s of SISTEMAS) expect([s.id, estados[s.id]]).toEqual([s.id, s.padrao]);
   });
@@ -140,5 +140,30 @@ describe("sitemaps seguem o estado", () => {
     expect(sitemapAberto("/sitemap-news.xml", sem)).toBe(true);
     await gravarSistema("quiz", "todos", true);
     expect(sitemapAberto("/sitemap-quiz.xml", await sistemasPublicos())).toBe(true);
+  });
+});
+
+describe("recursos de personalização (recursosAbertos)", () => {
+  it("Loja fechada = nada; só para mim = só com o cookie do admin; p-* desligado some; religar volta", async () => {
+    const { recursosAbertos } = await import("~/server/loja/recursos.server");
+    const lista = async (cookie = "") => [...(await recursosAbertos(req(cookie)))].sort();
+    expect(await lista(cookieAdmin)).toEqual([]); // Loja desligada
+    await gravarSistema("loja", "admin", true);
+    expect(await lista()).toEqual([]); // visitante: Loja só para o admin
+    expect(await lista(cookieAdmin)).toEqual(["cor", "emblema", "moldura"]); // os novos nascem desligados
+    await gravarSistema("p-forma", "admin", true);
+    expect(await lista(cookieAdmin)).toEqual(["cor", "emblema", "forma", "moldura"]);
+    expect(await lista()).toEqual([]);
+    await gravarSistema("p-cor", "todos", false);
+    await gravarSistema("p-cor", "admin", false);
+    expect(await lista(cookieAdmin)).toEqual(["emblema", "forma", "moldura"]);
+    await gravarSistema("p-cor", "admin", true);
+    await gravarSistema("p-cor", "todos", true);
+    expect(await lista(cookieAdmin)).toContain("cor");
+    await gravarSistema("loja", "todos", true); // aberta a todos: o visitante vê os recursos ligados para todos
+    expect(await lista()).toEqual(["cor", "emblema", "moldura"]);
+    await gravarSistema("loja", "todos", false);
+    await gravarSistema("loja", "admin", false);
+    await gravarSistema("p-forma", "admin", false);
   });
 });

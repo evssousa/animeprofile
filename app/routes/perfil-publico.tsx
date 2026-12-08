@@ -13,7 +13,9 @@ import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
 import { perfilPublico } from "~/server/perfil/perfil.server";
-import { portaoSistema, sistemaAbertoPara } from "~/server/sistemas/sistemas.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { filtrarVisual } from "~/lib/loja/recursos";
+import { recursosAbertos } from "~/server/loja/recursos.server";
 import { visuaisDe } from "~/server/loja/visual.server";
 import { PAGINA } from "~/lib/layout";
 
@@ -23,8 +25,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const perfil = hasDatabase() ? await perfilPublico(username) : null;
   if (!perfil) throw data("Perfil não encontrado", { status: 404 });
   const blog = await listBlogPosts({ authorSlug: perfil.username }, 1, 12).catch(() => ({ items: [], total: 0 }));
-  // Visual da Loja (moldura, cor, emblemas) só quando o sistema Loja alcança quem pede (admin vê na prévia; a resposta dele é private, no-store).
-  const visual = hasDatabase() && (await sistemaAbertoPara(request, "loja")) ? ((await visuaisDe([perfil.id]).catch(() => null))?.[perfil.id] ?? null) : null;
+  // Visual da Loja: só os recursos abertos para quem pede (admin vê a prévia; a resposta dele é private, no-store).
+  const abertos = hasDatabase() ? await recursosAbertos(request) : new Set<never>();
+  const bruto = abertos.size ? ((await visuaisDe([perfil.id]).catch(() => null))?.[perfil.id] ?? null) : null;
+  const visual = bruto ? filtrarVisual(bruto, abertos) : null;
   return { perfil, posts: blog.items, totalPosts: blog.total, visual };
 }
 

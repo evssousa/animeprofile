@@ -2,6 +2,20 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-08 — Loja de personalização: planejado
+
+**Dono (2026-12-08):** a Loja cresce só com personalização de perfil e conta; aprovou os 4 tipos pedidos e mais 15 ideias; cada recurso precisa
+ligar e desligar sozinho no painel para ele testar um por um. Detalhes em [plano-loja-personalizacao.md](plano-loja-personalizacao.md).
+Decisões do planejador (as do dono estão nas 12 perguntas do plano):
+- **Cada recurso é um sistema `p-*`** em `app/lib/sistemas.ts` (grupo "Personalização", `requer: ["loja"]`, padrão desligado; molduras, cores e
+  emblemas ligados para nada mudar). **Por quê:** reusa os dois interruptores, o histórico e a prévia do admin.
+- **Desligar esconde, não apaga** (filtro na saída por `recursosAbertos` + `filtrarVisual`). **Por quê:** religar devolve tudo como estava.
+- **Posse e equipado genéricos** (`user_cosmetics`, `user_slots`) e catálogo em `cosmetic_items`. **Por quê:** recurso novo sem `ALTER TABLE`.
+- **Banco guarda chaves de um registro no código**, nunca CSS cru; textos (título, status) só do catálogo; assinatura moderada antes de aparecer.
+- **Loja em áreas** (Foto, Nome, Perfil, Comentários, Conta). **Por quê:** 20 abas não cabem.
+- **`visuaisDe` em lote.** **Por quê:** página com muitos autores fazia centenas de consultas.
+- **Itens em Rubis continuam fora** (decisão do dono de 2026-12-08); a proposta de preços em AP ficou registrada como pendente.
+
 ## 2026-12-08 — AP Coins e Loja de perfil: planejado
 
 **Dono (2026-12-08):** ordem = Coins e Loja primeiro; Figurinhas por último. Detalhes em [plano-loja-coins.md](plano-loja-coins.md).

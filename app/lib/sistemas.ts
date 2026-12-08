@@ -12,6 +12,7 @@ import {
   MessagesSquare,
   MessageSquareText,
   MonitorPlay,
+  Palette,
   PenSquare,
   Puzzle,
   ShoppingBag,
@@ -21,14 +22,18 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
+import type { Recurso } from "./loja/recursos";
 
 export const SISTEMA_IDS = [
   "quiz", "otaku-tv", "feed", "blog", "figurinhas", "quarto", "missoes", "ranking",
   "mensagens", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios",
+  // Personalização da Loja (docs/plano-loja-personalizacao.md): um interruptor por recurso, ids `p-<recurso>` (ver RECURSOS).
+  "p-moldura", "p-cor", "p-emblema", "p-forma", "p-destaque", "p-visita", "p-cartao", "p-titulo", "p-comentario", "p-capa", "p-efeito",
+  "p-aura", "p-pilula", "p-curtida", "p-fundo", "p-fonte", "p-status", "p-favoritos", "p-modelo", "p-assinatura", "p-marca",
 ] as const;
 export type SistemaId = (typeof SISTEMA_IDS)[number];
 export type EstadoSistema = { admin: boolean; todos: boolean };
-export const GRUPOS_SISTEMA = ["Descobrir", "Comunidade", "Coleção", "Recompensas", "Seu espaço", "Loja"] as const;
+export const GRUPOS_SISTEMA = ["Descobrir", "Comunidade", "Coleção", "Recompensas", "Seu espaço", "Loja", "Personalização"] as const;
 export type GrupoSistema = (typeof GRUPOS_SISTEMA)[number];
 
 export type Sistema = {
@@ -48,6 +53,8 @@ export type Sistema = {
   /** Entradas do sitemap-static que somem junto. */
   fixas?: string[];
   requer?: SistemaId[];
+  /** Só nos `p-*`: o recurso da Loja que o interruptor controla. */
+  recurso?: Recurso;
   /** false = a tela ainda não existe (cai em "volta em breve"). */
   telaExiste: boolean;
   /** Estado inicial = o que estava no ar em 2026-12-07 (igual à migration 031; um teste confere). */
@@ -56,6 +63,31 @@ export type Sistema = {
 
 const LIGADO: EstadoSistema = { admin: true, todos: true };
 const DESLIGADO: EstadoSistema = { admin: false, todos: false };
+
+/** Recursos de personalização: molduras, cores e emblemas já estão no ar (ligados; sem `requer` para não avisar enquanto a Loja não abre, mas só aparecem com a Loja aberta, ver recursosAbertos); os novos nascem desligados e exigem a Loja e só viram `telaExiste` na fatia deles. */
+const PERSONALIZACAO: [Recurso, string, string, EstadoSistema, boolean][] = [
+  ["moldura", "Molduras", "Moldura em volta da foto.", LIGADO, true],
+  ["cor", "Cor do nome", "Cor sólida ou degradê no nome.", LIGADO, true],
+  ["emblema", "Emblemas", "Ícone ao lado do nome (e os especiais).", LIGADO, true],
+  ["forma", "Forma do avatar", "Foto quadrada, hexágono, estrela...", DESLIGADO, false],
+  ["destaque", "Cor de destaque", "Botões, links e bordas do perfil público.", DESLIGADO, false],
+  ["visita", "Efeito de visita", "Pétalas, neve ou estrelas ao abrir o perfil.", DESLIGADO, false],
+  ["cartao", "Cartão para compartilhar", "Imagem do perfil para Instagram.", DESLIGADO, false],
+  ["titulo", "Título", "Frase curta abaixo do nome.", DESLIGADO, false],
+  ["comentario", "Estilo do comentário", "Borda ou realce nos comentários.", DESLIGADO, false],
+  ["capa", "Capa da Loja", "Capas em degradê e padrões.", DESLIGADO, false],
+  ["efeito", "Efeito do nome", "Brilho, neon, arco-íris, glitch.", DESLIGADO, false],
+  ["aura", "Aura do avatar", "Brilho colorido atrás da foto.", DESLIGADO, false],
+  ["pilula", "Pílula do nome", "Fundo colorido atrás do nome.", DESLIGADO, false],
+  ["curtida", "Ícone da curtida", "Estrela, flor ou raio no lugar do coração.", DESLIGADO, false],
+  ["fundo", "Fundo do perfil", "Textura sutil atrás do perfil.", DESLIGADO, false],
+  ["fonte", "Fonte da bio", "Manuscrita, pixel, serifada ou display.", DESLIGADO, false],
+  ["status", "Status do dia", "Frase de uma lista, vale 24 h.", DESLIGADO, false],
+  ["favoritos", "Favoritos extras", "Mais vagas de animes favoritos.", DESLIGADO, false],
+  ["modelo", "Modelo do perfil", "Clássico, Mangá ou Cinema.", DESLIGADO, false],
+  ["assinatura", "Assinatura", "Frase própria nos comentários (moderada).", DESLIGADO, false],
+  ["marca", "Cor do site", "A cor da marca do site só para a pessoa.", DESLIGADO, false],
+];
 
 export const SISTEMAS: Sistema[] = [
   { id: "quiz", nome: "Quiz", icone: Puzzle, grupo: "Descobrir", desc: "Quizzes de personalidade e de conhecimento.", conta: "nao",
@@ -96,6 +128,9 @@ export const SISTEMAS: Sistema[] = [
     rotas: [], arquivos: [], telaExiste: true, padrao: LIGADO },
   { id: "comentarios", nome: "Comentários", icone: MessageSquareText, grupo: "Comunidade", desc: "Comentar nas notícias e artigos. Os comentários já publicados continuam visíveis.", conta: "parte",
     rotas: ["/api/comentarios"], arquivos: ["routes/api.comentarios.ts"], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
+  ...PERSONALIZACAO.map(([recurso, nome, desc, padrao, telaExiste]): Sistema => ({
+    id: `p-${recurso}`, nome, icone: Palette, grupo: "Personalização", desc, conta: "sim", rotas: [], arquivos: [], requer: padrao.todos ? undefined : ["loja"], recurso, telaExiste, padrao,
+  })),
 ];
 
 const POR_ID = new Map<SistemaId, Sistema>(SISTEMAS.map((s) => [s.id, s]));

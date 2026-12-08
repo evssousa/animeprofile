@@ -50,6 +50,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-comentarios-materias.md](plano-comentarios-materias.md) | **Plano (temporário, 2026-12-07): abrir os comentários das matérias.** Sistema novo "Comentários" (nasce desligado; leitura dos antigos sempre visível), migration 034 (`origin`, editado/apagado/oculto, `likes_count`, hashes de IP e texto), autor lido ao vivo ("Conta excluída", nível, link `/u/@`), escrever/responder (1 nível)/curtir/editar 15 min/apagar com atualização otimista, limites por conta e IP, reportar e `/admin/comentarios`, aviso de resposta no sino (opcional); 7 fatias; 6 decisões do dono |
 | [plano-checkin-v2.md](plano-checkin-v2.md) | **Plano (temporário, 2026-12-08): check-in v2.** Sequência congelada até o 1º resgate (conta nova e importada; corrige o aviso falso de "dias fora" da importada), tela nova com um cartão herói "Hoje" (9 estados, baú animado, motion-reduce), "Rumo a" (pacote de figurinha, próximo nível com prêmio real, bônus do ciclo), "Amanhã" com gancho, "N resgataram hoje", calendário leve; 6 fatias sem migration; 12 ideias para depois; 4 perguntas |
 | [plano-loja-coins.md](plano-loja-coins.md) | **Plano (temporário, 2026-12-08): AP Coins e Loja de perfil.** Saldo de AP visível com Check-in/Figurinhas (fatia 0); catálogo de cores e emblemas no banco (migration 035, com o seed do antigo) e molduras em `profile_frames`; comprar pela porta única (`loja:<user>:<pedido>`) e equipar 1 moldura, 1 cor, 1 emblema e até 3 especiais; tela `/loja` com "Seu visual" e provador; visual no perfil, comentários e cartão da conta; painel Molduras e Emblemas; avatar (roupas do boneco) depois; fatias 0 a 8; 6 perguntas |
+| [plano-loja-personalizacao.md](plano-loja-personalizacao.md) | **Plano (temporário, 2026-12-08): Loja de personalização.** ~20 recursos de perfil e conta (título, capa, efeito do nome, estilo do comentário, forma e aura do avatar, cor de destaque, fundo, modelos de perfil, efeito de visita, fonte da bio, status do dia, favoritos extras, pílula, ícone da curtida, assinatura moderada, cor do site, cartão para compartilhar), **cada um um sistema `p-*` com "Para mim"/"Para todos" em `/admin/sistemas`, nascendo desligado** (desligar esconde, não apaga); posse e equipado genéricos (`user_cosmetics`, `user_slots`), Loja em áreas, mais cores/degradês/emblemas, promoção de lançamento; fatias 0 a 22, migrations 037+; 12 perguntas |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
@@ -100,6 +101,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 3 | **Economia, etapa 2:** check-in `/check-in`, abrir pacotes e coleção, notificações, painel Custos, Figurinhas e Níveis ([plano](plano-economia-etapa2.md)) | ⏳ plano pronto em 2026-12-06: fatias 0 a 11, migrations 029–030; 6 perguntas (nenhuma bloqueia) |
 | 3 | **Check-in v2**: congelado até o 1º resgate, tela nova com herói "Hoje", "Rumo a" e baú animado ([plano](plano-checkin-v2.md)) | ✅ fatias 1 a 6 feitas em 2026-12-08 (regras, dados, peças, tela nova, faixa do perfil), sem migration; falta conferir no navegador e a meta semanal (I1) depois de 2 semanas no ar |
 | 3 | **AP Coins e Loja de perfil** (molduras, cores do nome, emblemas; avatar depois), painel Molduras e Emblemas ([plano](plano-loja-coins.md)) | 🟡 fatias 0 a 5 feitas em 2026-12-08 (AP Coins visíveis, migration 035, servidor, peças, tela /loja, visual no perfil e comentários); faltam conferir as molduras importadas na produção, ver a tela no navegador, fatia 6 (painel) e 7 (abrir "Para mim"); Loja segue DESLIGADA (dono: Coins e Loja primeiro, Figurinhas por último); fatias 0 a 8, migration 035; 6 perguntas (nenhuma bloqueia as fatias 0 a 3) |
+| 3 | **Loja de personalização** (~20 recursos, cada um com interruptor próprio em `/admin/sistemas`) ([plano](plano-loja-personalizacao.md)) | ⏳ plano pronto em 2026-12-08 (dono aprovou todas as ideias); fatias 0 a 22, começar pela 0 (interruptores) e 1 (mais cores/emblemas); 12 perguntas, nenhuma bloqueia as fatias 0 a 9 |
 | 3 | Economia, etapa 3: missões, Premium, Rubis (Mercado Pago), Receita | 💤 |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
@@ -151,6 +153,14 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   dono; modo continua `desligado`. Falta: ligar `publicar` na virada.
 
 ## Próximos passos
+
+- **LOJA DE PERSONALIZAÇÃO (planejado em 2026-12-08): [plano-loja-personalizacao.md](plano-loja-personalizacao.md).** Uma fatia por commit
+  (typecheck, testes de `C:\`, build antes do push): **0** interruptores `p-*` no grupo "Personalização" + filtro do visual (migration 037) →
+  **1** mais cores, degradês e emblemas (038) → **2** base (`user_cosmetics`, `user_slots`, 039) e Loja em áreas → **3** forma do avatar →
+  **4** cor de destaque → **5** efeito de visita → **6** cartão para compartilhar → **7** painel dos itens → **8** títulos → **9** estilo do
+  comentário → **10** capas → **11** efeito do nome → **12** aura → **13** pílula → **14** ícone da curtida → **15** fundo → **16** fonte da bio →
+  **17** status → **18** favoritos extras → **19** modelos de perfil → **20** promoção de lançamento → **21** assinatura → **22** cor do site.
+  Cada recurso termina DESLIGADO; o dono liga "Para mim" para testar.
 
 - **Loja:** quando os Rubis voltarem, atualizar a Loja para mostrar e vender os itens em Rubis (degradês, emblemas animados, molduras); hoje ficam ocultos (decisão de 2026-12-08, ver plano-loja-coins.md).
 
@@ -525,6 +535,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Loja de personalização ([plano-loja-personalizacao.md](plano-loja-personalizacao.md), 2026-12-08):** responder, se quiser, as 12 perguntas
+  do fim do plano (a mais importante: o que fazer com quem comprou um recurso que for removido de vez; recomendado reembolso integral em AP).
+  Sem resposta, valem as recomendadas. Itens em Rubis seguem fora da Loja (decisão de 2026-12-08). A cada fatia: ligar o recurso "Para mim" em
+  `/admin/sistemas` → Personalização, testar e decidir se fica, muda ou sai.
 
 - **Loja de perfil ([plano-loja-coins.md](plano-loja-coins.md), 2026-12-08):** responder, se quiser, as 6 perguntas do fim do plano (preços do
   antigo mantidos; itens de Rubis fora por enquanto; desconto Premium mantido; visual dos importados só quando a Loja abrir; "Avatar" = roupas do

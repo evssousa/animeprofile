@@ -1,5 +1,6 @@
 // Leitura pública dos comentários de uma matéria. O autor vem AO VIVO da conta e do perfil (nome, foto, @ e nível atuais; "Conta excluída"
 // quando a conta foi anonimizada); a cópia em post_authors só serve de reserva para quem não foi importado. Nunca sai author_id, ip nem e-mail.
+import { filtrarVisual, type Recurso } from "~/lib/loja/recursos";
 import { lerAbertura } from "../auth/abertura.server";
 import { hasDatabase, iso, query } from "../db.server";
 import { sistemasPublicos } from "../sistemas/sistemas.server";
@@ -52,8 +53,8 @@ function comVisualDe(a: AutorExibido, v?: VisualConta): AutorExibido {
 
 export const estadoDe = (r: { deleted_at: string | null; hidden_at: string | null }): EstadoComentario => (r.deleted_at ? "apagado" : r.hidden_at ? "oculto" : "ok");
 
-/** `comVisual`: junta cor e emblemas da Loja ao autor (quem chama decide com `sistemaAbertoPara(request, "loja")`). */
-export async function comentariosDaMateria(postId: string, comVisual = false): Promise<ListaComentarios> {
+/** `abertos`: recursos da Loja que quem pede enxerga (`recursosAbertos(request)`); vazio = sem visual nos autores. */
+export async function comentariosDaMateria(postId: string, abertos: ReadonlySet<Recurso> = new Set()): Promise<ListaComentarios> {
   if (!hasDatabase()) return { total: 0, raizes: [] };
   const [rows, perfilPublico] = await Promise.all([
     query<Linha>(
@@ -64,7 +65,8 @@ export async function comentariosDaMateria(postId: string, comVisual = false): P
     ),
     regraPerfilPublico(),
   ]);
-  const visuais = comVisual ? await visuaisDe(rows.filter((r) => estadoDe(r) === "ok" && r.author_id && r.status === "ativo").map((r) => r.author_id!)).catch(() => ({})) as Record<string, VisualConta> : {};
+  const visuais = abertos.size ? await visuaisDe(rows.filter((r) => estadoDe(r) === "ok" && r.author_id && r.status === "ativo").map((r) => r.author_id!)).catch(() => ({})) as Record<string, VisualConta> : {};
+  for (const id of Object.keys(visuais)) visuais[id] = filtrarVisual(visuais[id], abertos);
   const itens: ComentarioItem[] = rows.map((r) => {
     const estado = estadoDe(r);
     return {

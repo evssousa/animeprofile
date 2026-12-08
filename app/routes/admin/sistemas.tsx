@@ -42,12 +42,17 @@ export default function Sistemas({ loaderData: d }: Route.ComponentProps) {
   const acao = useActionData<typeof action>();
   const avisos = avisosDependencia(d.estados);
   const n = { ar: 0, voce: 0, off: 0 };
+  // Os recursos de personalização (grupo próprio, ~21 linhas) ficam fora dos números do topo: têm o resumo no próprio grupo.
   for (const id of SISTEMA_IDS) {
+    if (sistemaPorId(id).grupo === "Personalização") continue;
     const e = d.estados[id];
     if (e.todos) n.ar++;
     else if (e.admin) n.voce++;
     else n.off++;
   }
+  const pers = SISTEMAS.filter((s) => s.grupo === "Personalização");
+  const persTodos = pers.filter((s) => d.estados[s.id].todos).length;
+  const persVoce = pers.filter((s) => !d.estados[s.id].todos && d.estados[s.id].admin).length;
   return (
     <div className="space-y-5">
       <Cabecalho titulo="Sistemas" desc="Ligue cada parte do site primeiro só para você, para ver enquanto desenvolve, e depois para todos." />
@@ -75,15 +80,26 @@ export default function Sistemas({ loaderData: d }: Route.ComponentProps) {
         <p className="mt-3 text-[0.8rem] text-night-ink/70">Para mim: só você vê, com o selo Prévia. Para todos: visitantes e contas. A mudança chega aos visitantes em até 3 minutos (cache).</p>
       </section>
 
-      {GRUPOS_SISTEMA.map((g) => (
-        <Cartao key={g} titulo={g}>
-          <div className="divide-y divide-line">
-            {SISTEMAS.filter((s) => s.grupo === g).map((s) => (
-              <LinhaSistema key={s.id} sistema={s} estado={d.estados[s.id]} mudou={d.quando[s.id]} avisos={avisos[s.id] ?? []} login={d.login} />
-            ))}
-          </div>
-        </Cartao>
-      ))}
+      {GRUPOS_SISTEMA.map((g) => {
+        const linhas = SISTEMAS.filter((s) => s.grupo === g).map((s) => (
+          <LinhaSistema key={s.id} sistema={s} estado={d.estados[s.id]} mudou={d.quando[s.id]} avisos={avisos[s.id] ?? []} login={d.login} />
+        ));
+        if (g !== "Personalização") return (
+          <Cartao key={g} titulo={g}>
+            <div className="divide-y divide-line">{linhas}</div>
+          </Cartao>
+        );
+        return (
+          <Cartao key={g} titulo={g}>
+            <details open>
+              <summary className="cursor-pointer text-[0.85rem] text-ink-soft">
+                {persTodos} de {pers.length} para todos · {persVoce} só para você. Cada recurso liga e desliga sozinho; desligar só esconde, nada é apagado.
+              </summary>
+              <div className="mt-2 divide-y divide-line">{linhas}</div>
+            </details>
+          </Cartao>
+        );
+      })}
 
       <Cartao titulo="Últimas mudanças" icone={History}>
         <Tabela

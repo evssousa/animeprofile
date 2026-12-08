@@ -7,7 +7,8 @@ import { hash16 } from "~/server/auth/senha.server";
 import { apagar, comentar, curtir, editar, estadoDoLeitor, reportar, type Falha } from "~/server/comentarios/escrita.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
 import { clientIp } from "~/server/http.server";
-import { exigirSistemaApi, sistemaAbertoPara } from "~/server/sistemas/sistemas.server";
+import { recursosAbertos } from "~/server/loja/recursos.server";
+import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const json = (o: unknown, status = 200) => Response.json(o, { status, headers: { "Cache-Control": "no-store" } });
 const falha = (f: Falha) => json({ ok: false, erro: f.erro, ...(f.motivo ? { motivo: f.motivo } : {}) }, f.codigo);
@@ -18,7 +19,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const u = await exigirUsuario(request);
   const post = id.safeParse(new URL(request.url).searchParams.get("post"));
   if (!post.success) return json({ ok: false, erro: "Matéria inválida." }, 400);
-  const [lista, eu] = await Promise.all([comentariosDaMateria(post.data, await sistemaAbertoPara(request, "loja")), estadoDoLeitor(u.userId, post.data)]);
+  const [lista, eu] = await Promise.all([comentariosDaMateria(post.data, await recursosAbertos(request)), estadoDoLeitor(u.userId, post.data)]);
   return json({ ok: true, lista, eu });
 }
 

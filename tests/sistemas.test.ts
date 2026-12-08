@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { RECURSOS } from "~/lib/loja/recursos";
 import { BOTTOM_NAV, FOOTER_LINKS, HEADER_ACOES, MENU_ATALHOS, NAV, USER_MENU_ITENS } from "~/lib/nav";
 import {
   SISTEMAS,
@@ -16,10 +17,26 @@ import {
 } from "~/lib/sistemas";
 
 describe("catálogo", () => {
-  it("17 sistemas com ids únicos, na ordem de SISTEMA_IDS", () => {
-    expect(SISTEMAS).toHaveLength(17);
+  it("38 sistemas (17 do site + 21 de personalização) com ids únicos, na ordem de SISTEMA_IDS", () => {
+    expect(SISTEMAS).toHaveLength(38);
     expect(SISTEMAS.map((s) => s.id)).toEqual([...SISTEMA_IDS]);
-    expect(new Set(SISTEMAS.map((s) => s.id)).size).toBe(17);
+    expect(new Set(SISTEMAS.map((s) => s.id)).size).toBe(38);
+  });
+
+  it("personalização: todo `p-*` tem recurso igual ao id, os novos exigem a Loja, sem rotas; só molduras, cores e emblemas nascem ligados", () => {
+    const pers = SISTEMAS.filter((s) => s.id.startsWith("p-"));
+    expect(pers.map((s) => s.recurso)).toEqual([...RECURSOS]);
+    for (const s of pers) {
+      expect([s.id, s.id]).toEqual([s.id, `p-${s.recurso}`]);
+      expect(s.grupo).toBe("Personalização");
+      const ligado0 = ["moldura", "cor", "emblema"].includes(s.recurso!);
+      if (ligado0) expect(s.requer).toBeUndefined();
+      else expect(s.requer).toContain("loja");
+      expect(s.rotas).toEqual([]);
+      expect(s.arquivos).toEqual([]);
+      const ligado = ["moldura", "cor", "emblema"].includes(s.recurso!);
+      expect([s.id, s.padrao]).toEqual([s.id, ligado ? { admin: true, todos: true } : { admin: false, todos: false }]);
+    }
   });
 
   it("rotas sem sobreposição entre sistemas", () => {
