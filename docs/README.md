@@ -150,7 +150,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **CHECK-IN V2 (feito em 2026-12-08; resta conferir no navegador): [plano-checkin-v2.md](plano-checkin-v2.md).** Uma fatia por commit (typecheck,
+- **CHECK-IN V2 (feito em 2026-12-08; tela no padrão do site, sem ícones; o dono já viu o estado "feito hoje"; falta conferir os outros estados e o celular): [plano-checkin-v2.md](plano-checkin-v2.md).** Uma fatia por commit (typecheck,
   testes de `C:\`, build antes do push): **1** congelamento correto (`faltou` = 0 para conta importada, campo `inicio`) → **2** dados da
   finalidade (`metas`, `amanha`, `hojeBau`, `resgatesHoje`, `ordem`, prévia sem sessão) → **3** peças (`Bau`, `BarraMeta`, `useContagem`,
   animações em `app.css`) → **4** tela nova (`HeroHoje`, `RumoA`, `CicloCalendario`, `ComoFunciona`) → **5** `FaixaDono` e docs → **6** só
