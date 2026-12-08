@@ -6,7 +6,7 @@ import { json, query } from "../db.server";
 export type VisualConta = {
   moldura?: { imagem: string; encaixe: Encaixe };
   cor?: { cor: string; corClara: string | null };
-  emblema?: { icone: string; tom: string | null; nome: string };
+  emblema?: { icone: string; tom: string | null; nome: string; animado?: boolean };
   especiais: { nome: string; imagem: string | null }[];
 };
 
@@ -31,8 +31,8 @@ async function carregar(userId: string): Promise<VisualConta> {
     if (c) v.cor = { cor: c.value, corClara: c.value_light };
   }
   if (eq.n) {
-    const [e] = await query<{ value: string; tint: string | null; label: string }>("SELECT i.value, i.tint, i.label FROM user_nick_emblems u JOIN cosmetic_items i ON i.kind = 'emblema' AND i.id = u.emblem_id WHERE u.user_id = ? AND u.emblem_id = ?", [userId, eq.n]);
-    if (e) v.emblema = { icone: e.value, tom: e.tint, nome: e.label };
+    const [e] = await query<{ value: string; tint: string | null; label: string; category: string }>("SELECT i.value, i.tint, i.label, i.category FROM user_nick_emblems u JOIN cosmetic_items i ON i.kind = 'emblema' AND i.id = u.emblem_id WHERE u.user_id = ? AND u.emblem_id = ?", [userId, eq.n]);
+    if (e) v.emblema = { icone: e.value, tom: e.tint, nome: e.label, animado: e.category === "animada" || e.category === "especial" };
   }
   const lista = [...new Set([eq.um, ...json<string[]>(eq.ids, [])].filter((x): x is string => Boolean(x)))];
   if (lista.length) {

@@ -19,8 +19,25 @@ export type ItemLoja = {
   ativo: boolean;
   de?: string | null;
   ate?: string | null;
-  visual: { imagem?: string; encaixe?: { scale: number; x: number; y: number; rot: number }; cor?: string; corClara?: string | null; icone?: string; tom?: string };
+  visual: { imagem?: string; encaixe?: { scale: number; x: number; y: number; rot: number }; cor?: string; corClara?: string | null; icone?: string; tom?: string; animado?: boolean };
 };
+
+/** Grupos da vitrine, os mesmos três em toda aba: simples, o "de destaque" (animadas / coloridas / animados) e de recompensa. */
+export type Grupo = "simples" | "destaque" | "recompensa";
+export const GRUPOS: Grupo[] = ["simples", "destaque", "recompensa"];
+export const ROTULO_GRUPO: Record<TipoLoja, Record<Grupo, string>> = {
+  moldura: { simples: "Simples", destaque: "Animadas", recompensa: "De recompensa" },
+  cor: { simples: "Simples", destaque: "Coloridas", recompensa: "De recompensa" },
+  emblema: { simples: "Simples", destaque: "Animados", recompensa: "De recompensa" },
+};
+
+/** Recompensa: vem de nível ou de evento. Destaque: moldura animada (categoria ou GIF/APNG), cor em degradê, emblema animado. */
+export function grupoDe(i: Pick<ItemLoja, "tipo" | "categoria" | "nivel" | "visual">): Grupo {
+  if (i.nivel != null || i.categoria === "evento") return "recompensa";
+  if (i.tipo === "moldura") return i.categoria === "animada" || /\.(gif|apng)(\?|$)/i.test(i.visual.imagem ?? "") ? "destaque" : "simples";
+  if (i.tipo === "cor") return i.categoria === "especial" || i.visual.cor?.startsWith("linear-gradient") ? "destaque" : "simples";
+  return i.categoria === "animada" || i.categoria === "especial" ? "destaque" : "simples";
+}
 
 export type EstadoItem = "em_uso" | "tem" | "nivel_bloqueado" | "nivel_alcancado" | "entrar" | "cabe" | "falta" | "fora";
 

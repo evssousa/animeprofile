@@ -22,8 +22,8 @@ function Previa({ item, avatar, nome }: { item: ItemLoja; avatar?: string | null
   }
   return (
     <span className="flex flex-col items-center gap-2">
-      <EmblemaNick icone={item.visual.icone ?? ""} tom={item.visual.tom} nome={item.nome} tamanho={28} />
-      <NomeVisual nome={nome} visual={{ emblema: { icone: item.visual.icone ?? "", tom: item.visual.tom ?? null, nome: item.nome } }} className="text-xs font-bold" tamanhoEmblema={12} />
+      <EmblemaNick icone={item.visual.icone ?? ""} tom={item.visual.tom} nome={item.nome} tamanho={28} animado={item.visual.animado} />
+      <NomeVisual nome={nome} visual={{ emblema: { icone: item.visual.icone ?? "", tom: item.visual.tom ?? null, nome: item.nome, animado: item.visual.animado } }} className="text-xs font-bold" tamanhoEmblema={12} />
     </span>
   );
 }

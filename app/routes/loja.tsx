@@ -10,11 +10,11 @@ import { recarregarViewer, useSistemas, useViewer } from "~/components/layout/Us
 import { CartaoItem } from "~/components/loja/CartaoItem";
 import { ConfirmarCompra } from "~/components/loja/ConfirmarCompra";
 import { EmblemasEspeciais } from "~/components/loja/EmblemasEspeciais";
-import { FiltrosLoja, type Ver } from "~/components/loja/FiltrosLoja";
+import { FiltrosLoja, type FiltroGrupo, type Ver } from "~/components/loja/FiltrosLoja";
 import { PainelVisual } from "~/components/loja/PainelVisual";
 import { PLURAL_TIPO, chave, montarVisual, nf, type LinhaItem, type Resposta } from "~/components/loja/tipos";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
-import { estadoItem, precoFinal, type ItemLoja, type TipoLoja } from "~/lib/loja/regras";
+import { GRUPOS, ROTULO_GRUPO, estadoItem, grupoDe, precoFinal, type ItemLoja, type TipoLoja } from "~/lib/loja/regras";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { ErroEconomia, SaldoInsuficiente } from "~/server/economia/carteira.server";
 import { lerConfig } from "~/server/economia/config.server";
@@ -35,9 +35,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const aba = URL_ABA[url.searchParams.get("aba") ?? ""] ?? "moldura";
   const v = url.searchParams.get("ver");
   const ver: Ver = v === "cabe" || v === "meus" ? v : "tudo";
+  const g = url.searchParams.get("grupo");
+  const grupo: FiltroGrupo = g === "simples" || g === "destaque" || g === "recompensa" ? g : "todos";
   const u = await obterUsuarioLogado(request);
   const [catalogo, estado, cfg] = await Promise.all([catalogoLoja(), u ? estadoLoja(u.userId) : null, lerConfig()]);
-  return { catalogo, estado, aba, ver, maxEspeciais: cfg["loja.max_emblemas_especiais"], agora: Date.now() };
+  return { catalogo, estado, aba, ver, grupo, maxEspeciais: cfg["loja.max_emblemas_especiais"], agora: Date.now() };
 }
 
 const Pedido = z.discriminatedUnion("intent", [
@@ -70,7 +72,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Loja({ loaderData }: Route.ComponentProps) {
-  const { catalogo, aba, ver, maxEspeciais } = loaderData;
+  const { catalogo, aba, ver, grupo, maxEspeciais } = loaderData;
   const fetcher = useFetcher<Resposta>();
   const resp = fetcher.data;
   const estado = resp?.estado ?? loaderData.estado;
@@ -107,11 +109,16 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
   };
   const todas = useMemo(() => catalogo.map(linhaDe), [catalogo, estado]); // eslint-disable-line react-hooks/exhaustive-deps
   const daAba = todas.filter((l) => l.item.tipo === aba);
-  const lista = daAba.filter((l) => {
+  const pelaVisao = daAba.filter((l) => {
     if (ver === "meus") return l.estado === "tem" || l.estado === "em_uso";
     if (ver === "cabe") return l.estado === "cabe";
     return l.estado !== "fora";
   });
+  const lista = grupo === "todos" ? pelaVisao : pelaVisao.filter((l) => grupoDe(l.item) === grupo);
+  const grupos = [
+    { valor: "todos" as FiltroGrupo, rotulo: "Todos", n: pelaVisao.length },
+    ...GRUPOS.map((g) => ({ valor: g as FiltroGrupo, rotulo: ROTULO_GRUPO[aba][g], n: pelaVisao.filter((l) => grupoDe(l.item) === g).length })),
+  ];
   const meus = daAba.filter((l) => l.estado === "tem" || l.estado === "em_uso").length;
   const prova = provaId ? (todas.find((l) => chave(l.item) === provaId) ?? null) : null;
   const visual = estado ? montarVisual(catalogo, estado.equipado, estado.especiais, prova?.item ?? null) : montarVisual(catalogo, { moldura: null, cor: null, emblema: null, especiais: [] }, [], prova?.item ?? null);
@@ -126,7 +133,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
   }
   const enviandoCompra = ocupado && fetcher.formData?.get("intent") === "comprar";
   const respostaCompra = resp && resp.intent !== "equipar" && !resp.ok ? resp : undefined;
-  const resumo = `${daAba.filter((l) => l.estado !== "fora").length} ${PLURAL_TIPO[aba]}${logado ? ` · você tem ${meus}` : ""}`;
+  const resumo = `${lista.length} ${PLURAL_TIPO[aba]}${logado ? ` · você tem ${meus}` : ""}`;
   const vazio =
     ver === "meus" ? "Você ainda não tem itens aqui. Prove um item tocando na prévia." : ver === "cabe" ? "Nada cabe no seu saldo agora. O check-in paga AP Coins todo dia." : "Novidades em breve.";
 
@@ -161,7 +168,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
           <div className="min-w-0 lg:order-1">
             <Abas itens={ABAS.map(([t, r]) => ({ to: `?aba=${NOME_ABA[t]}&ver=${ver}`, rotulo: r }))} ativo={`?aba=${NOME_ABA[aba]}&ver=${ver}`} />
             <div className="mt-4">
-              <FiltrosLoja aba={NOME_ABA[aba]} ver={ver} resumo={resumo} logado={logado} />
+              <FiltrosLoja aba={NOME_ABA[aba]} ver={ver} grupo={grupo} grupos={grupos} resumo={resumo} logado={logado} />
             </div>
             {aviso && (
               <p role="status" className="mt-4 text-sm text-ok">

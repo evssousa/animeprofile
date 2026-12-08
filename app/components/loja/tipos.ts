@@ -19,7 +19,7 @@ export function montarVisual(catalogo: ItemLoja[], eq: EstadoLoja["equipado"], e
   return {
     moldura: moldura?.visual.imagem && moldura.visual.encaixe ? { imagem: moldura.visual.imagem, encaixe: moldura.visual.encaixe } : undefined,
     cor: cor?.visual.cor ? { cor: cor.visual.cor, corClara: cor.visual.corClara ?? null } : undefined,
-    emblema: emblema?.visual.icone ? { icone: emblema.visual.icone, tom: emblema.visual.tom ?? null, nome: emblema.nome } : undefined,
+    emblema: emblema?.visual.icone ? { icone: emblema.visual.icone, tom: emblema.visual.tom ?? null, nome: emblema.nome, animado: emblema.visual.animado } : undefined,
     especiais: especiais.filter((e) => eq.especiais.includes(e.id)).map((e) => ({ nome: e.nome, imagem: e.imagem })),
   };
 }

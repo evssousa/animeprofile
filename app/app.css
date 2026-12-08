@@ -367,6 +367,21 @@
     transform: none;
   }
 }
+/* Loja: emblema animado (pulso suave com brilho na cor do ícone). */
+@keyframes ap-emblema {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 8px 1px rgb(255 255 255 / 0.35);
+  }
+}
+.ap-emblema-animado {
+  animation: ap-emblema 2.4s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

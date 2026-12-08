@@ -36,7 +36,7 @@ function deCosmetico(c: Cosmetico): ItemLoja {
     tipo: c.kind, id: c.id, nome: c.label, categoria: categoria(c.category),
     sub: c.kind === "cor" ? (c.value.startsWith("linear-gradient") ? "Degradê" : "Cor sólida") : "Ao lado do seu nome",
     preco: Number(c.price), promo: promo(c.promo_price, c.promo_until), moeda: moeda(c.currency), nivel: c.level_required, ativo: Boolean(c.active),
-    visual: c.kind === "cor" ? { cor: c.value, corClara: c.value_light } : { icone: c.value, tom: c.tint ?? undefined },
+    visual: c.kind === "cor" ? { cor: c.value, corClara: c.value_light } : { icone: c.value, tom: c.tint ?? undefined, animado: c.category === "animada" || c.category === "especial" },
   };
 }
 

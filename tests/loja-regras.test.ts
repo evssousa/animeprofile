@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Config } from "~/lib/economia/config-chaves";
 import { ICONES_EMBLEMA, estiloCor, estiloMoldura, sobraMoldura } from "~/lib/visual";
-import { aVenda, descontoPremium, estadoItem, precoAtual, precoFinal, type ContextoItem, type ItemLoja } from "~/lib/loja/regras";
+import { aVenda, descontoPremium, estadoItem, grupoDe, precoAtual, precoFinal, type ContextoItem, type ItemLoja } from "~/lib/loja/regras";
 
 const cfg: Config = { "loja.desconto_bronze_pct": 10, "loja.desconto_prata_pct": 25, "loja.desconto_ouro_pct": 50 };
 const agora = new Date("2026-12-10T15:00:00Z");
@@ -75,5 +75,24 @@ describe("visual", () => {
     const sql = readFileSync("db/migrations/035_loja.sql", "utf8");
     expect([...sql.matchAll(/\('(?:cor|emblema)',/g)].length).toBe(34);
     for (const [, v] of sql.matchAll(/\('emblema','[a-z-]+','[^']+','[a-z]+',\d+,'[a-z]+',(?:NULL|\d+),'([a-z]+)'/g)) expect(ICONES_EMBLEMA[v], v).toBeDefined();
+  });
+});
+
+describe("grupos da vitrine", () => {
+  it("cor: sólida é simples, degradê é de destaque, nível ou evento é recompensa", () => {
+    expect(grupoDe(item())).toBe("simples");
+    expect(grupoDe(item({ categoria: "especial", visual: { cor: "linear-gradient(90deg,#000,#fff)" } }))).toBe("destaque");
+    expect(grupoDe(item({ categoria: "evento", nivel: 25 }))).toBe("recompensa");
+  });
+  it("moldura: GIF ou categoria animada é de destaque; nível manda para recompensa", () => {
+    const m = (o: Partial<ItemLoja>) => item({ tipo: "moldura", visual: { imagem: "/media/a.webp" }, ...o });
+    expect(grupoDe(m({}))).toBe("simples");
+    expect(grupoDe(m({ categoria: "animada" }))).toBe("destaque");
+    expect(grupoDe(m({ visual: { imagem: "/media/a.gif" } }))).toBe("destaque");
+    expect(grupoDe(m({ categoria: "animada", nivel: 10 }))).toBe("recompensa");
+  });
+  it("emblema: animado é de destaque", () => {
+    expect(grupoDe(item({ tipo: "emblema", categoria: "animada", visual: { icone: "flame" } }))).toBe("destaque");
+    expect(grupoDe(item({ tipo: "emblema", visual: { icone: "star" } }))).toBe("simples");
   });
 });
