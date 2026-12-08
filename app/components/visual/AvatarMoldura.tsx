@@ -1,0 +1,19 @@
+// Foto redonda do perfil com a moldura por cima (a arte é um PNG com vão no centro). Sem moldura, é só a foto.
+import { estiloMoldura, sobraMoldura } from "~/lib/visual";
+import type { VisualConta } from "~/server/loja/visual.server";
+
+export function AvatarMoldura({ src, nome, tamanho, moldura, className = "", fotoClassName = "" }: { src?: string | null; nome: string; tamanho: number; moldura?: VisualConta["moldura"] | null; className?: string; fotoClassName?: string }) {
+  const sobra = moldura ? sobraMoldura(moldura.encaixe, tamanho) : null;
+  return (
+    <span className={`relative inline-block shrink-0 ${className}`} style={{ width: tamanho, height: tamanho, margin: sobra ? `${sobra.top}px ${sobra.right}px ${sobra.bottom}px ${sobra.left}px` : undefined }}>
+      {src ? (
+        <img src={src} alt={nome} width={tamanho} height={tamanho} className={`size-full rounded-full object-cover ${fotoClassName}`} />
+      ) : (
+        <span aria-label={nome} role="img" className={`grid size-full place-items-center rounded-full bg-brand font-extrabold text-brand-ink ${fotoClassName}`} style={{ fontSize: tamanho * 0.4 }}>
+          {nome.trim().charAt(0).toUpperCase() || "?"}
+        </span>
+      )}
+      {moldura && <img src={moldura.imagem} alt="" aria-hidden loading="lazy" className="pointer-events-none absolute z-10 max-w-none select-none" style={estiloMoldura(moldura.encaixe)} />}
+    </span>
+  );
+}
