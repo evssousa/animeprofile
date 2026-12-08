@@ -152,6 +152,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Loja:** quando os Rubis voltarem, atualizar a Loja para mostrar e vender os itens em Rubis (degradês, emblemas animados, molduras); hoje ficam ocultos (decisão de 2026-12-08, ver plano-loja-coins.md).
+
 - **AP COINS E LOJA (planejado em 2026-12-08; ordem do dono: Coins e Loja primeiro, Figurinhas por último): [plano-loja-coins.md](plano-loja-coins.md).**
   Uma fatia por commit (typecheck, testes de `C:\`, build antes do push): **0** saldo de AP visível com Check-in/Figurinhas (sem migration) →
   **1** conferir o catálogo na produção + migration 035 (`cosmetic_items` + chaves `loja.*`) + regras puras → **2** servidor (comprar pela porta

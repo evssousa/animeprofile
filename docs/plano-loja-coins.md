@@ -554,3 +554,7 @@ Cada aba tem três grupos, sem aba "Todos": abre em Simples (filtro `?grupo=simp
 - **Emblemas:** Simples · Animados (categoria `animada`, pulso em CSS; respeita "reduzir movimento") · De recompensa.
 Regra em `grupoDe()` (`app/lib/loja/regras.ts`). Migration 036 renomeia a categoria dos emblemas `especial` para `animada`.
 Hoje os emblemas animados são os que só se compram em Rubis (fora de venda); para vender em AP Coins falta decidir preço/moeda.
+
+## Decisão (2026-12-08): itens em Rubis ficam fora da Loja até os Rubis voltarem
+O dono decidiu deixar como está: a vitrine vende só em AP Coins; cores em degradê, emblemas animados e molduras em Rubis aparecem só para quem já os tem.
+**Quando os Rubis voltarem:** atualizar a Loja (mostrar esses itens com preço em Rubis e compra por Rubis; ver opções 1 e 2 da conversa). Os grupos Coloridas/Animados já existem e passam a se encher sozinhos.
