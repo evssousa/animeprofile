@@ -879,3 +879,10 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 ## 2026-12-07 — Home no formato do antigo (fatia 5)
 - Destaque virou grade (1 grande + 2 menores, sem carrossel); Top 10 da semana saiu da home (D14); "Top 3 do mês" (`podioDoMes`, só contas liberadas, XP do mês) divide a linha com "Animes no ar hoje" e some com menos de 3 contas.
 - Coleção e Otaku TV deixaram de ser painéis escuros: cartões do tema. "Últimos comentários" fica para quando os comentários voltarem.
+
+## 2026-12-08: comentários das matérias
+
+- Só texto (links aparecem, mas não são clicáveis); editar até 15 minutos, com "editado"; apagar deixa "Comentário apagado" se houver respostas.
+- 3 denúncias de contas diferentes ocultam sozinho até a equipe revisar; moderação só do admin (moderadores ficam para depois).
+- Aviso no sino ao receber resposta, sem enxurrada (um não lido por conversa); menções com @ não avisam.
+- Abertura: "Para mim" primeiro; "Para todos" junto com o login em "Todos". Visitas ao perfil passam para a migration 035.

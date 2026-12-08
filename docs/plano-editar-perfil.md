@@ -3,7 +3,7 @@
 Plano temporário, escrito em 2026-12-07 pelo planejador, a pedido do dono. Vem depois do
 [plano-meu-perfil.md](plano-meu-perfil.md) (o `/u/:username` novo) e do
 [plano-sistemas-interruptores.md](plano-sistemas-interruptores.md) (campos de sistema fechado não aparecem).
-Migrations novas: **032** (perfil) e **033** (conta: troca de e-mail e exclusão). A 034 (visitas) só se o dono aprovar.
+Migrations novas: **032** (perfil) e **033** (conta: troca de e-mail e exclusão). A 034 foi usada pelos comentários das matérias; as visitas ao perfil ficam com o próximo número livre (035), só se o dono aprovar.
 
 ## Objetivo
 
@@ -409,7 +409,7 @@ ALTER TABLE users
   ADD KEY users_deletion_due (deletion_due_at);
 ```
 
-**034 — visitas** (só se a pergunta 4 for "sim"; fora das fatias de agora): `profile_visits (visitor_id, visited_id, day
+**035 — visitas** (era 034; a 034 virou os comentários) (só se a pergunta 4 for "sim"; fora das fatias de agora): `profile_visits (visitor_id, visited_id, day
 DATE, last_at DATETIME(3), PRIMARY KEY (visitor_id, visited_id, day))` com FKs `ON DELETE CASCADE`. Bloqueios
 (`user_blocks`) entram com o Social.
 

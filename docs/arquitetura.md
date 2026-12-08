@@ -179,6 +179,13 @@ Tarefas previstas, vindas do site antigo, sem as dos recursos que saem:
   [enderecos.md](enderecos.md).
 - **Português, sem `/en`:** as páginas `/en/...` levam para a versão em português com redirecionamento permanente.
 
+## Comentários das matérias
+
+- A matéria continua com HTML público igual para todos (cache de 60 s na CDN): a lista de comentários vem pronta do servidor, só leitura.
+- Quem está logado recebe a lista fresca e o estado dele (curtidas, o que pode editar, o que já reportou) por `/api/comentarios`, que nunca é
+  guardada em cache, e o navegador desenha o campo de comentar, curtir, responder, editar, apagar e reportar.
+- Atrás do sistema "Comentários" (desligado, "Para mim" ou "Para todos"); a moderação fica em `/admin/comentarios`.
+
 ## Cache e velocidade
 
 - **Páginas públicas (home, matérias, perfis):** cache curto em memória no servidor, de 60 s, para quem não está
