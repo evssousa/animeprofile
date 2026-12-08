@@ -131,7 +131,7 @@ export const USER_MENU: UserMenuBloco[] = [
     itens: [
       { label: "Loja", to: "/loja", icon: ShoppingBag, sistema: "loja" },
       { label: "Premium", to: "/premium", icon: Crown, sistema: "premium" },
-      { label: "Pagamentos", to: "/pagamentos", icon: Receipt, sistema: "loja" },
+      { label: "Pagamentos", to: "/pagamentos", icon: Receipt, sistema: "premium" },
       { label: "Indicações", to: "/indicacoes", icon: Gift, sistema: "indicacoes" },
     ],
   },
