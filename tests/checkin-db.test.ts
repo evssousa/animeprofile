@@ -111,9 +111,49 @@ describe("check-in", () => {
   });
 
   it("quem parou antes do corte da importação não perde a sequência", async () => {
-    const u = await conta({ streak_days: 20, last_check_in: "2026-11-10" });
+    const u = await conta({ streak_days: 20, last_check_in: "2026-11-15" });
+    const est = await estadoCheckin(u, dia(10));
+    expect(est).toMatchObject({ inicio: "guardada", faltou: 0, sequencia: 20, diaCiclo: 21 });
+    expect(est.saves.perderia).toBe(false);
     const r = await fazerCheckin(u, dia(10), SEM_BAU);
     expect(r.resultado).toMatchObject({ sequencia: 21, perdeu: false, savesUsados: 0 });
+  });
+
+  it("conta nova: início 'nova', sem dias fora, dia 1; sequência antiga já quebrada antes do corte também recomeça sem perder saves", async () => {
+    const nova = await conta();
+    expect(await estadoCheckin(nova, dia(10))).toMatchObject({ inicio: "nova", faltou: 0, sequencia: 0, diaCiclo: 1 });
+    const quebrada = await conta({ streak_days: 20, last_check_in: "2026-10-01", streak_saves: 1 });
+    expect(await estadoCheckin(quebrada, dia(10))).toMatchObject({ inicio: "nova", faltou: 0, sequencia: 0, diaCiclo: 1 });
+    const r = await fazerCheckin(quebrada, dia(10), SEM_BAU);
+    expect(r.resultado).toMatchObject({ sequencia: 1, perdeu: false, savesUsados: 0 });
+    expect(await carteira(quebrada)).toMatchObject({ streak_saves: 1 });
+  });
+
+  it("metas e ganchos: amanhã, marco, baú de hoje, ordem do dia e saves que salvam", async () => {
+    const u = await conta({ streak_days: 28, last_check_in: "2026-12-09", ap_coins: 100 });
+    const antes = await estadoCheckin(u, dia(10));
+    expect(antes.amanha).toMatchObject({ diaCiclo: 30, coins: 350 });
+    expect(antes.metas.marco).toMatchObject({ dia: 30, faltam: 1 });
+    expect(antes.metas.pacote.alvo).toBe(300);
+    expect(antes.hojeBau).toBeNull();
+    const meio = await conta({ streak_days: 11, last_check_in: "2026-12-09" });
+    expect((await estadoCheckin(meio, dia(10))).metas.marco).toMatchObject({ dia: 30, faltam: 18 });
+    const prata = await conta({ streak_days: 11, last_check_in: "2026-12-09", premium_plan: "prata", premium_until: "2027-01-01 00:00:00.000" });
+    expect((await estadoCheckin(prata, dia(10))).metas.marco).toMatchObject({ dia: 14, save: true, faltam: 2 });
+    const r = await fazerCheckin(u, dia(10), SEM_BAU);
+    expect(r.resultado.ordem).toBeGreaterThanOrEqual(1);
+    const depois = await estadoCheckin(u, dia(10));
+    expect(depois.hojeBau).toMatchObject({ nivel: "bom", xp: 10 });
+    expect(depois.metas.marco).toMatchObject({ dia: 30 });
+    expect(depois.resgatesHoje).toBeGreaterThanOrEqual(1);
+    const outro = await conta();
+    const r2 = await fazerCheckin(outro, dia(10), SEM_BAU);
+    expect(r2.resultado.ordem).toBe(r.resultado.ordem + 1);
+    // faltou 2 dias, tem 1 save, máximo do plano sem Premium é 1: não dá para salvar; com Prata (máx. 2) falta 1
+    const prataRisco = await conta({ streak_days: 5, last_check_in: "2026-12-07", streak_saves: 1, premium_plan: "prata", premium_until: "2027-01-01 00:00:00.000" });
+    expect((await estadoCheckin(prataRisco, dia(10))).saves).toMatchObject({ perderia: true, salvavel: 1 });
+    const semPlano = await conta({ streak_days: 5, last_check_in: "2026-12-07", streak_saves: 1 });
+    expect((await estadoCheckin(semPlano, dia(10))).saves).toMatchObject({ perderia: true, salvavel: null });
   });
 
   it("comprar save: sem Rubis falha sem mudar nada; com Rubi compra; no máximo recusa", async () => {

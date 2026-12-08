@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Config } from "~/lib/economia/config-chaves";
-import { calcularSequencia, corteIso, diaCheckin, diaDoCiclo, marcoDoDia, multiplicadorPremium, proximaVirada, recompensaDoDia, sequenciaVisivel, sortearBau } from "~/lib/economia/regras";
+import { calcularSequencia, corteIso, inicioJornada, diaCheckin, diaDoCiclo, marcoDoDia, multiplicadorPremium, proximaVirada, recompensaDoDia, sequenciaVisivel, sortearBau } from "~/lib/economia/regras";
 
 const cfg: Config = {};
 for (const [, k, v] of readFileSync("db/migrations/029_economia.sql", "utf8").matchAll(/\('([a-z0-9_.]+)',\s*(\d+)\)/g)) cfg[k] = Number(v);
@@ -60,8 +60,22 @@ describe("sequência", () => {
     expect(r).toMatchObject({ nova: 1, savesDepois: 0, perdeu: true });
   });
   it("quem parou até o corte da importação continua sem gastar save", () => {
-    const r = calcularSequencia({ ...base, ultimo: "2026-11-10", seq: 20, hoje: "2026-12-10", saves: 1 });
-    expect(r).toMatchObject({ nova: 21, savesUsados: 0, savesDepois: 1 });
+    const r = calcularSequencia({ ...base, ultimo: "2026-11-15", seq: 20, hoje: "2026-12-10", saves: 1 });
+    expect(r).toMatchObject({ nova: 21, savesUsados: 0, savesDepois: 1, faltou: 0, perdeu: false });
+  });
+  it("sequência importada que já tinha quebrado antes do corte recomeça no 1, sem gastar save nem marcar perda", () => {
+    const e = { ...base, ultimo: "2026-10-01", seq: 20, hoje: "2026-12-10", saves: 0 };
+    expect(calcularSequencia(e)).toMatchObject({ nova: 1, savesUsados: 0, savesDepois: 0, perdeu: false, faltou: 0 });
+    expect(sequenciaVisivel(e)).toBe(0);
+    const cobre = { ...e, ultimo: "2026-11-12", saves: 3 }; // faltou 3 dias até o corte, 3 saves cobrem
+    expect(calcularSequencia(cobre)).toMatchObject({ nova: 21, savesDepois: 3 });
+    expect(sequenciaVisivel(cobre)).toBe(20);
+  });
+  it("início da jornada: nova, guardada ou já jogando", () => {
+    expect(inicioJornada({ ...base, ultimo: null, seq: 0, hoje: "2026-12-10" })).toBe("nova");
+    expect(inicioJornada({ ...base, ultimo: "2026-11-16", seq: 5, hoje: "2026-12-10" })).toBe("guardada");
+    expect(inicioJornada({ ...base, ultimo: "2026-10-01", seq: 5, hoje: "2026-12-10" })).toBe("nova");
+    expect(inicioJornada({ ...base, ultimo: "2026-12-07", seq: 5, hoje: "2026-12-10" })).toBeNull();
   });
   it("passou de 365 volta a 1", () => {
     expect(calcularSequencia({ ...base, ultimo: "2026-12-09", seq: 365, hoje: "2026-12-10" }).nova).toBe(1);

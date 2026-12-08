@@ -72,17 +72,31 @@ export type EntradaSequencia = {
   maxSeq: number;
 };
 
-/** O que acontece com a sequência ao resgatar hoje. */
+/** Sequência importada do site antigo ainda viva no corte (os dias parados até o corte cabem nos saves)? Quem já tinha quebrado recomeça no dia 1. */
+function guardadaViva(e: EntradaSequencia): boolean {
+  return Boolean(e.ultimo) && e.ultimo! <= e.corte && e.seq > 0 && diasEntre(e.ultimo!, e.corte) - 1 <= e.saves + e.comprados;
+}
+
+/** "nova" = nunca resgatou (ou a sequência antiga já tinha quebrado antes do corte); "guardada" = sequência importada ainda viva, sem resgate no site novo; null = já joga aqui. */
+export function inicioJornada(e: EntradaSequencia): "nova" | "guardada" | null {
+  if (!e.ultimo) return "nova";
+  if (e.ultimo > e.corte) return null;
+  return guardadaViva(e) ? "guardada" : "nova";
+}
+
+/** O que acontece com a sequência ao resgatar hoje. Até o 1º resgate no site novo nada corre: dias fora não contam, saves não gastam. */
 export function calcularSequencia(e: EntradaSequencia) {
   let nova: number;
   let savesDepois = e.saves;
   let compradosDepois = e.comprados;
   let savesUsados = 0;
   let perdeu = false;
+  let faltou = 0;
   if (!e.ultimo) nova = 1;
+  else if (e.ultimo <= e.corte) nova = guardadaViva(e) ? e.seq + 1 : 1;
   else {
-    const faltou = diasEntre(e.ultimo, e.hoje) - 1;
-    if (faltou <= 0 || e.ultimo <= e.corte) nova = e.seq + 1;
+    faltou = Math.max(0, diasEntre(e.ultimo, e.hoje) - 1);
+    if (faltou <= 0) nova = e.seq + 1;
     else if (e.saves + e.comprados >= faltou) {
       savesUsados = faltou;
       const gratis = Math.min(faltou, e.saves);
@@ -97,14 +111,15 @@ export function calcularSequencia(e: EntradaSequencia) {
     }
   }
   if (nova > e.maxSeq) nova = 1;
-  return { nova, savesDepois, compradosDepois, savesUsados, perdeu, faltou: e.ultimo ? Math.max(0, diasEntre(e.ultimo, e.hoje) - 1) : 0 };
+  return { nova, savesDepois, compradosDepois, savesUsados, perdeu, faltou };
 }
 
 /** Sequência a mostrar no topo: 0 se já se perdeu e nenhum save cobre. */
 export function sequenciaVisivel(e: EntradaSequencia): number {
   if (!e.ultimo || e.seq <= 0) return 0;
+  if (e.ultimo <= e.corte) return guardadaViva(e) ? e.seq : 0;
   const faltou = diasEntre(e.ultimo, e.hoje) - 1;
-  if (faltou <= 0 || e.ultimo <= e.corte) return e.seq;
+  if (faltou <= 0) return e.seq;
   return e.saves + e.comprados >= faltou ? e.seq : 0;
 }
 
@@ -117,6 +132,29 @@ export function marcoDoDia(diaCiclo: number, seq: number, premium: boolean, cfg:
     ano: seq === 365,
     coinsAno: seq === 365 ? cfg["checkin.marco365_coins"] : 0,
   };
+}
+
+/**
+ * Próximo marco que paga algo, a partir de hoje (se ainda não resgatou) ou de amanhã (se já resgatou).
+ * `faltam` = dias de resgate até lá (0 = é hoje). Dias 7/14/21 só contam com Premium (save); 30 paga AP; 365 seguidos paga AP e emblema.
+ */
+export function proximoMarco(diaCiclo: number, seq: number, premium: boolean, cfg: Config, jaFeito: boolean) {
+  const primeiro = jaFeito ? 1 : 0;
+  for (let k = primeiro; k <= CICLO; k++) {
+    const d = ((diaCiclo - 1 + k) % CICLO) + 1;
+    const s = seq + k;
+    if (s === 365) return { dia: d, faltam: k - primeiro, coins: cfg["checkin.marco365_coins"], save: false, ano: true };
+    if (d === CICLO) return { dia: d, faltam: k - primeiro, coins: cfg["checkin.marco30_coins"], save: false, ano: false };
+    if (premium && [7, 14, 21].includes(d)) return { dia: d, faltam: k - primeiro, coins: 0, save: true, ano: false };
+  }
+  return { dia: CICLO, faltam: 0, coins: cfg["checkin.marco30_coins"], save: false, ano: false };
+}
+
+/** Quantos saves faltam comprar para cobrir `faltou` dias; null se nem no máximo do plano dá (ou nada a comprar). */
+export function savesParaSalvar(faltou: number, tem: number, max: number): number | null {
+  if (faltou <= 0 || faltou > max) return null;
+  const falta = faltou - tem;
+  return falta > 0 ? falta : null;
 }
 
 /** AAAAMMDD (corte da configuração) → AAAA-MM-DD. */

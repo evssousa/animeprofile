@@ -6,7 +6,7 @@ import type { Route } from "./+types/check-in";
 import { CheckinTela } from "~/components/economia/CheckinTela";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
-import { comprarSave, estadoCheckin, fazerCheckin } from "~/server/economia/checkin.server";
+import { comprarSave, estadoCheckin, fazerCheckin, previaCheckin } from "~/server/economia/checkin.server";
 import { sameOrigin } from "~/server/http.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
@@ -15,7 +15,7 @@ export const meta = () => [{ title: "Check-in diário | Anime Profile" }, { name
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "checkin");
   const u = await obterUsuarioLogado(request);
-  if (!u) return { sessao: false as const };
+  if (!u) return { sessao: false as const, previa: await previaCheckin() };
   return { sessao: true as const, estado: await estadoCheckin(u.userId) };
 }
 
