@@ -5,7 +5,6 @@ import {
   BookOpen,
   Bookmark,
   Bug,
-  CalendarCheck,
   CalendarDays,
   Crown,
   Gift,
@@ -97,9 +96,8 @@ export const MENU_ATALHOS: { label: string; to: string; icon: LucideIcon; auth?:
 /** Menus extras do topo (ao lado do logo, a partir de `lg`). O menu principal fica na lateral esquerda. */
 export const HEADER_LINKS: { label: string; to: string; badge?: string; external?: boolean }[] = [];
 
-/** Ações do topo de quem está logado, na ordem do site antigo (Check-in, Mensagens, Notificações). Saldos e nível voltam com a economia. */
-export const HEADER_ACOES: { id: "checkin" | "mensagens" | "notificacoes"; label: string; icon: LucideIcon; to?: string; sistema?: SistemaId }[] = [
-  { id: "checkin", label: "Check-in do dia", icon: CalendarCheck, to: "/check-in", sistema: "checkin" },
+/** Ações do topo de quem está logado, na ordem do site antigo (Mensagens, Notificações). O check-in é o chip do fogo (EconomiaTopo), com a bolinha de resgate pendente. */
+export const HEADER_ACOES: { id: "mensagens" | "notificacoes"; label: string; icon: LucideIcon; to?: string; sistema?: SistemaId }[] = [
   { id: "mensagens", label: "Mensagens", icon: MessageCircle, to: "/mensagens", sistema: "mensagens" },
   { id: "notificacoes", label: "Notificações", icon: Bell },
 ];

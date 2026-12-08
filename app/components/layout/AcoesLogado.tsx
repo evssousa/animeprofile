@@ -152,18 +152,15 @@ function Sino() {
 
 export function AcoesLogado() {
   const { logado } = useMarcador();
-  const v = useViewer();
   const sistema = useSistemas();
-  const checkinPendente = v.fase === "pronto" && v.economia?.checkinDisponivel === true;
   if (!logado) return null;
   return (
     <div className="flex items-center gap-0.5 sm:gap-1">
       {HEADER_ACOES.filter((a) => sistema(a.sistema).visivel).map((a) =>
         a.to ? (
-          <Link key={a.id} to={a.to} aria-label={a.id === "checkin" && checkinPendente ? `${a.label} (disponível)` : a.label} title={a.label} className={`${botao} relative`}>
+          <Link key={a.id} to={a.to} aria-label={a.label} title={a.label} className={`${botao} relative`}>
             <a.icon className="size-5" aria-hidden />
             {sistema(a.sistema).previa && <PontoPrevia />}
-            {a.id === "checkin" && checkinPendente && <span aria-hidden className="absolute top-2 right-2 size-2.5 rounded-full bg-brand ring-2 ring-paper" />}
           </Link>
         ) : (
           <Sino key={a.id} />

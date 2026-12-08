@@ -35,7 +35,7 @@ describe("ações do topo logado", () => {
   it("na ordem do antigo: Check-in, Mensagens, Notificações; nada no HTML público", async () => {
     const { HEADER_ACOES } = await import("~/lib/nav");
     const { AcoesLogado } = await import("~/components/layout/AcoesLogado");
-    expect(HEADER_ACOES.map((a) => a.id)).toEqual(["checkin", "mensagens", "notificacoes"]);
+    expect(HEADER_ACOES.map((a) => a.id)).toEqual(["mensagens", "notificacoes"]);
     const handler = createStaticHandler([{ path: "/", Component: () => <AcoesLogado /> }]);
     const context = await handler.query(new Request("https://animeprofile.com.br/"));
     if (context instanceof Response) throw new Error("redirecionou");
