@@ -3,6 +3,7 @@
 import { lerAbertura } from "../auth/abertura.server";
 import { hasDatabase, iso, query } from "../db.server";
 import { sistemasPublicos } from "../sistemas/sistemas.server";
+import { visuaisDe, type VisualConta } from "../loja/visual.server";
 import { autorExibido, montarArvore, type AutorExibido, type EstadoComentario, type LinhaAutor } from "~/lib/comentarios-regras";
 
 export type ComentarioItem = {
@@ -19,6 +20,7 @@ export type ListaComentarios = { total: number; raizes: (ComentarioItem & { resp
 
 type Linha = LinhaAutor & {
   id: string;
+  author_id: string | null;
   parent_id: string | null;
   content: string;
   created_at: string;
@@ -42,19 +44,27 @@ export async function regraPerfilPublico(): Promise<(l: LinhaAutor & { deletion_
   return (l) => aberto && l.status === "ativo" && !l.deletion_requested_at && (modo !== "lista" || !!l.released_at);
 }
 
+/** Só cor e emblemas (sem moldura). Sem visual equipado, o autor fica como estava. */
+function comVisualDe(a: AutorExibido, v?: VisualConta): AutorExibido {
+  if (!v || (!v.cor && !v.emblema && !v.especiais.length)) return a;
+  return { ...a, visual: { cor: v.cor, emblema: v.emblema, especiais: v.especiais } };
+}
+
 export const estadoDe = (r: { deleted_at: string | null; hidden_at: string | null }): EstadoComentario => (r.deleted_at ? "apagado" : r.hidden_at ? "oculto" : "ok");
 
-export async function comentariosDaMateria(postId: string): Promise<ListaComentarios> {
+/** `comVisual`: junta cor e emblemas da Loja ao autor (quem chama decide com `sistemaAbertoPara(request, "loja")`). */
+export async function comentariosDaMateria(postId: string, comVisual = false): Promise<ListaComentarios> {
   if (!hasDatabase()) return { total: 0, raizes: [] };
   const [rows, perfilPublico] = await Promise.all([
     query<Linha>(
-      `SELECT c.id, c.parent_id, c.content, c.created_at, c.edited_at, c.deleted_at, c.hidden_at, c.likes_count, ${COLUNAS_AUTOR}
+      `SELECT c.id, c.parent_id, c.content, c.created_at, c.edited_at, c.deleted_at, c.hidden_at, c.likes_count, c.author_id, ${COLUNAS_AUTOR}
          FROM post_comments c ${JOINS_AUTOR}
         WHERE c.post_id = ? ORDER BY c.created_at LIMIT 500`,
       [postId],
     ),
     regraPerfilPublico(),
   ]);
+  const visuais = comVisual ? await visuaisDe(rows.filter((r) => estadoDe(r) === "ok" && r.author_id && r.status === "ativo").map((r) => r.author_id!)).catch(() => ({})) as Record<string, VisualConta> : {};
   const itens: ComentarioItem[] = rows.map((r) => {
     const estado = estadoDe(r);
     return {
@@ -65,7 +75,7 @@ export async function comentariosDaMateria(postId: string): Promise<ListaComenta
       editado: !!r.edited_at && estado === "ok",
       curtidas: estado === "ok" ? Number(r.likes_count) : 0,
       estado,
-      autor: estado === "ok" ? autorExibido(r, perfilPublico) : null,
+      autor: estado === "ok" ? comVisualDe(autorExibido(r, perfilPublico), r.author_id ? visuais[r.author_id] : undefined) : null,
     };
   });
   const raizes = montarArvore(itens);

@@ -5,13 +5,16 @@ import { Link } from "react-router";
 import { Crown, Heart } from "lucide-react";
 import { Img } from "~/components/stickers";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
+import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
+import { NomeVisual } from "~/components/visual/NomeVisual";
+import type { VisualConta } from "~/server/loja/visual.server";
 import { BotaoCompartilhar } from "./BotaoCompartilhar";
 
 const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
 const fmt = new Intl.NumberFormat("pt-BR");
 
 /** `figurinhas` e `blog`: false quando o sistema está fechado (some a figurinha favorita e o número correspondente). */
-export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, figurinhas = true, blog = true }: { p: PerfilPublico; totalPosts: number; acoesDono?: ReactNode; sobreCapa?: ReactNode; barraXp?: ReactNode; figurinhas?: boolean; blog?: boolean }) {
+export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, figurinhas = true, blog = true, visual }: { p: PerfilPublico; totalPosts: number; visual?: VisualConta | null; acoesDono?: ReactNode; sobreCapa?: ReactNode; barraXp?: ReactNode; figurinhas?: boolean; blog?: boolean }) {
   const destaque = figurinhas ? p.vitrine[0] : undefined;
   const numeros: { rotulo: string; valor: number; href?: string }[] = [
     { rotulo: "seguidores", valor: p.seguidores },
@@ -38,14 +41,27 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
       </div>
       <div className="relative -mt-14 flex flex-col gap-3 px-4 pb-6 sm:-mt-16 sm:px-6 lg:flex-row lg:items-start lg:gap-6 lg:px-8">
         <div className="relative shrink-0 self-start">
+          {visual?.moldura ? (
+            <>
+              <span className="sm:hidden">
+                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={104} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" />
+              </span>
+              <span className="hidden sm:inline-block">
+                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={128} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" />
+              </span>
+            </>
+          ) : (
           <div className="size-[104px] overflow-hidden rounded-full bg-brand shadow-lg ring-4 ring-surface sm:size-32">
             {p.avatar ? <img src={p.avatar} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-[2.6rem] font-extrabold text-brand-ink">{p.nome[0]?.toUpperCase()}</span>}
           </div>
-          <span className="absolute -right-1 -bottom-1 rounded-full bg-brand px-2.5 py-1 text-[0.75rem] font-bold text-brand-ink shadow-md ring-2 ring-surface">Nv. {p.nivel}</span>
+          )}
+          <span className="absolute -right-1 -bottom-1 z-20 rounded-full bg-brand px-2.5 py-1 text-[0.75rem] font-bold text-brand-ink shadow-md ring-2 ring-surface">Nv. {p.nivel}</span>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 lg:drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
-            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">{p.nome}</h1>
+            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">
+              {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={22} /> : p.nome}
+            </h1>
             {p.premium && (
               <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn lg:drop-shadow-none">
                 <Crown className="size-3.5" aria-hidden /> Premium

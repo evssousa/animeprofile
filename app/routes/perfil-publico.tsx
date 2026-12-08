@@ -13,7 +13,8 @@ import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
 import { perfilPublico } from "~/server/perfil/perfil.server";
-import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { portaoSistema, sistemaAbertoPara } from "~/server/sistemas/sistemas.server";
+import { visuaisDe } from "~/server/loja/visual.server";
 import { PAGINA } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -22,7 +23,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const perfil = hasDatabase() ? await perfilPublico(username) : null;
   if (!perfil) throw data("Perfil não encontrado", { status: 404 });
   const blog = await listBlogPosts({ authorSlug: perfil.username }, 1, 12).catch(() => ({ items: [], total: 0 }));
-  return { perfil, posts: blog.items, totalPosts: blog.total };
+  // Visual da Loja (moldura, cor, emblemas) só quando o sistema Loja alcança quem pede (admin vê na prévia; a resposta dele é private, no-store).
+  const visual = hasDatabase() && (await sistemaAbertoPara(request, "loja")) ? ((await visuaisDe([perfil.id]).catch(() => null))?.[perfil.id] ?? null) : null;
+  return { perfil, posts: blog.items, totalPosts: blog.total, visual };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -40,7 +43,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 type ChaveAba = "visao" | "album" | "blog";
 
 export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
-  const { perfil: p, posts, totalPosts } = loaderData;
+  const { perfil: p, posts, totalPosts, visual } = loaderData;
   const v = useViewer();
   const [comoVisitante, setComoVisitante] = useState(false);
   const [abaEscolhida, setAba] = useState<ChaveAba>("visao");
@@ -65,6 +68,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
     <div className={PAGINA}>
       <CabecalhoPerfil
         p={p}
+        visual={visual}
         totalPosts={totalPosts}
         figurinhas={temFig}
         blog={temBlog}

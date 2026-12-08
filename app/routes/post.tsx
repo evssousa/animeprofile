@@ -16,6 +16,7 @@ import { SITE, absoluteUrl } from "~/lib/site";
 import { isWideImage } from "~/lib/images";
 import { getAnime } from "~/server/anime/anime.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
+import { sistemaAbertoPara } from "~/server/sistemas/sistemas.server";
 import { getPost, relatedPosts, withToc } from "~/server/content/posts.server";
 import { acharAnimePorNomes, type AnimeFull } from "~/server/anime/anime.server";
 import { animeCardHtml, animeParaCard, injetarCardsAnime } from "~/server/anime/card-html.server";
@@ -49,7 +50,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const anime = post.anilistId ? await getAnime(post.anilistId, { remote: false }).catch(() => null) : null;
   const [related, comments, sidebar] = await Promise.all([
     relatedPosts(post, 4),
-    comentariosDaMateria(post.id),
+    comentariosDaMateria(post.id, await sistemaAbertoPara(request, "loja")),
     loadSidebar("materia", { now, type: post.type, excludeId: post.id, anilistId: post.anilistId, anime, toc }),
   ]);
   const labelComentario = <T extends { criadoEm: string }>(c: T) => ({ ...c, ago: timeAgo(c.criadoEm, now) });

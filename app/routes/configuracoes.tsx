@@ -185,7 +185,9 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
   const erroDe = (campo: string) => (r?.intent === "perfil" && !r.ok && r.campo === campo ? r.erro : undefined);
   const hoje = new Date().toISOString().slice(0, 10);
   const contBio = v.bio.length;
-  const figurinhasAbertas = useSistemas()("figurinhas").visivel;
+  const sistemas = useSistemas();
+  const figurinhasAbertas = sistemas("figurinhas").visivel;
+  const lojaAberta = sistemas("loja").visivel;
   return (
     <Form method="post" className="grid gap-6 lg:grid-cols-3">
       <input type="hidden" name="intent" value="perfil" />
@@ -259,6 +261,11 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
                 {p.vitrine.map((f) => <li key={f.id}><Img src={f.thumb} name={f.nome} className="aspect-[3/4] w-full rounded-lg" /></li>)}
               </ul>
             )}
+          </Secao>
+        )}
+        {lojaAberta && (
+          <Secao id="visual" titulo="Visual" descricao="Moldura da foto, cor do nome e emblemas ao lado do nome." icone={Crown} aside={<Link to="/loja?ver=meus" className="text-sm font-semibold text-link hover:underline">Personalizar na Loja</Link>}>
+            <p className="text-sm text-ink-soft">Compre com AP Coins e use na Loja. O visual aparece no seu perfil e nos seus comentários.</p>
           </Secao>
         )}
         <BarraSalvar mudou={mudou} salvando={salvando} salvo={r?.intent === "perfil" && r.ok} erro={r?.intent === "perfil" && !r.ok && r.campo ? "Confira o campo destacado." : null} onDescartar={() => setV(inicial())} />

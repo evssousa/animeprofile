@@ -2,7 +2,7 @@
 // atalhos e a lista "Complete seu perfil". Para visitantes e para quem olha o perfil de outra pessoa, não renderiza nada.
 import { apVisivel, destinoAp } from "~/lib/economia/visibilidade";
 import { Link } from "react-router";
-import { CalendarCheck, Coins, Flame, Gem, Gift, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
+import { CalendarCheck, Coins, Flame, Gem, Gift, Palette, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
 import type { SistemaId } from "~/lib/sistemas";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
@@ -12,6 +12,7 @@ const fmt = new Intl.NumberFormat("pt-BR");
 // `sistema`: o atalho só aparece com o sistema dono dele aberto (Quarto Otaku, Blog, Figurinhas).
 const ATALHOS: { label: string; to: string; icon: typeof Settings2; sistema?: SistemaId }[] = [
   { label: "Editar perfil", to: "/configuracoes", icon: Settings2 },
+  { label: "Personalizar", to: "/loja?ver=meus", icon: Palette, sistema: "loja" },
   { label: "Meu avatar", to: "/quarto/avatar", icon: Shirt, sistema: "quarto" },
   { label: "Meu quarto", to: "/quarto", icon: Sofa, sistema: "quarto" },
   { label: "Meu blog", to: "/blog/dashboard", icon: PenSquare, sistema: "blog" },
