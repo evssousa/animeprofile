@@ -67,13 +67,13 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
           )}
         </div>
         <div className="contents lg:block lg:min-w-0 lg:flex-1">
-          <div className="min-w-0 pt-14 sm:pt-16 lg:pt-0">
-          <div className="flex flex-wrap items-center gap-2 lg:drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
-            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">
+          <div className="min-w-0 self-end lg:self-auto">
+          <div className="flex flex-wrap items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
+            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] text-white sm:text-[2.1rem]">
               {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={22} /> : p.nome}
             </h1>
             {p.premium && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn lg:drop-shadow-none">
+              <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn drop-shadow-none">
                 <Crown className="size-3.5" aria-hidden /> Premium
               </span>
             )}
