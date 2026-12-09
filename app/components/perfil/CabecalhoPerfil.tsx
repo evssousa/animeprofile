@@ -60,6 +60,11 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
           </div>
           )}
           {!visual?.moldura && selo}
+          {visual?.titulo && (
+            <div className="mt-3 lg:absolute lg:top-full lg:left-1/2 lg:-translate-x-1/2 lg:whitespace-nowrap">
+              <TituloPerfil {...visual.titulo} />
+            </div>
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 lg:drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
@@ -72,7 +77,6 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
               </span>
             )}
           </div>
-          {visual?.titulo && <TituloPerfil {...visual.titulo} className="mt-1" />}
           <p className="text-[0.9rem] text-ink-soft lg:text-white/85 lg:drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]">@{p.username} · entrou em {mesAno(p.desde)}</p>
           {p.bio && <p className="mt-3 max-w-2xl text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-5">{p.bio}</p>}
           {p.redes.length > 0 && (
