@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
+import { NAV, isActive } from "~/lib/nav";
 import { EQUIPE, podeVer, type Papel } from "~/lib/papeis";
 import { useMarcador } from "~/lib/use-marcador";
 import { Logo } from "./Logo";
@@ -78,46 +78,6 @@ export function NavGroups({ variant, onNavigate, ocultar = [] }: { variant: Vari
           </ul>
         </div>
       ))}
-    </div>
-  );
-}
-
-/** Atalhos que não estão nos grupos do menu (hoje só o Calendário), no fim da gaveta, no mesmo estilo dos grupos. Os de logado saem como texto no HTML público e viram link para quem está logado. */
-export function AtalhosGaveta({ onNavigate }: { onNavigate?: () => void }) {
-  const { pathname } = useLocation();
-  const marcador = useMarcador();
-  const sistema = useSistemas();
-  const extras = MENU_ATALHOS.filter((a) => !NAV.some((g) => g.items.some((i) => i.to === a.to)) && sistema(a.sistema).visivel);
-  if (!extras.length) return null;
-  return (
-    <div>
-    <p className={ROTULO_GRUPO}>Mais</p>
-    <ul className="flex flex-col gap-0.5" aria-label="Mais atalhos">
-      {extras.map(({ label, to, icon: Icon, auth, sistema: sid }) => {
-        const ativo = isActive(pathname, to);
-        const classes = classeItem(ativo, true);
-        const conteudo = (
-          <>
-            <Icon className={classeIcone(ativo)} aria-hidden />
-            <span className="min-w-0 truncate">{label}</span>
-            {sistema(sid).previa && <SeloPrevia />}
-          </>
-        );
-        return (
-          <li key={to} className={auth ? VISIVEL_LOGADO : ""}>
-            {!auth || marcador.logado ? (
-              <NavLink to={to} onClick={onNavigate} aria-current={ativo ? "page" : undefined} className={classes}>
-                {conteudo}
-              </NavLink>
-            ) : (
-              <span aria-hidden="true" className={classes}>
-                {conteudo}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
     </div>
   );
 }

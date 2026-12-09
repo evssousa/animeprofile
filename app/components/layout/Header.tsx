@@ -12,7 +12,7 @@ import { PainelEquipeTopo } from "./PainelEquipeTopo";
 import { registrarApp } from "~/lib/pwa";
 import { BuscaCelular, BuscaTopo } from "./BuscaTopo";
 import { Logo } from "./Logo";
-import { AtalhosGaveta, MenuFooter, NavGroups } from "./SideNav";
+import { MenuFooter, NavGroups } from "./SideNav";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu, useSistemas } from "./UserMenu";
 
@@ -121,7 +121,6 @@ function MobileMenu() {
           </Form>
           <nav aria-label="Menu completo" className="flex flex-col gap-5">
             <NavGroups variant="drawer" onNavigate={close} />
-            <AtalhosGaveta onNavigate={close} />
           </nav>
           <InstalarGaveta onNavigate={close} />
           <div className="flex flex-col gap-1">
