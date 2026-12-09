@@ -12,7 +12,7 @@ import { PainelEquipeTopo } from "./PainelEquipeTopo";
 import { registrarApp } from "~/lib/pwa";
 import { BuscaCelular, BuscaTopo } from "./BuscaTopo";
 import { Logo } from "./Logo";
-import { AtalhosGaveta, MenuFooter, NavGroups, OCULTAR_NA_GAVETA } from "./SideNav";
+import { AtalhosGaveta, MenuFooter, NavGroups } from "./SideNav";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu, useSistemas } from "./UserMenu";
 
@@ -119,16 +119,9 @@ function MobileMenu() {
               className="h-11 w-full rounded-xl border border-transparent bg-sunken pr-4 pl-10 placeholder:text-ink-soft focus:border-line focus:bg-surface focus:outline-none"
             />
           </Form>
-          <div className="lg:hidden">
+          <nav aria-label="Menu completo" className="flex flex-col gap-5">
+            <NavGroups variant="drawer" onNavigate={close} />
             <AtalhosGaveta onNavigate={close} />
-          </div>
-          <nav aria-label="Menu completo" className="max-lg:[&>div]:gap-4">
-            <div className="lg:hidden">
-              <NavGroups variant="drawer" onNavigate={close} ocultar={OCULTAR_NA_GAVETA} />
-            </div>
-            <div className="hidden lg:block">
-              <NavGroups variant="drawer" onNavigate={close} />
-            </div>
           </nav>
           <InstalarGaveta onNavigate={close} />
           <div className="flex flex-col gap-1">

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { BOTTOM_NAV, MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
+import { MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
 import { EQUIPE, podeVer, type Papel } from "~/lib/papeis";
 import { useMarcador } from "~/lib/use-marcador";
 import { Logo } from "./Logo";
@@ -82,17 +82,18 @@ export function NavGroups({ variant, onNavigate, ocultar = [] }: { variant: Vari
   );
 }
 
-/** Endereços que a gaveta do celular não repete nos grupos: os da barra de baixo e os dos atalhos. */
-export const OCULTAR_NA_GAVETA = [...BOTTOM_NAV.map((i) => i.to), ...MENU_ATALHOS.map((i) => i.to)];
-
-/** Atalhos no alto da gaveta (celular): linhas simples, no mesmo estilo dos grupos. Os de logado saem como texto no HTML público e viram link para quem está logado. */
+/** Atalhos que não estão nos grupos do menu (hoje só o Calendário), no fim da gaveta, no mesmo estilo dos grupos. Os de logado saem como texto no HTML público e viram link para quem está logado. */
 export function AtalhosGaveta({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
   const marcador = useMarcador();
   const sistema = useSistemas();
+  const extras = MENU_ATALHOS.filter((a) => !NAV.some((g) => g.items.some((i) => i.to === a.to)) && sistema(a.sistema).visivel);
+  if (!extras.length) return null;
   return (
-    <ul className="flex flex-col gap-0.5" aria-label="Atalhos">
-      {MENU_ATALHOS.filter((a) => sistema(a.sistema).visivel).map(({ label, to, icon: Icon, auth, sistema: sid }) => {
+    <div>
+    <p className={ROTULO_GRUPO}>Mais</p>
+    <ul className="flex flex-col gap-0.5" aria-label="Mais atalhos">
+      {extras.map(({ label, to, icon: Icon, auth, sistema: sid }) => {
         const ativo = isActive(pathname, to);
         const classes = classeItem(ativo, true);
         const conteudo = (
@@ -117,6 +118,7 @@ export function AtalhosGaveta({ onNavigate }: { onNavigate?: () => void }) {
         );
       })}
     </ul>
+    </div>
   );
 }
 
