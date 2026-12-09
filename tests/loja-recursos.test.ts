@@ -40,6 +40,14 @@ describe("visita", () => {
   });
 });
 
+describe("titulo", () => {
+  const com: VisualConta = { ...visual, titulo: { texto: "Nakama", tom: "ouro", raro: true } };
+  it("fechado esconde só o título; aberto mantém", () => {
+    expect(filtrarVisual(com, abertos("moldura", "cor", "emblema")).titulo).toBeUndefined();
+    expect(filtrarVisual(com, abertos("titulo")).titulo).toEqual({ texto: "Nakama", tom: "ouro", raro: true });
+  });
+});
+
 describe("recursos × sistemas", () => {
   it("todo recurso tem o sistema `p-<recurso>` no catálogo", () => {
     for (const r of RECURSOS) expect(sistemaPorId(sistemaDoRecurso(r)).recurso).toBe(r);

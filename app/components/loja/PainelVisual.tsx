@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { BOTAO_SECUNDARIO, CARTAO } from "~/components/base";
 import { EfeitoVisita } from "~/components/visual/EfeitoVisita";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
+import { TituloPerfil } from "~/components/visual/TituloPerfil";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { SO_POSSE, type TipoLoja } from "~/lib/loja/regras";
 import type { EstadoLoja } from "~/server/loja/loja.server";
@@ -52,6 +53,7 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
         </span>
         <div className="min-w-0">
           <NomeVisual nome={nome} visual={visual} className="font-display text-xl font-bold" tamanhoEmblema={20} />
+          {visual.titulo && <TituloPerfil {...visual.titulo} className="mt-1" />}
           {username && <p className="text-sm text-ink-soft">@{username}</p>}
         </div>
       </div>

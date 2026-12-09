@@ -779,3 +779,8 @@ Decisão: o modelo é escolhido na hora de gerar o cartão (não há "modelo equ
 Falta conferir no navegador: o cartão nos 4 modelos, a foto/moldura/capa carregando, "Compartilhar" no celular (folha do sistema) e "Baixar imagem" no computador, texto longo.
 Como testar: ligar "Cartão para compartilhar" em "Para mim" (`/admin/sistemas`) → seu perfil → botão na faixa do topo; para ver os outros modelos, comprar em `/loja`, área Conta.
 
+
+## Conferência — fatia 8: títulos (2026-12-09)
+Feita: migration 046 (14 títulos, 300 a 1.500 AP; os 6 raros são `especial`, com anel na cor do tom); `TONS_TITULO` no registro (cada tom com contraste ≥ 4,5 sobre a pílula escura, testado); `TituloPerfil` (pílula `bg-night`, texto do catálogo); aparece no perfil (abaixo do nome), nos comentários (depois do nome, antes do @), no "Seu visual" e na prévia do cartão da Loja; `filtrarVisual` esconde com `p-titulo` fechado; `p-titulo` com tela pronta e **desligado**.
+Limite conhecido: o comentário recém-publicado (otimista) aparece sem título até recarregar.
+Falta conferir no navegador: perfil sobre capa em 1440 px, comentários no celular, nome longo + título quebrando linha.

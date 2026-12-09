@@ -181,10 +181,26 @@ describe("efeito de visita", () => {
   });
 });
 
+describe("título", () => {
+  it("o texto vem do catálogo; tom fora do registro não aparece", async () => {
+    clearCache();
+    await exec("INSERT INTO cosmetic_items (kind, id, label, category, price, currency, value, tint, sort_order) VALUES ('titulo','teste-nakama','Nakama teste','especial',1000,'coins','ouro',NULL,98),('titulo','teste-ruim','Ruim','comum',100,'coins','xyz',NULL,99)");
+    limparCatalogo();
+    const u = await conta(3000);
+    expect((await compra(u, "titulo", "teste-nakama", 1000, true)).resultado).toMatchObject({ pago: 1000, usando: true });
+    clearCache();
+    expect((await visuaisDe([u]))[u].titulo).toEqual({ texto: "Nakama teste", tom: "ouro", raro: true });
+    await exec("INSERT INTO user_cosmetics (user_id, kind, item_id) VALUES (?, 'titulo', 'teste-ruim')", [u]);
+    await equipar(u, { slot: "titulo", id: "teste-ruim" });
+    clearCache();
+    expect((await visuaisDe([u]))[u].titulo).toBeUndefined();
+  });
+});
+
 describe("tipos novos (user_cosmetics e user_slots)", () => {
   it("compra grava em user_cosmetics, equipa em user_slots, exige posse e tira; favoritos só vale a posse", async () => {
     clearCache();
-    await exec("INSERT INTO cosmetic_items (kind, id, label, category, price, currency, value, tint, sort_order) VALUES ('titulo','maratonista','Maratonista','comum',300,'coins','ceu',NULL,10), ('titulo','nakama','Nakama','especial',1000,'coins','ouro',NULL,20), ('favoritos','mais-3','+3 vagas','comum',1500,'coins','3',NULL,10), ('status','maratonando','Maratonando','comum',150,'coins','neutro',NULL,10)");
+    await exec("INSERT INTO cosmetic_items (kind, id, label, category, price, currency, value, tint, sort_order) VALUES ('favoritos','mais-3','+3 vagas','comum',1500,'coins','3',NULL,10), ('status','maratonando','Maratonando','comum',150,'coins','neutro',NULL,10)");
     limparCatalogo();
     const u = await conta(5000);
     const r = await compra(u, "titulo", "maratonista", 300, true);

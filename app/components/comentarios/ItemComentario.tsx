@@ -1,6 +1,7 @@
 // Um comentário. Sem `acoes` é a versão estática (visitante, sistema fechado e HTML do servidor, igual para todos: só mostra o número de
 // curtidas). Com `acoes` (quem está logado, desenhado no navegador) entram curtir, responder e o menu Mais (editar e apagar o próprio).
 import { useEffect, useRef, useState } from "react";
+import { TituloPerfil } from "~/components/visual/TituloPerfil";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { Link } from "react-router";
 import { Flag, Heart, MessageCircle, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
@@ -107,6 +108,7 @@ export function ItemComentario({ c, acoes, destaque = false }: { c: ItemTela; ac
               <NomeVisual nome={a.nome} visual={a.visual} tamanhoEmblema={14} />
             </span>
           )}{" "}
+          {a.visual?.titulo && <><TituloPerfil {...a.visual.titulo} tamanho="comentario" className="align-middle" />{" "}</>}
           {a.username && <span className="text-ink-soft">@{a.username}</span>}
           {a.nivel !== null && <span className="ml-1 rounded-full bg-sunken px-1.5 py-0.5 text-[0.7rem] font-bold text-ink-soft">Nv. {a.nivel}</span>}
           <span className="text-ink-soft"> · </span>

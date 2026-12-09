@@ -6,6 +6,7 @@ import { Crown, Heart } from "lucide-react";
 import { Img } from "~/components/stickers";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
+import { TituloPerfil } from "~/components/visual/TituloPerfil";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import type { VisualConta } from "~/server/loja/visual.server";
 import { IconeRede } from "./IconeRede";
@@ -71,6 +72,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
               </span>
             )}
           </div>
+          {visual?.titulo && <TituloPerfil {...visual.titulo} className="mt-1" />}
           <p className="text-[0.9rem] text-ink-soft lg:text-white/85 lg:drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]">@{p.username} · entrou em {mesAno(p.desde)}</p>
           {p.bio && <p className="mt-3 max-w-2xl text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-5">{p.bio}</p>}
           {p.redes.length > 0 && (

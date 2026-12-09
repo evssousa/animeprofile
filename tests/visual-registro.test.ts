@@ -1,7 +1,7 @@
 // Registro dos valores visuais: as chaves semeadas nas migrations existem no código e a validação de chave.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { VISITAS, chaveValida, ehModeloCartao, ehVisita } from "~/lib/visual-registro";
+import { TONS_TITULO, VISITAS, chaveValida, ehModeloCartao, ehTomTitulo, ehVisita } from "~/lib/visual-registro";
 
 describe("efeitos de visita", () => {
   it("toda chave semeada na migration 044 existe no registro", () => {
@@ -37,5 +37,29 @@ describe("chaveValida", () => {
     expect(chaveValida("visita", undefined)).toBe(false);
     expect(chaveValida("moldura", undefined)).toBe(true);
     expect(chaveValida("visita", "toString")).toBe(false);
+  });
+});
+
+describe("títulos", () => {
+  const sql = readFileSync(`${__dirname}/../db/migrations/046_p_titulo.sql`, "utf8");
+  const linhas = [...sql.matchAll(/\('titulo','([^']+)','([^']+)','(\w+)',(\d+),'coins',NULL,'([^']+)'/g)];
+  it("os 14 títulos semeados têm tom no registro e texto de até 24 caracteres", () => {
+    expect(linhas.length).toBe(14);
+    for (const [, id, texto, , , tom] of linhas) {
+      expect([id, ehTomTitulo(tom)]).toEqual([id, true]);
+      expect([id, texto.length <= 24]).toEqual([id, true]);
+    }
+  });
+  it("cada tom tem contraste >= 4,5 contra a pílula escura", () => {
+    const lum = (h: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const fundo = lum("#0a0a14");
+    for (const [t, hex] of Object.entries(TONS_TITULO)) expect([t, (lum(hex) + 0.05) / (fundo + 0.05) >= 4.5]).toEqual([t, true]);
+  });
+  it("chaveValida confere o tom", () => {
+    expect(chaveValida("titulo", "ouro")).toBe(true);
+    expect(chaveValida("titulo", "verde")).toBe(false);
   });
 });

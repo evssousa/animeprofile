@@ -3,6 +3,7 @@ import { BOTAO_SECUNDARIO, CARTAO, Selo } from "~/components/base";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { FormaParticula } from "~/components/visual/EfeitoVisita";
 import { EmblemaNick } from "~/components/visual/EmblemaNick";
+import { TituloPerfil } from "~/components/visual/TituloPerfil";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { estiloCor } from "~/lib/visual";
 import { ehModeloCartao, ehVisita, MODELOS_CARTAO, VISITAS } from "~/lib/visual-registro";
@@ -21,6 +22,14 @@ function Previa({ item, avatar, nome }: { item: ItemLoja; avatar?: string | null
       <span className={`flex h-24 w-[4.5rem] flex-col items-center justify-end gap-1 rounded-md p-1.5 ${miolo}`} aria-hidden>
         <span className="size-7 rounded-full bg-current opacity-70" />
         <span className="text-[0.6rem] font-extrabold">{MODELOS_CARTAO[k].nome}</span>
+      </span>
+    );
+  }
+  if (item.tipo === "titulo" && item.visual.chave) {
+    return (
+      <span className="flex flex-col items-center gap-1.5">
+        <span className="text-sm font-bold">{nome}</span>
+        <TituloPerfil texto={item.nome} tom={item.visual.chave} raro={item.categoria === "especial"} />
       </span>
     );
   }
