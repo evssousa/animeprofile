@@ -14,7 +14,7 @@ import { BuscaCelular, BuscaTopo } from "./BuscaTopo";
 import { Logo } from "./Logo";
 import { AtalhosGaveta, MenuFooter, NavGroups, OCULTAR_NA_GAVETA } from "./SideNav";
 import { ThemeToggle } from "./ThemeToggle";
-import { UserMenu, UserMenuDrawer, useSistemas } from "./UserMenu";
+import { UserMenu, useSistemas } from "./UserMenu";
 
 /**
  * Topo do site: faixa escura (a "night"), que continua no cabeçalho de cada página (PageHeader), como na capa
@@ -109,7 +109,6 @@ function MobileMenu() {
           </button>
         </div>
         <div className="flex h-[calc(100dvh-60px-env(safe-area-inset-bottom))] flex-col gap-5 overflow-y-auto px-4 py-5 lg:h-[calc(100dvh-72px-env(safe-area-inset-bottom))]">
-          <UserMenuDrawer onNavigate={close} />
           <Form method="get" action="/busca" role="search" className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
             <input

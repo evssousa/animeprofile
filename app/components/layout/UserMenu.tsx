@@ -222,31 +222,3 @@ export function UserMenu() {
     </div>
   );
 }
-
-/** Gaveta do menu (celular e telas médias): cartão da conta recolhível no alto, com o mesmo menu. */
-export function UserMenuDrawer({ onNavigate }: { onNavigate: () => void }) {
-  const v = useViewer();
-  return (
-    <div className="hidden logado:block!">
-      {v.fase === "pronto" ? (
-        <details className="group/conta rounded-2xl bg-sunken">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
-            <Avatar inicial={v.inicial} tamanho="g" foto={v.avatar} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-bold">{v.nome}</p>
-              <p className="truncate text-[0.8rem] text-ink-soft">{legenda(v)}</p>
-            </div>
-            <ChevronDown className="size-[18px] shrink-0 text-ink-soft motion-safe:transition-transform group-open/conta:rotate-180" aria-hidden />
-          </summary>
-          <div className="border-t border-line/60 p-1.5">
-            <Itens papeis={v.papeis} onNavigate={onNavigate} />
-          </div>
-        </details>
-      ) : (
-        <div className="flex items-center gap-3 rounded-2xl bg-sunken px-3 py-2" aria-hidden>
-          <span className="size-10 animate-pulse rounded-full bg-sunken motion-reduce:animate-none" />
-        </div>
-      )}
-    </div>
-  );
-}

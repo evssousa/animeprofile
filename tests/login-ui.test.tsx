@@ -2,7 +2,7 @@ import { renderToString } from "react-dom/server";
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import LoginPage from "~/routes/login";
-import { UserMenu, UserMenuDrawer } from "~/components/layout/UserMenu";
+import { UserMenu } from "~/components/layout/UserMenu";
 
 // O componente da rota espera props geradas pelo roteador; no teste só importa `actionData`.
 const Login = LoginPage as unknown as (p: { actionData?: unknown; loaderData?: { modo: string } }) => React.ReactElement;
@@ -57,14 +57,8 @@ describe("página /login com a abertura ligada", () => {
 
 describe("menu do usuário no servidor", () => {
   it("nasce escondido e sem dados (o estado vem do navegador, só com o cookie marcador)", async () => {
-    const html = await render(
-      <>
-        <UserMenu />
-        <UserMenuDrawer onNavigate={() => {}} />
-      </>,
-    );
+    const html = await render(<UserMenu />);
     expect(html).toContain("logado:flex!");
-    expect(html).toContain("logado:block!");
     expect(html).not.toContain("Administração"); // só aparece depois de /api/eu confirmar o papel admin
     expect(html).not.toContain("@");
   });
