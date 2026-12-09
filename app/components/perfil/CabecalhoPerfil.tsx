@@ -61,7 +61,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
           )}
           {!visual?.moldura && selo}
           {visual?.titulo && (
-            <div className="mt-3 lg:absolute lg:top-full lg:left-1/2 lg:-translate-x-1/2 lg:whitespace-nowrap">
+            <div className="mt-3 lg:mt-0.5 lg:absolute lg:top-full lg:left-1/2 lg:-translate-x-1/2 lg:whitespace-nowrap">
               <TituloPerfil {...visual.titulo} />
             </div>
           )}
