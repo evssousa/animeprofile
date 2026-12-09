@@ -43,8 +43,8 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
         )}
         {sobreCapa}
       </div>
-      <div className="relative -mt-14 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 px-4 pb-6 sm:-mt-16 sm:px-6 lg:flex lg:flex-row lg:items-start lg:gap-6 lg:px-8">
-        <div className="relative shrink-0 self-start">
+      <div className="relative -mt-14 flex flex-col items-center gap-3 px-4 pb-6 text-center sm:-mt-16 sm:px-6 lg:flex-row lg:items-start lg:gap-6 lg:px-8 lg:text-left">
+        <div className="relative shrink-0 self-center lg:self-start">
           {visual?.moldura ? (
             <>
               <span className="sm:hidden">
@@ -67,27 +67,27 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
           )}
         </div>
         <div className="contents lg:block lg:min-w-0 lg:flex-1">
-          <div className="min-w-0 self-end lg:self-auto">
-          <div className="flex flex-wrap items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
-            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] text-white sm:text-[2.1rem]">
+          <div className="min-w-0 max-w-full">
+          <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start lg:drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
+            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">
               {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={22} /> : p.nome}
             </h1>
             {p.premium && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn drop-shadow-none">
+              <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn lg:drop-shadow-none">
                 <Crown className="size-3.5" aria-hidden /> Premium
               </span>
             )}
           </div>
           {visual?.titulo && (
-            <div className="mt-1 lg:hidden">
+            <div className="mt-1 flex justify-center lg:hidden">
               <TituloPerfil {...visual.titulo} />
             </div>
           )}
           <p className="text-[0.9rem] text-ink-soft lg:text-white/85 lg:drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]">@{p.username} · entrou em {mesAno(p.desde)}</p>
           </div>
-          {p.bio && <p className="col-span-full mt-3 max-w-2xl text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-5">{p.bio}</p>}
+          {p.bio && <p className="mx-auto mt-3 max-w-2xl lg:mx-0 text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-5">{p.bio}</p>}
           {p.redes.length > 0 && (
-            <ul className="col-span-full mt-3 flex flex-wrap gap-2" aria-label="Redes">
+            <ul className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start" aria-label="Redes">
               {p.redes.map((r) => {
                 const caixa = "grid size-10 place-items-center rounded-full border border-line text-ink-soft";
                 return (
@@ -106,7 +106,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
               })}
             </ul>
           )}
-          <dl className="col-span-full mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] lg:mt-4">
+          <dl className="mt-3 flex flex-wrap justify-center gap-x-5 lg:justify-start gap-y-1 text-[0.9rem] lg:mt-4">
             {numeros.map((n) => {
               const c = (
                 <>
@@ -120,9 +120,9 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
               );
             })}
           </dl>
-          {barraXp && <div className="col-span-full">{barraXp}</div>}
+          {barraXp && <div className="w-full text-left">{barraXp}</div>}
         </div>
-        <div className="col-span-full flex items-center gap-2 lg:self-end">
+        <div className="flex items-center gap-2 lg:self-end">
           <BotaoCompartilhar titulo={`${p.nome} no Anime Profile`} />
           {acoesDono}
         </div>
