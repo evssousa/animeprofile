@@ -67,7 +67,11 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
             <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">
               {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={22} /> : p.nome}
             </h1>
-            {visual?.titulo && <TituloPerfil {...visual.titulo} className="hidden lg:inline-flex" />}
+            {visual?.titulo && (
+              <span className="hidden min-w-0 lg:inline-flex">
+                <TituloPerfil {...visual.titulo} />
+              </span>
+            )}
             {p.premium && (
               <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn lg:drop-shadow-none">
                 <Crown className="size-3.5" aria-hidden /> Premium
