@@ -62,7 +62,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
           {!visual?.moldura && selo}
         </div>
         <div className="contents lg:block lg:min-w-0 lg:flex-1">
-          <div className="min-w-0 max-w-full">
+          <div className="min-w-0 max-w-full lg:pt-5">
           <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start lg:drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
             <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">
               {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={22} /> : p.nome}
@@ -79,16 +79,16 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
               <TituloPerfil {...visual.titulo} />
             </div>
           )}
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 lg:justify-start">
-            <p className="text-[0.9rem] text-ink-soft lg:text-white/85 lg:drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]">@{p.username} · entrou em {mesAno(p.desde)}</p>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 lg:mt-0 lg:justify-start">
+            <p className="text-[0.9rem] text-ink-soft">@{p.username} · entrou em {mesAno(p.desde)}</p>
             {p.redes.length > 0 && (
               <ul className="flex flex-wrap justify-center gap-2 lg:justify-start" aria-label="Redes">
                 {p.redes.map((r) => {
-                  const caixa = "grid size-10 place-items-center rounded-full border border-line text-ink-soft";
+                  const caixa = "grid size-10 place-items-center rounded-full border border-white/10 bg-night text-white/80 lg:size-8";
                   return (
                     <li key={r.rede}>
                       {r.url ? (
-                        <a href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${r.nome} de @${p.username}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={`${caixa} hover:border-brand/40 hover:text-brand`}>
+                        <a href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${r.nome} de @${p.username}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={`${caixa} hover:border-brand/50 hover:text-white`}>
                           <IconeRede rede={r.rede} />
                         </a>
                       ) : (
@@ -103,7 +103,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
             )}
           </div>
           </div>
-          {p.bio && <p className="mx-auto mt-3 max-w-2xl lg:mx-0 text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-5">{p.bio}</p>}
+          {p.bio && <p className="mx-auto mt-3 max-w-2xl lg:mx-0 text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-2">{p.bio}</p>}
           <dl className="mt-3 flex flex-wrap justify-center gap-x-5 lg:justify-start gap-y-1 text-[0.9rem] lg:mt-4">
             {numeros.map((n) => {
               const c = (
