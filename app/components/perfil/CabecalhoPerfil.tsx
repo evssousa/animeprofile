@@ -60,11 +60,6 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
           </div>
           )}
           {!visual?.moldura && selo}
-          {visual?.titulo && (
-            <div className="absolute top-full left-1/2 mt-0.5 hidden -translate-x-1/2 whitespace-nowrap lg:block">
-              <TituloPerfil {...visual.titulo} />
-            </div>
-          )}
         </div>
         <div className="contents lg:block lg:min-w-0 lg:flex-1">
           <div className="min-w-0 max-w-full">
@@ -72,6 +67,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
             <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">
               {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={22} /> : p.nome}
             </h1>
+            {visual?.titulo && <TituloPerfil {...visual.titulo} className="hidden lg:inline-flex" />}
             {p.premium && (
               <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn lg:drop-shadow-none">
                 <Crown className="size-3.5" aria-hidden /> Premium
@@ -83,29 +79,31 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
               <TituloPerfil {...visual.titulo} />
             </div>
           )}
-          <p className="text-[0.9rem] text-ink-soft lg:text-white/85 lg:drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]">@{p.username} · entrou em {mesAno(p.desde)}</p>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 lg:justify-start">
+            <p className="text-[0.9rem] text-ink-soft lg:text-white/85 lg:drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]">@{p.username} · entrou em {mesAno(p.desde)}</p>
+            {p.redes.length > 0 && (
+              <ul className="flex flex-wrap justify-center gap-2 lg:justify-start" aria-label="Redes">
+                {p.redes.map((r) => {
+                  const caixa = "grid size-10 place-items-center rounded-full border border-line text-ink-soft";
+                  return (
+                    <li key={r.rede}>
+                      {r.url ? (
+                        <a href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${r.nome} de @${p.username}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={`${caixa} hover:border-brand/40 hover:text-brand`}>
+                          <IconeRede rede={r.rede} />
+                        </a>
+                      ) : (
+                        <span role="img" aria-label={`${r.nome}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={caixa}>
+                          <IconeRede rede={r.rede} />
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
           </div>
           {p.bio && <p className="mx-auto mt-3 max-w-2xl lg:mx-0 text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-5">{p.bio}</p>}
-          {p.redes.length > 0 && (
-            <ul className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start" aria-label="Redes">
-              {p.redes.map((r) => {
-                const caixa = "grid size-10 place-items-center rounded-full border border-line text-ink-soft";
-                return (
-                  <li key={r.rede}>
-                    {r.url ? (
-                      <a href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${r.nome} de @${p.username}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={`${caixa} hover:border-brand/40 hover:text-brand`}>
-                        <IconeRede rede={r.rede} />
-                      </a>
-                    ) : (
-                      <span role="img" aria-label={`${r.nome}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={caixa}>
-                        <IconeRede rede={r.rede} />
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
           <dl className="mt-3 flex flex-wrap justify-center gap-x-5 lg:justify-start gap-y-1 text-[0.9rem] lg:mt-4">
             {numeros.map((n) => {
               const c = (
