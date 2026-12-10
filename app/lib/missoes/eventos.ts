@@ -44,5 +44,5 @@ export const EVENTOS = [
 export type TipoEvento = (typeof EVENTOS)[number]["tipo"];
 export const TIPOS_EVENTO = EVENTOS.map((e) => e.tipo) as TipoEvento[];
 
-const POR_TIPO = new Map<string, (typeof EVENTOS)[number]>(EVENTOS.map((e) => [e.tipo, e]));
+const POR_TIPO = new Map<string, TipoEventoDef>(EVENTOS.map((e): [string, TipoEventoDef] => [e.tipo, e]));
 export const eventoPorTipo = (tipo: string) => POR_TIPO.get(tipo);
