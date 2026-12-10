@@ -17,7 +17,7 @@ export type Estado = { fase: "carregando" } | { fase: "pronto"; nome: string; in
 
 // Uma consulta só para o topo e a gaveta.
 let estado: Estado = { fase: "carregando" };
-let iniciou = false;
+let viuMarcador: boolean | null = null; // havia marcador de sessão na última verificação? (null = ainda não olhou)
 const ouvintes = new Set<() => void>();
 const publicar = (e: Estado) => {
   estado = e;
@@ -26,11 +26,19 @@ const publicar = (e: Estado) => {
 const CARREGANDO: Estado = { fase: "carregando" };
 
 function consultar() {
-  // Entrou sem recarregar a página (login pela navegação do site): o script do <head> já rodou sem o marcador; refaz a marcação.
-  if (!iniciou && typeof document !== "undefined" && !document.documentElement.dataset.logado && new RegExp(`(?:^|; )${SESSION_HINT}=`).test(document.cookie)) document.documentElement.dataset.logado = "1";
-  if (iniciou || typeof document === "undefined" || !document.documentElement.dataset.logado) return;
-  iniciou = true;
-  buscar();
+  if (typeof document === "undefined") return;
+  // O marcador é a verdade sobre "tem sessão": olhamos a cada página e refazemos a consulta quando ele aparece ou some
+  // (login e saída pela navegação do site, sem recarregar; também depois de uma sessão vencida e de um novo login).
+  const tem = new RegExp(`(?:^|; )${SESSION_HINT}=`).test(document.cookie);
+  if (tem === viuMarcador) return;
+  viuMarcador = tem;
+  if (tem) {
+    document.documentElement.dataset.logado = "1";
+    buscar();
+  } else if (estado.fase !== "erro") {
+    delete document.documentElement.dataset.logado;
+    publicar({ fase: "erro" });
+  }
 }
 
 function buscar() {
@@ -54,7 +62,7 @@ function buscar() {
 /** Refaz a consulta (ex.: depois de resgatar o check-in, para o topo mostrar os saldos novos). Mantém o estado atual até a resposta. */
 export function recarregarViewer() {
   if (typeof document === "undefined" || !document.documentElement.dataset.logado) return;
-  iniciou = true;
+  viuMarcador = true;
   buscar();
 }
 
