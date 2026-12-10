@@ -8,7 +8,7 @@ import { ChevronDown, Clock, Sparkles } from "lucide-react";
 import { BOTAO_MARCA } from "~/components/base";
 import { Pagination, PostHorizontal } from "~/components/posts";
 import { readingLabel } from "~/lib/format";
-import { isWideImage } from "~/lib/images";
+import { isCardImage } from "~/lib/images";
 import { AdSlot } from "~/components/ads/AdSlot";
 import { Sidebar } from "~/components/sidebar";
 import { routePath } from "~/lib/route-path";
@@ -81,7 +81,7 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
         <div className="flex min-w-0 flex-col gap-8">
           {first && lead && (
             <article className="group relative h-[360px] overflow-hidden rounded-3xl border border-line shadow-card sm:h-[460px]">
-              {lead.image && <img src={lead.image} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isWideImage(lead) ? "" : "scale-110 blur-2xl"}`} />}
+              {lead.image && <img src={lead.image} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isCardImage(lead) ? "" : "scale-110 blur-2xl"}`} />}
               <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent" aria-hidden />
               <div className="absolute inset-x-0 bottom-0 flex max-w-2xl flex-col items-start gap-3 p-5 sm:p-8">
                 <span className="inline-flex items-center gap-2 rounded-md bg-gradient-brand px-3 py-1.5 text-[11px] font-bold tracking-widest uppercase">

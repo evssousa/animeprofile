@@ -5,3 +5,9 @@ export const HERO_MIN_WIDTH = 1280;
 
 /** A capa tem resolução boa para a área grande? Se não, ela aparece desfocada como fundo. */
 export const isWideImage = (p: { image: string | null; imageWidth: number | null }) => Boolean(p.image && p.imageWidth && p.imageWidth >= HERO_MIN_WIDTH);
+
+/** Largura mínima para a capa preencher um cartão de destaque (cerca de 760 px de largura) sem ficar pixelada. */
+export const CARD_MIN_WIDTH = 720;
+
+/** Boa o bastante para um cartão de destaque? Se não, o cartão a mostra desfocada. */
+export const isCardImage = (p: { image: string | null; imageWidth: number | null }) => Boolean(p.image && p.imageWidth && p.imageWidth >= CARD_MIN_WIDTH);

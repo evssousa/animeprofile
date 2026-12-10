@@ -11,7 +11,7 @@ import { SEASON_PT, brDay } from "~/lib/anime";
 import { readingLabel } from "~/lib/format";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
-import { isWideImage } from "~/lib/images";
+import { isCardImage, isWideImage } from "~/lib/images";
 import type { SistemaId } from "~/lib/sistemas";
 import { ytThumb } from "~/components/otaku-tv";
 import { QuizCard } from "~/components/quiz";
@@ -273,7 +273,7 @@ function HeroGrid({ posts }: { posts: Card[] }) {
   return (
     <section aria-label="Destaques" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
       <article className="group relative h-[360px] overflow-hidden rounded-3xl border border-line shadow-card sm:h-[460px] lg:col-span-2">
-        <img src={grande.image!} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isWideImage(grande) ? "" : "scale-110 blur-2xl"}`} />
+        <img src={grande.image!} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isCardImage(grande) ? "" : "scale-110 blur-2xl"}`} />
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 sm:p-8">
           <Eyebrow icone={Flame}>Destaque do dia</Eyebrow>
