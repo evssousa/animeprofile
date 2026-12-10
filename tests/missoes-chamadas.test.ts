@@ -23,7 +23,7 @@ const codigo = arquivos("app")
 const leitores = readFileSync(join("app", "server", "missoes", "valores.server.ts"), "utf8");
 
 /** Tipos cujo ponto de chamada ainda não foi ligado. Sai da lista na fatia que o liga (o teste abaixo cobra isso). */
-const PENDENTES = new Set<string>(["ler_materia"]); // fatia 4: cronômetro de leitura (`useCronometroMissao`) + /api/eu/missoes
+const PENDENTES = new Set<string>([]); // (a leitura de matéria saiu da lista na fatia 4)
 
 const ligado = (tipo: string) =>
   new RegExp(`registrarEvento\\(\\s*[\\w.]+\\s*,\\s*"${tipo}"`).test(codigo) ||

@@ -6,6 +6,7 @@ import { Check, Link2, RotateCcw, Share2, X } from "lucide-react";
 import { QUIZ_KIND_INFO, quizPath, quizShareText, type PublicQuiz, type QuizCardData, type QuizFinish } from "~/lib/quiz";
 import { SITE, absoluteUrl } from "~/lib/site";
 import { medir } from "~/analytics/gtag";
+import { avisarMissao } from "~/lib/missoes/aviso";
 
 /** Imagem que, se quebrar, vira um quadrado com a inicial (o servidor de origem pode sumir). */
 function SafeImg({ src, label, className }: { src?: string | null; label: string; className: string }) {
@@ -59,7 +60,7 @@ export function QuizCard({ quiz }: { quiz: QuizCardData }) {
 }
 
 type CheckData = { correta?: string; explicacao?: string; erro?: string };
-type FinishData = { finish?: QuizFinish; erro?: string };
+type FinishData = { finish?: QuizFinish; erro?: string; missao?: { completas: string[] } };
 type Challenge = { score: number; total: number; from: string };
 type Step = "capa" | "fim" | number;
 
@@ -80,6 +81,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
   useEffect(() => {
     if (!finish || medido.current === finish) return;
     medido.current = finish;
+    avisarMissao(done.data?.missao?.completas);
     medir("quiz_complete", {
       quiz_slug: quiz.slug,
       quiz_tipo: knowledge ? "conhecimento" : "personalidade",

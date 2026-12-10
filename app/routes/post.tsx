@@ -1,6 +1,7 @@
 // Página da matéria: /noticias/<slug> e /artigos/<slug>, os mesmos endereços do site antigo.
 // Se o tipo do endereço não bater (artigo aberto em /noticias), redireciona para o certo.
 import { MobileRow, MobileRowItem } from "~/components/MobileRow";
+import { useCronometroMissao } from "~/lib/missoes/use-cronometro-missao";
 import { medir } from "~/analytics/gtag";
 import { data, Link, redirect } from "react-router";
 import type { Route } from "./+types/post";
@@ -120,6 +121,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 export default function Post({ loaderData }: Route.ComponentProps) {
   const { post, related, video, sidebar, comments, animeCard } = loaderData;
   const section = post.type === "news" ? { label: "Notícias", to: "/noticias?tipo=noticias" } : { label: "Artigos", to: "/artigos" };
+  useCronometroMissao("ler_materia", post.id, true); // Missões: só no navegador de quem está logado
   return (
     <article>
       <header className="relative isolate overflow-hidden border-b border-line">
