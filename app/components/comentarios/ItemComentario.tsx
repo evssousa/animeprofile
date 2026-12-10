@@ -7,6 +7,7 @@ import { NomeVisual } from "~/components/visual/NomeVisual";
 import { Link } from "react-router";
 import { Flag, Heart, MessageCircle, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Avatar } from "~/components/sidebar";
+import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { formatDate, timeAgo } from "~/lib/format";
 import { Composer } from "./Composer";
 import { DialogoReportar } from "./DialogoReportar";
@@ -87,7 +88,7 @@ export function ItemComentario({ c, acoes, destaque = false }: { c: ItemTela; ac
   const [erro, setErro] = useState<string | null>(null);
   if (c.estado !== "ok" || !c.autor) return <Placeholder estado={c.estado} />;
   const a = c.autor;
-  const avatar = <Avatar src={a.avatar} name={a.nome} size="size-10" />;
+  const avatar = a.visual?.moldura ? <AvatarMoldura src={a.avatar} nome={a.nome} tamanho={40} moldura={a.visual.moldura} /> : <Avatar src={a.avatar} name={a.nome} size="size-10" />;
   const estilo = estiloComentario(a.visual?.comentario);
   const podeEditar = !!acoes?.meu && !!acoes.editarAte && Date.parse(acoes.editarAte) > Date.now();
   return (

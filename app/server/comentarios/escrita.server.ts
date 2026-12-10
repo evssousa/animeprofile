@@ -7,6 +7,7 @@ import { notificar } from "../notificacoes/notificacoes.server";
 import { comentarioPorId, type ComentarioItem } from "./leitura.server";
 import { chaveTexto, conferirTexto, MOTIVOS_COMENTARIO, podeEditar, REGRAS_COMENTARIO } from "~/lib/comentarios-regras";
 import { log } from "../admin/log.server";
+import type { Recurso } from "~/lib/loja/recursos";
 
 export type MotivoNegado = "sem_arroba" | "termos" | "email" | "exclusao" | "suspenso";
 export type PodeComentar = { ok: true } | { ok: false; motivo: MotivoNegado };
@@ -47,6 +48,7 @@ export async function comentar(
   { postId, texto, paiId }: { postId: string; texto: string; paiId?: string | null },
   ipHash: string,
   agora = new Date(),
+  abertos: ReadonlySet<Recurso> = new Set(),
 ): Promise<{ ok: true; item: ComentarioItem } | Falha> {
   const pode = await podeComentar(userId, agora);
   if (!pode.ok) return negado(pode.motivo);
@@ -109,7 +111,7 @@ export async function comentar(
       }
     }
   });
-  const item = await comentarioPorId(id);
+  const item = await comentarioPorId(id, abertos);
   return item ? { ok: true, item } : { ok: false, erro: "Não foi possível publicar agora.", codigo: 400 };
 }
 
@@ -117,7 +119,7 @@ type Dono = { author_id: string; post_id: string; created_at: string; deleted_at
 const lerComentario = async (id: string) => (await query<Dono>("SELECT author_id, post_id, created_at, deleted_at, hidden_at FROM post_comments WHERE id = ?", [id]))[0];
 
 /** Só o autor, até 15 minutos depois de publicar, e só se não estiver apagado nem oculto. */
-export async function editar(userId: string, id: string, texto: string, agora = new Date()): Promise<{ ok: true; item: ComentarioItem } | Falha> {
+export async function editar(userId: string, id: string, texto: string, agora = new Date(), abertos: ReadonlySet<Recurso> = new Set()): Promise<{ ok: true; item: ComentarioItem } | Falha> {
   const c = await lerComentario(id);
   if (!c || c.deleted_at || c.hidden_at) return { ok: false, erro: "Comentário não encontrado.", codigo: 404 };
   if (c.author_id !== userId) return { ok: false, erro: "Só quem escreveu pode editar.", codigo: 403 };
@@ -127,7 +129,7 @@ export async function editar(userId: string, id: string, texto: string, agora = 
   const t = conferirTexto(texto);
   if (!t.ok) return { ok: false, erro: t.erro, codigo: 400 };
   await exec("UPDATE post_comments SET content = ?, content_hash = ?, edited_at = ? WHERE id = ?", [t.texto, hashDe(t.texto), sqlDate(agora), id]);
-  const item = await comentarioPorId(id);
+  const item = await comentarioPorId(id, abertos);
   return item ? { ok: true, item } : { ok: false, erro: "Comentário não encontrado.", codigo: 404 };
 }
 

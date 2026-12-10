@@ -45,10 +45,10 @@ export async function regraPerfilPublico(): Promise<(l: LinhaAutor & { deletion_
   return (l) => aberto && l.status === "ativo" && !l.deletion_requested_at && (modo !== "lista" || !!l.released_at);
 }
 
-/** Só cor e emblemas (sem moldura). Sem visual equipado, o autor fica como estava. */
+/** Moldura, cor, emblemas, título e estilo. Sem visual equipado, o autor fica como estava. */
 function comVisualDe(a: AutorExibido, v?: VisualConta): AutorExibido {
-  if (!v || (!v.cor && !v.emblema && !v.titulo && !v.comentario && !v.especiais.length)) return a;
-  return { ...a, visual: { cor: v.cor, emblema: v.emblema, titulo: v.titulo, comentario: v.comentario, especiais: v.especiais } };
+  if (!v || (!v.moldura && !v.cor && !v.emblema && !v.titulo && !v.comentario && !v.especiais.length)) return a;
+  return { ...a, visual: { moldura: v.moldura, cor: v.cor, emblema: v.emblema, titulo: v.titulo, comentario: v.comentario, especiais: v.especiais } };
 }
 
 export const estadoDe = (r: { deleted_at: string | null; hidden_at: string | null }): EstadoComentario => (r.deleted_at ? "apagado" : r.hidden_at ? "oculto" : "ok");
@@ -85,14 +85,19 @@ export async function comentariosDaMateria(postId: string, abertos: ReadonlySet<
 }
 
 /** Um comentário já no formato da tela (depois de publicar ou editar). Sem estado "apagado" ou "oculto": devolve null. */
-export async function comentarioPorId(id: string): Promise<ComentarioItem | null> {
+export async function comentarioPorId(id: string, abertos: ReadonlySet<Recurso> = new Set()): Promise<ComentarioItem | null> {
   if (!hasDatabase()) return null;
   const [r] = await query<Linha>(
-    `SELECT c.id, c.parent_id, c.content, c.created_at, c.edited_at, c.deleted_at, c.hidden_at, c.likes_count, ${COLUNAS_AUTOR}
+    `SELECT c.id, c.parent_id, c.content, c.created_at, c.edited_at, c.deleted_at, c.hidden_at, c.likes_count, c.author_id, ${COLUNAS_AUTOR}
        FROM post_comments c ${JOINS_AUTOR} WHERE c.id = ?`,
     [id],
   );
   if (!r || estadoDe(r) !== "ok") return null;
   const perfilPublico = await regraPerfilPublico();
-  return { id: r.id, parentId: r.parent_id, texto: r.content, criadoEm: iso(r.created_at)!, editado: !!r.edited_at, curtidas: Number(r.likes_count), estado: "ok", autor: autorExibido(r, perfilPublico) };
+  let visual: VisualConta | undefined;
+  if (abertos.size && r.author_id && r.status === "ativo") {
+    const v = (await visuaisDe([r.author_id]).catch(() => ({}))) as Record<string, VisualConta>;
+    if (v[r.author_id]) visual = filtrarVisual(v[r.author_id], abertos);
+  }
+  return { id: r.id, parentId: r.parent_id, texto: r.content, criadoEm: iso(r.created_at)!, editado: !!r.edited_at, curtidas: Number(r.likes_count), estado: "ok", autor: comVisualDe(autorExibido(r, perfilPublico), visual) };
 }

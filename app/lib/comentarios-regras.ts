@@ -36,8 +36,8 @@ export function normalizarTexto(t: string): string {
 
 // ------------------------------------------------------------------------------------------------ autor
 
-/** Cor e emblemas da Loja (sem moldura: ilegível em foto pequena). Só entra quando o sistema Loja alcança quem lê. */
-export type VisualComentario = { cor?: { cor: string; corClara: string | null }; emblema?: { icone: string; tom: string | null; nome: string }; titulo?: { texto: string; tom: string; raro: boolean }; comentario?: { forma: string; cor: string; corClara: string | null }; especiais: { nome: string; imagem: string | null }[] };
+/** Moldura, cor, emblemas, título e estilo da Loja. Só entra quando o sistema Loja alcança quem lê. */
+export type VisualComentario = { moldura?: { imagem: string; encaixe: { scale: number; x: number; y: number; rot: number } }; cor?: { cor: string; corClara: string | null }; emblema?: { icone: string; tom: string | null; nome: string }; titulo?: { texto: string; tom: string; raro: boolean }; comentario?: { forma: string; cor: string; corClara: string | null }; especiais: { nome: string; imagem: string | null }[] };
 export type AutorExibido = { nome: string; username: string | null; avatar: string | null; nivel: number | null; link: string | null; visual?: VisualComentario };
 
 /** O que a consulta traz do autor: conta e perfil atuais (se existirem) e a cópia antiga em post_authors (só de reserva). */

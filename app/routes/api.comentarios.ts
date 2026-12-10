@@ -42,11 +42,11 @@ export async function action({ request }: Route.ActionArgs) {
   if (!p.success) return json({ ok: false, erro: "Pedido inválido." }, 400);
   const d = p.data as Record<string, string>;
   if (intent === "comentar") {
-    const r = await comentar(u.userId, { postId: d.post, texto: d.texto, paiId: d.pai ?? null }, hash16(clientIp(request) || "local"));
+    const r = await comentar(u.userId, { postId: d.post, texto: d.texto, paiId: d.pai ?? null }, hash16(clientIp(request) || "local"), new Date(), await recursosAbertos(request));
     return r.ok ? json({ ok: true, item: r.item }) : falha(r);
   }
   if (intent === "editar") {
-    const r = await editar(u.userId, d.id, d.texto);
+    const r = await editar(u.userId, d.id, d.texto, new Date(), await recursosAbertos(request));
     return r.ok ? json({ ok: true, item: r.item }) : falha(r);
   }
   if (intent === "apagar") {
