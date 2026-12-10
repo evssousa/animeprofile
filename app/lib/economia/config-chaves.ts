@@ -5,7 +5,7 @@ export type Chave = { key: string; grupo: string; rotulo: string; unidade: Unida
 
 const c = (key: string, grupo: string, rotulo: string, unidade: Unidade, min: number, max: number): Chave => ({ key, grupo, rotulo, unidade, min, max });
 
-export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja"] as const;
+export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja", "Missões"] as const;
 
 export const CHAVES: Chave[] = [
   c("checkin.base_coins", "Check-in", "AP Coins base do dia", "ap", 0, 100000),
@@ -66,6 +66,13 @@ export const CHAVES: Chave[] = [
   c("loja.desconto_ouro_pct", "Loja", "Desconto do Premium Ouro na Loja", "pct", 0, 90),
   c("loja.limite_minuto", "Loja", "Compras por minuto, por conta", "qtd", 1, 120),
   c("loja.max_emblemas_especiais", "Loja", "Emblemas especiais ao mesmo tempo", "qtd", 1, 5),
+  c("missoes.teto_diario_ap", "Missões", "Teto de AP por dia (diárias + bônus)", "ap", 0, 100000),
+  c("missoes.teto_diario_xp", "Missões", "Teto de XP por dia (diárias + bônus)", "xp", 0, 100000),
+  c("missoes.teto_semanal_ap", "Missões", "Teto de AP das semanais", "ap", 0, 1000000),
+  c("missoes.bonus_dia_coins", "Missões", 'Bônus "Dia completo": AP', "ap", 0, 10000),
+  c("missoes.bonus_dia_xp", "Missões", 'Bônus "Dia completo": XP', "xp", 0, 10000),
+  c("missoes.leitura_min_seg", "Missões", "Segundos na matéria para contar a leitura", "qtd", 10, 600),
+  c("missoes.limite_minuto", "Missões", "Pedidos de missões por minuto, por conta", "qtd", 5, 600),
 ];
 
 export type Config = Record<string, number>;

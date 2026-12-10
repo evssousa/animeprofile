@@ -2,6 +2,29 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-10 — Missões: planejado
+
+**Dono (2026-12-10):** pausa nas personalizações; criar Missões para os usuários ganharem mais coins, só com o que o site já
+tem, e a cada recurso novo acrescentar missões. Detalhes em [plano-missoes.md](plano-missoes.md).
+
+Decisões do planejador (as do dono estão nas 9 perguntas do plano):
+- **Tipos de evento no código, missões no banco** (`EVENTOS` + tabela `missions`, migration 050). **Por quê:** missão nova de um tipo
+  existente é só uma linha. Tipo novo exige chamar `registrarEvento` no ponto do código, e um teste cobra isso. Vira a regra permanente
+  do README.
+- **Progresso gravado por evento** (`mission_progress`), não recalculado por SQL como no antigo. **Por quê:** o MySQL/MariaDB não tem a
+  cadeia de funções do Postgres; contar na hora é barato e testável.
+- **Anti-abuso no servidor** (`mission_events`):
+  - repetição por ref (por dia ou para sempre);
+  - limite por dia;
+  - cronômetro com `started_at` do servidor para a leitura (40 s) e a Otaku TV (60 s).
+- **Diária vira com o check-in (meio-dia); semanal na segunda, na mesma hora.** **Por quê:** uma virada só para o usuário entender.
+- **Sistema fechado: a missão não aparece nem conta.** Missões de Comentários e Loja nascem desligadas ("preparadas").
+- **Tetos de AP** (150/dia para diárias + bônus; 400/semana) validados no painel e aplicados no resgate. **Por quê:** missões são complemento
+  do check-in (~40% da renda de quem faz tudo).
+- **Tabelas do antigo como histórico, só leitura**, com `legacy_code` nas únicas de nível e sequência. **Por quê:** os códigos antigos
+  dependem de contadores que não existem mais, e quem já resgatou não pode receber de novo.
+- **Sem Rubis, sem Premium multiplicando e sem trocar missão** por enquanto.
+
 ## 2026-12-08 — Loja de personalização: planejado
 
 **Dono (2026-12-08):** a Loja cresce só com personalização de perfil e conta; aprovou os 4 tipos pedidos e mais 15 ideias; cada recurso precisa

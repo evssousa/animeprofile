@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { CHAVES, validarMudancas, type Config } from "~/lib/economia/config-chaves";
 import { diaBrasilia, inicioMes, inicioSemana, maxSaves } from "~/lib/economia/regras";
 
-const sql = readFileSync("db/migrations/029_economia.sql", "utf8") + readFileSync("db/migrations/035_loja.sql", "utf8");
+const sql = readFileSync("db/migrations/029_economia.sql", "utf8") + readFileSync("db/migrations/035_loja.sql", "utf8") + readFileSync("db/migrations/050_missoes.sql", "utf8");
 const padroes: Config = {};
 for (const [, k, v] of sql.matchAll(/\('([a-z0-9_.]+)',\s*(\d+)\)/g)) padroes[k] = Number(v);
 
 describe("catálogo da configuração da economia", () => {
-  it("toda chave do catálogo está no INSERT da migration 029 (e vice-versa)", () => {
+  it("toda chave do catálogo está nos INSERTs das migrations 029, 035 e 050 (e vice-versa)", () => {
     expect(Object.keys(padroes).sort()).toEqual(CHAVES.map((c) => c.key).sort());
   });
   it("os valores padrão respeitam os limites e as somas", () => {

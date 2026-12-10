@@ -5,6 +5,14 @@ pessoa (ou o Claude, depois de perder o contexto) saiba onde estamos e o que vem
 
 **Regra:** toda tarefa concluída atualiza o status abaixo e o documento da área.
 
+**Regra das missões (permanente, desde 2026-12-10):** a cada recurso novo, novas missões ([plano-missoes.md](plano-missoes.md)).
+1. Ação nova: uma linha em `EVENTOS` (`app/lib/missoes/eventos.ts`).
+2. Chamar `registrarEvento(userId, "<tipo>", { ref })` no servidor depois do sucesso (o teste `missoes-chamadas` cobra).
+3. As missões entram por `INSERT IGNORE INTO missions` na migration do recurso (`is_active = 0` se o sistema ainda estiver fechado) ou em
+   `/admin/missoes`.
+4. Conferir o orçamento (tetos diário e semanal; nunca Rubis).
+5. Ao abrir o sistema "Para todos", ligar as missões dele.
+
 O site antigo (repositório privado `animeprofile-old`) sai do ar no fim de 2026-11-18, quando acabam os créditos do
 Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **virada parcial**, sem contas, em
 2026-11-17 ([plano-virada-parcial.md](plano-virada-parcial.md)).
@@ -51,6 +59,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-checkin-v2.md](plano-checkin-v2.md) | **Plano (temporário, 2026-12-08): check-in v2.** Sequência congelada até o 1º resgate (conta nova e importada; corrige o aviso falso de "dias fora" da importada), tela nova com um cartão herói "Hoje" (9 estados, baú animado, motion-reduce), "Rumo a" (pacote de figurinha, próximo nível com prêmio real, bônus do ciclo), "Amanhã" com gancho, "N resgataram hoje", calendário leve; 6 fatias sem migration; 12 ideias para depois; 4 perguntas |
 | [plano-loja-coins.md](plano-loja-coins.md) | **Plano (temporário, 2026-12-08): AP Coins e Loja de perfil.** Saldo de AP visível com Check-in/Figurinhas (fatia 0); catálogo de cores e emblemas no banco (migration 035, com o seed do antigo) e molduras em `profile_frames`; comprar pela porta única (`loja:<user>:<pedido>`) e equipar 1 moldura, 1 cor, 1 emblema e até 3 especiais; tela `/loja` com "Seu visual" e provador; visual no perfil, comentários e cartão da conta; painel Molduras e Emblemas; avatar (roupas do boneco) depois; fatias 0 a 8; 6 perguntas |
 | [plano-loja-personalizacao.md](plano-loja-personalizacao.md) | **Plano (temporário, 2026-12-08): Loja de personalização.** ~20 recursos de perfil e conta (título, capa, efeito do nome, estilo do comentário, forma e aura do avatar, cor de destaque, fundo, modelos de perfil, efeito de visita, fonte da bio, status do dia, favoritos extras, pílula, ícone da curtida, assinatura moderada, cor do site, cartão para compartilhar), **cada um um sistema `p-*` com "Para mim"/"Para todos" em `/admin/sistemas`, nascendo desligado** (desligar esconde, não apaga); posse e equipado genéricos (`user_cosmetics`, `user_slots`), Loja em áreas, mais cores/degradês/emblemas, promoção de lançamento; fatias 0 a 22, migrations 037+; 12 perguntas |
+| [plano-missoes.md](plano-missoes.md) | **Plano (temporário, 2026-12-10): Missões.** Catálogo orientado a dados (tipos de evento no código, missões no banco), `registrarEvento` chamado depois de cada ação, progresso gravado no servidor, repetição e cronômetro anti-abuso, diárias (meio-dia), semanais (segunda ao meio-dia) e únicas, resgate manual pela porta única (`missao:<user>:<code>:<periodo>`), bônus "Dia completo", tetos diário/semanal, legado das épicas do antigo; tela `/missoes`, atalhos (faixa do dono, check-in), painel `/admin/missoes`; migration 050; fatias 0 a 8; 9 perguntas |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 
 ## Status
@@ -102,7 +111,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 3 | **Check-in v2**: congelado até o 1º resgate, tela nova com herói "Hoje", "Rumo a" e baú animado ([plano](plano-checkin-v2.md)) | ✅ fatias 1 a 6 feitas em 2026-12-08 (regras, dados, peças, tela nova, faixa do perfil), sem migration; falta conferir no navegador e a meta semanal (I1) depois de 2 semanas no ar |
 | 3 | **AP Coins e Loja de perfil** (molduras, cores do nome, emblemas; avatar depois), painel Molduras e Emblemas ([plano](plano-loja-coins.md)) | 🟡 fatias 0 a 5 feitas em 2026-12-08 (AP Coins visíveis, migration 035, servidor, peças, tela /loja, visual no perfil e comentários); faltam conferir as molduras importadas na produção, ver a tela no navegador, fatia 6 (painel) e 7 (abrir "Para mim"); Loja segue DESLIGADA (dono: Coins e Loja primeiro, Figurinhas por último); fatias 0 a 8, migration 035; 6 perguntas (nenhuma bloqueia as fatias 0 a 3) |
 | 3 | **Loja de personalização** (~20 recursos, cada um com interruptor próprio em `/admin/sistemas`) ([plano](plano-loja-personalizacao.md)) | ⏳ plano pronto em 2026-12-08 (dono aprovou todas as ideias); fatias 0 a 22, começar pela 0 (interruptores) e 1 (mais cores/emblemas); 12 perguntas, nenhuma bloqueia as fatias 0 a 9 |
-| 3 | Economia, etapa 3: missões, Premium, Rubis (Mercado Pago), Receita | 💤 |
+| 3 | **Missões** (diárias, semanais e únicas com AP e XP, só com o que o site já tem; uma missão nova a cada recurso novo) ([plano](plano-missoes.md)) | ⏳ plano pronto em 2026-12-10 (pedido do dono: pausa nas personalizações); fatias 0 a 8, migration 050; 9 perguntas, nenhuma bloqueia (sem resposta, valem as recomendadas) |
+| 3 | Economia, etapa 3: Premium, Rubis (Mercado Pago), Receita | 💤 |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
 | 5 | Painel `/admin` de visitas sem contas (contador próprio sem cookie, base para os outros 3 sites) ([plano](plano-painel-visitas.md)) | ✅ concluído em 2026-11-29 (passos 1 a 15): login do admin, migration 013, coleta `/api/v`, `views_count` voltando a andar, limpeza, tela, textos legais, idioma no lugar de país (sem CDN na VPS) e guia `app/visitas/README.md`. Conferido em produção. Falta o passo 16 (irmãos) |
@@ -153,6 +163,19 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   dono; modo continua `desligado`. Falta: ligar `publicar` na virada.
 
 ## Próximos passos
+
+- **MISSÕES (planejado em 2026-12-10, prioridade do dono: pausa nas personalizações para criar mais sistemas): [plano-missoes.md](plano-missoes.md).**
+  Uma fatia por commit (typecheck, testes de `C:\`, build antes do push):
+  **0** ✅ feita em 2026-12-10 (formato `código:chave` confirmado; Comentários e Loja abertos, então as missões deles nascem ligadas; Quiz, Figurinhas, Blog, Quarto e Otaku TV fechados) →
+  **1** migration 050 (`missions` com 19 missões, `mission_progress`, `mission_events`, `mission_bonus`, chaves `missoes.*`) + `eventos.ts`/`regras.ts` + testes puros →
+  **2** servidor (`registrarEvento`, cronômetro, estado, resgate, bônus, legado) + testes de banco →
+  **3** chamadas nos pontos do código (check-in, pacotes, quiz, blog, perfil, quarto, comentários, loja) + teste `missoes-chamadas` →
+  **4** `/api/eu/missoes` + cronômetro de leitura no navegador →
+  **5** tela `/missoes` (sistema com `telaExiste`, no-store no `server-app.js`) →
+  **6** atalhos (menu, faixa do dono, check-in, sino) →
+  **7** painel `/admin/missoes` + limpeza →
+  **8** deploy, "Para mim", roteiro de teste e docs.
+  Missões continuam DESLIGADAS até o dono testar.
 
 - **LOJA DE PERSONALIZAÇÃO (planejado em 2026-12-08): [plano-loja-personalizacao.md](plano-loja-personalizacao.md).** Uma fatia por commit
   (typecheck, testes de `C:\`, build antes do push): **0** interruptores `p-*` no grupo "Personalização" + filtro do visual (migration 037) →
@@ -535,6 +558,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Missões ([plano-missoes.md](plano-missoes.md), 2026-12-10):** se quiser, responder as 9 perguntas do fim do plano. As principais:
+  - resgate manual, com o que não for resgatado até a virada se perdendo;
+  - valores de ~150 AP/dia para quem faz tudo, com teto de 150 AP/dia e 400 AP/semana.
+
+  Sem resposta, valem as recomendadas. Depois da fatia 8: ligar Missões "Para mim" em `/admin/sistemas`, seguir o roteiro (check-in, 2
+  matérias, 1 quiz, 1 vídeo, resgatar, bônus) e decidir quando abrir "Para todos".
 
 - **Loja de personalização ([plano-loja-personalizacao.md](plano-loja-personalizacao.md), 2026-12-08):** responder, se quiser, as 12 perguntas
   do fim do plano (a mais importante: o que fazer com quem comprou um recurso que for removido de vez; recomendado reembolso integral em AP).
