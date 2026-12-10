@@ -167,7 +167,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **MISSÕES (planejado em 2026-12-10, prioridade do dono: pausa nas personalizações para criar mais sistemas): [plano-missoes.md](plano-missoes.md).**
   Uma fatia por commit (typecheck, testes de `C:\`, build antes do push):
   **0** ✅ feita em 2026-12-10 (formato `código:chave` confirmado; Comentários e Loja abertos, então as missões deles nascem ligadas; Quiz, Figurinhas, Blog, Quarto e Otaku TV fechados) →
-  **1** migration 050 (`missions` com 19 missões, `mission_progress`, `mission_events`, `mission_bonus`, chaves `missoes.*`) + `eventos.ts`/`regras.ts` + testes puros →
+  **1** ✅ feita em 2026-12-10 (migration 050, `eventos.ts`, `regras.ts`, 7 chaves em Custos, `tests/missoes-regras.test.ts`; falta só aplicar no deploy) — migration 050 (`missions` com 19 missões, `mission_progress`, `mission_events`, `mission_bonus`, chaves `missoes.*`) + `eventos.ts`/`regras.ts` + testes puros →
   **2** servidor (`registrarEvento`, cronômetro, estado, resgate, bônus, legado) + testes de banco →
   **3** chamadas nos pontos do código (check-in, pacotes, quiz, blog, perfil, quarto, comentários, loja) + teste `missoes-chamadas` →
   **4** `/api/eu/missoes` + cronômetro de leitura no navegador →
