@@ -8,6 +8,7 @@ import { comentarioPorId, type ComentarioItem } from "./leitura.server";
 import { chaveTexto, conferirTexto, MOTIVOS_COMENTARIO, podeEditar, REGRAS_COMENTARIO } from "~/lib/comentarios-regras";
 import { log } from "../admin/log.server";
 import type { Recurso } from "~/lib/loja/recursos";
+import { registrarEvento } from "../missoes/progresso.server";
 
 export type MotivoNegado = "sem_arroba" | "termos" | "email" | "exclusao" | "suspenso";
 export type PodeComentar = { ok: true } | { ok: false; motivo: MotivoNegado };
@@ -112,6 +113,7 @@ export async function comentar(
     }
   });
   const item = await comentarioPorId(id, abertos);
+  if (item) await registrarEvento(userId, "comentar", { ref: id, agora });
   return item ? { ok: true, item } : { ok: false, erro: "Não foi possível publicar agora.", codigo: 400 };
 }
 

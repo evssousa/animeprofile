@@ -13,6 +13,8 @@ import { exec, query, tx } from "../db.server";
 import { lerAbertura, podeEntrar } from "../auth/abertura.server";
 import { conferirSenha, hashPassword } from "../auth/senha.server";
 import { encerrarTodas } from "../auth/sessao.server";
+import { registrarEvento } from "../missoes/progresso.server";
+import { LEITORES } from "../missoes/valores.server";
 
 export type PerfilPublico = {
   id: string;
@@ -111,6 +113,12 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
 
 /** Fixa ou desafixa uma figurinha na vitrine do perfil (máx. 6). Só de quem tem a figurinha; a trava de linha evita passar do limite. */
 export async function fixarFigurinha(userId: string, stickerId: string, fixar: boolean): Promise<{ ok: true } | { ok: false; erro: string }> {
+  const r = await fixarNoBanco(userId, stickerId, fixar);
+  if (r.ok && fixar) await registrarEvento(userId, "fixar_figurinha", { ref: "vitrine" });
+  return r;
+}
+
+async function fixarNoBanco(userId: string, stickerId: string, fixar: boolean): Promise<{ ok: true } | { ok: false; erro: string }> {
   return tx(async (conn) => {
     const linhas = await query<{ sticker_id: string; count: number; favorite: number }>("SELECT sticker_id, `count`, favorite FROM user_stickers WHERE user_id = ? FOR UPDATE", [userId], conn);
     const minha = linhas.find((l) => l.sticker_id === stickerId);
@@ -168,6 +176,11 @@ export async function meuPerfil(userId: string): Promise<MeuPerfil | null> {
 export type ResultadoSalvar = { ok: true } | { ok: false; campo: "nome" | "username" | "bio" | "sobre" | "local" | "genero" | "aniversario" | "redes" | "animes" | "geral"; erro: string };
 export type DadosPerfil = { nome: string; username: string; bio: string; sobre: string; local: string; genero: string; aniversario: string; mostrarAniversario: boolean; /** JSON do formulário (lista de {rede, usuario}). */ redes?: unknown; /** Ids do AniList, em ordem (até 10). */ animes?: number[] };
 
+/** Missões: foto, capa e "Sobre você" preenchidos (0 a 3). Nunca lança. */
+async function registrarPerfilCompleto(userId: string) {
+  await registrarEvento(userId, "completar_perfil", { valor: await LEITORES.completar_perfil!(userId).catch(() => 0) });
+}
+
 export async function salvarPerfil(userId: string, d: DadosPerfil): Promise<ResultadoSalvar> {
   const nome = d.nome.trim().replace(/\s+/g, " ");
   const bio = d.bio.trim();
@@ -196,6 +209,7 @@ export async function salvarPerfil(userId: string, d: DadosPerfil): Promise<Resu
     [userId, mudouUsername ? username : atual.username, nome || null, bio || null, det.valor.sobre || null, det.valor.local || null, det.valor.genero || null, det.valor.aniversario || null, det.valor.mostrarAniversario ? 1 : 0, redes.valor.length ? JSON.stringify(redes.valor) : null],
   );
   if (ids) await gravarAnimesFavoritos(userId, ids);
+  await registrarPerfilCompleto(userId);
   return { ok: true };
 }
 
@@ -215,6 +229,7 @@ export async function salvarFoto(userId: string, tipo: "avatar" | "capa", arquiv
     const webp = await (tipo === "avatar" ? img.resize(512, 512, { fit: "cover", position: "centre" }) : img.resize({ width: 1600, withoutEnlargement: true })).webp({ quality: 82 }).toBuffer();
     const url = await saveOwnMedia("perfil", createHash("sha1").update(bytes).update(tipo).digest("hex").slice(0, 24), webp);
     await exec(`UPDATE profiles SET ${tipo === "avatar" ? "avatar_url" : "cover_url"} = ?, edited_at = UTC_TIMESTAMP(3) WHERE id = ?`, [url, userId]);
+    await registrarPerfilCompleto(userId);
     return { ok: true, url };
   } catch (e) {
     if (e instanceof MediaError) return { ok: false, erro: e.message };

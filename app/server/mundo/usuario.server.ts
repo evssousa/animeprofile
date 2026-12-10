@@ -6,6 +6,7 @@ import { ESTILO_PADRAO, layoutSchema } from "~/lib/mundo/lugar";
 import { problemaDoTamanhoUsuario } from "~/lib/mundo/posse";
 import { infoPosse, type TipoItem } from "./catalogo.server";
 import { COLUNAS_LUGAR, copiarPecas, gravarLayout, montarLugar, type LinhaLugar, type LugarSalvo, type ModeloResumo, type ResultadoLugar } from "./lugares.server";
+import { registrarEvento } from "../missoes/progresso.server";
 
 const ID_USUARIO = /^[0-9a-f-]{36}$/;
 
@@ -62,6 +63,12 @@ export async function criarQuartoDoUsuario(userId: string, modeloId: number | nu
 
 /** Grava o quarto do usuário com a regra de posse (o lugar é achado pelo user_id). */
 export async function salvarQuartoDoUsuario(userId: string, valor: unknown, version: number): Promise<ResultadoLugar> {
+  const r = await salvarQuartoNoBanco(userId, valor, version);
+  if (r.ok) await registrarEvento(userId, "salvar_quarto", { ref: "quarto" });
+  return r;
+}
+
+async function salvarQuartoNoBanco(userId: string, valor: unknown, version: number): Promise<ResultadoLugar> {
   const lay = layoutSchema.safeParse(valor);
   if (lay.success) {
     const t = problemaDoTamanhoUsuario(lay.data.w, lay.data.d);

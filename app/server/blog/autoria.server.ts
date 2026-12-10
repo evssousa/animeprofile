@@ -5,6 +5,7 @@ import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { BLOG_SITE_OWNER, CATEGORIAS_BLOG, REGRAS, conferirPost, normalizarTag, qualidade, slugDoTexto, slugDoTitulo, tagsLimpas, textoDoHtml, type Pendencia } from "~/lib/blog-regras";
 import { iso, query, sqlDate, tx, uuidv7 } from "../db.server";
 import { readingMinutes, sanitizeUserHtml } from "../content/sanitize.server";
+import { registrarEvento } from "../missoes/progresso.server";
 
 export type DadosPost = {
   id?: string | null;
@@ -248,6 +249,12 @@ export async function salvar(userId: string, dados: DadosPost, version: number |
 
 /** Publica um rascunho: confere as regras e o limite de 3 por dia, define o endereço (slug do título) e a data de publicação. */
 export async function publicar(userId: string, id: string, version: number, agora = new Date()): Promise<ResultadoEscrita> {
+  const r = await publicarNoBanco(userId, id, version, agora);
+  if (r.ok) await registrarEvento(userId, "publicar_blog", { ref: r.id, agora });
+  return r;
+}
+
+async function publicarNoBanco(userId: string, id: string, version: number, agora: Date): Promise<ResultadoEscrita> {
   if (!ID.test(id)) return falha("Post não encontrado.");
   return tx(async (conn) => {
     const [atual] = await query<Linha>(`SELECT ${COLUNAS} FROM blog_posts WHERE id = ? AND author_id = ? FOR UPDATE`, [id, userId], conn);

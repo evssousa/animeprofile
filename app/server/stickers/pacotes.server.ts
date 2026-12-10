@@ -7,6 +7,7 @@ import { exec, query } from "../db.server";
 import { ErroEconomia, SaldoInsuficiente, operacao, type Ctx } from "../economia/carteira.server";
 import { lerConfig } from "../economia/config.server";
 import { weeklyFeaturedAlbum } from "./stickers.server";
+import { registrarEvento } from "../missoes/progresso.server";
 
 export type TipoPacote = "ap1" | "ap10" | "album1" | "album3" | "rubi5_raro" | "rubi5_epico" | "rubi_album1" | "gratis";
 
@@ -110,7 +111,7 @@ export async function abrirPacote(userId: string, p: PedidoPacote, rng: Rng = rn
   if (ehAlbum && !p.albumId) throw new ErroEconomia("sem_album", "Escolha um álbum.", 400);
   const albumId = ehAlbum ? p.albumId! : null;
   const chave = p.tipo === "gratis" ? `gratis:${userId}` : `pacote:${userId}:${p.pedido}`;
-  return operacao(
+  const r = await operacao(
     userId,
     "pacote",
     chave,
@@ -201,6 +202,8 @@ export async function abrirPacote(userId: string, p: PedidoPacote, rng: Rng = rn
     },
     agora,
   );
+  if (!r.repetido) await registrarEvento(userId, "abrir_pacote", { agora });
+  return r;
 }
 
 /** Gasta fragmentos da própria figurinha para ganhar uma estrela (máximo 5). */

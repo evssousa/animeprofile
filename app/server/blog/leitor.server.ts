@@ -3,6 +3,7 @@
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { MOTIVOS_DENUNCIA, type EstadoLeitor } from "~/lib/blog-regras";
 import { exec, query, tx } from "../db.server";
+import { registrarEvento } from "../missoes/progresso.server";
 
 const ID = /^[0-9a-f-]{36}$/;
 const VISIVEL = "status = 'published' AND hidden_at IS NULL AND published_at IS NOT NULL AND published_at <= UTC_TIMESTAMP(3)";
@@ -37,6 +38,12 @@ type Acao = "curtir" | "salvar" | "seguir";
 
 /** Liga ou desliga (`ligar`) a curtida, o salvo ou o seguir. Repetir o mesmo pedido não muda nada. */
 export async function alternar(userId: string, postId: string, acao: Acao, ligar: boolean): Promise<ResultadoLeitor> {
+  const r = await alternarNoBanco(userId, postId, acao, ligar);
+  if (r.ok && acao === "curtir" && ligar) await registrarEvento(userId, "curtir_blog", { ref: postId });
+  return r;
+}
+
+async function alternarNoBanco(userId: string, postId: string, acao: Acao, ligar: boolean): Promise<ResultadoLeitor> {
   return tx(async (conn) => {
     const p = await postVisivel(conn, postId);
     if (!p) return { ok: false as const, erro: "Post não encontrado." };

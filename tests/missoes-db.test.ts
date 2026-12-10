@@ -7,6 +7,7 @@ import type { SistemaId } from "~/lib/sistemas";
 import { clearCache } from "~/server/cache.server";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
+import { fazerCheckin } from "~/server/economia/checkin.server";
 import { limparCacheConfig } from "~/server/economia/config.server";
 import { estadoMissoes } from "~/server/missoes/estado.server";
 import { concluirCronometro, iniciarCronometro, registrarEvento } from "~/server/missoes/progresso.server";
@@ -292,6 +293,29 @@ describe("estado, legado e prévia do admin", () => {
       expect(await eventos(dono, "check_in")).toBe(1);
     } finally {
       delete process.env.ADMIN_EMAIL;
+    }
+  });
+});
+
+describe("ligado ao check-in", () => {
+  it("o check-in conta nas missões (dia e sequência) e repetir não conta de novo", async () => {
+    const u = await conta();
+    await fazerCheckin(u, dia(10), () => 6000);
+    expect(await progresso(u, "d_checkin", "2026-12-10")).toMatchObject({ progress: 1 });
+    expect(await progresso(u, "u_seq_30", "unica")).toMatchObject({ progress: 1 });
+    await fazerCheckin(u, dia(10, 20), () => 6000);
+    expect(await progresso(u, "s_checkin_5", "S-2026-12-07")).toMatchObject({ progress: 1 });
+  });
+
+  it("se as missões quebrarem, o check-in passa do mesmo jeito (e paga)", async () => {
+    const u = await conta();
+    await exec("RENAME TABLE mission_progress TO mission_progress_x");
+    try {
+      const r = await fazerCheckin(u, dia(10), () => 6000);
+      expect(r.repetido).toBe(false);
+      expect(Number((await carteira(u)).ap_coins)).toBe(60);
+    } finally {
+      await exec("RENAME TABLE mission_progress_x TO mission_progress");
     }
   });
 });

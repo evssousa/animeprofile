@@ -8,6 +8,7 @@ import { exec, query } from "../db.server";
 import { ErroEconomia, SaldoInsuficiente, operacao, type Ctx } from "./carteira.server";
 import { primeiroGratisDisponivel } from "../stickers/pacotes.server";
 import { lerConfig } from "./config.server";
+import { registrarEvento } from "../missoes/progresso.server";
 
 export type EstadoCheckin = {
   jaFeito: boolean;
@@ -210,7 +211,13 @@ async function regraCheckin(ctx: Ctx, hoje: string, rng: () => number): Promise<
 export async function fazerCheckin(userId: string, agora = new Date(), rng: () => number = () => randomInt(10000)) {
   const cfg = await lerConfig();
   const hoje = diaCheckin(agora, cfg["checkin.virada_hora"]);
-  return operacao(userId, "checkin", `checkin:${userId}:${hoje}`, (ctx) => regraCheckin(ctx, hoje, rng), agora);
+  const r = await operacao(userId, "checkin", `checkin:${userId}:${hoje}`, (ctx) => regraCheckin(ctx, hoje, rng), agora);
+  if (!r.repetido) {
+    // Missões (docs/plano-missoes.md): depois do sucesso, sem nunca derrubar o check-in.
+    await registrarEvento(userId, "check_in", { agora });
+    await registrarEvento(userId, "sequencia", { valor: r.resultado.sequencia, agora });
+  }
+  return r;
 }
 
 /** Compra um save com Rubis (só se ainda não está no máximo do plano). `pedido` é um UUID gerado na tela. */

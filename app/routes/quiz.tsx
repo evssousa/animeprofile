@@ -11,6 +11,8 @@ import { clientIp, ipHash, sameOrigin } from "~/server/http.server";
 import { QuizError, checkAnswer, finishQuiz, getPublicQuiz, moreQuizzes, sharedResult } from "~/server/quiz/quiz.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 import { PAGINA } from "~/lib/layout";
+import { obterUsuarioLogado } from "~/server/auth/usuario.server";
+import { registrarEvento } from "~/server/missoes/progresso.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "quiz");
@@ -41,7 +43,11 @@ export async function action({ params, request }: Route.ActionArgs) {
         return data({ erro: "Respostas inválidas." }, { status: 400 });
       }
       const bot = isbot(request.headers.get("user-agent") ?? "");
-      return { finish: await finishQuiz(params.slug, answers, { ipHash: ipHash(clientIp(request)), bot }) };
+      const finish = await finishQuiz(params.slug, answers, { ipHash: ipHash(clientIp(request)), bot });
+      // Missões: só para quem está logado e não é robô. Nunca lança.
+      const usuario = bot ? null : await obterUsuarioLogado(request);
+      const missao = usuario ? await registrarEvento(usuario.userId, "fazer_quiz", { ref: params.slug }) : { completas: [] as string[] };
+      return { finish, missao };
     }
   } catch (e) {
     if (e instanceof QuizError) return data({ erro: e.message }, { status: 400 });

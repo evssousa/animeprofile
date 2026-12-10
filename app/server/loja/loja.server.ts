@@ -6,6 +6,7 @@ import { ErroEconomia, SaldoInsuficiente, operacao } from "../economia/carteira.
 import { lerConfig } from "../economia/config.server";
 import { itemLoja } from "./catalogo.server";
 import { limparVisual } from "./visual.server";
+import { registrarEvento } from "../missoes/progresso.server";
 
 export type SlotLoja = TipoLoja | "especiais";
 /** Tabelas importadas do site antigo (os 3 tipos de antes); os tipos novos usam `user_cosmetics` e `user_slots`. */
@@ -125,8 +126,15 @@ export async function comprarItem(userId: string, p: PedidoCompra, agora = new D
     agora,
   );
   limparVisual(userId);
+  if (!r.repetido) {
+    if (!r.resultado.jaTinha) await registrarEvento(userId, "comprar_loja", { ref: refSegura(p.pedido), agora });
+    if (r.resultado.usando) await registrarEvento(userId, "equipar_item", { ref: refSegura(`${p.tipo}:${p.id}`), agora });
+  }
   return r;
 }
+
+/** Referência aceita pelas missões (letras, números e _ . : -; até 64). */
+const refSegura = (s: string) => s.replace(/[^A-Za-z0-9_.:-]/g, "_").slice(0, 64);
 
 export type PedidoEquipar = { slot: SlotLoja; id?: string | null; ids?: string[] };
 
@@ -150,4 +158,5 @@ export async function equipar(userId: string, p: PedidoEquipar) {
     await gravarEscolha(conn, userId, p.slot, p.id ?? null);
   });
   limparVisual(userId);
+  if (p.slot === "especiais" ? (p.ids?.length ?? 0) > 0 : !!p.id) await registrarEvento(userId, "equipar_item", { ref: refSegura(`${p.slot}:${p.id ?? (p.ids ?? []).join("+")}`) });
 }
