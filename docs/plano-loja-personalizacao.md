@@ -784,3 +784,8 @@ Como testar: ligar "Cartão para compartilhar" em "Para mim" (`/admin/sistemas`)
 Feita: migration 046 (14 títulos, 300 a 1.500 AP; os 6 raros são `especial`, com anel na cor do tom); `TONS_TITULO` no registro (cada tom com contraste ≥ 4,5 sobre a pílula escura, testado); `TituloPerfil` (pílula `bg-night`, texto do catálogo); aparece no perfil (abaixo do nome), nos comentários (depois do nome, antes do @), no "Seu visual" e na prévia do cartão da Loja; `filtrarVisual` esconde com `p-titulo` fechado; `p-titulo` com tela pronta e **desligado**.
 Limite conhecido: o comentário recém-publicado (otimista) aparece sem título até recarregar.
 Falta conferir no navegador: perfil sobre capa em 1440 px, comentários no celular, nome longo + título quebrando linha.
+
+## Conferência — fatia 9: estilo do comentário (2026-12-10)
+Feita: migration 047 (9 estilos: 5 comuns de 600 a 900 AP, 4 especiais de 1.200 a 1.800 AP; cor escura em `tint`, clara em `value_light`, contraste ≥ 4,5 testado); `FORMAS_COMENTARIO` no registro e `estilo-comentario.ts` (classes por forma); `ItemComentario` põe o estilo no invólucro; `ComentarioExemplo` na prévia do item e no "Seu visual"; `filtrarVisual` esconde com `p-comentario` fechado; `p-comentario` com tela pronta e **desligado**. Cor fora do formato `#rrggbb` não vale.
+Limite conhecido: o comentário recém-publicado (otimista) aparece sem estilo até recarregar.
+Falta conferir no navegador: lista com e sem estilo (texto alinhado na mesma coluna), tema claro e escuro, o destaque de âncora sobre o realce, celular.

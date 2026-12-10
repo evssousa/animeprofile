@@ -29,8 +29,13 @@ export const TONS_TITULO = {
 export type TomTitulo = keyof typeof TONS_TITULO;
 export const ehTomTitulo = (c: unknown): c is TomTitulo => typeof c === "string" && Object.hasOwn(TONS_TITULO, c);
 
+/** Formas do estilo do comentário (as classes ficam em components/visual/estilo-comentario.ts); a cor vem do item (`tint` e `value_light`). */
+export const FORMAS_COMENTARIO = { barra: "Barra", contorno: "Contorno", realce: "Realce" } as const;
+export type FormaComentario = keyof typeof FORMAS_COMENTARIO;
+export const ehFormaComentario = (c: unknown): c is FormaComentario => typeof c === "string" && Object.hasOwn(FORMAS_COMENTARIO, c);
+
 /** Registro de cada tipo que guarda uma chave. Tipo sem registro (moldura, cor, emblema e os que ainda não chegaram) não é validado aqui. */
-const REGISTROS: Partial<Record<TipoLoja, Record<string, unknown>>> = { visita: VISITAS, titulo: TONS_TITULO, cartao: Object.fromEntries(Object.entries(MODELOS_CARTAO).filter(([k]) => k !== "simples")) };
+const REGISTROS: Partial<Record<TipoLoja, Record<string, unknown>>> = { visita: VISITAS, titulo: TONS_TITULO, comentario: FORMAS_COMENTARIO, cartao: Object.fromEntries(Object.entries(MODELOS_CARTAO).filter(([k]) => k !== "simples")) };
 
 /** A chave do item existe no registro do tipo? Tipo sem registro vale. */
 export function chaveValida(tipo: TipoLoja, chave: string | undefined): boolean {

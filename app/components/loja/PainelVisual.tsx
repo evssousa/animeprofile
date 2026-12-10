@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { BOTAO_SECUNDARIO, CARTAO } from "~/components/base";
 import { EfeitoVisita } from "~/components/visual/EfeitoVisita";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
+import { ComentarioExemplo } from "~/components/visual/ComentarioExemplo";
 import { TituloPerfil } from "~/components/visual/TituloPerfil";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { SO_POSSE, type TipoLoja } from "~/lib/loja/regras";
@@ -57,6 +58,11 @@ export function PainelVisual({ avatar, nome, username, visual, usando, prova, ao
           {username && <p className="text-sm text-ink-soft">@{username}</p>}
         </div>
       </div>
+      {visual.comentario && (
+        <div className="mt-4 rounded-xl bg-sunken px-3 py-3">
+          <ComentarioExemplo avatar={avatar} nome={nome} visual={visual} estilo={visual.comentario} />
+        </div>
+      )}
       {prova ? (
         <div className="mt-4 border-t border-line pt-3">
           <p className="text-sm font-semibold">{prova.item.nome}</p>

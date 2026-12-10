@@ -47,8 +47,8 @@ export async function regraPerfilPublico(): Promise<(l: LinhaAutor & { deletion_
 
 /** Só cor e emblemas (sem moldura). Sem visual equipado, o autor fica como estava. */
 function comVisualDe(a: AutorExibido, v?: VisualConta): AutorExibido {
-  if (!v || (!v.cor && !v.emblema && !v.titulo && !v.especiais.length)) return a;
-  return { ...a, visual: { cor: v.cor, emblema: v.emblema, titulo: v.titulo, especiais: v.especiais } };
+  if (!v || (!v.cor && !v.emblema && !v.titulo && !v.comentario && !v.especiais.length)) return a;
+  return { ...a, visual: { cor: v.cor, emblema: v.emblema, titulo: v.titulo, comentario: v.comentario, especiais: v.especiais } };
 }
 
 export const estadoDe = (r: { deleted_at: string | null; hidden_at: string | null }): EstadoComentario => (r.deleted_at ? "apagado" : r.hidden_at ? "oculto" : "ok");

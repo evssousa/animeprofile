@@ -249,3 +249,19 @@ describe("tipos novos (user_cosmetics e user_slots)", () => {
     expect((await visuaisDe([b]))[b]).toEqual(lote[b]);
   });
 });
+
+describe("estilo do comentário", () => {
+  it("aparece no visual com forma e cores do item; cor inválida não vale", async () => {
+    clearCache();
+    await exec("INSERT INTO cosmetic_items (kind, id, label, category, price, currency, value, value_light, tint, sort_order) VALUES ('comentario','teste-barra','Barra teste','comum',600,'coins','barra','#be185d','#f472b6',97),('comentario','teste-cor-ruim','Cor ruim','comum',600,'coins','barra',NULL,'rosa',98)");
+    limparCatalogo();
+    const u = await conta(3000);
+    expect((await compra(u, "comentario", "teste-barra", 600, true)).resultado).toMatchObject({ pago: 600, usando: true });
+    clearCache();
+    expect((await visuaisDe([u]))[u].comentario).toEqual({ forma: "barra", cor: "#f472b6", corClara: "#be185d" });
+    await exec("INSERT INTO user_cosmetics (user_id, kind, item_id) VALUES (?, 'comentario', 'teste-cor-ruim')", [u]);
+    await equipar(u, { slot: "comentario", id: "teste-cor-ruim" });
+    clearCache();
+    expect((await visuaisDe([u]))[u].comentario).toBeUndefined();
+  });
+});

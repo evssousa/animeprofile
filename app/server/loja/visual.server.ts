@@ -1,7 +1,7 @@
 // Visual público de cada conta (moldura, cor do nome, emblemas), só do que a conta TEM (o "equipado sem ter" da importação some).
 import type { Encaixe } from "~/lib/visual";
 import { guardar, invalidar, lido } from "../cache.server";
-import { ehTomTitulo, ehVisita } from "~/lib/visual-registro";
+import { ehFormaComentario, ehTomTitulo, ehVisita } from "~/lib/visual-registro";
 import { json, query } from "../db.server";
 
 export type VisualConta = {
@@ -10,6 +10,7 @@ export type VisualConta = {
   emblema?: { icone: string; tom: string | null; nome: string; animado?: boolean };
   visita?: { chave: string };
   titulo?: { texto: string; tom: string; raro: boolean };
+  comentario?: { forma: string; cor: string; corClara: string | null };
   especiais: { nome: string; imagem: string | null }[];
 };
 
@@ -42,8 +43,8 @@ async function carregarLote(ids: string[]): Promise<Record<string, VisualConta>>
       ids,
     ),
     // Tipos novos: o que está escolhido (`user_slots`), conferindo a posse e a validade (status do dia).
-    query<{ user_id: string; slot: string; value: string; label: string; category: string }>(
-      `SELECT s.user_id, s.slot, i.value, i.label, i.category FROM user_slots s
+    query<{ user_id: string; slot: string; value: string; label: string; category: string; tint: string | null; value_light: string | null }>(
+      `SELECT s.user_id, s.slot, i.value, i.label, i.category, i.tint, i.value_light FROM user_slots s
          JOIN user_cosmetics c ON c.user_id = s.user_id AND c.kind = s.slot AND c.item_id = s.item_id
          JOIN cosmetic_items i ON i.kind = s.slot AND i.id = s.item_id
         WHERE s.user_id ${em} AND (s.expires_at IS NULL OR s.expires_at > NOW(3))`,
@@ -53,6 +54,7 @@ async function carregarLote(ids: string[]): Promise<Record<string, VisualConta>>
   for (const s of slots) {
     if (s.slot === "visita" && ehVisita(s.value)) out[s.user_id].visita = { chave: s.value };
     // O texto do título vem do catálogo (label), nunca de formulário.
+    if (s.slot === "comentario" && ehFormaComentario(s.value) && s.tint && /^#[0-9a-f]{6}$/i.test(s.tint)) out[s.user_id].comentario = { forma: s.value, cor: s.tint, corClara: s.value_light && /^#[0-9a-f]{6}$/i.test(s.value_light) ? s.value_light : null };
     if (s.slot === "titulo" && ehTomTitulo(s.value)) out[s.user_id].titulo = { texto: s.label, tom: s.value, raro: s.category === "especial" };
   }
   for (const m of molduras) if (m.image_url?.startsWith("/media/")) out[m.user_id].moldura = { imagem: m.image_url, encaixe: { scale: Number(m.scale), x: Number(m.offset_x), y: Number(m.offset_y), rot: Number(m.rotation) } };

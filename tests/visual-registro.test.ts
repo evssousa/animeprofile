@@ -1,7 +1,7 @@
 // Registro dos valores visuais: as chaves semeadas nas migrations existem no código e a validação de chave.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { TONS_TITULO, VISITAS, chaveValida, ehModeloCartao, ehTomTitulo, ehVisita } from "~/lib/visual-registro";
+import { FORMAS_COMENTARIO, TONS_TITULO, VISITAS, chaveValida, ehModeloCartao, ehTomTitulo, ehVisita } from "~/lib/visual-registro";
 
 describe("efeitos de visita", () => {
   it("toda chave semeada na migration 044 existe no registro", () => {
@@ -61,5 +61,21 @@ describe("títulos", () => {
   it("chaveValida confere o tom", () => {
     expect(chaveValida("titulo", "ouro")).toBe(true);
     expect(chaveValida("titulo", "verde")).toBe(false);
+  });
+});
+
+describe("estilos do comentário", () => {
+  const sql = readFileSync(`${__dirname}/../db/migrations/047_p_comentario.sql`, "utf8");
+  const linhas = [...sql.matchAll(/\('comentario','([^']+)','[^']+','\w+',\d+,'coins',NULL,'(\w+)','(#[0-9a-f]{6})','(#[0-9a-f]{6})'/g)];
+  it("os 9 estilos têm forma no registro e a cor clara passa de 4,5 contra branco", () => {
+    expect(linhas.length).toBe(9);
+    const lum = (h: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const [, id, forma, claro] of linhas) {
+      expect([id, Object.hasOwn(FORMAS_COMENTARIO, forma)]).toEqual([id, true]);
+      expect([id, 1.05 / (lum(claro) + 0.05) >= 4.5]).toEqual([id, true]);
+    }
   });
 });

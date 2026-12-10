@@ -48,6 +48,14 @@ describe("titulo", () => {
   });
 });
 
+describe("comentario", () => {
+  const com: VisualConta = { ...visual, comentario: { forma: "barra", cor: "#f472b6", corClara: "#be185d" } };
+  it("fechado esconde só o estilo; aberto mantém", () => {
+    expect(filtrarVisual(com, abertos("moldura", "cor", "emblema")).comentario).toBeUndefined();
+    expect(filtrarVisual(com, abertos("comentario")).comentario).toEqual(com.comentario);
+  });
+});
+
 describe("recursos × sistemas", () => {
   it("todo recurso tem o sistema `p-<recurso>` no catálogo", () => {
     for (const r of RECURSOS) expect(sistemaPorId(sistemaDoRecurso(r)).recurso).toBe(r);

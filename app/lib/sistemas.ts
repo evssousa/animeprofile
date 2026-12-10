@@ -72,7 +72,7 @@ const PERSONALIZACAO: [Recurso, string, string, EstadoSistema, boolean][] = [
   ["visita", "Efeito de visita", "Pétalas, neve ou estrelas ao abrir o perfil.", DESLIGADO, true],
   ["cartao", "Cartão para compartilhar", "Imagem do perfil para Instagram.", DESLIGADO, true],
   ["titulo", "Título", "Frase curta abaixo do nome.", DESLIGADO, true],
-  ["comentario", "Estilo do comentário", "Borda ou realce nos comentários.", DESLIGADO, false],
+  ["comentario", "Estilo do comentário", "Borda ou realce nos comentários.", DESLIGADO, true],
   ["capa", "Capa da Loja", "Capas em degradê e padrões.", DESLIGADO, false],
   ["efeito", "Efeito do nome", "Brilho, neon, arco-íris, glitch.", DESLIGADO, false],
   ["aura", "Aura do avatar", "Brilho colorido atrás da foto.", DESLIGADO, false],

@@ -22,8 +22,9 @@ export function filtrarVisual(v: VisualConta, abertos: ReadonlySet<Recurso>): Vi
   if (!abertos.has("emblema")) delete out.emblema;
   if (!abertos.has("visita")) delete out.visita;
   if (!abertos.has("titulo")) delete out.titulo;
+  if (!abertos.has("comentario")) delete out.comentario;
   return out;
 }
 
 /** O visual tem algo para mostrar? */
-export const temVisual = (v: VisualConta | null | undefined) => Boolean(v && (v.moldura || v.cor || v.emblema || v.titulo || v.especiais.length));
+export const temVisual = (v: VisualConta | null | undefined) => Boolean(v && (v.moldura || v.cor || v.emblema || v.titulo || v.comentario || v.especiais.length));

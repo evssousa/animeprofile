@@ -3,6 +3,7 @@ import { BOTAO_SECUNDARIO, CARTAO, Selo } from "~/components/base";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { FormaParticula } from "~/components/visual/EfeitoVisita";
 import { EmblemaNick } from "~/components/visual/EmblemaNick";
+import { ComentarioExemplo } from "~/components/visual/ComentarioExemplo";
 import { TituloPerfil } from "~/components/visual/TituloPerfil";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { estiloCor } from "~/lib/visual";
@@ -24,6 +25,9 @@ function Previa({ item, avatar, nome }: { item: ItemLoja; avatar?: string | null
         <span className="text-[0.6rem] font-extrabold">{MODELOS_CARTAO[k].nome}</span>
       </span>
     );
+  }
+  if (item.tipo === "comentario" && item.visual.chave && item.visual.tom) {
+    return <ComentarioExemplo avatar={avatar} nome={nome} estilo={{ forma: item.visual.chave, cor: item.visual.tom, corClara: item.visual.corClara ?? null }} texto="Esse episódio foi incrível!" />;
   }
   if (item.tipo === "titulo" && item.visual.chave) {
     return (
