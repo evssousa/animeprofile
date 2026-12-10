@@ -207,8 +207,8 @@ async function fichaColecao(id: string): Promise<Ficha["colecao"]> {
   const [t] = await query<{ distintas: number; total: number; desejos: number; conquistas: number; missoes: number; vitorias: number }>(
     `SELECT (SELECT COUNT(*) FROM user_stickers WHERE user_id = ?) distintas, (SELECT COALESCE(SUM(\`count\`), 0) FROM user_stickers WHERE user_id = ?) total,
             (SELECT COUNT(*) FROM wishlist WHERE user_id = ?) desejos, (SELECT COUNT(*) FROM user_achievements WHERE user_id = ?) conquistas,
-            (SELECT COUNT(*) FROM user_quest_slots WHERE user_id = ? AND claimed = 1) missoes, (SELECT COUNT(*) FROM ranking_week_winners WHERE user_id = ?) vitorias`,
-    [id, id, id, id, id, id],
+            (SELECT COUNT(*) FROM user_quest_slots WHERE user_id = ? AND claimed = 1) + (SELECT COUNT(*) FROM mission_progress WHERE user_id = ? AND claimed_at IS NOT NULL) missoes, (SELECT COUNT(*) FROM ranking_week_winners WHERE user_id = ?) vitorias`,
+    [id, id, id, id, id, id, id],
   );
   const albuns = await query<{ nome: string; tem: number; total: number; completo: number }>(
     `SELECT a.name nome, COUNT(DISTINCT us.sticker_id) tem, (SELECT COUNT(*) FROM sticker_catalog c2 WHERE c2.album_id = a.id) total,

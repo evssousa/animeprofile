@@ -173,7 +173,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   **4** ✅ feita em 2026-12-10 (`/api/eu/missoes`, `useCronometroMissao` na matéria, `AvisoMissao` na raiz e no fim do quiz; falta o dono ler uma matéria logado para ver contar) — `/api/eu/missoes` + cronômetro de leitura no navegador →
   **5** ✅ feita em 2026-12-10 (rota `/missoes`, `MissoesTela`, `ResumoHoje`, `MissaoCartao`, relógio até a virada, `tests/missoes-ui.test.tsx`; falta o dono ver no navegador em 390/1100/1440 px) — tela `/missoes` (sistema com `telaExiste`, no-store no `server-app.js`) →
   **6** ✅ feita em 2026-12-10 (menu lateral sem "em breve", atalho com contador na faixa do perfil, `AtalhoMissoes` no check-in, ícone do aviso no sino, `missoesProntas` no topo) — atalhos (menu, faixa do dono, check-in, sino) →
-  **7** painel `/admin/missoes` + limpeza →
+  **7** ✅ feita em 2026-12-10 (`admin.server.ts`, `/admin/missoes` com orçamento, ligar/editar/criar, histórico; regra de orçamento em `salvarConfig`; limpeza no cron; `tests/missoes-admin.test.ts`; `/missoes` ganhou abas com prontas/total, selo "Pronta" e tipo no cartão, inspirado no animeprofile-old) — painel `/admin/missoes` + limpeza →
   **8** deploy, "Para mim", roteiro de teste e docs.
   Missões continuam DESLIGADAS até o dono testar.
 

@@ -28,6 +28,14 @@ function Bloco({ id, titulo, direita, vazio, grade, children, vazioTexto }: { id
   );
 }
 
+type Aba = "todas" | "diarias" | "semanais" | "unicas";
+const ABAS: { id: Aba; rotulo: string }[] = [
+  { id: "todas", rotulo: "Todas" },
+  { id: "diarias", rotulo: "Diárias" },
+  { id: "semanais", rotulo: "Semanais" },
+  { id: "unicas", rotulo: "Únicas" },
+];
+
 export function MissoesTela({ estado, previa }: { estado: EstadoMissoes | null; previa: EstadoMissoes | null }) {
   const fetcher = useFetcher<Resposta>();
   const sistema = useSistemas();
@@ -36,6 +44,7 @@ export function MissoesTela({ estado, previa }: { estado: EstadoMissoes | null; 
   const alvo = useRef<{ intent: string; code?: string } | null>(null);
   const [flutua, setFlutua] = useState<{ code: string; texto: string } | null>(null);
   const [animar, setAnimar] = useState(false);
+  const [aba, setAba] = useState<Aba>("todas");
 
   const regDia = useRegressiva(dados.viradaDia);
   const regSemana = useRegressiva(dados.viradaSemana);
@@ -109,15 +118,38 @@ export function MissoesTela({ estado, previa }: { estado: EstadoMissoes | null; 
           </CartaoDestaque>
         )}
 
-        <Bloco id="m-diarias" titulo="Diárias" direita={regDia && `vira em ${regDia}`} vazio={dados.diarias.length === 0} grade="md:grid-cols-2" vazioTexto="Nenhuma missão diária agora. Novas missões chegam com as próximas novidades do site.">
+        <div role="tablist" aria-label="Filtrar missões" className="mt-8 flex flex-wrap gap-2">
+          {ABAS.map((a) => {
+            const lista = a.id === "todas" ? [...dados.diarias, ...dados.semanais, ...dados.unicas] : dados[a.id];
+            const prontas = lista.filter((m) => m.estado === "pronta").length;
+            const ativa = aba === a.id;
+            return (
+              <button
+                key={a.id}
+                type="button"
+                role="tab"
+                aria-selected={ativa}
+                onClick={() => setAba(a.id)}
+                className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[0.85rem] font-semibold transition ${ativa ? "border-transparent bg-gradient-brand text-brand-ink shadow-glow" : "border-line bg-surface text-ink-soft hover:bg-sunken hover:text-ink"}`}
+              >
+                {a.rotulo}
+                <span className={`rounded-md px-1.5 py-0.5 text-[0.65rem] tabular-nums ${ativa ? "bg-black/20" : "bg-sunken"}`} title="Prontas / total">
+                  {prontas}/{lista.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {(aba === "todas" || aba === "diarias") && <Bloco id="m-diarias" titulo="Diárias" direita={regDia && `vira em ${regDia}`} vazio={dados.diarias.length === 0} grade="md:grid-cols-2" vazioTexto="Nenhuma missão diária agora. Novas missões chegam com as próximas novidades do site.">
           {cartoes(dados.diarias)}
-        </Bloco>
-        <Bloco id="m-semanais" titulo="Semanais" direita={regSemana && `vira segunda ${horaTxt} · em ${regSemana}`} vazio={dados.semanais.length === 0} grade="md:grid-cols-2" vazioTexto="Nenhuma missão semanal agora. Novas missões chegam com as próximas novidades do site.">
+        </Bloco>}
+        {(aba === "todas" || aba === "semanais") && <Bloco id="m-semanais" titulo="Semanais" direita={regSemana && `vira segunda ${horaTxt} · em ${regSemana}`} vazio={dados.semanais.length === 0} grade="md:grid-cols-2" vazioTexto="Nenhuma missão semanal agora. Novas missões chegam com as próximas novidades do site.">
           {cartoes(dados.semanais)}
-        </Bloco>
-        <Bloco id="m-unicas" titulo="Únicas" direita="Uma vez por conta" vazio={dados.unicas.length === 0} grade="md:grid-cols-2 xl:grid-cols-3" vazioTexto="Nenhuma missão única agora. Novas missões chegam com as próximas novidades do site.">
+        </Bloco>}
+        {(aba === "todas" || aba === "unicas") && <Bloco id="m-unicas" titulo="Únicas" direita="Uma vez por conta" vazio={dados.unicas.length === 0} grade="md:grid-cols-2 xl:grid-cols-3" vazioTexto="Nenhuma missão única agora. Novas missões chegam com as próximas novidades do site.">
           {cartoes(dados.unicas)}
-        </Bloco>
+        </Bloco>}
         {dados.antigoResgatadas > 0 && <p className="mt-4 text-[0.8rem] text-ink-soft">No site antigo você resgatou {dados.antigoResgatadas} missões. Elas ficam no seu histórico.</p>}
 
         <details className={`${CARTAO} mt-8 mb-10 p-5`}>

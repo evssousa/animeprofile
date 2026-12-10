@@ -1,5 +1,5 @@
 // Cartão de uma missão (docs/plano-missoes.md, "Cartão de missão"): ícone, título, barra, prêmio e a ação do estado.
-import { ArrowRight, CheckCircle2, Coins, Loader2, Lock, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Coins, Gift, Loader2, Lock, Sparkles } from "lucide-react";
 import { Link } from "react-router";
 import { CARTAO } from "~/components/base";
 import type { MissaoVista } from "~/server/missoes/estado.server";
@@ -33,6 +33,8 @@ export function PilulasPremio({ coins, xp }: { coins: number; xp: number }) {
   );
 }
 
+const ROTULO_PERIODO = { diaria: "Diária", semanal: "Semanal", unica: "Única" } as const;
+
 export function MissaoCartao({ m, acao }: { m: MissaoVista; acao?: AcaoMissao }) {
   const Icone = iconeDaMissao(m.icone);
   const pct = m.meta > 0 ? Math.min(100, (m.progresso / m.meta) * 100) : 0;
@@ -49,8 +51,14 @@ export function MissaoCartao({ m, acao }: { m: MissaoVista; acao?: AcaoMissao })
       >
         {m.estado === "resgatada" ? <CheckCircle2 className="size-5" /> : m.estado === "bloqueada" ? <Lock className="size-5" /> : <Icone className="size-5" />}
       </span>
+      {m.estado === "pronta" && (
+        <span className="absolute -top-2 left-4 inline-flex items-center gap-1 rounded-md bg-gradient-brand px-2 py-0.5 text-[0.65rem] font-bold tracking-wider text-brand-ink uppercase shadow-glow motion-safe:animate-pulse">
+          <Gift className="size-3" aria-hidden /> Pronta
+        </span>
+      )}
       <div className="min-w-0 flex-1">
-        <h3 className="font-display text-[1rem] leading-snug font-semibold">{m.titulo}</h3>
+        <p className="text-[0.65rem] font-bold tracking-wider text-ink-soft uppercase">{ROTULO_PERIODO[m.periodo as keyof typeof ROTULO_PERIODO] ?? ""}</p>
+        <h3 className="mt-0.5 font-display text-[1rem] leading-snug font-semibold">{m.titulo}</h3>
         {m.descricao && <p className="mt-0.5 line-clamp-2 text-[0.85rem] text-ink-soft">{m.descricao}</p>}
         <div className="mt-3 flex items-center gap-3">
           <div role="progressbar" aria-label={`Progresso de ${m.titulo}`} aria-valuemin={0} aria-valuemax={m.meta} aria-valuenow={m.progresso} className="relative h-2 flex-1 overflow-hidden rounded-full bg-sunken">
@@ -94,7 +102,7 @@ function Acao({ m, acao }: { m: MissaoVista; acao?: AcaoMissao }) {
         disabled={acao.carregando}
         aria-busy={acao.carregando || undefined}
         aria-label={`Resgatar ${m.titulo}: ${m.coins} AP e ${m.xp} XP`}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-brand px-4 text-[0.82rem] font-bold text-brand-ink shadow-glow transition hover:opacity-90 disabled:opacity-60"
+        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-gradient-brand px-5 text-[0.82rem] font-bold text-brand-ink shadow-glow transition hover:opacity-90 disabled:opacity-60"
       >
         {acao.carregando && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
         {acao.carregando ? "Resgatando…" : "Resgatar"}

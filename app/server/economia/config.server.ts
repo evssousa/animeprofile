@@ -1,5 +1,6 @@
 // Valores da economia (tabela economy_config). Leitura com cache de 30 s; gravação só pelo painel, validada e registrada.
 import { CHAVES, validarMudancas, type Config } from "~/lib/economia/config-chaves";
+import { validarOrcamento } from "~/lib/missoes/regras";
 import { exec, query, tx } from "../db.server";
 
 let cache: { em: number; cfg: Config } | null = null;
@@ -28,6 +29,15 @@ export async function salvarConfig(adminId: string, novas: Config): Promise<Resu
   const mudancas: Config = {};
   for (const [k, v] of Object.entries(novas)) if (atual[k] !== v) mudancas[k] = v;
   const erros = validarMudancas(atual, mudancas);
+  // Missões: tetos e bônus não podem ficar abaixo do que as missões ativas já pagam (o catálogo é lido do banco).
+  if (!erros.length && Object.keys(mudancas).some((k) => k.startsWith("missoes."))) {
+    try {
+      const m = await query<{ code: string; event: string; period: string; target: number; coins: number; xp: number; is_active: number }>("SELECT code, event, period, target, coins, xp, is_active FROM missions");
+      erros.push(...validarOrcamento(m.map((x) => ({ code: x.code, event: x.event, period: x.period, target: Number(x.target), coins: Number(x.coins), xp: Number(x.xp), ativa: Boolean(Number(x.is_active)) })), { ...atual, ...mudancas }));
+    } catch {
+      /* sem a tabela de missões (banco antigo): nada a conferir */
+    }
+  }
   if (erros.length) return { ok: false, erros };
   const chaves = Object.keys(mudancas);
   if (chaves.length === 0) return { ok: true, mudou: 0 };
