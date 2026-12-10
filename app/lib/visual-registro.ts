@@ -30,7 +30,7 @@ export type TomTitulo = keyof typeof TONS_TITULO;
 export const ehTomTitulo = (c: unknown): c is TomTitulo => typeof c === "string" && Object.hasOwn(TONS_TITULO, c);
 
 /** Formas do estilo do comentário (as classes ficam em components/visual/estilo-comentario.ts); a cor vem do item (`tint` e `value_light`). */
-export const FORMAS_COMENTARIO = { barra: "Barra", contorno: "Contorno", realce: "Realce" } as const;
+export const FORMAS_COMENTARIO = { barra: "Barra", contorno: "Contorno", realce: "Realce", neon: "Neon", pulso: "Neon pulsante", manga: "Mangá", nevoa: "Névoa", aspas: "Aspas", pontilhado: "Pontilhado" } as const;
 export type FormaComentario = keyof typeof FORMAS_COMENTARIO;
 export const ehFormaComentario = (c: unknown): c is FormaComentario => typeof c === "string" && Object.hasOwn(FORMAS_COMENTARIO, c);
 

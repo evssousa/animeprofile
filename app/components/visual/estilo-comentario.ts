@@ -8,6 +8,13 @@ const CLASSES = {
   barra: BARRA,
   contorno: "-mx-3 px-3 py-2.5 rounded-xl border border-[color-mix(in_oklab,var(--com-claro)_55%,transparent)] dark:border-[color-mix(in_oklab,var(--com)_55%,transparent)]",
   realce: `${BARRA} bg-[color-mix(in_oklab,var(--com-claro)_7%,transparent)] dark:bg-[color-mix(in_oklab,var(--com)_9%,transparent)]`,
+  // As formas abaixo usam `--b` (a cor do tema atual, posta pela classe `ap-com` em app.css).
+  neon: "ap-com -mx-3 px-3 py-2.5 rounded-xl border border-[var(--b)] shadow-[0_0_14px_color-mix(in_oklab,var(--b)_40%,transparent),inset_0_0_10px_color-mix(in_oklab,var(--b)_12%,transparent)]",
+  pulso: "ap-com ap-com-pulso -mx-3 px-3 py-2.5 rounded-xl border border-[var(--b)]",
+  manga: "ap-com -mx-3 mr-1 mb-1 px-3 py-2.5 rounded-md border-2 border-ink shadow-[4px_4px_0_var(--b)]",
+  nevoa: "ap-com -mx-3 px-3 py-2.5 rounded-r-xl border-l-[3px] border-[var(--b)] bg-gradient-to-r from-[color-mix(in_oklab,var(--b)_20%,transparent)] to-transparent",
+  aspas: "ap-com relative overflow-hidden -mx-3 px-3 py-2.5 rounded-xl border border-[color-mix(in_oklab,var(--b)_35%,transparent)] bg-[color-mix(in_oklab,var(--b)_6%,transparent)] before:pointer-events-none before:absolute before:-top-3 before:right-3 before:font-display before:text-7xl before:leading-none before:text-[var(--b)] before:opacity-25 before:content-['”']",
+  pontilhado: "ap-com -mx-3 px-3 py-2.5 rounded-xl border-2 border-dashed border-[color-mix(in_oklab,var(--b)_70%,transparent)]",
 } as const;
 
 export type EstiloComentario = { forma: string; cor: string; corClara: string | null };

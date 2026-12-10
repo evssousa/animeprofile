@@ -595,3 +595,15 @@ body > div:has(> iframe[id^="aswift"]) {
   display: none !important;
 }
 body { padding-bottom: 0 !important; }
+
+/* Estilos de comentário da Loja: `--b` é a cor do item no tema atual; o neon pulsante respira devagar (parado com "reduzir movimento"). */
+.ap-com { --b: var(--com-claro); }
+[data-theme="dark"] .ap-com { --b: var(--com); }
+@keyframes ap-com-pulso {
+  0%, 100% { box-shadow: 0 0 6px color-mix(in oklab, var(--b) 30%, transparent), inset 0 0 6px color-mix(in oklab, var(--b) 8%, transparent); }
+  50% { box-shadow: 0 0 20px color-mix(in oklab, var(--b) 65%, transparent), inset 0 0 12px color-mix(in oklab, var(--b) 18%, transparent); }
+}
+.ap-com-pulso { animation: ap-com-pulso 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ap-com-pulso { animation: none; box-shadow: 0 0 12px color-mix(in oklab, var(--b) 45%, transparent); }
+}

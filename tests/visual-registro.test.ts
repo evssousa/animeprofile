@@ -65,10 +65,10 @@ describe("títulos", () => {
 });
 
 describe("estilos do comentário", () => {
-  const sql = readFileSync(`${__dirname}/../db/migrations/047_p_comentario.sql`, "utf8");
+  const sql = ["047_p_comentario", "048_p_comentario_estilos"].map((n) => readFileSync(`${__dirname}/../db/migrations/${n}.sql`, "utf8")).join("\n");
   const linhas = [...sql.matchAll(/\('comentario','([^']+)','[^']+','\w+',\d+,'coins',NULL,'(\w+)','(#[0-9a-f]{6})','(#[0-9a-f]{6})'/g)];
-  it("os 9 estilos têm forma no registro e a cor clara passa de 4,5 contra branco", () => {
-    expect(linhas.length).toBe(9);
+  it("os 22 estilos têm forma no registro e a cor clara passa de 4,5 contra branco", () => {
+    expect(linhas.length).toBe(22);
     const lum = (h: string) => {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
