@@ -15,7 +15,7 @@ const CLASSES = {
   pulso: "ap-com ap-com-pulso -mx-3 px-3 py-2.5 rounded-xl border border-[var(--b)]",
   manga: "ap-com -mx-3 mr-1 mb-1 px-3 py-2.5 rounded-md border-2 border-ink shadow-[4px_4px_0_var(--b)]",
   nevoa: "ap-com -mx-3 px-3 py-2.5 rounded-r-xl border-l-[3px] border-[var(--b)] bg-gradient-to-r from-[color-mix(in_oklab,var(--b)_20%,transparent)] to-transparent",
-  aspas: "ap-com relative overflow-hidden -mx-3 px-3 py-2.5 rounded-xl border border-[color-mix(in_oklab,var(--b)_35%,transparent)] bg-[color-mix(in_oklab,var(--b)_6%,transparent)] before:pointer-events-none before:absolute before:-top-3 before:right-3 before:font-display before:text-7xl before:leading-none before:text-[var(--b)] before:opacity-25 before:content-['”']",
+  aspas: "ap-com relative -mx-3 px-3 py-2.5 rounded-xl border border-[color-mix(in_oklab,var(--b)_35%,transparent)] bg-[color-mix(in_oklab,var(--b)_6%,transparent)] before:pointer-events-none before:absolute before:top-0 before:right-3 before:font-display before:text-7xl before:leading-none before:text-[var(--b)] before:opacity-25 before:content-['”']",
   balao: `${B} ap-com-balao`, reticula: `${B} ap-com-reticula`, acao: `${B} ap-com-acao`, kawaii: `${B} ap-com-kawaii`, dupla: `${B} ap-com-dupla`,
   fita: `${B} ap-com-fita`, cantos: `${B} ap-com-cantos`, vidro: `${B} ap-com-vidro`, brilho: `${B} ap-com-brilho`, estrelas: `${B} ap-com-estrelas`, arco: `${B} ap-com-arco`,
   pontilhado: "ap-com -mx-3 px-3 py-2.5 rounded-xl border-2 border-dashed border-[color-mix(in_oklab,var(--b)_70%,transparent)]",
