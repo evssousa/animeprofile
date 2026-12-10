@@ -1,0 +1,110 @@
+// Cartão de uma missão (docs/plano-missoes.md, "Cartão de missão"): ícone, título, barra, prêmio e a ação do estado.
+import { ArrowRight, CheckCircle2, Coins, Loader2, Lock, Sparkles } from "lucide-react";
+import { Link } from "react-router";
+import { CARTAO } from "~/components/base";
+import type { MissaoVista } from "~/server/missoes/estado.server";
+import { iconeDaMissao } from "./icones";
+import { contador } from "./textos";
+
+export type AcaoMissao = { carregando: boolean; erro?: string; flutuante?: string; cortado?: boolean; onResgatar: () => void };
+
+const CARTAO_POR_ESTADO = {
+  andamento: "",
+  pronta: "border-coin/50 ring-1 ring-coin/25",
+  resgatada: "opacity-70",
+  bloqueada: "bg-sunken/40",
+} as const;
+
+export function PilulasPremio({ coins, xp }: { coins: number; xp: number }) {
+  const base = "inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[0.78rem] font-bold tabular-nums";
+  return (
+    <>
+      {coins > 0 && (
+        <span className={`${base} bg-coin-soft text-coin`}>
+          <Coins className="size-3.5" aria-hidden /> +{coins} AP
+        </span>
+      )}
+      {xp > 0 && (
+        <span className={`${base} bg-info-soft text-info`}>
+          <Sparkles className="size-3.5" aria-hidden /> +{xp} XP
+        </span>
+      )}
+    </>
+  );
+}
+
+export function MissaoCartao({ m, acao }: { m: MissaoVista; acao?: AcaoMissao }) {
+  const Icone = iconeDaMissao(m.icone);
+  const pct = m.meta > 0 ? Math.min(100, (m.progresso / m.meta) * 100) : 0;
+  const cheia = m.estado === "pronta" || m.estado === "resgatada";
+  const corBarra = m.estado === "resgatada" ? "bg-ok" : m.estado === "pronta" ? "bg-coin" : "bg-gradient-brand";
+  const premio = m.pago ?? { coins: m.coins, xp: m.xp };
+  return (
+    <li className={`${CARTAO} relative flex items-start gap-4 p-4 ${CARTAO_POR_ESTADO[m.estado]}`}>
+      <span
+        className={`grid size-11 shrink-0 place-items-center rounded-xl ${
+          m.estado === "pronta" ? "bg-coin-soft text-coin motion-safe:animate-[ap-pop_200ms_ease-out]" : m.estado === "resgatada" ? "bg-ok-soft text-ok" : "bg-sunken text-ink-soft"
+        }`}
+        aria-hidden
+      >
+        {m.estado === "resgatada" ? <CheckCircle2 className="size-5" /> : m.estado === "bloqueada" ? <Lock className="size-5" /> : <Icone className="size-5" />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 className="font-display text-[1rem] leading-snug font-semibold">{m.titulo}</h3>
+        {m.descricao && <p className="mt-0.5 line-clamp-2 text-[0.85rem] text-ink-soft">{m.descricao}</p>}
+        <div className="mt-3 flex items-center gap-3">
+          <div role="progressbar" aria-label={`Progresso de ${m.titulo}`} aria-valuemin={0} aria-valuemax={m.meta} aria-valuenow={m.progresso} className="relative h-2 flex-1 overflow-hidden rounded-full bg-sunken">
+            <div className={`h-full ${corBarra} transition-[width] duration-500 motion-reduce:transition-none`} style={{ width: `${cheia ? 100 : pct}%` }} />
+          </div>
+          <span className="text-[0.8rem] font-semibold text-ink-soft tabular-nums">{contador(m)}</span>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <PilulasPremio coins={premio.coins} xp={premio.xp} />
+          </div>
+          <div className="relative">
+            {acao?.flutuante && (
+              <span aria-hidden className="pointer-events-none absolute -top-2 right-4 text-[0.85rem] font-bold whitespace-nowrap text-coin motion-safe:animate-[ap-sobe_700ms_ease-out_forwards]">
+                {acao.flutuante}
+              </span>
+            )}
+            <Acao m={m} acao={acao} />
+          </div>
+        </div>
+        {acao?.cortado && m.estado === "resgatada" && <p className="mt-2 text-[0.78rem] text-warn">Pago até o teto de hoje.</p>}
+        {acao?.erro && (
+          <p role="alert" className="mt-2 text-[0.8rem] text-brand dark:text-glow">
+            {acao.erro}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function Acao({ m, acao }: { m: MissaoVista; acao?: AcaoMissao }) {
+  if (m.estado === "resgatada") return <span className="text-[0.8rem] font-semibold text-ok">{m.legado ? "Resgatada no site antigo" : "Resgatada"}</span>;
+  if (m.estado === "bloqueada") return <span className="text-[0.78rem] text-ink-soft">{m.bloqueio}</span>;
+  if (!acao) return null; // sem sessão: só mostra
+  if (m.estado === "pronta") {
+    return (
+      <button
+        type="button"
+        onClick={acao.onResgatar}
+        disabled={acao.carregando}
+        aria-busy={acao.carregando || undefined}
+        aria-label={`Resgatar ${m.titulo}: ${m.coins} AP e ${m.xp} XP`}
+        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-brand px-4 text-[0.82rem] font-bold text-brand-ink shadow-glow transition hover:opacity-90 disabled:opacity-60"
+      >
+        {acao.carregando && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
+        {acao.carregando ? "Resgatando…" : "Resgatar"}
+      </button>
+    );
+  }
+  if (!m.rota) return null;
+  return (
+    <Link to={m.rota} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[0.82rem] font-semibold hover:bg-sunken">
+      Ir <ArrowRight className="size-4" aria-hidden />
+    </Link>
+  );
+}

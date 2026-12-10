@@ -32,6 +32,8 @@ export type EstadoMissoes = {
   unicas: MissaoVista[];
   viradaDia: string;
   viradaSemana: string;
+  /** Hora (Brasília) em que o dia vira, para o texto da página. */
+  viradaHora: number;
   bonus: { coins: number; xp: number; feitas: number; total: number; resgatado: boolean; disponivel: boolean };
   hoje: { ap: number; xp: number; tetoAp: number; tetoXp: number };
   semana: { ap: number; tetoAp: number };
@@ -106,7 +108,7 @@ export async function estadoMissoes(userId: string, agora = new Date()): Promise
   const [antigo] = await query<{ n: number }>("SELECT COUNT(*) n FROM user_quest_slots WHERE user_id = ? AND claimed = 1", [userId]);
   return {
     diarias, semanais: por("semanal"), unicas: por("unica"),
-    viradaDia: proximaVirada(agora, hora), viradaSemana: proximaViradaSemana(agora, hora),
+    viradaDia: proximaVirada(agora, hora), viradaSemana: proximaViradaSemana(agora, hora), viradaHora: hora,
     bonus: {
       coins: cfg["missoes.bonus_dia_coins"], xp: cfg["missoes.bonus_dia_xp"], feitas, total: diarias.length,
       resgatado: !!bonusRow, disponivel: !bonusRow && diarias.length > 0 && feitas === diarias.length,
@@ -134,7 +136,7 @@ export async function previaMissoes(agora = new Date()): Promise<EstadoMissoes> 
     }));
   const diarias = por("diaria");
   return {
-    diarias, semanais: por("semanal"), unicas: por("unica"), viradaDia: proximaVirada(agora, hora), viradaSemana: proximaViradaSemana(agora, hora),
+    diarias, semanais: por("semanal"), unicas: por("unica"), viradaDia: proximaVirada(agora, hora), viradaSemana: proximaViradaSemana(agora, hora), viradaHora: hora,
     bonus: { coins: cfg["missoes.bonus_dia_coins"], xp: cfg["missoes.bonus_dia_xp"], feitas: 0, total: diarias.length, resgatado: false, disponivel: false },
     hoje: { ap: 0, xp: 0, tetoAp: cfg["missoes.teto_diario_ap"], tetoXp: cfg["missoes.teto_diario_xp"] },
     semana: { ap: 0, tetoAp: cfg["missoes.teto_semanal_ap"] }, prontas: 0, antigoResgatadas: 0,

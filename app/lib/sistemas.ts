@@ -105,7 +105,7 @@ export const SISTEMAS: Sistema[] = [
   { id: "quarto", nome: "Quarto Otaku", icone: Sofa, grupo: "Coleção", desc: "Quarto em 3D e o avatar (Meu avatar).", conta: "sim",
     rotas: ["/quarto"], arquivos: ["routes/quarto.tsx", "routes/quarto-foto.ts", "routes/quarto-avatar.tsx", "routes/quarto-rosto.ts"], telaExiste: true, padrao: LIGADO },
   { id: "missoes", nome: "Missões", icone: Award, grupo: "Recompensas", desc: "Missões e conquistas.", conta: "sim",
-    rotas: ["/missoes", "/conquistas"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["checkin"], telaExiste: false, padrao: DESLIGADO },
+    rotas: ["/missoes", "/conquistas", "/api/eu/missoes"], arquivos: ["routes/missoes.tsx", "routes/api.eu-missoes.ts"], requer: ["checkin"], telaExiste: true, padrao: DESLIGADO },
   { id: "ranking", nome: "Ranking", icone: Trophy, grupo: "Recompensas", desc: "Classificação por XP.", conta: "sim",
     rotas: ["/ranking"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["checkin"], telaExiste: false, padrao: DESLIGADO },
   { id: "mensagens", nome: "Mensagens", icone: MessageCircle, grupo: "Comunidade", desc: "Conversas entre membros.", conta: "sim",

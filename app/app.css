@@ -345,6 +345,18 @@
 }
 
 /* Abertura dos painéis do topo (busca, "Agora", instalar). */
+/* "+25 AP" que sobe do botão ao resgatar uma missão. */
+@keyframes ap-sobe {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
 @keyframes ap-pop {
   from {
     opacity: 0;
