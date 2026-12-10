@@ -40,7 +40,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const v = url.searchParams.get("ver");
   const ver: Ver = v === "cabe" || v === "meus" ? v : "tudo";
   const g = url.searchParams.get("grupo");
-  const grupo: Grupo = g === "destaque" || g === "recompensa" ? g : "simples";
+  const grupo: Grupo = (GRUPOS as string[]).includes(g ?? "") ? (g as Grupo) : "simples";
   const u = await obterUsuarioLogado(request);
   const [todos, estado, cfg] = await Promise.all([catalogoLoja(), u ? estadoLoja(u.userId) : null, lerConfig()]);
   const catalogo = todos.filter((i) => abertos.has(i.tipo)); // recurso fechado some da Loja (a posse não é tocada)
@@ -122,7 +122,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
     return l.estado !== "fora";
   });
   // Grupo sem itens some (menos Simples); um grupo pedido que não existe neste tipo cai em Simples.
-  const grupos = GRUPOS.map((g) => ({ valor: g, rotulo: ROTULO_GRUPO[aba][g], n: pelaVisao.filter((l) => grupoDe(l.item) === g).length })).filter((g) => g.valor === "simples" || g.n > 0);
+  const grupos = GRUPOS.filter((g) => ROTULO_GRUPO[aba][g]).map((g) => ({ valor: g, rotulo: ROTULO_GRUPO[aba][g]!, n: pelaVisao.filter((l) => grupoDe(l.item) === g).length })).filter((g) => g.valor === "simples" || g.n > 0);
   const grupoAtivo: Grupo = grupos.some((g) => g.valor === grupo) ? grupo : "simples";
   const lista = pelaVisao.filter((l) => grupoDe(l.item) === grupoAtivo);
   const area = areaDoTipo(aba);

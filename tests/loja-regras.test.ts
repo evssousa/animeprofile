@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Config } from "~/lib/economia/config-chaves";
 import { ICONES_EMBLEMA, estiloCor, estiloMoldura, sobraMoldura } from "~/lib/visual";
-import { aVenda, descontoPremium, estadoItem, grupoDe, precoAtual, precoFinal, type ContextoItem, type ItemLoja } from "~/lib/loja/regras";
+import { FORMAS_COMENTARIO } from "~/lib/visual-registro";
+import { GRUPO_DA_FORMA, ROTULO_GRUPO, aVenda, descontoPremium, estadoItem, grupoDe, precoAtual, precoFinal, type ContextoItem, type ItemLoja } from "~/lib/loja/regras";
 
 const cfg: Config = { "loja.desconto_bronze_pct": 10, "loja.desconto_prata_pct": 25, "loja.desconto_ouro_pct": 50 };
 const agora = new Date("2026-12-10T15:00:00Z");
@@ -124,5 +125,16 @@ describe("catálogo das migrations 035 e 038", () => {
     for (const m of linhas.filter((x) => x[1] === "cor" && x[6].startsWith("linear") && x[7] !== "NULL" && x[2] !== "grad-gold")) { // grad-gold (Rubis, do site antigo) fica de fora
       for (const hex of m[7].match(/#[0-9a-f]{6}/gi) ?? []) expect([m[2], hex, contrasteBranco(hex) >= 3]).toEqual([m[2], hex, true]);
     }
+  });
+});
+
+describe("grupos do estilo de comentário", () => {
+  it("toda forma do registro tem grupo, e o grupo tem rótulo", () => {
+    for (const f of Object.keys(FORMAS_COMENTARIO)) {
+      const g = GRUPO_DA_FORMA[f];
+      expect([f, !!g && !!ROTULO_GRUPO.comentario[g]]).toEqual([f, true]);
+    }
+    expect(grupoDe(item({ tipo: "comentario", visual: { chave: "neon" } }))).toBe("neon");
+    expect(grupoDe(item({ tipo: "comentario", visual: { chave: "arco" }, nivel: 10 }))).toBe("recompensa");
   });
 });

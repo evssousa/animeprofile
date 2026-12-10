@@ -607,3 +607,30 @@ body { padding-bottom: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
   .ap-com-pulso { animation: none; box-shadow: 0 0 12px color-mix(in oklab, var(--b) 45%, transparent); }
 }
+
+/* Mais estilos de comentário da Loja (cada um usa `--b`, a cor do item no tema atual). Os animados param com "reduzir movimento". */
+.ap-com-balao { position: relative; margin-bottom: 0.6rem; border: 2px solid var(--ink); border-radius: 1rem; background: color-mix(in oklab, var(--b) 10%, var(--surface)); }
+.ap-com-balao::after { content: ""; position: absolute; left: 1.6rem; bottom: -0.5rem; width: 0.8rem; height: 0.8rem; background: color-mix(in oklab, var(--b) 10%, var(--surface)); border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); }
+.ap-com-reticula { border: 2px solid var(--ink); border-radius: 2px; background-image: radial-gradient(color-mix(in oklab, var(--b) 30%, transparent) 1.2px, transparent 1.6px); background-size: 7px 7px; box-shadow: 3px 3px 0 var(--ink); margin-right: 0.25rem; margin-bottom: 0.25rem; }
+.ap-com-acao { border: 1px solid color-mix(in oklab, var(--b) 40%, transparent); border-radius: 0.75rem; background-image: repeating-linear-gradient(100deg, color-mix(in oklab, var(--b) 16%, transparent) 0 2px, transparent 2px 12px); }
+.ap-com-kawaii { position: relative; border: 2px dashed color-mix(in oklab, var(--b) 70%, transparent); border-radius: 1.25rem; background: color-mix(in oklab, var(--b) 8%, transparent); }
+.ap-com-kawaii::before, .ap-com-kawaii::after { position: absolute; padding: 0 3px; background: var(--surface); color: var(--b); font-size: 0.95rem; line-height: 1; pointer-events: none; }
+.ap-com-kawaii::before { content: "✦"; top: -0.55rem; right: 1rem; }
+.ap-com-kawaii::after { content: "✿"; bottom: -0.55rem; left: 1.2rem; }
+.ap-com-dupla { border: 4px double var(--b); border-radius: 0.75rem; }
+.ap-com-fita { border: 1px solid color-mix(in oklab, var(--b) 28%, transparent); border-top: 4px solid var(--b); border-radius: 0 0 0.75rem 0.75rem; background: linear-gradient(to bottom, color-mix(in oklab, var(--b) 12%, transparent), transparent 65%); }
+.ap-com-cantos { background-image: linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)), linear-gradient(var(--b), var(--b)); background-size: 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px; background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; background-repeat: no-repeat; }
+.ap-com-vidro { border: 1px solid color-mix(in oklab, var(--b) 45%, transparent); border-radius: 1rem; background: linear-gradient(135deg, color-mix(in oklab, var(--b) 22%, transparent), color-mix(in oklab, var(--b) 5%, transparent)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 6px 18px -8px color-mix(in oklab, var(--b) 60%, transparent); backdrop-filter: blur(6px); }
+.ap-com-brilho { position: relative; overflow: hidden; border: 1px solid color-mix(in oklab, var(--b) 50%, transparent); border-radius: 0.75rem; background: color-mix(in oklab, var(--b) 6%, transparent); }
+.ap-com-brilho::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 35%, color-mix(in oklab, var(--b) 30%, transparent) 50%, transparent 65%); transform: translateX(-120%); animation: ap-com-varrer 4.5s ease-in-out infinite; }
+@keyframes ap-com-varrer { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.ap-com-estrelas { position: relative; overflow: hidden; border: 1px solid color-mix(in oklab, var(--b) 40%, transparent); border-radius: 0.75rem; background: linear-gradient(135deg, color-mix(in oklab, var(--b) 10%, transparent), transparent); }
+.ap-com-estrelas::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(1.5px 1.5px at 12% 28%, var(--b) 99%, transparent), radial-gradient(1px 1px at 38% 72%, var(--b) 99%, transparent), radial-gradient(1.5px 1.5px at 62% 22%, var(--b) 99%, transparent), radial-gradient(1px 1px at 82% 64%, var(--b) 99%, transparent), radial-gradient(1.5px 1.5px at 93% 16%, var(--b) 99%, transparent), radial-gradient(1px 1px at 24% 88%, var(--b) 99%, transparent); animation: ap-com-cintilar 2.8s ease-in-out infinite alternate; }
+@keyframes ap-com-cintilar { from { opacity: 0.25; } to { opacity: 1; } }
+.ap-com-arco { border: 2px solid transparent; border-radius: 0.75rem; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(120deg, #f472b6, #fbbf24, #34d399, #38bdf8, #a78bfa, #f472b6) border-box; background-size: 100% 100%, 240px 100%; background-repeat: no-repeat, repeat-x; animation: ap-com-arco 5s linear infinite; }
+@keyframes ap-com-arco { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 240px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ap-com-brilho::after { animation: none; display: none; }
+  .ap-com-estrelas::before { animation: none; opacity: 0.8; }
+  .ap-com-arco { animation: none; }
+}
