@@ -957,3 +957,12 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - 3 denúncias de contas diferentes ocultam sozinho até a equipe revisar; moderação só do admin (moderadores ficam para depois).
 - Aviso no sino ao receber resposta, sem enxurrada (um não lido por conversa); menções com @ não avisam.
 - Abertura: "Para mim" primeiro; "Para todos" junto com o login em "Todos". Visitas ao perfil passam para a migration 035.
+
+## 2026-12-10: Missões
+
+- Resgate manual ("Resgatar" e "Resgatar todas"); missão completa e não resgatada até a virada se perde. Todas as missões aparecem, as de sistema fechado ficam bloqueadas.
+- Diárias viram na virada do check-in (meio-dia, Brasília); semanais na segunda ao meio-dia; únicas valem para sempre. Teto de 150 AP e 120 XP por dia e 400 AP por semana; bônus "Dia completo" de 35 AP e 20 XP ao resgatar todas as diárias.
+- Eventos ficam no código (`EVENTOS`); as missões ficam no banco e o dono liga, edita e cria em `/admin/missoes`. O painel recusa o que estourar o orçamento, e Custos recusa baixar tetos abaixo do que as missões ativas pagam.
+- Regra permanente: todo recurso novo traz eventos e missões novas (o teste `missoes-chamadas` cobra a chamada de `registrarEvento`).
+- Sem missão do Otaku TV (pedido do dono). Ler no blog não conta como "ler matéria". Sem multiplicador Premium. As épicas do site antigo (nível 5 e 10, sequência 30) viram missões únicas e quem já resgatou lá não recebe de novo.
+- Layout: a tela segue a do animeprofile-old (abas com prontas/total, selo "Pronta"), adaptada ao tema atual.

@@ -111,7 +111,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 3 | **Check-in v2**: congelado até o 1º resgate, tela nova com herói "Hoje", "Rumo a" e baú animado ([plano](plano-checkin-v2.md)) | ✅ fatias 1 a 6 feitas em 2026-12-08 (regras, dados, peças, tela nova, faixa do perfil), sem migration; falta conferir no navegador e a meta semanal (I1) depois de 2 semanas no ar |
 | 3 | **AP Coins e Loja de perfil** (molduras, cores do nome, emblemas; avatar depois), painel Molduras e Emblemas ([plano](plano-loja-coins.md)) | 🟡 fatias 0 a 5 feitas em 2026-12-08 (AP Coins visíveis, migration 035, servidor, peças, tela /loja, visual no perfil e comentários); faltam conferir as molduras importadas na produção, ver a tela no navegador, fatia 6 (painel) e 7 (abrir "Para mim"); Loja segue DESLIGADA (dono: Coins e Loja primeiro, Figurinhas por último); fatias 0 a 8, migration 035; 6 perguntas (nenhuma bloqueia as fatias 0 a 3) |
 | 3 | **Loja de personalização** (~20 recursos, cada um com interruptor próprio em `/admin/sistemas`) ([plano](plano-loja-personalizacao.md)) | ⏳ plano pronto em 2026-12-08 (dono aprovou todas as ideias); fatias 0 a 22, começar pela 0 (interruptores) e 1 (mais cores/emblemas); 12 perguntas, nenhuma bloqueia as fatias 0 a 9 |
-| 3 | **Missões** (diárias, semanais e únicas com AP e XP, só com o que o site já tem; uma missão nova a cada recurso novo) ([plano](plano-missoes.md)) | ⏳ plano pronto em 2026-12-10 (pedido do dono: pausa nas personalizações); fatias 0 a 8, migration 050; 9 perguntas, nenhuma bloqueia (sem resposta, valem as recomendadas) |
+| 3 | **Missões** (diárias, semanais e únicas com AP e XP, só com o que o site já tem; uma missão nova a cada recurso novo) ([plano](plano-missoes.md)) | 🟡 código das fatias 0 a 8 no ar em 2026-12-10 (migration 050, `/missoes`, `/admin/missoes`); "Para mim" ligado, "Para todos" fechado; falta o dono testar e ver no navegador (roteiro nas Pendências suas) |
 | 3 | Economia, etapa 3: Premium, Rubis (Mercado Pago), Receita | 💤 |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
@@ -174,7 +174,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   **5** ✅ feita em 2026-12-10 (rota `/missoes`, `MissoesTela`, `ResumoHoje`, `MissaoCartao`, relógio até a virada, `tests/missoes-ui.test.tsx`; falta o dono ver no navegador em 390/1100/1440 px) — tela `/missoes` (sistema com `telaExiste`, no-store no `server-app.js`) →
   **6** ✅ feita em 2026-12-10 (menu lateral sem "em breve", atalho com contador na faixa do perfil, `AtalhoMissoes` no check-in, ícone do aviso no sino, `missoesProntas` no topo) — atalhos (menu, faixa do dono, check-in, sino) →
   **7** ✅ feita em 2026-12-10 (`admin.server.ts`, `/admin/missoes` com orçamento, ligar/editar/criar, histórico; regra de orçamento em `salvarConfig`; limpeza no cron; `tests/missoes-admin.test.ts`; `/missoes` ganhou abas com prontas/total, selo "Pronta" e tipo no cartão, inspirado no animeprofile-old) — painel `/admin/missoes` + limpeza →
-  **8** deploy, "Para mim", roteiro de teste e docs.
+  **8** ✅ feita em 2026-12-10 (deploy do commit 3161a99 saudável; docs em decisoes, banco-de-dados e arquitetura; roteiro de teste nas Pendências suas) — deploy, "Para mim", roteiro de teste e docs.
   Missões continuam DESLIGADAS até o dono testar.
 
 - **LOJA DE PERSONALIZAÇÃO (planejado em 2026-12-08): [plano-loja-personalizacao.md](plano-loja-personalizacao.md).** Uma fatia por commit
@@ -563,8 +563,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   - resgate manual, com o que não for resgatado até a virada se perdendo;
   - valores de ~150 AP/dia para quem faz tudo, com teto de 150 AP/dia e 400 AP/semana.
 
-  Sem resposta, valem as recomendadas. Depois da fatia 8: ligar Missões "Para mim" em `/admin/sistemas`, seguir o roteiro (check-in, 2
-  matérias, 1 quiz, 1 vídeo, resgatar, bônus) e decidir quando abrir "Para todos".
+  Sem resposta, valem as recomendadas. **Código das fatias 0 a 8 pronto e no ar (2026-12-10).** Falta você:
+  1. Conferir `/missoes` e `/admin/missoes` em 390, 1100 e 1440 px (claro e escuro).
+  2. Com "Para mim" ligado (já está), logado na sua conta: fazer o check-in; ler 2 matérias (ficar uns 40 s em cada, e voltar à aba); comentar numa matéria;
+     curtir/comprar na Loja se quiser; abrir `/missoes` e ver as barras andarem. Quiz, blog, figurinhas e quarto só contam depois de abertos "Para mim".
+  3. Tocar em "Resgatar" numa missão e em "Resgatar todas"; conferir o saldo no topo e o extrato; terminar as diárias e pegar o bônus "Dia completo".
+  4. Em `/admin/missoes` ver o orçamento (fecha em 150 AP/dia com o bônus) e testar ligar/desligar uma missão.
+  5. Decidir quando abrir "Para todos" em `/admin/sistemas` (a página `/missoes` é 404 para o público até lá).
 
 - **Loja de personalização ([plano-loja-personalizacao.md](plano-loja-personalizacao.md), 2026-12-08):** responder, se quiser, as 12 perguntas
   do fim do plano (a mais importante: o que fazer com quem comprou um recurso que for removido de vez; recomendado reembolso integral em AP).

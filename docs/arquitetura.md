@@ -110,6 +110,7 @@ permissão e grava.
   ativar o Premium seguem o mesmo padrão: transação, trava e chave única.
 - **Nomes reais:** a porta única é `operacao(userId, kind, idemKey, regra, agora)` em `app/server/economia/carteira.server.ts`. A regra recebe `creditar`, `debitar`, `darSave`, `gastarSaves` e `notificar`; o extrato e a carteira são gravados no fim, na mesma transação. A configuração (`lerConfig`) é lida ANTES da transação, para não travar o pool. XP creditado paga os níveis pendentes na mesma transação.
 - **Quem usa:** check-in e baú (`checkin.server.ts`), pacotes e evolução (`stickers/pacotes.server.ts`), níveis (`niveis.server.ts`).
+- **Missões:** `app/server/missoes/` (catálogo, `registrarEvento`, estado, resgate, admin). Depois de cada ação bem-sucedida o servidor chama `registrarEvento(userId, tipo, { ref })`, que nunca lança erro; o prêmio só sai no resgate, pela porta única (`kind` `missao` e `missao_bonus`), respeitando os tetos diário e semanal.
 - **Testes:** cada regra de dinheiro tem teste com banco de verdade, incluindo duas chamadas ao mesmo tempo.
 
 ## Tempo real sem conexão permanente
