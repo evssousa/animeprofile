@@ -1,12 +1,13 @@
 // Peças comuns dos avisos (painel do sino e página /notificacoes): ícone por tipo, "há 2 h" e a linha do aviso.
 import { Link } from "react-router";
-import { Album, Bell, Coins, Flame, MessageCircle, Sparkles } from "lucide-react";
+import { Album, Award, Bell, Coins, Flame, MessageCircle, Sparkles } from "lucide-react";
 import type { Aviso } from "~/server/notificacoes/notificacoes.server";
 
 export function IconeAviso({ tipo }: { tipo: string }) {
   const c = "size-4";
   if (tipo.startsWith("album_near_complete")) return <Album className={c} aria-hidden />;
   if (tipo === "level_reward" || tipo.startsWith("album_")) return <Coins className={c} aria-hidden />;
+  if (tipo === "missao_pronta") return <Award className={c} aria-hidden />;
   if (tipo.startsWith("checkin")) return <Flame className={c} aria-hidden />;
   if (tipo.includes("blog")) return <Sparkles className={c} aria-hidden />;
   if (tipo.includes("comment") || tipo.includes("comentario") || tipo.includes("reply")) return <MessageCircle className={c} aria-hidden />;

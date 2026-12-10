@@ -6,10 +6,15 @@ import { lerConfig } from "./economia/config.server";
 import { query } from "./db.server";
 import { contarNaoLidas } from "./notificacoes/notificacoes.server";
 import type { Viewer } from "./auth/viewer.server";
+import { abertoParaConta } from "./missoes/catalogo.server";
+import { prontasDaConta } from "./missoes/progresso.server";
 
-export type EconomiaTopo = { sequencia: number; apCoins: number; rubis: number; nivel: number; xp: number; xpProximo: number; checkinDisponivel: boolean; naoLidas: number };
+/** Missões completas e ainda não resgatadas (0 se o sistema está fechado para a conta ou der erro). */
+const missoesProntas = async (userId: string) => ((await abertoParaConta(userId, "missoes")) ? (await prontasDaConta(userId, new Date())).length : 0);
 
-const VAZIA: EconomiaTopo = { sequencia: 0, apCoins: 0, rubis: 0, nivel: 1, xp: 0, xpProximo: 100, checkinDisponivel: false, naoLidas: 0 };
+export type EconomiaTopo = { sequencia: number; apCoins: number; rubis: number; nivel: number; xp: number; xpProximo: number; checkinDisponivel: boolean; naoLidas: number; missoesProntas: number };
+
+const VAZIA: EconomiaTopo = { sequencia: 0, apCoins: 0, rubis: 0, nivel: 1, xp: 0, xpProximo: 100, checkinDisponivel: false, naoLidas: 0, missoesProntas: 0 };
 
 export async function economiaDoUsuario(viewer: Viewer): Promise<EconomiaTopo> {
   if (viewer.id === "admin") return VAZIA;
@@ -26,7 +31,8 @@ export async function economiaDoUsuario(viewer: Viewer): Promise<EconomiaTopo> {
       ? sequenciaVisivel({ ultimo: w.last_check_in, seq: Number(w.streak_days), saves: Number(w.streak_saves), comprados: Number(w.bought_streak_saves), hoje, corte: corteIso(cfg["checkin.corte_importacao"]), maxSeq: cfg["checkin.max_sequencia"] })
       : Number(w.streak_days);
     const naoLidas = await contarNaoLidas(viewer.id).catch(() => 0);
-    return { naoLidas, checkinDisponivel: Boolean(hoje) && w.last_check_in !== hoje, sequencia, apCoins: Number(w.ap_coins), rubis: Number(w.rubis), nivel, ...progressoNivel(Number(w.xp), nivel) };
+    const prontas = await missoesProntas(viewer.id).catch(() => 0);
+    return { naoLidas, missoesProntas: prontas, checkinDisponivel: Boolean(hoje) && w.last_check_in !== hoje, sequencia, apCoins: Number(w.ap_coins), rubis: Number(w.rubis), nivel, ...progressoNivel(Number(w.xp), nivel) };
   } catch {
     return VAZIA;
   }

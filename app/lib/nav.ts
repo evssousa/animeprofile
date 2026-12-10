@@ -67,7 +67,7 @@ export const NAV: NavGroup[] = [
   {
     label: "Recompensas",
     items: [
-      { label: "Missões", to: "/missoes", icon: Award, soon: true, auth: true, sistema: "missoes" },
+      { label: "Missões", to: "/missoes", icon: Award, auth: true, sistema: "missoes" },
       { label: "Ranking", to: "/ranking", icon: Trophy, soon: true, auth: true, sistema: "ranking" },
     ],
   },

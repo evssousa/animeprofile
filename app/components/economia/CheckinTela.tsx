@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
 import { CARTAO } from "~/components/base";
 import { PageHeader } from "~/components/PageHeader";
+import { AtalhoMissoes } from "~/components/missoes/AtalhoMissoes";
 import { recarregarViewer } from "~/components/layout/UserMenu";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
@@ -32,6 +33,7 @@ export function CheckinTela({ inicial, previa }: { inicial: EstadoCheckin | null
       <PageHeader label="Recompensa diária" title="Check-in diário" intro={`Um resgate por dia. O dia vira ${hora === 12 ? "ao meio-dia" : `às ${hora} h`} (horário de Brasília).`} />
       <div className={PAGINA_SEM_TOPO}>
         <HeroHoje estado={estado} previa={previa} agora={agora} fetcher={fetcher} pedido={pedidoSave} resultado={resultado} erro={resp?.erro} />
+        <AtalhoMissoes comSessao={Boolean(estado)} />
         <div className={`${CARTAO} mt-4 p-5 sm:p-6`}>
           {estado && (
             <>

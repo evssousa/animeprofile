@@ -172,7 +172,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   **3** ✅ feita em 2026-12-10 (check-in e sequência, pacote, quiz, blog curtir/publicar, perfil, figurinha fixada, quarto, comentário, Loja comprar/equipar; `tests/missoes-chamadas.test.ts`; a leitura de matéria fica na fatia 4) — chamadas nos pontos do código (check-in, pacotes, quiz, blog, perfil, quarto, comentários, loja) + teste `missoes-chamadas` →
   **4** ✅ feita em 2026-12-10 (`/api/eu/missoes`, `useCronometroMissao` na matéria, `AvisoMissao` na raiz e no fim do quiz; falta o dono ler uma matéria logado para ver contar) — `/api/eu/missoes` + cronômetro de leitura no navegador →
   **5** ✅ feita em 2026-12-10 (rota `/missoes`, `MissoesTela`, `ResumoHoje`, `MissaoCartao`, relógio até a virada, `tests/missoes-ui.test.tsx`; falta o dono ver no navegador em 390/1100/1440 px) — tela `/missoes` (sistema com `telaExiste`, no-store no `server-app.js`) →
-  **6** atalhos (menu, faixa do dono, check-in, sino) →
+  **6** ✅ feita em 2026-12-10 (menu lateral sem "em breve", atalho com contador na faixa do perfil, `AtalhoMissoes` no check-in, ícone do aviso no sino, `missoesProntas` no topo) — atalhos (menu, faixa do dono, check-in, sino) →
   **7** painel `/admin/missoes` + limpeza →
   **8** deploy, "Para mim", roteiro de teste e docs.
   Missões continuam DESLIGADAS até o dono testar.

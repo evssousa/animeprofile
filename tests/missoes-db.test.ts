@@ -9,6 +9,7 @@ import { createPool, exec, query, setPool } from "~/server/db.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
 import { fazerCheckin } from "~/server/economia/checkin.server";
 import { limparCacheConfig } from "~/server/economia/config.server";
+import { economiaDoUsuario } from "~/server/economia-topo.server";
 import { estadoMissoes } from "~/server/missoes/estado.server";
 import { concluirCronometro, iniciarCronometro, registrarEvento } from "~/server/missoes/progresso.server";
 import { resgatarBonus, resgatarMissao, resgatarTodas } from "~/server/missoes/resgate.server";
@@ -317,5 +318,20 @@ describe("ligado ao check-in", () => {
     } finally {
       await exec("RENAME TABLE mission_progress_x TO mission_progress");
     }
+  });
+});
+
+describe("atalhos", () => {
+  it("o topo conta as missões prontas (e zera com o sistema fechado)", async () => {
+    const u = await conta();
+    const viewer = { id: u } as Parameters<typeof economiaDoUsuario>[0];
+    expect((await economiaDoUsuario(viewer)).missoesProntas).toBe(0);
+    await registrarEvento(u, "check_in", { agora: new Date() });
+    expect((await economiaDoUsuario(viewer)).missoesProntas).toBe(1);
+    await resgatarMissao(u, "d_checkin", new Date());
+    expect((await economiaDoUsuario(viewer)).missoesProntas).toBe(0);
+    await sistemas([]);
+    await registrarEvento(u, "check_in", { agora: new Date() });
+    expect((await economiaDoUsuario(viewer)).missoesProntas).toBe(0);
   });
 });

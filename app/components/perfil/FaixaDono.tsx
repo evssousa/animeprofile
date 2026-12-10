@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { CartaoCompartilhar } from "./CartaoCompartilhar";
 import type { VisualConta } from "~/server/loja/visual.server";
-import { CalendarCheck, Coins, Flame, Gem, Gift, ImageDown, Palette, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
+import { Award, CalendarCheck, Coins, Flame, Gem, Gift, ImageDown, Palette, PenSquare, Plus, Settings2, Shirt, Sofa, Sparkles } from "lucide-react";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
 import type { SistemaId } from "~/lib/sistemas";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
@@ -64,6 +64,18 @@ export function FaixaDono({ p, comoVisitante, onAlternar, visual }: { p: PerfilP
                 <CalendarCheck className="size-4 text-ok" aria-hidden /> Check-in feito · {e.sequencia} {e.sequencia === 1 ? "dia" : "dias"}
               </Link>
             )}
+          </li>
+        )}
+        {e && sistema("missoes").visivel && (
+          <li>
+            <Link to="/missoes" className={pill}>
+              <Award className="size-4 text-coin" aria-hidden /> Missões
+              {e.missoesProntas > 0 && (
+                <span className="ml-0.5 grid size-5 place-items-center rounded-full bg-coin text-[0.7rem] font-bold text-black" aria-label={`${e.missoesProntas} para resgatar`}>
+                  {e.missoesProntas}
+                </span>
+              )}
+            </Link>
           </li>
         )}
         {e && apVisivel((id) => sistema(id).visivel) && (
