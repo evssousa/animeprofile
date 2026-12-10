@@ -2,6 +2,8 @@
 // (as importadas do site antigo entram junto).
 import { exec, query } from "../db.server";
 
+import { registrarEvento } from "../missoes/progresso.server";
+
 export type Salvo = { tipo: "materia" | "blog"; id: string; titulo: string; url: string; imagem: string | null; quando: string };
 
 export async function listarSalvos(userId: string): Promise<Salvo[]> {
@@ -30,8 +32,10 @@ export async function materiaSalva(userId: string, postId: string): Promise<bool
 export async function alternarMateria(userId: string, postId: string, ligar: boolean): Promise<boolean | null> {
   const [p] = await query<{ id: string }>("SELECT id FROM posts WHERE id = ? AND status = 'published'", [postId]);
   if (!p) return null;
-  if (ligar) await exec("INSERT IGNORE INTO post_bookmarks (user_id, post_id) VALUES (?, ?)", [userId, postId]);
-  else await exec("DELETE FROM post_bookmarks WHERE user_id = ? AND post_id = ?", [userId, postId]);
+  if (ligar) {
+    await exec("INSERT IGNORE INTO post_bookmarks (user_id, post_id) VALUES (?, ?)", [userId, postId]);
+    await registrarEvento(userId, "salvar_item", { ref: postId });
+  } else await exec("DELETE FROM post_bookmarks WHERE user_id = ? AND post_id = ?", [userId, postId]);
   return ligar;
 }
 

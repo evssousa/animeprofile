@@ -38,6 +38,9 @@ export const EVENTOS = [
   { tipo: "sequencia", rotulo: "Sequência de check-in", sistema: "checkin", modo: "valor", repeticao: "livre", limiteDia: 0, icone: "Flame" },
   { tipo: "comentar", rotulo: "Comentar numa matéria", sistema: "comentarios", modo: "soma", repeticao: "ref_sempre", limiteDia: 10, icone: "MessageCircle" },
   { tipo: "comprar_loja", rotulo: "Comprar na Loja", sistema: "loja", modo: "soma", repeticao: "ref_sempre", limiteDia: 5, icone: "ShoppingBag" },
+  { tipo: "salvar_item", rotulo: "Salvar uma matéria ou post", sistema: "salvos", modo: "soma", repeticao: "ref_sempre", limiteDia: 10, icone: "Bookmark" },
+  { tipo: "curtir_comentario", rotulo: "Curtir um comentário", sistema: "comentarios", modo: "soma", repeticao: "ref_sempre", limiteDia: 20, icone: "ThumbsUp" },
+  { tipo: "seguir_autor", rotulo: "Seguir um autor do blog", sistema: "blog", modo: "soma", repeticao: "ref_sempre", limiteDia: 5, icone: "UserPlus" },
   { tipo: "equipar_item", rotulo: "Equipar um item", sistema: "loja", modo: "soma", repeticao: "ref_dia", limiteDia: 5, icone: "Shirt" },
 ] as const satisfies readonly TipoEventoDef[];
 

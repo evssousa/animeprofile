@@ -39,8 +39,17 @@ type Acao = "curtir" | "salvar" | "seguir";
 /** Liga ou desliga (`ligar`) a curtida, o salvo ou o seguir. Repetir o mesmo pedido não muda nada. */
 export async function alternar(userId: string, postId: string, acao: Acao, ligar: boolean): Promise<ResultadoLeitor> {
   const r = await alternarNoBanco(userId, postId, acao, ligar);
-  if (r.ok && acao === "curtir" && ligar) await registrarEvento(userId, "curtir_blog", { ref: postId });
+  if (r.ok && ligar) {
+    if (acao === "curtir") await registrarEvento(userId, "curtir_blog", { ref: postId });
+    else if (acao === "seguir") await registrarEvento(userId, "seguir_autor", { ref: (await autorDoPost(postId)) ?? postId });
+    else await registrarEvento(userId, "salvar_item", { ref: postId });
+  }
   return r;
+}
+
+async function autorDoPost(postId: string): Promise<string | null> {
+  const [p] = await query<RowDataPacket>("SELECT author_id FROM blog_posts WHERE id = ?", [postId]);
+  return p ? String(p.author_id) : null;
 }
 
 async function alternarNoBanco(userId: string, postId: string, acao: Acao, ligar: boolean): Promise<ResultadoLeitor> {

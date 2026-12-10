@@ -175,6 +175,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   **6** ✅ feita em 2026-12-10 (menu lateral sem "em breve", atalho com contador na faixa do perfil, `AtalhoMissoes` no check-in, ícone do aviso no sino, `missoesProntas` no topo) — atalhos (menu, faixa do dono, check-in, sino) →
   **7** ✅ feita em 2026-12-10 (`admin.server.ts`, `/admin/missoes` com orçamento, ligar/editar/criar, histórico; regra de orçamento em `salvarConfig`; limpeza no cron; `tests/missoes-admin.test.ts`; `/missoes` ganhou abas com prontas/total, selo "Pronta" e tipo no cartão, inspirado no animeprofile-old) — painel `/admin/missoes` + limpeza →
   **8** ✅ feita em 2026-12-10 (deploy do commit 3161a99 saudável; docs em decisoes, banco-de-dados e arquitetura; roteiro de teste nas Pendências suas) — deploy, "Para mim", roteiro de teste e docs.
+  **Mais missões (2026-12-10, migration 051):** +25 missões (44 no total: 6 diárias, 7 semanais, 31 únicas) e 3 eventos novos (`salvar_item` em Salvos e no blog, `curtir_comentario`, `seguir_autor`). Orçamento diário 140 de 150 AP e semanal 400 de 400 AP; ajustar em `/admin/missoes`.
   Missões continuam DESLIGADAS até o dono testar.
 
 - **LOJA DE PERSONALIZAÇÃO (planejado em 2026-12-08): [plano-loja-personalizacao.md](plano-loja-personalizacao.md).** Uma fatia por commit

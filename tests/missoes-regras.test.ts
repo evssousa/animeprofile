@@ -92,6 +92,15 @@ describe("estado e ordem", () => {
   });
 });
 
+describe("migration 051 (mais missões)", () => {
+  const sql51 = readFileSync("db/migrations/051_missoes_mais.sql", "utf8");
+  const linhas = [...sql51.matchAll(/^\s*\('([a-z0-9_]+)', '([a-z_]+)', '(diaria|semanal|unica)', (\d+), (\d+), (\d+),/gm)].map((m) => ({ code: m[1], event: m[2], period: m[3], target: Number(m[4]), coins: Number(m[5]), xp: Number(m[6]), ativa: true }));
+  it("25 missões novas; junto com o seed, passam no orçamento e não repetem código", () => {
+    expect(linhas.length).toBe(25);
+    expect(validarOrcamento([...seed, ...linhas], cfg)).toEqual([]);
+  });
+});
+
 describe("catálogo e orçamento (seed da migration 050)", () => {
   it("o seed foi lido: 19 missões e 7 chaves de configuração", () => {
     expect(seed.length).toBe(19);
@@ -131,7 +140,7 @@ describe("catálogo e orçamento (seed da migration 050)", () => {
     expect(new Set(seed.map((m) => m.code)).size).toBe(seed.length);
   });
   it("tipos de evento: sistema existe, valor só em única no seed, cronômetro aponta para chave real", () => {
-    expect(EVENTOS.length).toBe(14);
+    expect(EVENTOS.length).toBe(17);
     for (const e of EVENTOS) {
       if (e.sistema) expect(SISTEMA_IDS as readonly string[], e.tipo).toContain(e.sistema);
       if ("cronometro" in e) expect(cfg[e.cronometro], e.tipo).toBeGreaterThan(0);

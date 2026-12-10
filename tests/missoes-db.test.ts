@@ -36,7 +36,7 @@ const eventos = async (u: string, ev: string) => Number((await query<{ n: number
 
 /** Define o estado de cada sistema: os da lista ficam abertos para todos; os outros, fechados. */
 async function sistemas(abertos: SistemaId[], admin: SistemaId[] = []) {
-  const todos: SistemaId[] = ["missoes", "checkin", "quiz", "blog", "comentarios", "figurinhas", "loja", "perfil", "quarto"];
+  const todos: SistemaId[] = ["missoes", "checkin", "quiz", "blog", "comentarios", "figurinhas", "loja", "perfil", "quarto", "salvos"];
   for (const id of todos) {
     const v = { admin: admin.includes(id) || abertos.includes(id), todos: abertos.includes(id) };
     await exec("INSERT INTO system_config (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [`sistema.${id}`, JSON.stringify(v)]);

@@ -155,7 +155,7 @@ export async function curtir(userId: string, id: string, ligar: boolean): Promis
   if (c.author_id === userId) return { ok: false, erro: "Você não pode curtir o seu próprio comentário.", codigo: 400 };
   const pode = await podeComentar(userId);
   if (!pode.ok) return negado(pode.motivo);
-  return tx(async (conn) => {
+  const resp = await tx(async (conn) => {
     if (ligar) {
       const r = await exec("INSERT IGNORE INTO post_comment_likes (comment_id, user_id) VALUES (?, ?)", [id, userId], conn);
       if (r.affected) await exec("UPDATE post_comments SET likes_count = likes_count + 1 WHERE id = ?", [id], conn);
@@ -166,6 +166,8 @@ export async function curtir(userId: string, id: string, ligar: boolean): Promis
     const [n] = await query<{ likes_count: number }>("SELECT likes_count FROM post_comments WHERE id = ?", [id], conn);
     return { ok: true as const, curtiu: ligar, curtidas: Number(n?.likes_count ?? 0) };
   });
+  if (ligar) await registrarEvento(userId, "curtir_comentario", { ref: id });
+  return resp;
 }
 
 /**
