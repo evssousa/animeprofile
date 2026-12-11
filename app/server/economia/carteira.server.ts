@@ -63,6 +63,8 @@ export type Ctx = {
   agora: Date;
   creditar(moeda: "ap" | "rubi" | "xp", n: number, source: string): Promise<void>;
   debitar(moeda: "ap" | "rubi", n: number, source: string): Promise<void>;
+  /** Devolve AP que a pessoa já tinha gasto (venda de móvel): volta ao saldo sem contar como ganho (pódio, totais da semana e do mês). */
+  devolver(n: number, source: string): void;
   /** Dá até `n` saves, respeitando o máximo do plano; devolve quantos entraram (o resto se perde). */
   darSave(n: number, source: string, comprado?: boolean): Promise<number>;
   /** Gasta saves (os grátis antes dos comprados). */
@@ -157,6 +159,12 @@ export async function operacao<T>(userId: string, kind: string, idemKey: string,
           carteira.total_rubis_spent += n;
         }
         linhas.push({ currency: moeda, delta: -n, balance_after: moeda === "ap" ? carteira.ap_coins : carteira.rubis, source });
+      },
+      devolver(n, source) {
+        if (!Number.isInteger(n) || n < 0) throw new Error("Valor de devolução inválido");
+        if (n === 0) return;
+        carteira.ap_coins += n;
+        linhas.push({ currency: "ap", delta: n, balance_after: carteira.ap_coins, source });
       },
       async darSave(n, source, comprado = false) {
         const max = maxSaves(carteira.premium_plan, carteira.premium_until, agora, cfg);

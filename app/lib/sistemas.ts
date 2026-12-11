@@ -102,7 +102,7 @@ export const SISTEMAS: Sistema[] = [
     rotas: ["/figurinhas", "/api/eu/colecao", "/api/eu/pacotes"],
     arquivos: ["routes/figurinhas.tsx", "routes/figurinha-album.tsx", "routes/api.eu-colecao.ts", "routes/api.eu-pacotes.ts"],
     sitemaps: ["/sitemap-figurinhas.xml"], fixas: ["/figurinhas"], telaExiste: true, padrao: LIGADO },
-  { id: "quarto", nome: "Quarto Otaku", icone: Sofa, grupo: "Coleção", desc: "Quarto em 3D, o avatar, visitas, vitrine e interações entre bonecos.", conta: "sim",
+  { id: "quarto", nome: "Quarto Otaku", icone: Sofa, grupo: "Coleção", desc: "Quarto em 3D, o avatar, a loja de móveis, visitas, vitrine, interações entre bonecos e laços.", conta: "sim",
     rotas: ["/quarto", "/quartos", "/api/eu/quarto"],
     arquivos: ["routes/quarto.tsx", "routes/quarto-decorar.tsx", "routes/quarto-foto.ts", "routes/quarto-avatar.tsx", "routes/quarto-rosto.ts", "routes/quartos.tsx", "routes/quarto-visita.tsx", "routes/api.eu-quarto.ts"],
     telaExiste: true, padrao: LIGADO },

@@ -10,7 +10,7 @@ import { CabecalhoMundo } from "~/components/mundo/usuario/CabecalhoMundo";
 import { exigirUsuario, obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { vestiveisDoLook } from "~/server/mundo/editor-lugar.server";
-import { amigosDoQuarto, interacoesRecebidas, marcarVistas } from "~/server/mundo/interacoes.server";
+import { meusLacos, interacoesRecebidas, marcarVistas } from "~/server/mundo/interacoes.server";
 import { maisQuartos, mudarVisibilidade, resumoSocial } from "~/server/mundo/social.server";
 import { obterQuartoDoUsuario } from "~/server/mundo/usuario.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
@@ -26,7 +26,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     obterQuartoDoUsuario(u.userId),
     resumoSocial(u.userId),
     interacoesRecebidas(u.userId, 20),
-    amigosDoQuarto(u.userId, 8),
+    meusLacos(u.userId, 12),
     maisQuartos(u.username ?? "", 8).catch(() => []),
   ]);
   if (recebidas.some((r) => r.nova)) await marcarVistas(u.userId);

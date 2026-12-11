@@ -3,12 +3,14 @@
 // tocar numa interação envia e toca a cena. "ver": quem mandou à esquerda, eu à direita, com "Retribuir".
 import { lazy, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Heart, Loader2, Music, Star, X, Zap } from "lucide-react";
+import { Check, Heart, Loader2, Lock, Music, PartyPopper, Star, X, Zap } from "lucide-react";
 import { Link } from "react-router";
 import { Palco } from "~/components/mundo/Palco";
 import type { ItemVestivel } from "~/lib/mundo/avatar";
 import { INTERACOES, interacaoPorId, type Interacao, type TipoInteracao } from "~/lib/mundo/interacoes";
-import { buscarBoneco, iconeInteracao, pedirQuarto, type BonecoDados } from "./apoio";
+import { LIBERA_EM, liberada, NIVEIS_LACO, type LacoVisto } from "~/lib/mundo/lacos";
+import { buscarBoneco, buscarLaco, iconeInteracao, pedirQuarto, type BonecoDados } from "./apoio";
+import { BarraLaco } from "./Laco";
 
 const Interacao3D = lazy(() => import("~/components/mundo/3d/Interacao3D"));
 
@@ -71,7 +73,19 @@ export function JanelaInteracao({
   const [bonecoOutro, setBonecoOutro] = useState<BonecoDados | null>(outro.boneco);
   const [enviadas, setEnviadas] = useState<Set<string>>(new Set());
   const [modoAtual, setModoAtual] = useState(modo);
+  const [laco, setLaco] = useState<LacoVisto | null>(null);
+  const [subiu, setSubiu] = useState<string | null>(null);
   const it = interacaoPorId(tipo)!;
+
+  useEffect(() => {
+    if (!logado) return;
+    let vivo = true;
+    void buscarLaco(outro.username).then((l) => vivo && l && setLaco((atual) => atual ?? l));
+    return () => {
+      vivo = false;
+    };
+  }, [logado, outro.username]);
+  const travada = (t: TipoInteracao) => logado && laco !== null && !liberada(t, laco.nivel);
 
   useEffect(() => {
     if (bonecoOutro) return;
@@ -97,6 +111,8 @@ export function JanelaInteracao({
     setEstado({ tipo: "enviando", texto: "Enviando…" });
     const r = await pedirQuarto({ intent: "interagir", para: outro.username, tipo: t });
     if (r.ok) {
+      if (r.laco) setLaco(r.laco);
+      if (r.subiu) setSubiu(r.subiu);
       setEnviadas((s) => new Set(s).add(t));
       setEstado({ tipo: "ok", texto: `${interacaoPorId(t)!.rotulo} enviado para ${outro.nome}!` });
     } else setEstado({ tipo: "erro", texto: r.erro });
@@ -105,6 +121,11 @@ export function JanelaInteracao({
   const escolher = (t: TipoInteracao) => {
     setTipo(t);
     setChave((c) => c + 1);
+    if (travada(t)) {
+      // prévia: a cena toca, mas só envia quando o laço chegar lá
+      setEstado({ tipo: "erro", texto: `Prévia. ${interacaoPorId(t)!.rotulo} libera quando o laço chegar a ${NIVEIS_LACO[LIBERA_EM[t] ?? 0].nome}.` });
+      return;
+    }
     if (modoAtual === "enviar" && logado) void enviar(t);
   };
 
@@ -151,7 +172,13 @@ export function JanelaInteracao({
           </div>
         </div>
 
-        <div className="px-5 pt-4 pb-5">
+        <div className="flex flex-col gap-3 px-5 pt-4 pb-5">
+          {subiu && (
+            <p role="status" className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2.5 text-[0.9rem] font-bold text-white shadow-glow motion-safe:animate-[ap-balao_420ms_cubic-bezier(.2,1.6,.4,1)_both]">
+              <PartyPopper className="size-5 shrink-0" aria-hidden /> O laço de vocês subiu para {subiu}! Os dois ganharam AP e interações novas.
+            </p>
+          )}
+          {logado && laco && <BarraLaco laco={laco} nome={outro.nome} />}
           {!logado ? (
             <div className="flex flex-col items-start gap-3 rounded-2xl bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-[0.9rem] text-white/80">Entre para interagir com {outro.nome} usando o seu boneco.</p>
@@ -182,23 +209,27 @@ export function JanelaInteracao({
             </p>
           )}
 
-          <ul className="mt-4 grid grid-cols-4 gap-2" aria-label="Interações">
+          <ul className="mt-1 grid grid-cols-4 gap-2" aria-label="Interações">
             {INTERACOES.map((i) => {
               const Icone = iconeInteracao(i.icone);
               const ativa = i.id === tipo;
+              const presa = travada(i.id);
               return (
                 <li key={i.id}>
                   <button
                     type="button"
                     onClick={() => escolher(i.id)}
                     aria-pressed={ativa}
+                    title={presa ? `Libera no laço ${NIVEIS_LACO[LIBERA_EM[i.id] ?? 0].nome} (toque para ver a prévia)` : undefined}
                     className={`flex w-full flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center transition ${ativa ? "bg-white/15 ring-2 ring-glow" : "bg-white/5 hover:bg-white/10"}`}
                   >
-                    <span className={`relative grid size-10 place-items-center rounded-xl ${i.cor}`}>
+                    <span className={`relative grid size-10 place-items-center rounded-xl ${i.cor} ${presa ? "opacity-45 grayscale" : ""}`}>
                       <Icone className="size-5" aria-hidden />
+                      {presa && <Lock className="absolute -top-1 -right-1 size-4 rounded-full bg-night p-0.5 text-white" aria-label="bloqueada" />}
                       {enviadas.has(i.id) && <Check className="absolute -top-1 -right-1 size-4 rounded-full bg-ok p-0.5 text-white" aria-label="enviada" />}
                     </span>
                     <span className="text-[0.72rem] leading-tight font-semibold text-white/90">{i.rotulo}</span>
+                    {presa && <span className="text-[0.62rem] leading-tight text-white/50">{NIVEIS_LACO[LIBERA_EM[i.id] ?? 0].nome}</span>}
                   </button>
                 </li>
               );

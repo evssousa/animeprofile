@@ -1,7 +1,8 @@
-// Faixa escura do topo das telas do Quarto Otaku (início, decorar, avatar): título, texto e as abas entre as telas. O palco
-// sobe sobre ela (-mt-12). docs/plano-quarto-otaku.md, entrega 5, "Design"; aba Início em docs/plano-quarto-otaku-social.md.
+// Topo das telas do Quarto Otaku (início, decorar, avatar): título, texto e as abas entre as telas, no mesmo padrão dos
+// outros menus (sem faixa de fundo). docs/plano-quarto-otaku.md, entrega 5; aba Início em docs/plano-quarto-otaku-social.md.
 import { Link } from "react-router";
 import { Home, Paintbrush, Shirt } from "lucide-react";
+import { Eyebrow } from "~/components/base";
 
 type Aba = "inicio" | "quarto" | "avatar";
 
@@ -19,29 +20,24 @@ export function CabecalhoMundo({ aba, linkQuarto, linkAvatar, linkInicio, emPain
   ];
   const t = TITULO[aba];
   return (
-    <div
-      className={`relative overflow-hidden bg-night px-5 pt-6 pb-16 text-night-ink shadow-[0_24px_50px_rgba(60,20,20,.16)] sm:px-8 sm:pt-8 sm:pb-20 ${emPainel ? "rounded-[18px]" : "rounded-b-[28px]"}`}
-      style={{ backgroundImage: "radial-gradient(620px 320px at 85% 0%, rgba(194,53,43,.38), rgba(13,13,16,0) 70%), radial-gradient(420px 240px at 0% 100%, rgba(255,194,51,.10), rgba(13,13,16,0) 70%)" }}
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[11px] font-bold tracking-[0.22em] text-glow uppercase">Quarto Otaku</p>
-          <h1 className="mt-1 text-[1.9rem] leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-[2.4rem]">{aba === "quarto" && !linkInicio ? "Meu quarto" : t.h1}</h1>
-          <p className="mt-2 max-w-[56ch] text-[0.95rem] text-white/75">{t.texto}</p>
-        </div>
-        <nav aria-label="Quarto Otaku" className="inline-flex self-start rounded-full bg-white/10 p-1 sm:self-auto">
-          {abas.map(({ id, rotulo, href, Icone }) => (
-            <Link
-              key={id}
-              to={href}
-              aria-current={aba === id ? "page" : undefined}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[0.85rem] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none ${aba === id ? "bg-white text-[#1c1414]" : "text-white/80 hover:bg-white/10"}`}
-            >
-              <Icone className="size-4" aria-hidden /> {rotulo}
-            </Link>
-          ))}
-        </nav>
+    <header className={`flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between ${emPainel ? "" : "pt-8 sm:pt-10"}`}>
+      <div>
+        <Eyebrow>Quarto Otaku</Eyebrow>
+        <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">{aba === "quarto" && !linkInicio ? "Meu quarto" : t.h1}</h1>
+        <p className="mt-2 max-w-2xl text-ink-soft">{t.texto}</p>
       </div>
-    </div>
+      <nav aria-label="Quarto Otaku" className="inline-flex self-start rounded-full border border-line bg-surface p-1 sm:self-auto">
+        {abas.map(({ id, rotulo, href, Icone }) => (
+          <Link
+            key={id}
+            to={href}
+            aria-current={aba === id ? "page" : undefined}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[0.85rem] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none ${aba === id ? "bg-gradient-brand text-white shadow-glow" : "text-ink-soft hover:bg-sunken"}`}
+          >
+            <Icone className="size-4" aria-hidden /> {rotulo}
+          </Link>
+        ))}
+      </nav>
+    </header>
   );
 }

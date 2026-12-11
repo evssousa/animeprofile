@@ -12,7 +12,7 @@ export function PrimeiraVisita({ opcoes }: { opcoes: OpcaoInicial[] }) {
   const escolher = (modelo: number | null) => f.submit({ intent: "criar", modelo: modelo === null ? "" : String(modelo) }, { method: "post" });
   const card = "rounded-2xl border p-3 text-left transition duration-150 focus-visible:ring-2 focus-visible:ring-[#ff9a90] focus-visible:outline-none motion-safe:hover:-translate-y-0.5";
   return (
-    <section className="relative z-[1] -mt-12 rounded-[14px] p-5 text-center text-white sm:p-8" style={{ background: CEU }}>
+    <section className="rounded-[14px] p-5 text-center text-white sm:p-8" style={{ background: CEU }}>
       <Sparkles className="mx-auto size-8 text-[#ffd166]" aria-hidden />
       <h2 className="mt-2 text-[1.5rem] font-extrabold">Seu quarto otaku está te esperando</h2>
       <p className="text-white/75">Escolha um começo. Depois você muda tudo do seu jeito.</p>

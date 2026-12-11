@@ -37,7 +37,7 @@ describe("interações entre bonecos", () => {
     const ana = await conta("ana_i", "Ana");
     const bia = await conta("bia_i", "Bia");
     const r = await enviarInteracao(ana, "BIA_I", "abraco");
-    expect(r).toEqual({ ok: true, tipo: "abraco", para: "Bia" });
+    expect(r).toMatchObject({ ok: true, tipo: "abraco", para: "Bia", laco: { nivel: 0, pontos: 1 }, subiu: null });
     const [aviso] = await query<{ type: string; message: string; link: string }>("SELECT type, message, link FROM notifications WHERE user_id = ?", [bia]);
     expect(aviso).toEqual({ type: "quarto_interacao:abraco", message: "Ana te deu um abraço", link: "/quarto#interacoes" });
     expect(await contarNovas(bia)).toBe(1);

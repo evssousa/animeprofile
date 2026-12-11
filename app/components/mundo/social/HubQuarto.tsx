@@ -1,13 +1,14 @@
 // Hub do Quarto Otaku (/quarto, docs/plano-quarto-otaku-social.md): o meu quarto em destaque, números, interações recebidas
-// (ver e retribuir), amigos do quarto, visibilidade e quartos em alta. Sem conta: o convite e a vitrine.
+// (ver e retribuir), laços (nível e sequência), visibilidade e quartos em alta. Sem conta: o convite e a vitrine.
 import { useState } from "react";
 import { Link, useFetcher } from "react-router";
-import { ArrowRight, Copy, Eye, Globe, Heart, HeartHandshake, Lock, Paintbrush, Shirt, Sofa, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Copy, Eye, Flame, Globe, Heart, HeartHandshake, Lock, Paintbrush, Shirt, Sofa, Sparkles } from "lucide-react";
 import { BOTAO_MARCA, CARTAO, Eyebrow, Vazio } from "~/components/base";
 import { CEU } from "~/components/mundo/Palco";
 import { interacaoPorId, type TipoInteracao } from "~/lib/mundo/interacoes";
 import type { CartaoQuarto as Cartao, ResumoSocial } from "~/server/mundo/social.server";
-import type { Amigo, InteracaoRecebida } from "~/server/mundo/interacoes.server";
+import type { InteracaoRecebida, MeuLaco } from "~/server/mundo/interacoes.server";
+import { ChamaSequencia, dicaLaco, SeloLaco } from "./Laco";
 import { iconeInteracao, Rosto, type BonecoDados } from "./apoio";
 import { CartaoQuarto } from "./CartaoQuarto";
 import { JanelaInteracao } from "./JanelaInteracao";
@@ -17,7 +18,8 @@ export type DadosHub = {
   foto: string | null;
   social: ResumoSocial | null;
   recebidas: InteracaoRecebida[];
-  amigos: Amigo[];
+  /** Meus laços (os em risco primeiro). */
+  amigos: MeuLaco[];
   emAlta: Cartao[];
 };
 
@@ -58,7 +60,7 @@ function MeuQuartoDestaque({ d }: { d: DadosHub }) {
               <div>
                 <Sofa className="mx-auto size-10 text-[#ffd166]" aria-hidden />
                 <p className="mt-2 font-display text-lg font-bold">Seu quarto ainda não tem foto</p>
-                <p className="mt-1 text-[0.85rem] text-white/65">Decore e salve: a foto aparece aqui, no seu perfil e na vitrine.</p>
+                <p className="mt-1 text-[0.85rem] text-white/65">{(d.social?.pecas ?? 0) > 0 ? "Abra Decorar: a foto sai sozinha em alguns segundos e aparece aqui, no seu perfil e na vitrine." : "Decore e salve: a foto aparece aqui, no seu perfil e na vitrine."}</p>
               </div>
             </div>
           )}
@@ -85,7 +87,14 @@ function MeuQuartoDestaque({ d }: { d: DadosHub }) {
           <Numero valor={d.social?.curtidas ?? 0} rotulo="curtidas no quarto" icone={Heart} tom="bg-brand-soft text-brand dark:text-glow" />
           <Numero valor={d.social?.semana ?? 0} rotulo="curtidas na semana" icone={Sparkles} tom="bg-coin-soft text-coin" />
           <Numero valor={novas} rotulo={novas === 1 ? "interação nova" : "interações novas"} icone={HeartHandshake} tom="bg-info-soft text-info" />
-          <Numero valor={d.amigos.length} rotulo="amigos do quarto" icone={Users} tom="bg-ok-soft text-ok" />
+          {(() => {
+            const risco = d.amigos.filter((a) => a.laco.estado === "risco").length;
+            return risco ? (
+              <Numero valor={risco} rotulo={risco === 1 ? "sequência acaba hoje" : "sequências acabam hoje"} icone={Flame} tom="bg-warn-soft text-warn" />
+            ) : (
+              <Numero valor={d.amigos.length} rotulo={d.amigos.length === 1 ? "laço" : "laços"} icone={HeartHandshake} tom="bg-ok-soft text-ok" />
+            );
+          })()}
         </div>
         {d.eu.bonecoPadrao && (
           <p className="mt-3 rounded-xl bg-coin-soft px-3 py-2 text-[0.8rem] text-ink">
@@ -210,23 +219,38 @@ function Visibilidade({ v }: { v: "publico" | "privado" }) {
   );
 }
 
-function Amigos({ amigos }: { amigos: Amigo[] }) {
+function Lacos({ lacos, onInteragir }: { lacos: MeuLaco[]; onInteragir: (l: MeuLaco) => void }) {
   return (
-    <section aria-labelledby="h-amigos" className={`${CARTAO} p-5`}>
-      <h2 id="h-amigos" className="font-display font-bold">
-        Amigos do quarto
+    <section id="lacos" aria-labelledby="h-lacos" className={`${CARTAO} scroll-mt-20 p-5`}>
+      <h2 id="h-lacos" className="font-display font-bold">
+        Seus laços
       </h2>
-      <p className="text-[0.75rem] text-ink-soft">Quem mais interagiu com você nos últimos 30 dias.</p>
-      {amigos.length === 0 ? (
-        <p className="mt-3 text-[0.85rem] text-ink-soft">Seus amigos aparecem aqui depois das primeiras interações.</p>
+      <p className="text-[0.75rem] text-ink-soft">Interagir fortalece o laço: sobe de nível, libera interações e dá AP aos dois. Interajam os dois no mesmo dia para a sequência crescer.</p>
+      {lacos.length === 0 ? (
+        <p className="mt-3 text-[0.85rem] text-ink-soft">Seus laços aparecem aqui depois da primeira interação. Que tal mandar um oi para alguém da vitrine?</p>
       ) : (
-        <ul className="mt-3 grid grid-cols-4 gap-2">
-          {amigos.map((a) => (
-            <li key={a.username}>
-              <Link to={`/u/${a.username}/quarto`} className="flex flex-col items-center gap-1 rounded-xl p-1.5 text-center hover:bg-sunken" title={`${a.nome}: ${a.vezes} interações`}>
-                <Rosto url={a.retrato} nome={a.nome} tamanho="size-11" />
-                <span className="w-full truncate text-[0.7rem] font-semibold">{a.nome}</span>
-              </Link>
+        <ul className="mt-3 flex flex-col divide-y divide-line">
+          {lacos.map((a) => (
+            <li key={a.username} className="flex flex-col gap-1.5 py-2.5">
+              <div className="flex items-center gap-2.5">
+                <Link to={`/u/${a.username}/quarto`} className="shrink-0" aria-label={`Quarto de ${a.nome}`}>
+                  <Rosto url={a.retrato} nome={a.nome} tamanho="size-10" />
+                </Link>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[0.88rem] font-bold">{a.nome}</p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <SeloLaco laco={a.laco} claro />
+                    <ChamaSequencia laco={a.laco} claro />
+                  </div>
+                </div>
+                <button type="button" onClick={() => onInteragir(a)} className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[0.75rem] font-bold ${a.laco.estado === "risco" && a.laco.faltaEu ? "bg-gradient-brand text-white shadow-glow" : "border border-line hover:bg-sunken"}`}>
+                  Interagir
+                </button>
+              </div>
+              <div className="h-1 overflow-hidden rounded-full bg-line" aria-hidden>
+                <div className="h-full rounded-full bg-gradient-brand" style={{ width: `${Math.round(a.laco.fracao * 100)}%` }} />
+              </div>
+              <p className={`text-[0.72rem] ${a.laco.estado === "risco" ? "font-semibold text-warn" : "text-ink-soft"}`}>{dicaLaco(a.laco, a.nome)}</p>
             </li>
           ))}
         </ul>
@@ -236,14 +260,15 @@ function Amigos({ amigos }: { amigos: Amigo[] }) {
 }
 
 const PASSOS = [
-  { icone: Paintbrush, titulo: "Decore", texto: "Móveis, pôsteres e itens otaku. Salve e o quarto ganha uma foto." },
+  { icone: Paintbrush, titulo: "Decore", texto: "Kit inicial grátis e mais móveis na loja, com AP Coins. Salve e o quarto ganha uma foto." },
   { icone: Shirt, titulo: "Vista o seu boneco", texto: "Cabelo, roupas e acessórios: é você nas visitas e interações." },
-  { icone: HeartHandshake, titulo: "Interaja", texto: "Abraço, toca aqui, cutucada, dança... direto no perfil da pessoa." },
+  { icone: HeartHandshake, titulo: "Interaja", texto: "Abraço, toca aqui, cutucada... direto no perfil da pessoa. Retribuir vale ponto em dobro." },
+  { icone: Flame, titulo: "Fortaleça laços", texto: "Laços sobem de Conhecidos a Nakama, liberam dança, batalha e coração e dão AP aos dois." },
 ];
 
 function ComoFunciona() {
   return (
-    <section aria-labelledby="h-como" className="grid gap-3 sm:grid-cols-3">
+    <section aria-labelledby="h-como" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <h2 id="h-como" className="sr-only">
         Como funciona
       </h2>
@@ -293,18 +318,30 @@ function EmAlta({ quartos }: { quartos: Cartao[] }) {
 
 export function HubQuarto({ d }: { d: DadosHub }) {
   const [ver, setVer] = useState<InteracaoRecebida | null>(null);
+  const [com, setCom] = useState<MeuLaco | null>(null);
   return (
-    <div className="relative z-[1] -mt-12 flex flex-col gap-8 px-0 sm:px-2">
+    <div className="flex flex-col gap-8">
       <MeuQuartoDestaque d={d} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <Recebidas d={d} onVer={setVer} />
         <div className="flex flex-col gap-4">
           {d.social && <Visibilidade v={d.social.visibility} />}
-          <Amigos amigos={d.amigos} />
+          <Lacos lacos={d.amigos} onInteragir={setCom} />
         </div>
       </div>
       <EmAlta quartos={d.emAlta} />
       <ComoFunciona />
+      {com && (
+        <JanelaInteracao
+          modo="enviar"
+          logado
+          enviarJa={false}
+          tipoInicial="oi"
+          eu={{ nome: d.eu.nome, username: d.eu.username ?? "", boneco: d.eu.boneco }}
+          outro={{ nome: com.nome, username: com.username, boneco: null }}
+          onFechar={() => setCom(null)}
+        />
+      )}
       {ver?.de.username && (
         <JanelaInteracao
           modo="ver"
@@ -322,7 +359,7 @@ export function HubQuarto({ d }: { d: DadosHub }) {
 /** Sem conta: o convite e a vitrine. */
 export function HubVisitante({ emAlta, loginAberto }: { emAlta: Cartao[]; loginAberto: boolean }) {
   return (
-    <div className="relative z-[1] -mt-12 flex flex-col gap-8 px-0 sm:px-2">
+    <div className="flex flex-col gap-8">
       <section className={`${CARTAO} grid gap-4 overflow-hidden p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8`}>
         <div>
           <h2 className="font-display text-2xl font-bold">Monte o seu quarto otaku</h2>

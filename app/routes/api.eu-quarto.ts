@@ -1,5 +1,5 @@
 // Quarto Otaku de quem está logado, para páginas cacheáveis (perfil público): GET /api/eu/quarto[?de=<@>] devolve o meu
-// boneco (para a cena da interação), quantas interações novas e se curti o quarto de <@>. POST: interagir, curtir, descurtir.
+// boneco (para a cena da interação), quantas interações novas e se curti o quarto de <@>; ?laco=<@> devolve o laço com a pessoa. POST: interagir, curtir, descurtir.
 // docs/plano-quarto-otaku-social.md.
 import { z } from "zod";
 import type { Route } from "./+types/api.eu-quarto";
@@ -8,7 +8,7 @@ import { query } from "~/server/db.server";
 import { sameOrigin } from "~/server/http.server";
 import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { vestiveisDoLook } from "~/server/mundo/editor-lugar.server";
-import { bonecoPublico, contarNovas, enviarInteracao } from "~/server/mundo/interacoes.server";
+import { bonecoPublico, contarNovas, enviarInteracao, lacoCom } from "~/server/mundo/interacoes.server";
 import { curtir, descurtir } from "~/server/mundo/social.server";
 import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
@@ -26,6 +26,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const u = await obterUsuarioLogado(request);
   if (!u) return Response.json({ logado: false }, { headers: HEADERS });
+  // ?laco=<@>: o meu laço com essa pessoa (janela de interação)
+  const comQuem = busca.get("laco");
+  if (comQuem) return Response.json({ ok: true, laco: USERNAME.test(comQuem) ? await lacoCom(u.userId, comQuem) : null }, { headers: HEADERS });
   const de = busca.get("de");
   const boneco = await obterBonecoDoUsuario(u.userId);
   const [vestiveis, novas, curtiu] = await Promise.all([

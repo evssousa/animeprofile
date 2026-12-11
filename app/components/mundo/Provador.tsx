@@ -189,7 +189,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
         </Aviso>
       )}
 
-      <div className={`grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] ${usuario ? "relative z-[1] -mt-12" : ""}`}>
+      <div className={`grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]`}>
         <Palco
           className={usuario ? "h-[55dvh] min-h-[340px] lg:h-[calc(100dvh-260px)] lg:min-h-[560px]" : "h-[55dvh] min-h-[340px] lg:h-[calc(100dvh-220px)] lg:min-h-[520px]"}
           sobre={
@@ -226,7 +226,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
           <Provador3D look={look} itens={itens} anim={anim} visao={visao} onFimAceno={() => setAnim(depoisDoAceno.current)} />
         </Palco>
 
-        <section aria-label="Vestir" className={`flex min-w-0 flex-col gap-3 border border-line bg-surface lg:overflow-y-auto ${usuario ? "rounded-2xl p-4 lg:mt-12 lg:max-h-[calc(100dvh-260px)] lg:min-h-[500px]" : "rounded-[14px] p-3.5 lg:max-h-[calc(100dvh-220px)] lg:min-h-[520px]"}`}>
+        <section aria-label="Vestir" className={`flex min-w-0 flex-col gap-3 border border-line bg-surface lg:overflow-y-auto ${usuario ? "rounded-2xl p-4 lg:max-h-[calc(100dvh-260px)] lg:min-h-[500px]" : "rounded-[14px] p-3.5 lg:max-h-[calc(100dvh-220px)] lg:min-h-[520px]"}`}>
           {usuario && <SeuRetrato url={rosto.url} estado={rosto.estado} />}
           <div className="flex items-center gap-2">
             <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">Vestir</h2>

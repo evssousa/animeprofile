@@ -1,6 +1,7 @@
 // Peças pequenas do Quarto Otaku social (docs/plano-quarto-otaku-social.md): ícone de cada interação, rosto do boneco,
 // leitura do "meu quarto" no navegador (/api/eu/quarto) e o envio de interações e curtidas.
 import { useEffect, useState } from "react";
+import type { LacoVisto } from "~/lib/mundo/lacos";
 import { Hand, Heart, HeartHandshake, Music, Pointer, Sparkles, Swords, type LucideIcon } from "lucide-react";
 import type { Look } from "~/lib/mundo/avatar";
 import type { Modelo } from "~/lib/mundo/modelo";
@@ -50,7 +51,14 @@ export async function buscarBoneco(username: string): Promise<(BonecoDados & { n
   return j?.ok ? { nome: j.boneco.nome, look: j.boneco.look, vestiveis: j.boneco.vestiveis } : null;
 }
 
-export type Resposta = { ok: true; para?: string; curtidas?: number; curtiu?: boolean } | { ok: false; erro: string };
+export type Resposta = { ok: true; para?: string; curtidas?: number; curtiu?: boolean; laco?: LacoVisto; subiu?: string | null } | { ok: false; erro: string };
+
+/** Meu laço com alguém (null sem conta ou se for eu). */
+export async function buscarLaco(username: string): Promise<LacoVisto | null> {
+  const r = await fetch(`/api/eu/quarto?laco=${encodeURIComponent(username)}`, { credentials: "same-origin" }).catch(() => null);
+  const j = r?.ok ? ((await r.json().catch(() => null)) as { laco?: LacoVisto | null } | null) : null;
+  return j?.laco ?? null;
+}
 
 /** POST em /api/eu/quarto (interagir, curtir, descurtir). */
 export async function pedirQuarto(campos: Record<string, string>): Promise<Resposta> {

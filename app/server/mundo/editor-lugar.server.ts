@@ -8,7 +8,7 @@ import { itensParaTeste, itensParaUsuario, obterItem, type ItemMundo } from "./c
 import { obterBonecoDoUsuario } from "./avatares.server";
 import type { LugarSalvo } from "./lugares.server";
 
-const paraMovel = (i: ItemMundo): Movel => ({
+export const paraMovel = (i: ItemMundo): Movel => ({
   id: i.id, name: i.name, w: i.w, d: i.d, h: i.h, placement: i.placement ?? "chao", category: i.category, model: i.model,
   imageUrl: i.imageUrl, freeColors: i.freeColors, thumbUrl: i.thumbUrl, collection: i.collection,
   surfaceH: i.surfaceH, tampo: i.surfaceH !== null ? lerCelulasTampo(i.surfaceCells, i.w, i.d) : null, small: i.small,

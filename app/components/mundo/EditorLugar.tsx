@@ -3,7 +3,7 @@
 // foto do palco. As rotas cuidam do loader e do action ("salvar"). docs/plano-quarto-otaku.md, Tela 4 e entrega 4 (fatia B).
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useBlocker, useFetcher, useSearchParams } from "react-router";
-import { ArrowLeft, Check, Loader2, PackageOpen, Crosshair, Eye, Footprints, Hand, Moon, Pencil, Redo2, RotateCcw, RotateCw, Save, Search, Sofa, Sun, Sunset, Trash2, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, Check, Coins, ShoppingBag, Loader2, PackageOpen, Crosshair, Eye, Footprints, Hand, Moon, Pencil, Redo2, RotateCcw, RotateCw, Save, Search, Sofa, Sun, Sunset, Trash2, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Aviso, Botao, Cabecalho, Confirmar, Selo } from "~/components/admin/ui";
 import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
@@ -20,8 +20,13 @@ const Quarto3D = lazy(() => import("~/components/mundo/3d/Quarto3D"));
 const FotoQuarto3D = lazy(() => import("~/components/mundo/3d/FotoQuarto3D"));
 
 export type Movel = ItemQuarto & { thumbUrl: string | null; collection: string | null };
+/** Móvel à venda na loja do quarto (preço em AP Coins). */
+export type MovelDaLoja = Movel & { preco: number };
+/** Metade do preço (igual ao servidor, loja-quarto.server.ts). */
+const valorDeVenda = (preco: number) => (preco > 0 ? Math.max(1, Math.floor(preco / 2)) : 0);
+const novoPedido = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "").slice(0, 24) : `${Date.now()}${Math.random().toString(36).slice(2, 10)}`);
 
-type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean };
+type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean; loja?: "comprar" | "vender"; item?: number; qtd?: number; saldo?: number };
 
 type Estado = { w: number; d: number; estilo: Estilo; pecas: PecaLugar[]; meta?: MetaEditor };
 
@@ -51,13 +56,13 @@ export type PropsEditorLugar = {
   fotografar?: boolean;
   /** Modo usuário ("Meu quarto", entrega 5): gaveta só com o que ele tem (`qtd` null = kit inicial, sem limite), pílula de
    * salvar no palco, sem botões de painel, salvar em `acao` (sem id de lugar), abre em Passear. */
-  usuario?: { qtd: Record<number, number | null>; acao: string; avisoBoneco?: string | null; fotoAcao?: string };
+  usuario?: { qtd: Record<number, number | null>; acao: string; avisoBoneco?: string | null; fotoAcao?: string; loja?: MovelDaLoja[]; saldo?: number };
 };
 
 export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtras, comMeta = false, fotografar = false, usuario }: PropsEditorLugar) {
   const [sp] = useSearchParams();
   const walls = useMemo(() => superficiesDe(d.lugar.walls), [d.lugar.walls]);
-  const itens = useMemo(() => new Map<number, Movel>([...d.moveis, ...d.escondidos].map((m) => [m.id, m])), [d.moveis, d.escondidos]);
+  const itens = useMemo(() => new Map<number, Movel>([...(usuario?.loja ?? []), ...d.moveis, ...d.escondidos].map((m) => [m.id, m])), [d.moveis, d.escondidos, usuario?.loja]);
   const grade = useMemo(() => new Map<number, ItemGrade>([...itens].map(([id, i]) => [id, i])), [itens]);
   const vestiveis = useMemo(() => new Map<number, ItemVestivel>(d.vestiveis.map((v) => [v.id, v])), [d.vestiveis]);
 
@@ -87,11 +92,16 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const [foto, setFoto] = useState<{ quarto: QuartoParaFoto; n: number } | null>(null);
   const [limpo, setLimpo] = useState(false);
   const [erroFoto, setErroFoto] = useState(false);
+  // loja do quarto: cópias e saldo mudam na hora (comprar/vender), sem recarregar a página
+  const [qtd, setQtd] = useState<Record<number, number | null>>(usuario?.qtd ?? {});
+  const [saldo, setSaldo] = useState(usuario?.saldo ?? 0);
+  const lojaF = useFetcher<Resp>();
+  const [confirmar, setConfirmar] = useState<{ tipo: "comprar" | "vender"; item: number } | null>(null);
 
   /** Cópias livres de um item (modo usuário): kit inicial sem limite; o resto, o que tem menos o que já está no quarto. */
   const livres = (id: number): number => {
     if (!usuario) return Infinity;
-    const q = usuario.qtd[id];
+    const q = qtd[id];
     if (q === null) return Infinity;
     return (q ?? 0) - estado.pecas.filter((p) => p.item === id).length;
   };
@@ -129,6 +139,13 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     setRev((n) => n + 1);
   };
 
+  /** Meus itens: o kit inicial, o que tenho (inclusive o que acabei de comprar) e o que está no quarto. */
+  const meusMoveis = useMemo(() => {
+    const noQuarto = new Set(estado.pecas.map((p) => p.item));
+    const base = d.moveis.filter((m) => qtd[m.id] === null || (qtd[m.id] ?? 0) > 0 || noQuarto.has(m.id));
+    const ids = new Set(base.map((m) => m.id));
+    return [...base, ...(usuario?.loja ?? []).filter((l) => !ids.has(l.id) && (qtd[l.id] ?? 0) > 0)];
+  }, [d.moveis, usuario?.loja, qtd, estado.pecas]);
   const lugar = { w: estado.w, d: estado.d, walls };
   /** Move ou gira a peça i (a base leva junto o que está em cima). */
   const tentar = (i: number, nova: PecaLugar) => {
@@ -167,6 +184,22 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     mudar((e) => ({ ...e, w: t, d: t, pecas: ficam }));
     setSel(null);
     setAviso(fora ? `${fora === 1 ? "1 peça saiu" : `${fora} peças saíram`} do quarto por falta de espaço (Ctrl+Z desfaz).` : null);
+  };
+
+  useEffect(() => {
+    const r = lojaF.data;
+    if (lojaF.state !== "idle" || !r?.loja) return;
+    if (r.ok && r.item !== undefined && r.qtd !== undefined) {
+      setQtd((q) => ({ ...q, [r.item!]: r.qtd! }));
+      if (r.saldo !== undefined) setSaldo(r.saldo);
+    }
+    setAviso(r.msg);
+  }, [lojaF.state, lojaF.data]);
+  const pedirLoja = (tipo: "comprar" | "vender", item: number) => {
+    const m = usuario?.loja?.find((l) => l.id === item);
+    if (!usuario || !m) return;
+    if (tipo === "vender" && mao?.item === item && livres(item) <= 1) setMao(null);
+    lojaF.submit({ intent: tipo, item: String(item), pedido: novoPedido(), preco: String(m.preco) }, { method: "post", action: usuario.acao });
   };
 
   // quarto com peças e sem foto (salvo antes de a foto sair): tira uma ao abrir
@@ -366,7 +399,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
         </Aviso>
       )}
 
-      <div className={`grid gap-4 ${modo === "decorar" && gaveta ? "min-[1280px]:grid-cols-[minmax(0,1fr)_300px]" : ""} ${usuario ? "relative z-[1] -mt-12 [&>*:last-child]:min-[1280px]:mt-12" : ""}`}>
+      <div className={`grid gap-4 ${modo === "decorar" && gaveta ? "min-[1280px]:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
         <div className="flex min-w-0 flex-col gap-2">
           <Palco
             noite={luz === "noite"}
@@ -509,8 +542,13 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
 
         {modo === "decorar" && gaveta && (
           <Gaveta
-            moveis={d.moveis}
+            moveis={usuario ? meusMoveis : d.moveis}
             mao={mao}
+            loja={usuario?.loja}
+            saldo={saldo}
+            qtd={qtd}
+            ocupado={lojaF.state !== "idle"}
+            onLoja={(tipo, item) => setConfirmar({ tipo, item })}
             titulo={usuario ? "Meus itens" : "Catálogo"}
             livres={usuario ? livres : undefined}
             onEscolher={(id) => setMao(mao?.item === id ? null : livres(id) > 0 ? { item: id, variant: 0, rot: 0 } : mao)}
@@ -545,6 +583,25 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
           />
         </Suspense>
       )}
+      {confirmar && (() => {
+        const m = usuario?.loja?.find((l) => l.id === confirmar.item);
+        if (!m) return null;
+        const compra = confirmar.tipo === "comprar";
+        return (
+          <Confirmar
+            aberto
+            tom="primario"
+            titulo={compra ? `Comprar ${m.name}?` : `Vender 1 ${m.name}?`}
+            texto={compra ? `Custa ${m.preco} AP Coins. Seu saldo: ${saldo} AP. A cópia vai para Meus itens.` : `Você recebe ${valorDeVenda(m.preco)} AP Coins (metade do preço). Só sai uma cópia que está fora do quarto.`}
+            botao={compra ? `Comprar por ${m.preco} AP` : `Vender por ${valorDeVenda(m.preco)} AP`}
+            onConfirmar={() => {
+              pedirLoja(confirmar.tipo, confirmar.item);
+              setConfirmar(null);
+            }}
+            onCancelar={() => setConfirmar(null)}
+          />
+        );
+      })()}
       <Confirmar aberto={esvaziar} titulo="Esvaziar o quarto?" texto="Todas as peças saem (Ctrl+Z desfaz enquanto não salvar)." botao="Esvaziar" onConfirmar={() => { setEsvaziar(false); mudar((e) => ({ ...e, pecas: [] })); setSel(null); }} onCancelar={() => setEsvaziar(false)} />
       <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças do quarto se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
     </div>
@@ -565,18 +622,54 @@ function Cor({ cor, ativa, onClick }: { cor: string; ativa: boolean; onClick: ()
 }
 
 /** Gaveta do catálogo: busca e categorias; clicar põe o item na mão. Lateral no computador, faixa embaixo no celular. */
-function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar }: { moveis: Movel[]; mao: Mao | null; titulo: string; livres?: (id: number) => number; onEscolher: (id: number) => void; onFechar: () => void }) {
+type PropsGaveta = {
+  moveis: Movel[];
+  mao: Mao | null;
+  titulo: string;
+  livres?: (id: number) => number;
+  onEscolher: (id: number) => void;
+  onFechar: () => void;
+  /** Loja do quarto (modo usuário): aba "Loja", comprar e vender (com confirmação no editor). */
+  loja?: MovelDaLoja[];
+  saldo?: number;
+  qtd?: Record<number, number | null>;
+  ocupado?: boolean;
+  onLoja?: (tipo: "comprar" | "vender", item: number) => void;
+};
+
+function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar, loja, saldo = 0, qtd = {}, ocupado = false, onLoja }: PropsGaveta) {
+  const [aba, setAba] = useState<"meus" | "loja">("meus");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
-  const usadas = useMemo(() => new Set(moveis.map((m) => m.category)), [moveis]);
-  const lista = moveis.filter((m) => (!cat || (cat === "pequenos" ? m.small : m.category === cat)) && (!q.trim() || m.name.toLowerCase().includes(q.trim().toLowerCase())));
+  const [escolhaLoja, setEscolhaLoja] = useState<number | null>(null);
+  const naLoja = aba === "loja" && Boolean(loja);
+  const fonte: Movel[] = naLoja ? (loja ?? []) : moveis;
+  const usadas = useMemo(() => new Set(fonte.map((m) => m.category)), [fonte]);
+  const lista = fonte.filter((m) => (!cat || (cat === "pequenos" ? m.small : m.category === cat)) && (!q.trim() || m.name.toLowerCase().includes(q.trim().toLowerCase())));
+  const precoDe = new Map((loja ?? []).map((l) => [l.id, l.preco]));
+  const naMao = mao ? moveis.find((m) => m.id === mao.item) : undefined;
+  const vendivel = naMao && precoDe.has(naMao.id) && typeof qtd[naMao.id] === "number";
+  const escolhido = naLoja && escolhaLoja !== null ? loja?.find((l) => l.id === escolhaLoja) : undefined;
   return (
     <section aria-label={titulo} className={`flex min-w-0 flex-col gap-2.5 border border-line bg-surface p-3 min-[1280px]:max-h-[calc(100dvh-240px)] min-[1280px]:min-h-[520px] ${livres ? "rounded-2xl" : "rounded-[14px]"}`}>
-      <header className="flex items-center justify-between">
-        <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">
-          {titulo} <span className="tabular-nums opacity-70">{moveis.length}</span>
-        </h2>
-        <button type="button" onClick={onFechar} aria-label={`Fechar ${titulo.toLowerCase()}`} className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken"><X className="size-4" /></button>
+      <header className="flex items-center justify-between gap-2">
+        {loja ? (
+          <div role="tablist" aria-label="Itens do quarto" className="flex rounded-full bg-sunken p-0.5">
+            {([["meus", titulo, Sofa], ["loja", "Loja", ShoppingBag]] as const).map(([id, rot, Ic]) => (
+              <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => { setAba(id); setCat(""); }} className={`flex h-8 items-center gap-1 rounded-full px-2.5 text-[0.76rem] font-bold whitespace-nowrap ${aba === id ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}>
+                <Ic className="size-3.5" aria-hidden /> {rot}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">
+            {titulo} <span className="tabular-nums opacity-70">{moveis.length}</span>
+          </h2>
+        )}
+        <div className="flex items-center gap-1">
+          {loja && <span title="Seu saldo de AP Coins" className="flex h-7 items-center gap-1 rounded-full bg-coin-soft px-2.5 text-[0.75rem] font-bold text-coin tabular-nums"><Coins className="size-3.5" aria-hidden />{saldo}</span>}
+          <button type="button" onClick={onFechar} aria-label={`Fechar ${titulo.toLowerCase()}`} className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken"><X className="size-4" /></button>
+        </div>
       </header>
       <label className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
@@ -584,13 +677,27 @@ function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar }: { moveis:
       </label>
       <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
         <Chip ativo={!cat} onClick={() => setCat("")}>Tudo</Chip>
-        {moveis.some((m) => m.small) && <Chip ativo={cat === "pequenos"} onClick={() => setCat("pequenos")}>Pequenos</Chip>}
+        {fonte.some((m) => m.small) && <Chip ativo={cat === "pequenos"} onClick={() => setCat("pequenos")}>Pequenos</Chip>}
         {CATEGORIAS_MOVEL.filter((c) => usadas.has(c.id)).map((c) => (
           <Chip key={c.id} ativo={cat === c.id} onClick={() => setCat(c.id)}>{c.rotulo}</Chip>
         ))}
       </div>
       <ul className="flex gap-2 overflow-x-auto pb-1 min-[1280px]:grid min-[1280px]:grid-cols-3 min-[1280px]:overflow-x-visible min-[1280px]:overflow-y-auto">
         {lista.map((m) => {
+          if (naLoja) {
+            const preco = precoDe.get(m.id) ?? 0;
+            const tenho = qtd[m.id] ?? 0;
+            const ativo = escolhaLoja === m.id;
+            return (
+              <li key={m.id} className="shrink-0">
+                <button type="button" title={`${m.name} · ${preco} AP Coins`} aria-pressed={ativo} onClick={() => setEscolhaLoja(ativo ? null : m.id)} className={`relative grid size-20 place-items-center overflow-hidden rounded-xl border-2 bg-sunken min-[1280px]:size-auto min-[1280px]:aspect-square min-[1280px]:w-full ${ativo ? "border-coin" : "border-line hover:border-coin/50"}`} style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }}>
+                  {m.thumbUrl ? <img src={m.thumbUrl} alt={m.name} loading="lazy" className="size-full object-contain p-1" /> : <span className="px-1 text-center text-[0.65rem] font-semibold">{m.name}</span>}
+                  <span className="absolute inset-x-1 bottom-1 flex items-center justify-center gap-0.5 rounded-full bg-ink/80 px-1 text-[0.65rem] font-bold text-coin tabular-nums"><Coins className="size-3" aria-hidden />{preco}</span>
+                  {tenho ? <span className="absolute top-1 right-1 rounded-full bg-ok px-1.5 text-[0.62rem] font-bold text-white tabular-nums">tem ×{tenho}</span> : null}
+                </button>
+              </li>
+            );
+          }
           const ativo = mao?.item === m.id;
           const n = livres ? livres(m.id) : Infinity;
           const esgotado = n <= 0 && !ativo;
@@ -603,9 +710,28 @@ function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar }: { moveis:
             </li>
           );
         })}
-        {!lista.length && <li className="text-[0.8rem] text-ink-soft">{moveis.length ? "Nada com esse filtro." : "Seus itens aparecem aqui."}</li>}
+        {!lista.length && <li className="text-[0.8rem] text-ink-soft">{fonte.length ? "Nada com esse filtro." : naLoja ? "Nenhum móvel à venda agora." : "Seus itens aparecem aqui."}</li>}
       </ul>
-      {livres && <p className="text-[0.75rem] text-ink-soft">Itens novos chegam com a loja, em breve.</p>}
+      {naLoja && escolhido && (
+        <div className="mt-auto flex flex-col gap-2 rounded-xl border border-coin/40 bg-coin-soft/40 p-2.5">
+          <p className="text-[0.85rem] font-bold">{escolhido.name}</p>
+          <p className="text-[0.75rem] text-ink-soft">{rotuloCategoria(escolhido.category)} · você tem {qtd[escolhido.id] ?? 0}</p>
+          <button type="button" disabled={ocupado || saldo < escolhido.preco} onClick={() => onLoja?.("comprar", escolhido.id)} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-gradient-brand px-4 text-[0.82rem] font-bold text-white shadow-glow disabled:opacity-50">
+            {ocupado ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Coins className="size-4" aria-hidden />}
+            {saldo < escolhido.preco ? `Faltam ${escolhido.preco - saldo} AP` : `Comprar por ${escolhido.preco} AP`}
+          </button>
+        </div>
+      )}
+      {naLoja && !escolhido && <p className="mt-auto text-[0.75rem] text-ink-soft">Toque num móvel para ver e comprar. Missões e check-in rendem AP Coins. O kit inicial é grátis e fica em {titulo}.</p>}
+      {!naLoja && vendivel && naMao && (
+        <div className="mt-auto flex items-center justify-between gap-2 rounded-xl border border-line bg-sunken p-2.5">
+          <span className="min-w-0 truncate text-[0.78rem]"><b>{naMao.name}</b> · {livres ? Math.max(0, livres(naMao.id)) : 0} fora do quarto</span>
+          <button type="button" disabled={ocupado || !livres || livres(naMao.id) < 1} onClick={() => onLoja?.("vender", naMao.id)} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-[0.75rem] font-bold hover:bg-surface disabled:opacity-50">
+            <Coins className="size-3.5 text-coin" aria-hidden /> Vender por {valorDeVenda(precoDe.get(naMao.id) ?? 0)}
+          </button>
+        </div>
+      )}
+      {!naLoja && !vendivel && livres && <p className="mt-auto text-[0.75rem] text-ink-soft">{loja ? "Mais móveis na aba Loja, com AP Coins." : "Itens novos chegam com a loja, em breve."}</p>}
     </section>
   );
 }

@@ -23,9 +23,9 @@ afterAll(async () => {
 const base = { description: "d", route: "/noticias" };
 
 describe("admin de missões", () => {
-  it("lista as 47 missões (migrations 050, 051 e 052) e o orçamento cabe nos tetos", async () => {
+  it("lista as 50 missões (migrations 050 a 053) e o orçamento cabe nos tetos", async () => {
     const p = await listarMissoesAdmin();
-    expect(p.missoes).toHaveLength(19 + 25 + 3);
+    expect(p.missoes).toHaveLength(19 + 25 + 3 + 3);
     expect(p.erros).toEqual([]);
     expect(p.orcamento.diariaAp + p.orcamento.bonusAp).toBeLessThanOrEqual(p.orcamento.tetoApDia);
   });

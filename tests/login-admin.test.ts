@@ -102,7 +102,7 @@ describe("/api/eu corrige o marcador", () => {
     expect(certo.headers.get("set-cookie")).toBeNull();
     const corpo = await certo.json();
     expect(corpo.papeis).toEqual(["admin"]);
-    expect(corpo.economia).toEqual({ sequencia: 0, apCoins: 0, rubis: 0, nivel: 1, xp: 0, xpProximo: 100, checkinDisponivel: false, naoLidas: 0 }); // chips do topo
+    expect(corpo.economia).toEqual({ sequencia: 0, apCoins: 0, rubis: 0, nivel: 1, xp: 0, xpProximo: 100, checkinDisponivel: false, naoLidas: 0, missoesProntas: 0 }); // chips do topo
   });
 });
 

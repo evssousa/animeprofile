@@ -10,6 +10,8 @@ import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { dadosDoQuartoUsuario } from "~/server/mundo/editor-lugar.server";
 import { criarQuartoDoUsuario, obterQuartoDoUsuario, opcoesIniciais, salvarQuartoDoUsuario } from "~/server/mundo/usuario.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { comprarMovel, saldoAp, venderMovel, vitrineDaLoja } from "~/server/mundo/loja-quarto.server";
+import { sameOrigin } from "~/server/http.server";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -22,10 +24,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     await criarQuartoDoUsuario(u.userId, null);
     quarto = await obterQuartoDoUsuario(u.userId);
   }
-  const boneco = await obterBonecoDoUsuario(u.userId);
+  const [boneco, loja, saldo] = await Promise.all([obterBonecoDoUsuario(u.userId), vitrineDaLoja(), saldoAp(u.userId)]);
   return {
     fechado: false as const,
     dados: quarto ? await dadosDoQuartoUsuario(u.userId, quarto) : null,
+    loja,
+    saldo,
     opcoes: opcoes.map((o) => ({ id: o.id, name: o.name, description: o.description, thumbUrl: o.thumbUrl })),
     bonecoPadrao: boneco.version === 0,
   };
@@ -35,7 +39,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
   return [{ title: `${d?.fechado ? "Quarto Otaku volta em breve" : "Decorar meu quarto"} | Anime Profile` }, { name: "robots", content: "noindex" }];
 }
 
-type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean };
+type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean; loja?: "comprar" | "vender"; item?: number; qtd?: number; saldo?: number };
 
 export async function action({ request }: Route.ActionArgs): Promise<Resp | Response> {
   await portaoSistema(request, "quarto");
@@ -47,6 +51,14 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
       const m = String(f.get("modelo") ?? "");
       const r = await criarQuartoDoUsuario(u.userId, m ? Number(m) : null);
       return r.ok ? redirect("/quarto/decorar") : { ok: false, msg: r.erro };
+    }
+    if (intent === "comprar" || intent === "vender") {
+      if (!sameOrigin(request)) throw data("Origem inválida", { status: 403 });
+      const item = Number(f.get("item"));
+      const pedido = String(f.get("pedido") ?? "");
+      if (!Number.isInteger(item) || item <= 0) return { ok: false, msg: "Móvel inválido." };
+      const r = intent === "comprar" ? await comprarMovel(u.userId, item, pedido, Number(f.get("preco"))) : await venderMovel(u.userId, item, pedido);
+      return { ...r, loja: intent, item };
     }
     if (intent === "salvar") {
       const r = await salvarQuartoDoUsuario(u.userId, JSON.parse(String(f.get("layout") ?? "")), Number(f.get("version")));
@@ -64,7 +76,7 @@ export default function QuartoDecorar({ loaderData: d }: Route.ComponentProps) {
   if (d.fechado) return <Fechado label="Quarto Otaku" admin={d.admin} />;
   return (
     <div className={PAGINA_SEM_TOPO}>
-      <QuartoDoUsuario dados={d.dados} opcoes={d.opcoes} acao="/quarto/decorar" fotoAcao="/quarto/foto" linkInicio="/quarto" linkQuarto="/quarto/decorar" linkAvatar="/quarto/avatar" bonecoPadrao={d.bonecoPadrao} />
+      <QuartoDoUsuario dados={d.dados} opcoes={d.opcoes} acao="/quarto/decorar" fotoAcao="/quarto/foto" linkInicio="/quarto" linkQuarto="/quarto/decorar" linkAvatar="/quarto/avatar" bonecoPadrao={d.bonecoPadrao} loja={d.loja} saldo={d.saldo} />
     </div>
   );
 }

@@ -2,6 +2,9 @@
 // recebidas, marcar como vistas e quem interagiu. Quem recebe é achado pelo @; o id de ninguém vai para a página.
 import { exec, query, tx } from "~/server/db.server";
 import { conferirEnvio, frase, interacaoPorId, type TipoInteracao } from "~/lib/mundo/interacoes";
+import { diaBR, LIBERA_EM, liberada, NIVEIS_LACO, nivelDoLaco, passoSequencia, pontosDaInteracao, progressoLaco, situacaoSequencia, TETO_PREMIO_LACO_SEMANA, type EstadoSequencia, type LacoVisto } from "~/lib/mundo/lacos";
+import { inicioSemana } from "~/lib/economia/regras";
+import { operacao } from "~/server/economia/carteira.server";
 import { notificar } from "~/server/notificacoes/notificacoes.server";
 import { registrarEvento } from "~/server/missoes/progresso.server";
 import type { Look } from "~/lib/mundo/avatar";
@@ -23,7 +26,44 @@ async function pessoaPorUsername(username: string): Promise<Pessoa | null> {
   return l ? { id: l.id, nome: nomeDe(l.display_name, l.username), username: l.username, retrato: l.face_url ?? l.avatar_url ?? null, status: l.status } : null;
 }
 
-export type RespostaInteracao = { ok: true; tipo: TipoInteracao; para: string } | { ok: false; erro: string };
+export type { LacoVisto };
+export type RespostaInteracao = { ok: true; tipo: TipoInteracao; para: string; laco: LacoVisto; subiu: string | null } | { ok: false; erro: string };
+
+type LinhaLaco = { user_a: string; user_b: string; points: number; level: number; streak: number; streak_day: string | null; best_streak: number; last_a: string | null; last_b: string | null };
+const dia = (v: unknown): string | null => (v == null ? null : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10));
+const par = (x: string, y: string): [string, string] => (x < y ? [x, y] : [y, x]);
+const estadoDe = (l: LinhaLaco | undefined): EstadoSequencia => ({ seq: Number(l?.streak ?? 0), dia: dia(l?.streak_day), ultA: dia(l?.last_a), ultB: dia(l?.last_b), melhor: Number(l?.best_streak ?? 0) });
+
+export function verLaco(l: LinhaLaco | undefined, euSouA: boolean, hoje = diaBR(new Date())): LacoVisto {
+  const pontos = Number(l?.points ?? 0);
+  const p = progressoLaco(pontos);
+  const e = estadoDe(l);
+  const s = situacaoSequencia(e, hoje, euSouA);
+  return { nivel: p.nivel.n, nome: p.nivel.nome, pontos, proximo: p.proximo?.nome ?? null, falta: p.falta, fracao: p.fracao, sequencia: s.dias, estado: s.estado, faltaEu: s.faltaEu, faltaOutro: s.faltaOutro, melhor: e.melhor };
+}
+
+async function lerLaco(x: string, y: string, conn?: Parameters<typeof query>[2]): Promise<LinhaLaco | undefined> {
+  const [a, b] = par(x, y);
+  const [l] = await query<LinhaLaco>("SELECT * FROM room_bonds WHERE user_a = ? AND user_b = ?", [a, b], conn);
+  return l;
+}
+
+/** Prêmio de nível de laço para uma pessoa (uma vez por dupla e nível; até TETO_PREMIO_LACO_SEMANA AP por semana). */
+async function premiarLaco(userId: string, outroId: string, nivel: number, outroNome: string) {
+  const n = NIVEIS_LACO[nivel];
+  if (!n) return;
+  const [g] = await query<{ s: number | string | null }>(
+    "SELECT SUM(delta) AS s FROM wallet_ledger WHERE user_id = ? AND source = 'laco' AND created_at >= ?",
+    [userId, `${inicioSemana(new Date())} 00:00:00`],
+  );
+  const ap = Math.max(0, Math.min(n.premio, TETO_PREMIO_LACO_SEMANA - Number(g?.s ?? 0)));
+  await operacao(userId, "laco", `laco:${userId}:${outroId}:${nivel}`, async (ctx) => {
+    if (ap > 0) await ctx.creditar("ap", ap, "laco");
+    await ctx.notificar(`quarto_laco:${n.id}`, `Seu laço com ${outroNome} subiu para ${n.nome}${ap ? ` (+${ap} AP)` : ""}`, "/quarto#lacos");
+    return { ap };
+  });
+  await registrarEvento(userId, "subir_laco", { ref: `${outroId}:${nivel}` });
+}
 
 /** Manda uma interação de `deId` para o dono do @. */
 export async function enviarInteracao(deId: string, paraUsername: string, tipo: string): Promise<RespostaInteracao> {
@@ -41,13 +81,48 @@ export async function enviarInteracao(deId: string, paraUsername: string, tipo: 
   );
   const erro = conferirEnvio({ tipo, deMim: deId, paraQuem: alvo.id, c: { noDia: Number(c?.noDia ?? 0), paraEla: Number(c?.paraEla ?? 0) } });
   if (erro) return { ok: false, erro };
+  const antes = await lerLaco(deId, alvo.id);
+  const nivelAntes = nivelDoLaco(Number(antes?.points ?? 0)).n;
+  if (!liberada(tipo as TipoInteracao, nivelAntes)) {
+    const precisa = NIVEIS_LACO[LIBERA_EM[tipo as TipoInteracao] ?? 0];
+    return { ok: false, erro: `Essa interação libera quando o laço de vocês chegar a ${precisa.nome}.` };
+  }
+  // retribui: a pessoa me mandou algo nas últimas 24 h depois da minha última para ela
+  const [r] = await query<{ dela: string | null; minha: string | null }>(
+    `SELECT (SELECT MAX(created_at) FROM room_interactions WHERE from_user = ? AND to_user = ? AND created_at >= NOW(3) - INTERVAL 1 DAY) AS dela,
+            (SELECT MAX(created_at) FROM room_interactions WHERE from_user = ? AND to_user = ?) AS minha`,
+    [alvo.id, deId, deId, alvo.id],
+  );
+  const retribui = Boolean(r?.dela) && (!r?.minha || new Date(r.dela!) > new Date(r.minha));
   const meuNome = nomeDe(eu.display_name, eu.username);
-  await tx(async (conn) => {
+  const [a, b] = par(deId, alvo.id);
+  const hoje = diaBR(new Date());
+  const depois = await tx(async (conn) => {
     await exec("INSERT INTO room_interactions (from_user, to_user, kind) VALUES (?, ?, ?)", [deId, alvo.id, tipo], conn);
     await notificar(conn, alvo.id, { type: `quarto_interacao:${tipo}`, message: frase(meuNome, tipo), link: "/quarto#interacoes" });
+    await exec("INSERT IGNORE INTO room_bonds (user_a, user_b) VALUES (?, ?)", [a, b], conn);
+    const [l] = await query<LinhaLaco>("SELECT * FROM room_bonds WHERE user_a = ? AND user_b = ? FOR UPDATE", [a, b], conn);
+    const pontos = Number(l.points) + pontosDaInteracao(retribui);
+    const e = passoSequencia(estadoDe(l), deId === a ? "a" : "b", hoje);
+    const nivel = Math.max(Number(l.level), nivelDoLaco(pontos).n);
+    await exec(
+      "UPDATE room_bonds SET points = ?, level = ?, streak = ?, streak_day = ?, best_streak = ?, last_a = ?, last_b = ? WHERE user_a = ? AND user_b = ?",
+      [pontos, nivel, e.seq, e.dia, e.melhor, e.ultA, e.ultB, a, b],
+      conn,
+    );
+    return { linha: { ...l, points: pontos, level: nivel, streak: e.seq, streak_day: e.dia, best_streak: e.melhor, last_a: e.ultA, last_b: e.ultB } as LinhaLaco, subiuDe: Number(l.level), subiuPara: nivel };
   });
   await registrarEvento(deId, "interagir_quarto", { ref: alvo.id });
-  return { ok: true, tipo: tipo as TipoInteracao, para: alvo.nome };
+  let subiu: string | null = null;
+  if (depois.subiuPara > depois.subiuDe) {
+    // cada nível pulado paga o seu (normalmente é um só)
+    for (let n = depois.subiuDe + 1; n <= depois.subiuPara; n++) {
+      await premiarLaco(deId, alvo.id, n, alvo.nome).catch((e) => console.error(`[quarto] prêmio de laço: ${String(e?.message ?? e).slice(0, 120)}`));
+      await premiarLaco(alvo.id, deId, n, meuNome).catch((e) => console.error(`[quarto] prêmio de laço: ${String(e?.message ?? e).slice(0, 120)}`));
+    }
+    subiu = NIVEIS_LACO[depois.subiuPara].nome;
+  }
+  return { ok: true, tipo: tipo as TipoInteracao, para: alvo.nome, laco: verLaco(depois.linha, deId === a, hoje), subiu };
 }
 
 export type InteracaoRecebida = { id: number; tipo: TipoInteracao; de: { nome: string; username: string | null; retrato: string | null }; quando: string; nova: boolean };
@@ -103,4 +178,32 @@ export async function amigosDoQuarto(userId: string, limite = 8): Promise<Amigo[
     [userId, userId, userId],
   );
   return linhas.map((l) => ({ nome: nomeDe(l.display_name, l.username), username: l.username!, retrato: l.face_url ?? l.avatar_url ?? null, vezes: Number(l.vezes) }));
+}
+
+/** O laço da conta com o dono de um @ (null se a pessoa não existe ou é a própria conta). */
+export async function lacoCom(meuId: string, username: string): Promise<LacoVisto | null> {
+  const p = await pessoaPorUsername(username);
+  if (!p || p.id === meuId) return null;
+  const l = await lerLaco(meuId, p.id);
+  return verLaco(l, meuId < p.id);
+}
+
+export type MeuLaco = Amigo & { laco: LacoVisto };
+
+/** Os laços da conta: primeiro as sequências em risco, depois por pontos. */
+export async function meusLacos(userId: string, limite = 12): Promise<MeuLaco[]> {
+  const linhas = await query<LinhaLaco & { username: string | null; display_name: string | null; avatar_url: string | null; face_url: string | null }>(
+    `SELECT rb.*, pr.username, pr.display_name, pr.avatar_url, a.face_url FROM room_bonds rb
+     JOIN users u ON u.id = IF(rb.user_a = ?, rb.user_b, rb.user_a) AND u.status = 'ativo'
+     JOIN profiles pr ON pr.id = u.id LEFT JOIN avatars a ON a.user_id = u.id
+     WHERE (rb.user_a = ? OR rb.user_b = ?) AND pr.username IS NOT NULL
+     ORDER BY rb.updated_at DESC LIMIT 60`,
+    [userId, userId, userId],
+  );
+  const hoje = diaBR(new Date());
+  const ordem = { risco: 0, viva: 1, nenhuma: 2 } as const;
+  return linhas
+    .map((l) => ({ nome: nomeDe(l.display_name, l.username), username: l.username!, retrato: l.face_url ?? l.avatar_url ?? null, vezes: Number(l.points), laco: verLaco(l, l.user_a === userId, hoje) }))
+    .sort((x, y) => ordem[x.laco.estado] - ordem[y.laco.estado] || y.laco.pontos - x.laco.pontos)
+    .slice(0, Math.max(1, Math.min(limite, 24)));
 }
