@@ -1,5 +1,6 @@
 // Loja de pacotes em /figurinhas (só no navegador de quem está logado) e a barra de pacotes na página do álbum.
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { CheckCircle2, Coins, Gem, Gift, Repeat, Search, Sparkles, Wand2, X } from "lucide-react";
 import { BOTAO_MARCA, BotaoMarca, Esqueleto } from "~/components/base";
@@ -12,6 +13,9 @@ import { ChancesDialog } from "./ChancesDialog";
 import { RevelacaoPacote } from "./RevelacaoPacote";
 
 const nf = new Intl.NumberFormat("pt-BR");
+
+/** Janelas vão direto para o <body>: dentro do cartão de sorteio (que tem `isolate`) elas ficavam atrás do quadro da direita. */
+const noBody = (n: ReactNode) => (typeof document === "undefined" ? null : createPortal(n, document.body));
 
 type Escolha = { tipo: TipoPacote; albumId?: string | null; precoVisto: { ap?: number; rubis?: number } };
 
@@ -408,8 +412,9 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
         Como funcionam as chances
       </button>
       {a.ocupado && n3 > 0 && <p className="mt-2 animate-pulse text-center text-xs font-semibold text-brand motion-reduce:animate-none dark:text-glow">Sorteando…</p>}
-      {chances && <ChancesDialog oferta={oferta} onClose={() => setChances(false)} />}
-      {trocar && (
+      {chances && noBody(<ChancesDialog oferta={oferta} onClose={() => setChances(false)} />)}
+      {trocar &&
+        noBody(
         <EscolherAlbum
           albums={albums}
           ativo={albumId}
@@ -420,9 +425,10 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
             setAba("ap");
             setTrocar(false);
           }}
-        />
-      )}
-      {quantidade && (
+        />,
+        )}
+      {quantidade &&
+        noBody(
         <EscolherQuantidade
           saldo={saldo.ap}
           pacotes={pacotes}
@@ -432,8 +438,8 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
             setQuantidade(false);
             void a.abrirVarios(lotes);
           }}
-        />
-      )}
+        />,
+        )}
       {a.resultado && <RevelacaoPacote r={a.resultado} onFechar={a.fechar} onOutro={a.outro} />}
     </section>
   );
