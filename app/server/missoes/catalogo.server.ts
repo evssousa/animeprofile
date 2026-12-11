@@ -53,3 +53,16 @@ export async function abertoParaConta(userId: string, sistema: SistemaId | null)
     return false;
   }
 }
+
+/**
+ * O sistema DO EVENTO de uma missão só conta quando está aberto "Para todos": missão de coisa que ainda não abriu não aparece, não conta e
+ * não se resgata (nem para o dono, que testa as Missões em si pelo "Para mim" do sistema `missoes`). `null` = sistema sempre no ar.
+ */
+export async function eventoAbertoParaTodos(sistema: SistemaId | null): Promise<boolean> {
+  if (!sistema) return true;
+  try {
+    return Boolean((await lerSistemas())[sistema]?.todos);
+  } catch {
+    return false;
+  }
+}

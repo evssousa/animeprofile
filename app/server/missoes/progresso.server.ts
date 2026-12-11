@@ -6,7 +6,7 @@ import { chaveDia, chavePeriodo, chaveRepeticao, REF_VALIDA } from "~/lib/missoe
 import { lerConfig } from "../economia/config.server";
 import { exec, hasDatabase, query, tx } from "../db.server";
 import { notificar } from "../notificacoes/notificacoes.server";
-import { abertoParaConta, missoesAtivas, type Missao } from "./catalogo.server";
+import { abertoParaConta, eventoAbertoParaTodos, missoesAtivas, type Missao } from "./catalogo.server";
 import { LEITORES } from "./valores.server";
 
 export type EntradaEvento = { ref?: string; qtd?: number; valor?: number; agora?: Date };
@@ -18,7 +18,7 @@ async function missoesDoEvento(userId: string, tipo: string): Promise<Missao[]> 
   if (!ev) return [];
   const doEvento = (await missoesAtivas()).filter((m) => m.event === tipo);
   if (doEvento.length === 0) return [];
-  if (!(await abertoParaConta(userId, "missoes")) || !(await abertoParaConta(userId, ev.sistema))) return [];
+  if (!(await abertoParaConta(userId, "missoes")) || !(await eventoAbertoParaTodos(ev.sistema))) return [];
   return doEvento;
 }
 
@@ -168,7 +168,7 @@ export async function prontasDaConta(userId: string, agora: Date): Promise<Missa
     const m = catalogo.find((x) => x.id === Number(r.mission_id));
     if (!m || r.period_key !== chavePeriodo(m.period, agora, hora)) continue;
     if (m.legacy_code && legado.has(m.legacy_code)) continue;
-    if (!(await abertoParaConta(userId, eventoPorTipo(m.event)?.sistema ?? null))) continue;
+    if (!(await eventoAbertoParaTodos(eventoPorTipo(m.event)?.sistema ?? null))) continue;
     out.push(m);
   }
   return out;

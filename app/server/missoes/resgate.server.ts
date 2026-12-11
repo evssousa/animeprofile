@@ -3,7 +3,7 @@ import { eventoPorTipo } from "~/lib/missoes/eventos";
 import { chaveDia, chavePeriodo } from "~/lib/missoes/regras";
 import { query, exec } from "../db.server";
 import { ErroEconomia, operacao, type Ctx } from "../economia/carteira.server";
-import { abertoParaConta, missoesAtivas, type Missao } from "./catalogo.server";
+import { abertoParaConta, eventoAbertoParaTodos, missoesAtivas, type Missao } from "./catalogo.server";
 import { avisarProntas, legadosResgatados, prontasDaConta } from "./progresso.server";
 
 export type ResultadoResgate = { code: string; coins: number; xp: number; cortado: boolean };
@@ -16,7 +16,7 @@ async function pagoNoPeriodo(ctx: Ctx, chave: string): Promise<{ ap: number; xp:
 
 export async function resgatarMissao(userId: string, code: string, agora = new Date()): Promise<{ resultado: ResultadoResgate; repetido: boolean }> {
   const m = (await missoesAtivas()).find((x) => x.code === code);
-  if (!m || !(await abertoParaConta(userId, "missoes")) || !(await abertoParaConta(userId, eventoPorTipo(m.event)?.sistema ?? null))) throw new ErroEconomia("indisponivel", "Esta missão não está disponível.", 404);
+  if (!m || !(await abertoParaConta(userId, "missoes")) || !(await eventoAbertoParaTodos(eventoPorTipo(m.event)?.sistema ?? null))) throw new ErroEconomia("indisponivel", "Esta missão não está disponível.", 404);
   const r = await operacao(userId, "missao", await chaveOperacao(userId, m, agora), (ctx) => regraResgate(ctx, m), agora);
   if (!r.repetido) await avisarProntas(userId, agora);
   return r;
@@ -80,7 +80,7 @@ export async function resgatarBonus(userId: string, agora = new Date()): Promise
   const dia = chaveDia(agora, (await lerConfig())["checkin.virada_hora"]);
   return operacao(userId, "missao_bonus", `missao_bonus:${userId}:${dia}`, async (ctx) => {
     const visiveis = [] as Missao[];
-    for (const m of await missoesAtivas()) if (m.period === "diaria" && (await abertoParaConta(userId, eventoPorTipo(m.event)?.sistema ?? null))) visiveis.push(m);
+    for (const m of await missoesAtivas()) if (m.period === "diaria" && (await eventoAbertoParaTodos(eventoPorTipo(m.event)?.sistema ?? null))) visiveis.push(m);
     if (visiveis.length === 0) throw new ErroEconomia("nao_pronta", "Não há missões diárias hoje.");
     const [{ n }] = await query<{ n: number }>(
       "SELECT COUNT(*) n FROM mission_progress WHERE user_id = ? AND period_key = ? AND claimed_at IS NOT NULL AND mission_id IN (?) FOR UPDATE",

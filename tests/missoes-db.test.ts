@@ -71,6 +71,17 @@ describe("contar eventos", () => {
     expect(await progresso(u, "d_checkin")).toBeUndefined();
   });
 
+  it("sistema do evento só \"Para mim\": nem o dono vê a missão, nem o evento conta", async () => {
+    const email = `dono2-${randomUUID()}@example.com`;
+    process.env.ADMIN_EMAIL = email;
+    await sistemas(["missoes", "checkin"], ["quiz"]);
+    const dono = await conta({}, email);
+    expect((await estadoMissoes(dono, dia(10))).diarias.map((d) => d.code)).not.toContain("d_quiz_1");
+    expect(await registrarEvento(dono, "fazer_quiz", { ref: "q1", agora: dia(10) })).toEqual({ completas: [] });
+    expect(await eventos(dono, "fazer_quiz")).toBe(0);
+    delete process.env.ADMIN_EMAIL;
+  });
+
   it("com o sistema do evento fechado, também não grava (quiz fechado)", async () => {
     const u = await conta();
     await registrarEvento(u, "fazer_quiz", { ref: "quiz-a", agora: dia(10) });

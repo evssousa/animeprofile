@@ -5,7 +5,7 @@ import { proximaVirada } from "~/lib/economia/regras";
 import { lerConfig } from "../economia/config.server";
 import { query } from "../db.server";
 import { podeComentar, type MotivoNegado } from "../comentarios/escrita.server";
-import { abertoParaConta, missoesAtivas, type Missao } from "./catalogo.server";
+import { eventoAbertoParaTodos, missoesAtivas, type Missao } from "./catalogo.server";
 import { legadosResgatados, prontasDaConta, reconciliar } from "./progresso.server";
 
 export type MissaoVista = {
@@ -53,7 +53,7 @@ const MOTIVO_COMENTAR: Record<MotivoNegado, string> = {
 /** Missões visíveis para a conta: ativas e com o sistema do evento aberto. */
 export async function missoesVisiveis(userId: string): Promise<Missao[]> {
   const out: Missao[] = [];
-  for (const m of await missoesAtivas()) if (await abertoParaConta(userId, eventoPorTipo(m.event)?.sistema ?? null)) out.push(m);
+  for (const m of await missoesAtivas()) if (await eventoAbertoParaTodos(eventoPorTipo(m.event)?.sistema ?? null)) out.push(m);
   return out;
 }
 
