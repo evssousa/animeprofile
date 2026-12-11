@@ -44,8 +44,13 @@ describe("textos", () => {
 describe("MissoesTela (HTML do servidor)", () => {
   it("com sessão: cabeçalho, resumo, blocos e a nota do site antigo", async () => {
     const html = await render(<MissoesTela estado={estado()} previa={null} />);
-    expect(html).toContain("Missões");
+    expect(html).toContain("Central de missões");
+    expect(html).toContain("Conquiste o loot.");
     expect(html).toContain("As diárias viram ao meio-dia e as semanais na segunda ao meio-dia");
+    expect(html).toContain("Concluídas");
+    expect(html).toContain("AP a resgatar");
+    expect(html).toContain("Teto da semana: 400 AP");
+    expect(html).toContain("Ir para missão");
     expect(html).toContain("Você ganhou <b");
     expect(html).toContain("25 AP");
     expect(html).toContain("Teto do dia: 150 AP");
@@ -66,7 +71,8 @@ describe("MissoesTela (HTML do servidor)", () => {
     const html = await render(<MissoesTela estado={estado({ diarias: [m({ estado: "pronta", progresso: 1 }), m({ code: "d2", estado: "pronta", titulo: "Outra", progresso: 1 })], prontas: 2 })} previa={null} />);
     expect(html).toContain('aria-label="Resgatar Faça o check-in do dia: 10 AP e 10 XP"');
     expect(html).toContain("Resgatar todas (2)");
-    expect(html).toContain("border-coin/50");
+    expect(html).toContain("border-coin/60");
+    expect(html).toContain("Resgatar recompensa");
   });
 
   it("bônus disponível, recebido e bloqueada", async () => {
@@ -76,7 +82,7 @@ describe("MissoesTela (HTML do servidor)", () => {
     expect(rec).toContain("Recebido");
     const bl = await render(<MissoesTela estado={estado({ diarias: [m({ estado: "bloqueada", bloqueio: "Teto de hoje atingido. Volta amanhã." })] })} previa={null} />);
     expect(bl).toContain("Teto de hoje atingido. Volta amanhã.");
-    expect(bl).not.toContain(">Resgatar<");
+    expect(bl).not.toContain("Resgatar recompensa");
   });
 
   it("sem sessão: convite para entrar, missões em andamento e sem botão de ação", async () => {
@@ -84,7 +90,8 @@ describe("MissoesTela (HTML do servidor)", () => {
     expect(html).toContain("Entre para fazer missões");
     expect(html).toContain("/login?redirect=/missoes");
     expect(html).toContain("Faça o check-in do dia");
-    expect(html).not.toContain(">Resgatar<");
+    expect(html).not.toContain("Resgatar recompensa");
+    expect(html).not.toContain("Ir para missão");
     expect(html).not.toContain("Você ganhou");
   });
 
