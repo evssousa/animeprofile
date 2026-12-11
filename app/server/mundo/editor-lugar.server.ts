@@ -22,7 +22,7 @@ export async function dadosDoEditor(lugar: LugarSalvo): Promise<DadosEditor> {
   const faltam = [...new Set(lugar.pecas.map((p) => p.item))].filter((id) => !naGaveta.has(id));
   const extras = (await Promise.all(faltam.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "movel");
   return {
-    lugar: { id: lugar.id, w: lugar.w, d: lugar.d, walls: lugar.walls, estilo: lugar.estilo, version: lugar.version, pecas: lugar.pecas, name: lugar.name, description: lugar.description, status: lugar.status },
+    lugar: { id: lugar.id, w: lugar.w, d: lugar.d, walls: lugar.walls, estilo: lugar.estilo, version: lugar.version, pecas: lugar.pecas, name: lugar.name, description: lugar.description, status: lugar.status, temFoto: Boolean(lugar.thumbUrl) },
     moveis: moveis.map(paraMovel),
     escondidos: extras.map(paraMovel),
     vestiveis: vestiveis.map((v) => ({ id: v.id, slot: v.slot, freeColors: v.freeColors, model: v.model })),
@@ -40,7 +40,7 @@ export async function dadosDoQuartoUsuario(userId: string, lugar: LugarSalvo): P
   const vestidos = Object.values(boneco.look.slots).flatMap((p) => (p && !vestiveis.some((v) => v.id === p.item) ? [p.item] : []));
   const roupasExtras = (await Promise.all(vestidos.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "vestivel");
   return {
-    lugar: { id: lugar.id, w: lugar.w, d: lugar.d, walls: lugar.walls, estilo: lugar.estilo, version: lugar.version, pecas: lugar.pecas, name: lugar.name, description: lugar.description, status: lugar.status },
+    lugar: { id: lugar.id, w: lugar.w, d: lugar.d, walls: lugar.walls, estilo: lugar.estilo, version: lugar.version, pecas: lugar.pecas, name: lugar.name, description: lugar.description, status: lugar.status, temFoto: Boolean(lugar.thumbUrl) },
     moveis: moveis.map(paraMovel),
     escondidos: extras.map(paraMovel),
     vestiveis: [...vestiveis, ...roupasExtras].map((v) => ({ id: v.id, slot: v.slot, freeColors: v.freeColors, model: v.model })),

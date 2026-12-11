@@ -28,7 +28,7 @@ type Estado = { w: number; d: number; estilo: Estilo; pecas: PecaLugar[]; meta?:
 export type MetaEditor = { name: string; description: string | null; status: "draft" | "active" };
 
 export type DadosEditor = {
-  lugar: { id: number; w: number; d: number; walls: string; estilo: Estilo; version: number; pecas: PecaLugar[]; name: string; description: string | null; status: "draft" | "active" };
+  lugar: { id: number; w: number; d: number; walls: string; estilo: Estilo; version: number; pecas: PecaLugar[]; name: string; description: string | null; status: "draft" | "active"; temFoto?: boolean };
   moveis: Movel[];
   escondidos: Movel[];
   vestiveis: ItemVestivel[];
@@ -79,8 +79,9 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const [esvaziar, setEsvaziar] = useState(false);
   const controle = useRef<ControleCena>(null);
   const salvar = useFetcher<Resp>();
-  // Foto do quarto do usuário (docs/plano-quarto-otaku.md, passo 99): depois de salvar, espera 5 s (no máximo uma a cada 20 s) e fotografa o que foi
-  // salvo num palco escondido; falha é silenciosa. Não usa o fluxo `fotografar` dos modelos (ele mexe na câmera e esconde o boneco na tela).
+  // Foto do quarto do usuário (docs/plano-quarto-otaku.md, passo 99): logo depois de salvar (no máximo uma a cada 12 s; o servidor aceita uma a cada 10 s) fotografa o que foi
+  // salvo num palco escondido; ao abrir, se o quarto tem peças e ainda não tem foto, tira uma. Falha vira aviso (2026-12-11: esperar 5 s
+  // fazia quem salvava e saía ficar sem foto). Não usa o fluxo `fotografar` dos modelos (ele mexe na câmera e esconde o boneco na tela).
   const enviado = useRef<QuartoParaFoto | null>(null);
   const ultimaFoto = useRef(0);
   const [foto, setFoto] = useState<{ quarto: QuartoParaFoto; n: number } | null>(null);
@@ -168,6 +169,13 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     setAviso(fora ? `${fora === 1 ? "1 peça saiu" : `${fora} peças saíram`} do quarto por falta de espaço (Ctrl+Z desfaz).` : null);
   };
 
+  // quarto com peças e sem foto (salvo antes de a foto sair): tira uma ao abrir
+  useEffect(() => {
+    if (!usuario?.fotoAcao || d.lugar.temFoto !== false || !d.lugar.pecas.length) return;
+    ultimaFoto.current = Date.now();
+    setFoto({ quarto: { w: d.lugar.w, d: d.lugar.d, walls: d.lugar.walls, estilo: d.lugar.estilo, pecas: d.lugar.pecas }, n: 1 });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ?item=ID: abre em Decorar com o item na mão
   useEffect(() => {
     if (usuario) return;
@@ -190,7 +198,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
       let t2: ReturnType<typeof setTimeout> | undefined;
       if (usuario.fotoAcao && enviado.current) {
         const quarto = enviado.current;
-        const espera = Math.max(5000, ultimaFoto.current + 20000 - Date.now());
+        const espera = Math.max(300, ultimaFoto.current + 12000 - Date.now());
         t2 = setTimeout(() => {
           ultimaFoto.current = Date.now();
           setFoto((f) => ({ quarto, n: (f?.n ?? 0) + 1 }));
@@ -524,9 +532,13 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                 const fd = new FormData();
                 fd.set("arquivo", blob, "quarto.png");
                 const r = await fetch(usuario.fotoAcao!, { method: "POST", body: fd, credentials: "same-origin" });
-                if (!r.ok && r.status !== 429) console.warn("[quarto] foto não enviada", r.status);
+                if (!r.ok && r.status !== 429) {
+                  console.warn("[quarto] foto não enviada", r.status);
+                  setErroFoto(true);
+                } else setErroFoto(false);
               } catch {
                 console.warn("[quarto] foto não enviada");
+                setErroFoto(true);
               }
             }}
             onFim={() => setFoto(null)}

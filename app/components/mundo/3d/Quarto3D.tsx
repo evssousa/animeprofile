@@ -61,6 +61,20 @@ export default function Quarto3D(props: PropsQuarto3D) {
   const [arrasto, setArrasto] = useState<number | null>(null);
   const [alvo, setAlvo] = useState<PecaLugar | null>(null);
   const movido = useRef(false);
+  /** O gesto atual começou numa peça: o "click" do fim dele não vale para o chão nem para as paredes. Ao apertar, a peça sai das
+   * instâncias (vira o fantasma do arrasto), então o click do soltar cai no chão, que estava atrás dela, e tirava a seleção. */
+  const gestoNaPeca = useRef(false);
+  const doGestoDaPeca = () => {
+    const sim = gestoNaPeca.current;
+    gestoNaPeca.current = false;
+    return sim;
+  };
+  // cada gesto novo começa limpo (o da peça marca de novo no onPointerDown dela, que vem depois desta captura)
+  useEffect(() => {
+    const zerar = () => (gestoNaPeca.current = false);
+    window.addEventListener("pointerdown", zerar, true);
+    return () => window.removeEventListener("pointerdown", zerar, true);
+  }, []);
   const naMao: (Mao & { mover?: number }) | null = arrasto !== null ? { ...pecas[arrasto], mover: arrasto } : mao;
   const itemNaMao = naMao ? itens.get(naMao.item) : undefined;
 
@@ -140,6 +154,7 @@ export default function Quarto3D(props: PropsQuarto3D) {
   };
 
   const cliqueChao = (e: ThreeEvent<MouseEvent>) => {
+    if (doGestoDaPeca()) return;
     if (modo === "decorar") {
       if (naMao && arrasto === null) {
         e.stopPropagation();
@@ -157,6 +172,7 @@ export default function Quarto3D(props: PropsQuarto3D) {
   };
 
   const cliqueTampo = (e: ThreeEvent<MouseEvent>) => {
+    if (doGestoDaPeca()) return;
     if (modo !== "decorar" || !naMao || arrasto !== null) return;
     e.stopPropagation();
     const c = candidato("sobre", e.point);
@@ -164,6 +180,7 @@ export default function Quarto3D(props: PropsQuarto3D) {
   };
 
   const cliqueParede = (sup: Superficie) => (e: ThreeEvent<MouseEvent>) => {
+    if (doGestoDaPeca()) return;
     if (modo !== "decorar" || !naMao || arrasto !== null) return;
     e.stopPropagation();
     const c = candidato(sup, e.point);
@@ -179,6 +196,7 @@ export default function Quarto3D(props: PropsQuarto3D) {
       // o "click" que fecha o toque não pode chegar ao chão (o chão tira a seleção)
       e.stopPropagation();
       if (tipo !== "down") return;
+      gestoNaPeca.current = true;
       onSelecionar(i);
       movido.current = false;
       setArrasto(i);
