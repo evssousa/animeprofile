@@ -187,13 +187,13 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
         <Aviso tom="info">
           <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span>
-              {d.kitAntigo} {d.kitAntigo === 1 ? "item do kit ainda está" : "itens do kit ainda estão"} com o desenho antigo (arredondado). O visual novo é o do QG, de blocos.
+              {d.kitAntigo} {d.kitAntigo === 1 ? "item do kit ainda está" : "itens do kit ainda estão"} com um desenho antigo do kit. Atualizar troca pelo desenho atual (ids, variantes e preços continuam).
             </span>
             <kit.Form method="post">
               <input type="hidden" name="intent" value="atualizar-kit" />
               <input type="hidden" name="tipo" value={d.tipo} />
               <Botao icone={RefreshCw} ocupado={kit.state !== "idle"} type="submit" className="!h-8">
-                Atualizar kit para o visual novo
+                Atualizar kit
               </Botao>
             </kit.Form>
           </span>

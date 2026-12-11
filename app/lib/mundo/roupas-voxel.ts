@@ -49,9 +49,10 @@ function peca(o: Opcoes): Parte {
   return parteVoxel(g, { t: V, ...(o.ty ? { ty: o.ty } : {}), centro: o.centro, pal, osso: o.osso });
 }
 
-/** Pernas do corpo ficam dentro da largura do tronco (centros em ±0,1 m, 1 cubo de vão); a roupa e o calçado são maiores que a perna,
- * então saem um pouco para fora do centro para manter um vão entre os dois lados sem passar muito do tronco. */
-const FOLGA_LADO: Record<"braco" | "perna" | "pe", number> = { braco: 0, perna: 0.025, pe: 0.0125 };
+/** Pernas do corpo ficam dentro da largura do tronco (centros em ±0,1 m, 1 cubo de vão). A perna da roupa e o calçado (4 cubos) ficam
+ * centrados na perna: vão de 0 a 0,2 m, com a lateral de fora alinhada à do tronco da roupa (8 cubos, ±0,2 m) e os dois lados
+ * encostados no meio. Antes saíam 1/2 cubo (calça) e 1/4 (calçado) para fora e passavam do tronco (pedido do dono, 2026-12-11). */
+const FOLGA_LADO: Record<"braco" | "perna" | "pe", number> = { braco: 0, perna: 0, pe: 0 };
 const dois = (osso: "braco" | "perna" | "pe", f: (lado: Osso) => Parte): Parte[] =>
   ([1, -1] as const).map((s) => {
     const p = f(`${osso}_${s === 1 ? "e" : "d"}` as Osso);
@@ -91,7 +92,7 @@ export function pes(slug: string, cor: string, o: { rec?: Receita; forma?: Opcoe
   return dois("pe", (osso) => peca({ osso, id: `${slug}:pe`, n: [4, 4, 6], centro: [0, -0.1, 0.05], cor, ...o }));
 }
 
-/** Pedaço da bota em meios cubos, centrado como a perna da calça (os 0,0125 que faltam além da folga do pé). */
+/** Pedaço da bota em meios cubos (9 de largura), centrado na perna: 1/4 de cubo maior que a calça de cada lado, para cobri-la. */
 function botaDe(osso: Osso, id: string, n: V3, y: number, z: number, detalhe: Opcoes["detalhe"]): Parte {
   const { pal, k } = paleta();
   const g = grade(...n);
@@ -99,7 +100,7 @@ function botaDe(osso: Osso, id: string, n: V3, y: number, z: number, detalhe: Op
   caixa(g, 0, 0, 0, n[0], n[1], n[2], base);
   receita(g, "tecido", id, base, { 0: base, [-1]: k("cor1", -1), 1: k("cor1", 1) });
   detalhe?.(g, k);
-  return parteVoxel(g, { t: V / 2, centro: [osso === "pe_e" ? 0.0125 : -0.0125, y, z], pal, osso });
+  return parteVoxel(g, { t: V / 2, centro: [0, y, z], pal, osso });
 }
 
 // ---------- cabeça: cabelo e acessórios ----------

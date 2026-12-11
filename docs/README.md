@@ -567,6 +567,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Quarto: roupas mais estreitas nas pernas (2026-12-11):** a calça, o short, a yukata, o traje de piloto, o tênis, a bota e a geta passavam da lateral do tronco. O desenho foi corrigido no código. Para chegar ao site, abra `/admin/quarto`, aba **Roupas**, e clique em **"Atualizar kit"**, que troca esses 7 itens sem perder ids, variantes e preços. Depois, "Tirar miniaturas" refaz as fotos deles.
 - **Quarto Otaku social ([plano-quarto-otaku-social.md](plano-quarto-otaku-social.md), 2026-12-11):** testar em `/quarto`, no seu perfil e em `/quartos` (o sistema "quarto" está em "Para mim"). Se aprovar, abra o sistema para todos em `/admin/sistemas`. Se quiser, responda as 4 perguntas do fim do plano: as 8 interações (kamehameha? cafuné?), AP/XP para quem envia ou para quem recebe, se o visitante pode mover o boneco do dono e o mural de recados. Sem resposta, valem as recomendadas.
 - **Missões ([plano-missoes.md](plano-missoes.md), 2026-12-10):** se quiser, responder as 9 perguntas do fim do plano. As principais:
   - resgate manual, com o que não for resgatado até a virada se perdendo;
