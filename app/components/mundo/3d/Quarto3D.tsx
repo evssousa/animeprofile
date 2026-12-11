@@ -176,8 +176,9 @@ export default function Quarto3D(props: PropsQuarto3D) {
     if (!item) return;
     if (modo === "decorar") {
       if (mao) return; // com item na mão, o clique é para colocar (o chão/parede recebe)
-      if (tipo !== "down") return;
+      // o "click" que fecha o toque não pode chegar ao chão (o chão tira a seleção)
       e.stopPropagation();
+      if (tipo !== "down") return;
       onSelecionar(i);
       movido.current = false;
       setArrasto(i);
@@ -296,7 +297,7 @@ function Destaque({ peca, item, altura, onDown }: { peca: PecaLugar; item: ItemQ
   const b = posicaoDaPeca(peca, item, altura);
   const g = useRef<Group>(null);
   return (
-    <group ref={g} position={b.pos} rotation={[0, b.rotY, 0]} onPointerDown={onDown}>
+    <group ref={g} position={b.pos} rotation={[0, b.rotY, 0]} onPointerDown={onDown} onClick={(e) => e.stopPropagation()}>
       <ItemSolto modelo={item.model} variante={peca.variant} chave={`m${item.id}`} imagem={item.imageUrl} cores={peca.colors} destaque={ROSA} pulsar url={item.modelUrl} />
     </group>
   );
