@@ -1,71 +1,69 @@
-// /quarto ("Meu quarto"): o quarto otaku do usuário logado. Com o login fechado (Parte B das contas), mostra o mesmo
-// "volta em breve" de antes; o admin das variáveis vê um aviso com o caminho para a prévia. Sempre noindex e sem cache
-// (server-app.js). docs/plano-quarto-otaku.md, entrega 5, passo 87.
-import { data, redirect } from "react-router";
+// /quarto: o hub do Quarto Otaku (docs/plano-quarto-otaku-social.md). Logado: o meu quarto em destaque, interações
+// recebidas (abrir marca como vistas), amigos do quarto, visibilidade e quartos em alta. Sem conta: o convite e a vitrine.
+// O editor fica em /quarto/decorar. Sempre noindex e sem cache (server-app.js).
+import { data } from "react-router";
+import { z } from "zod";
 import type { Route } from "./+types/quarto";
-import { Fechado } from "~/components/mundo/usuario/Fechado";
-import { QuartoDoUsuario } from "~/components/mundo/usuario/QuartoDoUsuario";
+import { useSistemas } from "~/components/layout/UserMenu";
+import { HubQuarto, HubVisitante } from "~/components/mundo/social/HubQuarto";
+import { CabecalhoMundo } from "~/components/mundo/usuario/CabecalhoMundo";
 import { exigirUsuario, obterUsuarioLogado } from "~/server/auth/usuario.server";
-import { getViewer, hasRole } from "~/server/auth/viewer.server";
 import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
-import { dadosDoQuartoUsuario } from "~/server/mundo/editor-lugar.server";
-import { criarQuartoDoUsuario, obterQuartoDoUsuario, opcoesIniciais, salvarQuartoDoUsuario } from "~/server/mundo/usuario.server";
+import { vestiveisDoLook } from "~/server/mundo/editor-lugar.server";
+import { amigosDoQuarto, interacoesRecebidas, marcarVistas } from "~/server/mundo/interacoes.server";
+import { maisQuartos, mudarVisibilidade, resumoSocial } from "~/server/mundo/social.server";
+import { obterQuartoDoUsuario } from "~/server/mundo/usuario.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import { sameOrigin } from "~/server/http.server";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "quarto");
   const u = await obterUsuarioLogado(request);
-  if (!u) return { fechado: true as const, admin: hasRole(await getViewer(request), "admin") };
-  let quarto = await obterQuartoDoUsuario(u.userId);
-  const opcoes = quarto ? [] : await opcoesIniciais();
-  if (!quarto && !opcoes.length) {
-    await criarQuartoDoUsuario(u.userId, null);
-    quarto = await obterQuartoDoUsuario(u.userId);
-  }
-  const boneco = await obterBonecoDoUsuario(u.userId);
+  if (!u) return { logado: false as const, emAlta: await maisQuartos("", 8).catch(() => []) };
+  const [boneco, quarto, social, recebidas, amigos, emAlta] = await Promise.all([
+    obterBonecoDoUsuario(u.userId),
+    obterQuartoDoUsuario(u.userId),
+    resumoSocial(u.userId),
+    interacoesRecebidas(u.userId, 20),
+    amigosDoQuarto(u.userId, 8),
+    maisQuartos(u.username ?? "", 8).catch(() => []),
+  ]);
+  if (recebidas.some((r) => r.nova)) await marcarVistas(u.userId);
   return {
-    fechado: false as const,
-    dados: quarto ? await dadosDoQuartoUsuario(u.userId, quarto) : null,
-    opcoes: opcoes.map((o) => ({ id: o.id, name: o.name, description: o.description, thumbUrl: o.thumbUrl })),
-    bonecoPadrao: boneco.version === 0,
+    logado: true as const,
+    d: {
+      eu: { nome: u.nome, username: u.username, retrato: boneco.faceUrl, boneco: { look: boneco.look, vestiveis: await vestiveisDoLook(boneco.look) }, bonecoPadrao: boneco.version === 0 },
+      foto: quarto?.thumbUrl ?? null,
+      social,
+      recebidas,
+      amigos,
+      emAlta,
+    },
   };
 }
 
-export function meta({ loaderData: d }: Route.MetaArgs) {
-  return [{ title: `${d?.fechado ? "Quarto Otaku volta em breve" : "Meu quarto"} | Anime Profile` }, { name: "robots", content: "noindex" }];
-}
+export const meta = () => [{ title: "Quarto Otaku | Anime Profile" }, { name: "robots", content: "noindex" }];
 
-type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean };
+const Pedido = z.object({ intent: z.literal("visibilidade"), visibilidade: z.enum(["publico", "privado"]) });
 
-export async function action({ request }: Route.ActionArgs): Promise<Resp | Response> {
+export async function action({ request }: Route.ActionArgs) {
   await portaoSistema(request, "quarto");
   const u = await exigirUsuario(request);
-  const f = await request.formData();
-  const intent = String(f.get("intent") ?? "");
-  try {
-    if (intent === "criar") {
-      const m = String(f.get("modelo") ?? "");
-      const r = await criarQuartoDoUsuario(u.userId, m ? Number(m) : null);
-      return r.ok ? redirect("/quarto") : { ok: false, msg: r.erro };
-    }
-    if (intent === "salvar") {
-      const r = await salvarQuartoDoUsuario(u.userId, JSON.parse(String(f.get("layout") ?? "")), Number(f.get("version")));
-      return r.ok ? { ok: true, msg: "Quarto salvo.", version: r.version } : { ok: false, msg: r.erro, conflito: r.conflito };
-    }
-    throw data("Ação desconhecida", { status: 400 });
-  } catch (e) {
-    if (e instanceof Response) throw e;
-    console.error(`[mundo] /quarto ${intent} falhou: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
-    return { ok: false, msg: "Não deu para salvar agora. Tente de novo." };
-  }
+  if (!sameOrigin(request)) throw data("Origem inválida", { status: 403 });
+  const p = Pedido.safeParse(Object.fromEntries(await request.formData()));
+  if (!p.success) return data({ ok: false }, { status: 400 });
+  return { ok: await mudarVisibilidade(u.userId, p.data.visibilidade) };
 }
 
-export default function Quarto({ loaderData: d }: Route.ComponentProps) {
-  if (d.fechado) return <Fechado label="Quarto Otaku" admin={d.admin} />;
+export default function Quarto({ loaderData }: Route.ComponentProps) {
+  const sistema = useSistemas();
   return (
     <div className={PAGINA_SEM_TOPO}>
-      <QuartoDoUsuario dados={d.dados} opcoes={d.opcoes} acao="/quarto" linkQuarto="/quarto" linkAvatar="/quarto/avatar" bonecoPadrao={d.bonecoPadrao} />
+      <div className="flex flex-col">
+        <CabecalhoMundo aba="inicio" linkInicio="/quarto" linkQuarto="/quarto/decorar" linkAvatar="/quarto/avatar" />
+        {loaderData.logado ? <HubQuarto d={loaderData.d} /> : <HubVisitante emAlta={loaderData.emAlta} loginAberto={sistema("perfil").visivel} />}
+      </div>
     </div>
   );
 }

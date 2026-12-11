@@ -15,15 +15,19 @@ export type PropsQuartoDoUsuario = {
   /** Boneco nunca salvo: mostra o convite para montar o avatar. */
   bonecoPadrao: boolean;
   emPainel?: boolean;
+  /** Aba "Início" (hub do Quarto Otaku); ausente na prévia do painel. */
+  linkInicio?: string;
+  /** Endereço da foto do quarto (padrão: `<acao>/foto`). */
+  fotoAcao?: string;
 };
 
-export function QuartoDoUsuario({ dados, opcoes, acao, linkQuarto, linkAvatar, bonecoPadrao, emPainel = false }: PropsQuartoDoUsuario) {
+export function QuartoDoUsuario({ dados, opcoes, acao, linkQuarto, linkAvatar, bonecoPadrao, emPainel = false, linkInicio, fotoAcao }: PropsQuartoDoUsuario) {
   return (
     <div className="flex flex-col">
-      <CabecalhoMundo aba="quarto" linkQuarto={linkQuarto} linkAvatar={linkAvatar} emPainel={emPainel} />
+      <CabecalhoMundo aba="quarto" linkQuarto={linkQuarto} linkAvatar={linkAvatar} linkInicio={linkInicio} emPainel={emPainel} />
       <div className="flex flex-col gap-4 px-0 sm:px-2">
         {dados ? (
-          <EditorLugar dados={dados} titulo="Meu quarto" desc="" pilula="Meu quarto" usuario={{ qtd: dados.qtd, acao, avisoBoneco: bonecoPadrao ? linkAvatar : null, fotoAcao: `${acao.replace(/\/$/, "")}/foto` }} />
+          <EditorLugar dados={dados} titulo="Meu quarto" desc="" pilula="Meu quarto" usuario={{ qtd: dados.qtd, acao, avisoBoneco: bonecoPadrao ? linkAvatar : null, fotoAcao: fotoAcao ?? `${acao.replace(/\/$/, "")}/foto` }} />
         ) : (
           <PrimeiraVisita opcoes={opcoes} />
         )}

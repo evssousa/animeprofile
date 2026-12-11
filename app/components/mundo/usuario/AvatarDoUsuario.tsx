@@ -14,12 +14,13 @@ export type PropsAvatarDoUsuario = {
   linkQuarto: string;
   linkAvatar: string;
   emPainel?: boolean;
+  linkInicio?: string;
 };
 
-export function AvatarDoUsuario({ roupas, boneco, acao, rostoAcao, linkQuarto, linkAvatar, emPainel = false }: PropsAvatarDoUsuario) {
+export function AvatarDoUsuario({ roupas, boneco, acao, rostoAcao, linkQuarto, linkAvatar, emPainel = false, linkInicio }: PropsAvatarDoUsuario) {
   return (
     <div className="flex flex-col">
-      <CabecalhoMundo aba="avatar" linkQuarto={linkQuarto} linkAvatar={linkAvatar} emPainel={emPainel} />
+      <CabecalhoMundo aba="avatar" linkQuarto={linkQuarto} linkAvatar={linkAvatar} linkInicio={linkInicio} emPainel={emPainel} />
       <Provador dados={{ roupas, boneco: { look: boneco.look, version: boneco.version } }} usuario={{ acao, rostoAcao, faceUrl: boneco.faceUrl }} />
     </div>
   );

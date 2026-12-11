@@ -1,6 +1,6 @@
 // Perfil público (/u/:username). Não lê a sessão (cacheável); "Editar perfil" só aparece no navegador do dono.
 import { data, Link } from "react-router";
-import { Album, ImagePlus, LayoutGrid, Pencil, PenSquare } from "lucide-react";
+import { Album, ImagePlus, LayoutGrid, Pencil, PenSquare, Sofa } from "lucide-react";
 import type { Route } from "./+types/perfil-publico";
 import { useState } from "react";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
@@ -19,6 +19,8 @@ import { recursosAbertos } from "~/server/loja/recursos.server";
 import { visuaisDe } from "~/server/loja/visual.server";
 import { PAGINA } from "~/lib/layout";
 import { EfeitoVisita } from "~/components/visual/EfeitoVisita";
+import { AbaQuarto, CartaoQuartoNoPerfil } from "~/components/mundo/social/QuartoPerfil";
+import { maisQuartos, quartoNoPerfil } from "~/server/mundo/social.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "perfil");
@@ -30,7 +32,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const abertos = hasDatabase() ? await recursosAbertos(request) : new Set<never>();
   const bruto = abertos.size ? ((await visuaisDe([perfil.id]).catch(() => null))?.[perfil.id] ?? null) : null;
   const visual = bruto ? filtrarVisual(bruto, abertos) : null;
-  return { perfil, posts: blog.items, totalPosts: blog.total, visual };
+  // Quarto Otaku: só dados públicos do dono (a página é cacheável); a aba e o cartão seguem o sistema no navegador.
+  const [quarto, maisQ] = hasDatabase()
+    ? await Promise.all([quartoNoPerfil(perfil.username).catch(() => null), maisQuartos(perfil.username, 4).catch(() => [])])
+    : [null, []];
+  return { perfil, posts: blog.items, totalPosts: blog.total, visual, quarto, maisQuartos: maisQ };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -45,10 +51,10 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
   ];
 }
 
-type ChaveAba = "visao" | "album" | "blog";
+type ChaveAba = "visao" | "quarto" | "album" | "blog";
 
 export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
-  const { perfil: p, posts, totalPosts, visual } = loaderData;
+  const { perfil: p, posts, totalPosts, visual, quarto, maisQuartos: mais } = loaderData;
   const v = useViewer();
   const [comoVisitante, setComoVisitante] = useState(false);
   const [abaEscolhida, setAba] = useState<ChaveAba>("visao");
@@ -56,8 +62,10 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   const sistema = useSistemas();
   const temFig = sistema("figurinhas").visivel;
   const temBlog = sistema("blog").visivel;
+  const temQuarto = sistema("quarto").visivel && quarto !== null;
   const abas: Aba<ChaveAba>[] = [
     { chave: "visao", rotulo: "Visão geral", icone: LayoutGrid },
+    ...(temQuarto ? [{ chave: "quarto" as const, rotulo: "Quarto Otaku", icone: Sofa }] : []),
     ...(temFig ? [{ chave: "album" as const, rotulo: "Álbum", icone: Album }] : []),
     ...(temBlog ? [{ chave: "blog" as const, rotulo: "Blog", icone: PenSquare }] : []),
   ];
@@ -97,8 +105,9 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
               <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />
               {temFig && !p.sobre && !p.local && <VitrineFigurinhas itens={p.vitrine} />}
             </div>
-            {(temFig || temBlog) && (
+            {(temFig || temBlog || temQuarto) && (
               <div className="space-y-6">
+                {temQuarto && quarto && <CartaoQuartoNoPerfil q={quarto} nome={p.nome} username={p.username} dono={dono} />}
                 {temFig && <FigurinhaFavorita f={p.vitrine[0]} />}
                 {temFig && <AlbunsResumo figurinhas={p.figurinhas} vitrine={p.vitrine} dono={dono} verTudo={() => setAba("album")} />}
                 {temBlog && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
@@ -106,6 +115,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
             )}
           </div>
         )}
+        {aba === "quarto" && quarto && <AbaQuarto q={quarto} nome={p.nome} username={p.username} dono={dono} mais={mais} />}
         {aba === "album" && (
           <div className="space-y-6">
             <VitrineFigurinhas itens={p.vitrine} />

@@ -46,7 +46,7 @@ export default function QuartoAvatar({ loaderData: d }: Route.ComponentProps) {
   if (d.fechado) return <Fechado label="Meu avatar" admin={d.admin} />;
   return (
     <div className={PAGINA_SEM_TOPO}>
-      <AvatarDoUsuario roupas={d.roupas} boneco={d.boneco} acao="/quarto/avatar" rostoAcao="/quarto/avatar/rosto" linkQuarto="/quarto" linkAvatar="/quarto/avatar" />
+      <AvatarDoUsuario roupas={d.roupas} boneco={d.boneco} acao="/quarto/avatar" rostoAcao="/quarto/avatar/rosto" linkQuarto="/quarto/decorar" linkAvatar="/quarto/avatar" linkInicio="/quarto" />
     </div>
   );
 }

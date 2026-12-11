@@ -34,6 +34,7 @@ export const EVENTOS = [
   { tipo: "completar_perfil", rotulo: "Completar o perfil", sistema: "perfil", modo: "valor", repeticao: "livre", limiteDia: 0, icone: "UserCheck" },
   { tipo: "fixar_figurinha", rotulo: "Fixar uma figurinha no perfil", sistema: "figurinhas", modo: "soma", repeticao: "ref_sempre", limiteDia: 1, icone: "Pin" },
   { tipo: "salvar_quarto", rotulo: "Salvar o quarto otaku", sistema: "quarto", modo: "soma", repeticao: "ref_sempre", limiteDia: 1, icone: "Sofa" },
+  { tipo: "interagir_quarto", rotulo: "Interagir com alguém pelo boneco", sistema: "quarto", modo: "soma", repeticao: "ref_dia", limiteDia: 10, icone: "HeartHandshake" },
   { tipo: "nivel", rotulo: "Chegar a um nível", sistema: null, modo: "valor", repeticao: "livre", limiteDia: 0, icone: "TrendingUp" },
   { tipo: "sequencia", rotulo: "Sequência de check-in", sistema: "checkin", modo: "valor", repeticao: "livre", limiteDia: 0, icone: "Flame" },
   { tipo: "comentar", rotulo: "Comentar numa matéria", sistema: "comentarios", modo: "soma", repeticao: "ref_sempre", limiteDia: 10, icone: "MessageCircle" },

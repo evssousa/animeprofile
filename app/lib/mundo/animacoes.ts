@@ -5,8 +5,11 @@ import type { Osso } from "./modelo";
 import { ALTURA_QUADRIL } from "./avatar";
 
 export const ANIMACOES = ["parado", "andar", "sentar", "deitar", "acenar"] as const;
-export type Anim = (typeof ANIMACOES)[number];
-export const ROTULO_ANIM: Record<Anim, string> = { parado: "Parado", andar: "Andar", sentar: "Sentar", deitar: "Deitar", acenar: "Acenar" };
+/** Animações das interações entre dois bonecos (Buddypoke, docs/plano-quarto-otaku-social.md): em laço, sem fim. */
+export const ANIMACOES_PAR = ["oi", "abracar", "toca_aqui", "cutucar", "cutucado", "dancar", "coracao", "reverencia", "batalha"] as const;
+export type AnimBase = (typeof ANIMACOES)[number];
+export type Anim = AnimBase | (typeof ANIMACOES_PAR)[number];
+export const ROTULO_ANIM: Record<AnimBase, string> = { parado: "Parado", andar: "Andar", sentar: "Sentar", deitar: "Deitar", acenar: "Acenar" };
 
 export type V3 = [number, number, number];
 /** Pose: deslocamento da raiz e giro (radianos, XYZ) de cada osso. Osso ausente = sem giro. */
@@ -88,7 +91,109 @@ function acenar(t: number): Pose {
   };
 }
 
-const POSES: Record<Anim, (t: number) => Pose> = { parado, andar, sentar, deitar, acenar };
+// ---------- interações em par ----------
+// O boneco olha para +z (o parceiro fica à frente). Braço: x negativo = para a frente; z negativo no braço direito (e positivo
+// no esquerdo) = para o lado e para cima. Tronco e cabeça: x positivo = inclina para a frente.
+
+/** 0 → 1 → 0 suave num ciclo de `p` segundos. */
+const onda = (t: number, p: number) => (1 - Math.cos((t * Math.PI * 2) / p)) / 2;
+
+function oi(t: number): Pose {
+  const b = Math.sin(t * 14) * 0.3;
+  return { pos: [0, 0, 0], rot: { braco_d: [0, 0, -2.5 + b], mao_d: [0, 0, b * 0.6], cabeca: [0, 0, 0.08], braco_e: [0, 0, 0.12] } };
+}
+
+function abracar(t: number): Pose {
+  const s = Math.sin((t * Math.PI * 2) / 1.6);
+  return {
+    pos: [0, 0, 0],
+    rot: {
+      tronco: [0.12, 0.06 * s, 0],
+      cabeca: [0.05, 0, 0.16 + 0.04 * s],
+      braco_e: [-1.25, 0, -0.42],
+      braco_d: [-1.25, 0, 0.42],
+      mao_e: [0, 0, -0.5],
+      mao_d: [0, 0, 0.5],
+    },
+  };
+}
+
+function tocaAqui(t: number): Pose {
+  const k = onda(t, 1.4); // 0 = braços erguidos para trás, 1 = bate na frente
+  const pulo = Math.max(0, Math.sin((t * Math.PI * 2) / 1.4)) * 0.06;
+  return {
+    pos: [0, pulo, 0],
+    rot: { tronco: [0.1 * k, 0, 0], braco_e: [-2.0 - 0.5 * (1 - k), 0, -0.15], braco_d: [-2.0 - 0.5 * (1 - k), 0, 0.15], cabeca: [-0.1, 0, 0] },
+  };
+}
+
+function cutucar(t: number): Pose {
+  const c = Math.max(0, Math.sin(t * 13));
+  return { pos: [0, 0, 0], rot: { tronco: [0.14, 0, 0], braco_d: [-1.35 - 0.12 * c, 0, 0.12], mao_d: [-0.2 * c, 0, 0], braco_e: [0.15, 0, 0.1], cabeca: [0.08, 0, -0.06] } };
+}
+
+function cutucado(t: number): Pose {
+  const c = Math.max(0, Math.sin(t * 13));
+  return {
+    pos: [0, 0.015 * c, -0.03 * c],
+    rot: { tronco: [-0.12 - 0.06 * c, 0, 0.06 * Math.sin(t * 6.5)], cabeca: [-0.1, 0, 0.18], braco_e: [0, 0, 0.55 + 0.1 * c], braco_d: [0, 0, -0.55 - 0.1 * c] },
+  };
+}
+
+function dancar(t: number): Pose {
+  const s = Math.sin(t * 3.2);
+  const quique = Math.abs(Math.sin(t * 6.4));
+  return {
+    pos: [0, 0.05 * quique, 0],
+    rot: {
+      raiz: [0, 0.35 * s, 0],
+      quadril: [0, 0, 0.08 * Math.sin(t * 6.4)],
+      braco_d: [0, 0, -(1.7 + 0.9 * s)],
+      braco_e: [0, 0, 0.5 - 0.35 * s],
+      perna_e: [-0.18 * Math.max(0, s), 0, 0],
+      perna_d: [-0.18 * Math.max(0, -s), 0, 0],
+      cabeca: [0, 0, 0.12 * s],
+    },
+  };
+}
+
+function coracao(t: number): Pose {
+  const s = Math.sin((t * Math.PI * 2) / 2.2);
+  return {
+    pos: [0, 0.02 * Math.abs(s), 0],
+    rot: { raiz: [0, 0.12 * s, 0], braco_e: [-0.25, 0, 2.55], braco_d: [-0.25, 0, -2.55], mao_e: [0, 0, 0.9], mao_d: [0, 0, -0.9], cabeca: [0, 0, 0.14 * s] },
+  };
+}
+
+function reverencia(t: number): Pose {
+  const k = Math.min(1, onda(t, 2.4) * 1.25);
+  return { pos: [0, 0, 0], rot: { tronco: [0.62 * k, 0, 0], cabeca: [0.22 * k, 0, 0], braco_e: [0.1 * k, 0, 0.06], braco_d: [0.1 * k, 0, -0.06] } };
+}
+
+function batalha(t: number): Pose {
+  const soco = Math.max(0, Math.sin(t * 5)) ** 3;
+  const resp = Math.sin(t * 9) * 0.02;
+  return {
+    pos: [0, -0.05 + resp, 0],
+    rot: {
+      raiz: [0, 0.32, 0],
+      tronco: [0.08, -0.12 * soco, 0],
+      perna_e: [-0.45, 0, 0.22],
+      perna_d: [0.4, 0, -0.22],
+      pe_e: [0.3, 0, 0],
+      braco_d: [-0.9 - 0.65 * soco, 0, 0.1],
+      mao_d: [-0.4 * (1 - soco), 0, 0],
+      braco_e: [-0.6, 0, 0.55],
+      mao_e: [-1.1, 0, 0],
+      cabeca: [0.06, -0.25, 0],
+    },
+  };
+}
+
+const POSES: Record<Anim, (t: number) => Pose> = {
+  parado, andar, sentar, deitar, acenar,
+  oi, abracar, toca_aqui: tocaAqui, cutucar, cutucado, dancar, coracao, reverencia, batalha,
+};
 
 /** Pose de uma animação no tempo t (segundos desde o começo dela). */
 export function pose(anim: Anim, t: number): Pose {

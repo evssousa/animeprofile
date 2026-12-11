@@ -101,6 +101,18 @@ describe("migration 051 (mais missões)", () => {
   });
 });
 
+describe("migration 052 (interagir no Quarto Otaku)", () => {
+  const sql52 = readFileSync("db/migrations/052_quarto_interacoes.sql", "utf8");
+  const sql51 = readFileSync("db/migrations/051_missoes_mais.sql", "utf8");
+  const ler = (s: string) => [...s.matchAll(/^\s*\('([a-z0-9_]+)', '([a-z_]+)', '(diaria|semanal|unica)', (\d+), (\d+), (\d+),/gm)].map((m) => ({ code: m[1], event: m[2], period: m[3], target: Number(m[4]), coins: Number(m[5]), xp: Number(m[6]), ativa: true }));
+  it("3 missões de interagir; com o seed e a 051, passam no orçamento", () => {
+    const novas = ler(sql52);
+    expect(novas.map((m) => m.code)).toEqual(["d_interagir_2", "u_interagir_1", "u_interagir_25"]);
+    for (const m of novas) expect(m.event).toBe("interagir_quarto");
+    expect(validarOrcamento([...seed, ...ler(sql51), ...novas], cfg)).toEqual([]);
+  });
+});
+
 describe("catálogo e orçamento (seed da migration 050)", () => {
   it("o seed foi lido: 19 missões e 7 chaves de configuração", () => {
     expect(seed.length).toBe(19);
@@ -140,7 +152,7 @@ describe("catálogo e orçamento (seed da migration 050)", () => {
     expect(new Set(seed.map((m) => m.code)).size).toBe(seed.length);
   });
   it("tipos de evento: sistema existe, valor só em única no seed, cronômetro aponta para chave real", () => {
-    expect(EVENTOS.length).toBe(17);
+    expect(EVENTOS.length).toBe(18);
     for (const e of EVENTOS) {
       if (e.sistema) expect(SISTEMA_IDS as readonly string[], e.tipo).toContain(e.sistema);
       if ("cronometro" in e) expect(cfg[e.cronometro], e.tipo).toBeGreaterThan(0);

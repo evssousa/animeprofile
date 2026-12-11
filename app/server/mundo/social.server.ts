@@ -236,6 +236,38 @@ export async function maisQuartos(excetoUsername: string, n = 4): Promise<Cartao
   return linhas.map(paraCartao);
 }
 
+export type QuartoNoPerfil = {
+  /** O quarto pode ser visitado por qualquer pessoa (público, não escondido). Sem isso, não vai a foto. */
+  visitavel: boolean;
+  foto: string | null;
+  curtidas: number;
+  pecas: number;
+  retrato: string | null;
+  /** O boneco do dono, para a cena das interações (o visual é público). */
+  boneco: { look: Look; vestiveis: Awaited<ReturnType<typeof vestiveisDoLook>> };
+};
+
+/** O que o perfil público mostra do Quarto Otaku (página cacheável: nada de quem vê). Null se a conta não está ativa. */
+export async function quartoNoPerfil(username: string): Promise<QuartoNoPerfil | null> {
+  if (!USERNAME.test(username)) return null;
+  const [p] = await query<{ id: string; status: string; avatar_url: string | null; face_url: string | null }>(
+    "SELECT u.id, u.status, pr.avatar_url, a.face_url FROM profiles pr JOIN users u ON u.id = pr.id LEFT JOIN avatars a ON a.user_id = u.id WHERE pr.username = ? LIMIT 1",
+    [username],
+  );
+  if (!p || p.status !== "ativo") return null;
+  const [q, boneco] = await Promise.all([quartoPorUsername(username), obterBonecoDoUsuario(p.id)]);
+  const visitavel = q ? podeVisitar(q.estado, false) : false;
+  const curtidas = q && visitavel ? ((await contarCurtidas([q.lugar.id])).get(q.lugar.id)?.total ?? 0) : 0;
+  return {
+    visitavel,
+    foto: visitavel ? (q?.lugar.thumbUrl ?? null) : null,
+    curtidas,
+    pecas: visitavel ? (q?.estado.pecas ?? 0) : 0,
+    retrato: p.face_url ?? p.avatar_url ?? null,
+    boneco: { look: boneco.look, vestiveis: await vestiveisDoLook(boneco.look) },
+  };
+}
+
 export type ResumoSocial = {
   visibility: Visibilidade; curtidas: number; semana: number; escondido: { motivo: string } | null; temFoto: boolean; naVitrine: boolean; pecas: number; username: string | null;
 };

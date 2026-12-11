@@ -47,7 +47,7 @@ describe("catálogo", () => {
 
   it("sistemaDaRota", () => {
     const casos: [string, SistemaId | null][] = [
-      ["/quiz/x", "quiz"], ["/quiz.data", "quiz"], ["/quiz/x.data", "quiz"], ["/quartos", null], ["/blog/u/ana", "blog"],
+      ["/quiz/x", "quiz"], ["/quiz.data", "quiz"], ["/quiz/x.data", "quiz"], ["/quartos", "quarto"], ["/u/ana/quarto", "perfil"], ["/api/eu/quarto", "quarto"], ["/blog/u/ana", "blog"],
       ["/admin/blog", null], ["/admin", null], ["/contato", null], ["/u/ana", "perfil"], ["/conquistas", "missoes"],
       ["/", null], ["/noticias", null], ["/quarto/avatar", "quarto"], ["/api/eu/colecao", "figurinhas"], ["/api/eu", null],
       ["/api/salvar", "salvos"], ["/api/blog/leitor", "blog"], ["/check-in/", "checkin"], ["/configuracoes?aba=privacidade", null],

@@ -411,6 +411,17 @@
 .ap-emblema-animado {
   animation: ap-emblema 2.4s ease-in-out infinite;
 }
+/* Quarto Otaku: balão de mangá da interação (entra com um pulo) e partículas que sobem (corações, estrelas, notas). */
+@keyframes ap-balao {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.3) rotate(-14deg); }
+  60% { opacity: 1; transform: translateX(-50%) scale(1.12) rotate(-5deg); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(-6deg); }
+}
+@keyframes ap-flutua {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0px), -170px, 0) scale(1.15) rotate(var(--giro, 0deg)); }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
