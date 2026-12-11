@@ -206,8 +206,11 @@ function EscolherAlbum({ albums, ativo, destaqueId, onEscolher, onFechar }: { al
 }
 
 /** Cartão de sorteio no formato do antigo: ícone (ou a capa do álbum), "Trocar", abas AP/Rubis/Grátis, Pull x1 / x10 / Escolher, chances e Gold Pull. */
-export function LojaPacotes({ chances: chancesPagina = null, albums = [] }: { chances?: ChancesPagina; albums?: AlbumCard[] }) {
-  const [albumId, setAlbumId] = useState<string | null>(null);
+export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumId: albumControlado, onAlbum }: { chances?: ChancesPagina; albums?: AlbumCard[]; albumId?: string | null; onAlbum?: (id: string | null) => void }) {
+  const [albumLocal, setAlbumLocal] = useState<string | null>(null);
+  // A página pode controlar o álbum do sorteio (o "Sortear deste álbum" do destaque da semana); sem isso, o cartão cuida sozinho.
+  const albumId = albumControlado !== undefined ? albumControlado : albumLocal;
+  const setAlbumId = onAlbum ?? setAlbumLocal;
   const { oferta, fase, carregar, setOferta } = usePacotes(albumId ?? undefined);
   const a = useAbrir(carregar, setOferta);
   const [chances, setChances] = useState(false);
@@ -247,7 +250,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [] }: { ch
         ))}
       </div>
       <div className="mt-2 rounded-md border border-coin/40 bg-coin-soft px-2 py-1.5 text-center">
-        <p className="text-[10px] font-bold tracking-widest text-coin uppercase">✨ Gold Pull · {String(c.douradoPct).replace(".", ",")}%</p>
+        <p className="text-[10px] font-bold tracking-widest text-coin uppercase">Gold Pull · {String(c.douradoPct).replace(".", ",")}%</p>
         <p className="text-[9px] leading-tight text-ink-soft">Chance de todas as figurinhas do pull virem Lendárias</p>
       </div>
     </>
@@ -255,7 +258,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [] }: { ch
   if (fase === "carregando" && !oferta) return <Esqueleto className="h-[34rem]" />;
   if (fase !== "pronto" || !oferta)
     return (
-      <section aria-labelledby="loja-pacotes" className={moldura}>
+      <section id="sortear" aria-labelledby="loja-pacotes" className={`${moldura} scroll-mt-20`}>
         {icone}
         <h2 id="loja-pacotes" className="mt-4 text-center font-display text-lg font-bold">
           Sortear Figurinha
@@ -290,7 +293,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [] }: { ch
   const livre = !a.ocupado && sorteavel;
   const casca = (ok: boolean) => (ok ? "border-brand/40 bg-surface hover:bg-brand/10" : "border-line bg-sunken text-ink-soft");
   return (
-    <section aria-labelledby="loja-pacotes" className={moldura}>
+    <section id="sortear" aria-labelledby="loja-pacotes" className={`${moldura} scroll-mt-20`}>
       {icone}
       {botaoTrocar}
       {doAlbum ? (
@@ -398,26 +401,6 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [] }: { ch
               <p className="text-[10px] leading-relaxed text-ink-soft">O primeiro pacote de 10 é por nossa conta. Para sortear mais, ganhe AP no check-in e nas missões.</p>
             </div>
           )}
-        </div>
-      )}
-      {!doAlbum && oferta.destaque && (
-        <Link to={`/figurinhas/${oferta.destaque.slug}`} className="mt-3 flex items-center gap-3 rounded-xl border border-coin/40 bg-coin-soft p-2.5 hover:bg-coin/20">
-          {oferta.destaque.capa && <img src={oferta.destaque.capa} alt="" className="h-14 w-11 rounded-md border-2 border-coin/60 object-cover" />}
-          <span className="min-w-0 flex-1 text-left">
-            <span className="block text-[9px] font-bold tracking-widest text-coin uppercase">Destaque da semana</span>
-            <span className="block truncate text-xs font-bold">{oferta.destaque.nome}</span>
-          </span>
-          <span className="rounded-full bg-gradient-brand px-2.5 py-1 text-[0.8rem] font-bold">−{oferta.destaque.desconto}%</span>
-        </Link>
-      )}
-      {!doAlbum && oferta.figurinhaDoDia && (
-        <div className="mt-3 flex items-center gap-3 rounded-xl border border-coin/40 bg-coin-soft p-2.5">
-          {oferta.figurinhaDoDia.thumb && <img src={oferta.figurinhaDoDia.thumb} alt="" className="h-14 w-11 shrink-0 rounded-md border-2 border-coin/60 object-cover" />}
-          <div className="min-w-0 text-left">
-            <p className="text-[9px] font-bold tracking-widest text-coin uppercase">Figurinha do dia</p>
-            <p className="truncate text-xs font-bold">{oferta.figurinhaDoDia.nome ?? "—"}</p>
-            <p className="text-[10px] leading-tight text-ink-soft">Se sair uma {oferta.figurinhaDoDia.rarity === "lendario" ? "lendária" : "épica"}, {oferta.chances.figDiaPct}% de chance de ser ela hoje.</p>
-          </div>
         </div>
       )}
       {rodape}

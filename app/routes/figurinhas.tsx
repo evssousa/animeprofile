@@ -2,7 +2,7 @@
 import { AdSlot } from "~/components/ads/AdSlot";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Album, ChevronRight, Circle, CheckCircle2, Clock, Coins, Crown, Flame, Gift, Search, Sparkles, Star, Zap } from "lucide-react";
+import { Album, ChevronRight, Wand2, Circle, CheckCircle2, Clock, Coins, Crown, Flame, Gift, Search, Sparkles, Star, Zap } from "lucide-react";
 import type { Route } from "./+types/figurinhas";
 import { RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard } from "~/lib/stickers";
 import { useColecao } from "~/lib/use-colecao";
@@ -14,15 +14,18 @@ import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { listAlbums, rankingPoder, weeklyFeaturedAlbum, type LinhaRanking } from "~/server/stickers/stickers.server";
 import { useViewer } from "~/components/layout/UserMenu";
+import { figurinhaDoDiaHoje } from "~/server/stickers/pacotes.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 import { PAGINA } from "~/lib/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "figurinhas");
-  const [albums, weekly, cfg, ranking] = await Promise.all([listAlbums(), weeklyFeaturedAlbum(), lerConfig().catch(() => null), rankingPoder(5).catch(() => [] as LinhaRanking[])]);
+  const [albums, weekly, cfg, ranking, dia] = await Promise.all([listAlbums(), weeklyFeaturedAlbum(), lerConfig().catch(() => null), rankingPoder(5).catch(() => [] as LinhaRanking[]), figurinhaDoDiaHoje().catch(() => null)]);
   // As chances vêm da configuração da economia (o painel Custos edita); sem ela a página só esconde os números.
   const chances = cfg ? { comum: cfg["sorteio.peso_comum"], raro: cfg["sorteio.peso_raro"], epico: cfg["sorteio.peso_epico"], lendario: cfg["sorteio.peso_lendario"], dourado: cfg["sorteio.dourado_bp"] / 100 } : null;
-  return { albums, featured: weekly?.album ?? null, chances, ranking };
+  // "Novo álbum" (cartão grande de Álbuns, como no antigo): o mais recente que não seja o destaque da semana (esse fica no quadro de cima).
+  const novo = [...albums].filter((a) => a.total > 0 && a.id !== weekly?.album.id).sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))[0] ?? null;
+  return { albums, featured: novo, semana: weekly ? { album: weekly.album, desconto: weekly.discountPct } : null, dia, chances, ranking };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -126,53 +129,134 @@ function ComoFunciona() {
   );
 }
 
-function Caixa({ icone: Icone, tom, valor, rotulo }: { icone: typeof Star; tom: string; valor: string; rotulo: string }) {
+function Numero({ icone: Icone, tom, valor, rotulo }: { icone: typeof Star; tom: string; valor: string; rotulo: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-sunken/50 p-4 text-center">
-      <Icone className={`mb-1 size-5 ${tom}`} aria-hidden />
-      <p className="font-display text-2xl font-bold">{valor}</p>
-      <p className="text-[11px] text-ink-soft">{rotulo}</p>
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-sunken/50 px-3 py-2.5">
+      <Icone className={`size-5 shrink-0 ${tom}`} aria-hidden />
+      <span className="min-w-0">
+        <span className="block font-display text-lg leading-tight font-bold tabular-nums">{valor}</span>
+        <span className="block text-[11px] leading-tight text-ink-soft">{rotulo}</span>
+      </span>
     </div>
   );
 }
 
-/** "Sua coleção agora": números da pessoa lidos no navegador; visitante vê o convite (o HTML público é igual para todos). */
-function PainelColecao({ albums }: { albums: AlbumCard[] }) {
+type Semana = { album: AlbumCard; desconto: number } | null;
+type Dia = { id: string; nome: string | null; thumb: string | null; rarity: string; albumSlug: string | null; pct: number } | null;
+
+/** Destaque da semana: capa grande, desconto no AP, progresso e "Sortear deste álbum" (troca o cartão de sorteio para ele). */
+function CartaoSemana({ semana, onSortear }: { semana: NonNullable<Semana>; onSortear: () => void }) {
+  const col = useColecao();
+  const { album, desconto } = semana;
+  const owned = col.logado ? Math.min(col.albuns[album.id] ?? 0, album.total) : 0;
+  const pct = album.total ? Math.round((owned / album.total) * 100) : 0;
+  return (
+    <article className="group relative isolate flex min-h-[240px] flex-col justify-end overflow-hidden rounded-2xl border border-coin/40 p-4 text-white">
+      <Img src={album.coverUrl} name={album.name} className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/55 to-black/10" />
+      <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+        <span className="rounded-md bg-coin px-2 py-0.5 text-[10px] font-bold tracking-widest text-black uppercase">Destaque da semana</span>
+        {desconto > 0 && <span className="rounded-md bg-gradient-brand px-2 py-0.5 text-[10px] font-bold tracking-wider">−{desconto}% no AP</span>}
+      </div>
+      <h3 className="line-clamp-2 font-display text-xl leading-tight font-bold">{album.name}</h3>
+      <p className="mt-0.5 text-xs text-white/70">{col.logado ? `${owned}/${album.total} figurinhas · ${pct}%` : `${album.total} figurinhas`}</p>
+      {col.logado && (
+        <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20">
+          <div className="h-full bg-gradient-brand" style={{ width: `${pct}%` }} />
+        </div>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {col.logado && (
+          <button type="button" onClick={onSortear} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-gradient-brand px-3.5 py-1.5 text-xs font-bold shadow-glow hover:opacity-90">
+            <Wand2 className="size-3.5" aria-hidden /> Sortear deste álbum
+          </button>
+        )}
+        <Link to={albumPath(album.slug)} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-white/30 px-3.5 py-1.5 text-xs font-bold hover:bg-white/10">
+          Ver álbum <ChevronRight className="size-3.5" aria-hidden />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+/** Figurinha do dia: a carta com moldura e brilho, e a chance de sair hoje. */
+function CartaoDia({ dia }: { dia: NonNullable<Dia> }) {
+  const r = (dia.rarity === "lendario" ? "lendario" : "epico") as "lendario" | "epico";
+  const corpo = (
+    <>
+      <div className={`sticker-frame sticker-frame--${r} sticker-foil--${r} aspect-[3/4] w-[104px] shrink-0`}>
+        <Img src={dia.thumb} name={dia.nome ?? "?"} className="absolute inset-0 size-full" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-[10px] font-bold tracking-widest text-coin uppercase">Figurinha do dia</p>
+        <p className="mt-1 line-clamp-2 font-display text-lg leading-tight font-bold">{dia.nome ?? "Figurinha"}</p>
+        <p className={`mt-0.5 text-[10px] font-bold tracking-widest uppercase ${r === "lendario" ? "text-coin" : "text-[#8e6cf0] dark:text-[#c8b6ff]"}`}>{RARITY_LABEL[r]}</p>
+        <p className="mt-2 text-xs leading-snug text-ink-soft">
+          Se sair uma {r === "lendario" ? "lendária" : "épica"} no sorteio geral, {dia.pct}% de chance de ser ela hoje.
+        </p>
+      </div>
+    </>
+  );
+  const cls = "flex min-h-[240px] items-center gap-4 rounded-2xl border border-coin/40 bg-gradient-to-br from-coin-soft via-surface to-surface p-4";
+  return dia.albumSlug ? (
+    <Link to={albumPath(dia.albumSlug)} className={`${cls} transition hover:border-coin/70`}>
+      {corpo}
+    </Link>
+  ) : (
+    <div className={cls}>{corpo}</div>
+  );
+}
+
+/** "Sua coleção agora": os destaques do dia (álbum da semana e figurinha do dia), os números da pessoa e as últimas sorteadas. */
+function PainelColecao({ albums, semana, dia, onSortearAlbum }: { albums: AlbumCard[]; semana: Semana; dia: Dia; onSortearAlbum: (id: string) => void }) {
   const col = useColecao();
   const v = useViewer();
   const eu = v.fase === "pronto" ? v.username ?? null : null;
   const unicas = Object.keys(col.figurinhas).length;
   const completos = albums.filter((a) => a.total > 0 && (col.albuns[a.id] ?? 0) >= a.total).length;
-  const cinco = Object.values(col.detalhes).filter((d) => d.estrelas >= 5).length;
   const frag = Object.values(col.detalhes).reduce((n, d) => n + d.fragmentos, 0);
   return (
-    <div className="flex h-full flex-col rounded-3xl border border-line bg-surface p-6 shadow-card">
-      <Eyebrow>Sua coleção agora</Eyebrow>
-      <h2 className="mt-1 font-display text-xl font-bold">Progresso rápido</h2>
-      {!col.logado ? (
-        <div className="mt-6 flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line p-6 text-center">
-          <Gift className="size-8 text-brand dark:text-glow" aria-hidden />
-          <p className="font-display text-lg font-bold">Comece a sua coleção</p>
-          <p className="max-w-sm text-sm text-ink-soft">Entre na sua conta: o primeiro pacote de 10 figurinhas é por nossa conta. Depois, ganhe AP no check-in e nas missões para sortear mais.</p>
-          <Link to="/login" className={BOTAO_MARCA}>
-            <Sparkles className="size-4" aria-hidden /> Entrar e sortear grátis
+    <div className="flex h-full flex-col gap-5 rounded-3xl border border-line bg-surface p-6 shadow-card">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <Eyebrow>Sua coleção agora</Eyebrow>
+          <h2 className="mt-1 font-display text-xl font-bold">Destaques de hoje</h2>
+        </div>
+        {col.logado && eu && (
+          <Link to={`/u/${eu}`} className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline dark:text-glow">
+            Ver coleção completa <ChevronRight className="size-3.5" aria-hidden />
           </Link>
+        )}
+      </div>
+
+      {(semana || dia) && (
+        <div className={`grid gap-4 ${semana && dia ? "sm:grid-cols-2" : ""}`}>
+          {semana && <CartaoSemana semana={semana} onSortear={() => onSortearAlbum(semana.album.id)} />}
+          {dia && <CartaoDia dia={dia} />}
+        </div>
+      )}
+
+      {col.logado ? (
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <Numero icone={Zap} tom="text-coin" valor={nf.format(col.poder)} rotulo="Poder da coleção" />
+          <Numero icone={Album} tom="text-brand dark:text-glow" valor={nf.format(unicas)} rotulo="Figurinhas" />
+          <Numero icone={Crown} tom="text-coin" valor={nf.format(completos)} rotulo="Álbuns completos" />
+          <Numero icone={Sparkles} tom="text-[#2fb68f] dark:text-[#63e6be]" valor={nf.format(frag)} rotulo="Fragmentos" />
         </div>
       ) : (
-        <div className="mt-6 grid flex-1 auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3">
-          <Caixa icone={Zap} tom="text-coin" valor={nf.format(col.poder)} rotulo="Poder da coleção" />
-          <Caixa icone={Album} tom="text-brand dark:text-glow" valor={nf.format(unicas)} rotulo="Figurinhas" />
-          <Caixa icone={Crown} tom="text-coin" valor={nf.format(completos)} rotulo="Álbuns completos" />
-          <Caixa icone={Star} tom="text-coin" valor={nf.format(cinco)} rotulo="5 estrelas" />
-          <Caixa icone={Sparkles} tom="text-[#2fb68f] dark:text-[#63e6be]" valor={nf.format(frag)} rotulo="Fragmentos" />
-          <Link to={eu ? `/u/${eu}` : "/check-in"} className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-brand/40 bg-brand/5 p-4 text-center transition hover:bg-brand/10">
-            <ChevronRight className="mb-1 size-5 text-brand dark:text-glow" aria-hidden />
-            <p className="text-xs leading-tight font-bold text-brand dark:text-glow">{eu ? "Ver coleção completa" : "Ganhar AP no check-in"}</p>
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-line p-4">
+          <Gift className="size-6 shrink-0 text-brand dark:text-glow" aria-hidden />
+          <p className="min-w-0 flex-1 text-sm text-ink-soft">
+            <b className="text-ink">Comece a sua coleção:</b> o primeiro pacote de 10 figurinhas é por nossa conta.
+          </p>
+          <Link to="/login" className={BOTAO_MARCA}>
+            Entrar e sortear grátis
           </Link>
         </div>
       )}
+
       {col.logado && col.recentes.length > 0 && (
-        <div className="mt-4 border-t border-line pt-4">
+        <div className="border-t border-line pt-4">
           <p className="mb-2 text-[10px] font-bold tracking-widest text-ink-soft uppercase">Últimas figurinhas sorteadas</p>
           <ul className="flex flex-wrap gap-2">
             {col.recentes.map((r) => (
@@ -187,7 +271,7 @@ function PainelColecao({ albums }: { albums: AlbumCard[] }) {
   );
 }
 
-/** Álbum em destaque (o da semana), no formato do antigo: capa à direita com fade, degradê da marca e barra de progresso. */
+/** Álbum em destaque ("Novo álbum": o mais recente), no formato do antigo: capa à direita com fade, degradê da marca e barra de progresso. */
 function AlbumDestaque({ album }: { album: AlbumCard }) {
   const col = useColecao();
   const owned = col.logado ? Math.min(col.albuns[album.id] ?? 0, album.total) : 0;
@@ -209,7 +293,7 @@ function AlbumDestaque({ album }: { album: AlbumCard }) {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-md bg-gradient-brand px-2.5 py-1 text-[10px] font-bold tracking-widest uppercase">
             {almost ? <Flame className="size-3" aria-hidden /> : <Sparkles className="size-3" aria-hidden />}
-            {almost ? "Quase lá!" : "Álbum da semana"}
+            {almost ? "Quase lá!" : "Novo álbum"}
           </span>
           <h3 className="mt-3 line-clamp-2 font-display text-2xl leading-tight font-bold sm:text-3xl">{album.name}</h3>
           <p className="mt-2 text-xs text-ink-soft sm:text-sm">{!col.logado ? `${album.total} figurinhas` : complete ? `Álbum completo · ${album.total} figurinhas` : `Faltam ${missing} pra completar · ${owned}/${album.total}`}</p>
@@ -294,7 +378,8 @@ function ProximoPasso({ albums }: { albums: AlbumCard[] }) {
 }
 
 export default function Figurinhas({ loaderData }: Route.ComponentProps) {
-  const { albums, featured, chances, ranking } = loaderData;
+  const { albums, featured, semana, dia, chances, ranking } = loaderData;
+  const [albumSorteio, setAlbumSorteio] = useState<string | null>(null);
   const col = useColecao();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<Status>("todos");
@@ -329,15 +414,23 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
     <>
       <div className={`${PAGINA} flex flex-col gap-10`}>
         <header>
-          <Eyebrow icone={Sparkles}>Gacha de Figurinhas</Eyebrow>
+          <Eyebrow>Gacha de Figurinhas</Eyebrow>
           <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">
             Sorteie. Colecione. <span className="text-gradient-brand">Lendárias esperam.</span>
           </h1>
           <p className="mt-2 max-w-2xl text-ink-soft">Cada sorteio entrega uma figurinha aleatória e te recompensa com XP. Complete álbuns por anime para destravar recompensas exclusivas.</p>
         </header>
         <section aria-label="Sorteio e coleção" className="grid gap-6 lg:grid-cols-[360px_1fr]">
-          <LojaPacotes chances={chances} albums={albums} />
-          <PainelColecao albums={albums} />
+          <LojaPacotes chances={chances} albums={albums} albumId={albumSorteio} onAlbum={setAlbumSorteio} />
+          <PainelColecao
+            albums={albums}
+            semana={semana}
+            dia={dia}
+            onSortearAlbum={(id) => {
+              setAlbumSorteio(id);
+              document.getElementById("sortear")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          />
         </section>
 
         <RankingPoder linhas={ranking} />

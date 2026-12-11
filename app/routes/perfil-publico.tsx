@@ -9,7 +9,7 @@ import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { FaixaDono } from "~/components/perfil/FaixaDono";
 import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
 import { AlbunsResumo, BlogRecente, Colecao, SobreMim } from "~/components/perfil/SecoesPerfil";
-import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
+import { FigurinhaFavorita, VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
 import { perfilPublico } from "~/server/perfil/perfil.server";
@@ -99,6 +99,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
             </div>
             {(temFig || temBlog) && (
               <div className="space-y-6">
+                {temFig && <FigurinhaFavorita f={p.vitrine[0]} />}
                 {temFig && <AlbunsResumo figurinhas={p.figurinhas} vitrine={p.vitrine} dono={dono} verTudo={() => setAba("album")} />}
                 {temBlog && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
               </div>

@@ -48,6 +48,16 @@ export async function primeiroGratisDisponivel(userId: string): Promise<boolean>
   return Number(r?.n ?? 0) === 0;
 }
 
+/** Figurinha do dia (a mesma de `ofertaPacotes`), para a página pública de figurinhas. */
+export async function figurinhaDoDiaHoje(agora = new Date()) {
+  const ativas = await query<Figurinha & { slug: string | null }>("SELECT c.id, c.rarity, c.xp, c.album_id, c.name, COALESCE(c.thumb_url, c.image_url) AS thumb, a.slug FROM sticker_catalog c LEFT JOIN sticker_albums a ON a.id = c.album_id WHERE c.active = 1 AND c.rarity IN ('epico','lendario') AND c.image_url IS NOT NULL");
+  const diaId = figurinhaDoDia(ativas.map((f) => f.id), diaBrasilia(agora));
+  const dia = ativas.find((f) => f.id === diaId);
+  if (!dia) return null;
+  const cfg = await lerConfig();
+  return { id: dia.id, nome: dia.name, thumb: dia.thumb, rarity: dia.rarity, albumSlug: dia.slug, pct: cfg["sorteio.fig_dia_pct"] };
+}
+
 /** Tudo o que a loja de pacotes precisa (só leitura). */
 export async function ofertaPacotes(userId: string, albumId?: string | null, agora = new Date()) {
   const cfg = await lerConfig();

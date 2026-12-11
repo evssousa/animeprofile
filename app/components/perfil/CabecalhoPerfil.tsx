@@ -1,9 +1,8 @@
-// Cabeçalho do perfil (como no site antigo): capa com a figurinha favorita no canto, foto grande com o selo de nível e, em telas
+// Cabeçalho do perfil (como no site antigo): capa, foto grande com o selo de nível e, em telas
 // largas, nome e @ sobre a capa; bio e números logo abaixo.
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { Crown, Heart } from "lucide-react";
-import { Img } from "~/components/stickers";
+import { Crown } from "lucide-react";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { TituloPerfil } from "~/components/visual/TituloPerfil";
@@ -15,9 +14,8 @@ import { BotaoCompartilhar } from "./BotaoCompartilhar";
 const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
 const fmt = new Intl.NumberFormat("pt-BR");
 
-/** `figurinhas` e `blog`: false quando o sistema está fechado (some a figurinha favorita e o número correspondente). */
+/** `figurinhas` e `blog`: false quando o sistema está fechado (some o número correspondente; a figurinha favorita fica no cartão da Visão geral). */
 export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, figurinhas = true, blog = true, visual }: { p: PerfilPublico; totalPosts: number; visual?: VisualConta | null; acoesDono?: ReactNode; sobreCapa?: ReactNode; barraXp?: ReactNode; figurinhas?: boolean; blog?: boolean }) {
-  const destaque = figurinhas ? p.vitrine[0] : undefined;
   const numeros: { rotulo: string; valor: number; href?: string }[] = [
     { rotulo: "seguidores", valor: p.seguidores },
     { rotulo: "seguindo", valor: p.seguindo },
@@ -31,16 +29,6 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
       <div className={`relative h-40 overflow-hidden sm:h-48 ${p.capa ? "bg-sunken" : "bg-night bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklab,var(--brand)_35%,transparent),transparent)]"}`}>
         {p.capa && <img src={p.capa} alt="" className="size-full object-cover" />}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/30 to-transparent" aria-hidden />
-        {destaque && (
-          <div className="absolute top-3 right-3 hidden w-[92px] sm:block lg:right-5 lg:w-[108px]">
-            <div className="overflow-hidden rounded-xl border-2 border-white/30 shadow-[0_8px_24px_rgba(0,0,0,.55)]" title={destaque.nome}>
-              <Img src={destaque.thumb} name={destaque.nome} className="aspect-[3/4] w-full" />
-            </div>
-            <span className="absolute inset-x-1 -bottom-2 inline-flex items-center justify-center gap-1 rounded-full bg-black/85 px-1.5 py-1 text-[0.6rem] font-extrabold tracking-wide whitespace-nowrap text-white uppercase">
-              <Heart className="size-2.5 fill-brand text-brand" aria-hidden /> {destaque.fixada ? "Figurinha favorita" : "Em destaque"}
-            </span>
-          </div>
-        )}
         {sobreCapa}
       </div>
       <div className="relative -mt-14 flex flex-col items-center gap-3 px-4 pb-6 text-center sm:-mt-16 sm:px-6 lg:flex-row lg:items-start lg:gap-6 lg:px-8 lg:text-left">
