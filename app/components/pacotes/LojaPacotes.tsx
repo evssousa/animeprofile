@@ -1,7 +1,11 @@
 // Loja de pacotes em /figurinhas (só no navegador de quem está logado) e a barra de pacotes na página do álbum.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Coins, Gem, Gift, Loader2 } from "lucide-react";
+import { CheckCircle2, Coins, Gem, Gift, Repeat, Search, Sparkles, Wand2, X } from "lucide-react";
+import { BOTAO_MARCA, BotaoMarca, Esqueleto } from "~/components/base";
+import { RARITIES, RARITY_LABEL, type AlbumCard, type Rarity } from "~/lib/stickers";
+import { Img } from "~/components/stickers";
+import { useColecao } from "~/lib/use-colecao";
 import { abrirPacoteApi, usePacotes, type Oferta } from "~/lib/use-pacotes";
 import type { ResultadoPacote, TipoPacote } from "~/server/stickers/pacotes.server";
 import { ChancesDialog } from "./ChancesDialog";
@@ -11,29 +15,36 @@ const nf = new Intl.NumberFormat("pt-BR");
 
 type Escolha = { tipo: TipoPacote; albumId?: string | null; precoVisto: { ap?: number; rubis?: number } };
 
-/** Cuida de abrir (com `pedido` novo a cada tentativa), do erro e da revelação. */
+/** Cuida de abrir (com `pedido` novo a cada tentativa), do erro e da revelação. `abrirVarios` faz vários pacotes em fila e junta tudo numa revelação só. */
 function useAbrir(recarregar: () => void, setOferta: (o: Oferta) => void) {
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [resultado, setResultado] = useState<ResultadoPacote | null>(null);
-  const [ultima, setUltima] = useState<Escolha | null>(null);
-  async function abrir(e: Escolha) {
-    if (ocupado) return;
+  const [ultima, setUltima] = useState<Escolha[] | null>(null);
+  async function abrirVarios(lotes: Escolha[]) {
+    if (ocupado || !lotes.length) return;
     setOcupado(true);
     setErro(null);
-    setUltima(e);
-    const r = await abrirPacoteApi({ ...e, pedido: crypto.randomUUID() });
-    setOcupado(false);
-    if (r.ok) {
-      setResultado(r);
+    setUltima(lotes);
+    let junto = null as ResultadoPacote | null;
+    for (const e of lotes) {
+      const r = await abrirPacoteApi({ ...e, pedido: crypto.randomUUID() });
+      if (!r.ok) {
+        setErro(junto ? `${r.erro} (os pacotes anteriores já foram abertos)` : r.erro);
+        if (r.codigo === "preco_mudou") recarregar();
+        break;
+      }
       setOferta(r.oferta);
-    } else {
-      setErro(r.erro);
-      if (r.codigo === "preco_mudou") recarregar();
+      junto = junto
+        ? { ...junto, figurinhas: [...junto.figurinhas, ...r.figurinhas], dourado: junto.dourado || r.dourado, xp: junto.xp + r.xp, novas: junto.novas + r.novas, fragmentos: junto.fragmentos + r.fragmentos, custo: { ap: junto.custo.ap + r.custo.ap, rubis: junto.custo.rubis + r.custo.rubis, desconto: r.custo.desconto }, albumCompleto: junto.albumCompleto ?? r.albumCompleto }
+        : r;
     }
+    setOcupado(false);
+    if (junto) setResultado(junto);
   }
+  const abrir = (e: Escolha) => abrirVarios([e]);
   const fechar = () => setResultado(null);
-  return { ocupado, erro, resultado, fechar, abrir, outro: ultima ? () => { setResultado(null); void abrir(ultima); } : undefined };
+  return { ocupado, erro, resultado, fechar, abrir, abrirVarios, outro: ultima ? () => { setResultado(null); void abrirVarios(ultima); } : undefined };
 }
 
 function CartaoPreco({ titulo, sub, preco, moeda, saldo, riscado, etiqueta, onClick, ocupado }: { titulo: string; sub?: string; preco: number; moeda: "ap" | "rubis"; saldo: number; riscado?: number; etiqueta?: string; onClick: () => void; ocupado: boolean }) {
@@ -63,76 +74,393 @@ function CartaoPreco({ titulo, sub, preco, moeda, saldo, riscado, etiqueta, onCl
   );
 }
 
-export function LojaPacotes() {
-  const { oferta, fase, carregar, setOferta } = usePacotes();
+type ChancesPagina = { comum: number; raro: number; epico: number; lendario: number; dourado: number } | null;
+type Pacote = { tipo: TipoPacote; tam: number; custo: number };
+
+/** Maior quantidade que o saldo paga com estes pacotes (o maior primeiro), até o teto. */
+function planejar(n: number, pacotes: Pacote[]) {
+  const lotes: Pacote[] = [];
+  let custo = 0;
+  let resta = n;
+  for (const p of [...pacotes].sort((x, y) => y.tam - x.tam)) {
+    while (resta >= p.tam) {
+      lotes.push(p);
+      custo += p.custo;
+      resta -= p.tam;
+    }
+  }
+  return { lotes, custo };
+}
+function maximo(saldo: number, pacotes: Pacote[], teto = 200) {
+  let melhor = 0;
+  for (let n = 1; n <= teto; n++) if (planejar(n, pacotes).custo <= saldo) melhor = n;
+  return melhor;
+}
+
+/** "Quantas figurinhas sortear?": barra, número, atalhos, custo e o que sobra. */
+function EscolherQuantidade({ saldo, pacotes, albumId, onFechar, onConfirmar }: { saldo: number; pacotes: Pacote[]; albumId?: string; onFechar: () => void; onConfirmar: (l: Escolha[]) => void }) {
+  const max = useMemo(() => maximo(saldo, pacotes), [saldo, pacotes]);
+  const [n, setN] = useState(Math.min(10, max) || 1);
+  const plano = useMemo(() => planejar(n, pacotes), [n, pacotes]);
+  const atalhos = [10, 50, 100].filter((c) => c < max);
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Quantas figurinhas sortear?" className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" onClick={onFechar}>
+      <div className="w-full max-w-md rounded-2xl bg-surface p-5 text-ink" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold">Quantas figurinhas sortear?</h2>
+          <button type="button" onClick={onFechar} aria-label="Fechar" className="grid size-10 place-items-center rounded-full hover:bg-sunken">
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
+        <p className="mt-1 text-sm text-ink-soft">{max ? `Seu saldo paga até ${nf.format(max)} figurinhas de uma vez.` : "Saldo insuficiente para sortear agora."}</p>
+        {max > 0 && (
+          <div className="mt-4 space-y-4">
+            <div className="flex items-center gap-3">
+              <input type="range" min={1} max={max} value={n} onChange={(e) => setN(Number(e.target.value))} className="flex-1 accent-[var(--brand)]" aria-label="Quantidade de figurinhas" />
+              <input type="number" min={1} max={max} value={n} onChange={(e) => setN(Math.max(1, Math.min(max, Math.floor(Number(e.target.value) || 1))))} className="h-9 w-20 rounded-md border border-line bg-paper px-2 text-center text-sm font-bold" aria-label="Quantidade" />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {atalhos.map((c) => (
+                <button key={c} type="button" onClick={() => setN(c)} className="min-h-9 rounded-full border border-line px-3 py-1 text-xs font-semibold hover:border-brand/40">
+                  {nf.format(c)}
+                </button>
+              ))}
+              <button type="button" onClick={() => setN(max)} className="min-h-9 rounded-full border border-coin/50 bg-coin-soft px-3 py-1 text-xs font-semibold text-coin">
+                Máximo ({nf.format(max)})
+              </button>
+            </div>
+            <div className="rounded-xl border border-line bg-sunken/50 p-3 text-sm">
+              <p className="flex items-center justify-between">
+                <span className="text-ink-soft">Custo</span>
+                <span className="inline-flex items-center gap-1 font-bold text-coin">
+                  <Coins className="size-3.5" aria-hidden /> {nf.format(plano.custo)} AP
+                </span>
+              </p>
+              <p className="mt-1 flex items-center justify-between">
+                <span className="text-ink-soft">Sobra no saldo</span>
+                <span className="font-semibold">{nf.format(saldo - plano.custo)} AP</span>
+              </p>
+            </div>
+            <BotaoMarca quadrado className="w-full" onClick={() => onConfirmar(plano.lotes.map((p) => ({ tipo: p.tipo, albumId, precoVisto: { ap: p.custo } })))}>
+              <Wand2 className="size-4" aria-hidden /> Sortear {nf.format(n)} figurinhas
+            </BotaoMarca>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** "De onde sortear?": todos os álbuns ou um anime específico. */
+function EscolherAlbum({ albums, ativo, destaqueId, onEscolher, onFechar }: { albums: AlbumCard[]; ativo: string | null; destaqueId: string | null; onEscolher: (id: string | null) => void; onFechar: () => void }) {
+  const col = useColecao();
+  const [q, setQ] = useState("");
+  const lista = albums.filter((a) => a.total > 0 && a.name.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <div role="dialog" aria-modal="true" aria-label="De onde sortear?" className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" onClick={onFechar}>
+      <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-surface p-5 text-ink" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold">De onde sortear?</h2>
+          <button type="button" onClick={onFechar} aria-label="Fechar" className="grid size-10 place-items-center rounded-full hover:bg-sunken">
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
+        <p className="mt-1 text-sm text-ink-soft">Sorteie de todos os álbuns ou escolha um anime específico (mais caro, sem risco de sair de outro anime).</p>
+        <label className="relative mt-3 block">
+          <span className="sr-only">Buscar álbum</span>
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar álbum…" className="h-10 w-full rounded-md border border-line bg-paper/60 pr-3 pl-9 text-sm" />
+        </label>
+        <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
+          <button type="button" onClick={() => onEscolher(null)} className={`relative aspect-square overflow-hidden rounded-2xl border-2 transition ${ativo === null ? "border-brand shadow-glow" : "border-line hover:border-brand/40"}`}>
+            <span className="absolute inset-0 grid place-items-center bg-gradient-brand">
+              <Wand2 className="size-8" aria-hidden />
+            </span>
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-1.5 text-left text-[11px] leading-tight font-bold text-white">Todos os álbuns</span>
+            {ativo === null && <CheckCircle2 className="absolute top-1.5 right-1.5 size-4 text-white drop-shadow" aria-hidden />}
+          </button>
+          {lista.map((a) => {
+            const pct = col.logado && a.total ? Math.round(((col.albuns[a.id] ?? 0) / a.total) * 100) : null;
+            return (
+              <button key={a.id} type="button" onClick={() => onEscolher(a.id)} className={`group relative aspect-square overflow-hidden rounded-2xl border-2 bg-sunken transition ${ativo === a.id ? "border-brand shadow-glow" : "border-line hover:border-brand/40"}`}>
+                <Img src={a.coverUrl} name={a.name} className="absolute inset-0 size-full transition group-hover:scale-105 motion-reduce:transition-none" />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+                {a.id === destaqueId && (
+                  <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-0.5 rounded bg-gradient-brand px-1.5 py-0.5 text-[8px] font-bold tracking-wider uppercase">
+                    <Sparkles className="size-2.5" aria-hidden /> Promoção
+                  </span>
+                )}
+                <span className="absolute inset-x-0 bottom-0 p-1.5 text-left">
+                  <span className="line-clamp-1 block text-[11px] leading-tight font-bold text-white">{a.name}</span>
+                  {pct !== null && <span className="block text-[9px] text-white/70">{pct}%</span>}
+                </span>
+                {ativo === a.id && <CheckCircle2 className="absolute top-1.5 right-1.5 size-4 text-white drop-shadow" aria-hidden />}
+              </button>
+            );
+          })}
+          {lista.length === 0 && <p className="col-span-full py-8 text-center text-sm text-ink-soft">Nenhum álbum encontrado.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Cartão de sorteio no formato do antigo: ícone (ou a capa do álbum), "Trocar", abas AP/Rubis/Grátis, Pull x1 / x10 / Escolher, chances e Gold Pull. */
+export function LojaPacotes({ chances: chancesPagina = null, albums = [] }: { chances?: ChancesPagina; albums?: AlbumCard[] }) {
+  const [albumId, setAlbumId] = useState<string | null>(null);
+  const { oferta, fase, carregar, setOferta } = usePacotes(albumId ?? undefined);
   const a = useAbrir(carregar, setOferta);
   const [chances, setChances] = useState(false);
-  if (fase === "carregando")
+  const [trocar, setTrocar] = useState(false);
+  const [quantidade, setQuantidade] = useState(false);
+  const [aba, setAba] = useState<"ap" | "rubis" | "gratis">("ap");
+  const album = albumId ? albums.find((x) => x.id === albumId) ?? null : null;
+  const moldura = "relative isolate w-full overflow-hidden rounded-3xl border-2 border-brand/40 bg-surface p-6 shadow-glow";
+  const icone = album ? (
+    <>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-30 h-4/5" style={{ maskImage: "linear-gradient(to bottom, black 35%, transparent 95%)", WebkitMaskImage: "linear-gradient(to bottom, black 35%, transparent 95%)" }}>
+        <Img src={album.coverUrl} name={album.name} className="size-full object-cover object-top opacity-80" />
+      </div>
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-gradient-to-b from-brand/35 via-brand/10 to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-surface/60 to-surface" />
+      <div className="h-24" />
+    </>
+  ) : (
+    <div className={`mx-auto grid size-32 place-items-center rounded-3xl bg-gradient-brand shadow-glow ${a.ocupado ? "animate-spin motion-reduce:animate-none" : ""}`}>
+      <Wand2 className="size-16" aria-hidden />
+    </div>
+  );
+  const botaoTrocar = albums.length > 0 && fase === "pronto" && (
+    <button type="button" onClick={() => setTrocar(true)} className="absolute top-4 right-4 inline-flex min-h-8 items-center gap-1 rounded-full border border-line bg-paper/70 px-2.5 py-1.5 text-[10px] font-bold tracking-wider uppercase backdrop-blur transition hover:border-brand/40 hover:text-brand">
+      <Repeat className="size-3" aria-hidden /> Trocar
+    </button>
+  );
+  const c = oferta?.chances ?? (chancesPagina ? { comum: chancesPagina.comum, raro: chancesPagina.raro, epico: chancesPagina.epico, lendario: chancesPagina.lendario, douradoPct: chancesPagina.dourado } : null);
+  const rodape = c && (
+    <>
+      <div className="mt-4 grid grid-cols-4 gap-1 text-center text-[10px]">
+        {RARITIES.map((r) => (
+          <div key={r} className={`rounded-md py-1 ${RARITY_TEXTO[r]}`}>
+            <p className="font-bold">{c[r]}%</p>
+            <p className="text-[9px] tracking-wider uppercase opacity-80">{RARITY_LABEL[r]}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 rounded-md border border-coin/40 bg-coin-soft px-2 py-1.5 text-center">
+        <p className="text-[10px] font-bold tracking-widest text-coin uppercase">✨ Gold Pull · {String(c.douradoPct).replace(".", ",")}%</p>
+        <p className="text-[9px] leading-tight text-ink-soft">Chance de todas as figurinhas do pull virem Lendárias</p>
+      </div>
+    </>
+  );
+  if (fase === "carregando" && !oferta) return <Esqueleto className="h-[34rem]" />;
+  if (fase !== "pronto" || !oferta)
     return (
-      <div className="grid grid-cols-2 gap-3" aria-hidden>
-        <div className="h-24 animate-pulse rounded-2xl bg-sunken" />
-        <div className="h-24 animate-pulse rounded-2xl bg-sunken" />
-      </div>
-    );
-  if (fase !== "pronto" || !oferta) return null;
-  const { saldo } = oferta;
-  return (
-    <section aria-labelledby="loja-pacotes" className="rounded-[20px] border border-line bg-surface p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="loja-pacotes" className="text-[1.15rem] font-bold">
-          Abrir pacotes
+      <section aria-labelledby="loja-pacotes" className={moldura}>
+        {icone}
+        <h2 id="loja-pacotes" className="mt-4 text-center font-display text-lg font-bold">
+          Sortear Figurinha
         </h2>
-        <p className="flex gap-2 text-[0.85rem] font-bold tabular-nums">
-          <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-warn">
-            <Coins className="size-4" aria-hidden /> {nf.format(saldo.ap)}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-sunken px-2.5 py-1">
-            <Gem className="size-4" aria-hidden /> {nf.format(saldo.rubis)}
-          </span>
-        </p>
-      </div>
+        <p className="text-center text-xs text-ink-soft">{fase === "erro" ? "Não deu para carregar os pacotes agora. Recarregue a página." : "Entre na sua conta para sortear. O primeiro pacote de 10 figurinhas é por nossa conta."}</p>
+        {fase !== "erro" && (
+          <Link to="/login" className={`${BOTAO_MARCA} mt-4 w-full`}>
+            <Sparkles className="size-4" aria-hidden /> Entrar e sortear grátis
+          </Link>
+        )}
+        {rodape}
+      </section>
+    );
+  const { saldo } = oferta;
+  const doAlbum = !!albumId;
+  const sorteavel = !doAlbum || oferta.albumSorteavel !== false;
+  const d = oferta.desconto;
+  const pc = (t: TipoPacote) => oferta.ap[t as "ap1"];
+  const [p1, p3] = doAlbum ? ([pc("album1"), pc("album3")] as const) : ([pc("ap1"), pc("ap10")] as const);
+  const [t1, t3] = doAlbum ? (["album1", "album3"] as const) : (["ap1", "ap10"] as const);
+  const [n1, n3] = doAlbum ? [1, 3] : [1, 10];
+  const pacotes: Pacote[] = [{ tipo: t1, tam: n1, custo: p1 }, { tipo: t3, tam: n3, custo: p3 }];
+  const max = maximo(saldo.ap, pacotes);
+  const economia = Math.round((1 - p3 / (p1 * n3)) * 100);
+  const pull = (t: "ap1" | "ap10" | "album1" | "album3") => a.abrir({ tipo: t, albumId, precoVisto: { ap: oferta.ap[t] } });
+  const tab = (id: "ap" | "rubis" | "gratis", rotulo: string, Icone: typeof Coins, ponto = false) => (
+    <button type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`relative inline-flex min-h-8 items-center justify-center gap-1 rounded-md text-xs font-semibold ${aba === id ? "bg-paper text-ink shadow-card" : "text-ink-soft hover:text-ink"}`}>
+      <Icone className="size-3" aria-hidden /> {rotulo}
+      {ponto && <span className="absolute top-1 right-2 size-1.5 rounded-full bg-brand" aria-label="disponível" />}
+    </button>
+  );
+  const livre = !a.ocupado && sorteavel;
+  const casca = (ok: boolean) => (ok ? "border-brand/40 bg-surface hover:bg-brand/10" : "border-line bg-sunken text-ink-soft");
+  return (
+    <section aria-labelledby="loja-pacotes" className={moldura}>
+      {icone}
+      {botaoTrocar}
+      {doAlbum ? (
+        <>
+          <h2 id="loja-pacotes" className="truncate px-6 text-center font-display text-lg font-bold drop-shadow">
+            {album?.name ?? "Álbum"}
+          </h2>
+          <p className="text-center text-xs text-ink-soft">{album && col_texto(album)}</p>
+          {!sorteavel && <p className="mx-auto mt-2 max-w-xs rounded-lg border border-warn/40 bg-warn-soft px-3 py-1.5 text-center text-[11px] text-warn">Este álbum não tem figurinhas no sorteio agora. Escolha outro em “Trocar”.</p>}
+        </>
+      ) : (
+        <>
+          <h2 id="loja-pacotes" className="mt-4 text-center font-display text-lg font-bold">
+            Sortear Figurinha
+          </h2>
+          <p className="text-center text-xs text-ink-soft">Escolha sua moeda e sorteie</p>
+        </>
+      )}
       {a.erro && (
         <p role="alert" className="mt-3 rounded-xl border border-brand/40 bg-brand/10 px-3 py-2 text-[0.9rem]">
           {a.erro}
         </p>
       )}
-      {oferta.gratis ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-brand-soft p-4">
-          <Gift className="size-6 text-brand dark:text-glow" aria-hidden />
-          <p className="min-w-0 flex-1 font-semibold">Seu primeiro pacote é por nossa conta: 10 figurinhas.</p>
-          <button type="button" disabled={a.ocupado} onClick={() => a.abrir({ tipo: "gratis", precoVisto: {} })} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 font-bold text-brand-ink disabled:opacity-70">
-            {a.ocupado && <Loader2 className="size-4 animate-spin" aria-hidden />} Abrir grátis
-          </button>
-        </div>
-      ) : (
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <CartaoPreco titulo="1 figurinha" preco={oferta.ap.ap1} moeda="ap" saldo={saldo.ap} ocupado={a.ocupado} onClick={() => a.abrir({ tipo: "ap1", precoVisto: { ap: oferta.ap.ap1 } })} />
-          <CartaoPreco titulo="Pacote de 10" preco={oferta.ap.ap10} moeda="ap" saldo={saldo.ap} etiqueta={oferta.ap.ap1 * 10 > oferta.ap.ap10 ? `economize ${nf.format(oferta.ap.ap1 * 10 - oferta.ap.ap10)}` : undefined} ocupado={a.ocupado} onClick={() => a.abrir({ tipo: "ap10", precoVisto: { ap: oferta.ap.ap10 } })} />
+      <div role="tablist" aria-label="Moeda" className="mt-5 grid h-10 w-full grid-cols-3 gap-1 rounded-lg bg-sunken p-1">
+        {tab("ap", "AP", Coins)}
+        {tab("rubis", "Rubis", Gem)}
+        {tab("gratis", "Grátis", Gift, oferta.gratis)}
+      </div>
+      {aba === "ap" && (
+        <div className="mt-3 space-y-2">
+          {d > 0 && (
+            <p className="flex items-center justify-center gap-1 text-center text-[10px] font-bold tracking-wider text-coin uppercase">
+              <Sparkles className="size-3" aria-hidden /> Destaque da semana · -{d}% no AP
+            </p>
+          )}
+          <div className="grid grid-cols-3 gap-2">
+            <button type="button" disabled={!livre || saldo.ap < p1} onClick={() => pull(t1)} className={`flex flex-col items-center gap-1 rounded-xl border-2 py-3 text-sm font-bold transition disabled:cursor-not-allowed ${casca(livre && saldo.ap >= p1)}`}>
+              <span>{doAlbum ? "1x" : "Pull x1"}</span>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-coin">
+                <Coins className="size-3" aria-hidden /> {doAlbum && d > 0 && <span className="mr-0.5 line-through opacity-50">{nf.format(oferta.base.album1)}</span>}
+                {nf.format(p1)}
+              </span>
+            </button>
+            <button type="button" disabled={!livre || saldo.ap < p3} onClick={() => pull(t3)} className={`relative flex flex-col items-center gap-1 rounded-xl py-3 text-sm font-bold transition disabled:cursor-not-allowed ${livre && saldo.ap >= p3 ? "bg-gradient-brand shadow-glow hover:opacity-90" : "bg-sunken text-ink-soft"}`}>
+              {economia > 0 && <span className="absolute -top-2 -right-2 rounded bg-coin px-1.5 py-0.5 text-[9px] font-bold text-black uppercase">-{economia}%</span>}
+              <span>{doAlbum ? "3x" : "Pull x10"}</span>
+              <span className="inline-flex items-center gap-1 text-xs font-bold">
+                <Coins className="size-3" aria-hidden /> {doAlbum && d > 0 && <span className="mr-0.5 line-through opacity-50">{nf.format(oferta.base.album3)}</span>}
+                {nf.format(p3)}
+              </span>
+            </button>
+            <button type="button" disabled={!livre || max === 0} onClick={() => setQuantidade(true)} className={`flex flex-col items-center gap-1 rounded-xl border-2 py-3 text-sm font-bold transition disabled:cursor-not-allowed ${livre && max > 0 ? "border-coin/60 bg-coin-soft text-coin hover:bg-coin/20" : "border-line bg-sunken text-ink-soft"}`}>
+              <span>Escolher</span>
+              <span className="text-[10px] font-semibold">{max > 0 ? `até ${nf.format(max)}` : "—"}</span>
+            </button>
+          </div>
+          <p className="pt-1 text-center text-[10px] text-ink-soft">
+            Saldo: <span className="font-bold text-coin">{nf.format(saldo.ap)} AP</span>
+          </p>
+          {saldo.ap < p3 && (
+            <p className="text-center text-[11px] text-warn">
+              Faltam {nf.format(p3 - saldo.ap)} AP para o pacote de {n3}.{" "}
+              <Link to="/check-in" className="font-semibold underline">
+                Ganhe no check-in
+              </Link>
+            </p>
+          )}
         </div>
       )}
-      {oferta.destaque && (
-        <Link to={`/figurinhas/${oferta.destaque.slug}`} className="mt-3 flex items-center gap-3 rounded-xl bg-sunken p-2.5 hover:bg-line">
-          {oferta.destaque.capa && <img src={oferta.destaque.capa} alt="" className="h-[53px] w-10 rounded-md object-cover" />}
-          <span className="min-w-0 flex-1 text-[0.9rem]">
-            Destaque da semana: <b>{oferta.destaque.nome}</b>
+      {aba === "rubis" && (
+        <div className="mt-3 space-y-2">
+          {doAlbum ? (
+            <button type="button" disabled={!livre || saldo.rubis < oferta.rubis.rubi_album1} onClick={() => a.abrir({ tipo: "rubi_album1", albumId, precoVisto: { rubis: oferta.rubis.rubi_album1 } })} className={`flex w-full flex-col items-center gap-1 rounded-xl border-2 py-3 text-sm font-bold transition disabled:cursor-not-allowed ${livre && saldo.rubis >= oferta.rubis.rubi_album1 ? "border-ruby/50 bg-ruby-soft text-ruby hover:bg-ruby/20" : "border-line bg-sunken text-ink-soft"}`}>
+              <span>1x deste álbum</span>
+              <span className="text-[10px] font-semibold opacity-80">Garantia: Raro ou melhor</span>
+              <span className="inline-flex items-center gap-1 text-xs font-bold">
+                <Gem className="size-3" aria-hidden /> {oferta.rubis.rubi_album1} {oferta.rubis.rubi_album1 === 1 ? "Rubi" : "Rubis"}
+              </span>
+            </button>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <CartaoPreco titulo="5 figurinhas" sub="1 rara garantida" preco={oferta.rubis.rubi5_raro} moeda="rubis" saldo={saldo.rubis} ocupado={a.ocupado} onClick={() => a.abrir({ tipo: "rubi5_raro", precoVisto: { rubis: oferta.rubis.rubi5_raro } })} />
+              <CartaoPreco titulo="5 figurinhas" sub="1 épica garantida" preco={oferta.rubis.rubi5_epico} moeda="rubis" saldo={saldo.rubis} ocupado={a.ocupado} onClick={() => a.abrir({ tipo: "rubi5_epico", precoVisto: { rubis: oferta.rubis.rubi5_epico } })} />
+            </div>
+          )}
+          <p className="pt-1 text-center text-[10px] text-ink-soft">
+            Saldo: <span className="font-bold text-ruby">{nf.format(saldo.rubis)} Rubis</span>
+          </p>
+        </div>
+      )}
+      {aba === "gratis" && (
+        <div className="mt-3">
+          {oferta.gratis ? (
+            <div className="flex flex-col items-center gap-2 rounded-2xl bg-brand-soft p-4 text-center">
+              <Gift className="size-6 text-brand dark:text-glow" aria-hidden />
+              <p className="font-semibold">Seu primeiro pacote é por nossa conta: 10 figurinhas.</p>
+              <BotaoMarca carregando={a.ocupado} onClick={() => a.abrir({ tipo: "gratis", precoVisto: {} })} className="w-full">
+                Abrir grátis
+              </BotaoMarca>
+            </div>
+          ) : (
+            <div className="space-y-2 rounded-xl border border-dashed border-line bg-sunken/40 p-4 text-center">
+              <Gift className="mx-auto size-6 text-ink-soft" aria-hidden />
+              <p className="text-xs font-semibold">Pacote grátis já aberto</p>
+              <p className="text-[10px] leading-relaxed text-ink-soft">O primeiro pacote de 10 é por nossa conta. Para sortear mais, ganhe AP no check-in e nas missões.</p>
+            </div>
+          )}
+        </div>
+      )}
+      {!doAlbum && oferta.destaque && (
+        <Link to={`/figurinhas/${oferta.destaque.slug}`} className="mt-3 flex items-center gap-3 rounded-xl border border-coin/40 bg-coin-soft p-2.5 hover:bg-coin/20">
+          {oferta.destaque.capa && <img src={oferta.destaque.capa} alt="" className="h-14 w-11 rounded-md border-2 border-coin/60 object-cover" />}
+          <span className="min-w-0 flex-1 text-left">
+            <span className="block text-[9px] font-bold tracking-widest text-coin uppercase">Destaque da semana</span>
+            <span className="block truncate text-xs font-bold">{oferta.destaque.nome}</span>
           </span>
-          <span className="rounded-full bg-brand px-2.5 py-1 text-[0.8rem] font-bold text-brand-ink">−{oferta.destaque.desconto}%</span>
+          <span className="rounded-full bg-gradient-brand px-2.5 py-1 text-[0.8rem] font-bold">−{oferta.destaque.desconto}%</span>
         </Link>
       )}
-      <details className="mt-3">
-        <summary className="cursor-pointer text-[0.9rem] font-semibold">Com Rubis</summary>
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          <CartaoPreco titulo="5 figurinhas" sub="1 rara garantida" preco={oferta.rubis.rubi5_raro} moeda="rubis" saldo={saldo.rubis} ocupado={a.ocupado} onClick={() => a.abrir({ tipo: "rubi5_raro", precoVisto: { rubis: oferta.rubis.rubi5_raro } })} />
-          <CartaoPreco titulo="5 figurinhas" sub="1 épica garantida" preco={oferta.rubis.rubi5_epico} moeda="rubis" saldo={saldo.rubis} ocupado={a.ocupado} onClick={() => a.abrir({ tipo: "rubi5_epico", precoVisto: { rubis: oferta.rubis.rubi5_epico } })} />
+      {!doAlbum && oferta.figurinhaDoDia && (
+        <div className="mt-3 flex items-center gap-3 rounded-xl border border-coin/40 bg-coin-soft p-2.5">
+          {oferta.figurinhaDoDia.thumb && <img src={oferta.figurinhaDoDia.thumb} alt="" className="h-14 w-11 shrink-0 rounded-md border-2 border-coin/60 object-cover" />}
+          <div className="min-w-0 text-left">
+            <p className="text-[9px] font-bold tracking-widest text-coin uppercase">Figurinha do dia</p>
+            <p className="truncate text-xs font-bold">{oferta.figurinhaDoDia.nome ?? "—"}</p>
+            <p className="text-[10px] leading-tight text-ink-soft">Se sair uma {oferta.figurinhaDoDia.rarity === "lendario" ? "lendária" : "épica"}, {oferta.chances.figDiaPct}% de chance de ser ela hoje.</p>
+          </div>
         </div>
-      </details>
-      <button type="button" onClick={() => setChances(true)} className="mt-3 text-[0.85rem] font-semibold text-link hover:underline">
-        Chances
+      )}
+      {rodape}
+      <button type="button" onClick={() => setChances(true)} className="mt-3 w-full text-center text-[0.8rem] font-semibold text-link hover:underline">
+        Como funcionam as chances
       </button>
+      {a.ocupado && n3 > 0 && <p className="mt-2 animate-pulse text-center text-xs font-semibold text-brand motion-reduce:animate-none dark:text-glow">Sorteando…</p>}
       {chances && <ChancesDialog oferta={oferta} onClose={() => setChances(false)} />}
+      {trocar && (
+        <EscolherAlbum
+          albums={albums}
+          ativo={albumId}
+          destaqueId={oferta.destaque?.id ?? null}
+          onFechar={() => setTrocar(false)}
+          onEscolher={(id) => {
+            setAlbumId(id);
+            setAba("ap");
+            setTrocar(false);
+          }}
+        />
+      )}
+      {quantidade && (
+        <EscolherQuantidade
+          saldo={saldo.ap}
+          pacotes={pacotes}
+          albumId={albumId ?? undefined}
+          onFechar={() => setQuantidade(false)}
+          onConfirmar={(lotes) => {
+            setQuantidade(false);
+            void a.abrirVarios(lotes);
+          }}
+        />
+      )}
       {a.resultado && <RevelacaoPacote r={a.resultado} onFechar={a.fechar} onOutro={a.outro} />}
     </section>
   );
+}
+
+const RARITY_TEXTO: Record<Rarity, string> = { comum: "text-ink-soft", raro: "text-[#2fb68f] dark:text-[#63e6be]", epico: "text-[#8e6cf0] dark:text-[#b197fc]", lendario: "text-coin" };
+
+/** "12/50 coletadas · 24%" do álbum escolhido (só no navegador de quem está logado). */
+function col_texto(album: AlbumCard) {
+  return `${album.total} figurinhas`;
 }
 
 /** Na página do álbum: "Sortear deste álbum" (1 ou 3 com AP, 1 rara+ com Rubi), com o desconto do destaque riscado. */

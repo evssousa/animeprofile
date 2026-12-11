@@ -1,7 +1,7 @@
 // Figurinhas: cartão de álbum, barra de raridades e cartão de figurinha (silhueta ou aberta, com ampliação).
 import { useState } from "react";
 import { Link } from "react-router";
-import { Loader2, Pin, Star } from "lucide-react";
+import { Crown, Loader2, Pin, Sparkles, Star, X } from "lucide-react";
 import { evoluirApi, fixarApi } from "~/lib/use-pacotes";
 import { useColecao } from "~/lib/use-colecao";
 import { MOSTRAR_ABERTAS, RARITIES, RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard, type Rarity, type StickerData } from "~/lib/stickers";
@@ -19,59 +19,112 @@ export function Img({ src, name, className }: { src: string | null; name: string
   return <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} className={`${className} object-cover`} />;
 }
 
-export function RarityBar({ byRarity, total }: { byRarity: Record<Rarity, number>; total: number }) {
+export function RarityBar({ byRarity, total, claro = false }: { byRarity: Record<Rarity, number>; total: number; claro?: boolean }) {
   if (!total) return null;
   return (
-    <span className="flex h-1.5 w-full overflow-hidden rounded-full bg-white/10" aria-hidden>
+    <span className={`flex h-1.5 w-full overflow-hidden rounded-full ${claro ? "bg-sunken" : "bg-white/10"}`} aria-hidden>
       {RARITIES.map((r) => (byRarity[r] ? <span key={r} className={RARITY_BAR[r]} style={{ width: `${(byRarity[r] / total) * 100}%` }} /> : null))}
     </span>
   );
 }
 
-export function AlbumTile({ album }: { album: AlbumCard }) {
+/** Cartão de álbum no formato do antigo: capa quadrada, barra de progresso e "Faltam N". Visitante vê só o total. */
+export function AlbumTile({ album, featured = false }: { album: AlbumCard; featured?: boolean }) {
+  const col = useColecao();
+  const owned = col.logado ? Math.min(col.albuns[album.id] ?? 0, album.total) : 0;
+  const pct = album.total ? Math.round((owned / album.total) * 100) : 0;
+  const missing = album.total - owned;
+  const complete = col.logado && album.total > 0 && missing === 0;
+  const almost = col.logado && !complete && missing > 0 && missing <= 3;
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[18px] border border-line bg-night text-night-ink">
-      <Img src={album.coverUrl} name={album.name} className="aspect-[3/4] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
-      <div className="flex flex-col gap-2 bg-[linear-gradient(0deg,#0d0d0d,rgba(13,13,13,.85))] p-4">
-        <h3 className="text-[1rem] leading-snug font-bold">
-          <Link to={albumPath(album.slug)} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
+    <article className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-surface transition hover:border-brand/40 hover:shadow-glow ${complete ? "border-coin/50" : almost ? "border-brand/40" : "border-line"}`}>
+      <div className="relative aspect-square overflow-hidden bg-sunken">
+        <Img src={album.coverUrl} name={album.name} className="absolute inset-0 size-full transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
+        {complete ? (
+          <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded bg-coin px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-black uppercase">
+            <Crown className="size-2.5" aria-hidden /> 100%
+          </span>
+        ) : almost ? (
+          <span className="absolute top-2 right-2 rounded bg-brand px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-brand-ink uppercase">Quase lá!</span>
+        ) : featured ? (
+          <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded bg-gradient-brand px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase">
+            <Sparkles className="size-2.5" aria-hidden /> Destaque
+          </span>
+        ) : null}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-3">
+        <h3 className="font-display text-sm leading-tight font-bold">
+          <Link to={albumPath(album.slug)} className="line-clamp-1 after:absolute after:inset-0">
             {album.name}
           </Link>
         </h3>
-        <p className="text-[0.8rem] text-white/65">{album.total} {album.total === 1 ? "figurinha" : "figurinhas"}</p>
-        <RarityBar byRarity={album.byRarity} total={album.total} />
+        {col.logado ? (
+          <>
+            <div className="h-1 overflow-hidden rounded-full bg-sunken">
+              <div className="h-full bg-gradient-brand" style={{ width: `${pct}%` }} />
+            </div>
+            <div className="flex items-center justify-between text-[10px] text-ink-soft">
+              <span>{complete ? `${owned}/${album.total}` : `Faltam ${missing}`}</span>
+              <span className="font-semibold">{pct}%</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <RarityBar byRarity={album.byRarity} total={album.total} claro />
+            <p className="text-[10px] text-ink-soft">
+              {album.total} {album.total === 1 ? "figurinha" : "figurinhas"}
+            </p>
+          </>
+        )}
       </div>
     </article>
   );
 }
 
-/** Figurinha: em silhueta (blur + brilho baixo) enquanto não há contas; ao clicar abre o original só se MOSTRAR_ABERTAS. */
+/** Figurinha no formato do antigo: moldura por raridade, brilho (foil) nas raras para cima, número e nome sobre a arte. */
 export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen: (s: StickerData) => void }) {
-  const style = RARITY_STYLE[sticker.rarity];
   const col = useColecao();
   const tem = col.figurinhas[sticker.id] ?? 0;
   const hidden = !MOSTRAR_ABERTAS && tem === 0;
   const name = sticker.name ?? `Figurinha ${sticker.number}`;
+  const r = sticker.rarity;
+  const estrelas = col.detalhes[sticker.id]?.estrelas ?? 0;
+  const fixada = col.favoritas.includes(sticker.id);
+  const cls = `sticker-frame sticker-frame--${r} ${hidden || r === "comum" ? "" : `sticker-foil--${r}`} group relative flex aspect-[3/4] w-full flex-col text-left`;
   const inner = (
     <>
-      <span className="absolute top-2 left-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[0.7rem] font-bold text-white">#{sticker.number}</span>
-      {tem > 1 && <span className="absolute top-2 right-2 z-10 rounded-full bg-brand px-2 py-0.5 text-[0.7rem] font-bold text-brand-ink">×{tem}</span>}
-      <Img src={sticker.thumbUrl} name={name} className={`aspect-[3/4] w-full ${hidden ? "scale-110 blur-[6px] brightness-[.15] grayscale" : ""}`} />
-      {hidden && <span className="absolute inset-0 grid place-items-center text-4xl font-extrabold text-white/50" aria-hidden>?</span>}
-      {!sticker.active && !hidden && <span className="absolute inset-x-0 bottom-[3.4rem] bg-black/70 py-1 text-center text-[0.7rem] font-bold text-white">Não sai mais no sorteio</span>}
-      <span className="flex flex-col gap-0.5 bg-[#0d0d0d] p-2.5 text-left">
-        <span className="line-clamp-1 text-[0.85rem] font-bold text-white">{hidden ? "Figurinha oculta" : name}</span>
-        <span className={`text-[0.75rem] font-bold ${style.text}`}>{RARITY_LABEL[sticker.rarity]}</span>
+      <span className={`absolute top-1.5 left-1.5 z-[3] inline-flex items-center gap-0.5 rounded border bg-paper/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase backdrop-blur ${r === "lendario" ? "border-coin/60 text-coin" : r === "epico" ? "border-[#b197fc]/60 text-[#b197fc]" : r === "raro" ? "border-[#63e6be]/60 text-[#2fb68f] dark:text-[#63e6be]" : "border-line text-ink-soft"}`}>
+        {r === "lendario" ? <Crown className="size-2.5" aria-hidden /> : r === "epico" ? <Sparkles className="size-2.5" aria-hidden /> : r === "raro" ? <Star className="size-2.5" aria-hidden /> : null}
+        {RARITY_LABEL[r][0]}
+      </span>
+      <span className="absolute top-1.5 right-1.5 z-[3] rounded border border-line bg-paper/85 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-ink-soft">#{String(sticker.number).padStart(2, "0")}</span>
+      {!hidden && estrelas > 0 && (
+        <span className="absolute top-9 left-1.5 z-[4] inline-flex flex-col items-center gap-0.5 rounded border border-coin/40 bg-paper/80 px-1 py-1" aria-label={`${estrelas} de 5 estrelas`}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <Star key={i} className={`size-3 ${i < estrelas ? "fill-coin text-coin" : "text-ink-soft/40"}`} aria-hidden />
+          ))}
+        </span>
+      )}
+      {tem > 1 && <span className="absolute bottom-1.5 left-1.5 z-[4] rounded border border-line bg-paper/85 px-1.5 py-0.5 text-[10px] font-bold">x{tem}</span>}
+      {fixada && !hidden && <span className="absolute right-1.5 bottom-1.5 z-[5] grid size-5 place-items-center rounded-full bg-brand text-brand-ink shadow" aria-label="Fixada no perfil"><Pin className="size-3" aria-hidden /></span>}
+      <span className="relative block w-full flex-1 overflow-hidden">
+        <Img src={sticker.thumbUrl} name={name} className={`absolute inset-0 size-full ${hidden ? "scale-110 blur-md brightness-[.35] grayscale" : ""}`} />
+        {hidden && <span className="absolute inset-0 grid place-items-center text-2xl font-bold text-white/80 drop-shadow" aria-hidden>?</span>}
+        {!hidden && <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />}
+      </span>
+      {!sticker.active && !hidden && <span className="absolute inset-x-1.5 bottom-9 z-[6] rounded bg-black/80 px-1 py-0.5 text-center text-[9px] leading-tight font-bold text-white uppercase">Não sai mais no sorteio</span>}
+      <span className="absolute inset-x-0 bottom-0 z-[4] p-2 text-left">
+        <span className="line-clamp-2 block text-xs leading-tight font-semibold text-white drop-shadow-sm">{hidden ? "—" : name}</span>
+        {!hidden && <span className="block text-[9px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}</span>}
       </span>
     </>
   );
-  const cls = `relative flex flex-col overflow-hidden rounded-[14px] border-2 bg-[#0d0d0d] ${style.border} ${style.glow}`;
   return hidden ? (
-    <div className={cls} title={col.logado ? "Você ainda não tem esta figurinha" : "Entre para colecionar"}>
+    <div className={`${cls} opacity-90`} title={col.logado ? "Você ainda não tem esta figurinha" : "Entre para colecionar"}>
       {inner}
     </div>
   ) : (
-    <button type="button" onClick={() => onOpen(sticker)} className={`${cls} hover:brightness-110`} aria-label={`Ampliar ${name}`}>
+    <button type="button" onClick={() => onOpen(sticker)} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-glow motion-reduce:transition-none`} aria-label={`Ampliar ${name}`} title={`${name} · ${RARITY_LABEL[r]}`}>
       {inner}
     </button>
   );
@@ -102,21 +155,25 @@ export function StickerDialog({ sticker, onClose }: { sticker: StickerData | nul
     setOcupado(false);
     setMsg(r.ok ? (fixada ? "Tirada da vitrine." : "Fixada na vitrine do seu perfil!") : r.erro);
   }
+  const r = sticker.rarity;
   return (
-    <div role="dialog" aria-modal="true" aria-label={sticker.name ?? "Figurinha"} className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4" onClick={onClose}>
-      <div className="max-h-full max-w-md overflow-auto rounded-2xl bg-night p-3 text-night-ink" onClick={(e) => e.stopPropagation()}>
-        {sticker.imageUrl && <img src={sticker.imageUrl} alt={sticker.name ?? ""} className="max-h-[65vh] w-full rounded-xl object-contain" />}
-        <div className="flex items-center justify-between gap-3 p-3">
-          <span>
-            <span className="block font-bold">{sticker.name}</span>
-            <span className={`text-[0.85rem] font-bold ${RARITY_STYLE[sticker.rarity].text}`}>{RARITY_LABEL[sticker.rarity]}</span>
-          </span>
-          <button type="button" onClick={onClose} className="rounded-[9px] bg-white/12 px-4 py-2 font-semibold hover:bg-white/20" autoFocus>
-            Fechar
-          </button>
+    <div role="dialog" aria-modal="true" aria-label={sticker.name ?? "Figurinha"} className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/95 p-4 backdrop-blur-md" onClick={onClose}>
+      <div className="my-auto w-full max-w-sm text-night-ink" onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={onClose} autoFocus aria-label="Fechar" className="fixed top-4 right-4 grid size-10 place-items-center rounded-full bg-white/10 hover:bg-white/20">
+          <X className="size-5" aria-hidden />
+        </button>
+        <div className={`sticker-frame sticker-frame--${r} ${r === "comum" ? "" : `sticker-foil--${r}`} relative mx-auto aspect-[3/4] w-full max-w-[min(24rem,calc((100dvh-16rem)*0.75))]`}>
+          <Img src={sticker.imageUrl ?? sticker.thumbUrl} name={sticker.name ?? "?"} className="absolute inset-0 size-full" />
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+          <span className="absolute top-2 left-2 z-[3] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase">{RARITY_LABEL[r][0]}</span>
+          <span className="absolute top-2 right-2 z-[3] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[10px] font-bold tracking-wider">#{String(sticker.number).padStart(2, "0")}</span>
+        </div>
+        <div className="mt-4 space-y-1 text-center">
+          <p className="font-display text-xl font-bold">{sticker.name ?? `Figurinha ${sticker.number}`}</p>
+          <p className={`text-xs font-bold tracking-widest uppercase ${RARITY_STYLE[r].text}`}>{RARITY_LABEL[r]}</p>
         </div>
         {tem > 0 && (
-          <div className="border-t border-white/10 p-3 text-[0.9rem]">
+          <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 text-[0.9rem]">
             <p className="flex items-center gap-2">
               <span className="font-bold">Você tem ×{tem}</span>
               <span className="flex" aria-label={`${det.estrelas} de 5 estrelas`}>

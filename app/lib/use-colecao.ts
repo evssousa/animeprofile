@@ -3,10 +3,11 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 export type Detalhe = { estrelas: number; fragmentos: number };
-export type Colecao = { carregada: boolean; logado: boolean; figurinhas: Record<string, number>; detalhes: Record<string, Detalhe>; evolucao: number[]; favoritas: string[] };
+export type Recente = { id: string; name: string | null; rarity: "comum" | "raro" | "epico" | "lendario"; thumb: string | null };
+export type Colecao = { carregada: boolean; logado: boolean; figurinhas: Record<string, number>; detalhes: Record<string, Detalhe>; evolucao: number[]; favoritas: string[]; albuns: Record<string, number>; recentes: Recente[]; poder: number };
 
 const CUSTOS = [3, 10, 25, 50, 100];
-const VAZIA: Colecao = { carregada: false, logado: false, figurinhas: {}, detalhes: {}, evolucao: CUSTOS, favoritas: [] };
+const VAZIA: Colecao = { carregada: false, logado: false, figurinhas: {}, detalhes: {}, evolucao: CUSTOS, favoritas: [], albuns: {}, recentes: [], poder: 0 };
 let estado = VAZIA;
 let iniciou = false;
 const ouvintes = new Set<() => void>();
@@ -17,14 +18,14 @@ const publicar = (e: Colecao) => {
 
 function consultar() {
   if (iniciou || typeof document === "undefined") return;
-  if (!document.documentElement.dataset.logado) return publicar({ carregada: true, logado: false, figurinhas: {}, detalhes: {}, evolucao: CUSTOS, favoritas: [] });
+  if (!document.documentElement.dataset.logado) return publicar({ carregada: true, logado: false, figurinhas: {}, detalhes: {}, evolucao: CUSTOS, favoritas: [], albuns: {}, recentes: [], poder: 0 });
   iniciou = true;
   fetch("/api/eu/colecao", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-    .then((j: { logado: boolean; figurinhas: Record<string, number>; detalhes?: Record<string, Detalhe>; evolucao?: number[]; favoritas?: string[] }) => publicar({ carregada: true, logado: j.logado, figurinhas: j.figurinhas ?? {}, detalhes: j.detalhes ?? {}, evolucao: j.evolucao ?? CUSTOS, favoritas: j.favoritas ?? [] }))
+    .then((j: { logado: boolean; figurinhas: Record<string, number>; detalhes?: Record<string, Detalhe>; evolucao?: number[]; favoritas?: string[]; albuns?: Record<string, number>; recentes?: Recente[]; poder?: number }) => publicar({ carregada: true, logado: j.logado, figurinhas: j.figurinhas ?? {}, detalhes: j.detalhes ?? {}, evolucao: j.evolucao ?? CUSTOS, favoritas: j.favoritas ?? [], albuns: j.albuns ?? {}, recentes: j.recentes ?? [], poder: j.poder ?? 0 }))
     .catch(() => {
       iniciou = false;
-      publicar({ carregada: true, logado: false, figurinhas: {}, detalhes: {}, evolucao: CUSTOS, favoritas: [] });
+      publicar({ carregada: true, logado: false, figurinhas: {}, detalhes: {}, evolucao: CUSTOS, favoritas: [], albuns: {}, recentes: [], poder: 0 });
     });
 }
 
@@ -34,7 +35,7 @@ export function recarregarColecao() {
   iniciou = true;
   fetch("/api/eu/colecao", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-    .then((j: { logado: boolean; figurinhas: Record<string, number>; detalhes?: Record<string, Detalhe>; evolucao?: number[]; favoritas?: string[] }) => publicar({ carregada: true, logado: j.logado, figurinhas: j.figurinhas ?? {}, detalhes: j.detalhes ?? {}, evolucao: j.evolucao ?? CUSTOS, favoritas: j.favoritas ?? [] }))
+    .then((j: { logado: boolean; figurinhas: Record<string, number>; detalhes?: Record<string, Detalhe>; evolucao?: number[]; favoritas?: string[]; albuns?: Record<string, number>; recentes?: Recente[]; poder?: number }) => publicar({ carregada: true, logado: j.logado, figurinhas: j.figurinhas ?? {}, detalhes: j.detalhes ?? {}, evolucao: j.evolucao ?? CUSTOS, favoritas: j.favoritas ?? [], albuns: j.albuns ?? {}, recentes: j.recentes ?? [], poder: j.poder ?? 0 }))
     .catch(() => {});
 }
 

@@ -254,3 +254,27 @@ export async function importStickers(s: OldStickerSnapshot) {
   });
   return { albuns: albums.length, figurinhas: stickers.length, semImagem: stickers.filter((x) => !x.image_url).length, pulados: skipped.slice(0, 10), foraDoAntigo: foraDoAntigo.slice(0, 20) };
 }
+
+// ------------------------------------------------------------------------------------- poder da coleção
+
+/** Poder de uma figurinha única (regra do site antigo, `sticker_power_value`): raridade × 2^(estrelas−1); sem estrela vale ×1. Usa `c.rarity` e `us.stars`. */
+export const PODER_SQL = "(CASE c.rarity WHEN 'comum' THEN 10 WHEN 'raro' THEN 50 WHEN 'epico' THEN 250 WHEN 'lendario' THEN 1000 ELSE 0 END) * (CASE us.stars WHEN 2 THEN 2 WHEN 3 THEN 4 WHEN 4 THEN 8 WHEN 5 THEN 16 ELSE 1 END)";
+
+export type LinhaRanking = { username: string; nome: string; avatar: string | null; poder: number };
+
+/** Ranking de Poder da Coleção (público, como no antigo): só perfis com @ e sem banimento em vigor. */
+export async function rankingPoder(limite = 5): Promise<LinhaRanking[]> {
+  if (!hasDatabase()) return [];
+  const rows = await query<{ username: string; display_name: string | null; avatar_url: string | null; poder: number }>(
+    `SELECT p.username, p.display_name, p.avatar_url, SUM(${PODER_SQL}) AS poder
+       FROM user_stickers us
+       JOIN sticker_catalog c ON c.id = us.sticker_id
+       JOIN profiles p ON p.id = us.user_id
+      WHERE us.count > 0 AND p.username IS NOT NULL AND (p.banned_until IS NULL OR p.banned_until < UTC_TIMESTAMP(3))
+      GROUP BY us.user_id, p.username, p.display_name, p.avatar_url
+      ORDER BY poder DESC
+      LIMIT ?`,
+    [Math.max(1, Math.min(limite, 20))],
+  );
+  return rows.map((r) => ({ username: r.username, nome: r.display_name || r.username, avatar: r.avatar_url, poder: Number(r.poder) }));
+}

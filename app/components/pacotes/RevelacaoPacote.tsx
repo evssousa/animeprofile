@@ -1,103 +1,212 @@
-// Revelação do pacote: figurinha por figurinha (toque vira), "Pular" vai ao resumo. Tela cheia; Esc fecha só no resumo.
-import { useEffect, useRef, useState } from "react";
+// Revelação do pacote no formato do antigo: pilha de figurinhas em que cada toque descarta a de cima, fundo e brilho
+// seguem a raridade da figurinha do topo, "Pular tudo" e um resumo no fim. Tela cheia; Esc fecha.
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router";
-import { Crown, Sparkles } from "lucide-react";
-import { RARITIES, RARITY_LABEL, RARITY_STYLE } from "~/lib/stickers";
-import type { ResultadoPacote } from "~/server/stickers/pacotes.server";
+import { ChevronRight, Crown, Sparkles, X, Zap } from "lucide-react";
+import { RARITIES, RARITY_LABEL, type Rarity } from "~/lib/stickers";
+import type { ResultadoPacote, Sorteada } from "~/server/stickers/pacotes.server";
 
 const nf = new Intl.NumberFormat("pt-BR");
+const GRUPAR_A_PARTIR_DE = 30;
+
+const FUNDO: Record<Rarity, string> = {
+  lendario: "from-yellow-500/30 via-amber-600/10 to-black/90",
+  epico: "from-fuchsia-600/25 via-purple-700/10 to-black/90",
+  raro: "from-sky-500/20 via-indigo-700/10 to-black/90",
+  comum: "from-slate-700/20 via-slate-900/40 to-black/90",
+};
+const BRILHO: Record<Rarity, string> = {
+  lendario: "shadow-[0_0_80px_18px_rgba(250,204,21,0.65)]",
+  epico: "shadow-[0_0_45px_10px_rgba(217,70,239,0.45)]",
+  raro: "shadow-[0_0_30px_6px_rgba(56,189,248,0.35)]",
+  comum: "",
+};
+
+/** A figurinha em si (moldura de raridade, brilho, nome embaixo). Ocupa o espaço do pai. */
+function Arte({ f, mostrarNome = true }: { f: Sorteada; mostrarNome?: boolean }) {
+  const r = f.rarity as Rarity;
+  return (
+    <span className={`sticker-frame sticker-frame--${r} ${r === "comum" ? "" : `sticker-foil--${r}`} absolute inset-0 block`}>
+      {f.thumb ? <img src={f.thumb} alt="" className="absolute inset-0 size-full object-cover" /> : <span className="absolute inset-0 grid place-items-center bg-[#181818] text-5xl font-extrabold text-white/50">?</span>}
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+      <span className="absolute top-1.5 left-1.5 z-[3] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-white uppercase">{RARITY_LABEL[r][0]}</span>
+      {mostrarNome && (
+        <span className="absolute inset-x-0 bottom-0 z-[4] p-2 text-left">
+          <span className="line-clamp-2 block text-xs leading-tight font-semibold text-white drop-shadow-sm">{f.name ?? "Figurinha"}</span>
+          <span className="block text-[9px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}</span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Novo({ grande = false }: { grande?: boolean }) {
+  return grande ? (
+    <span className="absolute top-2 left-2 z-20 inline-flex">
+      <span aria-hidden className="absolute inset-0 -m-1 animate-pulse rounded-md bg-emerald-400/70 blur-md motion-reduce:animate-none" />
+      <span className="relative inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-500 px-2 py-0.5 text-[10px] font-extrabold tracking-widest text-emerald-950 uppercase shadow-[0_0_18px_rgba(16,185,129,0.85)] ring-1 ring-white/60">
+        <Sparkles className="size-3" aria-hidden /> Novo
+      </span>
+    </span>
+  ) : (
+    <span className="absolute top-1 left-1 z-10 rounded-md bg-gradient-to-r from-emerald-400 to-teal-500 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider text-emerald-950 uppercase shadow ring-1 ring-white/40">Novo</span>
+  );
+}
 
 export function RevelacaoPacote({ r, onFechar, onOutro }: { r: ResultadoPacote; onFechar: () => void; onOutro?: () => void }) {
-  const [i, setI] = useState(0);
-  const [virada, setVirada] = useState(false);
-  const [resumo, setResumo] = useState(r.figurinhas.length === 0);
-  const botao = useRef<HTMLButtonElement>(null);
-  useEffect(() => botao.current?.focus(), [i, resumo]);
+  const lista = r.figurinhas;
+  const [indice, setIndice] = useState(0);
+  const [descarte, setDescarte] = useState<"left" | "right" | null>(null);
+  const fim = indice >= lista.length;
+
+  function proxima() {
+    if (descarte || fim) return;
+    setDescarte(indice >= lista.length - 1 || Math.random() > 0.5 ? "right" : "left");
+    window.setTimeout(() => {
+      setIndice((i) => i + 1);
+      setDescarte(null);
+    }, 420);
+  }
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => e.key === "Escape" && resumo && onFechar();
-    document.addEventListener("keydown", tecla);
-    return () => document.removeEventListener("keydown", tecla);
-  }, [resumo, onFechar]);
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onFechar();
+      else if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+        if (fim) return;
+        e.preventDefault();
+        proxima();
+      }
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  });
+  useEffect(() => {
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = antes;
+    };
+  }, []);
 
-  const f = r.figurinhas[i];
-  const borda = r.dourado ? "border-[#f2c14e]" : "border-transparent";
-  function avancar() {
-    if (!virada) return setVirada(true);
-    if (i + 1 >= r.figurinhas.length) return setResumo(true);
-    setI(i + 1);
-    setVirada(false);
-  }
+  const resumo = useMemo(() => {
+    if (lista.length <= GRUPAR_A_PARTIR_DE) return lista.map((f) => ({ f, n: 1, novo: f.novo }));
+    const m = new Map<string, { f: Sorteada; n: number; novo: boolean }>();
+    for (const f of lista) {
+      const c = m.get(f.id);
+      if (c) {
+        c.n++;
+        c.novo = c.novo || f.novo;
+      } else m.set(f.id, { f, n: 1, novo: f.novo });
+    }
+    return [...m.values()].sort((a, b) => RARITIES.indexOf(b.f.rarity as Rarity) - RARITIES.indexOf(a.f.rarity as Rarity) || Number(b.novo) - Number(a.novo));
+  }, [lista]);
 
-  if (!resumo && f) {
-    const st = RARITY_STYLE[f.rarity];
-    return (
-      <div role="dialog" aria-modal="true" aria-label="Abrindo pacote" className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 border-4 bg-night/95 p-4 text-night-ink ${borda}`}>
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-          <span className="font-bold tabular-nums">
-            {i + 1}/{r.figurinhas.length}
-          </span>
-          <button type="button" onClick={() => setResumo(true)} className="h-10 rounded-full px-4 font-semibold text-white/80 hover:bg-white/10">
-            Pular
-          </button>
+  if (typeof document === "undefined") return null;
+  const restantes = lista.slice(indice);
+  const topo = restantes[0];
+  const humor: Rarity = (topo?.rarity as Rarity) ?? "comum";
+  const raios = humor === "lendario" && !descarte && !fim;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Resultado do pacote">
+      <div className={`absolute inset-0 bg-gradient-to-b ${FUNDO[r.dourado && !fim ? "lendario" : humor]} backdrop-blur-md transition-colors duration-500`} onClick={fim ? onFechar : undefined} />
+      {raios && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/2 left-1/2 h-[180vmax] w-[180vmax] -translate-x-1/2 -translate-y-1/2 animate-[spin_24s_linear_infinite] opacity-50 motion-reduce:animate-none" style={{ backgroundImage: "repeating-conic-gradient(from 0deg, rgba(255,215,0,0.45) 0deg 5deg, transparent 5deg 16deg)", maskImage: "radial-gradient(circle, black 0%, transparent 60%)", WebkitMaskImage: "radial-gradient(circle, black 0%, transparent 60%)" }} />
+          <div className="absolute top-1/2 left-1/2 size-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(253,224,71,0.55) 0%, rgba(250,204,21,0.25) 35%, transparent 70%)" }} />
         </div>
-        {r.dourado && i === 0 && !virada && <p className="font-bold text-[#f2c14e]">Pacote dourado!</p>}
-        <button ref={botao} type="button" onClick={avancar} aria-label={virada ? (i + 1 >= r.figurinhas.length ? "Ver resumo" : "Próxima figurinha") : "Virar figurinha"} className="[perspective:900px] focus-visible:outline-offset-8">
-          <span className={`relative block h-[293px] w-[220px] transition-transform duration-[420ms] [transform-style:preserve-3d] motion-reduce:transition-none ${virada ? "[transform:rotateY(180deg)]" : ""}`}>
-            <span className="absolute inset-0 grid place-items-center rounded-2xl border-2 border-white/15 bg-[#181818] text-[0.8rem] font-bold tracking-[0.2em] text-white/50 uppercase [backface-visibility:hidden]">Anime Profile</span>
-            <span className={`absolute inset-0 overflow-hidden rounded-2xl border-2 bg-[#0d0d0d] [backface-visibility:hidden] [transform:rotateY(180deg)] ${st.border} ${st.glow}`}>
-              {f.thumb ? <img src={f.thumb} alt={f.name ?? "Figurinha"} className="size-full object-cover" /> : <span className="grid size-full place-items-center text-5xl font-extrabold text-white/50">?</span>}
-              <span className="absolute inset-x-0 bottom-0 bg-black/70 p-2 text-center">
-                <span className="block text-[0.85rem] font-bold">{f.name ?? "Figurinha"}</span>
-                <span className={`text-[0.75rem] font-bold ${st.text}`}>{RARITY_LABEL[f.rarity]}</span>
-              </span>
-            </span>
-          </span>
-        </button>
-        <p className="h-6 text-[0.9rem]" aria-live="polite">
-          {virada ? f.novo ? <span className="rounded-full bg-ok px-3 py-1 font-bold text-white">NOVA</span> : <span className="rounded-full bg-white/10 px-3 py-1 font-bold">+1 fragmento</span> : <span className="text-white/60">Toque para virar</span>}
-        </p>
-      </div>
-    );
-  }
+      )}
 
-  const ordenadas = [...r.figurinhas].sort((a, b) => Number(b.novo) - Number(a.novo) || RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity));
-  return (
-    <div role="dialog" aria-modal="true" aria-label="Resumo do pacote" className={`fixed inset-0 z-50 overflow-y-auto border-4 bg-night/95 p-4 text-night-ink ${borda}`}>
-      <div className="mx-auto flex min-h-full max-w-md flex-col justify-center gap-4 py-6">
-        <h2 className="flex items-center gap-2 text-[1.3rem] font-extrabold">
-          {r.dourado ? <Crown className="size-6 text-[#f2c14e]" aria-hidden /> : <Sparkles className="size-6 text-glow" aria-hidden />} {r.dourado ? "Pacote dourado!" : "Seu pacote"}
-        </h2>
-        <ul className="grid grid-cols-5 gap-2">
-          {ordenadas.map((f, k) => (
-            <li key={k} className={`relative overflow-hidden rounded-lg border-2 bg-[#0d0d0d] ${RARITY_STYLE[f.rarity].border}`} title={`${f.name ?? "Figurinha"} · ${RARITY_LABEL[f.rarity]}`}>
-              {f.thumb ? <img src={f.thumb} alt={f.name ?? ""} className="aspect-[3/4] w-full object-cover" /> : <span className="grid aspect-[3/4] place-items-center text-white/50">?</span>}
-              {f.novo && <span className="absolute top-0 left-0 rounded-br bg-ok px-1 text-[0.55rem] font-bold text-white">NOVA</span>}
-            </li>
-          ))}
-        </ul>
-        <p className="font-bold text-info">+{nf.format(r.xp)} XP</p>
-        <p className="text-[0.9rem] text-white/80">
-          {r.novas} {r.novas === 1 ? "nova" : "novas"} · {r.fragmentos} {r.fragmentos === 1 ? "repetida" : "repetidas"} (+{r.fragmentos} {r.fragmentos === 1 ? "fragmento" : "fragmentos"})
-        </p>
-        {r.albumCompleto && (
-          <p className="rounded-xl bg-warn-soft px-3 py-2 text-[0.9rem] font-bold text-warn">
-            Álbum “{r.albumCompleto.nome}” completo! +{nf.format(r.albumCompleto.coins)} AP Coins · +{nf.format(r.albumCompleto.xp)} XP
-          </p>
-        )}
-        <div className="mt-2 flex gap-3">
-          {onOutro && (
-            <button ref={botao} type="button" onClick={onOutro} className="h-12 flex-1 rounded-full bg-brand font-bold text-brand-ink">
-              Abrir outro
+      <div className="absolute inset-x-0 top-4 z-10 flex items-center justify-between px-4">
+        <div className="text-white/90">
+          <p className="text-[11px] tracking-[0.22em] uppercase opacity-70">{r.dourado ? "Pacote dourado!" : "Resultado do pacote"}</p>
+          <p className="font-display text-lg font-bold">{fim ? `${lista.length} ${lista.length === 1 ? "figurinha obtida" : "figurinhas obtidas"}` : `${Math.min(indice + 1, lista.length)} / ${lista.length}`}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {!fim && lista.length > 1 && (
+            <button type="button" onClick={() => setIndice(lista.length)} className="min-h-9 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/80 backdrop-blur hover:border-white/50 hover:text-white">
+              Pular tudo
             </button>
           )}
-          <button type="button" onClick={onFechar} className="h-12 flex-1 rounded-full bg-white/12 font-bold hover:bg-white/20">
-            Fechar
+          <button type="button" onClick={onFechar} aria-label="Fechar" className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
+            <X className="size-5" aria-hidden />
           </button>
         </div>
-        <Link to="/notificacoes" className="text-center text-[0.8rem] text-white/60 underline" onClick={onFechar}>
-          Ver notificações
-        </Link>
       </div>
-    </div>
+
+      {!fim && (
+        <div className="relative z-10 aspect-[3/4] w-[78vw] max-w-[340px]">
+          {restantes.slice(0, 5).map((f, i) => {
+            const topoDaPilha = i === 0;
+            const saindo = topoDaPilha && descarte !== null;
+            const dir = i === 0 ? 0 : i % 2 === 1 ? 1 : -1;
+            const transform = saindo ? `translateX(${descarte === "right" ? 140 : -140}%) rotate(${descarte === "right" ? 25 : -25}deg)` : `translate(${dir * (6 + i * 4)}px, ${i * 6}px) rotate(${dir * Math.min(2 + i * 1.2, 6)}deg) scale(${1 - i * 0.03})`;
+            return (
+              <button key={`${f.id}-${indice + i}`} type="button" onClick={topoDaPilha ? proxima : undefined} disabled={!topoDaPilha} aria-label={topoDaPilha ? `Próxima figurinha (${f.name ?? "figurinha"})` : undefined} className={`absolute inset-0 rounded-[14px] transition-all duration-[420ms] ease-out motion-reduce:transition-none ${topoDaPilha ? `cursor-pointer ${BRILHO[f.rarity as Rarity]}` : "pointer-events-none"}`} style={{ transform, opacity: saindo ? 0 : 1, zIndex: 50 - i }}>
+                <Arte f={f} />
+                {topoDaPilha && f.rarity === "lendario" && (
+                  <span className="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-yellow-400 px-3 py-1 text-[10px] font-extrabold tracking-widest text-yellow-950 uppercase shadow-lg">
+                    <Sparkles className="size-3" aria-hidden /> Lendária!
+                  </span>
+                )}
+                {topoDaPilha && f.novo && <Novo grande />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {!fim && (
+        <div className="absolute inset-x-0 bottom-8 z-10 text-center">
+          <p className="inline-flex items-center gap-2 text-xs text-white/80 sm:text-sm">
+            Toque na figurinha para revelar a próxima <ChevronRight className="size-4 animate-pulse motion-reduce:animate-none" aria-hidden />
+          </p>
+        </div>
+      )}
+
+      {fim && (
+        <div className="relative z-10 mx-3 flex max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl flex-col rounded-2xl border-2 border-brand/40 bg-surface/95 p-4 text-ink backdrop-blur sm:p-6">
+          <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 sm:mb-4">
+            <h2 className="inline-flex items-center gap-2 font-display text-lg font-bold sm:text-xl">
+              {r.dourado ? <Crown className="size-5 text-coin" aria-hidden /> : <Sparkles className="size-5 text-coin" aria-hidden />} {r.dourado ? "Pacote dourado!" : "Resumo do pacote"}
+            </h2>
+            <span className="inline-flex items-center gap-1 text-sm font-bold text-brand sm:text-base dark:text-glow">
+              <Zap className="size-4" aria-hidden /> +{nf.format(r.xp)} XP
+            </span>
+          </div>
+          <ul className="-mx-1 grid min-h-0 grid-cols-3 gap-2 overflow-y-auto px-1 pb-1 sm:grid-cols-4 sm:gap-3 md:grid-cols-5">
+            {resumo.map((it, k) => (
+              <li key={`${it.f.id}-${k}`} className="relative aspect-[3/4]" title={`${it.f.name ?? "Figurinha"} · ${RARITY_LABEL[it.f.rarity as Rarity]}`}>
+                <Arte f={it.f} mostrarNome={false} />
+                {it.novo && <Novo />}
+                {it.n > 1 && <span className="absolute top-1 right-1 z-10 rounded-md bg-black/80 px-1.5 py-0.5 text-[10px] font-extrabold text-white">×{it.n}</span>}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[0.9rem] text-ink-soft">
+            {r.novas} {r.novas === 1 ? "nova" : "novas"} · {r.fragmentos} {r.fragmentos === 1 ? "repetida" : "repetidas"} (+{r.fragmentos} {r.fragmentos === 1 ? "fragmento" : "fragmentos"})
+          </p>
+          {r.albumCompleto && (
+            <p className="mt-2 rounded-xl bg-coin-soft px-3 py-2 text-[0.9rem] font-bold text-coin">
+              Álbum “{r.albumCompleto.nome}” completo! +{nf.format(r.albumCompleto.coins)} AP Coins · +{nf.format(r.albumCompleto.xp)} XP
+            </p>
+          )}
+          <div className="mt-4 flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <Link to="/notificacoes" onClick={onFechar} className="mr-auto text-[0.8rem] text-ink-soft underline">
+              Ver notificações
+            </Link>
+            {onOutro && (
+              <button type="button" onClick={onOutro} className="min-h-10 rounded-lg bg-gradient-brand px-4 py-2 text-sm font-bold shadow-glow hover:opacity-90">
+                Abrir outro
+              </button>
+            )}
+            <button type="button" onClick={onFechar} autoFocus className="min-h-10 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-bold hover:bg-sunken">
+              Fechar
+            </button>
+          </div>
+        </div>
+      )}
+    </div>,
+    document.body,
   );
 }
