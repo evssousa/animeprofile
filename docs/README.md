@@ -581,20 +581,19 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 ## Pendências suas
 
 - **Amizades e retorno, o que só você faz (2026-12-12):**
-  1. Conferir no log do Coolify que as migrations 053 a 059 aplicaram.
-  2. Testar no navegador com "Seguir e amigos" e "Quarto Otaku" em "Para mim" (`/admin/sistemas`): perfil, `/quarto`, `/quarto/amigos`, `/quarto/decorar` (Loja) e Privacidade.
-  3. Em `/admin/quarto`, marcar 8 ou mais móveis como "Só na vitrine da semana" (eles saem da loja fixa).
-  4. E-mail: abrir `/admin/emails`. Sem o aviso de "SMTP não está configurado", as variáveis `SMTP_*` já estão no Coolify e não há nada a fazer; com o aviso, cadastrar `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e `MAIL_FROM` (Zoho).
-  5. Ler o item 2.4.1 novo da Política de Privacidade (`/legal/privacidade`).
-  6. Conferir os valores em `/admin/configuracoes`, grupo "Quarto e amigos".
-  7. Abrir "Quarto Otaku" e "Seguir e amigos" para todos: sem isso, amizade, baú e prêmios a dois não funcionam para ninguém.
+  - Já conferido na VPS em 2026-12-12: migrations 053 a 059 aplicadas, `SMTP_*` e `MAIL_FROM` definidas (Zoho), os dois sistemas em "Para mim".
+  1. Testar no navegador: perfil, `/quarto`, `/quarto/amigos`, `/quarto/decorar` (Loja) e Privacidade.
+  2. Em `/admin/quarto`, marcar 8 ou mais móveis como "Só na vitrine da semana" (hoje há 1; eles saem da loja fixa).
+  3. Ler o item 2.4.1 novo da Política de Privacidade (`/legal/privacidade`).
+  4. Conferir os valores em `/admin/configuracoes`, grupo "Quarto e amigos".
+  5. Abrir "Quarto Otaku" e "Seguir e amigos" para todos: sem isso, amizade, baú e prêmios a dois não funcionam para ninguém.
 - **Seguir e amigos (2026-12-12):** em `/admin/sistemas`, ligar "Seguir e amigos" em "Para mim" e testar num perfil (`/u/<@>`): botão Seguir, menu "…" (bloquear) e os números de seguidores/seguindo. Em `/configuracoes` → Privacidade ficam "Quem pode interagir comigo" e "Pessoas bloqueadas". Amizade e aviso ao outro só funcionam com o sistema aberto para todos.
 - **Sequência que paga (2026-12-12):** conferir em `/admin/configuracoes`, grupo "Quarto e amigos", os valores (ajustar se quiser). A tarefa `lacos-risco` (19h) só avisa quem tem o sistema quarto aberto; testar de verdade exige abrir o quarto para todos.
 - **Quarto: amizades e motivos para voltar ([plano-quarto-amizades-retorno.md](plano-quarto-amizades-retorno.md), 2026-12-12):** se quiser, responder as 6 perguntas do fim do plano. As principais:
   - "amigos" = os dois se seguem;
   - o laço para em Colegas sem amizade;
   - os valores (marcos 5/15/25/50 AP, baú de 15 AP, teto de 150 AP/semana);
-  - e-mail de retorno só com opt-in (confirmar se as variáveis `SMTP_*` estão no Coolify).
+  - e-mail de retorno só com opt-in.
 
   Sem resposta, valem as recomendadas. Na fatia 7: marcar pelo menos 8 móveis como "Só na vitrine da semana" em `/admin/quarto`.
 - **Quarto: loja e laços (2026-12-11):** em `/quarto/decorar`, abrir a gaveta, aba **Loja**: comprar um móvel, colocar, guardar e vender (a venda devolve metade). O laço entre duas pessoas só dá para testar depois de abrir o sistema "quarto" para todos (em "Para mim" uma segunda conta comum não entra); aí, interagir nos dois sentidos e ver o laço subir em `/quarto` ("Seus laços"). As missões do quarto também só contam com o sistema aberto. Se quiser outros preços ou outros itens grátis, ajuste em `/admin/quarto` (preço e "kit inicial" de cada móvel).
