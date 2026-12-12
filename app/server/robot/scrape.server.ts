@@ -1,6 +1,7 @@
 // Leitura da matéria original: fetch direto + Readability. Sem Firecrawl (decisão do dono).
 import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
+import { articleBody, stripJunkBlocks } from "./media";
 import { botFetch, readLimited } from "./net.server";
 
 export type ScrapeResult = { bodyHtml: string; textContent: string; ogImage: string | null; rawHtml: string; links: string[] };
@@ -38,10 +39,13 @@ export async function scrapePage(url: string): Promise<ScrapeResult | null> {
     const buf = await readLimited(res, 4 * 1024 * 1024);
     if (!buf?.length) return null;
     const rawHtml = absolutizeUrls(buf.toString("utf8"), url);
-    let bodyHtml = rawHtml;
-    let textContent = plain(rawHtml);
+    // Só o corpo da matéria: sem ofertas, "leia mais" e foto de autor (rawHtml segue inteiro para vídeos e links).
+    const found = articleBody(rawHtml);
+    const source = stripJunkBlocks(found && found.length > 2000 ? `<!doctype html><html><head></head><body>${found}</body></html>` : rawHtml);
+    let bodyHtml = source;
+    let textContent = plain(source);
     try {
-      const { document } = parseHTML(rawHtml);
+      const { document } = parseHTML(source);
       const article = new Readability(document as unknown as Document).parse();
       if (article?.content) {
         bodyHtml = article.content;

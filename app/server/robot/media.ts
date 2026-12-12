@@ -14,6 +14,52 @@ export function isEmojiUrl(u: string): boolean {
   );
 }
 
+// Blocos que ficam dentro da página (às vezes no meio do texto) e não são da matéria: ofertas, "leia mais", autor, newsletter.
+// Comparado com o começo de cada classe (ou o id) do bloco.
+const JUNK_BLOCK = /^(hawk|recirc|related|newsletter|author|byline|sidebar|promo|sponsor|advert|affiliate|comments?|trending|recommended|popular-box|deal-widget|deals|more-from|read-?more)([-_]|$)/i;
+
+/** Tira do HTML os blocos acima, com tudo o que há dentro. Roda ANTES do Readability, que apaga as classes. */
+export function stripJunkBlocks(html: string): string {
+  const cuts: [number, number][] = [];
+  let open: { tag: string; start: number; depth: number } | null = null;
+  for (const m of html.matchAll(/<(\/?)(div|aside|section|figure|ul)\b([^>]*)>/gi)) {
+    const [whole, close, name, attrs] = m;
+    const tag = name.toLowerCase();
+    if (open) {
+      if (tag !== open.tag) continue;
+      open.depth += close ? -1 : 1;
+      if (open.depth === 0) {
+        const end = m.index + whole.length;
+        // Segurança: um bloco que é quase a página inteira é o invólucro dela (ex.: "sidebar-layout"), não lixo.
+        if (end - open.start < html.length * 0.5) cuts.push([open.start, end]);
+        open = null;
+      }
+    } else if (!close) {
+      const names = [...attrs.matchAll(/(?<![\w-])(?:class|id)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].flatMap((a) => (a[1] ?? a[2] ?? "").split(/\s+/)).filter(Boolean);
+      if (/\bdata-mrf-recirculation\b/i.test(attrs) || names.some((n) => JUNK_BLOCK.test(n))) open = { tag, start: m.index, depth: 1 };
+    }
+  }
+  let out = "";
+  let from = 0;
+  for (const [a, b] of cuts) {
+    out += html.slice(from, a) + " ";
+    from = b;
+  }
+  return out + html.slice(from);
+}
+
+/** O `div` do corpo do texto, quando o site o marca. Depois dele vêm os "mais lidos". */
+export function articleBody(html: string): string | null {
+  const start = html.search(/<div\b[^>]*\bid=["']article-body["']/i);
+  if (start < 0) return null;
+  let depth = 0;
+  for (const m of html.slice(start).matchAll(/<(\/?)div\b[^>]*>/gi)) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return html.slice(start, start + m.index + m[0].length);
+  }
+  return null;
+}
+
 const YT_ONE = [
   /(?:https?:)?\/\/(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/i,
   /(?:https?:)?\/\/(?:www\.|m\.)?youtube\.com\/watch\?[^"'\s<>]*v=([A-Za-z0-9_-]{11})/i,
@@ -53,7 +99,8 @@ export function extractMedia(opts: { html?: string; rawHtml?: string; links?: st
   for (const m of (opts.html ?? "").matchAll(/<img[^>]+src=["']([^"']+)["'][^>]*>/gi)) {
     const u = m[1];
     if (!u || seen.has(u) || !/^https?:/i.test(u)) continue;
-    if (/(sprite|icon|logo|avatar|placeholder|1x1|pixel)/i.test(u) || isEmojiUrl(u)) continue;
+    if (/(sprite|icon|logo|avatar|author|byline|headshot|mugshot|placeholder|1x1|pixel)/i.test(u) || isEmojiUrl(u)) continue;
+    if (/\b(?:alt|class)=["'][^"']*(author|avatar|byline)/i.test(m[0])) continue; // foto de quem escreveu
     if (skipFirst) {
       skipFirst = false;
       continue;

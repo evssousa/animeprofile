@@ -15,7 +15,7 @@ import { GeminiError, generateWithGemini } from "~/server/robot/gemini.server";
 import { ModelChain } from "~/server/robot/model-chain";
 import { isPrivateIp, isSafeUrlShape } from "~/server/robot/net.server";
 import { parseFeed } from "~/server/robot/rss.server";
-import { extractMedia, imageSizeFromBytes, pickCover } from "~/server/robot/media";
+import { extractMedia, imageSizeFromBytes, pickCover, stripJunkBlocks } from "~/server/robot/media";
 import { isConfidentMatch, guessAnimeQuery } from "~/server/robot/anilist-context.server";
 
 const words = (n: number, seed = 0) => Array.from({ length: n }, (_, i) => `termo${seed}n${i}`).join(" ");
@@ -264,5 +264,15 @@ describe("categoria Games: só jogos ligados a anime e mangá", () => {
     const p = buildSystemPrompt("guia qualquer");
     expect(p).toContain("REGRA DA CATEGORIA GAMES");
     expect(p).toContain("Respawnou");
+  });
+});
+
+describe("imagens que não são da matéria", () => {
+  it("tira ofertas e relacionadas, e ignora foto de autor", () => {
+    const corpo = `<div id="article-body"><p>${"texto ".repeat(200)}</p><img src="https://x.com/cena.jpg">
+      <div class="hawk-deal-widget"><div><img src="https://x.com/oferta.jpg"></div></div>
+      <aside class="related-posts"><img src="https://x.com/outra.jpg"></aside>
+      <img alt="Author photo" src="https://x.com/fulano.jpg"></div>`;
+    expect(extractMedia({ html: stripJunkBlocks(corpo), imageLimit: 10 }).images).toEqual(["https://x.com/cena.jpg"]);
   });
 });
