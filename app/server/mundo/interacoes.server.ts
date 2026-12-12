@@ -2,16 +2,16 @@
 // recebidas, marcar como vistas e quem interagiu. Quem recebe é achado pelo @; o id de ninguém vai para a página.
 import { exec, query, tx } from "~/server/db.server";
 import { conferirEnvio, frase, interacaoPorId, type TipoInteracao } from "~/lib/mundo/interacoes";
-import { diaBR, LIBERA_EM, liberada, NIVEIS_LACO, nivelDoLaco, passoSequencia, pontosDaInteracao, progressoLaco, situacaoSequencia, estrelasPara, marcoAtingido, type EstadoSequencia, type LacoVisto } from "~/lib/mundo/lacos";
-import { operacao } from "~/server/economia/carteira.server";
+import { diaBR, LIBERA_EM, NIVEIS_LACO, nivelEfetivo, nivelVisto, passoSequencia, podeUsar, pontosDaInteracao, progressoNoNivel, soEntreAmigos, situacaoSequencia, estrelasPara, marcoAtingido, type EstadoSequencia, type LacoVisto } from "~/lib/mundo/lacos";
 import { notificar } from "~/server/notificacoes/notificacoes.server";
 import { registrarEvento } from "~/server/missoes/progresso.server";
 import type { Look } from "~/lib/mundo/avatar";
 import { obterBonecoDoUsuario } from "./avatares.server";
-import { apSocialRestante, pagarMarco } from "./marcos.server";
+import { pagarMarco, premiarLaco } from "./marcos.server";
 import { parApto } from "../social/apto.server";
 import { haBloqueio, semBloqueio } from "../social/bloqueio.server";
-import { contaPorUsername, recusaDeInteracao } from "../social/seguir.server";
+import { amizadeVale, contaPorUsername, exigeAmizade, recusaDeInteracao } from "../social/seguir.server";
+import { relacaoEntre, type Relacao } from "~/lib/social/relacoes";
 import { vestiveisDoLook } from "./editor-lugar.server";
 
 const USERNAME = /^[A-Za-z0-9_.-]{1,40}$/;
@@ -37,31 +37,18 @@ const dia = (v: unknown): string | null => (v == null ? null : v instanceof Date
 const par = (x: string, y: string): [string, string] => (x < y ? [x, y] : [y, x]);
 const estadoDe = (l: LinhaLaco | undefined): EstadoSequencia => ({ seq: Number(l?.streak ?? 0), dia: dia(l?.streak_day), ultA: dia(l?.last_a), ultB: dia(l?.last_b), melhor: Number(l?.best_streak ?? 0) });
 
-export function verLaco(l: LinhaLaco | undefined, euSouA: boolean, hoje = diaBR(new Date())): LacoVisto {
+export function verLaco(l: LinhaLaco | undefined, euSouA: boolean, amigos: boolean, hoje = diaBR(new Date())): LacoVisto {
   const pontos = Number(l?.points ?? 0);
-  const p = progressoLaco(pontos);
+  const p = progressoNoNivel(pontos, nivelVisto(pontos, Number(l?.level ?? 0), amigos));
   const e = estadoDe(l);
   const s = situacaoSequencia(e, hoje, euSouA);
-  return { nivel: p.nivel.n, nome: p.nivel.nome, pontos, proximo: p.proximo?.nome ?? null, falta: p.falta, fracao: p.fracao, sequencia: s.dias, estado: s.estado, faltaEu: s.faltaEu, faltaOutro: s.faltaOutro, melhor: e.melhor, estrelas: Number(l?.stars ?? 0) };
+  return { nivel: p.nivel.n, nome: p.nivel.nome, pontos, proximo: p.proximo?.nome ?? null, falta: p.falta, fracao: p.fracao, sequencia: s.dias, estado: s.estado, faltaEu: s.faltaEu, faltaOutro: s.faltaOutro, melhor: e.melhor, estrelas: Number(l?.stars ?? 0), amigos };
 }
 
 async function lerLaco(x: string, y: string, conn?: Parameters<typeof query>[2]): Promise<LinhaLaco | undefined> {
   const [a, b] = par(x, y);
   const [l] = await query<LinhaLaco>("SELECT * FROM room_bonds WHERE user_a = ? AND user_b = ?", [a, b], conn);
   return l;
-}
-
-/** Prêmio de nível de laço para uma pessoa (uma vez por dupla e nível; dentro do teto social da semana e só entre contas aptas). */
-async function premiarLaco(userId: string, outroId: string, nivel: number, outroNome: string, apto: boolean) {
-  const n = NIVEIS_LACO[nivel];
-  if (!n) return;
-  await operacao(userId, "laco", `laco:${userId}:${outroId}:${nivel}`, async (ctx) => {
-    const ap = apto ? Math.min(n.premio, await apSocialRestante(userId, ctx.cfg["social.teto_semana_ap"], ctx.conn)) : 0;
-    if (ap > 0) await ctx.creditar("ap", ap, "laco");
-    await ctx.notificar(`quarto_laco:${n.id}`, `Seu laço com ${outroNome} subiu para ${n.nome}${ap ? ` (+${ap} AP)` : ""}`, "/quarto#lacos");
-    return { ap };
-  });
-  await registrarEvento(userId, "subir_laco", { ref: `${outroId}:${nivel}` });
 }
 
 /** Manda uma interação de `deId` para o dono do @. */
@@ -84,8 +71,10 @@ export async function enviarInteracao(deId: string, paraUsername: string, tipo: 
   const erro = conferirEnvio({ tipo, deMim: deId, paraQuem: alvo.id, c: { noDia: Number(c?.noDia ?? 0), paraEla: Number(c?.paraEla ?? 0) } });
   if (erro) return { ok: false, erro };
   const antes = await lerLaco(deId, alvo.id);
-  const nivelAntes = nivelDoLaco(Number(antes?.points ?? 0)).n;
-  if (!liberada(tipo as TipoInteracao, nivelAntes)) {
+  const amigos = await amizadeVale(deId, alvo.id);
+  const nivelAntes = nivelVisto(Number(antes?.points ?? 0), Number(antes?.level ?? 0), amigos);
+  if (!podeUsar(tipo as TipoInteracao, nivelAntes, amigos)) {
+    if (!amigos && soEntreAmigos(tipo as TipoInteracao)) return { ok: false, erro: "Essa interação é só entre amigos: sigam um ao outro." };
     const precisa = NIVEIS_LACO[LIBERA_EM[tipo as TipoInteracao] ?? 0];
     return { ok: false, erro: `Essa interação libera quando o laço de vocês chegar a ${precisa.nome}.` };
   }
@@ -106,7 +95,7 @@ export async function enviarInteracao(deId: string, paraUsername: string, tipo: 
     const [l] = await query<LinhaLaco>("SELECT * FROM room_bonds WHERE user_a = ? AND user_b = ? FOR UPDATE", [a, b], conn);
     const pontos = Number(l.points) + pontosDaInteracao(retribui);
     const e = passoSequencia(estadoDe(l), deId === a ? "a" : "b", hoje);
-    const nivel = Math.max(Number(l.level), nivelDoLaco(pontos).n);
+    const nivel = Math.max(Number(l.level), nivelEfetivo(pontos, amigos));
     const estrelas = Math.max(Number(l.stars), estrelasPara(e.seq));
     const fechouHoje = e.dia === hoje && dia(l.streak_day) !== hoje; // esta interação fechou o dia dos dois
     await exec(
@@ -130,7 +119,7 @@ export async function enviarInteracao(deId: string, paraUsername: string, tipo: 
   if (dias !== null) {
     marco = { dias, ap: 0 };
     // conta não apta: não gasta a chave, o marco ainda pode pagar numa sequência futura
-    if (apto) {
+    if (apto && amigos) {
       marco.ap = await pagarMarco(deId, alvo.id, dias, alvo.nome).catch((e) => (falhou(e), 0));
       await pagarMarco(alvo.id, deId, dias, meuNome).catch(falhou);
     }
@@ -143,7 +132,7 @@ export async function enviarInteracao(deId: string, paraUsername: string, tipo: 
     }
     subiu = NIVEIS_LACO[depois.subiuPara].nome;
   }
-  return { ok: true, tipo: tipo as TipoInteracao, para: alvo.nome, laco: verLaco(depois.linha, deId === a, hoje), subiu, marco };
+  return { ok: true, tipo: tipo as TipoInteracao, para: alvo.nome, laco: verLaco(depois.linha, deId === a, amigos, hoje), subiu, marco };
 }
 
 export type InteracaoRecebida = { id: number; tipo: TipoInteracao; de: { nome: string; username: string | null; retrato: string | null }; quando: string; nova: boolean };
@@ -206,25 +195,32 @@ export async function lacoCom(meuId: string, username: string): Promise<LacoVist
   const p = await pessoaPorUsername(username);
   if (!p || p.id === meuId || (await haBloqueio(meuId, p.id))) return null;
   const l = await lerLaco(meuId, p.id);
-  return verLaco(l, meuId < p.id);
+  return verLaco(l, meuId < p.id, await amizadeVale(meuId, p.id));
 }
 
-export type MeuLaco = Amigo & { laco: LacoVisto };
+export type MeuLaco = Amigo & { laco: LacoVisto; relacao: Relacao };
 
 /** Os laços da conta: primeiro as sequências em risco, depois por pontos. */
 export async function meusLacos(userId: string, limite = 12): Promise<MeuLaco[]> {
-  const linhas = await query<LinhaLaco & { username: string | null; display_name: string | null; avatar_url: string | null; face_url: string | null }>(
-    `SELECT rb.*, pr.username, pr.display_name, pr.avatar_url, a.face_url FROM room_bonds rb
+  const linhas = await query<LinhaLaco & { username: string | null; display_name: string | null; avatar_url: string | null; face_url: string | null; euSigo: number; meSegue: number }>(
+    `SELECT rb.*, pr.username, pr.display_name, pr.avatar_url, a.face_url,
+            EXISTS(SELECT 1 FROM user_follows x WHERE x.follower_id = ? AND x.following_id = u.id) AS euSigo,
+            EXISTS(SELECT 1 FROM user_follows y WHERE y.follower_id = u.id AND y.following_id = ?) AS meSegue
+     FROM room_bonds rb
      JOIN users u ON u.id = IF(rb.user_a = ?, rb.user_b, rb.user_a) AND u.status = 'ativo' AND ${semBloqueio("u.id")}
      JOIN profiles pr ON pr.id = u.id LEFT JOIN avatars a ON a.user_id = u.id
      WHERE (rb.user_a = ? OR rb.user_b = ?) AND pr.username IS NOT NULL
      ORDER BY rb.updated_at DESC LIMIT 60`,
-    [userId, userId, userId, userId, userId],
+    [userId, userId, userId, userId, userId, userId, userId],
   );
+  const exige = await exigeAmizade();
   const hoje = diaBR(new Date());
   const ordem = { risco: 0, viva: 1, nenhuma: 2 } as const;
   return linhas
-    .map((l) => ({ nome: nomeDe(l.display_name, l.username), username: l.username!, retrato: l.face_url ?? l.avatar_url ?? null, vezes: Number(l.points), laco: verLaco(l, l.user_a === userId, hoje) }))
+    .map((l) => {
+      const relacao = relacaoEntre({ eu: userId, outro: l.user_a === userId ? l.user_b : l.user_a, euSigo: Boolean(Number(l.euSigo)), meSegue: Boolean(Number(l.meSegue)), euBloqueei: false, meBloqueou: false });
+      return { nome: nomeDe(l.display_name, l.username), username: l.username!, retrato: l.face_url ?? l.avatar_url ?? null, vezes: Number(l.points), relacao, laco: verLaco(l, l.user_a === userId, !exige || relacao === "amigos", hoje) };
+    })
     .sort((x, y) => ordem[x.laco.estado] - ordem[y.laco.estado] || y.laco.pontos - x.laco.pontos)
     .slice(0, Math.max(1, Math.min(limite, 24)));
 }

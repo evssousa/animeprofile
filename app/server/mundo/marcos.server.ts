@@ -2,7 +2,8 @@
 // 3, 7, 14 e 30 dias (uma vez na vida por dupla) e o aviso das 19h para quem está para perder uma sequência.
 import type { PoolConnection } from "mysql2/promise";
 import { inicioSemana } from "~/lib/economia/regras";
-import { diaAnterior, diaBR } from "~/lib/mundo/lacos";
+import { diaAnterior, diaBR, NIVEIS_LACO, nivelDoLaco } from "~/lib/mundo/lacos";
+import { registrarEvento } from "../missoes/progresso.server";
 import { abertoParaConta } from "../missoes/catalogo.server";
 import { exec, query, tx } from "../db.server";
 import { operacao } from "../economia/carteira.server";
@@ -16,6 +17,40 @@ export async function apSocialRestante(userId: string, teto: number, conn: PoolC
     conn,
   );
   return Math.max(0, teto - Number(g?.s ?? 0));
+}
+
+/** Prêmio de nível de laço para uma pessoa (uma vez por dupla e nível; dentro do teto social da semana e só entre contas aptas). */
+export async function premiarLaco(userId: string, outroId: string, nivel: number, outroNome: string, apto: boolean) {
+  const n = NIVEIS_LACO[nivel];
+  if (!n) return;
+  await operacao(userId, "laco", `laco:${userId}:${outroId}:${nivel}`, async (ctx) => {
+    const ap = apto ? Math.min(n.premio, await apSocialRestante(userId, ctx.cfg["social.teto_semana_ap"], ctx.conn)) : 0;
+    if (ap > 0) await ctx.creditar("ap", ap, "laco");
+    await ctx.notificar(`quarto_laco:${n.id}`, `Seu laço com ${outroNome} subiu para ${n.nome}${ap ? ` (+${ap} AP)` : ""}`, "/quarto#lacos");
+    return { ap };
+  });
+  await registrarEvento(userId, "subir_laco", { ref: `${outroId}:${nivel}` });
+}
+
+type Lado = { id: string; nome: string };
+
+/** A dupla virou amiga: o laço salta para o nível dos pontos guardados e paga cada nível pulado aos dois. */
+export async function soltarLaco(x: Lado, y: Lado, apto: boolean): Promise<void> {
+  const par = x.id < y.id ? [x.id, y.id] : [y.id, x.id];
+  const pulo = await tx(async (conn) => {
+    const [l] = await query<{ points: number; level: number }>("SELECT points, level FROM room_bonds WHERE user_a = ? AND user_b = ? FOR UPDATE", par, conn);
+    if (!l) return null;
+    const de = Number(l.level);
+    const para = nivelDoLaco(Number(l.points)).n;
+    if (para <= de) return null;
+    await exec("UPDATE room_bonds SET level = ? WHERE user_a = ? AND user_b = ?", [para, ...par], conn);
+    return { de, para };
+  });
+  if (!pulo) return;
+  for (let n = pulo.de + 1; n <= pulo.para; n++) {
+    await premiarLaco(x.id, y.id, n, y.nome, apto);
+    await premiarLaco(y.id, x.id, n, x.nome, apto);
+  }
 }
 
 /** Paga o marco a uma pessoa da dupla. Devolve o AP que entrou agora (0 se o teto estourou ou o marco já tinha saído). */

@@ -1,7 +1,12 @@
 // Hub do Quarto Otaku (/quarto, docs/plano-quarto-otaku-social.md): o meu quarto em destaque, números, interações recebidas
 // (ver e retribuir), laços (nível e sequência), visibilidade e quartos em alta. Sem conta: o convite e a vitrine.
-import { useState } from "react";
-import { Link, useFetcher } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useFetcher, useRevalidator } from "react-router";
+import { useSistemas } from "~/components/layout/UserMenu";
+import { BotaoSeguir } from "~/components/social/BotaoSeguir";
+import { ChipRelacao } from "~/components/social/ChipRelacao";
+import { useRelacao } from "~/components/social/use-relacao";
+import { NIVEL_MAX_SEM_AMIZADE } from "~/lib/mundo/lacos";
 import { ArrowRight, Copy, Eye, Flame, Globe, Heart, HeartHandshake, Lock, Paintbrush, Shirt, Sofa, Sparkles } from "lucide-react";
 import { BOTAO_MARCA, CARTAO, Eyebrow, Vazio } from "~/components/base";
 import { CEU } from "~/components/mundo/Palco";
@@ -219,40 +224,76 @@ function Visibilidade({ v }: { v: "publico" | "privado" }) {
   );
 }
 
+/** Uma linha de "Seus laços": quando falta a amizade, o botão de seguir aparece ali mesmo. */
+function LinhaLaco({ a, social, onInteragir }: { a: MeuLaco; social: boolean; onInteragir: (l: MeuLaco) => void }) {
+  const v = useRelacao(a.username, a.relacao);
+  const revalidar = useRevalidator();
+  const antes = useRef(a.relacao);
+  useEffect(() => {
+    if (v.ocupado || v.relacao === antes.current) return;
+    antes.current = v.relacao;
+    void revalidar.revalidate(); // o nível do laço muda ao virar amigo
+  }, [v.ocupado, v.relacao, revalidar]);
+  const travado = social && !a.laco.amigos && a.laco.nivel >= NIVEL_MAX_SEM_AMIZADE;
+  return (
+    <li className="flex flex-col gap-1.5 py-2.5">
+      <div className="flex items-center gap-2.5">
+        <Link to={`/u/${a.username}/quarto`} className="shrink-0" aria-label={`Quarto de ${a.nome}`}>
+          <Rosto url={a.retrato} nome={a.nome} tamanho="size-10" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[0.88rem] font-bold">{a.nome}</p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+            <SeloLaco laco={a.laco} claro />
+            <ChamaSequencia laco={a.laco} claro />
+            {social && <ChipRelacao relacao={v.relacao} />}
+          </div>
+        </div>
+        <button type="button" onClick={() => onInteragir(a)} className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[0.75rem] font-bold ${a.laco.estado === "risco" && a.laco.faltaEu ? "bg-gradient-brand text-white shadow-glow" : "border border-line hover:bg-sunken"}`}>
+          Interagir
+        </button>
+      </div>
+      <div className="h-1 overflow-hidden rounded-full bg-line" aria-hidden>
+        <div className="h-full rounded-full bg-gradient-brand" style={{ width: `${Math.round(a.laco.fracao * 100)}%` }} />
+      </div>
+      <div className="flex items-center gap-2">
+        {travado && <Lock className="size-3 shrink-0 text-ink-soft" aria-hidden />}
+        <p className={`min-w-0 flex-1 text-[0.72rem] ${a.laco.estado === "risco" ? "font-semibold text-warn" : "text-ink-soft"}`}>{dicaLaco(a.laco, a.nome)}</p>
+        {travado && v.relacao !== "amigos" && <BotaoSeguir v={v} username={a.username} nome={a.nome} compacto />}
+      </div>
+    </li>
+  );
+}
+
 function Lacos({ lacos, onInteragir }: { lacos: MeuLaco[]; onInteragir: (l: MeuLaco) => void }) {
+  const social = useSistemas()("amigos").visivel;
+  const amigos = lacos.filter((l) => l.relacao === "amigos");
+  const outros = lacos.filter((l) => l.relacao !== "amigos");
+  const [escolhida, setAba] = useState<"amigos" | "outros" | null>(null);
+  const aba = escolhida ?? (amigos.length ? "amigos" : "outros");
+  const lista = !social ? lacos : aba === "amigos" ? amigos : outros;
   return (
     <section id="lacos" aria-labelledby="h-lacos" className={`${CARTAO} scroll-mt-20 p-5`}>
       <h2 id="h-lacos" className="font-display font-bold">
         Seus laços
       </h2>
       <p className="text-[0.75rem] text-ink-soft">Interagir fortalece o laço: sobe de nível, libera interações e dá AP aos dois. Interajam os dois no mesmo dia para a sequência crescer.</p>
+      {social && lacos.length > 0 && (
+        <div role="tablist" aria-label="Seus laços" className="mt-3 flex gap-1 rounded-full border border-line p-1">
+          {([["amigos", "Amigos", amigos.length], ["outros", "Outros", outros.length]] as const).map(([chave, rotulo, n]) => (
+            <button key={chave} type="button" role="tab" aria-selected={aba === chave} onClick={() => setAba(chave)} className={`min-h-8 flex-1 rounded-full text-[0.78rem] font-semibold ${aba === chave ? "bg-gradient-brand text-white shadow-glow" : "text-ink-soft hover:text-ink"}`}>
+              {rotulo} ({n})
+            </button>
+          ))}
+        </div>
+      )}
       {lacos.length === 0 ? (
         <p className="mt-3 text-[0.85rem] text-ink-soft">Seus laços aparecem aqui depois da primeira interação. Que tal mandar um oi para alguém da vitrine?</p>
+      ) : lista.length === 0 ? (
+        <p className="mt-3 text-[0.85rem] text-ink-soft">{aba === "amigos" ? "Amizade aqui é seguir um ao outro. Siga de volta quem interage com você." : "Todos os seus laços já são amizades."}</p>
       ) : (
         <ul className="mt-3 flex flex-col divide-y divide-line">
-          {lacos.map((a) => (
-            <li key={a.username} className="flex flex-col gap-1.5 py-2.5">
-              <div className="flex items-center gap-2.5">
-                <Link to={`/u/${a.username}/quarto`} className="shrink-0" aria-label={`Quarto de ${a.nome}`}>
-                  <Rosto url={a.retrato} nome={a.nome} tamanho="size-10" />
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[0.88rem] font-bold">{a.nome}</p>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                    <SeloLaco laco={a.laco} claro />
-                    <ChamaSequencia laco={a.laco} claro />
-                  </div>
-                </div>
-                <button type="button" onClick={() => onInteragir(a)} className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[0.75rem] font-bold ${a.laco.estado === "risco" && a.laco.faltaEu ? "bg-gradient-brand text-white shadow-glow" : "border border-line hover:bg-sunken"}`}>
-                  Interagir
-                </button>
-              </div>
-              <div className="h-1 overflow-hidden rounded-full bg-line" aria-hidden>
-                <div className="h-full rounded-full bg-gradient-brand" style={{ width: `${Math.round(a.laco.fracao * 100)}%` }} />
-              </div>
-              <p className={`text-[0.72rem] ${a.laco.estado === "risco" ? "font-semibold text-warn" : "text-ink-soft"}`}>{dicaLaco(a.laco, a.nome)}</p>
-            </li>
-          ))}
+          {lista.map((a) => <LinhaLaco key={a.username} a={a} social={social} onInteragir={onInteragir} />)}
         </ul>
       )}
     </section>
@@ -267,6 +308,7 @@ const PASSOS = [
 ];
 
 function ComoFunciona() {
+  const social = useSistemas()("amigos").visivel;
   return (
     <section aria-labelledby="h-como" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <h2 id="h-como" className="sr-only">
@@ -281,7 +323,7 @@ function ComoFunciona() {
             <p className="font-display font-bold">
               <span className="text-ink-soft">{i + 1}.</span> {titulo}
             </p>
-            <p className="text-[0.82rem] text-ink-soft">{texto}</p>
+            <p className="text-[0.82rem] text-ink-soft">{texto}{social && i === 3 ? " De Parceiros em diante, e nos prêmios de sequência, só entre amigos: sigam um ao outro." : ""}</p>
           </div>
         </div>
       ))}

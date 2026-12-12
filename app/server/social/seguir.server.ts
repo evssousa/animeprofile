@@ -3,7 +3,8 @@
 import { podeInteragir, relacaoEntre, type Privacidade, type Relacao } from "~/lib/social/relacoes";
 import { exec, query, tx } from "../db.server";
 import { lerConfig } from "../economia/config.server";
-import { abertoParaConta } from "../missoes/catalogo.server";
+import { abertoParaConta, eventoAbertoParaTodos } from "../missoes/catalogo.server";
+import { soltarLaco } from "../mundo/marcos.server";
 import { registrarEvento } from "../missoes/progresso.server";
 import { notificar } from "../notificacoes/notificacoes.server";
 import { parApto } from "./apto.server";
@@ -40,6 +41,14 @@ async function flags(euId: string, outroId: string): Promise<Flags> {
 /** A relação de `euId` com `outroId`. */
 export async function relacaoCom(euId: string, outroId: string): Promise<Relacao> {
   return relacaoEntre({ eu: euId, outro: outroId, ...(await flags(euId, outroId)) });
+}
+
+/** A amizade é exigida nos laços? Só com "Seguir e amigos" aberto para todos: antes disso ninguém teria como virar amigo. */
+export const exigeAmizade = () => eventoAbertoParaTodos("amigos");
+
+/** Para os laços, a dupla conta como amiga? */
+export async function amizadeVale(a: string, b: string): Promise<boolean> {
+  return !(await exigeAmizade()) || (await relacaoCom(a, b)) === "amigos";
 }
 
 /** A privacidade de quem recebe deixa `deId` interagir? Devolve o motivo da recusa (null = pode). Bloqueio responde genérico. */
@@ -124,7 +133,11 @@ export async function seguir(euId: string, username: string): Promise<RespostaSe
   }
   await avisar(alvo.id, `amigos:${euId}`, `Você e ${meuNome} agora são amigos!`, `/u/${eu.username}`);
   await avisar(euId, `amigos:${alvo.id}`, `Você e ${alvo.nome} agora são amigos!`, `/u/${alvo.username}`);
-  if (await parApto(euId, alvo.id)) {
+  const apto = await parApto(euId, alvo.id);
+  await soltarLaco({ id: euId, nome: meuNome }, { id: alvo.id, nome: alvo.nome }, apto).catch((e) =>
+    console.error(`[amigos] laço: ${String((e as Error)?.message ?? e).slice(0, 120)}`),
+  );
+  if (apto) {
     await registrarEvento(euId, "fazer_amigo", { ref: alvo.id });
     await registrarEvento(alvo.id, "fazer_amigo", { ref: euId });
   }

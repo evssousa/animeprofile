@@ -1,7 +1,7 @@
 // Peças visuais do laço entre duas pessoas (docs/plano-quarto-lacos-loja.md): selo do nível, barra até o próximo e a
 // chama da sequência de dias (viva, em risco ou apagada).
 import { Flame, Star } from "lucide-react";
-import { MARCOS_SEQUENCIA, type LacoVisto } from "~/lib/mundo/lacos";
+import { MARCOS_SEQUENCIA, NIVEL_MAX_SEM_AMIZADE, type LacoVisto } from "~/lib/mundo/lacos";
 
 /** Cor de cada nível (Conhecidos → Nakama). */
 const COR = ["bg-white/15 text-white/80", "bg-info-soft text-info", "bg-ok-soft text-ok", "bg-brand-soft text-brand", "bg-coin-soft text-coin"] as const;
@@ -39,8 +39,12 @@ export function dicaLaco(laco: LacoVisto, nome: string): string {
     if (laco.faltaEu) return `${nome} já veio hoje: sua vez de manter os ${laco.sequencia} dias.`;
     return `Você já foi hoje; falta ${nome} retribuir para manter os ${laco.sequencia} dias.`;
   }
+  if (!laco.amigos && laco.nivel >= NIVEL_MAX_SEM_AMIZADE) {
+    const destrava = laco.nivel === NIVEL_MAX_SEM_AMIZADE && laco.proximo ? `destravar ${laco.proximo}` : "voltar a subir o laço";
+    return `Sigam um ao outro para ${destrava}.`;
+  }
   if (laco.estado === "viva") {
-    const marco = MARCOS_SEQUENCIA.find((m) => m > laco.sequencia);
+    const marco = laco.amigos ? MARCOS_SEQUENCIA.find((m) => m > laco.sequencia) : undefined; // o prêmio é entre amigos
     const faltam = marco ? marco - laco.sequencia : 0;
     const premio = marco ? ` ${faltam === 1 ? "Falta 1 dia" : `Faltam ${faltam} dias`} para o prêmio dos ${marco} dias.` : "";
     return `${laco.proximo ? `Faltam ${laco.falta} para ${laco.proximo}.` : "Laço no máximo."} Sequência garantida hoje.${premio}`;

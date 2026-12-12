@@ -2,6 +2,11 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-12 — Amizade nos laços (fatia 3)
+
+- A exigência de amizade só vale com o sistema "amigos" aberto para todos: antes disso ninguém teria como virar amigo e os laços travariam em Colegas.
+- Deixar de seguir não reduz o nível já ganho; só as interações e prêmios entre amigos travam.
+
 ## 2026-12-12 — Seguir e amigos (fatia 2)
 
 - Seguir é um clique, sem pedido de aceite; amigos = os dois se seguem. Usa a `user_follows` importada do antigo.

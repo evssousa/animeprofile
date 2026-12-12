@@ -8,6 +8,8 @@ export type LacoVisto = {
   nivel: number; nome: string; pontos: number; proximo: string | null; falta: number; fracao: number;
   sequencia: number; estado: "viva" | "risco" | "nenhuma"; faltaEu: boolean; faltaOutro: boolean; melhor: number;
   estrelas: number;
+  /** false = a amizade ainda falta: o laço para em Colegas, sem prêmio de sequência (docs/plano-quarto-amizades-retorno.md). */
+  amigos: boolean;
 };
 
 export type NivelLaco = { n: number; id: string; nome: string; min: number; premio: number };
@@ -48,6 +50,29 @@ export function progressoLaco(pontos: number): { nivel: NivelLaco; proximo: Nive
 export const LIBERA_EM: Partial<Record<TipoInteracao, number>> = { danca: 1, batalha: 2, coracao: 3 };
 
 export const liberada = (tipo: TipoInteracao, nivel: number) => nivel >= (LIBERA_EM[tipo] ?? 0);
+
+// ---------- amizade (os dois se seguem) ----------
+
+/** Sem amizade o laço para aqui (Colegas); os pontos continuam somando, guardados. */
+export const NIVEL_MAX_SEM_AMIZADE = 1;
+
+/** O nível que os pontos valem para a dupla. */
+export const nivelEfetivo = (pontos: number, amigos: boolean) => (amigos ? nivelDoLaco(pontos).n : Math.min(nivelDoLaco(pontos).n, NIVEL_MAX_SEM_AMIZADE));
+
+/** O nível que aparece: nunca abaixo do já gravado (deixar de seguir não tira nível). */
+export const nivelVisto = (pontos: number, gravado: number, amigos: boolean) => Math.max(gravado, nivelEfetivo(pontos, amigos));
+
+export const soEntreAmigos = (tipo: TipoInteracao) => (LIBERA_EM[tipo] ?? 0) > NIVEL_MAX_SEM_AMIZADE;
+
+export const podeUsar = (tipo: TipoInteracao, nivel: number, amigos: boolean) => liberada(tipo, nivel) && (amigos || !soEntreAmigos(tipo));
+
+/** Progresso a partir do nível que aparece (os pontos podem já passar do próximo, quando falta a amizade). */
+export function progressoNoNivel(pontos: number, n: number) {
+  const nivel = NIVEIS_LACO[n] ?? NIVEIS_LACO[0];
+  const proximo = NIVEIS_LACO[nivel.n + 1] ?? null;
+  if (!proximo) return { nivel, proximo, falta: 0, fracao: 1 };
+  return { nivel, proximo, falta: Math.max(0, proximo.min - pontos), fracao: Math.min(1, Math.max(0, (pontos - nivel.min) / (proximo.min - nivel.min))) };
+}
 
 // ---------- sequência de dias ----------
 

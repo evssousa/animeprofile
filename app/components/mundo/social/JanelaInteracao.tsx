@@ -1,14 +1,14 @@
 // Janela da interação (Buddypoke, docs/plano-quarto-otaku-social.md): o palco 3D com os dois bonecos frente a frente, o
 // balão de mangá e as partículas por cima, e a grade das 8 interações. "enviar": eu à esquerda, a outra pessoa à direita;
 // tocar numa interação envia e toca a cena. "ver": quem mandou à esquerda, eu à direita, com "Retribuir".
-import { lazy, useEffect, useMemo, useState } from "react";
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Flame, Heart, Loader2, Lock, Music, PartyPopper, Star, X, Zap } from "lucide-react";
 import { Link } from "react-router";
 import { Palco } from "~/components/mundo/Palco";
 import type { ItemVestivel } from "~/lib/mundo/avatar";
 import { INTERACOES, interacaoPorId, type Interacao, type TipoInteracao } from "~/lib/mundo/interacoes";
-import { LIBERA_EM, liberada, NIVEIS_LACO, type LacoVisto } from "~/lib/mundo/lacos";
+import { LIBERA_EM, NIVEIS_LACO, podeUsar, soEntreAmigos, type LacoVisto } from "~/lib/mundo/lacos";
 import { buscarBoneco, buscarLaco, iconeInteracao, pedirQuarto, type BonecoDados } from "./apoio";
 import { BarraLaco } from "./Laco";
 import { useSistemas } from "~/components/layout/UserMenu";
@@ -53,8 +53,14 @@ function Balao({ texto, chave }: { texto: string; chave: number }) {
 }
 
 /** Seguir a outra pessoa sem sair da janela (some quando já são amigos). */
-function Vinculo({ username, nome }: { username: string; nome: string }) {
+function Vinculo({ username, nome, onMudou }: { username: string; nome: string; onMudou: () => void }) {
   const v = useRelacao(username);
+  const ultima = useRef<string | null>(null);
+  useEffect(() => {
+    if (!v.carregado || v.ocupado) return;
+    if (ultima.current !== null && ultima.current !== v.relacao) onMudou(); // o laço muda ao virar (ou deixar de ser) amigo
+    ultima.current = v.relacao;
+  }, [v.carregado, v.ocupado, v.relacao, onMudou]);
   if (!v.logado || v.relacao === "eu" || v.relacao === "bloqueado") return null;
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -103,7 +109,10 @@ export function JanelaInteracao({
       vivo = false;
     };
   }, [logado, outro.username]);
-  const travada = (t: TipoInteracao) => logado && laco !== null && !liberada(t, laco.nivel);
+  const travada = (t: TipoInteracao) => logado && laco !== null && !podeUsar(t, laco.nivel, laco.amigos);
+  /** Por que está travada, em uma palavra (para baixo do ícone). */
+  const trava = (t: TipoInteracao) => (laco && !laco.amigos && soEntreAmigos(t) ? "Só amigos" : NIVEIS_LACO[LIBERA_EM[t] ?? 0].nome);
+  const recarregarLaco = useCallback(() => void buscarLaco(outro.username).then((l) => l && setLaco(l)), [outro.username]);
 
   useEffect(() => {
     if (bonecoOutro) return;
@@ -142,7 +151,7 @@ export function JanelaInteracao({
     setChave((c) => c + 1);
     if (travada(t)) {
       // prévia: a cena toca, mas só envia quando o laço chegar lá
-      setEstado({ tipo: "erro", texto: `Prévia. ${interacaoPorId(t)!.rotulo} libera quando o laço chegar a ${NIVEIS_LACO[LIBERA_EM[t] ?? 0].nome}.` });
+      setEstado({ tipo: "erro", texto: laco && !laco.amigos && soEntreAmigos(t) ? `Prévia. ${interacaoPorId(t)!.rotulo} é só entre amigos: sigam um ao outro.` : `Prévia. ${interacaoPorId(t)!.rotulo} libera quando o laço chegar a ${NIVEIS_LACO[LIBERA_EM[t] ?? 0].nome}.` });
       return;
     }
     if (modoAtual === "enviar" && logado) void enviar(t);
@@ -202,7 +211,7 @@ export function JanelaInteracao({
               <Flame className="size-5 shrink-0 fill-current" aria-hidden /> {marco.dias} dias seguidos!{marco.ap > 0 ? ` +${marco.ap} AP para você.` : ""}
             </p>
           )}
-          {logado && social && <Vinculo username={outro.username} nome={outro.nome} />}
+          {logado && social && <Vinculo username={outro.username} nome={outro.nome} onMudou={recarregarLaco} />}
           {logado && laco && <BarraLaco laco={laco} nome={outro.nome} />}
           {!logado ? (
             <div className="flex flex-col items-start gap-3 rounded-2xl bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -245,7 +254,7 @@ export function JanelaInteracao({
                     type="button"
                     onClick={() => escolher(i.id)}
                     aria-pressed={ativa}
-                    title={presa ? `Libera no laço ${NIVEIS_LACO[LIBERA_EM[i.id] ?? 0].nome} (toque para ver a prévia)` : undefined}
+                    title={presa ? `Trancada: ${trava(i.id)} (toque para ver a prévia)` : undefined}
                     className={`flex w-full flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center transition ${ativa ? "bg-white/15 ring-2 ring-glow" : "bg-white/5 hover:bg-white/10"}`}
                   >
                     <span className={`relative grid size-10 place-items-center rounded-xl ${i.cor} ${presa ? "opacity-45 grayscale" : ""}`}>
@@ -254,7 +263,7 @@ export function JanelaInteracao({
                       {enviadas.has(i.id) && <Check className="absolute -top-1 -right-1 size-4 rounded-full bg-ok p-0.5 text-white" aria-label="enviada" />}
                     </span>
                     <span className="text-[0.72rem] leading-tight font-semibold text-white/90">{i.rotulo}</span>
-                    {presa && <span className="text-[0.62rem] leading-tight text-white/50">{NIVEIS_LACO[LIBERA_EM[i.id] ?? 0].nome}</span>}
+                    {presa && <span className="text-[0.62rem] leading-tight text-white/50">{trava(i.id)}</span>}
                   </button>
                 </li>
               );
