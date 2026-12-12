@@ -154,7 +154,8 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     return true;
   };
 
-  const colocar = useCallback((p: PecaLugar) => {
+  // sem useCallback: a memória guardava o `livres` de antes da compra e devolvia o móvel recém-comprado
+  const colocar = (p: PecaLugar) => {
     if (livres(p.item) <= 0) {
       setMao(null);
       setAviso("Todas as suas cópias desse item já estão no quarto. Guarde uma para pôr de novo.");
@@ -163,7 +164,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     mudar((e) => ({ ...e, pecas: [...e.pecas, p] }));
     setSel(estado.pecas.length);
     setMao(null);
-  }, [mudar, estado.pecas.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  };
   const moverPeca = useCallback((i: number, p: PecaLugar) => mudar((e) => ({ ...e, pecas: levarOsDeCima(e.pecas, grade, i, p) })), [mudar, grade]);
   const tirar = (i: number) => {
     const r = tirarComOsDeCima(estado.pecas, grade, i);
