@@ -18,6 +18,8 @@ import { iconeInteracao, Rosto, type BonecoDados } from "./apoio";
 import { CartaoQuarto } from "./CartaoQuarto";
 import { JanelaInteracao } from "./JanelaInteracao";
 import { SeuDiaNoQuarto } from "./RodadaAmigos";
+import { CartaoPessoa, type PessoaDoCartao } from "~/components/social/CartaoPessoa";
+import { useDispensados } from "~/components/social/usar-dispensados";
 import type { Rodada } from "~/server/mundo/rodada.server";
 
 export type DadosHub = {
@@ -32,6 +34,8 @@ export type DadosHub = {
   convidarEmail?: boolean;
   /** Rodada dos amigos (null/ausente = sistema de amigos fechado). */
   rodada?: Rodada | null;
+  /** Pessoas para conhecer (vazio/ausente = sistema de amigos fechado ou sem sugestão). */
+  conhecer?: PessoaDoCartao[];
 };
 
 const quando = (iso: string) => {
@@ -364,6 +368,29 @@ function EmAlta({ quartos }: { quartos: Cartao[] }) {
   );
 }
 
+/** As 4 primeiras sugestões; o resto em /quarto/amigos. */
+function Conhecer({ pessoas }: { pessoas: PessoaDoCartao[] }) {
+  const { escondido, dispensar } = useDispensados();
+  const quatro = pessoas.filter((p) => !escondido(p.username)).slice(0, 4);
+  if (!quatro.length) return null;
+  return (
+    <section aria-labelledby="h-conhecer">
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div>
+          <Eyebrow>Gente nova</Eyebrow>
+          <h2 id="h-conhecer" className="mt-1 font-display text-xl font-bold">Pessoas para conhecer</h2>
+        </div>
+        <Link to="/quarto/amigos" className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
+          Ver todas <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
+      <ul className="grid gap-3 md:grid-cols-4">
+        {quatro.map((p) => <CartaoPessoa key={p.username} p={p} onDispensar={() => dispensar(p.username)} />)}
+      </ul>
+    </section>
+  );
+}
+
 const CHAVE_CONVITE = "ap-convite-email-social";
 
 /** Convite discreto para os avisos por e-mail; "Agora não" fica lembrado neste aparelho. */
@@ -403,6 +430,7 @@ export function HubQuarto({ d }: { d: DadosHub }) {
           <Lacos lacos={d.amigos} onInteragir={setCom} />
         </div>
       </div>
+      {d.conhecer && d.conhecer.length > 0 && <Conhecer pessoas={d.conhecer} />}
       <EmAlta quartos={d.emAlta} />
       <ComoFunciona />
       {com && (
