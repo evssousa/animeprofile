@@ -21,6 +21,8 @@ import { SeuDiaNoQuarto } from "./RodadaAmigos";
 import { CartaoPessoa, type PessoaDoCartao } from "~/components/social/CartaoPessoa";
 import { useDispensados } from "~/components/social/usar-dispensados";
 import type { Rodada } from "~/server/mundo/rodada.server";
+import { VitrineSemana } from "./VitrineSemana";
+import type { VitrineDoHub } from "~/server/mundo/loja-quarto.server";
 
 export type DadosHub = {
   eu: { nome: string; username: string | null; retrato: string | null; boneco: BonecoDados; bonecoPadrao: boolean };
@@ -34,6 +36,8 @@ export type DadosHub = {
   convidarEmail?: boolean;
   /** Rodada dos amigos (null/ausente = sistema de amigos fechado). */
   rodada?: Rodada | null;
+  /** Vitrine da semana (null/ausente = nada marcado como "só na vitrine"). */
+  vitrine?: VitrineDoHub | null;
   /** Pessoas para conhecer (vazio/ausente = sistema de amigos fechado ou sem sugestão). */
   conhecer?: PessoaDoCartao[];
 };
@@ -431,6 +435,7 @@ export function HubQuarto({ d }: { d: DadosHub }) {
         </div>
       </div>
       {d.conhecer && d.conhecer.length > 0 && <Conhecer pessoas={d.conhecer} />}
+      {d.vitrine && <VitrineSemana v={d.vitrine} />}
       <EmAlta quartos={d.emAlta} />
       <ComoFunciona />
       {com && (

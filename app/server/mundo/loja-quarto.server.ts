@@ -2,6 +2,9 @@
 // Tudo pela porta única da carteira (`operacao`): saldo travado, chave por pedido (repetir não cobra de novo), extrato.
 // O kit inicial é grátis e sem limite: não se compra nem se vende. Vender só o que sobra fora do quarto SALVO.
 import type { Movel } from "~/components/mundo/EditorLugar";
+import { inicioSemana } from "~/lib/economia/regras";
+import { fimDaSemana, semanaSeguinte, sortearVitrine } from "~/lib/mundo/vitrine-semana";
+import { lerConfig } from "~/server/economia/config.server";
 import { exec, query } from "~/server/db.server";
 import { ErroEconomia, operacao, SaldoInsuficiente } from "~/server/economia/carteira.server";
 import { registrarEvento } from "~/server/missoes/progresso.server";
@@ -14,13 +17,40 @@ export const valorDeVenda = (preco: number) => (preco > 0 ? Math.max(1, Math.flo
 export const MAX_COPIAS = 20;
 const PEDIDO = /^[A-Za-z0-9_-]{6,40}$/;
 
-export type MovelDaLoja = Movel & { preco: number };
+export type MovelDaLoja = Movel & { preco: number; semana?: boolean };
 
-/** Móveis à venda (ativos, fora do kit inicial, em AP Coins). */
+/** Os móveis "só na vitrine" sorteados para a semana de `agora` (ou a semana dada). */
+export async function idsDaVitrine(semana = inicioSemana(new Date())): Promise<number[]> {
+  const linhas = await query<{ id: number }>("SELECT id FROM world_items WHERE kind = 'movel' AND status = 'active' AND starter = 0 AND currency = 'coins' AND price > 0 AND weekly_only = 1 ORDER BY id");
+  return sortearVitrine(linhas.map((l) => Number(l.id)), semana, (await lerConfig())["quarto.vitrine_qtd"]);
+}
+
+const itensDe = async (ids: number[]) => (await Promise.all(ids.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null);
+
+/** Móveis à venda (ativos, fora do kit inicial, em AP Coins): primeiro os da semana, depois a loja fixa. */
 export async function vitrineDaLoja(): Promise<MovelDaLoja[]> {
-  const linhas = await query<{ id: number }>("SELECT id FROM world_items WHERE kind = 'movel' AND status = 'active' AND starter = 0 AND currency = 'coins' AND price > 0 ORDER BY price, sort_order, id");
-  const itens = (await Promise.all(linhas.map((l) => obterItem(Number(l.id))))).filter((i): i is ItemMundo => i !== null);
-  return itens.map((i) => ({ ...paraMovel(i), preco: i.price }));
+  const linhas = await query<{ id: number }>("SELECT id FROM world_items WHERE kind = 'movel' AND status = 'active' AND starter = 0 AND currency = 'coins' AND price > 0 AND weekly_only = 0 ORDER BY price, sort_order, id");
+  const [semana, fixos] = await Promise.all([idsDaVitrine().then(itensDe), itensDe(linhas.map((l) => Number(l.id)))]);
+  return [...semana.map((i) => ({ ...paraMovel(i), preco: i.price, semana: true })), ...fixos.map((i) => ({ ...paraMovel(i), preco: i.price }))];
+}
+
+export type VitrineDoHub = { fim: string; itens: { id: number; name: string; thumbUrl: string | null; preco: number; meu: boolean }[] };
+
+/** O cartão do hub (null = nenhum móvel marcado como "só na vitrine"). */
+export async function vitrineDoHub(userId: string): Promise<VitrineDoHub | null> {
+  const semana = inicioSemana(new Date());
+  const itens = await itensDe(await idsDaVitrine(semana));
+  if (!itens.length) return null;
+  const meus = await query<{ item_id: number }>("SELECT item_id FROM world_inventory WHERE user_id = ? AND item_id IN (?) AND qty > 0", [userId, itens.map((i) => i.id)]);
+  const tenho = new Set(meus.map((m) => Number(m.item_id)));
+  return { fim: fimDaSemana(semana).toISOString(), itens: itens.map((i) => ({ id: i.id, name: i.name, thumbUrl: i.thumbUrl, preco: i.price, meu: tenho.has(i.id) })) };
+}
+
+/** Para o painel: os nomes desta semana e da próxima. */
+export async function previaDaVitrine(): Promise<{ esta: string[]; proxima: string[] }> {
+  const semana = inicioSemana(new Date());
+  const [esta, proxima] = await Promise.all([idsDaVitrine(semana).then(itensDe), idsDaVitrine(semanaSeguinte(semana)).then(itensDe)]);
+  return { esta: esta.map((i) => i.name), proxima: proxima.map((i) => i.name) };
 }
 
 export async function saldoAp(userId: string): Promise<number> {
@@ -42,6 +72,7 @@ export async function comprarMovel(userId: string, itemId: number, pedido: strin
   if (!PEDIDO.test(pedido)) return { ok: false, msg: "Pedido inválido." };
   try {
     const item = conferirMovel(await obterItem(itemId));
+    if (item.weeklyOnly && !(await idsDaVitrine()).includes(item.id)) return { ok: false, msg: "Esse móvel só é vendido na semana em que aparece na vitrine." };
     const r = await operacao(userId, "loja_quarto", `quarto:compra:${userId}:${pedido}`, async (ctx) => {
       if (item.price !== precoVisto) throw new ErroEconomia("preco_mudou", `O preço mudou para ${item.price} AP Coins. Confira e compre de novo.`, 409);
       const [inv] = await query<{ qty: number }>("SELECT qty FROM world_inventory WHERE user_id = ? AND item_id = ? FOR UPDATE", [userId, itemId], ctx.conn);

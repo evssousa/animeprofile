@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { CHAVES, validarMudancas, type Config } from "~/lib/economia/config-chaves";
 import { diaBrasilia, inicioMes, inicioSemana, maxSaves } from "~/lib/economia/regras";
 
-const sql = readFileSync("db/migrations/029_economia.sql", "utf8") + readFileSync("db/migrations/035_loja.sql", "utf8") + readFileSync("db/migrations/050_missoes.sql", "utf8") + readFileSync("db/migrations/054_social_marcos.sql", "utf8") + readFileSync("db/migrations/055_amigos_bloqueio.sql", "utf8") + readFileSync("db/migrations/057_bau_amizade.sql", "utf8");
+const sql = readFileSync("db/migrations/029_economia.sql", "utf8") + readFileSync("db/migrations/035_loja.sql", "utf8") + readFileSync("db/migrations/050_missoes.sql", "utf8") + readFileSync("db/migrations/054_social_marcos.sql", "utf8") + readFileSync("db/migrations/055_amigos_bloqueio.sql", "utf8") + readFileSync("db/migrations/057_bau_amizade.sql", "utf8") + readFileSync("db/migrations/058_vitrine_semana.sql", "utf8");
 const padroes: Config = {};
 for (const [, k, v] of sql.matchAll(/\('([a-z0-9_.]+)',\s*(\d+)\)/g)) padroes[k] = Number(v);
 
 describe("catálogo da configuração da economia", () => {
-  it("toda chave do catálogo está nos INSERTs das migrations 029, 035, 050, 054, 055 e 057 (e vice-versa)", () => {
+  it("toda chave do catálogo está nos INSERTs das migrations 029, 035, 050, 054, 055, 057 e 058 (e vice-versa)", () => {
     expect(Object.keys(padroes).sort()).toEqual(CHAVES.map((c) => c.key).sort());
   });
   it("os valores padrão respeitam os limites e as somas", () => {

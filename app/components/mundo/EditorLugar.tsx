@@ -21,7 +21,7 @@ const FotoQuarto3D = lazy(() => import("~/components/mundo/3d/FotoQuarto3D"));
 
 export type Movel = ItemQuarto & { thumbUrl: string | null; collection: string | null };
 /** Móvel à venda na loja do quarto (preço em AP Coins). */
-export type MovelDaLoja = Movel & { preco: number };
+export type MovelDaLoja = Movel & { preco: number; semana?: boolean };
 /** Metade do preço (igual ao servidor, loja-quarto.server.ts). */
 const valorDeVenda = (preco: number) => (preco > 0 ? Math.max(1, Math.floor(preco / 2)) : 0);
 const novoPedido = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "").slice(0, 24) : `${Date.now()}${Math.random().toString(36).slice(2, 10)}`);
@@ -647,6 +647,7 @@ function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar, loja, saldo
   const usadas = useMemo(() => new Set(fonte.map((m) => m.category)), [fonte]);
   const lista = fonte.filter((m) => (!cat || (cat === "pequenos" ? m.small : m.category === cat)) && (!q.trim() || m.name.toLowerCase().includes(q.trim().toLowerCase())));
   const precoDe = new Map((loja ?? []).map((l) => [l.id, l.preco]));
+  const daSemana = new Set((loja ?? []).filter((l) => l.semana).map((l) => l.id));
   const naMao = mao ? moveis.find((m) => m.id === mao.item) : undefined;
   const vendivel = naMao && precoDe.has(naMao.id) && typeof qtd[naMao.id] === "number";
   const escolhido = naLoja && escolhaLoja !== null ? loja?.find((l) => l.id === escolhaLoja) : undefined;
@@ -693,6 +694,7 @@ function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar, loja, saldo
                 <button type="button" title={`${m.name} · ${preco} AP Coins`} aria-pressed={ativo} onClick={() => setEscolhaLoja(ativo ? null : m.id)} className={`relative grid size-20 place-items-center overflow-hidden rounded-xl border-2 bg-sunken min-[1280px]:size-auto min-[1280px]:aspect-square min-[1280px]:w-full ${ativo ? "border-coin" : "border-line hover:border-coin/50"}`} style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }}>
                   {m.thumbUrl ? <img src={m.thumbUrl} alt={m.name} loading="lazy" className="size-full object-contain p-1" /> : <span className="px-1 text-center text-[0.65rem] font-semibold">{m.name}</span>}
                   <span className="absolute inset-x-1 bottom-1 flex items-center justify-center gap-0.5 rounded-full bg-ink/80 px-1 text-[0.65rem] font-bold text-coin tabular-nums"><Coins className="size-3" aria-hidden />{preco}</span>
+                  {daSemana.has(m.id) && <span className="absolute top-1 left-1 rounded-full bg-warn-soft px-1.5 text-[0.6rem] font-bold text-warn">Semana</span>}
                   {tenho ? <span className="absolute top-1 right-1 rounded-full bg-ok px-1.5 text-[0.62rem] font-bold text-white tabular-nums">tem ×{tenho}</span> : null}
                 </button>
               </li>

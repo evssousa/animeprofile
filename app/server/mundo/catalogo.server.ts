@@ -40,6 +40,8 @@ export type ItemMundo = {
   currency: "coins" | "rubis";
   status: StatusItem;
   starter: boolean;
+  /** Fora da loja fixa: só à venda na semana em que é sorteado na vitrine. */
+  weeklyOnly: boolean;
   /** Tampo (entrega 4): altura em metros e células locais "i,j;i,j" (null = todas). */
   surfaceH: number | null;
   surfaceCells: string | null;
@@ -53,10 +55,10 @@ export type ItemMundo = {
 type Linha = {
   id: number; slug: string; name: string; kind: string; slot: string | null; category: string; collection: string | null; placement: string | null;
   w: number; d: number; h: number; free_colors: number; model: string; image_url: string | null; thumb_url: string | null; price: number; currency: string;
-  status: string; starter: number; updated_at: string; surface_h: string | number | null; surface_cells: string | null; small: number; format: string; model_url: string | null;
+  status: string; starter: number; updated_at: string; surface_h: string | number | null; surface_cells: string | null; small: number; format: string; model_url: string | null; weekly_only: number;
 };
 
-const COLUNAS = "id, slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, updated_at, surface_h, surface_cells, small, format, model_url";
+const COLUNAS = "id, slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, updated_at, surface_h, surface_cells, small, format, model_url, weekly_only";
 
 function deLinha(l: Linha): ItemMundo | null {
   const m = lerModelo(l.model);
@@ -70,7 +72,7 @@ function deLinha(l: Linha): ItemMundo | null {
     imageUrl: l.image_url, thumbUrl: l.thumb_url, price: l.price, currency: l.currency === "rubis" ? "rubis" : "coins",
     status: (STATUS_ITEM as readonly string[]).includes(l.status) ? (l.status as StatusItem) : "draft", starter: Boolean(l.starter), updatedAt: l.updated_at,
     surfaceH: l.surface_h === null || l.surface_h === undefined ? null : Number(l.surface_h), surfaceCells: l.surface_cells ?? null, small: Boolean(l.small),
-    format: l.format === "glb" ? "glb" : "partes", modelUrl: l.model_url ?? null,
+    format: l.format === "glb" ? "glb" : "partes", modelUrl: l.model_url ?? null, weeklyOnly: Boolean(l.weekly_only),
   };
 }
 
@@ -141,6 +143,7 @@ export const itemSchema = z
     currency: z.enum(["coins", "rubis"]),
     status: z.enum(STATUS_ITEM),
     starter: z.boolean(),
+    weeklyOnly: z.boolean().default(false),
     surfaceH: z.number().min(0.1).max(2.4).nullable().default(null),
     surfaceCells: z.string().regex(/^\d,\d(;\d,\d)*$/, "Células do tampo inválidas.").max(255).nullable().default(null),
     small: z.boolean().default(false),
@@ -212,18 +215,18 @@ export async function salvarItem(dados: unknown, id?: number): Promise<{ ok: tru
   const campos = [
     i.slug, i.name, i.kind, movel ? null : i.slot, i.category, i.collection, movel ? i.placement : null, i.w, i.d, i.h, i.freeColors ? 1 : 0, JSON.stringify(v.modelo), i.imageUrl, i.price, i.currency, i.status, i.starter ? 1 : 0,
     movel && i.surfaceH !== null ? Math.round(i.surfaceH * 100) / 100 : null, movel && i.surfaceH !== null ? i.surfaceCells : null, movel && i.small ? 1 : 0,
-    movel ? i.format : "partes", movel && i.format === "glb" ? i.modelUrl : null,
+    movel ? i.format : "partes", movel && i.format === "glb" ? i.modelUrl : null, movel && !i.starter && i.weeklyOnly ? 1 : 0,
   ];
   if (id) {
     const thumb = i.thumbUrl !== undefined ? ", thumb_url = ?" : "";
     const r = await exec(
-      `UPDATE world_items SET slug = ?, name = ?, kind = ?, slot = ?, category = ?, collection = ?, placement = ?, w = ?, d = ?, h = ?, free_colors = ?, model = ?, image_url = ?, price = ?, currency = ?, status = ?, starter = ?, surface_h = ?, surface_cells = ?, small = ?, format = ?, model_url = ?${thumb} WHERE id = ?`,
+      `UPDATE world_items SET slug = ?, name = ?, kind = ?, slot = ?, category = ?, collection = ?, placement = ?, w = ?, d = ?, h = ?, free_colors = ?, model = ?, image_url = ?, price = ?, currency = ?, status = ?, starter = ?, surface_h = ?, surface_cells = ?, small = ?, format = ?, model_url = ?, weekly_only = ?${thumb} WHERE id = ?`,
       thumb ? [...campos, i.thumbUrl, id] : [...campos, id],
     );
     return r.affected ? { ok: true, id } : { ok: false, erro: "Item não encontrado." };
   }
   const r = await exec(
-    "INSERT INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, price, currency, status, starter, surface_h, surface_cells, small, format, model_url, thumb_url, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(t.sort_order), 0) + 1 FROM world_items t))",
+    "INSERT INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, price, currency, status, starter, surface_h, surface_cells, small, format, model_url, weekly_only, thumb_url, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(t.sort_order), 0) + 1 FROM world_items t))",
     [...campos, i.thumbUrl ?? null],
   );
   return { ok: true, id: r.insertId };

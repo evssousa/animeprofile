@@ -11,6 +11,7 @@ import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, SLOTS, rotuloCategoria, rotu
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { apagarItem, atualizarKit, contarKitAntigo, contarKitDiferente, duplicarItem, importarKitMoveis, importarKitVestiveis, listarItens, mudarStatus, type ItemMundo, type TipoItem } from "~/server/mundo/catalogo.server";
 import type { ItemParaFoto } from "~/components/mundo/3d/Fotografo3D";
+import { previaDaVitrine } from "~/server/mundo/loja-quarto.server";
 
 export const meta = () => adminMeta("Quarto otaku");
 
@@ -30,10 +31,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const q = (sp.get("q") ?? "").slice(0, 60);
   try {
     const [r, kitAntigo, kitDiferente] = await Promise.all([listarItens({ tipo, status, categoria: categoria || undefined, colecao: colecao || undefined, q, pequenos }), contarKitAntigo(tipo), contarKitDiferente(tipo)]);
-    return { erro: false as const, tipo, status, categoria, colecao, q, pequenos, kitAntigo, kitDiferente, ...r };
+    const vitrine = tipo === "movel" ? await previaDaVitrine() : null;
+    return { erro: false as const, vitrine, tipo, status, categoria, colecao, q, pequenos, kitAntigo, kitDiferente, ...r };
   } catch (e) {
     console.error(`[quarto] não consegui listar: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
-    return { erro: true as const, tipo, status, categoria, colecao, q, pequenos, kitAntigo: 0, kitDiferente: 0, itens: [] as ItemMundo[], contagem: { todos: 0, draft: 0, active: 0, hidden: 0 }, porTipo: { movel: 0, vestivel: 0 } };
+    return { erro: true as const, vitrine: null, tipo, status, categoria, colecao, q, pequenos, kitAntigo: 0, kitDiferente: 0, itens: [] as ItemMundo[], contagem: { todos: 0, draft: 0, active: 0, hidden: 0 }, porTipo: { movel: 0, vestivel: 0 } };
   }
 }
 
@@ -162,6 +164,13 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
           </>
         }
       />
+
+      {d.vitrine && (
+        <p className="rounded-xl border border-line bg-surface p-3 text-[0.85rem]">
+          <strong>Vitrine da semana:</strong> {d.vitrine.esta.length ? d.vitrine.esta.join(", ") : "nenhum móvel marcado como “Só na vitrine” (o cartão não aparece no site)."}
+          {d.vitrine.proxima.length > 0 && <span className="block text-ink-soft">Próxima: {d.vitrine.proxima.join(", ")}</span>}
+        </p>
+      )}
 
       <Abas
         ativo={d.tipo}

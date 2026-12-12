@@ -26,7 +26,7 @@ type Dados = Omit<ItemMundo, "id" | "updatedAt" | "model" | "thumbUrl"> & { id: 
 
 const NOVO: Dados = {
   id: null, slug: "", name: "", kind: "movel", slot: null, category: "decoracao", collection: null, placement: "chao", w: 1, d: 1, h: 2,
-  freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false, surfaceH: null, surfaceCells: null, small: false, format: "partes", modelUrl: null,
+  freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false, weeklyOnly: false, surfaceH: null, surfaceCells: null, small: false, format: "partes", modelUrl: null,
 };
 const NOVA_ROUPA: Dados = { ...NOVO, kind: "vestivel", slot: "cabeca", category: "cabeca", placement: null, h: 1 };
 const MODELO_ROUPA: Modelo = {
@@ -420,6 +420,11 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
             <label className="flex items-center gap-2 text-[0.85rem]">
               <input type="checkbox" checked={dados.starter} onChange={(e) => mudar({ starter: e.target.checked })} className="size-4 accent-[var(--brand)]" /> Kit inicial (grátis para todos)
             </label>
+            {dados.kind === "movel" && !dados.starter && (
+              <label className="flex items-center gap-2 text-[0.85rem]">
+                <input type="checkbox" checked={dados.weeklyOnly} onChange={(e) => mudar({ weeklyOnly: e.target.checked })} className="size-4 accent-[var(--brand)]" /> Só na vitrine da semana (fora da loja fixa)
+              </label>
+            )}
             <Campo rotulo="Status">
               <select value={dados.status} onChange={(e) => mudar({ status: e.target.value as StatusItem })} className={INPUT}>
                 {STATUS_ITEM.map((s) => <option key={s} value={s}>{ROTULO_STATUS[s]}</option>)}
