@@ -10,6 +10,7 @@ import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { vestiveisDoLook } from "~/server/mundo/editor-lugar.server";
 import { bonecoPublico, contarNovas, enviarInteracao, lacoCom } from "~/server/mundo/interacoes.server";
 import { curtir, descurtir } from "~/server/mundo/social.server";
+import { abrirBau } from "~/server/mundo/rodada.server";
 import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const HEADERS = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
@@ -50,6 +51,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 const Pedido = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("interagir"), para: z.string().regex(USERNAME), tipo: z.string().max(16) }),
   z.object({ intent: z.enum(["curtir", "descurtir"]), para: z.string().regex(USERNAME) }),
+  z.object({ intent: z.literal("abrir_bau") }),
 ]);
 
 export async function action({ request }: Route.ActionArgs) {
@@ -60,6 +62,10 @@ export async function action({ request }: Route.ActionArgs) {
   const p = Pedido.safeParse(Object.fromEntries(await request.formData()));
   if (!p.success) return Response.json({ ok: false, erro: "Pedido inválido." }, { status: 400, headers: HEADERS });
   try {
+    if (p.data.intent === "abrir_bau") {
+      const r = await abrirBau(u.userId);
+      return Response.json(r, { status: r.ok ? 200 : 409, headers: HEADERS });
+    }
     if (p.data.intent === "interagir") {
       const r = await enviarInteracao(u.userId, p.data.para, p.data.tipo);
       return Response.json(r, { status: r.ok ? 200 : 409, headers: HEADERS });

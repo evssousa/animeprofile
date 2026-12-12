@@ -10,7 +10,7 @@ import { operacao } from "../economia/carteira.server";
 import { notificar } from "../notificacoes/notificacoes.server";
 
 /** Quanto de AP social (níveis de laço, marcos e o que vier) a conta ainda pode ganhar nesta semana. */
-export async function apSocialRestante(userId: string, teto: number, conn: PoolConnection): Promise<number> {
+export async function apSocialRestante(userId: string, teto: number, conn?: PoolConnection): Promise<number> {
   const [g] = await query<{ s: number | string | null }>(
     "SELECT SUM(delta) AS s FROM wallet_ledger WHERE user_id = ? AND source IN ('laco', 'laco_marco', 'laco_bau') AND created_at >= ?",
     [userId, `${inicioSemana(new Date())} 00:00:00`],

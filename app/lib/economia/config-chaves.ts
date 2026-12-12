@@ -77,6 +77,8 @@ export const CHAVES: Chave[] = [
   c("social.seguir_limite_dia", "Quarto e amigos", "Pessoas que uma conta pode seguir por dia", "qtd", 1, 1000),
   c("social.apto_dias", "Quarto e amigos", "Dias de conta para gerar AP social", "qtd", 0, 365),
   c("social.apto_nivel", "Quarto e amigos", "Nível mínimo para gerar AP social", "qtd", 1, 100),
+  c("social.bau_ap", "Quarto e amigos", "AP do Baú da amizade (um por dia)", "ap", 0, 100000),
+  c("social.bau_amigos", "Quarto e amigos", "Amigos do dia para abrir o Baú", "qtd", 1, 20),
   ...[3, 7, 14, 30].map((n) => c(`social.marco_${n}`, "Quarto e amigos", `Prêmio dos ${n} dias seguidos com alguém`, "ap", 0, 100000)),
 ];
 

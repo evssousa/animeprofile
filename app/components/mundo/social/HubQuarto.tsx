@@ -17,6 +17,8 @@ import { ChamaSequencia, dicaLaco, SeloLaco } from "./Laco";
 import { iconeInteracao, Rosto, type BonecoDados } from "./apoio";
 import { CartaoQuarto } from "./CartaoQuarto";
 import { JanelaInteracao } from "./JanelaInteracao";
+import { SeuDiaNoQuarto } from "./RodadaAmigos";
+import type { Rodada } from "~/server/mundo/rodada.server";
 
 export type DadosHub = {
   eu: { nome: string; username: string | null; retrato: string | null; boneco: BonecoDados; bonecoPadrao: boolean };
@@ -28,6 +30,8 @@ export type DadosHub = {
   emAlta: Cartao[];
   /** Já tem amigo e ainda não ligou os avisos por e-mail. */
   convidarEmail?: boolean;
+  /** Rodada dos amigos (null/ausente = sistema de amigos fechado). */
+  rodada?: Rodada | null;
 };
 
 const quando = (iso: string) => {
@@ -390,6 +394,7 @@ export function HubQuarto({ d }: { d: DadosHub }) {
   return (
     <div className="flex flex-col gap-8">
       <MeuQuartoDestaque d={d} />
+      {d.rodada && <SeuDiaNoQuarto r={d.rodada} lacos={d.amigos} onInteragir={setCom} />}
       {d.convidarEmail && <ConviteEmail />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <Recebidas d={d} onVer={setVer} />
