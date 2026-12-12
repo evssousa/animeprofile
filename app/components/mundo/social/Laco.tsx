@@ -1,14 +1,24 @@
 // Peças visuais do laço entre duas pessoas (docs/plano-quarto-lacos-loja.md): selo do nível, barra até o próximo e a
 // chama da sequência de dias (viva, em risco ou apagada).
-import { Flame } from "lucide-react";
-import type { LacoVisto } from "~/lib/mundo/lacos";
+import { Flame, Star } from "lucide-react";
+import { MARCOS_SEQUENCIA, type LacoVisto } from "~/lib/mundo/lacos";
 
 /** Cor de cada nível (Conhecidos → Nakama). */
 const COR = ["bg-white/15 text-white/80", "bg-info-soft text-info", "bg-ok-soft text-ok", "bg-brand-soft text-brand", "bg-coin-soft text-coin"] as const;
 const COR_CLARA = ["bg-sunken text-ink-soft", "bg-info-soft text-info", "bg-ok-soft text-ok", "bg-brand-soft text-brand", "bg-coin-soft text-coin"] as const;
 
 export function SeloLaco({ laco, claro = false }: { laco: LacoVisto; claro?: boolean }) {
-  return <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[0.7rem] font-bold whitespace-nowrap ${(claro ? COR_CLARA : COR)[laco.nivel] ?? COR[0]}`}>{laco.nome}</span>;
+  return (
+    <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[0.7rem] font-bold whitespace-nowrap ${(claro ? COR_CLARA : COR)[laco.nivel] ?? COR[0]}`}>
+      {laco.nome}
+      {laco.estrelas > 0 && (
+        <span className="ml-1 inline-flex items-center gap-0.5" title={`${laco.estrelas} ${laco.estrelas === 1 ? "estrela" : "estrelas"}: 30 dias seguidos cada`}>
+          {laco.estrelas}
+          <Star className="size-3 fill-current" aria-hidden />
+        </span>
+      )}
+    </span>
+  );
 }
 
 export function ChamaSequencia({ laco, claro = false }: { laco: LacoVisto; claro?: boolean }) {
@@ -29,7 +39,12 @@ export function dicaLaco(laco: LacoVisto, nome: string): string {
     if (laco.faltaEu) return `${nome} já veio hoje: sua vez de manter os ${laco.sequencia} dias.`;
     return `Você já foi hoje; falta ${nome} retribuir para manter os ${laco.sequencia} dias.`;
   }
-  if (laco.estado === "viva") return laco.proximo ? `Faltam ${laco.falta} para ${laco.proximo}. Sequência garantida hoje.` : "Laço no máximo. Sequência garantida hoje.";
+  if (laco.estado === "viva") {
+    const marco = MARCOS_SEQUENCIA.find((m) => m > laco.sequencia);
+    const faltam = marco ? marco - laco.sequencia : 0;
+    const premio = marco ? ` ${faltam === 1 ? "Falta 1 dia" : `Faltam ${faltam} dias`} para o prêmio dos ${marco} dias.` : "";
+    return `${laco.proximo ? `Faltam ${laco.falta} para ${laco.proximo}.` : "Laço no máximo."} Sequência garantida hoje.${premio}`;
+  }
   if (!laco.faltaEu && laco.faltaOutro) return `Quando ${nome} retribuir hoje, começa uma sequência.`;
   return laco.proximo ? `Faltam ${laco.falta} para ${laco.proximo}. Interajam os dois no mesmo dia para começar uma sequência.` : "Laço no máximo.";
 }

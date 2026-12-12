@@ -121,3 +121,8 @@ catálogo (`app/lib/sistemas.ts`; um teste confere que catálogo e migration bat
 `visit_daily` (totais por dia: páginas vistas, entradas, visitantes aproximados, robôs), `visit_pages` (por endereço e dia), `visit_dims` (origem,
 aparelho, navegador, sistema, idioma por dia) e `visit_seen` (códigos de visitante do dia, apagados à noite). Nada de IP nem identificador permanente;
 ver [plano-painel-visitas.md](plano-painel-visitas.md). O sal diário fica em `system_config` (`visitas.sal`).
+
+## Quarto Otaku: laços e sequência (migrations 053 e 054)
+
+- `room_bonds`: um laço por dupla (`user_a` < `user_b`): pontos, nível pago, sequência de dias (`streak`, `streak_day`, `best_streak`, `last_a`, `last_b`) e `stars` (054).
+- Extrato: fontes `laco` (níveis) e `laco_marco` (3/7/14/30 dias) somam no teto `social.teto_semana_ap`.

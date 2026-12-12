@@ -12,6 +12,10 @@ export const LEITORES: Partial<Record<TipoEvento, (userId: string) => Promise<nu
     const [w] = await query<{ m: number }>("SELECT max_streak_days m FROM wallets WHERE user_id = ?", [userId]);
     return w ? Number(w.m) : 0;
   },
+  async sequencia_laco(userId) {
+    const [r] = await query<{ m: number | null }>("SELECT MAX(best_streak) m FROM room_bonds WHERE user_a = ? OR user_b = ?", [userId, userId]);
+    return Number(r?.m ?? 0);
+  },
   /** 0 a 3: foto, capa e "Sobre você" (os mesmos itens de `itensFaltando`). */
   async completar_perfil(userId) {
     const [p] = await query<{ a: number; c: number; b: number }>(

@@ -7,6 +7,7 @@ import type { TipoInteracao } from "./interacoes";
 export type LacoVisto = {
   nivel: number; nome: string; pontos: number; proximo: string | null; falta: number; fracao: number;
   sequencia: number; estado: "viva" | "risco" | "nenhuma"; faltaEu: boolean; faltaOutro: boolean; melhor: number;
+  estrelas: number;
 };
 
 export type NivelLaco = { n: number; id: string; nome: string; min: number; premio: number };
@@ -15,13 +16,19 @@ export type NivelLaco = { n: number; id: string; nome: string; min: number; prem
 export const NIVEIS_LACO: readonly NivelLaco[] = [
   { n: 0, id: "conhecidos", nome: "Conhecidos", min: 0, premio: 0 },
   { n: 1, id: "colegas", nome: "Colegas", min: 5, premio: 5 },
-  { n: 2, id: "amigos", nome: "Amigos", min: 15, premio: 15 },
+  { n: 2, id: "parceiros", nome: "Parceiros", min: 15, premio: 15 },
   { n: 3, id: "melhores", nome: "Melhores amigos", min: 35, premio: 30 },
   { n: 4, id: "nakama", nome: "Nakama", min: 70, premio: 60 },
 ] as const;
 
-/** Prêmios de laço por semana, por pessoa (o resto sobe de nível sem AP; evita fazenda de contas). */
-export const TETO_PREMIO_LACO_SEMANA = 100;
+/** Dias seguidos que pagam AP aos dois (uma vez na vida por dupla; valores em economy_config, social.marco_N). */
+export const MARCOS_SEQUENCIA = [3, 7, 14, 30] as const;
+
+/** O marco que a sequência acabou de cruzar, se cruzou algum. */
+export const marcoAtingido = (antes: number, depois: number): number | null => MARCOS_SEQUENCIA.find((m) => antes < m && m <= depois) ?? null;
+
+/** Uma estrela a cada 30 dias seguidos, até 5 (o banco guarda o máximo já alcançado). */
+export const estrelasPara = (seq: number) => Math.min(5, Math.floor(seq / 30));
 
 export function nivelDoLaco(pontos: number): NivelLaco {
   let atual = NIVEIS_LACO[0];

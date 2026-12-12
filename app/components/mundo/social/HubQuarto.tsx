@@ -263,7 +263,7 @@ const PASSOS = [
   { icone: Paintbrush, titulo: "Decore", texto: "Kit inicial grátis e mais móveis na loja, com AP Coins. Salve e o quarto ganha uma foto." },
   { icone: Shirt, titulo: "Vista o seu boneco", texto: "Cabelo, roupas e acessórios: é você nas visitas e interações." },
   { icone: HeartHandshake, titulo: "Interaja", texto: "Abraço, toca aqui, cutucada... direto no perfil da pessoa. Retribuir vale ponto em dobro." },
-  { icone: Flame, titulo: "Fortaleça laços", texto: "Laços sobem de Conhecidos a Nakama, liberam dança, batalha e coração e dão AP aos dois." },
+  { icone: Flame, titulo: "Fortaleça laços", texto: "Laços sobem de Conhecidos a Nakama, liberam interações e dão AP. Sequências de 3, 7, 14 e 30 dias também." },
 ];
 
 function ComoFunciona() {

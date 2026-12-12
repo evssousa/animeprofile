@@ -9,13 +9,13 @@ describe("níveis do laço", () => {
     expect(nivelDoLaco(0).id).toBe("conhecidos");
     expect(nivelDoLaco(4).id).toBe("conhecidos");
     expect(nivelDoLaco(5).id).toBe("colegas");
-    expect(nivelDoLaco(15).id).toBe("amigos");
+    expect(nivelDoLaco(15).id).toBe("parceiros");
     expect(nivelDoLaco(35).id).toBe("melhores");
     expect(nivelDoLaco(999).id).toBe("nakama");
     expect(NIVEIS_LACO.map((n) => n.min)).toEqual([0, 5, 15, 35, 70]);
   });
   it("progresso até o próximo", () => {
-    expect(progressoLaco(10)).toMatchObject({ falta: 5, fracao: 0.5, proximo: { id: "amigos" } });
+    expect(progressoLaco(10)).toMatchObject({ falta: 5, fracao: 0.5, proximo: { id: "parceiros" } });
     expect(progressoLaco(80)).toMatchObject({ proximo: null, falta: 0, fracao: 1 });
   });
   it("dança, batalha e coração liberam por nível; o resto desde o começo", () => {

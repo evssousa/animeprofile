@@ -3,7 +3,7 @@
 // tocar numa interação envia e toca a cena. "ver": quem mandou à esquerda, eu à direita, com "Retribuir".
 import { lazy, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Heart, Loader2, Lock, Music, PartyPopper, Star, X, Zap } from "lucide-react";
+import { Check, Flame, Heart, Loader2, Lock, Music, PartyPopper, Star, X, Zap } from "lucide-react";
 import { Link } from "react-router";
 import { Palco } from "~/components/mundo/Palco";
 import type { ItemVestivel } from "~/lib/mundo/avatar";
@@ -75,6 +75,7 @@ export function JanelaInteracao({
   const [modoAtual, setModoAtual] = useState(modo);
   const [laco, setLaco] = useState<LacoVisto | null>(null);
   const [subiu, setSubiu] = useState<string | null>(null);
+  const [marco, setMarco] = useState<{ dias: number; ap: number } | null>(null);
   const it = interacaoPorId(tipo)!;
 
   useEffect(() => {
@@ -113,6 +114,7 @@ export function JanelaInteracao({
     if (r.ok) {
       if (r.laco) setLaco(r.laco);
       if (r.subiu) setSubiu(r.subiu);
+      if (r.marco) setMarco(r.marco);
       setEnviadas((s) => new Set(s).add(t));
       setEstado({ tipo: "ok", texto: `${interacaoPorId(t)!.rotulo} enviado para ${outro.nome}!` });
     } else setEstado({ tipo: "erro", texto: r.erro });
@@ -175,7 +177,12 @@ export function JanelaInteracao({
         <div className="flex flex-col gap-3 px-5 pt-4 pb-5">
           {subiu && (
             <p role="status" className="flex items-center gap-2 rounded-2xl bg-gradient-brand px-4 py-2.5 text-[0.9rem] font-bold text-white shadow-glow motion-safe:animate-[ap-balao_420ms_cubic-bezier(.2,1.6,.4,1)_both]">
-              <PartyPopper className="size-5 shrink-0" aria-hidden /> O laço de vocês subiu para {subiu}! Os dois ganharam AP e interações novas.
+              <PartyPopper className="size-5 shrink-0" aria-hidden /> O laço de vocês subiu para {subiu}!
+            </p>
+          )}
+          {marco && (
+            <p role="status" className="flex items-center gap-2 rounded-2xl bg-[#ff7a2f]/20 px-4 py-2.5 text-[0.9rem] font-bold text-[#ffb27a]">
+              <Flame className="size-5 shrink-0 fill-current" aria-hidden /> {marco.dias} dias seguidos!{marco.ap > 0 ? ` +${marco.ap} AP para você.` : ""}
             </p>
           )}
           {logado && laco && <BarraLaco laco={laco} nome={outro.nome} />}

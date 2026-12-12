@@ -2,6 +2,10 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-12 — Quarto: nível "Amigos" vira "Parceiros"; fatia 1 feita
+
+**Dono:** aprovou começar pela sequência que paga e renomear o nível. **Por quê:** "amigos" passa a significar quem se segue.
+
 ## 2026-12-12 — Quarto: amizades e motivos para voltar: planejado
 
 **Dono (2026-12-12):** falta um motivo mais forte para voltar, e interações diferentes com amigos (seguidor e seguindo) e com quem
@@ -12,7 +16,7 @@ Decisões do planejador (as do dono estão nas 6 perguntas do plano; sem respost
   `user_follows` já existe com os dados importados. Hoje a tabela só é contada: não havia ação de seguir no site novo. "Amigos em comum"
   (leitura B) entra só na descoberta de gente nova.
 - **Sem amizade, o laço para em Colegas**, com os pontos guardados. Ao virar amigos, o laço salta e paga os níveis pulados.
-  **Por quê:** dá peso à amizade e um caminho claro (interagir → Colegas → seguir um ao outro → Amigos → Nakama).
+  **Por quê:** dá peso à amizade e um caminho claro (interagir → Colegas → seguir um ao outro → Parceiros → Nakama).
 - **A 1ª fatia é a sequência que paga + o aviso de risco no sino.** **Por quê:** corrige duas das três fraquezas sem tabela nem tela nova.
 - **Teto social único de 150 AP/semana** (laço + marcos + baú) e **conta apta** (3 dias e nível 3, nos dois lados do par) para gerar AP.
   **Por quê:** missões e check-in já estão no teto; contas falsas não podem virar fazenda (a mesma trava do antigo, `_room_reward_ok`).

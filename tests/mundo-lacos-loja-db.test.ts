@@ -8,15 +8,20 @@ import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 import { clearCache } from "~/server/cache.server";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { enviarInteracao, lacoCom, meusLacos } from "~/server/mundo/interacoes.server";
+import { avisarSequenciasEmRisco } from "~/server/mundo/marcos.server";
 import { comprarMovel, saldoAp, venderMovel, vitrineDaLoja } from "~/server/mundo/loja-quarto.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 
-async function conta(username: string, ap = 0) {
+/** Conta já apta a gerar AP social (dias de casa e nível); `nova` = recém-criada, sem nível. */
+async function conta(username: string, ap = 0, nova = false) {
   const id = randomUUID();
   await exec("INSERT INTO users (id, email, status, origin) VALUES (?, ?, 'ativo', 'novo')", [id, `${id}@example.com`]);
   await exec("INSERT INTO profiles (id, username, display_name) VALUES (?, ?, ?)", [id, username, username.toUpperCase()]);
-  if (ap) await exec("INSERT INTO wallets (user_id, ap_coins) VALUES (?, ?)", [id, ap]);
+  if (!nova) {
+    await exec("UPDATE users SET created_at = UTC_TIMESTAMP(3) - INTERVAL 10 DAY WHERE id = ?", [id]);
+    await exec("INSERT INTO wallets (user_id, ap_coins, xp) VALUES (?, ?, 100000)", [id, ap]);
+  }
   return id;
 }
 
@@ -96,7 +101,7 @@ describe("laços", () => {
     expect(r2).toMatchObject({ ok: true, laco: { pontos: 3, sequencia: 1, estado: "viva" } });
     await enviarInteracao(ana, "bia_l", "cutucar"); // retribui de novo: 5 → Colegas
     const visto = await lacoCom(bia, "ana_l");
-    expect(visto).toMatchObject({ nivel: 1, nome: "Colegas", pontos: 5, proximo: "Amigos", falta: 10 });
+    expect(visto).toMatchObject({ nivel: 1, nome: "Colegas", pontos: 5, proximo: "Parceiros", falta: 10 });
     // prêmio de Colegas (5 AP) para as duas, com aviso no sino
     for (const id of [ana, bia]) {
       expect(await saldoAp(id)).toBe(5);
@@ -121,5 +126,60 @@ describe("laços", () => {
     expect(await lacoCom(cris, "duda_l")).toMatchObject({ estado: "risco", faltaEu: false, faltaOutro: true });
     await enviarInteracao(duda, "cris_l", "oi");
     expect(await lacoCom(cris, "duda_l")).toMatchObject({ sequencia: 4, estado: "viva" });
+  });
+});
+
+const diaHa = (n: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(Date.now() - n * 86_400_000));
+
+/** Dupla com sequência de `dias` que fechou ontem. */
+async function dupla(x: string, y: string, dias: number) {
+  const [a, b] = x < y ? [x, y] : [y, x];
+  const d = diaHa(1);
+  await exec("REPLACE INTO room_bonds (user_a, user_b, points, level, streak, streak_day, best_streak, last_a, last_b) VALUES (?, ?, 0, 0, ?, ?, ?, ?, ?)", [a, b, dias, d, dias, d, d]);
+}
+const marcos = (id: string) => query<{ type: string; message: string }>("SELECT type, message FROM notifications WHERE user_id = ? AND type LIKE 'quarto_marco:%'", [id]);
+
+describe("marcos e aviso de risco", () => {
+  it("3 dias pagam AP aos dois, uma vez só por dupla", async () => {
+    const eva = await conta("eva_m");
+    const gil = await conta("gil_m");
+    await dupla(eva, gil, 2);
+    expect(await enviarInteracao(eva, "gil_m", "oi")).toMatchObject({ ok: true, marco: null }); // falta a outra pessoa
+    expect(await enviarInteracao(gil, "eva_m", "oi")).toMatchObject({ ok: true, marco: { dias: 3, ap: 5 } });
+    for (const id of [eva, gil]) {
+      expect(await saldoAp(id)).toBe(5);
+      expect((await marcos(id)).map((m) => m.type)).toEqual(["quarto_marco:3"]);
+    }
+    await dupla(eva, gil, 2); // quebrou e chegou a 3 de novo
+    await enviarInteracao(eva, "gil_m", "oi");
+    expect(await enviarInteracao(gil, "eva_m", "oi")).toMatchObject({ ok: true, marco: { dias: 3, ap: 0 } });
+    expect(await saldoAp(eva)).toBe(5);
+    expect(await marcos(eva)).toHaveLength(1);
+  });
+
+  it("conta recém-criada não gera AP, mas a sequência anda", async () => {
+    const hugo = await conta("hugo_m");
+    const fake = await conta("fake_m", 0, true);
+    await dupla(hugo, fake, 2);
+    await enviarInteracao(hugo, "fake_m", "oi");
+    expect(await enviarInteracao(fake, "hugo_m", "oi")).toMatchObject({ ok: true, laco: { sequencia: 3 }, marco: { dias: 3, ap: 0 } });
+    expect(await saldoAp(hugo)).toBe(0);
+    expect(await marcos(hugo)).toHaveLength(0);
+  });
+
+  it("avisa quem está para perder a sequência, uma vez no dia e só com o quarto aberto", async () => {
+    const iara = await conta("iara_m");
+    const joao = await conta("joao_m");
+    await exec("DELETE FROM room_bonds"); // só esta dupla
+    await dupla(iara, joao, 4);
+    await exec("INSERT INTO system_config (name, value) VALUES ('sistema.quarto', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify({ admin: true, todos: false })]);
+    clearCache();
+    expect(await avisarSequenciasEmRisco()).toEqual({ avisos: 0 }); // sistema "quarto" fechado
+    await exec("INSERT INTO system_config (name, value) VALUES ('sistema.quarto', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify({ admin: true, todos: true })]);
+    clearCache();
+    expect(await avisarSequenciasEmRisco()).toEqual({ avisos: 2 });
+    expect(await avisarSequenciasEmRisco()).toEqual({ avisos: 0 });
+    const [n] = await query<{ message: string }>("SELECT message FROM notifications WHERE user_id = ? AND type LIKE 'quarto_risco:%'", [iara]);
+    expect(n.message).toBe("Sua sequência com JOAO_M (4 dias) acaba à meia-noite.");
   });
 });

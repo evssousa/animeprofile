@@ -13,6 +13,7 @@ import { gravarRetrato, ultimaSemanaCompleta } from "../admin/metricas.server";
 import { publicarAgendados } from "../admin/posts-edit.server";
 import { diaBrasilia } from "~/visitas/core/dia";
 import { anonimizarVencidas } from "../perfil/privacidade.server";
+import { avisarSequenciasEmRisco } from "../mundo/marcos.server";
 
 export type JobStats = Record<string, unknown>;
 export type Job = {
@@ -111,6 +112,13 @@ export const JOBS: Job[] = [
       const r = await gravarRetrato(semana);
       return { semana, visitantesDia: r.visitantesDia };
     },
+  },
+  {
+    // Quarto Otaku: às 19h, avisa no sino quem está para perder uma sequência à meia-noite.
+    name: "lacos-risco",
+    schedule: "0 19 * * *",
+    leaseMinutes: 5,
+    run: () => avisarSequenciasEmRisco(),
   },
   {
     // Temporada atual, em alta nesta semana e episódios dos próximos 8 dias, do AniList (gratuito, sem chave).

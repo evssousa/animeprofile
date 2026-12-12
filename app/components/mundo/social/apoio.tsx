@@ -51,7 +51,7 @@ export async function buscarBoneco(username: string): Promise<(BonecoDados & { n
   return j?.ok ? { nome: j.boneco.nome, look: j.boneco.look, vestiveis: j.boneco.vestiveis } : null;
 }
 
-export type Resposta = { ok: true; para?: string; curtidas?: number; curtiu?: boolean; laco?: LacoVisto; subiu?: string | null } | { ok: false; erro: string };
+export type Resposta = { ok: true; para?: string; curtidas?: number; curtiu?: boolean; laco?: LacoVisto; subiu?: string | null; marco?: { dias: number; ap: number } | null } | { ok: false; erro: string };
 
 /** Meu laço com alguém (null sem conta ou se for eu). */
 export async function buscarLaco(username: string): Promise<LacoVisto | null> {

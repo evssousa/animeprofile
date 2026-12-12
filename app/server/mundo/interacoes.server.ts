@@ -2,13 +2,14 @@
 // recebidas, marcar como vistas e quem interagiu. Quem recebe é achado pelo @; o id de ninguém vai para a página.
 import { exec, query, tx } from "~/server/db.server";
 import { conferirEnvio, frase, interacaoPorId, type TipoInteracao } from "~/lib/mundo/interacoes";
-import { diaBR, LIBERA_EM, liberada, NIVEIS_LACO, nivelDoLaco, passoSequencia, pontosDaInteracao, progressoLaco, situacaoSequencia, TETO_PREMIO_LACO_SEMANA, type EstadoSequencia, type LacoVisto } from "~/lib/mundo/lacos";
-import { inicioSemana } from "~/lib/economia/regras";
+import { diaBR, LIBERA_EM, liberada, NIVEIS_LACO, nivelDoLaco, passoSequencia, pontosDaInteracao, progressoLaco, situacaoSequencia, estrelasPara, marcoAtingido, type EstadoSequencia, type LacoVisto } from "~/lib/mundo/lacos";
 import { operacao } from "~/server/economia/carteira.server";
 import { notificar } from "~/server/notificacoes/notificacoes.server";
 import { registrarEvento } from "~/server/missoes/progresso.server";
 import type { Look } from "~/lib/mundo/avatar";
 import { obterBonecoDoUsuario } from "./avatares.server";
+import { apSocialRestante, pagarMarco } from "./marcos.server";
+import { parApto } from "../social/apto.server";
 import { vestiveisDoLook } from "./editor-lugar.server";
 
 const USERNAME = /^[A-Za-z0-9_.-]{1,40}$/;
@@ -27,9 +28,9 @@ async function pessoaPorUsername(username: string): Promise<Pessoa | null> {
 }
 
 export type { LacoVisto };
-export type RespostaInteracao = { ok: true; tipo: TipoInteracao; para: string; laco: LacoVisto; subiu: string | null } | { ok: false; erro: string };
+export type RespostaInteracao = { ok: true; tipo: TipoInteracao; para: string; laco: LacoVisto; subiu: string | null; marco: { dias: number; ap: number } | null } | { ok: false; erro: string };
 
-type LinhaLaco = { user_a: string; user_b: string; points: number; level: number; streak: number; streak_day: string | null; best_streak: number; last_a: string | null; last_b: string | null };
+type LinhaLaco = { user_a: string; user_b: string; points: number; level: number; streak: number; streak_day: string | null; best_streak: number; last_a: string | null; last_b: string | null; stars: number };
 const dia = (v: unknown): string | null => (v == null ? null : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10));
 const par = (x: string, y: string): [string, string] => (x < y ? [x, y] : [y, x]);
 const estadoDe = (l: LinhaLaco | undefined): EstadoSequencia => ({ seq: Number(l?.streak ?? 0), dia: dia(l?.streak_day), ultA: dia(l?.last_a), ultB: dia(l?.last_b), melhor: Number(l?.best_streak ?? 0) });
@@ -39,7 +40,7 @@ export function verLaco(l: LinhaLaco | undefined, euSouA: boolean, hoje = diaBR(
   const p = progressoLaco(pontos);
   const e = estadoDe(l);
   const s = situacaoSequencia(e, hoje, euSouA);
-  return { nivel: p.nivel.n, nome: p.nivel.nome, pontos, proximo: p.proximo?.nome ?? null, falta: p.falta, fracao: p.fracao, sequencia: s.dias, estado: s.estado, faltaEu: s.faltaEu, faltaOutro: s.faltaOutro, melhor: e.melhor };
+  return { nivel: p.nivel.n, nome: p.nivel.nome, pontos, proximo: p.proximo?.nome ?? null, falta: p.falta, fracao: p.fracao, sequencia: s.dias, estado: s.estado, faltaEu: s.faltaEu, faltaOutro: s.faltaOutro, melhor: e.melhor, estrelas: Number(l?.stars ?? 0) };
 }
 
 async function lerLaco(x: string, y: string, conn?: Parameters<typeof query>[2]): Promise<LinhaLaco | undefined> {
@@ -48,16 +49,12 @@ async function lerLaco(x: string, y: string, conn?: Parameters<typeof query>[2])
   return l;
 }
 
-/** Prêmio de nível de laço para uma pessoa (uma vez por dupla e nível; até TETO_PREMIO_LACO_SEMANA AP por semana). */
-async function premiarLaco(userId: string, outroId: string, nivel: number, outroNome: string) {
+/** Prêmio de nível de laço para uma pessoa (uma vez por dupla e nível; dentro do teto social da semana e só entre contas aptas). */
+async function premiarLaco(userId: string, outroId: string, nivel: number, outroNome: string, apto: boolean) {
   const n = NIVEIS_LACO[nivel];
   if (!n) return;
-  const [g] = await query<{ s: number | string | null }>(
-    "SELECT SUM(delta) AS s FROM wallet_ledger WHERE user_id = ? AND source = 'laco' AND created_at >= ?",
-    [userId, `${inicioSemana(new Date())} 00:00:00`],
-  );
-  const ap = Math.max(0, Math.min(n.premio, TETO_PREMIO_LACO_SEMANA - Number(g?.s ?? 0)));
   await operacao(userId, "laco", `laco:${userId}:${outroId}:${nivel}`, async (ctx) => {
+    const ap = apto ? Math.min(n.premio, await apSocialRestante(userId, ctx.cfg["social.teto_semana_ap"], ctx.conn)) : 0;
     if (ap > 0) await ctx.creditar("ap", ap, "laco");
     await ctx.notificar(`quarto_laco:${n.id}`, `Seu laço com ${outroNome} subiu para ${n.nome}${ap ? ` (+${ap} AP)` : ""}`, "/quarto#lacos");
     return { ap };
@@ -105,24 +102,43 @@ export async function enviarInteracao(deId: string, paraUsername: string, tipo: 
     const pontos = Number(l.points) + pontosDaInteracao(retribui);
     const e = passoSequencia(estadoDe(l), deId === a ? "a" : "b", hoje);
     const nivel = Math.max(Number(l.level), nivelDoLaco(pontos).n);
+    const estrelas = Math.max(Number(l.stars), estrelasPara(e.seq));
+    const fechouHoje = e.dia === hoje && dia(l.streak_day) !== hoje; // esta interação fechou o dia dos dois
     await exec(
-      "UPDATE room_bonds SET points = ?, level = ?, streak = ?, streak_day = ?, best_streak = ?, last_a = ?, last_b = ? WHERE user_a = ? AND user_b = ?",
-      [pontos, nivel, e.seq, e.dia, e.melhor, e.ultA, e.ultB, a, b],
+      "UPDATE room_bonds SET points = ?, level = ?, streak = ?, streak_day = ?, best_streak = ?, last_a = ?, last_b = ?, stars = ? WHERE user_a = ? AND user_b = ?",
+      [pontos, nivel, e.seq, e.dia, e.melhor, e.ultA, e.ultB, estrelas, a, b],
       conn,
     );
-    return { linha: { ...l, points: pontos, level: nivel, streak: e.seq, streak_day: e.dia, best_streak: e.melhor, last_a: e.ultA, last_b: e.ultB } as LinhaLaco, subiuDe: Number(l.level), subiuPara: nivel };
+    return { linha: { ...l, points: pontos, level: nivel, streak: e.seq, streak_day: e.dia, best_streak: e.melhor, last_a: e.ultA, last_b: e.ultB, stars: estrelas } as LinhaLaco, subiuDe: Number(l.level), subiuPara: nivel, seq: fechouHoje ? e.seq : 0, seqAntes: Number(l.streak) };
   });
   await registrarEvento(deId, "interagir_quarto", { ref: alvo.id });
   let subiu: string | null = null;
-  if (depois.subiuPara > depois.subiuDe) {
+  let marco: { dias: number; ap: number } | null = null;
+  const dias = depois.seq ? marcoAtingido(depois.seqAntes, depois.seq) : null;
+  const subiuNivel = depois.subiuPara > depois.subiuDe;
+  const apto = (dias !== null || subiuNivel) && (await parApto(deId, alvo.id));
+  const falhou = (e: unknown) => console.error(`[quarto] prêmio de laço: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+  if (depois.seq) {
+    await registrarEvento(deId, "sequencia_laco", { valor: depois.seq });
+    await registrarEvento(alvo.id, "sequencia_laco", { valor: depois.seq });
+  }
+  if (dias !== null) {
+    marco = { dias, ap: 0 };
+    // conta não apta: não gasta a chave, o marco ainda pode pagar numa sequência futura
+    if (apto) {
+      marco.ap = await pagarMarco(deId, alvo.id, dias, alvo.nome).catch((e) => (falhou(e), 0));
+      await pagarMarco(alvo.id, deId, dias, meuNome).catch(falhou);
+    }
+  }
+  if (subiuNivel) {
     // cada nível pulado paga o seu (normalmente é um só)
     for (let n = depois.subiuDe + 1; n <= depois.subiuPara; n++) {
-      await premiarLaco(deId, alvo.id, n, alvo.nome).catch((e) => console.error(`[quarto] prêmio de laço: ${String(e?.message ?? e).slice(0, 120)}`));
-      await premiarLaco(alvo.id, deId, n, meuNome).catch((e) => console.error(`[quarto] prêmio de laço: ${String(e?.message ?? e).slice(0, 120)}`));
+      await premiarLaco(deId, alvo.id, n, alvo.nome, apto).catch(falhou);
+      await premiarLaco(alvo.id, deId, n, meuNome, apto).catch(falhou);
     }
     subiu = NIVEIS_LACO[depois.subiuPara].nome;
   }
-  return { ok: true, tipo: tipo as TipoInteracao, para: alvo.nome, laco: verLaco(depois.linha, deId === a, hoje), subiu };
+  return { ok: true, tipo: tipo as TipoInteracao, para: alvo.nome, laco: verLaco(depois.linha, deId === a, hoje), subiu, marco };
 }
 
 export type InteracaoRecebida = { id: number; tipo: TipoInteracao; de: { nome: string; username: string | null; retrato: string | null }; quando: string; nova: boolean };

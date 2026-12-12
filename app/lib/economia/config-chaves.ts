@@ -5,7 +5,7 @@ export type Chave = { key: string; grupo: string; rotulo: string; unidade: Unida
 
 const c = (key: string, grupo: string, rotulo: string, unidade: Unidade, min: number, max: number): Chave => ({ key, grupo, rotulo, unidade, min, max });
 
-export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja", "Missões"] as const;
+export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja", "Missões", "Quarto e amigos"] as const;
 
 export const CHAVES: Chave[] = [
   c("checkin.base_coins", "Check-in", "AP Coins base do dia", "ap", 0, 100000),
@@ -73,6 +73,10 @@ export const CHAVES: Chave[] = [
   c("missoes.bonus_dia_xp", "Missões", 'Bônus "Dia completo": XP', "xp", 0, 10000),
   c("missoes.leitura_min_seg", "Missões", "Segundos na matéria para contar a leitura", "qtd", 10, 600),
   c("missoes.limite_minuto", "Missões", "Pedidos de missões por minuto, por conta", "qtd", 5, 600),
+  c("social.teto_semana_ap", "Quarto e amigos", "Teto de AP social por semana (laços e sequências)", "ap", 0, 100000),
+  c("social.apto_dias", "Quarto e amigos", "Dias de conta para gerar AP social", "qtd", 0, 365),
+  c("social.apto_nivel", "Quarto e amigos", "Nível mínimo para gerar AP social", "qtd", 1, 100),
+  ...[3, 7, 14, 30].map((n) => c(`social.marco_${n}`, "Quarto e amigos", `Prêmio dos ${n} dias seguidos com alguém`, "ap", 0, 100000)),
 ];
 
 export type Config = Record<string, number>;

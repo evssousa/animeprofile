@@ -36,6 +36,7 @@ export const EVENTOS = [
   { tipo: "salvar_quarto", rotulo: "Salvar o quarto otaku", sistema: "quarto", modo: "soma", repeticao: "ref_sempre", limiteDia: 1, icone: "Sofa" },
   { tipo: "interagir_quarto", rotulo: "Interagir com alguém pelo boneco", sistema: "quarto", modo: "soma", repeticao: "ref_dia", limiteDia: 10, icone: "HeartHandshake" },
   { tipo: "subir_laco", rotulo: "Subir um laço de nível", sistema: "quarto", modo: "soma", repeticao: "ref_sempre", limiteDia: 5, icone: "HeartHandshake" },
+  { tipo: "sequencia_laco", rotulo: "Dias seguidos com alguém no quarto", sistema: "quarto", modo: "valor", repeticao: "livre", limiteDia: 0, icone: "Flame" },
   { tipo: "comprar_movel", rotulo: "Comprar um móvel diferente para o quarto", sistema: "quarto", modo: "soma", repeticao: "ref_sempre", limiteDia: 10, icone: "Sofa" },
   { tipo: "nivel", rotulo: "Chegar a um nível", sistema: null, modo: "valor", repeticao: "livre", limiteDia: 0, icone: "TrendingUp" },
   { tipo: "sequencia", rotulo: "Sequência de check-in", sistema: "checkin", modo: "valor", repeticao: "livre", limiteDia: 0, icone: "Flame" },

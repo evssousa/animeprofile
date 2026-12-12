@@ -30,7 +30,7 @@ A segunda frase é ambígua. O plano cobre as duas leituras.
 
 - **Laços por par** (`room_bonds`, migration 053; regras em `app/lib/mundo/lacos.ts`; servidor em
   `app/server/mundo/interacoes.server.ts`):
-  - níveis Conhecidos (0) → Colegas (5) → Amigos (15) → Melhores amigos (35) → Nakama (70);
+  - níveis Conhecidos (0) → Colegas (5) → Parceiros (15; chamava-se Amigos) → Melhores amigos (35) → Nakama (70);
   - prêmio de AP para os dois a cada nível (5/15/30/60), com teto de 100 AP de laço por semana;
   - dança libera em Colegas, batalha em Amigos e coração em Melhores amigos;
   - sequência diária a dois (dia de Brasília, virada à meia-noite) e retribuir vale 2 pontos;
@@ -124,15 +124,15 @@ A segunda frase é ambígua. O plano cobre as duas leituras.
 
 | | Ainda não amigos (nenhuma, seguindo, te segue) | Amigos (mútuos) |
 |---|---|---|
-| Interações | Oi, abraço, toca aqui, cutucar, reverência; dança a partir de Colegas | Todas: batalha (laço Amigos) e coração (Melhores amigos) só existem entre amigos |
+| Interações | Oi, abraço, toca aqui, cutucar, reverência; dança a partir de Colegas | Todas: batalha (laço Parceiros) e coração (Melhores amigos) só existem entre amigos |
 | Nível do laço | **Para em Colegas**. Os pontos continuam somando, guardados | Sobe até Nakama. Ao virar amigos, o laço salta para o nível dos pontos guardados e paga cada nível pulado |
 | Sequência a dois | Conta e aparece | Conta, aparece e **os marcos pagam AP** (com os dois aptos) |
 | Baú da amizade | Não conta | Conta (3 amigos diferentes no dia) |
 | Limite por pessoa por dia | 3 | 3 (igual: mais que isso vira fazenda) |
-| Sugestão na tela | "Siga de volta para virarem amigos" / "Sigam um ao outro para destravar Amigos" | "Faltam N pontos para Melhores amigos" |
+| Sugestão na tela | "Siga de volta para virarem amigos" / "Sigam um ao outro para destravar Parceiros" | "Faltam N pontos para Melhores amigos" |
 
 - **Por quê:** o nível "Amigos" do laço passa a exigir amizade de verdade, o que deixa o nome coerente. O caminho fica natural:
-  interagir → Colegas → seguir um ao outro → Amigos → Nakama.
+  interagir → Colegas → seguir um ao outro → Parceiros → Nakama.
 - **Retribuir continua valendo 2 pontos** para todos (é o melhor gancho com desconhecidos).
 
 ### 4. Descoberta de gente nova ("Pessoas para conhecer")
@@ -315,7 +315,7 @@ Filtros em todas as fontes:
   (`bg-gradient-brand`) quando falto eu. Quando falta o outro: "Esperando a Ana" em texto, sem botão.
 - **Seus laços:** abas pequenas "Amigos (n)" | "Outros (n)".
   - Cada linha ganha `ChipRelacao`.
-  - Laço travado em Colegas por falta de amizade mostra cadeado de 12 px e "Sigam um ao outro para destravar Amigos", com um
+  - Laço travado em Colegas por falta de amizade mostra cadeado de 12 px e "Sigam um ao outro para destravar Parceiros", com um
     `BotaoSeguir` compacto.
   - O nível mostra `EstrelasLaco` quando houver (até 5 ★ de 12 px).
 - A lista "Novos seguidores" tem a mesma linha das recebidas, com "Seguir de volta".
