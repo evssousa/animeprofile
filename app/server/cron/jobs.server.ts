@@ -14,6 +14,7 @@ import { publicarAgendados } from "../admin/posts-edit.server";
 import { diaBrasilia } from "~/visitas/core/dia";
 import { anonimizarVencidas } from "../perfil/privacidade.server";
 import { avisarSequenciasEmRisco } from "../mundo/marcos.server";
+import { enviarResumoSemanal, enviarRiscoPorEmail } from "../social/email-social.server";
 
 export type JobStats = Record<string, unknown>;
 export type Job = {
@@ -114,11 +115,18 @@ export const JOBS: Job[] = [
     },
   },
   {
-    // Quarto Otaku: às 19h, avisa no sino quem está para perder uma sequência à meia-noite.
+    // Quarto Otaku: às 19h, avisa no sino quem está para perder uma sequência à meia-noite (e por e-mail, quem aceitou).
     name: "lacos-risco",
     schedule: "0 19 * * *",
     leaseMinutes: 5,
-    run: () => avisarSequenciasEmRisco(),
+    run: async () => ({ ...(await avisarSequenciasEmRisco()), ...(await enviarRiscoPorEmail()) }),
+  },
+  {
+    // Resumo da semana por e-mail para quem aceitou (domingo 18h). Sem SMTP, não faz nada.
+    name: "email-social",
+    schedule: "0 18 * * 0",
+    leaseMinutes: 15,
+    run: () => enviarResumoSemanal(),
   },
   {
     // Temporada atual, em alta nesta semana e episódios dos próximos 8 dias, do AniList (gratuito, sem chave).

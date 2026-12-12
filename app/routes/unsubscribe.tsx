@@ -6,13 +6,16 @@ import { Notice, SubmitButton } from "~/components/form";
 import { PageHeader } from "~/components/PageHeader";
 import { saveInbox } from "~/server/inbox.server";
 import { descadastrarPorToken } from "~/server/perfil/privacidade.server";
+import { descadastrarSocial, ehTokenSocial } from "~/server/social/email-social.server";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 const TOKEN_RE = /^[A-Za-z0-9._-]{8,200}$/;
 
-export function loader({ request }: Route.LoaderArgs) {
-  const token = new URL(request.url).searchParams.get("token") ?? "";
-  return { token: TOKEN_RE.test(token) ? token : "" };
+export async function loader({ request }: Route.LoaderArgs) {
+  const bruto = new URL(request.url).searchParams.get("token") ?? "";
+  const token = TOKEN_RE.test(bruto) ? bruto : "";
+  // o link dos avisos do Quarto e dos amigos desliga só eles
+  return { token, social: token ? await ehTokenSocial(token).catch(() => false) : false };
 }
 
 export function meta() {
@@ -21,8 +24,10 @@ export function meta() {
 
 export async function action({ request }: Route.ActionArgs) {
   const form = await request.formData();
-  const token = String(form.get("token") ?? "");
+  // o "cancelar inscrição" do provedor de e-mail manda o POST sem formulário nosso: o token vem no endereço
+  const token = String(form.get("token") ?? new URL(request.url).searchParams.get("token") ?? "");
   if (!TOKEN_RE.test(token)) return { ok: false as const };
+  if (await descadastrarSocial(token).catch(() => false)) return { ok: true };
   const ok = await saveInbox("descadastro", request, { subject: "Pedido de descadastro", body: "Descadastro pelo link do e-mail.", extra: { token } });
   await descadastrarPorToken(token).catch(() => false);
   return { ok };
@@ -30,13 +35,14 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function Unsubscribe({ loaderData, actionData }: Route.ComponentProps) {
   const busy = useNavigation().state === "submitting";
+  const oque = loaderData.social ? "avisos do Quarto e dos amigos" : "e-mails do Anime Profile";
   return (
     <>
-      <PageHeader label="E-mails" title="Cancelar e-mails do Anime Profile" intro="Confirme para não receber mais e-mails do Anime Profile." />
+      <PageHeader label="E-mails" title={loaderData.social ? "Cancelar avisos por e-mail" : "Cancelar e-mails do Anime Profile"} intro={`Confirme para não receber mais ${oque}.`} />
       <div className={PAGINA_SEM_TOPO}>
       <div className="max-w-xl">
         {actionData?.ok ? (
-          <Notice tone="ok">Pronto: você não vai receber mais e-mails do Anime Profile.</Notice>
+          <Notice tone="ok">Pronto: você não vai receber mais {oque}.</Notice>
         ) : !loaderData.token ? (
           <Notice tone="erro">Este link está incompleto. Abra de novo o link do e-mail ou escreva para contato@animeprofile.com.br.</Notice>
         ) : (
@@ -44,7 +50,7 @@ export default function Unsubscribe({ loaderData, actionData }: Route.ComponentP
             {actionData && !actionData.ok && <Notice tone="erro">Não deu para registrar agora. Tente de novo daqui a pouco.</Notice>}
             <input type="hidden" name="token" value={loaderData.token} />
             <div>
-              <SubmitButton busy={busy}>Cancelar e-mails</SubmitButton>
+              <SubmitButton busy={busy}>{loaderData.social ? "Cancelar avisos" : "Cancelar e-mails"}</SubmitButton>
             </div>
           </Form>
         )}

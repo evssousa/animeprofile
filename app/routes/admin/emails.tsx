@@ -14,7 +14,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 const dh = (s: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
-const KIND: Record<string, string> = { senha: "Link de senha", aviso_abertura: "Aviso de abertura", teste: "Teste" };
+const KIND: Record<string, string> = { senha: "Link de senha", aviso_abertura: "Aviso de abertura", teste: "Teste", social_resumo: "Resumo da semana", social_risco: "Sequência em risco" };
 
 export default function Emails({ loaderData: d }: Route.ComponentProps) {
   return (

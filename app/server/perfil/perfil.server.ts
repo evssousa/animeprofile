@@ -256,7 +256,7 @@ export async function exportarDados(userId: string) {
   const lista = (sql: string) => query<Record<string, unknown>>(sql, [userId]).catch(() => []);
   const [conta, perfil, carteira, figurinhas, cosmeticos, posts, consentimentos, sessoes, animes, salvosNoticias, salvosBlog, seguindo, seguidores, comentarios, comentariosBlog, checkins, extrato, notificacoes, avatar, bloqueados] = await Promise.all([
     um("SELECT id, email, email_confirmed_at, status, created_at, last_login_at, terms_version, terms_accepted_at FROM users WHERE id = ?"),
-    um("SELECT username, display_name, bio, personal_bio, avatar_url, cover_url, gender, location, birthdate, show_birthday, links, marketing_opt_in, created_at FROM profiles WHERE id = ?"),
+    um("SELECT username, display_name, bio, personal_bio, avatar_url, cover_url, gender, location, birthdate, show_birthday, links, marketing_opt_in, social_email_opt_in, interact_privacy, created_at FROM profiles WHERE id = ?"),
     um("SELECT ap_coins, rubis, xp, level, streak_days, max_streak_days, premium_until FROM wallets WHERE user_id = ?"),
     lista("SELECT sticker_id, count, stars, favorite, first_obtained_at FROM user_stickers WHERE user_id = ?"),
     lista("SELECT * FROM user_equipped WHERE user_id = ?"),

@@ -2,7 +2,7 @@
 title: Política de Privacidade
 description: Política de Privacidade do Anime Profile, de acordo com a LGPD: quais dados coletamos, bases legais, operadores, prazos e como exercer seus direitos.
 intro: Como tratamos seus dados pessoais de acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018).
-updated: 2026-11-26
+updated: 2026-12-12
 toc: true
 ---
 
@@ -29,6 +29,10 @@ Inclui **posts**, **comentários**, **mensagens**, **reações**, *favoritos* e 
 ### 2.4 Uso da Plataforma
 
 Registramos **leituras** de notícias e artigos, **tempo de leitura**, *recompensas recebidas*, *check-ins*, *conquistas* desbloqueadas e **transações** envolvendo AP Coins, Rubis e trocas de figurinhas.
+
+### 2.4.1 Avisos do Quarto e dos amigos por e-mail
+
+Só se você ligar em [Editar perfil → Privacidade](/configuracoes?aba=privacidade): usamos o seu **e-mail** e a sua atividade no Quarto Otaku (interações recebidas, seguidores, amigos e sequências) para mandar um resumo semanal e um aviso quando uma sequência estiver para acabar, no máximo 2 por semana. A base legal é o **consentimento**, desligado por padrão; dá para desligar no mesmo lugar ou pelo link que vai em cada e-mail. Guardamos a data de cada envio com o endereço mascarado.
 
 ### 2.5 Contagem de visitas (sem cookies)
 

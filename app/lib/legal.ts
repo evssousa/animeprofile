@@ -6,6 +6,7 @@ export const PROPOSITOS: Record<string, string> = {
   termos: "Termos de Uso",
   privacidade: "Política de Privacidade",
   marketing_email: "E-mails de novidades",
+  email_social: "E-mails do Quarto e dos amigos",
   cookies_analytics: "Cookies de estatística",
   cookies_ads: "Cookies de anúncios",
   exclusao_pedida: "Pedido de exclusão da conta",

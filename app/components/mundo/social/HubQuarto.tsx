@@ -7,7 +7,7 @@ import { BotaoSeguir } from "~/components/social/BotaoSeguir";
 import { ChipRelacao } from "~/components/social/ChipRelacao";
 import { useRelacao } from "~/components/social/use-relacao";
 import { NIVEL_MAX_SEM_AMIZADE } from "~/lib/mundo/lacos";
-import { ArrowRight, Copy, Eye, Flame, Globe, Heart, HeartHandshake, Lock, Paintbrush, Shirt, Sofa, Sparkles } from "lucide-react";
+import { ArrowRight, Copy, Eye, Flame, Globe, Heart, HeartHandshake, Lock, Mail, Paintbrush, Shirt, Sofa, Sparkles } from "lucide-react";
 import { BOTAO_MARCA, CARTAO, Eyebrow, Vazio } from "~/components/base";
 import { CEU } from "~/components/mundo/Palco";
 import { interacaoPorId, type TipoInteracao } from "~/lib/mundo/interacoes";
@@ -26,6 +26,8 @@ export type DadosHub = {
   /** Meus laços (os em risco primeiro). */
   amigos: MeuLaco[];
   emAlta: Cartao[];
+  /** Já tem amigo e ainda não ligou os avisos por e-mail. */
+  convidarEmail?: boolean;
 };
 
 const quando = (iso: string) => {
@@ -358,12 +360,37 @@ function EmAlta({ quartos }: { quartos: Cartao[] }) {
   );
 }
 
+const CHAVE_CONVITE = "ap-convite-email-social";
+
+/** Convite discreto para os avisos por e-mail; "Agora não" fica lembrado neste aparelho. */
+function ConviteEmail() {
+  const f = useFetcher();
+  const [visto, setVisto] = useState(true);
+  useEffect(() => setVisto(Boolean(localStorage.getItem(CHAVE_CONVITE))), []);
+  const pronto = f.formData || f.data;
+  if (visto) return null;
+  if (pronto) return <p role="status" className={`${CARTAO} p-4 text-[0.85rem] font-semibold text-ok`}>Pronto. Você pode desligar quando quiser em Privacidade.</p>;
+  return (
+    <div className={`${CARTAO} flex flex-wrap items-center gap-3 p-4`}>
+      <Mail className="size-5 shrink-0 text-brand dark:text-glow" aria-hidden />
+      <p className="min-w-0 flex-1 basis-60 text-[0.88rem]">Quer saber por e-mail quando uma sequência estiver para acabar? No máximo 2 e-mails por semana.</p>
+      <button type="button" onClick={() => f.submit({ intent: "email-social", aceito: "1" }, { method: "post", action: "/configuracoes?aba=privacidade" })} className="h-10 rounded-full bg-gradient-brand px-5 text-[0.85rem] font-bold text-white shadow-glow">
+        Quero
+      </button>
+      <button type="button" onClick={() => { localStorage.setItem(CHAVE_CONVITE, "1"); setVisto(true); }} className="h-10 rounded-full px-3 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+        Agora não
+      </button>
+    </div>
+  );
+}
+
 export function HubQuarto({ d }: { d: DadosHub }) {
   const [ver, setVer] = useState<InteracaoRecebida | null>(null);
   const [com, setCom] = useState<MeuLaco | null>(null);
   return (
     <div className="flex flex-col gap-8">
       <MeuQuartoDestaque d={d} />
+      {d.convidarEmail && <ConviteEmail />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <Recebidas d={d} onVer={setVer} />
         <div className="flex flex-col gap-4">

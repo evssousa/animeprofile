@@ -116,7 +116,7 @@ const POR_USER_ID = [
   "user_taste_prefs", "avatars", "user_stickers", "user_equipped", "user_album_completions", "wishlist", "user_profile_frames", "user_name_colors",
   "user_nick_emblems", "user_cosmetics", "user_slots", "user_custom_emblems", "user_achievements", "user_quest_slots", "quest_progress", "anime_follows", "anime_votes", "anime_reviews",
   "anime_user_status", "tag_follows", "blog_post_reactions", "world_inventory", "places", "place_likes", "chat_participants", "referral_codes",
-  "user_welcome_chests", "user_lucky_spins", "comeback_state", "user_streaks", "sticker_pulls", "post_comment_likes", "login_attempts",
+  "user_welcome_chests", "email_tokens", "user_lucky_spins", "comeback_state", "user_streaks", "sticker_pulls", "post_comment_likes", "login_attempts",
 ] as const;
 
 /**
@@ -149,7 +149,7 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
     await conn.query(
       `UPDATE profiles SET username = NULL, display_name = 'Conta excluída', avatar_url = NULL, cover_url = NULL, background_url = NULL, bio = NULL, personal_bio = NULL,
               birthdate = NULL, show_birthday = 0, gender = NULL, location = NULL, links = NULL, marketing_opt_in = 0, cookie_consent = NULL, legado = NULL,
-              showcase_achievement_id = NULL, ban_reason = NULL, interact_privacy = 'todos', edited_at = UTC_TIMESTAMP(3) WHERE id = ?`,
+              showcase_achievement_id = NULL, ban_reason = NULL, interact_privacy = 'todos', social_email_opt_in = 0, edited_at = UTC_TIMESTAMP(3) WHERE id = ?`,
       [userId],
     );
     await conn.query(

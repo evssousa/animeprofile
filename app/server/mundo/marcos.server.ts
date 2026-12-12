@@ -69,8 +69,8 @@ type EmRisco = { user_a: string; user_b: string; streak: number; last_a: string 
 const soDia = (v: unknown) => (v == null ? null : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10));
 const juntar = (nomes: string[]) => (nomes.length < 2 ? nomes[0] : `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`);
 
-/** Avisa no sino quem ainda não veio hoje e tem sequência (2+ dias) que acaba à meia-noite. Um aviso por pessoa por dia. */
-export async function avisarSequenciasEmRisco(agora = new Date()): Promise<{ avisos: number }> {
+/** Quem ainda não veio hoje e tem sequência (`minimo`+ dias) que acaba à meia-noite: por pessoa, a maior primeiro. */
+export async function sequenciasEmRisco(agora: Date, minimo: number): Promise<Map<string, { nome: string; dias: number }[]>> {
   const hoje = diaBR(agora);
   const linhas = await query<EmRisco>(
     `SELECT rb.user_a, rb.user_b, rb.streak, rb.last_a, rb.last_b,
@@ -78,20 +78,27 @@ export async function avisarSequenciasEmRisco(agora = new Date()): Promise<{ avi
      FROM room_bonds rb
      JOIN users ua ON ua.id = rb.user_a AND ua.status = 'ativo' JOIN users ub ON ub.id = rb.user_b AND ub.status = 'ativo'
      JOIN profiles pa ON pa.id = rb.user_a JOIN profiles pb ON pb.id = rb.user_b
-     WHERE rb.streak_day = ? AND rb.streak >= 2
+     WHERE rb.streak_day = ? AND rb.streak >= ?
        AND NOT EXISTS (SELECT 1 FROM user_blocks ub WHERE (ub.blocker_id = rb.user_a AND ub.blocked_id = rb.user_b) OR (ub.blocker_id = rb.user_b AND ub.blocked_id = rb.user_a))
      ORDER BY rb.streak DESC`,
-    [diaAnterior(hoje)],
+    [diaAnterior(hoje), minimo],
   );
-  const porPessoa = new Map<string, string[]>();
-  const anotar = (id: string, texto: string) => porPessoa.set(id, [...(porPessoa.get(id) ?? []), texto]);
+  const porPessoa = new Map<string, { nome: string; dias: number }[]>();
+  const anotar = (id: string, nome: string, dias: number) => porPessoa.set(id, [...(porPessoa.get(id) ?? []), { nome, dias }]);
   for (const l of linhas) {
-    if (soDia(l.last_a) !== hoje) anotar(l.user_a, `${l.nome_b} (${l.streak} dias)`);
-    if (soDia(l.last_b) !== hoje) anotar(l.user_b, `${l.nome_a} (${l.streak} dias)`);
+    if (soDia(l.last_a) !== hoje) anotar(l.user_a, l.nome_b, Number(l.streak));
+    if (soDia(l.last_b) !== hoje) anotar(l.user_b, l.nome_a, Number(l.streak));
   }
-  const tipo = `quarto_risco:${hoje}`;
+  return porPessoa;
+}
+
+/** Avisa no sino quem está para perder uma sequência (2+ dias). Um aviso por pessoa por dia. */
+export async function avisarSequenciasEmRisco(agora = new Date()): Promise<{ avisos: number }> {
+  const porPessoa = await sequenciasEmRisco(agora, 2);
+  const tipo = `quarto_risco:${diaBR(agora)}`;
   let avisos = 0;
-  for (const [userId, nomes] of porPessoa) {
+  for (const [userId, pares] of porPessoa) {
+    const nomes = pares.map((p) => `${p.nome} (${p.dias} dias)`);
     if (!(await abertoParaConta(userId, "quarto"))) continue;
     const [ja] = await query("SELECT 1 AS x FROM notifications WHERE user_id = ? AND type = ? LIMIT 1", [userId, tipo]);
     if (ja) continue;

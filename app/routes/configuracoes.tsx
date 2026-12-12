@@ -27,6 +27,7 @@ import { PRIVACIDADES, ROTULO_PRIVACIDADE, type Privacidade } from "~/lib/social
 import { abertoParaConta } from "~/server/missoes/catalogo.server";
 import { bloqueados, desbloquear, type Bloqueado } from "~/server/social/bloqueio.server";
 import { contaPorUsername } from "~/server/social/seguir.server";
+import { definirEmailSocial, lerEmailSocial } from "~/server/social/email-social.server";
 import { Pilula } from "~/components/base";
 import { cancelarExclusao, definirMarketing, definirPrivacidadeInteracao, lerPrivacidadeInteracao, lerExclusao, lerPrivacidade, pedirExclusao, type Exclusao } from "~/server/perfil/privacidade.server";
 import { nomeProposito } from "~/lib/legal";
@@ -62,7 +63,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const social = aba === "privacidade" && (await abertoParaConta(u.userId, "amigos"))
     ? { interacao: await lerPrivacidadeInteracao(u.userId), bloqueados: await bloqueados(u.userId) }
     : null;
-  return { p, aba, aparelhos, privacidade, exclusao, social };
+  // Avisos por e-mail: só para quem enxerga o quarto.
+  const avisosEmail = aba === "privacidade" && (await abertoParaConta(u.userId, "quarto")) ? await lerEmailSocial(u.userId) : null;
+  return { p, aba, aparelhos, privacidade, exclusao, social, avisosEmail };
 }
 
 type Resp = { intent: string; ok: boolean; campo?: string; erro?: string; msg?: string };
@@ -126,6 +129,10 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
   if (intent === "desbloquear") {
     const alvo = await contaPorUsername(String(f.get("username") ?? ""));
     if (alvo) await desbloquear(u.userId, alvo.id);
+    return { intent, ok: true };
+  }
+  if (intent === "email-social") {
+    await definirEmailSocial(u.userId, f.get("aceito") === "1");
     return { intent, ok: true };
   }
   if (intent === "marketing") {
@@ -454,6 +461,17 @@ function ListaBloqueados({ itens }: { itens: Bloqueado[] }) {
   );
 }
 
+function CartaoAvisosEmail({ inicial }: { inicial: boolean }) {
+  const f = useFetcher();
+  const enviado = f.formData ? f.formData.get("aceito") === "1" : null;
+  return (
+    <div className="space-y-3">
+      <Interruptor ligado={enviado ?? inicial} ocupado={f.state !== "idle"} rotulo="Avisos do Quarto e dos amigos por e-mail" onMudar={(v) => f.submit({ intent: "email-social", aceito: v ? "1" : "0" }, { method: "post" })} />
+      <p className="text-sm text-ink-soft">Um resumo no domingo e um aviso quando uma sequência de 7 dias ou mais estiver para acabar. No máximo 2 e-mails por semana, e cada um tem o link para parar.</p>
+    </div>
+  );
+}
+
 function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const busy = useNavigation().state === "submitting";
@@ -507,7 +525,7 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
   );
 }
 
-function AbaPrivacidade({ p, d, exclusao, social, r }: { p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; social: { interacao: Privacidade; bloqueados: Bloqueado[] } | null; r?: Resp }) {
+function AbaPrivacidade({ p, d, exclusao, social, avisosEmail, r }: { p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; social: { interacao: Privacidade; bloqueados: Bloqueado[] } | null; avisosEmail: boolean | null; r?: Resp }) {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
@@ -527,6 +545,11 @@ function AbaPrivacidade({ p, d, exclusao, social, r }: { p: Perfil; d: DadosPriv
         <Secao id="novidades" titulo="E-mails de novidades" icone={Mail}>
           <CartaoNovidades inicial={d.marketing} />
         </Secao>
+        {avisosEmail !== null && (
+          <Secao id="avisos-quarto" titulo="E-mails do Quarto e dos amigos" icone={Mail}>
+            <CartaoAvisosEmail inicial={avisosEmail} />
+          </Secao>
+        )}
         <Secao id="seus-dados" titulo="Seus dados" descricao="Uma cópia do que guardamos da sua conta, em JSON (LGPD)." icone={Download}>
           <p className="text-sm text-ink-soft">Vem dentro: conta e perfil, carteira e extrato, figurinhas, seus posts e comentários, salvos, quem você segue, quem segue você e quem você bloqueou, animes favoritos, check-ins, notificações, aparelhos e consentimentos. Nunca a senha.</p>
           <a href="/configuracoes/dados" className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 font-bold hover:bg-sunken">
@@ -580,7 +603,7 @@ function AbaPrivacidade({ p, d, exclusao, social, r }: { p: Perfil; d: DadosPriv
 }
 
 export default function Configuracoes({ loaderData, actionData }: Route.ComponentProps) {
-  const { p, aba, aparelhos, privacidade, exclusao, social } = loaderData;
+  const { p, aba, aparelhos, privacidade, exclusao, social, avisosEmail } = loaderData;
   const [, setSp] = useSearchParams();
   const r = actionData && "intent" in actionData ? actionData : undefined;
   return (
@@ -597,7 +620,7 @@ export default function Configuracoes({ loaderData, actionData }: Route.Componen
         <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={-1}>
           {aba === "perfil" && <AbaPerfil p={p} r={r} />}
           {aba === "conta" && <AbaConta p={p} aparelhos={aparelhos} r={r} />}
-          {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} exclusao={exclusao} social={social} r={r} />}
+          {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} exclusao={exclusao} social={social} avisosEmail={avisosEmail} r={r} />}
         </div>
       </Pagina>
     </>

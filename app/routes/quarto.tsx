@@ -11,6 +11,7 @@ import { exigirUsuario, obterUsuarioLogado } from "~/server/auth/usuario.server"
 import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { vestiveisDoLook } from "~/server/mundo/editor-lugar.server";
 import { meusLacos, interacoesRecebidas, marcarVistas } from "~/server/mundo/interacoes.server";
+import { lerEmailSocial } from "~/server/social/email-social.server";
 import { maisQuartos, mudarVisibilidade, resumoSocial } from "~/server/mundo/social.server";
 import { obterQuartoDoUsuario } from "~/server/mundo/usuario.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
@@ -39,6 +40,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       recebidas,
       amigos,
       emAlta,
+      // convite dos avisos por e-mail: só depois do 1º amigo
+      convidarEmail: amigos.some((a) => a.relacao === "amigos") && !(await lerEmailSocial(u.userId)),
     },
   };
 }
