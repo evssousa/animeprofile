@@ -1,6 +1,7 @@
 // Visitas, curtidas, vitrine, denúncias e moderação dos quartos otaku dos usuários (entrega 6, docs/plano-quarto-otaku.md,
 // passo 95). Sem regra de quem pode: as rotas conferem (sessão no público, requireAdmin + ?como na prévia do painel).
 // A visita trabalha só com o @ (username): o id do dono nunca vai para a página.
+import { haBloqueio } from "../social/bloqueio.server";
 import { exec, query, tx } from "~/server/db.server";
 import { ESTILO_PADRAO, estiloSchema, type Estilo, type PecaLugar } from "~/lib/mundo/lugar";
 import type { Look } from "~/lib/mundo/avatar";
@@ -140,6 +141,7 @@ export async function curtir(username: string, userId: string): Promise<Resposta
   const a = await alvoDaAcao(username, userId);
   if (!a.ok) return a;
   if (a.q.dono.id === userId) return { ok: false, erro: "Esse é o seu quarto." };
+  if (await haBloqueio(userId, a.q.dono.id)) return { ok: false, erro: "Não dá para curtir esse quarto agora." };
   const [{ n }] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM place_likes WHERE user_id = ? AND created_at >= NOW(3) - INTERVAL 1 HOUR", [userId]);
   if (Number(n) >= LIMITE_CURTIDAS_HORA) return { ok: false, erro: "Calma! Você curtiu muitos quartos agora. Tente daqui a pouco." };
   // Entrega 7: recompensa ao dono por curtida recebida (teto diário), registrada no extrato.

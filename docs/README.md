@@ -168,7 +168,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Amizades e retorno, fatia 1 feita (2026-12-12):** sequências de 3, 7, 14 e 30 dias pagam 5, 15, 25 e 50 AP aos dois (uma vez na vida por dupla), aviso das 19h no sino, estrelas a cada 30 dias, teto social de 150 AP/semana, só contas com 3 dias e nível 3 geram AP; nível "Amigos" virou **Parceiros**. Migration 054. **Próxima: fatia 2** (botão Seguir, amigos, bloqueio).
+- **Amizades e retorno, fatia 1 feita (2026-12-12):** sequências de 3, 7, 14 e 30 dias pagam 5, 15, 25 e 50 AP aos dois (uma vez na vida por dupla), aviso das 19h no sino, estrelas a cada 30 dias, teto social de 150 AP/semana, só contas com 3 dias e nível 3 geram AP; nível "Amigos" virou **Parceiros**. Migration 054. 
+- **Amizades e retorno, fatia 2 feita (2026-12-12):** botão Seguir no perfil e na janela de interação (amigos = os dois se seguem), listas de seguidores/seguindo/amigos, bloqueio e "quem pode interagir comigo" (já valem nas interações), aviso de novo seguidor e de amizade, 2 missões. Sistema novo **"Seguir e amigos"**, desligado; migration 055. **Próxima: fatia 3** (laço para em Colegas sem amizade).
 - **Quarto: amizades e motivos para voltar (planejado em 2026-12-12): [plano-quarto-amizades-retorno.md](plano-quarto-amizades-retorno.md).**
   Uma fatia por commit (typecheck, testes de `C:\`, build antes do push): **1** sequência que paga (marcos 3/7/14/30, estrelas, teto
   social, conta apta) + aviso de risco no sino às 19h (migration 054) → **2** seguir, amigos e bloqueio, sistema `amigos` desligado (055) →
@@ -577,6 +578,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Seguir e amigos (2026-12-12):** em `/admin/sistemas`, ligar "Seguir e amigos" em "Para mim" e testar num perfil (`/u/<@>`): botão Seguir, menu "…" (bloquear) e os números de seguidores/seguindo. Em `/configuracoes` → Privacidade ficam "Quem pode interagir comigo" e "Pessoas bloqueadas". Amizade e aviso ao outro só funcionam com o sistema aberto para todos.
 - **Sequência que paga (2026-12-12):** conferir em `/admin/configuracoes`, grupo "Quarto e amigos", os valores (ajustar se quiser). A tarefa `lacos-risco` (19h) só avisa quem tem o sistema quarto aberto; testar de verdade exige abrir o quarto para todos.
 - **Quarto: amizades e motivos para voltar ([plano-quarto-amizades-retorno.md](plano-quarto-amizades-retorno.md), 2026-12-12):** se quiser, responder as 6 perguntas do fim do plano. As principais:
   - "amigos" = os dois se seguem;

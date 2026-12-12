@@ -1,7 +1,7 @@
 // Editar perfil e conta (/configuracoes?aba=perfil|conta|privacidade). Só para quem está logado. Foto e capa vão por /configuracoes/foto.
 import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useBlocker, useFetcher, useNavigation, useSearchParams } from "react-router";
-import { CheckCircle2, Cookie, History, XCircle, Mail, Monitor, Smartphone, CalendarDays, Crown, Download, Link2, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound } from "lucide-react";
+import { CheckCircle2, Cookie, History, XCircle, Mail, Monitor, Smartphone, CalendarDays, Crown, Download, Link2, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound, Users, Ban } from "lucide-react";
 import type { Route } from "./+types/configuracoes";
 import { PageHeader } from "~/components/PageHeader";
 import { Pagina } from "~/components/layout/Pagina";
@@ -23,8 +23,12 @@ import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { encerrarSessao, idDaSessao, tokenDoCookie } from "~/server/auth/sessao.server";
 import type { Aparelho } from "~/server/perfil/conta.server";
 import type { DadosPrivacidade } from "~/server/perfil/privacidade.server";
+import { PRIVACIDADES, ROTULO_PRIVACIDADE, type Privacidade } from "~/lib/social/relacoes";
+import { abertoParaConta } from "~/server/missoes/catalogo.server";
+import { bloqueados, desbloquear, type Bloqueado } from "~/server/social/bloqueio.server";
+import { contaPorUsername } from "~/server/social/seguir.server";
 import { Pilula } from "~/components/base";
-import { cancelarExclusao, definirMarketing, lerExclusao, lerPrivacidade, pedirExclusao, type Exclusao } from "~/server/perfil/privacidade.server";
+import { cancelarExclusao, definirMarketing, definirPrivacidadeInteracao, lerPrivacidadeInteracao, lerExclusao, lerPrivacidade, pedirExclusao, type Exclusao } from "~/server/perfil/privacidade.server";
 import { nomeProposito } from "~/lib/legal";
 import { CookiesAparelho } from "~/components/conta/CookiesAparelho";
 import { listarAparelhos, pedirTrocaEmail, sairDoAparelho, sairDosOutros } from "~/server/perfil/conta.server";
@@ -54,7 +58,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const mais = new URL(request.url).searchParams.get("mais") === "1";
   const privacidade = aba === "privacidade" ? await lerPrivacidade(u.userId, mais ? 50 : 6) : null;
   const exclusao = aba === "privacidade" ? await lerExclusao(u.userId) : null;
-  return { p, aba, aparelhos, privacidade, exclusao };
+  // Seguir e amigos: os dois cartões só aparecem para quem enxerga o sistema.
+  const social = aba === "privacidade" && (await abertoParaConta(u.userId, "amigos"))
+    ? { interacao: await lerPrivacidadeInteracao(u.userId), bloqueados: await bloqueados(u.userId) }
+    : null;
+  return { p, aba, aparelhos, privacidade, exclusao, social };
 }
 
 type Resp = { intent: string; ok: boolean; campo?: string; erro?: string; msg?: string };
@@ -110,6 +118,15 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
   if (intent === "cancelar-exclusao") {
     const ok = await cancelarExclusao(u.userId);
     return { intent, ok, msg: ok ? "Pedido cancelado. Sua conta continua como estava." : undefined, erro: ok ? undefined : "Não havia pedido para cancelar." };
+  }
+  if (intent === "privacidade-interacao") {
+    const ok = await definirPrivacidadeInteracao(u.userId, f.get("valor"));
+    return ok ? { intent, ok: true } : { intent, ok: false, erro: "Escolha inválida." };
+  }
+  if (intent === "desbloquear") {
+    const alvo = await contaPorUsername(String(f.get("username") ?? ""));
+    if (alvo) await desbloquear(u.userId, alvo.id);
+    return { intent, ok: true };
   }
   if (intent === "marketing") {
     await definirMarketing(u.userId, f.get("aceito") === "1");
@@ -399,6 +416,44 @@ function CartaoNovidades({ inicial }: { inicial: boolean }) {
   );
 }
 
+function CartaoInteracao({ inicial }: { inicial: Privacidade }) {
+  const f = useFetcher();
+  const atual = (f.formData?.get("valor") as Privacidade | undefined) ?? inicial;
+  return (
+    <div role="radiogroup" aria-label="Quem pode interagir comigo" className="flex flex-wrap gap-2">
+      {PRIVACIDADES.map((v) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={atual === v}
+          onClick={() => f.submit({ intent: "privacidade-interacao", valor: v }, { method: "post" })}
+          className={`h-11 rounded-full px-4 text-sm font-semibold ${atual === v ? "bg-gradient-brand text-white shadow-glow" : "border border-line hover:bg-sunken"}`}
+        >
+          {ROTULO_PRIVACIDADE[v]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ListaBloqueados({ itens }: { itens: Bloqueado[] }) {
+  const f = useFetcher();
+  if (itens.length === 0) return <p className="text-sm text-ink-soft">Você não bloqueou ninguém. Dá para bloquear pelo botão “…” no perfil da pessoa.</p>;
+  return (
+    <ul className="divide-y divide-line rounded-xl border border-line">
+      {itens.map((b) => (
+        <li key={b.username} className="flex items-center justify-between gap-3 p-3">
+          <p className="min-w-0 truncate font-semibold">{b.nome} <span className="text-sm font-normal text-ink-soft">@{b.username}</span></p>
+          <button type="button" disabled={f.state !== "idle"} onClick={() => f.submit({ intent: "desbloquear", username: b.username }, { method: "post" })} className="h-10 shrink-0 rounded-full border border-line px-3 text-sm font-semibold hover:bg-sunken">
+            Desbloquear
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const busy = useNavigation().state === "submitting";
@@ -452,18 +507,28 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
   );
 }
 
-function AbaPrivacidade({ p, d, exclusao, r }: { p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; r?: Resp }) {
+function AbaPrivacidade({ p, d, exclusao, social, r }: { p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; social: { interacao: Privacidade; bloqueados: Bloqueado[] } | null; r?: Resp }) {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         <Secao id="cookies" titulo="Cookies neste aparelho" descricao="A escolha vale só para este navegador." icone={Cookie}>
           <CookiesAparelho />
         </Secao>
+        {social && (
+          <>
+            <Secao id="interacao" titulo="Quem pode interagir comigo" descricao="Vale para as interações do boneco no Quarto Otaku." icone={Users}>
+              <CartaoInteracao inicial={social.interacao} />
+            </Secao>
+            <Secao id="bloqueados" titulo="Pessoas bloqueadas" icone={Ban}>
+              <ListaBloqueados itens={social.bloqueados} />
+            </Secao>
+          </>
+        )}
         <Secao id="novidades" titulo="E-mails de novidades" icone={Mail}>
           <CartaoNovidades inicial={d.marketing} />
         </Secao>
         <Secao id="seus-dados" titulo="Seus dados" descricao="Uma cópia do que guardamos da sua conta, em JSON (LGPD)." icone={Download}>
-          <p className="text-sm text-ink-soft">Vem dentro: conta e perfil, carteira e extrato, figurinhas, seus posts e comentários, salvos, quem você segue e quem segue você, animes favoritos, check-ins, notificações, aparelhos e consentimentos. Nunca a senha.</p>
+          <p className="text-sm text-ink-soft">Vem dentro: conta e perfil, carteira e extrato, figurinhas, seus posts e comentários, salvos, quem você segue, quem segue você e quem você bloqueou, animes favoritos, check-ins, notificações, aparelhos e consentimentos. Nunca a senha.</p>
           <a href="/configuracoes/dados" className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 font-bold hover:bg-sunken">
             <Download className="size-4" aria-hidden /> Baixar meus dados
           </a>
@@ -515,7 +580,7 @@ function AbaPrivacidade({ p, d, exclusao, r }: { p: Perfil; d: DadosPrivacidade;
 }
 
 export default function Configuracoes({ loaderData, actionData }: Route.ComponentProps) {
-  const { p, aba, aparelhos, privacidade, exclusao } = loaderData;
+  const { p, aba, aparelhos, privacidade, exclusao, social } = loaderData;
   const [, setSp] = useSearchParams();
   const r = actionData && "intent" in actionData ? actionData : undefined;
   return (
@@ -532,7 +597,7 @@ export default function Configuracoes({ loaderData, actionData }: Route.Componen
         <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={-1}>
           {aba === "perfil" && <AbaPerfil p={p} r={r} />}
           {aba === "conta" && <AbaConta p={p} aparelhos={aparelhos} r={r} />}
-          {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} exclusao={exclusao} r={r} />}
+          {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} exclusao={exclusao} social={social} r={r} />}
         </div>
       </Pagina>
     </>

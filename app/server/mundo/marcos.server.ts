@@ -43,7 +43,9 @@ export async function avisarSequenciasEmRisco(agora = new Date()): Promise<{ avi
      FROM room_bonds rb
      JOIN users ua ON ua.id = rb.user_a AND ua.status = 'ativo' JOIN users ub ON ub.id = rb.user_b AND ub.status = 'ativo'
      JOIN profiles pa ON pa.id = rb.user_a JOIN profiles pb ON pb.id = rb.user_b
-     WHERE rb.streak_day = ? AND rb.streak >= 2 ORDER BY rb.streak DESC`,
+     WHERE rb.streak_day = ? AND rb.streak >= 2
+       AND NOT EXISTS (SELECT 1 FROM user_blocks ub WHERE (ub.blocker_id = rb.user_a AND ub.blocked_id = rb.user_b) OR (ub.blocker_id = rb.user_b AND ub.blocked_id = rb.user_a))
+     ORDER BY rb.streak DESC`,
     [diaAnterior(hoje)],
   );
   const porPessoa = new Map<string, string[]>();

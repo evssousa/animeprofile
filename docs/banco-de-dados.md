@@ -126,3 +126,9 @@ ver [plano-painel-visitas.md](plano-painel-visitas.md). O sal diário fica em `s
 
 - `room_bonds`: um laço por dupla (`user_a` < `user_b`): pontos, nível pago, sequência de dias (`streak`, `streak_day`, `best_streak`, `last_a`, `last_b`) e `stars` (054).
 - Extrato: fontes `laco` (níveis) e `laco_marco` (3/7/14/30 dias) somam no teto `social.teto_semana_ap`.
+
+## Seguir, amigos e bloqueio (migration 055)
+
+- `user_follows` (017): quem segue quem; amigos = os dois se seguem.
+- `user_blocks`: `blocker_id`, `blocked_id`. Toda consulta social filtra os dois sentidos (`semBloqueio` em `app/server/social/bloqueio.server.ts`).
+- `profiles.interact_privacy`: `todos` (padrão), `seguindo` ou `amigos`.

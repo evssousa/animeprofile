@@ -20,13 +20,14 @@ import {
   Sparkles,
   Trophy,
   User,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import type { Recurso } from "./loja/recursos";
 
 export const SISTEMA_IDS = [
   "quiz", "otaku-tv", "feed", "blog", "figurinhas", "quarto", "missoes", "ranking",
-  "mensagens", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios",
+  "mensagens", "amigos", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios",
   // Personalização da Loja (docs/plano-loja-personalizacao.md): um interruptor por recurso, ids `p-<recurso>` (ver RECURSOS).
   "p-moldura", "p-cor", "p-emblema", "p-visita", "p-cartao", "p-titulo", "p-comentario", "p-capa", "p-efeito",
   "p-aura", "p-pilula", "p-curtida", "p-fundo", "p-fonte", "p-status", "p-favoritos", "p-modelo", "p-assinatura", "p-marca",
@@ -112,6 +113,8 @@ export const SISTEMAS: Sistema[] = [
     rotas: ["/ranking"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["checkin"], telaExiste: false, padrao: DESLIGADO },
   { id: "mensagens", nome: "Mensagens", icone: MessageCircle, grupo: "Comunidade", desc: "Conversas entre membros.", conta: "sim",
     rotas: ["/mensagens"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["perfil"], telaExiste: false, padrao: DESLIGADO },
+  { id: "amigos", nome: "Seguir e amigos", icone: Users, grupo: "Comunidade", desc: "Seguir pessoas, fazer amigos, listas e bloqueio.", conta: "sim",
+    rotas: ["/api/eu/seguir", "/api/perfil"], arquivos: ["routes/api.eu-seguir.ts", "routes/api.perfil-seguidores.ts"], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
   { id: "checkin", nome: "Check-in", icone: CalendarCheck, grupo: "Recompensas", desc: "Resgate diário, sequência e baú.", conta: "sim",
     rotas: ["/check-in"], arquivos: ["routes/check-in.tsx"], telaExiste: true, padrao: LIGADO },
   { id: "perfil", nome: "Meu Perfil", icone: User, grupo: "Seu espaço", desc: "Página pública /u/, a faixa do dono e o login (botões Entrar).", conta: "sim",

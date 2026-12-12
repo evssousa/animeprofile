@@ -1,5 +1,6 @@
 // Perfil dos usuários: página pública, edição (nome, @, bio, fotos), senha e exportação dos dados.
 // docs/plano-fechar-menus-e-abrir-usuarios.md, fatia 7.
+import { contagens } from "../social/seguir.server";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { chaveUsername, motivoUsernameInvalido } from "~/lib/username";
@@ -60,10 +61,7 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
   if (!p || p.deletion_requested_at) return null;
   const [papel] = await query<{ n: number }>("SELECT COUNT(*) n FROM user_roles WHERE user_id = ? AND role = 'admin'", [p.id]);
   if (!Number(papel?.n) && !podeEntrar(p, await lerAbertura()).ok) return null;
-  const [soc] = await query<{ seguidores: number; seguindo: number }>(
-    "SELECT (SELECT COUNT(*) FROM user_follows WHERE following_id = ?) AS seguidores, (SELECT COUNT(*) FROM user_follows WHERE follower_id = ?) AS seguindo",
-    [p.id, p.id],
-  );
+  const soc = await contagens(p.id); // como nas listas: só contas ativas e com @
   const [albuns, [tot], candidatas, animes, [cat]] = await Promise.all([
     query<{ slug: string; name: string; cover_url: string | null; tem: number; total: number }>(
       `SELECT a.slug, a.name, a.cover_url, COUNT(DISTINCT us.sticker_id) AS tem, (SELECT COUNT(*) FROM sticker_catalog c2 WHERE c2.album_id = a.id AND c2.active = 1) AS total
@@ -101,8 +99,8 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     desde: p.created_at,
     nivel: p.level ? Number(p.level) : levelForXp(Number(p.xp ?? 0)),
     premium: !!p.premium_until && Date.parse(p.premium_until.replace(" ", "T") + "Z") > Date.now(),
-    seguidores: Number(soc?.seguidores ?? 0),
-    seguindo: Number(soc?.seguindo ?? 0),
+    seguidores: soc.seguidores,
+    seguindo: soc.seguindo,
     figurinhas: { total: Number(tot?.total ?? 0), catalogo: Number(cat?.n ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total), capa: a.cover_url })) },
     vitrine: vitrine.map((v) => ({ id: v.id, nome: v.name?.trim() || "Figurinha", raridade: v.rarity, thumb: v.thumb_url, albumSlug: v.slug, estrelas: v.stars, fixada: v.favorite })),
     animes: animes.map((a) => ({ id: Number(a.anime_id), titulo: a.title, capa: a.cover_image, posicao: a.pinned_position == null ? null : Number(a.pinned_position), link: `/animes/${a.anime_id}` })),
@@ -256,7 +254,7 @@ export const sairDeTodos = (userId: string) => encerrarTodas(userId);
 export async function exportarDados(userId: string) {
   const um = async <T,>(sql: string) => (await query<T>(sql, [userId]))[0] ?? null;
   const lista = (sql: string) => query<Record<string, unknown>>(sql, [userId]).catch(() => []);
-  const [conta, perfil, carteira, figurinhas, cosmeticos, posts, consentimentos, sessoes, animes, salvosNoticias, salvosBlog, seguindo, seguidores, comentarios, comentariosBlog, checkins, extrato, notificacoes, avatar] = await Promise.all([
+  const [conta, perfil, carteira, figurinhas, cosmeticos, posts, consentimentos, sessoes, animes, salvosNoticias, salvosBlog, seguindo, seguidores, comentarios, comentariosBlog, checkins, extrato, notificacoes, avatar, bloqueados] = await Promise.all([
     um("SELECT id, email, email_confirmed_at, status, created_at, last_login_at, terms_version, terms_accepted_at FROM users WHERE id = ?"),
     um("SELECT username, display_name, bio, personal_bio, avatar_url, cover_url, gender, location, birthdate, show_birthday, links, marketing_opt_in, created_at FROM profiles WHERE id = ?"),
     um("SELECT ap_coins, rubis, xp, level, streak_days, max_streak_days, premium_until FROM wallets WHERE user_id = ?"),
@@ -276,9 +274,10 @@ export async function exportarDados(userId: string) {
     lista("SELECT * FROM wallet_ledger WHERE user_id = ? ORDER BY created_at DESC LIMIT 5000"),
     lista("SELECT type, read_at, created_at FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 2000"),
     lista("SELECT created_at FROM avatars WHERE user_id = ?"),
+    lista("SELECT p.username, b.created_at FROM user_blocks b JOIN profiles p ON p.id = b.blocked_id WHERE b.blocker_id = ? ORDER BY b.created_at DESC"),
   ]);
   return {
-    leia_me: "Cópia dos dados da sua conta no Anime Profile (LGPD). Datas em UTC. Não incluímos senha, tokens nem identificadores técnicos de segurança. Seções: conta, perfil (inclui as redes em `links`), carteira e extrato, figurinhas e itens equipados, blog (seus posts), comentários, salvos, seguidores e seguindo (só @), animes favoritos, check-ins, notificações, avatar, aparelhos (sessões) e consentimentos.",
+    leia_me: "Cópia dos dados da sua conta no Anime Profile (LGPD). Datas em UTC. Não incluímos senha, tokens nem identificadores técnicos de segurança. Seções: conta, perfil (inclui as redes em `links`), carteira e extrato, figurinhas e itens equipados, blog (seus posts), comentários, salvos, seguidores, seguindo e bloqueados (só @), animes favoritos, check-ins, notificações, avatar, aparelhos (sessões) e consentimentos.",
     gerado_em: new Date().toISOString(),
     conta,
     perfil,
@@ -291,6 +290,7 @@ export async function exportarDados(userId: string) {
     salvos: { noticias: salvosNoticias, blog: salvosBlog },
     seguindo,
     seguidores,
+    bloqueados,
     animes_favoritos: animes,
     checkins,
     notificacoes,

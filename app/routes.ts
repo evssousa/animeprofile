@@ -106,6 +106,8 @@ export default [
   route("api/eu/missoes", "routes/api.eu-missoes.ts"),
   route("api/eu/cartao", "routes/api.eu-cartao.ts"),
   route("api/eu/quarto", "routes/api.eu-quarto.ts"),
+  route("api/eu/seguir", "routes/api.eu-seguir.ts"),
+  route("api/perfil/:username/seguidores", "routes/api.perfil-seguidores.ts"),
   route("api/salvar", "routes/api.salvar.ts"),
   route("api/sugestoes", "routes/api.sugestoes.ts"),
   route("api/agora", "routes/api.agora.ts"),

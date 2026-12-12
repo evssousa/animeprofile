@@ -1,4 +1,5 @@
 // Privacidade da conta: e-mails de novidades, histórico de consentimentos e documentos aceitos. docs/plano-editar-perfil.md, fatia 6.
+import { ehPrivacidade, type Privacidade } from "~/lib/social/relacoes";
 import { SITE } from "~/lib/site";
 import { TERMOS_VERSAO } from "~/lib/legal";
 import { exec, query, tx, uuidv7 } from "../db.server";
@@ -30,6 +31,18 @@ export async function lerPrivacidade(userId: string, limite = 6): Promise<DadosP
 }
 
 /** Liga ou desliga os e-mails de novidades e deixa o registro no histórico (mesma transação). */
+export async function lerPrivacidadeInteracao(userId: string): Promise<Privacidade> {
+  const [p] = await query<{ interact_privacy: Privacidade }>("SELECT interact_privacy FROM profiles WHERE id = ?", [userId]);
+  return ehPrivacidade(p?.interact_privacy) ? p.interact_privacy : "todos";
+}
+
+/** Quem pode interagir comigo pelo boneco. */
+export async function definirPrivacidadeInteracao(userId: string, valor: unknown): Promise<boolean> {
+  if (!ehPrivacidade(valor)) return false;
+  await exec("UPDATE profiles SET interact_privacy = ? WHERE id = ?", [valor, userId]);
+  return true;
+}
+
 export async function definirMarketing(userId: string, aceita: boolean): Promise<void> {
   await tx(async (conn) => {
     await exec("UPDATE profiles SET marketing_opt_in = ?, edited_at = UTC_TIMESTAMP(3) WHERE id = ?", [aceita ? 1 : 0, userId], conn);
@@ -126,6 +139,7 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
       await conn.query("DELETE FROM blog_posts WHERE id = ?", [id]);
     }
     for (const t of POR_USER_ID) await conn.query(`DELETE FROM ${t} WHERE user_id = ?`, [userId]);
+    await conn.query("DELETE FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?", [userId, userId]);
     await conn.query("DELETE FROM user_follows WHERE follower_id = ? OR following_id = ?", [userId, userId]);
     await conn.query("DELETE FROM blog_author_followers WHERE reader_id = ? OR author_id = ?", [userId, userId]);
     // A matéria mostrava o autor pela cópia em post_authors: nome, @ e foto também saem dali (o slug precisa continuar único).
@@ -135,7 +149,7 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
     await conn.query(
       `UPDATE profiles SET username = NULL, display_name = 'Conta excluída', avatar_url = NULL, cover_url = NULL, background_url = NULL, bio = NULL, personal_bio = NULL,
               birthdate = NULL, show_birthday = 0, gender = NULL, location = NULL, links = NULL, marketing_opt_in = 0, cookie_consent = NULL, legado = NULL,
-              showcase_achievement_id = NULL, ban_reason = NULL, edited_at = UTC_TIMESTAMP(3) WHERE id = ?`,
+              showcase_achievement_id = NULL, ban_reason = NULL, interact_privacy = 'todos', edited_at = UTC_TIMESTAMP(3) WHERE id = ?`,
       [userId],
     );
     await conn.query(

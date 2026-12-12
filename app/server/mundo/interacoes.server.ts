@@ -10,6 +10,8 @@ import type { Look } from "~/lib/mundo/avatar";
 import { obterBonecoDoUsuario } from "./avatares.server";
 import { apSocialRestante, pagarMarco } from "./marcos.server";
 import { parApto } from "../social/apto.server";
+import { haBloqueio, semBloqueio } from "../social/bloqueio.server";
+import { contaPorUsername, recusaDeInteracao } from "../social/seguir.server";
 import { vestiveisDoLook } from "./editor-lugar.server";
 
 const USERNAME = /^[A-Za-z0-9_.-]{1,40}$/;
@@ -72,6 +74,9 @@ export async function enviarInteracao(deId: string, paraUsername: string, tipo: 
   );
   if (!eu || eu.status !== "ativo") return { ok: false, erro: "Sua conta não pode fazer isso agora." };
   if (!eu.username) return { ok: false, erro: "Escolha seu @ em Editar perfil para interagir." };
+  const conta = await contaPorUsername(paraUsername);
+  const recusa = conta && (await recusaDeInteracao(deId, conta));
+  if (recusa) return { ok: false, erro: recusa };
   const [c] = await query<{ noDia: number | string | null; paraEla: number | string | null }>(
     "SELECT COUNT(*) AS noDia, SUM(to_user = ?) AS paraEla FROM room_interactions WHERE from_user = ? AND created_at >= NOW(3) - INTERVAL 1 DAY",
     [alvo.id, deId],
@@ -148,8 +153,8 @@ export async function interacoesRecebidas(userId: string, limite = 20): Promise<
   const linhas = await query<{ id: number; kind: string; created_at: string; seen_at: string | null; username: string | null; display_name: string | null; avatar_url: string | null; face_url: string | null }>(
     `SELECT ri.id, ri.kind, ri.created_at, ri.seen_at, pr.username, pr.display_name, pr.avatar_url, a.face_url
      FROM room_interactions ri JOIN users u ON u.id = ri.from_user LEFT JOIN profiles pr ON pr.id = u.id LEFT JOIN avatars a ON a.user_id = u.id
-     WHERE ri.to_user = ? AND u.status = 'ativo' ORDER BY ri.id DESC LIMIT ${Math.max(1, Math.min(limite, 50))}`,
-    [userId],
+     WHERE ri.to_user = ? AND u.status = 'ativo' AND ${semBloqueio("ri.from_user")} ORDER BY ri.id DESC LIMIT ${Math.max(1, Math.min(limite, 50))}`,
+    [userId, userId, userId],
   );
   return linhas
     .filter((l) => interacaoPorId(l.kind))
@@ -163,7 +168,7 @@ export async function interacoesRecebidas(userId: string, limite = 20): Promise<
 }
 
 export async function contarNovas(userId: string): Promise<number> {
-  const [r] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM room_interactions WHERE to_user = ? AND seen_at IS NULL", [userId]);
+  const [r] = await query<{ n: number }>(`SELECT COUNT(*) AS n FROM room_interactions WHERE to_user = ? AND seen_at IS NULL AND ${semBloqueio("from_user")}`, [userId, userId, userId]);
   return Number(r?.n ?? 0);
 }
 
@@ -190,8 +195,8 @@ export async function amigosDoQuarto(userId: string, limite = 8): Promise<Amigo[
        SELECT IF(from_user = ?, to_user, from_user) AS outro, COUNT(*) AS vezes FROM room_interactions
        WHERE (from_user = ? OR to_user = ?) AND created_at >= NOW(3) - INTERVAL 30 DAY GROUP BY outro
      ) x JOIN users u ON u.id = x.outro AND u.status = 'ativo' JOIN profiles pr ON pr.id = u.id LEFT JOIN avatars a ON a.user_id = u.id
-     WHERE pr.username IS NOT NULL ORDER BY x.vezes DESC LIMIT ${Math.max(1, Math.min(limite, 24))}`,
-    [userId, userId, userId],
+     WHERE pr.username IS NOT NULL AND ${semBloqueio("x.outro")} ORDER BY x.vezes DESC LIMIT ${Math.max(1, Math.min(limite, 24))}`,
+    [userId, userId, userId, userId, userId],
   );
   return linhas.map((l) => ({ nome: nomeDe(l.display_name, l.username), username: l.username!, retrato: l.face_url ?? l.avatar_url ?? null, vezes: Number(l.vezes) }));
 }
@@ -199,7 +204,7 @@ export async function amigosDoQuarto(userId: string, limite = 8): Promise<Amigo[
 /** O laço da conta com o dono de um @ (null se a pessoa não existe ou é a própria conta). */
 export async function lacoCom(meuId: string, username: string): Promise<LacoVisto | null> {
   const p = await pessoaPorUsername(username);
-  if (!p || p.id === meuId) return null;
+  if (!p || p.id === meuId || (await haBloqueio(meuId, p.id))) return null;
   const l = await lerLaco(meuId, p.id);
   return verLaco(l, meuId < p.id);
 }
@@ -210,11 +215,11 @@ export type MeuLaco = Amigo & { laco: LacoVisto };
 export async function meusLacos(userId: string, limite = 12): Promise<MeuLaco[]> {
   const linhas = await query<LinhaLaco & { username: string | null; display_name: string | null; avatar_url: string | null; face_url: string | null }>(
     `SELECT rb.*, pr.username, pr.display_name, pr.avatar_url, a.face_url FROM room_bonds rb
-     JOIN users u ON u.id = IF(rb.user_a = ?, rb.user_b, rb.user_a) AND u.status = 'ativo'
+     JOIN users u ON u.id = IF(rb.user_a = ?, rb.user_b, rb.user_a) AND u.status = 'ativo' AND ${semBloqueio("u.id")}
      JOIN profiles pr ON pr.id = u.id LEFT JOIN avatars a ON a.user_id = u.id
      WHERE (rb.user_a = ? OR rb.user_b = ?) AND pr.username IS NOT NULL
      ORDER BY rb.updated_at DESC LIMIT 60`,
-    [userId, userId, userId],
+    [userId, userId, userId, userId, userId],
   );
   const hoje = diaBR(new Date());
   const ordem = { risco: 0, viva: 1, nenhuma: 2 } as const;

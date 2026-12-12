@@ -2,6 +2,13 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-12 — Seguir e amigos (fatia 2)
+
+- Seguir é um clique, sem pedido de aceite; amigos = os dois se seguem. Usa a `user_follows` importada do antigo.
+- Bloqueio (`user_blocks`) desfaz os follows e corta interação, curtida, laço, recebidas e listas; a outra pessoa não é avisada.
+- "Quem pode interagir comigo" e o bloqueio valem nas interações já nesta fatia (o plano previa a 3), para não haver opção sem efeito.
+- Aviso de novo seguidor só para quem já enxerga o sistema, no máximo um por dupla a cada 30 dias.
+
 ## 2026-12-12 — Quarto: nível "Amigos" vira "Parceiros"; fatia 1 feita
 
 **Dono:** aprovou começar pela sequência que paga e renomear o nível. **Por quê:** "amigos" passa a significar quem se segue.

@@ -11,6 +11,10 @@ import { INTERACOES, interacaoPorId, type Interacao, type TipoInteracao } from "
 import { LIBERA_EM, liberada, NIVEIS_LACO, type LacoVisto } from "~/lib/mundo/lacos";
 import { buscarBoneco, buscarLaco, iconeInteracao, pedirQuarto, type BonecoDados } from "./apoio";
 import { BarraLaco } from "./Laco";
+import { useSistemas } from "~/components/layout/UserMenu";
+import { BotaoSeguir } from "~/components/social/BotaoSeguir";
+import { ChipRelacao } from "~/components/social/ChipRelacao";
+import { useRelacao } from "~/components/social/use-relacao";
 
 const Interacao3D = lazy(() => import("~/components/mundo/3d/Interacao3D"));
 
@@ -48,6 +52,18 @@ function Balao({ texto, chave }: { texto: string; chave: number }) {
   );
 }
 
+/** Seguir a outra pessoa sem sair da janela (some quando já são amigos). */
+function Vinculo({ username, nome }: { username: string; nome: string }) {
+  const v = useRelacao(username);
+  if (!v.logado || v.relacao === "eu" || v.relacao === "bloqueado") return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <ChipRelacao relacao={v.relacao} />
+      {v.relacao !== "amigos" && <BotaoSeguir v={v} username={username} nome={nome} compacto noite />}
+    </div>
+  );
+}
+
 export function JanelaInteracao({
   modo,
   eu,
@@ -77,6 +93,7 @@ export function JanelaInteracao({
   const [subiu, setSubiu] = useState<string | null>(null);
   const [marco, setMarco] = useState<{ dias: number; ap: number } | null>(null);
   const it = interacaoPorId(tipo)!;
+  const social = useSistemas()("amigos").visivel;
 
   useEffect(() => {
     if (!logado) return;
@@ -185,6 +202,7 @@ export function JanelaInteracao({
               <Flame className="size-5 shrink-0 fill-current" aria-hidden /> {marco.dias} dias seguidos!{marco.ap > 0 ? ` +${marco.ap} AP para você.` : ""}
             </p>
           )}
+          {logado && social && <Vinculo username={outro.username} nome={outro.nome} />}
           {logado && laco && <BarraLaco laco={laco} nome={outro.nome} />}
           {!logado ? (
             <div className="flex flex-col items-start gap-3 rounded-2xl bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between">

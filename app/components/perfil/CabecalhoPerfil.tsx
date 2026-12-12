@@ -15,10 +15,10 @@ const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", 
 const fmt = new Intl.NumberFormat("pt-BR");
 
 /** `figurinhas` e `blog`: false quando o sistema está fechado (some o número correspondente; a figurinha favorita fica no cartão da Visão geral). */
-export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, figurinhas = true, blog = true, visual }: { p: PerfilPublico; totalPosts: number; visual?: VisualConta | null; acoesDono?: ReactNode; sobreCapa?: ReactNode; barraXp?: ReactNode; figurinhas?: boolean; blog?: boolean }) {
-  const numeros: { rotulo: string; valor: number; href?: string }[] = [
-    { rotulo: "seguidores", valor: p.seguidores },
-    { rotulo: "seguindo", valor: p.seguindo },
+export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, figurinhas = true, blog = true, visual, acoesVisitante, chipRelacao, emComum, aoVerLista }: { p: PerfilPublico; totalPosts: number; visual?: VisualConta | null; acoesDono?: ReactNode; sobreCapa?: ReactNode; barraXp?: ReactNode; figurinhas?: boolean; blog?: boolean; acoesVisitante?: ReactNode; chipRelacao?: ReactNode; emComum?: ReactNode; aoVerLista?: (aba: "seguidores" | "seguindo") => void }) {
+  const numeros: { rotulo: string; valor: number; href?: string; lista?: "seguidores" | "seguindo" }[] = [
+    { rotulo: "seguidores", valor: p.seguidores, lista: "seguidores" },
+    { rotulo: "seguindo", valor: p.seguindo, lista: "seguindo" },
     ...(figurinhas ? [{ rotulo: "figurinhas", valor: p.figurinhas.total, href: p.figurinhas.total > 0 ? "#colecao" : undefined }] : []),
     ...(blog ? [{ rotulo: "posts", valor: totalPosts, href: totalPosts > 0 ? `/blog/u/${p.username}` : undefined }] : []),
   ];
@@ -60,6 +60,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
                 <TituloPerfil {...visual.titulo} />
               </span>
             )}
+            {chipRelacao}
             {p.premium && (
               <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn lg:drop-shadow-none">
                 <Crown className="size-3.5" aria-hidden /> Premium
@@ -95,6 +96,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
             )}
           </div>
           </div>
+          {emComum}
           {p.bio && <p className="mx-auto mt-3 max-w-2xl lg:mx-0 text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-2">{p.bio}</p>}
           <dl className="mt-3 flex flex-wrap justify-center gap-x-5 lg:justify-start gap-y-1 text-[0.9rem] lg:mt-4">
             {numeros.map((n) => {
@@ -105,14 +107,17 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
               );
               return (
                 <div key={n.rotulo}>
-                  {n.href ? n.href.startsWith("#") ? <a href={n.href} className="hover:text-brand">{c}</a> : <Link to={n.href} className="hover:text-brand">{c}</Link> : c}
+                  {n.lista && aoVerLista ? (
+                    <button type="button" onClick={() => aoVerLista(n.lista!)} className="min-h-8 hover:text-brand">{c}</button>
+                  ) : n.href ? n.href.startsWith("#") ? <a href={n.href} className="hover:text-brand">{c}</a> : <Link to={n.href} className="hover:text-brand">{c}</Link> : c}
                 </div>
               );
             })}
           </dl>
           {barraXp && <div className="w-full text-left">{barraXp}</div>}
         </div>
-        <div className="flex items-center gap-2 lg:self-end">
+        <div className="flex flex-wrap items-center justify-center gap-2 lg:self-end">
+          {acoesVisitante}
           <BotaoCompartilhar titulo={`${p.nome} no Anime Profile`} />
           {acoesDono}
         </div>
