@@ -399,7 +399,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
         </Aviso>
       )}
 
-      <div className={`grid gap-4 ${modo === "decorar" && gaveta ? "min-[1280px]:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
+      <div className={`grid gap-4 ${modo === "decorar" && gaveta ? "lg:grid-cols-[minmax(0,1fr)_340px] min-[1440px]:grid-cols-[minmax(0,1fr)_420px]" : ""}`}>
         <div className="flex min-w-0 flex-col gap-2">
           <Palco
             noite={luz === "noite"}
@@ -621,7 +621,9 @@ function Cor({ cor, ativa, onClick }: { cor: string; ativa: boolean; onClick: ()
   return <button type="button" aria-label={`Cor ${cor}`} aria-pressed={ativa} onClick={onClick} className={`size-8 rounded-full border-2 ${ativa ? "border-ink ring-2 ring-brand/50" : "border-line"}`} style={{ background: cor }} />;
 }
 
-/** Gaveta do catálogo: busca e categorias; clicar põe o item na mão. Lateral no computador, faixa embaixo no celular. */
+const FUNDO_ITEM = { backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" };
+
+/** Gaveta do catálogo: busca e categorias; clicar põe o item na mão. Lateral no computador, grade embaixo em telas menores. */
 type PropsGaveta = {
   moveis: Movel[];
   mao: Mao | null;
@@ -652,7 +654,7 @@ function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar, loja, saldo
   const vendivel = naMao && precoDe.has(naMao.id) && typeof qtd[naMao.id] === "number";
   const escolhido = naLoja && escolhaLoja !== null ? loja?.find((l) => l.id === escolhaLoja) : undefined;
   return (
-    <section aria-label={titulo} className={`flex min-w-0 flex-col gap-2.5 border border-line bg-surface p-3 min-[1280px]:max-h-[calc(100dvh-240px)] min-[1280px]:min-h-[520px] ${livres ? "rounded-2xl" : "rounded-[14px]"}`}>
+    <section aria-label={titulo} className={`flex min-w-0 flex-col gap-2.5 border border-line bg-surface p-3 lg:max-h-[calc(100dvh-240px)] lg:min-h-[560px] ${livres ? "rounded-2xl" : "rounded-[14px]"}`}>
       <header className="flex items-center justify-between gap-2">
         {loja ? (
           <div role="tablist" aria-label="Itens do quarto" className="flex rounded-full bg-sunken p-0.5">
@@ -683,19 +685,27 @@ function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar, loja, saldo
           <Chip key={c.id} ativo={cat === c.id} onClick={() => setCat(c.id)}>{c.rotulo}</Chip>
         ))}
       </div>
-      <ul className="flex gap-2 overflow-x-auto pb-1 min-[1280px]:grid min-[1280px]:grid-cols-3 min-[1280px]:overflow-x-visible min-[1280px]:overflow-y-auto">
+      <ul className="grid max-h-[460px] grid-cols-2 content-start gap-2.5 overflow-y-auto pr-0.5 sm:grid-cols-4 lg:max-h-none lg:min-h-0 lg:flex-1 lg:grid-cols-2 min-[1440px]:grid-cols-3">
         {lista.map((m) => {
           if (naLoja) {
             const preco = precoDe.get(m.id) ?? 0;
             const tenho = qtd[m.id] ?? 0;
             const ativo = escolhaLoja === m.id;
             return (
-              <li key={m.id} className="shrink-0">
-                <button type="button" title={`${m.name} · ${preco} AP Coins`} aria-pressed={ativo} onClick={() => setEscolhaLoja(ativo ? null : m.id)} className={`relative grid size-20 place-items-center overflow-hidden rounded-xl border-2 bg-sunken min-[1280px]:size-auto min-[1280px]:aspect-square min-[1280px]:w-full ${ativo ? "border-coin" : "border-line hover:border-coin/50"}`} style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }}>
-                  {m.thumbUrl ? <img src={m.thumbUrl} alt={m.name} loading="lazy" className="size-full object-contain p-1" /> : <span className="px-1 text-center text-[0.65rem] font-semibold">{m.name}</span>}
-                  <span className="absolute inset-x-1 bottom-1 flex items-center justify-center gap-0.5 rounded-full bg-ink/80 px-1 text-[0.65rem] font-bold text-coin tabular-nums"><Coins className="size-3" aria-hidden />{preco}</span>
-                  {daSemana.has(m.id) && <span className="absolute top-1 left-1 rounded-full bg-warn-soft px-1.5 text-[0.6rem] font-bold text-warn">Semana</span>}
-                  {tenho ? <span className="absolute top-1 right-1 rounded-full bg-ok px-1.5 text-[0.62rem] font-bold text-white tabular-nums">tem ×{tenho}</span> : null}
+              <li key={m.id} className="min-w-0">
+                <button type="button" title={`${m.name} · ${preco} AP Coins`} aria-pressed={ativo} onClick={() => setEscolhaLoja(ativo ? null : m.id)} className={`flex w-full flex-col overflow-hidden rounded-xl border-2 bg-surface text-left ${ativo ? "border-coin" : "border-line hover:border-coin/50"}`}>
+                  <span className="relative grid aspect-square w-full place-items-center bg-sunken" style={FUNDO_ITEM}>
+                    {m.thumbUrl ? <img src={m.thumbUrl} alt="" loading="lazy" className="size-full object-contain p-1.5" /> : <span className="px-1 text-center text-[0.7rem] font-semibold">{m.name}</span>}
+                    {daSemana.has(m.id) && <span className="absolute top-1 left-1 rounded-full bg-warn-soft px-1.5 text-[0.65rem] font-bold text-warn">Semana</span>}
+                    {tenho ? <span className="absolute top-1 right-1 rounded-full bg-ok px-1.5 text-[0.68rem] font-bold text-white tabular-nums">tem ×{tenho}</span> : null}
+                  </span>
+                  <span className="flex flex-col gap-0.5 border-t border-line px-2 py-1.5">
+                    <span className="truncate text-[0.75rem] font-semibold text-ink-soft">{m.name}</span>
+                    <span className="flex items-center gap-1 text-[0.95rem] leading-tight font-extrabold text-ink tabular-nums">
+                      <Coins className="size-4 shrink-0 text-coin" aria-hidden />
+                      {preco} <span className="text-[0.7rem] font-bold text-ink-soft">AP</span>
+                    </span>
+                  </span>
                 </button>
               </li>
             );
@@ -704,15 +714,15 @@ function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar, loja, saldo
           const n = livres ? livres(m.id) : Infinity;
           const esgotado = n <= 0 && !ativo;
           return (
-            <li key={m.id} className="shrink-0">
-              <button type="button" title={esgotado ? "Todas as suas cópias já estão no quarto. Guarde uma para mover." : `${m.name} · ${rotuloCategoria(m.category)}`} aria-pressed={ativo} aria-disabled={esgotado || undefined} onClick={() => !esgotado && onEscolher(m.id)} className={`relative grid size-20 place-items-center overflow-hidden rounded-xl border-2 bg-sunken min-[1280px]:size-auto min-[1280px]:aspect-square min-[1280px]:w-full ${ativo ? "border-brand" : "border-line hover:border-brand/40"} ${esgotado ? "cursor-not-allowed opacity-45" : ""}`} style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }}>
+            <li key={m.id} className="min-w-0">
+              <button type="button" title={esgotado ? "Todas as suas cópias já estão no quarto. Guarde uma para mover." : `${m.name} · ${rotuloCategoria(m.category)}`} aria-pressed={ativo} aria-disabled={esgotado || undefined} onClick={() => !esgotado && onEscolher(m.id)} className={`relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl border-2 bg-sunken ${ativo ? "border-brand" : "border-line hover:border-brand/40"} ${esgotado ? "cursor-not-allowed opacity-45" : ""}`} style={FUNDO_ITEM}>
                 {m.thumbUrl ? <img src={m.thumbUrl} alt={m.name} loading="lazy" className="size-full object-contain p-1" /> : <span className="px-1 text-center text-[0.65rem] font-semibold">{m.name}</span>}
                 {Number.isFinite(n) && <span className="absolute top-1 right-1 rounded-full bg-ink/75 px-1.5 text-[0.65rem] font-bold text-surface tabular-nums">{n > 0 ? `×${n}` : "no quarto"}</span>}
               </button>
             </li>
           );
         })}
-        {!lista.length && <li className="text-[0.8rem] text-ink-soft">{fonte.length ? "Nada com esse filtro." : naLoja ? "Nenhum móvel à venda agora." : "Seus itens aparecem aqui."}</li>}
+        {!lista.length && <li className="col-span-full text-[0.8rem] text-ink-soft">{fonte.length ? "Nada com esse filtro." : naLoja ? "Nenhum móvel à venda agora." : "Seus itens aparecem aqui."}</li>}
       </ul>
       {naLoja && escolhido && (
         <div className="mt-auto flex flex-col gap-2 rounded-xl border border-coin/40 bg-coin-soft/40 p-2.5">

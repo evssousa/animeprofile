@@ -584,7 +584,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   1. Conferir no log do Coolify que as migrations 053 a 059 aplicaram.
   2. Testar no navegador com "Seguir e amigos" e "Quarto Otaku" em "Para mim" (`/admin/sistemas`): perfil, `/quarto`, `/quarto/amigos`, `/quarto/decorar` (Loja) e Privacidade.
   3. Em `/admin/quarto`, marcar 8 ou mais móveis como "Só na vitrine da semana" (eles saem da loja fixa).
-  4. Cadastrar `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e `MAIL_FROM` no Coolify (conferir em `/admin/emails`); sem elas nenhum e-mail sai.
+  4. E-mail: abrir `/admin/emails`. Sem o aviso de "SMTP não está configurado", as variáveis `SMTP_*` já estão no Coolify e não há nada a fazer; com o aviso, cadastrar `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e `MAIL_FROM` (Zoho).
   5. Ler o item 2.4.1 novo da Política de Privacidade (`/legal/privacidade`).
   6. Conferir os valores em `/admin/configuracoes`, grupo "Quarto e amigos".
   7. Abrir "Quarto Otaku" e "Seguir e amigos" para todos: sem isso, amizade, baú e prêmios a dois não funcionam para ninguém.
