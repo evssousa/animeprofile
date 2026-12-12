@@ -582,11 +582,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 - **Amizades e retorno, o que só você faz (2026-12-12):**
   - Já conferido na VPS em 2026-12-12: migrations 053 a 059 aplicadas, `SMTP_*` e `MAIL_FROM` definidas (Zoho), os dois sistemas em "Para mim".
-  1. Testar no navegador: perfil, `/quarto`, `/quarto/amigos`, `/quarto/decorar` (Loja) e Privacidade.
-  2. Em `/admin/quarto`, marcar 8 ou mais móveis como "Só na vitrine da semana" (hoje há 1; eles saem da loja fixa).
-  3. Ler o item 2.4.1 novo da Política de Privacidade (`/legal/privacidade`).
-  4. Conferir os valores em `/admin/configuracoes`, grupo "Quarto e amigos".
-  5. Abrir "Quarto Otaku" e "Seguir e amigos" para todos: sem isso, amizade, baú e prêmios a dois não funcionam para ninguém.
+  - O dono testou e aprovou em 2026-12-12 (telas, Privacidade e valores).
+  - Quando quiser lançar: abrir "Quarto Otaku" e "Seguir e amigos" para todos em `/admin/sistemas` (seguem em "Para mim") e marcar mais móveis como "Só na vitrine da semana" (há 1).
 - **Seguir e amigos (2026-12-12):** em `/admin/sistemas`, ligar "Seguir e amigos" em "Para mim" e testar num perfil (`/u/<@>`): botão Seguir, menu "…" (bloquear) e os números de seguidores/seguindo. Em `/configuracoes` → Privacidade ficam "Quem pode interagir comigo" e "Pessoas bloqueadas". Amizade e aviso ao outro só funcionam com o sistema aberto para todos.
 - **Sequência que paga (2026-12-12):** conferir em `/admin/configuracoes`, grupo "Quarto e amigos", os valores (ajustar se quiser). A tarefa `lacos-risco` (19h) só avisa quem tem o sistema quarto aberto; testar de verdade exige abrir o quarto para todos.
 - **Quarto: amizades e motivos para voltar ([plano-quarto-amizades-retorno.md](plano-quarto-amizades-retorno.md), 2026-12-12):** se quiser, responder as 6 perguntas do fim do plano. As principais:
