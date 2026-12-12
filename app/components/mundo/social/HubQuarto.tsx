@@ -372,7 +372,7 @@ function EmAlta({ quartos }: { quartos: Cartao[] }) {
   );
 }
 
-/** As 4 primeiras sugestões; o resto em /quarto/amigos. */
+/** Até 4 sugestões; dispensar uma traz a próxima. Sem lista completa, para o quarto não virar diretório de gente. */
 function Conhecer({ pessoas }: { pessoas: PessoaDoCartao[] }) {
   const { escondido, dispensar } = useDispensados();
   const quatro = pessoas.filter((p) => !escondido(p.username)).slice(0, 4);
@@ -384,9 +384,6 @@ function Conhecer({ pessoas }: { pessoas: PessoaDoCartao[] }) {
           <Eyebrow>Gente nova</Eyebrow>
           <h2 id="h-conhecer" className="mt-1 font-display text-xl font-bold">Pessoas para conhecer</h2>
         </div>
-        <Link to="/quarto/amigos" className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
-          Ver todas <ArrowRight className="size-4" aria-hidden />
-        </Link>
       </div>
       <ul className="grid gap-3 md:grid-cols-4">
         {quatro.map((p) => <CartaoPessoa key={p.username} p={p} onDispensar={() => dispensar(p.username)} />)}

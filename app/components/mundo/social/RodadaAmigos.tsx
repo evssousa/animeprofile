@@ -72,7 +72,7 @@ export function SeuDiaNoQuarto({ r, lacos, onInteragir }: { r: Rodada; lacos: Me
       <div className="flex flex-col gap-3">
         <h3 className="text-[0.82rem] font-semibold text-ink-soft">Sequências que acabam hoje</h3>
         {risco.length === 0 ? (
-          <p className="text-[0.85rem] text-ink-soft">Nenhuma em risco. <Link to="/quarto/amigos" className="font-semibold text-link hover:underline">Ver amigos</Link></p>
+          <p className="text-[0.85rem] text-ink-soft">Nenhuma em risco.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {risco.slice(0, 3).map((l) => (

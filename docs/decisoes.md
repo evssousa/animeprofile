@@ -2,6 +2,10 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-12 — Sem página de lista de pessoas no quarto
+
+- A página `/quarto/amigos` (aba "Amigos") foi removida a pedido do dono: ia virar um monte de usuários. Ficam "Seus laços", até 4 "Pessoas para conhecer" no quarto e seguidores/seguindo no perfil.
+
 ## 2026-12-12 — Amizades e retorno, fatias 4 a 8
 
 - E-mail só com consentimento próprio (`email_social`), separado das novidades; no máximo um de cada tipo por semana.

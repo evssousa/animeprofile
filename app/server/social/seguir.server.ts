@@ -158,11 +158,11 @@ export type AbaLista = (typeof ABAS_LISTA)[number];
 export type PessoaListada = { nome: string; username: string; retrato: string | null; relacao: Relacao };
 
 /** Lista de um perfil, vista por `vejoId`. Quem tem bloqueio comigo não aparece; se o dono me bloqueou, vem vazia. */
-export async function listar(vejoId: string, dono: { id: string }, aba: AbaLista, pagina: number, porPagina = POR_PAGINA): Promise<{ pessoas: PessoaListada[]; mais: boolean }> {
+export async function listar(vejoId: string, dono: { id: string }, aba: AbaLista, pagina: number): Promise<{ pessoas: PessoaListada[]; mais: boolean }> {
   if (vejoId !== dono.id && (await flags(vejoId, dono.id)).meBloqueou) return { pessoas: [], mais: false };
   const [outro, meu] = aba === "seguindo" ? ["following_id", "follower_id"] : ["follower_id", "following_id"];
   const mutuo = aba === "amigos" ? "AND EXISTS (SELECT 1 FROM user_follows v WHERE v.follower_id = f.following_id AND v.following_id = f.follower_id)" : "";
-  const de = Math.max(0, Math.min(1000, Math.trunc(pagina) || 0)) * porPagina;
+  const de = Math.max(0, Math.min(1000, Math.trunc(pagina) || 0)) * POR_PAGINA;
   const linhas = await query<{ id: string; username: string; display_name: string | null; avatar_url: string | null; face_url: string | null; euSigo: number; meSegue: number }>(
     `SELECT u.id, p.username, p.display_name, p.avatar_url, a.face_url,
             EXISTS(SELECT 1 FROM user_follows x WHERE x.follower_id = ? AND x.following_id = u.id) AS euSigo,
@@ -170,12 +170,12 @@ export async function listar(vejoId: string, dono: { id: string }, aba: AbaLista
      FROM user_follows f JOIN users u ON u.id = f.${outro} AND u.status = 'ativo' JOIN profiles p ON p.id = u.id AND p.username IS NOT NULL
      LEFT JOIN avatars a ON a.user_id = u.id
      WHERE f.${meu} = ? ${mutuo} AND ${semBloqueio("u.id")}
-     ORDER BY f.created_at DESC, u.id LIMIT ${porPagina + 1} OFFSET ${de}`,
+     ORDER BY f.created_at DESC, u.id LIMIT ${POR_PAGINA + 1} OFFSET ${de}`,
     [vejoId, vejoId, dono.id, vejoId, vejoId],
   );
   return {
-    mais: linhas.length > porPagina,
-    pessoas: linhas.slice(0, porPagina).map((l) => ({
+    mais: linhas.length > POR_PAGINA,
+    pessoas: linhas.slice(0, POR_PAGINA).map((l) => ({
       nome: nomeDe(l.display_name, l.username),
       username: l.username,
       retrato: l.face_url ?? l.avatar_url ?? null,

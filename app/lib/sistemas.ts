@@ -105,7 +105,7 @@ export const SISTEMAS: Sistema[] = [
     sitemaps: ["/sitemap-figurinhas.xml"], fixas: ["/figurinhas"], telaExiste: true, padrao: LIGADO },
   { id: "quarto", nome: "Quarto Otaku", icone: Sofa, grupo: "Coleção", desc: "Quarto em 3D, o avatar, a loja de móveis, visitas, vitrine, interações entre bonecos e laços.", conta: "sim",
     rotas: ["/quarto", "/quartos", "/api/eu/quarto"],
-    arquivos: ["routes/quarto.tsx", "routes/quarto-amigos.tsx", "routes/quarto-decorar.tsx", "routes/quarto-foto.ts", "routes/quarto-avatar.tsx", "routes/quarto-rosto.ts", "routes/quartos.tsx", "routes/quarto-visita.tsx", "routes/api.eu-quarto.ts"],
+    arquivos: ["routes/quarto.tsx", "routes/quarto-decorar.tsx", "routes/quarto-foto.ts", "routes/quarto-avatar.tsx", "routes/quarto-rosto.ts", "routes/quartos.tsx", "routes/quarto-visita.tsx", "routes/api.eu-quarto.ts"],
     telaExiste: true, padrao: LIGADO },
   { id: "missoes", nome: "Missões", icone: Award, grupo: "Recompensas", desc: "Missões e conquistas.", conta: "sim",
     rotas: ["/missoes", "/conquistas", "/api/eu/missoes"], arquivos: ["routes/missoes.tsx", "routes/api.eu-missoes.ts"], requer: ["checkin"], telaExiste: true, padrao: DESLIGADO },
