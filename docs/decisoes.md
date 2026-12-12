@@ -2,6 +2,26 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-12 — Quarto: amizades e motivos para voltar: planejado
+
+**Dono (2026-12-12):** falta um motivo mais forte para voltar, e interações diferentes com amigos (seguidor e seguindo) e com quem
+ainda não é amigo. Detalhes em [plano-quarto-amizades-retorno.md](plano-quarto-amizades-retorno.md).
+
+Decisões do planejador (as do dono estão nas 6 perguntas do plano; sem resposta, valem as recomendadas):
+- **Amigos = os dois se seguem** (leitura A), sem pedido de aceite. **Por quê:** é a regra do site antigo (`are_mutual_friends`), e
+  `user_follows` já existe com os dados importados. Hoje a tabela só é contada: não havia ação de seguir no site novo. "Amigos em comum"
+  (leitura B) entra só na descoberta de gente nova.
+- **Sem amizade, o laço para em Colegas**, com os pontos guardados. Ao virar amigos, o laço salta e paga os níveis pulados.
+  **Por quê:** dá peso à amizade e um caminho claro (interagir → Colegas → seguir um ao outro → Amigos → Nakama).
+- **A 1ª fatia é a sequência que paga + o aviso de risco no sino.** **Por quê:** corrige duas das três fraquezas sem tabela nem tela nova.
+- **Teto social único de 150 AP/semana** (laço + marcos + baú) e **conta apta** (3 dias e nível 3, nos dois lados do par) para gerar AP.
+  **Por quê:** missões e check-in já estão no teto; contas falsas não podem virar fazenda (a mesma trava do antigo, `_room_reward_ok`).
+- **Motivo semanal = vitrine de móveis que troca toda semana**, que é um ralo de AP e não uma fonte. **Por quê:** as semanais das missões
+  já estão em 400 de 400 AP.
+- **Bloqueio novo (`user_blocks`)** e privacidade da interação (Todos / Quem eu sigo / Só amigos). Quem é bloqueado não é avisado.
+- **E-mail de retorno só com opt-in próprio** (`email_social`, separado das novidades), com descadastro em 1 clique, no máximo 2 por semana.
+- **Sistema novo "amigos"**, nascendo desligado ("Para mim" para testar), com o HTML do perfil cacheável (estado pelo navegador).
+
 ## 2026-12-10 — Missões: planejado
 
 **Dono (2026-12-10):** pausa nas personalizações; criar Missões para os usuários ganharem mais coins, só com o que o site já
