@@ -170,7 +170,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 - **Amizades e retorno, fatia 1 feita (2026-12-12):** sequências de 3, 7, 14 e 30 dias pagam 5, 15, 25 e 50 AP aos dois (uma vez na vida por dupla), aviso das 19h no sino, estrelas a cada 30 dias, teto social de 150 AP/semana, só contas com 3 dias e nível 3 geram AP; nível "Amigos" virou **Parceiros**. Migration 054. 
 - **Amizades e retorno, fatia 2 feita (2026-12-12):** botão Seguir no perfil e na janela de interação (amigos = os dois se seguem), listas de seguidores/seguindo/amigos, bloqueio e "quem pode interagir comigo" (já valem nas interações), aviso de novo seguidor e de amizade, 2 missões. Sistema novo **"Seguir e amigos"**, desligado; migration 055. 
-- **Amizades e retorno, fatia 3 feita (2026-12-12):** sem amizade o laço para em Colegas (os pontos ficam guardados), batalha e coração são só entre amigos e os prêmios de sequência também; ao virar amigos o laço salta e paga os níveis; deixar de seguir não tira nível. Hub com abas Amigos/Outros e botão de seguir no laço travado. **Só passa a valer com "Seguir e amigos" aberto para todos.** **Próxima: fatia 4** (e-mail de retorno opt-in).
+- **Amizades e retorno, fatia 3 feita (2026-12-12):** sem amizade o laço para em Colegas (os pontos ficam guardados), batalha e coração são só entre amigos e os prêmios de sequência também; ao virar amigos o laço salta e paga os níveis; deixar de seguir não tira nível. Hub com abas Amigos/Outros e botão de seguir no laço travado. **Só passa a valer com "Seguir e amigos" aberto para todos.** 
+- **Amizades e retorno, fatias 4 a 8 feitas (2026-12-12): plano concluído.** 4: e-mail de retorno com consentimento próprio (resumo no domingo 18h e sequência de 7+ dias às 19h, descadastro em um clique; migration 056). 5: Rodada dos amigos e Baú de 15 AP, cartão "Seu dia no quarto" (057). 6: "Pessoas para conhecer" no hub e página `/quarto/amigos`. 7: Vitrine da semana (móveis "só na vitrine"; 058). 8: até 3 Nakamas no perfil (059). **Próximo:** o dono testar no navegador (nada foi conferido visualmente) e abrir os sistemas.
 - **Quarto: amizades e motivos para voltar (planejado em 2026-12-12): [plano-quarto-amizades-retorno.md](plano-quarto-amizades-retorno.md).**
   Uma fatia por commit (typecheck, testes de `C:\`, build antes do push): **1** sequência que paga (marcos 3/7/14/30, estrelas, teto
   social, conta apta) + aviso de risco no sino às 19h (migration 054) → **2** seguir, amigos e bloqueio, sistema `amigos` desligado (055) →
@@ -579,6 +580,14 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Amizades e retorno, o que só você faz (2026-12-12):**
+  1. Conferir no log do Coolify que as migrations 053 a 059 aplicaram.
+  2. Testar no navegador com "Seguir e amigos" e "Quarto Otaku" em "Para mim" (`/admin/sistemas`): perfil, `/quarto`, `/quarto/amigos`, `/quarto/decorar` (Loja) e Privacidade.
+  3. Em `/admin/quarto`, marcar 8 ou mais móveis como "Só na vitrine da semana" (eles saem da loja fixa).
+  4. Cadastrar `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e `MAIL_FROM` no Coolify (conferir em `/admin/emails`); sem elas nenhum e-mail sai.
+  5. Ler o item 2.4.1 novo da Política de Privacidade (`/legal/privacidade`).
+  6. Conferir os valores em `/admin/configuracoes`, grupo "Quarto e amigos".
+  7. Abrir "Quarto Otaku" e "Seguir e amigos" para todos: sem isso, amizade, baú e prêmios a dois não funcionam para ninguém.
 - **Seguir e amigos (2026-12-12):** em `/admin/sistemas`, ligar "Seguir e amigos" em "Para mim" e testar num perfil (`/u/<@>`): botão Seguir, menu "…" (bloquear) e os números de seguidores/seguindo. Em `/configuracoes` → Privacidade ficam "Quem pode interagir comigo" e "Pessoas bloqueadas". Amizade e aviso ao outro só funcionam com o sistema aberto para todos.
 - **Sequência que paga (2026-12-12):** conferir em `/admin/configuracoes`, grupo "Quarto e amigos", os valores (ajustar se quiser). A tarefa `lacos-risco` (19h) só avisa quem tem o sistema quarto aberto; testar de verdade exige abrir o quarto para todos.
 - **Quarto: amizades e motivos para voltar ([plano-quarto-amizades-retorno.md](plano-quarto-amizades-retorno.md), 2026-12-12):** se quiser, responder as 6 perguntas do fim do plano. As principais:

@@ -2,6 +2,14 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-12 — Amizades e retorno, fatias 4 a 8
+
+- E-mail só com consentimento próprio (`email_social`), separado das novidades; no máximo um de cada tipo por semana.
+- O baú só paga com 3 amigos aptos (evita baú com contas falsas).
+- A semana da vitrine vira na segunda à meia-noite de Brasília (o plano dizia meio-dia), como o teto social.
+- A vitrine gira em blocos, para a semana seguinte sempre trocar quando há mais móveis que vagas.
+- Sugestões sem cache em memória (a base é pequena; o plano previa 10 min).
+
 ## 2026-12-12 — Amizade nos laços (fatia 3)
 
 - A exigência de amizade só vale com o sistema "amigos" aberto para todos: antes disso ninguém teria como virar amigo e os laços travariam em Colegas.

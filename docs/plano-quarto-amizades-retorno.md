@@ -1,6 +1,6 @@
 # Plano: amizades e motivos para voltar (Quarto Otaku)
 
-Criado em 2026-12-12 pelo planejador. Status: **plano pronto, nada implementado**. Continua o
+Criado em 2026-12-12 pelo planejador. Status: **fatias 1 a 8 implementadas em 2026-12-12** (o baú ganhou a migration 057, a vitrine é a 058 e os Nakamas a 059). Continua o
 [plano-quarto-otaku-social.md](plano-quarto-otaku-social.md) e o [plano-quarto-lacos-loja.md](plano-quarto-lacos-loja.md).
 
 Pedido do dono (literal): "é verdade, ainda falta um motivo ainda mais forte para que as pessoas possam voltar. Ainda mais, deve

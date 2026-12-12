@@ -149,7 +149,7 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
     await conn.query(
       `UPDATE profiles SET username = NULL, display_name = 'Conta excluída', avatar_url = NULL, cover_url = NULL, background_url = NULL, bio = NULL, personal_bio = NULL,
               birthdate = NULL, show_birthday = 0, gender = NULL, location = NULL, links = NULL, marketing_opt_in = 0, cookie_consent = NULL, legado = NULL,
-              showcase_achievement_id = NULL, ban_reason = NULL, interact_privacy = 'todos', social_email_opt_in = 0, edited_at = UTC_TIMESTAMP(3) WHERE id = ?`,
+              showcase_achievement_id = NULL, ban_reason = NULL, interact_privacy = 'todos', social_email_opt_in = 0, pinned_bonds = NULL, edited_at = UTC_TIMESTAMP(3) WHERE id = ?`,
       [userId],
     );
     await conn.query(

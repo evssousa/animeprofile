@@ -132,3 +132,10 @@ ver [plano-painel-visitas.md](plano-painel-visitas.md). O sal diário fica em `s
 - `user_follows` (017): quem segue quem; amigos = os dois se seguem.
 - `user_blocks`: `blocker_id`, `blocked_id`. Toda consulta social filtra os dois sentidos (`semBloqueio` em `app/server/social/bloqueio.server.ts`).
 - `profiles.interact_privacy`: `todos` (padrão), `seguindo` ou `amigos`.
+
+## E-mail de retorno, baú, vitrine e Nakamas (migrations 056 a 059)
+
+- `profiles.social_email_opt_in` e `email_tokens` (descadastro por conta e finalidade); envios em `email_log` (`social_resumo`, `social_risco`).
+- Baú: chaves `social.bau_ap` e `social.bau_amigos`; extrato com fonte `laco_bau` (soma no teto social).
+- `world_items.weekly_only` e chave `quarto.vitrine_qtd`.
+- `profiles.pinned_bonds`: JSON em texto com até 3 ids.

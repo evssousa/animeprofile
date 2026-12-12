@@ -11,6 +11,7 @@ import { vestiveisDoLook } from "~/server/mundo/editor-lugar.server";
 import { bonecoPublico, contarNovas, enviarInteracao, lacoCom } from "~/server/mundo/interacoes.server";
 import { curtir, descurtir } from "~/server/mundo/social.server";
 import { abrirBau } from "~/server/mundo/rodada.server";
+import { escolhaDeNakamas, fixarNakamas } from "~/server/mundo/nakamas.server";
 import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const HEADERS = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
@@ -27,6 +28,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const u = await obterUsuarioLogado(request);
   if (!u) return Response.json({ logado: false }, { headers: HEADERS });
+  // ?nakamas=1: os meus laços no nível máximo, para escolher os do perfil
+  if (busca.get("nakamas")) return Response.json({ ok: true, ...(await escolhaDeNakamas(u.userId)) }, { headers: HEADERS });
   // ?laco=<@>: o meu laço com essa pessoa (janela de interação)
   const comQuem = busca.get("laco");
   if (comQuem) return Response.json({ ok: true, laco: USERNAME.test(comQuem) ? await lacoCom(u.userId, comQuem) : null }, { headers: HEADERS });
@@ -52,6 +55,7 @@ const Pedido = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("interagir"), para: z.string().regex(USERNAME), tipo: z.string().max(16) }),
   z.object({ intent: z.enum(["curtir", "descurtir"]), para: z.string().regex(USERNAME) }),
   z.object({ intent: z.literal("abrir_bau") }),
+  z.object({ intent: z.literal("fixar_nakamas"), para: z.string().max(130) }),
 ]);
 
 export async function action({ request }: Route.ActionArgs) {
@@ -64,6 +68,10 @@ export async function action({ request }: Route.ActionArgs) {
   try {
     if (p.data.intent === "abrir_bau") {
       const r = await abrirBau(u.userId);
+      return Response.json(r, { status: r.ok ? 200 : 409, headers: HEADERS });
+    }
+    if (p.data.intent === "fixar_nakamas") {
+      const r = await fixarNakamas(u.userId, p.data.para.split(",").filter((x) => USERNAME.test(x)));
       return Response.json(r, { status: r.ok ? 200 : 409, headers: HEADERS });
     }
     if (p.data.intent === "interagir") {

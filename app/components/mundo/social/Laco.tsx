@@ -47,7 +47,8 @@ export function dicaLaco(laco: LacoVisto, nome: string): string {
     const marco = laco.amigos ? MARCOS_SEQUENCIA.find((m) => m > laco.sequencia) : undefined; // o prêmio é entre amigos
     const faltam = marco ? marco - laco.sequencia : 0;
     const premio = marco ? ` ${faltam === 1 ? "Falta 1 dia" : `Faltam ${faltam} dias`} para o prêmio dos ${marco} dias.` : "";
-    return `${laco.proximo ? `Faltam ${laco.falta} para ${laco.proximo}.` : "Laço no máximo."} Sequência garantida hoje.${premio}`;
+    const estrela = !laco.proximo && laco.estrelas < 5 ? ` Próxima estrela em ${30 * (laco.estrelas + 1) - laco.sequencia} dias.` : "";
+    return `${laco.proximo ? `Faltam ${laco.falta} para ${laco.proximo}.` : "Laço no máximo."} Sequência garantida hoje.${premio}${premio ? "" : estrela}`;
   }
   if (!laco.faltaEu && laco.faltaOutro) return `Quando ${nome} retribuir hoje, começa uma sequência.`;
   return laco.proximo ? `Faltam ${laco.falta} para ${laco.proximo}. Interajam os dois no mesmo dia para começar uma sequência.` : "Laço no máximo.";

@@ -28,6 +28,8 @@ import { PAGINA } from "~/lib/layout";
 import { EfeitoVisita } from "~/components/visual/EfeitoVisita";
 import { AbaQuarto, CartaoQuartoNoPerfil } from "~/components/mundo/social/QuartoPerfil";
 import { maisQuartos, quartoNoPerfil } from "~/server/mundo/social.server";
+import { NakamasPerfil } from "~/components/mundo/social/NakamasPerfil";
+import { nakamasDoPerfil } from "~/server/mundo/nakamas.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "perfil");
@@ -43,7 +45,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const [quarto, maisQ] = hasDatabase()
     ? await Promise.all([quartoNoPerfil(perfil.username).catch(() => null), maisQuartos(perfil.username, 4).catch(() => [])])
     : [null, []];
-  return { perfil, posts: blog.items, totalPosts: blog.total, visual, quarto, maisQuartos: maisQ };
+  const nakamas = hasDatabase() ? await nakamasDoPerfil(perfil.id).catch(() => []) : [];
+  return { perfil, posts: blog.items, totalPosts: blog.total, visual, quarto, maisQuartos: maisQ, nakamas };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -80,7 +83,7 @@ function EmComum({ e }: { e: EstadoRelacao["emComum"] }) {
 type ChaveAba = "visao" | "quarto" | "album" | "blog";
 
 export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
-  const { perfil: p, posts, totalPosts, visual, quarto, maisQuartos: mais } = loaderData;
+  const { perfil: p, posts, totalPosts, visual, quarto, maisQuartos: mais, nakamas } = loaderData;
   const v = useViewer();
   const [comoVisitante, setComoVisitante] = useState(false);
   const [abaEscolhida, setAba] = useState<ChaveAba>("visao");
@@ -145,6 +148,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
             {(temFig || temBlog || temQuarto) && (
               <div className="space-y-6">
                 {temQuarto && quarto && <CartaoQuartoNoPerfil q={quarto} nome={p.nome} username={p.username} dono={dono} />}
+                {temQuarto && <NakamasPerfil nakamas={nakamas} retratoDono={p.avatar} nomeDono={p.nome} dono={dono} />}
                 {temFig && <FigurinhaFavorita f={p.vitrine[0]} />}
                 {temFig && <AlbunsResumo figurinhas={p.figurinhas} vitrine={p.vitrine} dono={dono} verTudo={() => setAba("album")} />}
                 {temBlog && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
