@@ -81,6 +81,52 @@ export function AlbumTile({ album, featured = false }: { album: AlbumCard; featu
   );
 }
 
+export const moldura = (r: Rarity, oculta = false) => `sticker-frame sticker-frame--${r} ${oculta || r === "comum" ? "" : `sticker-foil--${r}`}`;
+
+/** Frente da figurinha (selo da raridade, número, estrelas, arte e nome), a mesma no álbum e na vitrine do perfil. Vai dentro de um elemento com `moldura()`. */
+export function FaceFigurinha({ raridade: r, numero, nome, thumb, estrelas = 0, fixada = false, oculta = false, repetidas = 0, fora = false, compacta = false }: {
+  raridade: Rarity; numero: number; nome: string; thumb: string | null; estrelas?: number; fixada?: boolean; oculta?: boolean; repetidas?: number; fora?: boolean;
+  /** Cartão estreito: as estrelas vão deitadas acima do nome, para não cobrir a arte. */
+  compacta?: boolean;
+}) {
+  const comEstrelas = !oculta && estrelas > 0;
+  return (
+    <>
+      <span className={`absolute top-1.5 left-1.5 z-[3] inline-flex items-center gap-0.5 rounded border bg-paper/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase backdrop-blur ${r === "lendario" ? "border-coin/60 text-coin" : r === "epico" ? "border-[#b197fc]/60 text-[#b197fc]" : r === "raro" ? "border-[#63e6be]/60 text-[#2fb68f] dark:text-[#63e6be]" : "border-line text-ink-soft"}`}>
+        {r === "lendario" ? <Crown className="size-2.5" aria-hidden /> : r === "epico" ? <Sparkles className="size-2.5" aria-hidden /> : r === "raro" ? <Star className="size-2.5" aria-hidden /> : null}
+        {RARITY_LABEL[r][0]}
+      </span>
+      {numero > 0 && <span className="absolute top-1.5 right-1.5 z-[3] rounded border border-line bg-paper/85 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-ink-soft">#{String(numero).padStart(2, "0")}</span>}
+      {comEstrelas && !compacta && (
+        <span className="absolute top-9 left-1.5 z-[4] inline-flex flex-col items-center gap-0.5 rounded border border-coin/40 bg-paper/80 px-1 py-1" aria-label={`${estrelas} de 5 estrelas`}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <Star key={i} className={`size-3 ${i < estrelas ? "fill-coin text-coin" : "text-ink-soft/40"}`} aria-hidden />
+          ))}
+        </span>
+      )}
+      {repetidas > 1 && <span className="absolute bottom-1.5 left-1.5 z-[4] rounded border border-line bg-paper/85 px-1.5 py-0.5 text-[10px] font-bold">x{repetidas}</span>}
+      {fixada && !oculta && <span className={`absolute right-1.5 z-[5] grid size-5 place-items-center rounded-full bg-brand text-brand-ink shadow ${compacta ? "top-8" : "bottom-1.5"}`} aria-label="Fixada no perfil"><Pin className="size-3" aria-hidden /></span>}
+      <span className="relative block w-full flex-1 overflow-hidden">
+        <Img src={thumb} name={nome} className={`absolute inset-0 size-full ${oculta ? "scale-110 blur-md brightness-[.35] grayscale" : ""}`} />
+        {oculta && <span className="absolute inset-0 grid place-items-center text-2xl font-bold text-white/80 drop-shadow" aria-hidden>?</span>}
+        {!oculta && <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />}
+      </span>
+      {fora && !oculta && <span className="absolute inset-x-1.5 bottom-9 z-[6] rounded bg-black/80 px-1 py-0.5 text-center text-[9px] leading-tight font-bold text-white uppercase">Não sai mais no sorteio</span>}
+      <span className="absolute inset-x-0 bottom-0 z-[4] p-2 text-left">
+        {comEstrelas && compacta && (
+          <span className="mb-0.5 flex gap-px" aria-label={`${estrelas} de 5 estrelas`}>
+            {Array.from({ length: 5 }, (_, i) => (
+              <Star key={i} className={`size-2.5 ${i < estrelas ? "fill-[#f2c14e] text-[#f2c14e]" : "text-white/35"}`} aria-hidden />
+            ))}
+          </span>
+        )}
+        <span className="line-clamp-2 block text-xs leading-tight font-semibold text-white drop-shadow-sm">{oculta ? "—" : nome}</span>
+        {!oculta && <span className="block text-[9px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}</span>}
+      </span>
+    </>
+  );
+}
+
 /** Figurinha no formato do antigo: moldura por raridade, brilho (foil) nas raras para cima, número e nome sobre a arte. */
 export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen: (s: StickerData) => void }) {
   const col = useColecao();
@@ -90,34 +136,9 @@ export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen:
   const r = sticker.rarity;
   const estrelas = col.detalhes[sticker.id]?.estrelas ?? 0;
   const fixada = col.favoritas.includes(sticker.id);
-  const cls = `sticker-frame sticker-frame--${r} ${hidden || r === "comum" ? "" : `sticker-foil--${r}`} group relative flex aspect-[3/4] w-full flex-col text-left`;
+  const cls = `${moldura(r, hidden)} group relative flex aspect-[3/4] w-full flex-col text-left`;
   const inner = (
-    <>
-      <span className={`absolute top-1.5 left-1.5 z-[3] inline-flex items-center gap-0.5 rounded border bg-paper/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase backdrop-blur ${r === "lendario" ? "border-coin/60 text-coin" : r === "epico" ? "border-[#b197fc]/60 text-[#b197fc]" : r === "raro" ? "border-[#63e6be]/60 text-[#2fb68f] dark:text-[#63e6be]" : "border-line text-ink-soft"}`}>
-        {r === "lendario" ? <Crown className="size-2.5" aria-hidden /> : r === "epico" ? <Sparkles className="size-2.5" aria-hidden /> : r === "raro" ? <Star className="size-2.5" aria-hidden /> : null}
-        {RARITY_LABEL[r][0]}
-      </span>
-      <span className="absolute top-1.5 right-1.5 z-[3] rounded border border-line bg-paper/85 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-ink-soft">#{String(sticker.number).padStart(2, "0")}</span>
-      {!hidden && estrelas > 0 && (
-        <span className="absolute top-9 left-1.5 z-[4] inline-flex flex-col items-center gap-0.5 rounded border border-coin/40 bg-paper/80 px-1 py-1" aria-label={`${estrelas} de 5 estrelas`}>
-          {Array.from({ length: 5 }, (_, i) => (
-            <Star key={i} className={`size-3 ${i < estrelas ? "fill-coin text-coin" : "text-ink-soft/40"}`} aria-hidden />
-          ))}
-        </span>
-      )}
-      {tem > 1 && <span className="absolute bottom-1.5 left-1.5 z-[4] rounded border border-line bg-paper/85 px-1.5 py-0.5 text-[10px] font-bold">x{tem}</span>}
-      {fixada && !hidden && <span className="absolute right-1.5 bottom-1.5 z-[5] grid size-5 place-items-center rounded-full bg-brand text-brand-ink shadow" aria-label="Fixada no perfil"><Pin className="size-3" aria-hidden /></span>}
-      <span className="relative block w-full flex-1 overflow-hidden">
-        <Img src={sticker.thumbUrl} name={name} className={`absolute inset-0 size-full ${hidden ? "scale-110 blur-md brightness-[.35] grayscale" : ""}`} />
-        {hidden && <span className="absolute inset-0 grid place-items-center text-2xl font-bold text-white/80 drop-shadow" aria-hidden>?</span>}
-        {!hidden && <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />}
-      </span>
-      {!sticker.active && !hidden && <span className="absolute inset-x-1.5 bottom-9 z-[6] rounded bg-black/80 px-1 py-0.5 text-center text-[9px] leading-tight font-bold text-white uppercase">Não sai mais no sorteio</span>}
-      <span className="absolute inset-x-0 bottom-0 z-[4] p-2 text-left">
-        <span className="line-clamp-2 block text-xs leading-tight font-semibold text-white drop-shadow-sm">{hidden ? "—" : name}</span>
-        {!hidden && <span className="block text-[9px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}</span>}
-      </span>
-    </>
+    <FaceFigurinha raridade={r} numero={sticker.number} nome={name} thumb={sticker.thumbUrl} estrelas={estrelas} fixada={fixada} oculta={hidden} repetidas={tem} fora={!sticker.active} />
   );
   return hidden ? (
     <div className={`${cls} opacity-90`} title={col.logado ? "Você ainda não tem esta figurinha" : "Entre para colecionar"}>

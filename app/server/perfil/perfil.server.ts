@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { chaveUsername, motivoUsernameInvalido } from "~/lib/username";
 import { levelForXp } from "~/lib/nivel";
 import { LIMITE_VITRINE, ordenarVitrine } from "~/lib/perfil/vitrine";
+import { numerosDasFigurinhas } from "~/server/stickers/stickers.server";
 import { diaEMes, LIMITES, rotuloGenero, validarDetalhes } from "~/lib/perfil/validar";
 import { lerRedes, redesPublicas, validarRedes, type LinkRede, type RedeId } from "~/lib/perfil/redes";
 import { markdownToHtml } from "../blog/markdown.server";
@@ -40,7 +41,7 @@ export type PerfilPublico = {
   seguindo: number;
   figurinhas: { total: number; catalogo: number; albuns: { slug: string; nome: string; tem: number; total: number; capa: string | null }[] };
   /** Até 6: as fixadas pelo dono e, se faltar, as mais raras. */
-  vitrine: { id: string; nome: string; raridade: string; thumb: string | null; albumSlug: string | null; estrelas: number; fixada: boolean }[];
+  vitrine: { id: string; nome: string; raridade: string; thumb: string | null; albumSlug: string | null; estrelas: number; fixada: boolean; numero: number }[];
   /** Animes favoritos importados (só leitura). `link` só quando a rota /animes/:id aceita o id. */
   animes: { id: number; titulo: string; capa: string | null; posicao: number | null; link: string }[];
   /** Redes que a pessoa mostrou; o link é montado pelo site. */
@@ -84,6 +85,7 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     query<{ n: number }>("SELECT COUNT(*) n FROM sticker_catalog WHERE active = 1"),
   ]);
   const vitrine = ordenarVitrine(candidatas.map((c) => ({ ...c, favorite: !!c.favorite, stars: Number(c.stars), obtidaEm: String(c.first_obtained_at) })));
+  const numeros = await numerosDasFigurinhas(vitrine.map((v) => v.id));
   return {
     id: p.id,
     username: p.username,
@@ -102,7 +104,7 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     seguidores: soc.seguidores,
     seguindo: soc.seguindo,
     figurinhas: { total: Number(tot?.total ?? 0), catalogo: Number(cat?.n ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total), capa: a.cover_url })) },
-    vitrine: vitrine.map((v) => ({ id: v.id, nome: v.name?.trim() || "Figurinha", raridade: v.rarity, thumb: v.thumb_url, albumSlug: v.slug, estrelas: v.stars, fixada: v.favorite })),
+    vitrine: vitrine.map((v) => ({ id: v.id, nome: v.name?.trim() || "Figurinha", raridade: v.rarity, thumb: v.thumb_url, albumSlug: v.slug, estrelas: v.stars, fixada: v.favorite, numero: numeros.get(v.id) ?? 0 })),
     animes: animes.map((a) => ({ id: Number(a.anime_id), titulo: a.title, capa: a.cover_image, posicao: a.pinned_position == null ? null : Number(a.pinned_position), link: `/animes/${a.anime_id}` })),
     redes: redesPublicas(lerRedes(p.links)),
     quarto: null,

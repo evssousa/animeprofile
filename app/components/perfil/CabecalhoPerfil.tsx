@@ -14,7 +14,7 @@ import { BotaoCompartilhar } from "./BotaoCompartilhar";
 const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
 const fmt = new Intl.NumberFormat("pt-BR");
 
-/** `figurinhas` e `blog`: false quando o sistema está fechado (some o número correspondente; a figurinha favorita fica no cartão da Visão geral). */
+/** `figurinhas` e `blog`: false quando o sistema está fechado (some o número correspondente; a vitrine fica na Visão geral). */
 export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, figurinhas = true, blog = true, visual, acoesVisitante, chipRelacao, emComum, aoVerLista }: { p: PerfilPublico; totalPosts: number; visual?: VisualConta | null; acoesDono?: ReactNode; sobreCapa?: ReactNode; barraXp?: ReactNode; figurinhas?: boolean; blog?: boolean; acoesVisitante?: ReactNode; chipRelacao?: ReactNode; emComum?: ReactNode; aoVerLista?: (aba: "seguidores" | "seguindo") => void }) {
   const numeros: { rotulo: string; valor: number; href?: string; lista?: "seguidores" | "seguindo" }[] = [
     { rotulo: "seguidores", valor: p.seguidores, lista: "seguidores" },

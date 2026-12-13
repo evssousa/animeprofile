@@ -77,6 +77,23 @@ export async function getAlbum(slug: string) {
   return { album: toAlbum(row), stickers: items };
 }
 
+/** Número (#) de cada figurinha no seu álbum, na mesma ordem da página do álbum. */
+export async function numerosDasFigurinhas(ids: string[]): Promise<Map<string, number>> {
+  const numeros = new Map<string, number>();
+  if (!ids.length) return numeros;
+  const linhas = await query<{ id: string; album_id: string }>(
+    `SELECT s.id, s.album_id FROM sticker_catalog s WHERE s.album_id IN (SELECT album_id FROM sticker_catalog WHERE id IN (${ids.map(() => "?").join(",")})) ORDER BY ${ORDER_STICKERS}`,
+    ids,
+  );
+  const porAlbum = new Map<string, number>();
+  for (const l of linhas) {
+    const n = (porAlbum.get(l.album_id) ?? 0) + 1;
+    porAlbum.set(l.album_id, n);
+    numeros.set(l.id, n);
+  }
+  return numeros;
+}
+
 // ------------------------------------------------------------------------------------- destaque da semana
 
 /** Semana ISO no formato do site antigo ("2026-W46", sem zero à esquerda). */

@@ -581,6 +581,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Vitrine no perfil (2026-12-13):** depois do deploy, abrir o seu `/u/<@>` no computador e no celular e conferir "Figurinhas em destaque" em "Visão geral" (não foi conferido no navegador).
 - **Amizades e retorno, o que só você faz (2026-12-12):**
   - Já conferido na VPS em 2026-12-12: migrations 053 a 059 aplicadas, `SMTP_*` e `MAIL_FROM` definidas (Zoho), os dois sistemas em "Para mim".
   - O dono testou e aprovou em 2026-12-12 (telas, Privacidade e valores).

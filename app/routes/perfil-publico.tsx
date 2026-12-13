@@ -16,7 +16,7 @@ import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { FaixaDono } from "~/components/perfil/FaixaDono";
 import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
 import { AlbunsResumo, BlogRecente, Colecao, SobreMim } from "~/components/perfil/SecoesPerfil";
-import { FigurinhaFavorita, VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
+import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
 import { perfilPublico } from "~/server/perfil/perfil.server";
@@ -143,13 +143,12 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
               <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />
-              {temFig && !p.sobre && !p.local && <VitrineFigurinhas itens={p.vitrine} />}
+              {temFig && <VitrineFigurinhas itens={p.vitrine} verTudo={() => setAba("album")} />}
             </div>
             {(temFig || temBlog || temQuarto) && (
               <div className="space-y-6">
                 {temQuarto && quarto && <CartaoQuartoNoPerfil q={quarto} nome={p.nome} username={p.username} dono={dono} />}
                 {temQuarto && <NakamasPerfil nakamas={nakamas} retratoDono={p.avatar} nomeDono={p.nome} dono={dono} />}
-                {temFig && <FigurinhaFavorita f={p.vitrine[0]} />}
                 {temFig && <AlbunsResumo figurinhas={p.figurinhas} vitrine={p.vitrine} dono={dono} verTudo={() => setAba("album")} />}
                 {temBlog && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
               </div>

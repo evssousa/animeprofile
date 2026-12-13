@@ -12,7 +12,7 @@ describe("complete seu perfil", () => {
   it("com figurinhas aparece 'Fixe uma figurinha' e vira feito quando há fixada", () => {
     const sem = itensFaltando({ ...base, figurinhas: { total: 3, catalogo: 10, albuns: [] } });
     expect(sem.itens.at(-1)).toMatchObject({ chave: "fixar", feito: false });
-    const com = itensFaltando({ ...base, avatar: "/a.webp", bio: " oi ", figurinhas: { total: 3, catalogo: 10, albuns: [] }, vitrine: [{ id: "x", nome: "X", raridade: "comum", thumb: null, albumSlug: null, estrelas: 0, fixada: true }] });
+    const com = itensFaltando({ ...base, avatar: "/a.webp", bio: " oi ", figurinhas: { total: 3, catalogo: 10, albuns: [] }, vitrine: [{ id: "x", nome: "X", raridade: "comum", thumb: null, albumSlug: null, estrelas: 0, fixada: true, numero: 1 }] });
     expect(com.feitos).toBe(3);
   });
 });

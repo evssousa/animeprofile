@@ -2,6 +2,11 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-13 — Perfil: só a vitrine de figurinhas
+Pedido do dono. A "figurinha favorita" da lateral saiu (não dava para escolher e repetia a vitrine, que mostra até 6). A vitrine passa a
+aparecer sempre em "Visão geral" (antes sumia em quem tinha "Sobre mim" ou local) e usa a mesma frente de figurinha do álbum
+(`FaceFigurinha` em `app/components/stickers.tsx`).
+
 ## 2026-12-12 — Sem página de lista de pessoas no quarto
 
 - A página `/quarto/amigos` (aba "Amigos") foi removida a pedido do dono: ia virar um monte de usuários. Ficam "Seus laços", até 4 "Pessoas para conhecer" no quarto e seguidores/seguindo no perfil.
