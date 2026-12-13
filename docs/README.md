@@ -584,9 +584,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **Amizades e retorno, o que só você faz (2026-12-12):**
   - Já conferido na VPS em 2026-12-12: migrations 053 a 059 aplicadas, `SMTP_*` e `MAIL_FROM` definidas (Zoho), os dois sistemas em "Para mim".
   - O dono testou e aprovou em 2026-12-12 (telas, Privacidade e valores).
-  - Quando quiser lançar: abrir "Quarto Otaku" e "Seguir e amigos" para todos em `/admin/sistemas` (seguem em "Para mim") e marcar mais móveis como "Só na vitrine da semana" (há 1).
-- **Seguir e amigos (2026-12-12):** em `/admin/sistemas`, ligar "Seguir e amigos" em "Para mim" e testar num perfil (`/u/<@>`): botão Seguir, menu "…" (bloquear) e os números de seguidores/seguindo. Em `/configuracoes` → Privacidade ficam "Quem pode interagir comigo" e "Pessoas bloqueadas". Amizade e aviso ao outro só funcionam com o sistema aberto para todos.
-- **Sequência que paga (2026-12-12):** conferir em `/admin/configuracoes`, grupo "Quarto e amigos", os valores (ajustar se quiser). A tarefa `lacos-risco` (19h) só avisa quem tem o sistema quarto aberto; testar de verdade exige abrir o quarto para todos.
+  - ✅ Lançado (dono confirmou em 2026-12-13): "Quarto Otaku" e "Seguir e amigos" abertos para todos em `/admin/sistemas`. Opcional: marcar mais móveis como "Só na vitrine da semana" (há 1).
+- **Sequência que paga (2026-12-12):** conferir em `/admin/configuracoes`, grupo "Quarto e amigos", os valores (ajustar se quiser). A tarefa `lacos-risco` (19h) só avisa quem tem o sistema quarto aberto; o quarto já está aberto para todos (2026-12-13).
 - **Quarto: amizades e motivos para voltar ([plano-quarto-amizades-retorno.md](plano-quarto-amizades-retorno.md), 2026-12-12):** se quiser, responder as 6 perguntas do fim do plano. As principais:
   - "amigos" = os dois se seguem;
   - o laço para em Colegas sem amizade;
@@ -594,9 +593,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   - e-mail de retorno só com opt-in.
 
   Sem resposta, valem as recomendadas. Na fatia 7: marcar pelo menos 8 móveis como "Só na vitrine da semana" em `/admin/quarto`.
-- **Quarto: loja e laços (2026-12-11):** em `/quarto/decorar`, abrir a gaveta, aba **Loja**: comprar um móvel, colocar, guardar e vender (a venda devolve metade). O laço entre duas pessoas só dá para testar depois de abrir o sistema "quarto" para todos (em "Para mim" uma segunda conta comum não entra); aí, interagir nos dois sentidos e ver o laço subir em `/quarto` ("Seus laços"). As missões do quarto também só contam com o sistema aberto. Se quiser outros preços ou outros itens grátis, ajuste em `/admin/quarto` (preço e "kit inicial" de cada móvel).
+- **Quarto: loja e laços (2026-12-11):** em `/quarto/decorar`, abrir a gaveta, aba **Loja**: comprar um móvel, colocar, guardar e vender (a venda devolve metade). Com o quarto aberto para todos, os laços ("Seus laços" em `/quarto`) e as missões do quarto já contam. Se quiser outros preços ou outros itens grátis, ajuste em `/admin/quarto` (preço e "kit inicial" de cada móvel).
 - **Quarto: roupas mais estreitas nas pernas (2026-12-11):** a calça, o short, a yukata, o traje de piloto, o tênis, a bota e a geta passavam da lateral do tronco. O desenho foi corrigido no código. Para chegar ao site, abra `/admin/quarto`, aba **Roupas**, e clique em **"Atualizar kit"**, que troca esses 7 itens sem perder ids, variantes e preços. Depois, "Tirar miniaturas" refaz as fotos deles.
-- **Quarto Otaku social ([plano-quarto-otaku-social.md](plano-quarto-otaku-social.md), 2026-12-11):** testar em `/quarto`, no seu perfil e em `/quartos` (o sistema "quarto" está em "Para mim"). Se aprovar, abra o sistema para todos em `/admin/sistemas`. Se quiser, responda as 4 perguntas do fim do plano: as 8 interações (kamehameha? cafuné?), AP/XP para quem envia ou para quem recebe, se o visitante pode mover o boneco do dono e o mural de recados. Sem resposta, valem as recomendadas.
+- **Quarto Otaku social ([plano-quarto-otaku-social.md](plano-quarto-otaku-social.md), 2026-12-11):** aprovado e aberto para todos (2026-12-13). Se quiser, responda as 4 perguntas do fim do plano: as 8 interações (kamehameha? cafuné?), AP/XP para quem envia ou para quem recebe, se o visitante pode mover o boneco do dono e o mural de recados. Sem resposta, valem as recomendadas.
 - **Missões ([plano-missoes.md](plano-missoes.md), 2026-12-10):** se quiser, responder as 9 perguntas do fim do plano. As principais:
   - resgate manual, com o que não for resgatado até a virada se perdendo;
   - valores de ~150 AP/dia para quem faz tudo, com teto de 150 AP/dia e 400 AP/semana.
