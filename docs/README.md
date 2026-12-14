@@ -588,6 +588,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Painel Receita (fatia 5, 2026-12-13):** depois do deploy, abrir `/admin/finances` no computador e no celular e conferir se os números e o gráfico fazem sentido (7, 30, 90 dias e Tudo).
 - **Painel Emblemas (fatia 4):** em `/admin/emblemas`, criar um emblema com emoji, dar à sua conta, equipar na `/loja` e ver ao lado do nome. **Painel Molduras (fatias 1 a 3, 2026-12-13; testar também o "N têm" → dar a moldura à sua conta e tirar):** depois do deploy, abrir `/admin/molduras` no computador e no celular, criar uma moldura de teste com um PNG, mexer no encaixe, apagar, e dizer se o desenho serve de base para Emblemas. Responder, se quiser, as 6 perguntas do fim do [plano](plano-painel-molduras-emblemas-receita.md).
 - **E-mail de reabertura (fatia 11):** envio começado pelo dono em 2026-12-13. Acompanhar em `/admin/emails` (enviados, na fila, falhas) e em `/admin/seguranca` nas próximas 48 h.
 - **Vitrine no perfil (2026-12-13):** depois do deploy, abrir o seu `/u/<@>` no computador e no celular e conferir "Figurinhas em destaque" em "Visão geral" (não foi conferido no navegador).
