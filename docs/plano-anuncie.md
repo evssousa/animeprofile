@@ -731,6 +731,8 @@ Feita, com `tests/patrocinado-db.test.ts` (envio, publicação, vencimento, recu
 
 ### Fatia 4 — Link do cliente, imagens privadas, aviso do Mercado Pago e varredura
 
+✅ Feita em 2026-12-14. Uma diferença da Tela 3: o botão de enviar não trava com palavras fora da faixa; o envio mostra o motivo na caixa do topo.
+
 23. `server-app.js`: antes do `express.static` de `/media`, `app.use("/media/_pedidos", (_req, res) => res.status(404).end());`. Na
     regex de `noindex`/`no-store` (linha ~55) acrescentar `pedido-patrocinado`; na regex do cache público (linha ~81) acrescentar
     `anuncie\/pedir|pedido-patrocinado`.

@@ -2,7 +2,7 @@
 title: Termos de Uso
 description: Termos de Uso do Anime Profile: regras da plataforma, da comunidade, da economia de AP Coins e Rubis, do Rubi Premium e da troca de figurinhas.
 intro: As regras para usar o Anime Profile: a comunidade, a economia de AP Coins e Rubis, as compras e a troca de figurinhas.
-updated: 2026-11-12
+updated: 2026-12-14
 toc: true
 ---
 
@@ -67,6 +67,10 @@ Recompensas e Rubi obtidos por **fraude**, **automação**, *exploração de bug
 
 
 **Encerramento e estorno por violação.** Em caso de violação destes Termos (fraude, multicontas, abuso, *chargeback* indevido), podemos **encerrar a conta** e **reverter Rubi** creditado de forma irregular, *sem reembolso*.
+
+### 6.2 Matérias patrocinadas
+
+Matérias patrocinadas, pagas por anunciantes, seguem as regras de [Anuncie](/anuncie#como-funciona).
 
 ## 7. Propriedade intelectual
 

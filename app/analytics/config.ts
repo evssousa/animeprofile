@@ -15,7 +15,7 @@ export const CONSENT_CHANGED_EVENT = "ap:consent-changed";
 /** Marca "não medir este navegador" (ligada com ?nao-medir=1, desligada com ?nao-medir=0). */
 export const NAO_MEDIR_KEY = "ap-nao-medir";
 /** Caminhos sem GA e sem banner. */
-export const SEM_ANALYTICS = /^\/(admin|login|sair|api)(\/|$)/;
+export const SEM_ANALYTICS = /^\/(admin|login|sair|api|pedido-patrocinado)(\/|$)/;
 /** Domínio dos cookies _ga (para apagar ao revogar). */
 export const COOKIE_DOMAIN = ".animeprofile.com.br";
 

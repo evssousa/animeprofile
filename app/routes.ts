@@ -61,6 +61,10 @@ export default [
   route("contato", "routes/contato.tsx"),
   route("anuncie", "routes/anuncie.tsx"),
   route("conteudo-patrocinado", "routes/conteudo-patrocinado.ts"),
+  // Link pessoal do cliente de matéria patrocinada (noindex, fora do sitemap) e o aviso de pagamento dela.
+  route("pedido-patrocinado/:token", "routes/patrocinado-pedido.tsx"),
+  route("pedido-patrocinado/:token/imagem/:file", "routes/patrocinado-imagem.ts"),
+  route("api/patrocinado/mp", "routes/api.patrocinado-mp.ts"),
   route("login", "routes/login.tsx"),
   route("sair", "routes/sair.ts"),
   route("aceite", "routes/aceite.tsx"),

@@ -1,5 +1,6 @@
 // Catálogo das tarefas agendadas. O horário mora aqui (versionado); o estado mora em cron_jobs.
-// Cada tarefa devolve um resumo curto (vai para cron_runs.stats) ou lança erro.
+// Cada tarefa devolve um resumo curto (vai para cron_runs.stats) ou lança erro.
+import { varrer } from "~/patrocinado/publicar.server";
 import { publishWeeklyAgenda } from "../agenda/agenda.server";
 import { syncAnimes } from "../anime/anime.server";
 import { rebuildPostVideos } from "../tv/tv.server";
@@ -142,6 +143,16 @@ export const JOBS: Job[] = [
     schedule: "10 */6 * * *",
     leaseMinutes: 10,
     run: () => syncAnimes(),
+  },
+  {
+    // Matérias patrocinadas: publica as pagas e agendadas, tira do ar as vencidas e limpa pedidos antigos.
+    name: "patrocinado",
+    schedule: "7,37 * * * *",
+    leaseMinutes: 10,
+    run: async () => {
+      await varrer();
+      return { ok: true };
+    },
   },
 ];
 
