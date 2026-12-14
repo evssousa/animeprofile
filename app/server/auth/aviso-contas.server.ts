@@ -44,13 +44,33 @@ export async function contarAviso(): Promise<{ faltam: number; enviados: number;
 
 const escapar = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-const FAZER: [string, string][] = [
+const FAZER: [nome: string, desc: string, novo?: boolean][] = [
   ["Check-in diário", "AP Coins todo dia, com prêmio que cresce até o dia 30."],
   ["Figurinhas", "abra pacotes e complete álbuns de anime."],
   ["Missões", "tarefas diárias e semanais que pagam AP Coins e XP."],
   ["Loja", "molduras, cores de nome e emblemas para o seu perfil."],
-  ["Quarto Otaku (novo)", "decore seu canto, monte seu boneco, siga a galera e interaja com os quartos deles."],
+  ["Quarto Otaku", "decore seu canto, monte seu boneco, siga a galera e interaja com os quartos deles.", true],
 ];
+
+// HTML do e-mail (docs/plano-email-reabertura-design.md): tabelas e estilo na própria tag, para Gmail e Outlook.
+const C = { brand: "#c2352b", brandEscuro: "#a32b22", night: "#111111", glow: "#ff9a90", ink: "#1a1314", suave: "#5f5354", linha: "#e5dede", fundo: "#f3f0f0", papel: "#fcfafa", brandClaro: "#fbedec" };
+const FONTE = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
+const tabela = (linhas: string, attrs = "") => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"${attrs}>${linhas}</table>`;
+const bloco = (conteudo: string, estilo: string, cor = "#ffffff") => `<tr><td bgcolor="${cor}" style="background:${cor};${FONTE};${estilo}">${conteudo}</td></tr>`;
+const titulo = (texto: string, cor: string, margem: string) => `<div style="font-size:20px;line-height:26px;font-weight:800;color:${cor};margin:${margem}">${texto}</div>`;
+
+const cartao = (pergunta: string, resposta: string) =>
+  tabela(
+    `<tr><td bgcolor="${C.papel}" style="background:${C.papel};border:1px solid ${C.linha};border-left:4px solid ${C.brand};border-radius:12px;padding:16px 18px;${FONTE}"><div style="font-size:16px;line-height:22px;font-weight:700;color:${C.ink};margin:0 0 4px">${pergunta}</div><div style="font-size:15px;line-height:24px;color:${C.suave}">${resposta}</div></td></tr>`,
+    ' style="margin-top:12px"',
+  );
+
+const itemFazer = ([nome, desc, novo]: (typeof FAZER)[number], i: number) => {
+  const borda = i ? "border-top:1px solid #2a2a2a;" : "";
+  const selo = novo ? ` <span style="background:${C.brand};color:#ffffff;font-size:11px;line-height:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:2px">novo</span>` : "";
+  return `<tr><td width="20" valign="top" style="${borda}padding:21px 0 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="8" height="8" bgcolor="${C.brand}" style="background:${C.brand};font-size:0;line-height:0">&nbsp;</td></tr></table></td><td style="${borda}padding:14px 0;${FONTE}"><span style="font-size:16px;line-height:22px;font-weight:700;color:#ffffff">${nome}</span>${selo}<span style="display:block;font-size:14px;line-height:22px;color:#bdb5b6">${desc}</span></td></tr>`;
+};
 
 export function textoAviso(nome: string, sair: string) {
   const assunto = `Sua conta no ${SITE.name} está de volta`;
@@ -74,7 +94,7 @@ COMO ENTRAR
 Entrar na minha conta: ${entrar}
 
 O QUE TEM PARA FAZER AGORA
-${FAZER.map(([t, d]) => `- ${t}: ${d}`).join("\n")}
+${FAZER.map(([t, d, novo]) => `- ${t}${novo ? " (novo)" : ""}: ${d}`).join("\n")}
 
 ${ajuda} ${contato}
 
@@ -83,8 +103,29 @@ Equipe ${SITE.name}
 
 ${porque} Não quer receber avisos como este? Cancelar e-mails: ${sair}
 ${excluir}`;
-  const item = ([t, d]: string[]) => `<li style="margin-bottom:6px"><strong>${t}</strong> ${d}</li>`;
-  const html = `<div style="display:none;max-height:0;overflow:hidden">${previa}</div><p>Olá, ${escapar(nome)}!</p><p>${abertura}</p><p><strong>Como entrar</strong></p><ul>${[comSenha, semSenha].map(item).join("")}</ul><p><a href="${entrar}" style="display:inline-block;background:#c2352b;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700">Entrar na minha conta</a></p><p><strong>O que tem para fazer agora</strong></p><ul>${FAZER.map(([t, d]) => item([`${t}:`, d])).join("")}</ul><p>${ajuda} <a href="${contato}">${contato}</a></p><p>Até já,<br>Equipe ${SITE.name}</p><p style="color:#555;font-size:13px">${porque} Não quer receber avisos como este? <a href="${sair}">Cancelar e-mails</a>.<br>${excluir}</p>`;
+  const chip = "Esqueceu sua senha? Criar ou redefinir";
+  const resposta = semSenha[1].replace(chip, `<span style="background:${C.brandClaro};color:${C.brandEscuro};font-weight:700;padding:1px 0;border-radius:4px">${chip}</span>`);
+  const topo = `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="40"><img src="${SITE.url}/logo-192.png" width="40" height="40" alt="" style="display:block;border:0;border-radius:10px"></td><td valign="middle" style="padding-left:12px;${FONTE};font-size:18px;font-weight:700;color:#ffffff">Anime <span style="color:${C.glow}">Profile</span></td></tr></table><div style="margin-top:24px;font-size:15px;line-height:22px;font-weight:700;color:${C.glow}">Olá, ${escapar(nome)}!</div><h1 style="margin:8px 0 0;font-size:28px;line-height:34px;font-weight:800;letter-spacing:-0.5px;color:#ffffff">${assunto}</h1><div style="margin-top:14px;font-size:16px;line-height:26px;color:#d6cfd0">${abertura}</div>`;
+  const botao = tabela(
+    `<tr><td align="center" bgcolor="${C.brand}" style="background:${C.brand};background-image:linear-gradient(135deg,${C.brand},${C.brandEscuro});border-radius:12px"><a href="${entrar}" style="display:block;padding:16px 24px;${FONTE};font-size:17px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px">Entrar na minha conta</a></td></tr>`,
+  );
+  const painel = tabela(
+    `<tr><td bgcolor="${C.night}" style="background:${C.night};border-radius:14px;padding:24px 20px 8px;${FONTE}">${titulo("O que tem para fazer agora", "#ffffff", "0 0 8px")}${tabela(FAZER.map(itemFazer).join(""))}</td></tr>`,
+  );
+  const cartoes = titulo("Como entrar", C.ink, "0 0 4px") + cartao(comSenha[0], comSenha[1]) + cartao(semSenha[0], resposta);
+  const despedida = `<div style="font-size:15px;line-height:24px;color:${C.suave}">${ajuda} <a href="${contato}" style="color:${C.brand};font-weight:700;text-decoration:underline">${contato.replace(/^https?:\/\//, "")}</a></div><div style="margin-top:20px;font-size:15px;line-height:24px;color:${C.ink}">Até já,<br><strong>Equipe ${SITE.name}</strong></div>`;
+  const rodape = `<div style="font-size:12px;line-height:18px;color:#6e6263">${porque} Não quer receber avisos como este? <a href="${sair}" style="color:${C.suave};text-decoration:underline">Cancelar e-mails</a><br>${excluir}</div><div style="margin-top:8px;font-size:12px;font-weight:700"><a href="${SITE.url}" style="color:#8a7d7e;text-decoration:none">${SITE.url.replace(/^https?:\/\//, "")}</a></div>`;
+  const corpo = tabela(
+    bloco(topo, "border-radius:16px 16px 0 0;padding:28px 24px 32px", C.night) +
+      `<tr><td height="4" bgcolor="${C.brand}" style="background:${C.brand};height:4px;font-size:0;line-height:0">&nbsp;</td></tr>` +
+      bloco(cartoes, "padding:32px 24px 8px") +
+      bloco(botao, "padding:20px 24px 32px") +
+      bloco(painel, "padding:0 24px 32px") +
+      bloco(despedida, "border-radius:0 0 16px 16px;padding:0 24px 32px") +
+      `<tr><td align="center" style="${FONTE};padding:20px 24px 8px">${rodape}</td></tr>`,
+    ' style="max-width:600px"',
+  );
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${assunto}</title></head><body style="margin:0;padding:0;background:${C.fundo}"><div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${previa}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>${tabela(`<tr><td align="center" bgcolor="${C.fundo}" style="background:${C.fundo};padding:24px 12px"><!--[if mso]><table width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->${corpo}<!--[if mso]></td></tr></table><![endif]--></td></tr>`)}</body></html>`;
   return { assunto, text, html };
 }
 

@@ -1,7 +1,7 @@
 # E-mail de reabertura aos cadastrados (fatia 11)
 
 **Status:** texto aprovado pelo dono em 2026-12-13; envio pronto no código, ainda não começado. O texto que sai está em
-`app/server/auth/aviso-contas.server.ts` (mudou aqui, mude lá).
+`app/server/auth/aviso-contas.server.ts` (mudou aqui, mude lá). Layout em [plano-email-reabertura-design.md](plano-email-reabertura-design.md).
 
 ## Texto
 

@@ -88,6 +88,14 @@ describe("aviso de reabertura", () => {
     expect(Number(n.n)).toBe(3);
   });
 
+  it("layout em tabela, com logo, pequeno e com o texto puro intacto", () => {
+    const { html, text } = textoAviso("Ana", "https://exemplo/sair");
+    expect(html).toContain("/logo-192.png");
+    expect(html).toContain('role="presentation"');
+    expect(html.length).toBeLessThan(100_000);
+    expect(text).toContain("- Quarto Otaku (novo): decore");
+  });
+
   it("o nome vai escapado no HTML", () => {
     expect(textoAviso("<b>x</b>", "https://exemplo/sair").html).toContain("Olá, &lt;b&gt;x&lt;/b&gt;!");
   });

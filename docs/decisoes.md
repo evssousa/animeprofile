@@ -2,6 +2,12 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-13 — E-mail de reabertura com layout do site (plano)
+O dono achou o teste "muito simples". Layout novo em [plano-email-reabertura-design.md](plano-email-reabertura-design.md): faixa escura
+`#111111` com o logo (`/logo-192.png`, único PNG público; nada de SVG/WebP), fio vermelho, cartões com barra `#c2352b`, botão largo e
+painel escuro, em tabelas com CSS inline e 600 px, sem fonte externa e sem media query. O texto aprovado não muda; só ganha marcação
+(selo "novo", chip no nome do botão "Esqueceu sua senha?"). Por quê: dar a cara do site sem arriscar o envio em Gmail/Outlook.
+
 ## 2026-12-13 — Perfil: só a vitrine de figurinhas
 Pedido do dono. A "figurinha favorita" da lateral saiu (não dava para escolher e repetia a vitrine, que mostra até 6). A vitrine passa a
 aparecer sempre em "Visão geral" (antes sumia em quem tinha "Sobre mim" ou local) e usa a mesma frente de figurinha do álbum
