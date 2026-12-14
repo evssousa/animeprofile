@@ -4,10 +4,10 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
-import { alternarMoldura, listarMolduras, moverMoldura, salvarMoldura } from "~/server/admin/loja-admin.server";
+import { alternarMoldura, apagarMoldura, criarMoldura, listarMolduras, moverMoldura, salvarMoldura } from "~/server/admin/loja-admin.server";
 import { paraCampo, validarMoldura } from "~/lib/loja/admin-regras";
 
-const FORM = { label: "Sakura", anime: "", description: "", category: "comum", tier: "raro", currency: "coins", price: "500", level_required: "", sort_order: "1", available_from: "", available_until: "", promo_price: "", promo_until: "" };
+const FORM = { image_url: "/m.png", scale: "138", offset_x: "0", offset_y: "0", rotation: "0", label: "Sakura", anime: "", description: "", category: "comum", tier: "raro", currency: "coins", price: "500", level_required: "", sort_order: "1", available_from: "", available_until: "", promo_price: "", promo_until: "" };
 
 describe("validarMoldura", () => {
   it("aceita o formulário simples e converte Brasília para UTC", () => {
@@ -20,6 +20,8 @@ describe("validarMoldura", () => {
     [{ promo_price: "500", promo_until: "2027-01-01T00:00" }, "promo_price"],
     [{ promo_price: "100" }, "promo_until"],
     [{ category: "outra" }, "category"],
+    [{ image_url: "" }, "image_url"],
+    [{ scale: "" }, "scale"],
     [{ available_from: "2026-12-20T09:00", available_until: "2026-12-19T09:00" }, "available_until"],
   ])("recusa %o", (troca, campo) => {
     const r = validarMoldura({ ...FORM, ...troca });
@@ -60,6 +62,17 @@ describe("molduras no banco", () => {
     expect((await listarMolduras()).molduras.find((m) => m.id === "b")).toMatchObject({ nome: "Sakura", preco: 500, promo: 100, ativa: false });
     const [n] = await query<{ n: number }>("SELECT COUNT(*) n FROM admin_log WHERE action = 'loja_item'");
     expect(Number(n.n)).toBe(2);
+  });
+
+  it("cria desligada, recusa id repetido e só apaga sem dono", async () => {
+    const v = validarMoldura(FORM);
+    if (!v.ok) throw new Error("formulário inválido");
+    expect(await criarMoldura("nova", v.dados)).toBe("ok");
+    expect(await criarMoldura("nova", v.dados)).toBe("existe");
+    expect((await listarMolduras()).molduras.find((m) => m.id === "nova")).toMatchObject({ ativa: false, imagem: "/m.png" });
+    expect(await apagarMoldura("a")).toBe("com_dono");
+    expect(await apagarMoldura("nova")).toBe("ok");
+    expect(await apagarMoldura("nova")).toBe("nao_existe");
   });
 
   it("move dentro da aba mesmo com a ordem repetida, sem passar da ponta", async () => {

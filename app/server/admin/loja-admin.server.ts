@@ -61,6 +61,44 @@ export async function alternarMoldura(id: string, ativa: boolean): Promise<boole
   return true;
 }
 
+/** Moldura nova nasce desligada: o dono confere antes de pôr à venda. */
+export async function criarMoldura(id: string, dados: DadosMoldura): Promise<"ok" | "existe"> {
+  const campos = Object.keys(dados) as (keyof DadosMoldura)[];
+  try {
+    await exec(
+      `INSERT INTO profile_frames (id, active, ${campos.map((c) => `\`${c}\``).join(", ")}) VALUES (?, 0, ${campos.map(() => "?").join(", ")})`,
+      [id, ...campos.map((c) => dados[c])],
+    );
+  } catch (e) {
+    if ((e as { code?: string }).code === "ER_DUP_ENTRY") return "existe";
+    throw e;
+  }
+  await log(null, "loja_item", { tipo: "moldura", id, criada: dados });
+  limparCatalogo();
+  return "ok";
+}
+
+/** Só apaga o que ninguém tem e que não é prêmio de nível; com dono, o caminho é desligar "À venda". */
+export async function apagarMoldura(id: string): Promise<"ok" | "com_dono" | "de_nivel" | "nao_existe"> {
+  const r = await tx(async (conn) => {
+    const [m] = await query<{ id: string }>("SELECT id FROM profile_frames WHERE id = ? FOR UPDATE", [id], conn);
+    if (!m) return "nao_existe" as const;
+    const [n] = await query<{ donos: number; nivel: number }>(
+      "SELECT (SELECT COUNT(*) FROM user_profile_frames WHERE frame_id = ?) AS donos, (SELECT COUNT(*) FROM level_rewards WHERE grant_frame_id = ?) AS nivel",
+      [id, id], conn,
+    );
+    if (Number(n.donos)) return "com_dono" as const;
+    if (Number(n.nivel)) return "de_nivel" as const;
+    await exec("DELETE FROM profile_frames WHERE id = ?", [id], conn);
+    return "ok" as const;
+  });
+  if (r === "ok") {
+    await log(null, "loja_item", { tipo: "moldura", id, apagada: true });
+    limparCatalogo();
+  }
+  return r;
+}
+
 /** Sobe ou desce dentro da aba. Regrava a ordem da aba inteira, porque as importadas podem repetir o número. */
 export async function moverMoldura(id: string, direcao: -1 | 1): Promise<boolean> {
   const mudou = await tx(async (conn) => {

@@ -36,6 +36,7 @@ export const paraCampo = (s: string | null) => (s ? new Date(utc(s) - 3 * 3_600_
 
 export type DadosMoldura = {
   label: string; anime: string; description: string; category: (typeof CATEGORIAS)[number]; tier: (typeof RARIDADES)[number]; currency: (typeof MOEDAS)[number];
+  image_url: string; scale: number; offset_x: number; offset_y: number; rotation: number;
   price: number; level_required: number | null; sort_order: number; available_from: Date | null; available_until: Date | null; promo_price: number | null; promo_until: Date | null;
 };
 
@@ -53,6 +54,13 @@ export function validarMoldura(f: Record<string, unknown>): { ok: true; dados: D
     return n;
   };
   const opcional = (k: string, min: number, max: number) => (String(f[k] ?? "").trim() ? inteiro(k, min, max) : null);
+  // Faixas mais largas que os controles da tela: as molduras importadas não podem travar ao salvar.
+  const numero = (k: string, min: number, max: number) => {
+    const v = String(f[k] ?? "").trim();
+    const n = Number(v);
+    if (!v || !Number.isFinite(n) || n < min || n > max) erros[k] = `De ${min} a ${max}.`;
+    return n;
+  };
   const data = (k: string) => {
     const v = String(f[k] ?? "").trim();
     if (!v) return null;
@@ -72,6 +80,11 @@ export function validarMoldura(f: Record<string, unknown>): { ok: true; dados: D
     category: opcao("category", CATEGORIAS),
     tier: opcao("tier", RARIDADES),
     currency: opcao("currency", MOEDAS),
+    image_url: String(f.image_url ?? "").trim(),
+    scale: numero("scale", 20, 400),
+    offset_x: numero("offset_x", -100, 100),
+    offset_y: numero("offset_y", -100, 100),
+    rotation: numero("rotation", -360, 360),
     price: inteiro("price", 0, 1_000_000),
     level_required: opcional("level_required", 1, 100),
     sort_order: inteiro("sort_order", -100_000, 100_000),
@@ -80,6 +93,7 @@ export function validarMoldura(f: Record<string, unknown>): { ok: true; dados: D
     promo_price: opcional("promo_price", 0, 1_000_000),
     promo_until: data("promo_until"),
   };
+  if (!/^(\/|https:\/\/)\S{1,500}$/.test(dados.image_url)) erros.image_url = "Envie a imagem da moldura.";
   if (dados.available_from && dados.available_until && dados.available_until <= dados.available_from) erros.available_until = "O fim precisa ser depois do começo.";
   if (dados.promo_price != null) {
     if (dados.promo_price >= dados.price) erros.promo_price = "A promoção precisa ser menor que o preço.";
@@ -87,3 +101,5 @@ export function validarMoldura(f: Record<string, unknown>): { ok: true; dados: D
   } else dados.promo_until = null;
   return Object.keys(erros).length ? { ok: false, erros } : { ok: true, dados };
 }
+
+export const ID_MOLDURA = /^[a-z0-9-]{3,60}$/;
