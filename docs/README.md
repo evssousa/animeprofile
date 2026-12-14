@@ -583,7 +583,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **E-mail de reabertura (fatia 11, 2026-12-13):** texto aprovado e envio pronto. Falta você: login em "Todos", conferir o limite do Zoho, "Enviar teste para mim" e "Começar envio" em `/admin/emails` ([passo a passo](email-reabertura.md)).
+- **E-mail de reabertura (fatia 11, 2026-12-13):** texto e layout aprovados (teste recebido em 2026-12-13) e envio pronto. Falta você: login em "Todos", conferir o limite do Zoho, "Enviar teste para mim" e "Começar envio" em `/admin/emails` ([passo a passo](email-reabertura.md)).
 - **Vitrine no perfil (2026-12-13):** depois do deploy, abrir o seu `/u/<@>` no computador e no celular e conferir "Figurinhas em destaque" em "Visão geral" (não foi conferido no navegador).
 - **Amizades e retorno, o que só você faz (2026-12-12):**
   - Já conferido na VPS em 2026-12-12: migrations 053 a 059 aplicadas, `SMTP_*` e `MAIL_FROM` definidas (Zoho), os dois sistemas em "Para mim".
