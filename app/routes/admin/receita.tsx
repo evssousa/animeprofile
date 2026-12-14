@@ -1,53 +1,38 @@
-// Receita (/admin/finances): AP Coins e Rubis que entram e saem. Não há pagamento ligado no site novo, então não há
-// venda em reais; o histórico em R$ do site antigo entra na fatia 6 do docs/plano-painel-molduras-emblemas-receita.md.
-import { Link } from "react-router";
+// Receita (/admin/finances): AP Coins e Rubis que entram e saem e, separado, o histórico em R$ do site antigo (não há
+// pagamento ligado no site novo). docs/plano-painel-molduras-emblemas-receita.md, fatias 5 e 6.
+import { useSearchParams } from "react-router";
 import type { Route } from "./+types/receita";
 import { GraficoFluxo } from "~/components/admin/GraficoFluxo";
+import { HistoricoReais } from "~/components/admin/HistoricoReais";
+import { ListaFluxo } from "~/components/admin/ListaFluxo";
+import { PilulasPeriodo } from "~/components/admin/PilulasPeriodo";
 import { Aviso, Cabecalho, Cartao, Numero, Tabela, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
-import { PERIODOS_RECEITA, circulacao, fluxo, lerPeriodo, maisVendidos, serie, type LinhaFluxo } from "~/server/admin/receita.server";
+import { historicoReais, lerFiltros } from "~/server/admin/receita-historico.server";
+import { circulacao, fluxo, lerPeriodo, maisVendidos, serie, type LinhaFluxo } from "~/server/admin/receita.server";
 import { requireAdmin } from "~/server/auth/viewer.server";
 
 export const meta = () => adminMeta("Receita");
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
-  const periodo = lerPeriodo(new URL(request.url).searchParams.get("periodo"));
-  const [f, s, c, top] = await Promise.all([fluxo(periodo), serie(periodo), circulacao(), maisVendidos(periodo)]);
-  return { periodo, periodos: PERIODOS_RECEITA, fluxo: f, serie: s, circulacao: c, top };
+  const q = new URL(request.url).searchParams;
+  const periodo = lerPeriodo(q.get("periodo"));
+  const filtros = lerFiltros(q);
+  const [f, s, c, top, historico] = await Promise.all([fluxo(periodo), serie(periodo), circulacao(), maisVendidos(periodo), historicoReais(filtros)]);
+  return { periodo, fluxo: f, serie: s, circulacao: c, top, filtros, historico };
 }
 
 const nf = new Intl.NumberFormat("pt-BR");
 const total = (l: LinhaFluxo[]) => l.reduce((s, x) => s + x.valor, 0);
 
-function ListaFluxo({ linhas, cor, unidade }: { linhas: LinhaFluxo[]; cor: "bg-ok" | "bg-brand"; unidade: string }) {
-  const maior = Math.max(1, ...linhas.map((l) => l.valor));
-  return (
-    <ul className="space-y-3">
-      {linhas.map((l) => (
-        <li key={l.origem}>
-          <p className="flex justify-between gap-3 text-[0.9rem]">
-            <span className="min-w-0 truncate">{l.origem}</span>
-            <strong className="shrink-0 tabular-nums">
-              {nf.format(l.valor)} {unidade}
-            </strong>
-          </p>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sunken">
-            <div className={`h-full rounded-full ${cor}`} style={{ width: `${(l.valor / maior) * 100}%` }} />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Lado({ titulo, ap, rubi, cor }: { titulo: string; ap: LinhaFluxo[]; rubi: LinhaFluxo[]; cor: "bg-ok" | "bg-brand" }) {
   return (
     <Cartao titulo={titulo}>
-      {ap.length ? <ListaFluxo linhas={ap} cor={cor} unidade="AP" /> : !rubi.length && <Vazio titulo="Nada no período." />}
+      {ap.length ? <ListaFluxo linhas={ap} cor={cor} formatar={(v) => `${nf.format(v)} AP`} /> : !rubi.length && <Vazio titulo="Nada no período." />}
       {rubi.length > 0 && (
         <div className={ap.length ? "mt-4 border-t border-line pt-4" : ""}>
-          <ListaFluxo linhas={rubi} cor={cor} unidade="Rubis" />
+          <ListaFluxo linhas={rubi} cor={cor} formatar={(v) => `${nf.format(v)} Rubis`} />
         </div>
       )}
     </Cartao>
@@ -59,17 +44,17 @@ export default function Receita({ loaderData: d }: Route.ComponentProps) {
   const saiu = total(d.fluxo.ap.saiu);
   const saldo = entrou - saiu;
   const c = d.circulacao;
+  const [params] = useSearchParams();
+  const com = (p: string) => {
+    const novo = new URLSearchParams(params);
+    novo.set("periodo", p);
+    return `?${novo}`;
+  };
   return (
     <div className="space-y-5">
-      <Cabecalho titulo="Receita" desc="O que entra e sai de AP Coins e Rubis." />
-      <Aviso tom="info">O pagamento ainda não está ligado no site novo, então não há venda em reais desde 15/11.</Aviso>
-      <nav aria-label="Período" className="flex flex-wrap gap-1.5">
-        {d.periodos.map((p) => (
-          <Link key={p} to={`?periodo=${p}`} preventScrollReset aria-current={p === d.periodo ? "page" : undefined} className={`inline-flex h-9 items-center rounded-full px-3 text-[0.85rem] font-bold ${p === d.periodo ? "bg-ink text-surface" : "border border-line bg-surface text-ink-soft hover:bg-sunken"}`}>
-            {p === "tudo" ? "Tudo" : `${p} dias`}
-          </Link>
-        ))}
-      </nav>
+      <Cabecalho titulo="Receita" desc="O que entra e sai de AP Coins e Rubis, e as vendas do site antigo." />
+      <Aviso tom="info">O pagamento ainda não está ligado no site novo, então não há venda em reais desde 15/11. Os valores em R$ no fim da página são do site antigo.</Aviso>
+      <PilulasPeriodo rotulo="Período das moedas" ativo={d.periodo} href={(p) => com(p)} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Numero escuro rotulo="AP que entraram" valor={nf.format(entrou)} />
         <Numero rotulo="AP gastos" valor={nf.format(saiu)} />
@@ -103,6 +88,7 @@ export default function Receita({ loaderData: d }: Route.ComponentProps) {
           {c.premium.length > 0 && <p className="mt-3 text-[0.75rem] text-ink-soft">Planos Premium herdados do site antigo.</p>}
         </Cartao>
       </div>
+      <HistoricoReais h={d.historico} filtros={d.filtros} />
     </div>
   );
 }

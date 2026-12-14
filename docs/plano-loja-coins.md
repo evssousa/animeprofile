@@ -322,6 +322,7 @@ roda no deploy; o Claude confere `schema_migrations` e o log do Coolify.
 *Pronto:* com Loja "para mim", o admin vê a moldura/cor no próprio perfil e nos comentários; numa janela anônima, nada muda.
 
 ### Fatia 6 — Painel Molduras e Emblemas (M, Sonnet)
+> Feita em 2026-12-13 pelo [plano-painel-molduras-emblemas-receita.md](plano-painel-molduras-emblemas-receita.md), que substitui o texto abaixo.
 > **Substituída (2026-12-13)** por [plano-painel-molduras-emblemas-receita.md](plano-painel-molduras-emblemas-receita.md), que vale no lugar do texto abaixo.
 
 Kit `app/components/admin/ui.tsx` (`Cabecalho`, `Cartao`, `Tabela`, `Selo`, `Interruptor`, `BarraAcoes`, `Aviso`, `Confirmar`), `requireAdmin` em
