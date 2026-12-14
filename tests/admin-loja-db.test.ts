@@ -1,0 +1,72 @@
+// Painel de Molduras: regras do formulário e, no banco, contagens, salvar, à venda e ordem.
+import { randomUUID } from "node:crypto";
+import { createDB } from "mysql-memory-server";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { migrate } from "../db/migrate.mjs";
+import { createPool, exec, query, setPool } from "~/server/db.server";
+import { alternarMoldura, listarMolduras, moverMoldura, salvarMoldura } from "~/server/admin/loja-admin.server";
+import { paraCampo, validarMoldura } from "~/lib/loja/admin-regras";
+
+const FORM = { label: "Sakura", anime: "", description: "", category: "comum", tier: "raro", currency: "coins", price: "500", level_required: "", sort_order: "1", available_from: "", available_until: "", promo_price: "", promo_until: "" };
+
+describe("validarMoldura", () => {
+  it("aceita o formulário simples e converte Brasília para UTC", () => {
+    const r = validarMoldura({ ...FORM, available_from: "2026-12-20T09:00" });
+    expect(r.ok && r.dados.available_from?.toISOString()).toBe("2026-12-20T12:00:00.000Z");
+    expect(paraCampo("2026-12-20 12:00:00.000")).toBe("2026-12-20T09:00");
+  });
+  it.each([
+    [{ price: "-1" }, "price"],
+    [{ promo_price: "500", promo_until: "2027-01-01T00:00" }, "promo_price"],
+    [{ promo_price: "100" }, "promo_until"],
+    [{ category: "outra" }, "category"],
+    [{ available_from: "2026-12-20T09:00", available_until: "2026-12-19T09:00" }, "available_until"],
+  ])("recusa %o", (troca, campo) => {
+    const r = validarMoldura({ ...FORM, ...troca });
+    expect(!r.ok && Object.keys(r.erros)).toContain(campo);
+  });
+});
+
+describe("molduras no banco", () => {
+  let server: Awaited<ReturnType<typeof createDB>>;
+  const ids = async () => (await listarMolduras()).molduras.map((m) => m.id);
+
+  beforeAll(async () => {
+    server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
+    const config = { host: "127.0.0.1", port: server.port, user: server.username, database: server.dbName, charset: "utf8mb4", timezone: "Z" };
+    await migrate(config, () => {});
+    Object.assign(process.env, { DB_NAME: server.dbName, DB_USER: server.username });
+    setPool(createPool({ ...config, connectionLimit: 4 }));
+    await exec("DELETE FROM profile_frames");
+    for (const id of ["a", "b", "c"]) await exec("INSERT INTO profile_frames (id, label, anime, description, category, tier, price, currency, image_url, sort_order, created_at) VALUES (?, ?, '', '', 'comum', 'raro', 100, 'coins', '/m.png', 0, NOW(3))", [id, id]);
+    const user = randomUUID();
+    await exec("INSERT INTO users (id, email, status, origin) VALUES (?, 'a@example.com', 'ativo', 'novo')", [user]);
+    await exec("INSERT INTO user_profile_frames (user_id, frame_id, price_paid, unlocked_at) VALUES (?, 'a', 100, UTC_TIMESTAMP(3))", [user]);
+  }, 120_000);
+  afterAll(async () => {
+    await server?.stop();
+  });
+
+  it("conta donos e vendas em 30 dias", async () => {
+    const r = await listarMolduras();
+    expect(r.molduras[0]).toMatchObject({ id: "a", donos: 1, vendas30: 1, usando: 0 });
+    expect(r.ap30).toBe(100);
+  });
+
+  it("salva, desliga e registra no admin_log", async () => {
+    const v = validarMoldura({ ...FORM, promo_price: "100", promo_until: "2027-01-01T00:00" });
+    expect(v.ok && (await salvarMoldura("b", v.dados))).toBe(true);
+    expect(await alternarMoldura("b", false)).toBe(true);
+    expect((await listarMolduras()).molduras.find((m) => m.id === "b")).toMatchObject({ nome: "Sakura", preco: 500, promo: 100, ativa: false });
+    const [n] = await query<{ n: number }>("SELECT COUNT(*) n FROM admin_log WHERE action = 'loja_item'");
+    expect(Number(n.n)).toBe(2);
+  });
+
+  it("move dentro da aba mesmo com a ordem repetida, sem passar da ponta", async () => {
+    await exec("UPDATE profile_frames SET sort_order = 0");
+    const [primeiro, segundo] = await ids();
+    expect(await moverMoldura(segundo, -1)).toBe(true);
+    expect((await ids()).slice(0, 2)).toEqual([segundo, primeiro]);
+    expect(await moverMoldura(segundo, -1)).toBe(false);
+  });
+});

@@ -161,6 +161,38 @@ export function Confirmar({ aberto, titulo, texto, botao, tom = "perigo", onConf
   );
 }
 
+/** Janela de edição em `<dialog>` nativo: `Esc` e clique no fundo fecham; no celular ocupa a tela toda, com o rodapé fixo. */
+export function Janela({ aberta, titulo, onFechar, rodape, children }: { aberta: boolean; titulo: string; onFechar: () => void; rodape?: ReactNode; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (aberta && !d.open) d.showModal();
+    if (!aberta && d.open) d.close();
+  }, [aberta]);
+  return (
+    <dialog
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        onFechar();
+      }}
+      onClick={(e) => e.target === ref.current && onFechar()}
+      aria-label={titulo}
+      className="m-auto h-dvh max-h-none w-screen max-w-none flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-black/60 open:flex sm:h-auto sm:max-h-[90dvh] sm:w-[min(56rem,calc(100vw-2rem))] sm:rounded-2xl sm:border sm:border-line"
+    >
+      <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+        <h2 className="min-w-0 truncate text-[1.1rem] font-extrabold">{titulo}</h2>
+        <button type="button" onClick={onFechar} aria-label="Fechar" className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-sunken">
+          <X className="size-5" aria-hidden />
+        </button>
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+      {rodape && <footer className="flex justify-end gap-2 border-t border-line px-5 py-3">{rodape}</footer>}
+    </dialog>
+  );
+}
+
 /** Barra de progresso com o rótulo da fase e "1.240 de 2.235 · 55%". */
 export function Progresso({ feitos, total, rotulo }: { feitos: number; total: number; rotulo: string }) {
   const pct = total > 0 ? Math.min(100, Math.round((feitos / total) * 100)) : 0;

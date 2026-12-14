@@ -1,0 +1,89 @@
+// Regras puras das telas de loja do painel (docs/plano-painel-molduras-emblemas-receita.md): abas, situação na Loja e
+// validação do formulário. Datas do formulário estão no horário de Brasília e vão para o banco em UTC.
+
+export const CATEGORIAS = ["comum", "especial", "animada", "evento"] as const;
+export const RARIDADES = ["raro", "epico", "lendario"] as const;
+export const MOEDAS = ["coins", "rubis"] as const;
+
+export const ABAS_MOLDURA = [
+  { id: "comum", rotulo: "Comuns" },
+  { id: "especial", rotulo: "Especiais" },
+  { id: "animada", rotulo: "Animadas" },
+  { id: "evento", rotulo: "Eventos" },
+  { id: "nivel", rotulo: "Por nível" },
+] as const;
+export type AbaMoldura = (typeof ABAS_MOLDURA)[number]["id"];
+
+export const abaDaMoldura = (m: { categoria: string; nivel: number | null }): AbaMoldura =>
+  m.nivel != null ? "nivel" : ((CATEGORIAS as readonly string[]).includes(m.categoria) ? (m.categoria as AbaMoldura) : "comum");
+
+/** Prêmio de evento e de nível não se vende, então não tem o interruptor "À venda". */
+export const vendavel = (aba: AbaMoldura) => aba !== "evento" && aba !== "nivel";
+
+export type Periodo = "aberto" | "agendado" | "encerrado";
+const utc = (s: string) => Date.parse(s.replace(" ", "T") + "Z");
+
+export function periodo(de: string | null, ate: string | null, agora = Date.now()): Periodo {
+  if (de && utc(de) > agora) return "agendado";
+  if (ate && utc(ate) <= agora) return "encerrado";
+  return "aberto";
+}
+
+export const emPromocao = (preco: number | null, ate: string | null, agora = Date.now()) => preco != null && !!ate && utc(ate) > agora;
+
+/** UTC do banco → valor de um campo datetime-local, no horário de Brasília (UTC−3, sem horário de verão). */
+export const paraCampo = (s: string | null) => (s ? new Date(utc(s) - 3 * 3_600_000).toISOString().slice(0, 16) : "");
+
+export type DadosMoldura = {
+  label: string; anime: string; description: string; category: (typeof CATEGORIAS)[number]; tier: (typeof RARIDADES)[number]; currency: (typeof MOEDAS)[number];
+  price: number; level_required: number | null; sort_order: number; available_from: Date | null; available_until: Date | null; promo_price: number | null; promo_until: Date | null;
+};
+
+export function validarMoldura(f: Record<string, unknown>): { ok: true; dados: DadosMoldura } | { ok: false; erros: Record<string, string> } {
+  const erros: Record<string, string> = {};
+  const texto = (k: string, min: number, max: number) => {
+    const v = String(f[k] ?? "").trim();
+    if (v.length < min || v.length > max) erros[k] = min ? `De ${min} a ${max} letras.` : `Até ${max} letras.`;
+    return v;
+  };
+  const inteiro = (k: string, min: number, max: number) => {
+    const v = String(f[k] ?? "").trim();
+    const n = Number(v);
+    if (!v || !Number.isInteger(n) || n < min || n > max) erros[k] = `Número inteiro de ${min.toLocaleString("pt-BR")} a ${max.toLocaleString("pt-BR")}.`;
+    return n;
+  };
+  const opcional = (k: string, min: number, max: number) => (String(f[k] ?? "").trim() ? inteiro(k, min, max) : null);
+  const data = (k: string) => {
+    const v = String(f[k] ?? "").trim();
+    if (!v) return null;
+    const d = new Date(`${v}:00-03:00`);
+    if (Number.isNaN(d.getTime())) erros[k] = "Data inválida.";
+    return d;
+  };
+  const opcao = <T extends string>(k: string, lista: readonly T[]) => {
+    const v = String(f[k] ?? "") as T;
+    if (!lista.includes(v)) erros[k] = "Escolha uma opção.";
+    return v;
+  };
+  const dados: DadosMoldura = {
+    label: texto("label", 2, 80),
+    anime: texto("anime", 0, 80),
+    description: texto("description", 0, 500),
+    category: opcao("category", CATEGORIAS),
+    tier: opcao("tier", RARIDADES),
+    currency: opcao("currency", MOEDAS),
+    price: inteiro("price", 0, 1_000_000),
+    level_required: opcional("level_required", 1, 100),
+    sort_order: inteiro("sort_order", -100_000, 100_000),
+    available_from: data("available_from"),
+    available_until: data("available_until"),
+    promo_price: opcional("promo_price", 0, 1_000_000),
+    promo_until: data("promo_until"),
+  };
+  if (dados.available_from && dados.available_until && dados.available_until <= dados.available_from) erros.available_until = "O fim precisa ser depois do começo.";
+  if (dados.promo_price != null) {
+    if (dados.promo_price >= dados.price) erros.promo_price = "A promoção precisa ser menor que o preço.";
+    if (!dados.promo_until) erros.promo_until = "Diga até quando vale a promoção.";
+  } else dados.promo_until = null;
+  return Object.keys(erros).length ? { ok: false, erros } : { ok: true, dados };
+}

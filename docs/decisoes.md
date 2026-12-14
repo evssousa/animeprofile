@@ -2,6 +2,13 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-13 — Painel Molduras, Emblemas e Receita (plano)
+[plano-painel-molduras-emblemas-receita.md](plano-painel-molduras-emblemas-receita.md), no formato das telas do antigo. Sem migration. Item com dono não
+se apaga (só sai da Loja); imagem de cosmético é gravada como veio (PNG/WebP/GIF, sem converter, para não perder transparência e animação). **Receita
+não finge venda:** sem pagamento integrado não há receita em reais desde 15/11; a tela mostra o fluxo real de AP/Rubis (`wallet_ledger`) e, à parte,
+o histórico em R$ do site antigo. Emblema não dá papel no site novo (papéis só em Usuários). Por quê: fechar os 3 últimos itens "em construção" com o
+que o banco já tem, sem número enganoso.
+
 ## 2026-12-13 — E-mail de reabertura com layout do site (plano)
 O dono achou o teste "muito simples". Layout novo em [plano-email-reabertura-design.md](plano-email-reabertura-design.md): faixa escura
 `#111111` com o logo (`/logo-192.png`, único PNG público; nada de SVG/WebP), fio vermelho, cartões com barra `#c2352b`, botão largo e
