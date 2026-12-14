@@ -67,6 +67,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-quarto-amizades-retorno.md](plano-quarto-amizades-retorno.md) | **Plano (2026-12-12): amizades e motivos para voltar.** Seguir de verdade (amigos = os dois se seguem, como no antigo), bloqueio e privacidade da interação; laço para em Colegas sem amizade; sequência que paga (marcos 3/7/14/30) e aviso de risco no sino; Rodada dos amigos (baú diário); e-mail de retorno opt-in; "Pessoas para conhecer" (amigos em comum, gosto parecido); vitrine semanal de móveis; estrelas e Nakamas no perfil; teto social de 150 AP/semana e conta apta (3 dias, nível 3); migrations 054–058; fatias 1 a 8; 6 perguntas |
 | [plano-painel-molduras-emblemas-receita.md](plano-painel-molduras-emblemas-receita.md) | Plano (temporário, 2026-12-13): os 3 últimos itens "em construção" do `/admin`, no formato do antigo: **Molduras** (abas, à venda, ordem, editor com envio de PNG/WebP/GIF sem converter e encaixe com prévia, nova/duplicar/apagar sem dono, "Quem tem" com dar/tirar), **Emblemas** (personalizados e de nick), **Receita** (sem pagamento integrado: fluxo real de AP/Rubis do `wallet_ledger`, circulação, Premium herdado, mais vendidos + histórico em R$ do antigo até 15/11 com CSV); sem migration; fatias 1 a 7 (a 1 conserta `tests/admin-nav.test.ts`); 6 perguntas. Substitui a fatia 6 do plano-loja-coins |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
+| [plano-anuncie.md](plano-anuncie.md) | **Plano (2026-12-14): Anuncie e matérias patrocinadas**, instalando o módulo `app/patrocinado/` do respawnou: `/anuncie` com preços e regras (fatia 1, sem banco), migration 060, ponte `site.server.ts`/`blocos.ts`, exclusões (home, RSS, Google News, Otaku TV, robô, missões, comentários), página da matéria com selo, link do cliente, Mercado Pago (aplicação nova, prefixo `anp`), painel `/admin/patrocinado`, `/anuncie/pedir`, mídia kit desligado; Vitrine e extras depois; fatias 1 a 8 (passos 1 a 42); 9 perguntas, nenhuma bloqueia |
 
 ## Status
 
@@ -119,6 +120,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 3 | **Loja de personalização** (~20 recursos, cada um com interruptor próprio em `/admin/sistemas`) ([plano](plano-loja-personalizacao.md)) | ⏳ plano pronto em 2026-12-08 (dono aprovou todas as ideias); fatias 0 a 22, começar pela 0 (interruptores) e 1 (mais cores/emblemas); 12 perguntas, nenhuma bloqueia as fatias 0 a 9 |
 | 3 | **Missões** (diárias, semanais e únicas com AP e XP, só com o que o site já tem; uma missão nova a cada recurso novo) ([plano](plano-missoes.md)) | 🟡 código das fatias 0 a 8 no ar em 2026-12-10 (migration 050, `/missoes`, `/admin/missoes`); "Para mim" ligado, "Para todos" fechado; falta o dono testar e ver no navegador (roteiro nas Pendências suas) |
 | 3 | Economia, etapa 3: Premium, Rubis (Mercado Pago), Receita | 💤 |
+| 3 | **Anuncie e matérias patrocinadas** (módulo do respawnou: `/anuncie`, link do cliente, aprovação, Pix/cartão pelo Mercado Pago, selo "Publicidade", saída automática, painel, pedido pelo site, mídia kit) ([plano](plano-anuncie.md)) | 🟡 **fatia 1 feita em 2026-12-14** (`/anuncie` no ar, sem banco, com preços, regras e e-mail); próxima: fatia 2 (migration 060 e núcleo); a fatia 8 (teste real de R$ 1) depende da aplicação nova no Mercado Pago |
 | 4 | **Quarto: amizades e motivos para voltar** (seguir/amigos/bloqueio, sequência que paga, aviso de risco, baú diário, e-mail opt-in, descoberta, vitrine semanal, Nakamas no perfil) ([plano](plano-quarto-amizades-retorno.md)) | 🟡 fatia 1 feita em 2026-12-12 (sequência que paga + aviso no sino, migration 054), atrás do sistema quarto; próxima: fatia 2 (seguir, amigos e bloqueio); 6 perguntas |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
@@ -171,6 +173,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Anuncie e matérias patrocinadas (plano de 2026-12-14, [plano-anuncie.md](plano-anuncie.md)):** começar pela **fatia 1** (página `/anuncie` com preços, regras e botão de e-mail; "Anuncie" no rodapé, Contato, Sobre e padrões editoriais; sem migration), para o dono já responder quem escreve querendo anunciar. Depois, na ordem: 2 banco e núcleo (migration 060) → 3 visibilidade e página da matéria → 4 link do cliente e aviso do Mercado Pago → 5 painel `/admin/patrocinado` → 6 `/anuncie/pedir` → 7 mídia kit (desligado) → 8 teste real de R$ 1. Vale o que está nas "Perguntas em aberto" do plano (recomendadas) até o dono dizer outra coisa.
 - **Painel Molduras, Emblemas e Receita: concluído em 2026-12-13** ([plano](plano-painel-molduras-emblemas-receita.md), fatias 1 a 7, sem migration). Não há mais item "em construção" no `/admin`. Falta só o dono conferir no navegador (ver "Pendências suas").
 - **Amizades e retorno, fatia 1 feita (2026-12-12):** sequências de 3, 7, 14 e 30 dias pagam 5, 15, 25 e 50 AP aos dois (uma vez na vida por dupla), aviso das 19h no sino, estrelas a cada 30 dias, teto social de 150 AP/semana, só contas com 3 dias e nível 3 geram AP; nível "Amigos" virou **Parceiros**. Migration 054. 
 - **Amizades e retorno, fatia 2 feita (2026-12-12):** botão Seguir no perfil e na janela de interação (amigos = os dois se seguem), listas de seguidores/seguindo/amigos, bloqueio e "quem pode interagir comigo" (já valem nas interações), aviso de novo seguidor e de amizade, 2 missões. Sistema novo **"Seguir e amigos"**, desligado; migration 055. 
@@ -572,9 +575,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
     171 usuários do dump de 15/11 (64 com senha, 114 identidades do Google) com todos os dados, login para todos, SMTP, Turnstile, Google OAuth.
 4. Chaves externas (Google OAuth, Mercado Pago, Gemini, Turnstile, Firebase, Klipy) e a virada do domínio:
    [deploy-hostinger.md](deploy-hostinger.md).
-5. **Mídia kit** em uma página "Anuncie" (o site recriado ainda não tem): público e números reais, formatos e pacotes,
-   regras de conteúdo patrocinado, versão para baixar/imprimir e contato. Outra fonte de renda, vale para todos os sites.
-   Fica para depois da virada do domínio; reaproveitar o que o criasite (piloto) fizer.
+5. **Mídia kit e página "Anuncie":** substituído pelo [plano-anuncie.md](plano-anuncie.md) (2026-12-14), que reaproveita o módulo do
+   respawnou (piloto); ver o 1º item desta lista.
 6. **Depois da VPS ([plano-vps.md](plano-vps.md), passo 19):** 24 h ✅ conferidas em 2026-11-27 (8 matérias em 24 h com imagem em
    `/media/robo`, `publicar-agendados` e `limpeza` ok, backup das 06:30 UTC com o banco, visitas contando). Na 1ª segunda (30/11), `agenda-semanal` e
    `metricas-semanal`; ✅ 7 dias feitos em 2026-12-03: TTL 3600, domínio temporário removido, dump e `.env` de `/root/migracao` apagados.
@@ -585,6 +587,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Anuncie (plano de 2026-12-14, [plano-anuncie.md](plano-anuncie.md)):**
+  - A fatia 1 já está no ar: responder quem escreveu querendo anunciar com o link `https://animeprofile.com.br/anuncie` (modelo de resposta pronto no plano, fatia 1).
+  - Se quiser, responder as 9 perguntas do fim do plano (preços R$ 19,90/39,90, categoria "Publicidade" pública, comentários fechados etc.); sem resposta, valem as recomendadas.
+  - Antes da fatia 8: criar no Mercado Pago a aplicação **"Anime Profile"** (Checkout Pro, API de Orders, credenciais de produção), configurar o webhook `https://animeprofile.com.br/api/patrocinado/mp` com o evento **Order (Mercado Pago)** e pôr `MERCADO_PAGO_ACCESS_TOKEN` e `MERCADO_PAGO_WEBHOOK_SECRET` no Coolify (só Runtime) ou passar os valores para o Claude pôr por SSH.
+  - Na fatia 8: pagar o teste de R$ 1 por Pix e dizer como o recebedor aparece no app do banco.
 - **Painel Receita (fatia 5, 2026-12-13):** depois do deploy, abrir `/admin/finances` no computador e no celular e conferir se os números e o gráfico fazem sentido (7, 30, 90 dias e Tudo). No fim da página, "Site antigo": conferir a receita líquida com o que você lembra do painel antigo e abrir o CSV no Excel.
 - **Painel Emblemas (fatia 4):** em `/admin/emblemas`, criar um emblema com emoji, dar à sua conta, equipar na `/loja` e ver ao lado do nome. **Painel Molduras (fatias 1 a 3, 2026-12-13; testar também o "N têm" → dar a moldura à sua conta e tirar):** depois do deploy, abrir `/admin/molduras` no computador e no celular, criar uma moldura de teste com um PNG, mexer no encaixe, apagar, e dizer se o desenho serve de base para Emblemas. Responder, se quiser, as 6 perguntas do fim do [plano](plano-painel-molduras-emblemas-receita.md).
 - **E-mail de reabertura (fatia 11):** envio começado pelo dono em 2026-12-13. Acompanhar em `/admin/emails` (enviados, na fila, falhas) e em `/admin/seguranca` nas próximas 48 h.

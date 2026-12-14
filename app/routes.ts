@@ -59,6 +59,8 @@ export default [
   route("animes/:id", "routes/anime.tsx"),
   ...TEXT_PAGES.map((path) => route(path, "routes/pagina.tsx", { id: `pagina-${path}` })),
   route("contato", "routes/contato.tsx"),
+  route("anuncie", "routes/anuncie.tsx"),
+  route("conteudo-patrocinado", "routes/conteudo-patrocinado.ts"),
   route("login", "routes/login.tsx"),
   route("sair", "routes/sair.ts"),
   route("aceite", "routes/aceite.tsx"),

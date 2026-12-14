@@ -59,6 +59,7 @@ export const VISITAS = {
     "/busca": "Busca",
     "/sobre": "Sobre",
     "/contato": "Contato",
+    "/anuncie": "Anuncie",
     "/site-novo": "Site novo",
     "/legal/termos": "Termos de uso",
     "/legal/privacidade": "Privacidade",

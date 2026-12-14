@@ -2,6 +2,18 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-14 — Anuncie e matérias patrocinadas (plano)
+O dono pediu o "Anunciar" do respawnou porque chegam e-mails de quem quer anunciar ou publicar. Plano em [plano-anuncie.md](plano-anuncie.md):
+instalar o módulo `app/patrocinado/` do respawnou com as diferenças do animeprofile (posts com UUID e `content_html`, `system_config`, e-mail com
+`email_log`) isoladas em dois arquivos de ponte (`site.server.ts`, `blocos.ts`), para o núcleo continuar igual e virar modelo dos outros sites.
+**Primeiro a página `/anuncie`** (sem banco, para responder os e-mails logo), depois o fluxo pago em 7 fatias. Editorias só Notícias e Artigos, na
+categoria "Publicidade", sem autor; nunca quiz, nota, ranking ou lista. A patrocinada fica fora da home, das "mais lidas", relacionadas, RSS, Google
+News, Otaku TV, ficha de anime e links do robô; comentários fechados; **sem missão nova e sem contar para "ler matéria"** (exceção à regra das
+missões: não é ação de usuário logado e pagar AP por ler anúncio fere o AdSense). Preços recomendados um pouco acima do respawnou (R$ 19,90 e
+R$ 39,90), editáveis no painel. Mercado Pago com **aplicação nova** e prefixo `anp-`; as rotas antigas `/api/public/payments/*` não mudam. Vitrine
+(de criadores: mangá autoral, webtoon, canal, arte) e extras ficam para depois do 1º pedido pago; mídia kit nasce desligado. "Anuncie" no rodapé,
+Contato, Sobre e padrões editoriais, não no menu lateral.
+
 ## 2026-12-13 — Painel Molduras, Emblemas e Receita (plano)
 [plano-painel-molduras-emblemas-receita.md](plano-painel-molduras-emblemas-receita.md), no formato das telas do antigo. Sem migration. Item com dono não
 se apaga (só sai da Loja); imagem de cosmético é gravada como veio (PNG/WebP/GIF, sem converter, para não perder transparência e animação). **Receita

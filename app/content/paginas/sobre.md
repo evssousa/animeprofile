@@ -30,7 +30,7 @@ Publicamos nossos padrões, marcamos claramente conteúdos com **auxílio de IA*
 
 ## Como nos financiamos
 
-O acesso ao conteúdo é **gratuito**. Nos mantemos com assinaturas do plano [Otaku Premium (Rubi)](/rubi) e eventuais parcerias — sempre *claramente marcadas* quando ocorrerem.
+O acesso ao conteúdo é **gratuito**. Nos mantemos com assinaturas do plano [Otaku Premium (Rubi)](/rubi) e eventuais parcerias — sempre *claramente marcadas* quando ocorrerem. Para anunciar, veja [Anuncie](/anuncie).
 
 ## Padrões editoriais
 

@@ -161,6 +161,7 @@ export const FOOTER_LINKS: NavGroup[] = [
 export const INSTITUTIONAL: { label: string; to: string }[] = [
   { label: "Sobre", to: "/sobre" },
   { label: "Contato", to: "/contato" },
+  { label: "Anuncie", to: "/anuncie" },
   { label: "Como instalar", to: "/como-instalar" },
 ];
 

@@ -32,6 +32,7 @@ export const STATIC_PAGES: { path: string; changefreq: string; priority: string 
   { path: "/figurinhas", changefreq: "weekly", priority: "0.6" },
   { path: "/sobre", changefreq: "monthly", priority: "0.6" },
   { path: "/contato", changefreq: "monthly", priority: "0.4" },
+  { path: "/anuncie", changefreq: "monthly", priority: "0.4" },
   { path: "/como-instalar", changefreq: "monthly", priority: "0.4" },
   { path: "/legal/termos", changefreq: "monthly", priority: "0.4" },
   { path: "/legal/privacidade", changefreq: "monthly", priority: "0.4" },
