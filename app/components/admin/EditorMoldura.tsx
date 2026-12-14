@@ -1,6 +1,7 @@
 // Janela de uma moldura (editar, criar ou duplicar): campos, imagem e encaixe no avatar, com prévia ao vivo.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
+import { Bloco, CAMPO as campo, Campo, EnvioImagem } from "~/components/admin/campos";
 import { Botao, Janela } from "~/components/admin/ui";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { CATEGORIAS, MOEDAS, RARIDADES, paraCampo } from "~/lib/loja/admin-regras";
@@ -9,27 +10,6 @@ import type { MolduraAdmin } from "~/server/admin/loja-admin.server";
 export const NOME_CATEGORIA = { comum: "Comum", especial: "Especial", animada: "Animada", evento: "Evento" } as const;
 export const NOME_RARIDADE = { raro: "Raro", epico: "Épico", lendario: "Lendário" } as const;
 const NOME_MOEDA = { coins: "AP Coins", rubis: "Rubis" } as const;
-const campo = "h-10 w-full rounded-lg border border-line bg-surface px-3 text-[0.9rem] text-ink max-sm:text-base";
-
-function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return (
-    <fieldset className="space-y-3">
-      <legend className="mb-2 text-[0.75rem] font-bold tracking-[0.08em] text-ink-soft uppercase">{titulo}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
-function Campo({ rotulo, erro, children }: { rotulo: string; erro?: string; children: ReactNode }) {
-  return (
-    <label className="grid content-start gap-1 text-[0.75rem] font-semibold text-ink-soft">
-      {rotulo}
-      {children}
-      {erro && <span className="text-[0.8rem] font-normal text-brand dark:text-glow">{erro}</span>}
-    </label>
-  );
-}
-
 const PADRAO = { scale: 138, x: 0, y: 0, rot: 0 };
 const CONTROLES = [
   { chave: "scale", nome: "scale", rotulo: "Tamanho (%)", min: 80, max: 200, passo: 1 },
@@ -48,25 +28,11 @@ export function EditorMoldura({ moldura: m, criar = false, onFechar }: { moldura
   const erros = f.data?.erros ?? {};
   const [imagem, setImagem] = useState(m.imagem);
   const [encaixe, setEncaixe] = useState(m.encaixe);
-  const [envio, setEnvio] = useState<{ ocupado: boolean; erro?: string }>({ ocupado: false });
+  const [enviando, setEnviando] = useState(false);
   useEffect(() => {
     if (f.state === "idle" && f.data?.ok) onFechar();
   }, [f.state, f.data, onFechar]);
 
-  async function enviar(arquivo: File) {
-    setEnvio({ ocupado: true });
-    const corpo = new FormData();
-    corpo.set("arquivo", arquivo);
-    corpo.set("pasta", "frames");
-    try {
-      const r = await fetch("/admin/cosmeticos/imagem", { method: "POST", body: corpo });
-      const j = (await r.json()) as { url?: string; erro?: string };
-      if (j.url) setImagem(j.url);
-      setEnvio({ ocupado: false, erro: j.url ? undefined : (j.erro ?? "Não deu para enviar.") });
-    } catch {
-      setEnvio({ ocupado: false, erro: "Não deu para enviar. Confira a conexão." });
-    }
-  }
   const visual = imagem ? { imagem, encaixe } : null;
   return (
     <Janela
@@ -76,7 +42,7 @@ export function EditorMoldura({ moldura: m, criar = false, onFechar }: { moldura
       rodape={
         <>
           <Botao onClick={onFechar}>Cancelar</Botao>
-          <Botao type="submit" form="editor-moldura" variante="primario" ocupado={f.state !== "idle"} disabled={envio.ocupado}>
+          <Botao type="submit" form="editor-moldura" variante="primario" ocupado={f.state !== "idle"} disabled={enviando}>
             {criar ? "Criar" : "Salvar"}
           </Botao>
         </>
@@ -162,16 +128,7 @@ export function EditorMoldura({ moldura: m, criar = false, onFechar }: { moldura
           </Bloco>
           <Bloco titulo="Imagem">
             {m.donos > 0 && imagem !== m.imagem && <p className="text-[0.8rem] text-warn">{m.donos} pessoas têm esta moldura: a imagem nova vale para todas.</p>}
-            <Campo rotulo="PNG, WebP ou GIF transparente, quadrada, de 256 a 1024 px, até 2 MB" erro={envio.erro ?? erros.image_url}>
-              <input
-                type="file"
-                accept="image/png,image/webp,image/gif"
-                disabled={envio.ocupado}
-                onChange={(e) => e.target.files?.[0] && enviar(e.target.files[0])}
-                className="text-[0.85rem] file:mr-3 file:h-10 file:rounded-full file:border file:border-line file:bg-surface file:px-4 file:font-bold file:text-ink"
-              />
-            </Campo>
-            {envio.ocupado && <p role="status" className="text-[0.8rem] text-ink-soft">Enviando…</p>}
+            <EnvioImagem pasta="frames" rotulo="PNG, WebP ou GIF transparente, quadrada, de 256 a 1024 px, até 2 MB" erro={erros.image_url} onUrl={setImagem} onOcupado={setEnviando} />
           </Bloco>
           <Bloco titulo="Encaixe no avatar">
             {CONTROLES.map((c) => {

@@ -1,6 +1,8 @@
 // Regras puras das telas de loja do painel (docs/plano-painel-molduras-emblemas-receita.md): abas, situação na Loja e
 // validação do formulário. Datas do formulário estão no horário de Brasília e vão para o banco em UTC.
 
+import { ICONES_EMBLEMA } from "../visual";
+
 export const CATEGORIAS = ["comum", "especial", "animada", "evento"] as const;
 export const RARIDADES = ["raro", "epico", "lendario"] as const;
 export const MOEDAS = ["coins", "rubis"] as const;
@@ -40,7 +42,8 @@ export type DadosMoldura = {
   price: number; level_required: number | null; sort_order: number; available_from: Date | null; available_until: Date | null; promo_price: number | null; promo_until: Date | null;
 };
 
-export function validarMoldura(f: Record<string, unknown>): { ok: true; dados: DadosMoldura } | { ok: false; erros: Record<string, string> } {
+/** Leitores dos campos do formulário; cada um anota o próprio erro em `erros`. */
+function leitor(f: Record<string, unknown>) {
   const erros: Record<string, string> = {};
   const texto = (k: string, min: number, max: number) => {
     const v = String(f[k] ?? "").trim();
@@ -73,6 +76,20 @@ export function validarMoldura(f: Record<string, unknown>): { ok: true; dados: D
     if (!lista.includes(v)) erros[k] = "Escolha uma opção.";
     return v;
   };
+  return { erros, texto, inteiro, opcional, numero, data, opcao };
+}
+
+/** Período e promoção, iguais para moldura e emblema. */
+function conferirPeriodo(d: { price: number; promo_price: number | null; promo_until: Date | null; available_from: Date | null; available_until: Date | null }, erros: Record<string, string>) {
+  if (d.available_from && d.available_until && d.available_until <= d.available_from) erros.available_until = "O fim precisa ser depois do começo.";
+  if (d.promo_price != null) {
+    if (d.promo_price >= d.price) erros.promo_price = "A promoção precisa ser menor que o preço.";
+    if (!d.promo_until) erros.promo_until = "Diga até quando vale a promoção.";
+  } else d.promo_until = null;
+}
+
+export function validarMoldura(f: Record<string, unknown>): { ok: true; dados: DadosMoldura } | { ok: false; erros: Record<string, string> } {
+  const { erros, texto, inteiro, opcional, numero, data, opcao } = leitor(f);
   const dados: DadosMoldura = {
     label: texto("label", 2, 80),
     anime: texto("anime", 0, 80),
@@ -94,12 +111,52 @@ export function validarMoldura(f: Record<string, unknown>): { ok: true; dados: D
     promo_until: data("promo_until"),
   };
   if (!/^(\/|https:\/\/)\S{1,500}$/.test(dados.image_url)) erros.image_url = "Envie a imagem da moldura.";
-  if (dados.available_from && dados.available_until && dados.available_until <= dados.available_from) erros.available_until = "O fim precisa ser depois do começo.";
-  if (dados.promo_price != null) {
-    if (dados.promo_price >= dados.price) erros.promo_price = "A promoção precisa ser menor que o preço.";
-    if (!dados.promo_until) erros.promo_until = "Diga até quando vale a promoção.";
-  } else dados.promo_until = null;
+  conferirPeriodo(dados, erros);
   return Object.keys(erros).length ? { ok: false, erros } : { ok: true, dados };
 }
 
 export const ID_MOLDURA = /^[a-z0-9-]{3,60}$/;
+
+export type DadosCosmetico = {
+  label: string; value: string; tint: string; category: (typeof CATEGORIAS)[number]; currency: (typeof MOEDAS)[number]; price: number;
+  level_required: number | null; sort_order: number; available_from: Date | null; available_until: Date | null; promo_price: number | null; promo_until: Date | null;
+};
+
+/** Emblema de nick: o ícone só pode ser um dos que o site sabe desenhar. */
+export function validarCosmetico(f: Record<string, unknown>): { ok: true; dados: DadosCosmetico } | { ok: false; erros: Record<string, string> } {
+  const { erros, texto, inteiro, opcional, data, opcao } = leitor(f);
+  const dados: DadosCosmetico = {
+    label: texto("label", 2, 80),
+    value: opcao("value", Object.keys(ICONES_EMBLEMA)),
+    tint: String(f.tint ?? "").trim(),
+    category: opcao("category", CATEGORIAS),
+    currency: opcao("currency", MOEDAS),
+    price: inteiro("price", 0, 1_000_000),
+    level_required: opcional("level_required", 1, 100),
+    sort_order: inteiro("sort_order", -100_000, 100_000),
+    available_from: data("available_from"),
+    available_until: data("available_until"),
+    promo_price: opcional("promo_price", 0, 1_000_000),
+    promo_until: data("promo_until"),
+  };
+  if (!/^#[0-9a-f]{6}$/i.test(dados.tint)) erros.tint = "Use o formato #rrggbb.";
+  conferirPeriodo(dados, erros);
+  return Object.keys(erros).length ? { ok: false, erros } : { ok: true, dados };
+}
+
+/** O check-in procura este emblema pelo nome (marco de 365 dias). */
+export const NOME_PROTEGIDO = "Um ano de Anime Profile";
+
+export type DadosPersonalizado = { name: string; description: string | null; emoji: string | null; image_url: string | null };
+
+export function validarPersonalizado(f: Record<string, unknown>): { ok: true; dados: DadosPersonalizado } | { ok: false; erros: Record<string, string> } {
+  const { erros, texto } = leitor(f);
+  const name = texto("name", 2, 60);
+  const description = texto("description", 0, 500) || null;
+  const emoji = String(f.emoji ?? "").trim() || null;
+  const image_url = String(f.image_url ?? "").trim() || null;
+  if (emoji && emoji.length > 16) erros.emoji = "Só um emoji.";
+  if (image_url && !/^(\/|https:\/\/)\S{1,500}$/.test(image_url)) erros.image_url = "Imagem inválida.";
+  if (!emoji && !image_url) erros.emoji = "Ponha um emoji ou envie uma imagem.";
+  return Object.keys(erros).length ? { ok: false, erros } : { ok: true, dados: { name, description, emoji, image_url } };
+}

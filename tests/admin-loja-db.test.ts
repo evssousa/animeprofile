@@ -4,8 +4,8 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
-import { alternarMoldura, apagarMoldura, criarMoldura, listarMolduras, moverMoldura, salvarMoldura } from "~/server/admin/loja-admin.server";
-import { paraCampo, validarMoldura } from "~/lib/loja/admin-regras";
+import { apagarPersonalizado, criarPersonalizado, listarEmblemas, moverPersonalizado, salvarEmblemaNick, salvarPersonalizado, alternarMoldura, apagarMoldura, criarMoldura, listarMolduras, moverMoldura, salvarMoldura } from "~/server/admin/loja-admin.server";
+import { paraCampo, validarCosmetico, validarPersonalizado, validarMoldura } from "~/lib/loja/admin-regras";
 
 const FORM = { image_url: "/m.png", scale: "138", offset_x: "0", offset_y: "0", rotation: "0", label: "Sakura", anime: "", description: "", category: "comum", tier: "raro", currency: "coins", price: "500", level_required: "", sort_order: "1", available_from: "", available_until: "", promo_price: "", promo_until: "" };
 
@@ -29,7 +29,17 @@ describe("validarMoldura", () => {
   });
 });
 
-describe("molduras no banco", () => {
+describe("emblemas: regras", () => {
+  it("personalizado precisa de emoji ou imagem; da Loja, de um ícone conhecido", () => {
+    expect(validarPersonalizado({ name: "Fundador", emoji: "", image_url: "" }).ok).toBe(false);
+    expect(validarPersonalizado({ name: "Fundador", emoji: "⭐" }).ok).toBe(true);
+    const base = { ...FORM, label: "Estrela", value: "star", tint: "#ffcc00" };
+    expect(validarCosmetico(base).ok).toBe(true);
+    expect(validarCosmetico({ ...base, value: "inexistente" }).ok).toBe(false);
+  });
+});
+
+describe("loja no banco", () => {
   let server: Awaited<ReturnType<typeof createDB>>;
   const ids = async () => (await listarMolduras()).molduras.map((m) => m.id);
 
@@ -81,5 +91,20 @@ describe("molduras no banco", () => {
     expect(await moverMoldura(segundo, -1)).toBe(true);
     expect((await ids()).slice(0, 2)).toEqual([segundo, primeiro]);
     expect(await moverMoldura(segundo, -1)).toBe(false);
+  });
+
+  it("emblemas: cria, ordena, protege o de um ano e edita o da Loja", async () => {
+    await exec("DELETE FROM custom_emblem_templates");
+    const a = await criarPersonalizado({ name: "A", description: null, emoji: "⭐", image_url: null });
+    const b = await criarPersonalizado({ name: "Um ano de Anime Profile", description: null, emoji: "🎉", image_url: null });
+    expect(await moverPersonalizado(b, -1)).toBe(true);
+    expect((await listarEmblemas()).personalizados.map((e) => e.id)).toEqual([b, a]);
+    expect(await salvarPersonalizado(b, { name: "Outro", description: null, emoji: "🎉", image_url: null })).toBe("nome_fixo");
+    expect(await apagarPersonalizado(b)).toBe("protegido");
+    expect(await apagarPersonalizado(a)).toBe("ok");
+    const [item] = (await listarEmblemas()).daLoja;
+    const v = validarCosmetico({ ...FORM, label: "Novo nome", value: "star", tint: "#112233", price: "999" });
+    expect(v.ok && (await salvarEmblemaNick(item.id, v.dados))).toBe(true);
+    expect((await listarEmblemas()).daLoja.find((e) => e.id === item.id)).toMatchObject({ nome: "Novo nome", preco: 999, tom: "#112233" });
   });
 });

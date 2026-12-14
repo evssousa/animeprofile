@@ -1,6 +1,7 @@
 // Emblemas especiais (eventos e marcos): até N ao lado do nome. Só aparece para quem tem algum.
 import { useState } from "react";
 import { BOTAO_SECUNDARIO, CARTAO } from "~/components/base";
+import { GlifoEmblema } from "~/components/visual/GlifoEmblema";
 import type { EstadoLoja } from "~/server/loja/loja.server";
 
 export function EmblemasEspeciais({ especiais, usando, max, ocupado, aoSalvar }: { especiais: EstadoLoja["especiais"]; usando: string[]; max: number; ocupado: boolean; aoSalvar: (ids: string[]) => void }) {
@@ -22,7 +23,9 @@ export function EmblemasEspeciais({ especiais, usando, max, ocupado, aoSalvar }:
             <li key={e.id}>
               <label title={bloqueado ? `Máximo de ${max}` : undefined} className={`flex min-h-11 items-center gap-2 rounded-xl bg-sunken px-3 text-sm ${bloqueado ? "opacity-50" : ""}`}>
                 <input type="checkbox" checked={on} disabled={bloqueado} onChange={() => alternar(e.id)} className="size-4 accent-[var(--brand)]" />
-                {e.imagem && <img src={e.imagem} alt="" width={28} height={28} className="size-7 rounded object-contain" />}
+                <span aria-hidden>
+                  <GlifoEmblema imagem={e.imagem} emoji={e.emoji} nome={e.nome} tamanho={28} />
+                </span>
                 <span className="truncate">{e.nome}</span>
               </label>
             </li>

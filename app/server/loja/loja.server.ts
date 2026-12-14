@@ -43,7 +43,7 @@ export type EstadoLoja = {
   desconto: number;
   tem: Record<TipoLoja, string[]>;
   equipado: Record<TipoLoja, string | null> & { especiais: string[] };
-  especiais: { id: string; nome: string; imagem: string | null }[];
+  especiais: { id: string; nome: string; imagem: string | null; emoji: string | null }[];
 };
 
 export async function estadoLoja(userId: string, agora = new Date()): Promise<EstadoLoja> {
@@ -59,7 +59,7 @@ export async function estadoLoja(userId: string, agora = new Date()): Promise<Es
       "SELECT equipped_frame_id f, equipped_name_color c, equipped_nick_emblem n, equipped_custom_emblem_ids ids, equipped_custom_emblem_id um FROM user_equipped WHERE user_id = ?",
       [userId],
     ),
-    query<{ id: string; nome: string; imagem: string | null }>("SELECT t.id, t.name nome, t.image_url imagem FROM user_custom_emblems u JOIN custom_emblem_templates t ON t.id = u.template_id WHERE u.user_id = ? ORDER BY t.display_order", [userId]),
+    query<{ id: string; nome: string; imagem: string | null; emoji: string | null }>("SELECT t.id, t.name nome, t.image_url imagem, t.emoji FROM user_custom_emblems u JOIN custom_emblem_templates t ON t.id = u.template_id WHERE u.user_id = ? ORDER BY t.display_order", [userId]),
     query<{ kind: string; item_id: string }>("SELECT kind, item_id FROM user_cosmetics WHERE user_id = ?", [userId]),
     query<{ slot: string; item_id: string }>("SELECT slot, item_id FROM user_slots WHERE user_id = ? AND (expires_at IS NULL OR expires_at > NOW(3))", [userId]),
   ]);

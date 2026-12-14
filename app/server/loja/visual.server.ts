@@ -11,7 +11,7 @@ export type VisualConta = {
   visita?: { chave: string };
   titulo?: { texto: string; tom: string; raro: boolean };
   comentario?: { forma: string; cor: string; corClara: string | null };
-  especiais: { nome: string; imagem: string | null }[];
+  especiais: { nome: string; imagem: string | null; emoji?: string | null }[];
 };
 
 const marcas = (n: number) => Array.from({ length: n }, () => "?").join(",");
@@ -38,8 +38,8 @@ async function carregarLote(ids: string[]): Promise<Record<string, VisualConta>>
          JOIN user_nick_emblems u ON u.user_id = e.user_id AND u.emblem_id = e.equipped_nick_emblem JOIN cosmetic_items i ON i.kind = 'emblema' AND i.id = e.equipped_nick_emblem WHERE e.user_id ${em}`,
       ids,
     ),
-    query<{ user_id: string; template_id: string; name: string; image_url: string | null; display_order: number | null }>(
-      `SELECT u.user_id, u.template_id, t.name, t.image_url, t.display_order FROM user_custom_emblems u JOIN custom_emblem_templates t ON t.id = u.template_id WHERE u.user_id ${em} ORDER BY t.display_order`,
+    query<{ user_id: string; template_id: string; name: string; image_url: string | null; emoji: string | null; display_order: number | null }>(
+      `SELECT u.user_id, u.template_id, t.name, t.image_url, t.emoji, t.display_order FROM user_custom_emblems u JOIN custom_emblem_templates t ON t.id = u.template_id WHERE u.user_id ${em} ORDER BY t.display_order`,
       ids,
     ),
     // Tipos novos: o que está escolhido (`user_slots`), conferindo a posse e a validade (status do dia).
@@ -63,7 +63,7 @@ async function carregarLote(ids: string[]): Promise<Record<string, VisualConta>>
   for (const r of eq) {
     const querem = new Set([r.um, ...json<string[]>(r.ids, [])].filter((x): x is string => Boolean(x)));
     if (!querem.size) continue;
-    out[r.user_id].especiais = templates.filter((t) => t.user_id === r.user_id && querem.has(t.template_id)).map((t) => ({ nome: t.name, imagem: t.image_url }));
+    out[r.user_id].especiais = templates.filter((t) => t.user_id === r.user_id && querem.has(t.template_id)).map((t) => ({ nome: t.name, imagem: t.image_url, emoji: t.emoji }));
   }
   return out;
 }

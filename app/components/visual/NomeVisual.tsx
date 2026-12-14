@@ -2,6 +2,7 @@
 import { estiloCor } from "~/lib/visual";
 import type { VisualConta } from "~/server/loja/visual.server";
 import { EmblemaNick } from "./EmblemaNick";
+import { GlifoEmblema } from "./GlifoEmblema";
 
 export type VisualNome = Pick<VisualConta, "cor" | "emblema" | "especiais">;
 
@@ -14,9 +15,9 @@ export function NomeVisual({ nome, visual, className = "", tamanhoEmblema = 18 }
         {nome}
       </span>
       {visual?.emblema && <EmblemaNick {...visual.emblema} tamanho={tamanhoEmblema} />}
-      {especiais.map((e) =>
-        e.imagem ? <img key={e.nome} src={e.imagem} alt={e.nome} title={e.nome} loading="lazy" style={{ width: tamanhoEmblema, height: tamanhoEmblema }} className="shrink-0 rounded object-contain" /> : null,
-      )}
+      {especiais.map((e) => (
+        <GlifoEmblema key={e.nome} imagem={e.imagem} emoji={e.emoji} nome={e.nome} tamanho={tamanhoEmblema} />
+      ))}
     </span>
   );
 }
