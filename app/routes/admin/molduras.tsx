@@ -1,10 +1,11 @@
 // Molduras (/admin/molduras): o catálogo da Loja, com quantas pessoas têm e usam cada uma, à venda, ordem e edição.
-// docs/plano-painel-molduras-emblemas-receita.md, fatias 1 e 2.
+// docs/plano-painel-molduras-emblemas-receita.md, fatias 1 a 3.
 import { useCallback, useState } from "react";
 import { Link, useFetcher, useSearchParams } from "react-router";
 import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import type { Route } from "./+types/molduras";
 import { EditorMoldura, molduraVazia, NOME_CATEGORIA, NOME_RARIDADE } from "~/components/admin/EditorMoldura";
+import { JanelaDonos } from "~/components/admin/JanelaDonos";
 import { Botao, Cabecalho, Confirmar, Numero, Selo, Vazio } from "~/components/admin/ui";
 import { Interruptor } from "~/components/Interruptor";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
@@ -62,7 +63,7 @@ const diaMes = (s: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit",
 const ORDENS = { loja: "Ordem da Loja", donos: "Mais pessoas têm", usando: "Mais usadas", vendas: "Mais vendidas em 30 dias", paradas: "Sem vendas primeiro" } as const;
 const botaoIcone = "grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
 
-function CartaoMoldura({ m, mover, onEditar, onDuplicar }: { m: MolduraAdmin; mover: { sobe: boolean; desce: boolean } | null; onEditar: () => void; onDuplicar: () => void }) {
+function CartaoMoldura({ m, mover, onEditar, onDuplicar, onDonos }: { m: MolduraAdmin; mover: { sobe: boolean; desce: boolean } | null; onEditar: () => void; onDuplicar: () => void; onDonos: () => void }) {
   const f = useFetcher<{ ok: boolean; erro?: string }>();
   const [apagar, setApagar] = useState(false);
   const aba = abaDaMoldura(m);
@@ -92,7 +93,10 @@ function CartaoMoldura({ m, mover, onEditar, onDuplicar }: { m: MolduraAdmin; mo
           {m.nivel != null ? `Prêmio do nível ${m.nivel}` : promo ? <><s className="text-ink-soft">{nf.format(m.preco)}</s> {nf.format(m.promo!)} {moeda}</> : `${nf.format(m.preco)} ${moeda}`}
         </p>
         <p className="mt-1 text-[0.8rem] text-ink-soft">
-          <strong className="text-ink">{nf.format(m.donos)}</strong> têm · {nf.format(m.usando)} usando · {nf.format(m.vendas30)} vendas em 30 dias
+          <button type="button" onClick={onDonos} className="underline underline-offset-2 hover:text-ink">
+            <strong className="text-ink">{nf.format(m.donos)}</strong> têm
+          </button>{" "}
+          · {nf.format(m.usando)} usando · {nf.format(m.vendas30)} vendas em 30 dias
         </p>
         {f.data && !f.data.ok && <p role="alert" className="mt-1 text-[0.8rem] text-brand dark:text-glow">{f.data.erro}</p>}
       </div>
@@ -131,6 +135,7 @@ export default function Molduras({ loaderData: d }: Route.ComponentProps) {
   const [sp, setSp] = useSearchParams();
   const [janela, setJanela] = useState<{ moldura: MolduraAdmin; criar: boolean } | null>(null);
   const fechar = useCallback(() => setJanela(null), []);
+  const [donos, setDonos] = useState<MolduraAdmin | null>(null);
   const aba: AbaMoldura = ABAS_MOLDURA.find((a) => a.id === sp.get("aba"))?.id ?? "comum";
   const busca = sp.get("busca") ?? "";
   const ordem = (sp.get("ordem") ?? "loja") as keyof typeof ORDENS;
@@ -194,13 +199,14 @@ export default function Molduras({ loaderData: d }: Route.ComponentProps) {
       {lista.length ? (
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {lista.map((m, i) => (
-            <CartaoMoldura key={m.id} m={m} mover={naOrdemDaLoja ? { sobe: i > 0, desce: i < lista.length - 1 } : null} onEditar={() => setJanela({ criar: false, moldura: m })} onDuplicar={() => duplicar(m)} />
+            <CartaoMoldura key={m.id} m={m} mover={naOrdemDaLoja ? { sobe: i > 0, desce: i < lista.length - 1 } : null} onEditar={() => setJanela({ criar: false, moldura: m })} onDuplicar={() => duplicar(m)} onDonos={() => setDonos(m)} />
           ))}
         </ul>
       ) : (
         <Vazio titulo="Nenhuma moldura aqui." />
       )}
       {janela && <EditorMoldura key={`${janela.criar}-${janela.moldura.id}`} {...janela} onFechar={fechar} />}
+      {donos && <JanelaDonos tipo="moldura" id={donos.id} nome={donos.nome} onFechar={() => setDonos(null)} />}
     </div>
   );
 }

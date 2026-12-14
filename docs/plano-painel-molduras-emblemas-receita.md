@@ -1,6 +1,6 @@
 # Plano: painel Molduras, Emblemas e Receita
 
-**Andamento:** fatia 1 feita em 2026-12-13 (lista, à venda, ordem, edição dos campos; teste do menu consertado) e fatia 2 (imagem, encaixe, nova, duplicar, apagar; moldura nova nasce desligada). Próxima: fatia 3.
+**Andamento:** fatia 1 feita em 2026-12-13 (lista, à venda, ordem, edição dos campos; teste do menu consertado) e fatia 2 (imagem, encaixe, nova, duplicar, apagar; moldura nova nasce desligada) e fatia 3 (janela "Quem tem", dar e tirar; o servidor já cobre os emblemas). Próxima: fatia 4.
 
 Plano temporário, escrito em 2026-12-13 pelo planejador. Tarefa do dono: "painel: Molduras, Emblemas e Receita", os 3 últimos itens
 "em construção" do `/admin`. **Substitui a fatia 6 do [plano-loja-coins.md](plano-loja-coins.md)** (que só previa preço/ativo/ordem).
