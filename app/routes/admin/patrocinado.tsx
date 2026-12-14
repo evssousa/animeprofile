@@ -1,5 +1,5 @@
 // Painel → Publicidade (docs/plano-anuncie.md, Tela 5): números, novo pedido, fila por situação, preços e modelos de
-// resposta. Pedidos pelo site (fatia 6) e mídia kit (fatia 7) entram aqui quando existirem.
+// resposta, e a chave dos pedidos pelo site. O mídia kit (fatia 7) entra aqui quando existir.
 import { Form, Link, useNavigation, data } from "react-router";
 import type { Route } from "./+types/patrocinado";
 import { CAMPO } from "~/components/admin/campos";
@@ -7,8 +7,9 @@ import { Abas, Aviso, Botao, Cabecalho, Cartao, Numero, Selo, Tabela, Vazio } fr
 import { SeloPedido } from "~/components/patrocinado/SeloPedido";
 import { adminMeta } from "~/lib/admin-meta";
 import { SITE } from "~/lib/site";
+import { autoatendimentoAberto, contadoresSite, contagemSiteHoje, definirSelfservice, selfserviceLigado } from "~/patrocinado/autoatendimento.server";
 import { avisarCliente } from "~/patrocinado/avisos.server";
-import { DURACOES, PACOTES, PACOTES_A_VENDA } from "~/patrocinado/config";
+import { DURACOES, PACOTES, PACOTES_A_VENDA, ROTA_INICIO } from "~/patrocinado/config";
 import { mpConfigurado } from "~/patrocinado/mercadopago.server";
 import { assinaturaHtml, modeloHtml, modelosDeResposta } from "~/patrocinado/modelos";
 import { contagens, criarPedido, listarPedidos, recebidoNoMes } from "~/patrocinado/pedidos.server";
@@ -34,7 +35,15 @@ const ABAS: { id: string; rotulo: string; status: Status[] }[] = [
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const aba = ABAS.find((a) => a.id === new URL(request.url).searchParams.get("aba")) ?? ABAS[0];
-  const [pedidos, cont, mes, precos] = await Promise.all([listarPedidos(aba.status, 100), contagens(), recebidoNoMes(), carregarPrecos()]);
+  const [pedidos, cont, mes, precos, ligado, aberto, hoje] = await Promise.all([
+    listarPedidos(aba.status, 100),
+    contagens(),
+    recebidoNoMes(),
+    carregarPrecos(),
+    selfserviceLigado(),
+    autoatendimentoAberto(),
+    contagemSiteHoje().catch(() => ({ pedidos: 0, abertos: 0 })),
+  ]);
   return {
     aba: aba.id,
     cont,
@@ -42,7 +51,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     mp: mpConfigurado(),
     mail: mailConfigured(),
     precos,
-    modelos: modelosDeResposta(SITE.url, precos).map((m) => ({ ...m, html: modeloHtml(m.texto, SITE.url, SITE.email) })),
+    site: { ligado, aberto, pedidos: hoje.pedidos, abertos: hoje.abertos, barrados: contadoresSite().barrados },
+    modelos: modelosDeResposta(SITE.url, precos, aberto ? `${SITE.url}${ROTA_INICIO}` : undefined).map((m) => ({ ...m, html: modeloHtml(m.texto, SITE.url, SITE.email) })),
     assinatura: assinaturaHtml(SITE.url, SITE.email),
     pedidos: pedidos.map((p) => ({
       id: p.id,
@@ -63,6 +73,12 @@ export async function action({ request }: Route.ActionArgs) {
   const f = await request.formData();
   const str = (k: string) => String(f.get(k) ?? "").trim();
   const intent = str("intent");
+
+  if (intent === "selfservice") {
+    const ligar = f.get("ligado") === "1";
+    await definirSelfservice(ligar);
+    return { ok: ligar ? "Pedidos pelo site ligados." : "Pedidos pelo site desligados: a página mostra só o caminho por e-mail." };
+  }
 
   if (intent === "precos" || intent === "precos_padrao") {
     const atual = await carregarPrecos();
@@ -197,6 +213,41 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
             vazio={<Vazio titulo="Nenhum pedido aqui" />}
           />
         </div>
+      </Cartao>
+
+      <Cartao titulo="Pedidos pelo site" dica={`A pessoa informa nome e e-mail em ${ROTA_INICIO} e recebe o link sozinha.`}>
+        {d.site.ligado && !d.site.aberto && (
+          <div className="mb-3">
+            <Aviso>Ligado, mas ainda fechado: a página só abre com o e-mail e o Mercado Pago configurados.</Aviso>
+          </div>
+        )}
+        <Form key={String(d.site.ligado)} method="post" className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="intent" value="selfservice" />
+          <label className="flex min-h-11 items-center gap-2 text-[0.9rem]">
+            <input type="checkbox" name="ligado" value="1" defaultChecked={d.site.ligado} className="size-4 accent-[var(--brand)]" />
+            Aceitar pedidos pelo site
+          </label>
+          <Botao type="submit" ocupado={ocupado}>
+            Salvar
+          </Botao>
+          <Botao href={ROTA_INICIO} variante="fantasma">
+            Ver a página
+          </Botao>
+        </Form>
+        <dl className="mt-3 grid grid-cols-3 gap-3 text-center">
+          {(
+            [
+              ["Pedidos hoje", d.site.pedidos],
+              ["Abertos hoje", d.site.abertos],
+              ["Barrados (spam)", d.site.barrados],
+            ] as const
+          ).map(([t, v]) => (
+            <div key={t} className="rounded-xl border border-line p-3">
+              <dt className="text-[0.7rem] font-bold text-ink-soft uppercase">{t}</dt>
+              <dd className="text-xl font-extrabold tabular-nums">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </Cartao>
 
       <Cartao titulo="Preços" dica="Em reais. Valem para o link do cliente, a página Anuncie e as próximas aprovações.">

@@ -60,6 +60,8 @@ export default [
   ...TEXT_PAGES.map((path) => route(path, "routes/pagina.tsx", { id: `pagina-${path}` })),
   route("contato", "routes/contato.tsx"),
   route("anuncie", "routes/anuncie.tsx"),
+  // Pedido pelo próprio site: nome + e-mail → link pessoal por e-mail (noindex, fora do sitemap).
+  route("anuncie/pedir", "routes/patrocinado-inicio.tsx"),
   route("conteudo-patrocinado", "routes/conteudo-patrocinado.ts"),
   // Link pessoal do cliente de matéria patrocinada (noindex, fora do sitemap) e o aviso de pagamento dela.
   route("pedido-patrocinado/:token", "routes/patrocinado-pedido.tsx"),

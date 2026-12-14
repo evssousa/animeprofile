@@ -12,7 +12,9 @@ export interface Modelo {
   texto: string;
 }
 
-export function modelosDeResposta(siteUrl: string, precos: TabelaPrecos): Modelo[] {
+/** `pedir` = endereço do pedido pelo site, quando ele está aberto; sem ele, o modelo pede para responder o e-mail. */
+export function modelosDeResposta(siteUrl: string, precos: TabelaPrecos, pedir?: string): Modelo[] {
+  const comecar = pedir ? `peça o seu link pessoal com nome e e-mail: ${pedir}` : "responda este e-mail que mandamos o seu link pessoal";
   const aPartirDe = formatarReais(menorPreco(precos));
   const { pequena, maior } = precos.pacotes;
   const termos = `${siteUrl}${ROTA_TERMOS}`;
@@ -30,7 +32,7 @@ ${tabela}
 
 Todas ficam 6 meses no ar, com link para você e o selo "Publicidade". Você só paga depois que o texto for aprovado, por Pix ou cartão: se não aprovarmos, não custa nada.
 
-Para começar, responda este e-mail que mandamos o seu link pessoal, onde você envia o texto e as imagens. A revisão sai em até ${RESPOSTA_DIAS_UTEIS} dias úteis. As regras estão aqui: ${termos}
+Para começar, ${comecar}. É por ele que você envia o texto e as imagens. A revisão sai em até ${RESPOSTA_DIAS_UTEIS} dias úteis. As regras estão aqui: ${termos}
 
 ${assinatura}`,
     },
@@ -43,7 +45,7 @@ ${assinatura}`,
 
 Por ${formatarReais(pequena)} (preço de lançamento), você ganha uma matéria com o seu texto, imagens e link, por 6 meses, com o selo "Publicidade". A nossa redação revisa e você só paga se for aprovada.
 
-Se quiser, responda este e-mail que mandamos o seu link pessoal. As regras estão aqui: ${termos}
+Se quiser, ${comecar}. As regras estão aqui: ${termos}
 
 ${assinatura}`,
     },
@@ -95,7 +97,7 @@ ${assinatura}`,
 
 ${tabela}
 
-Continuam incluídos 6 meses no ar, e o pagamento só acontece depois da aprovação. Se quiser seguir, é só responder este e-mail que mandamos o seu link.
+Continuam incluídos 6 meses no ar, e o pagamento só acontece depois da aprovação. Se quiser seguir, ${comecar}.
 
 ${assinatura}`,
     },

@@ -52,7 +52,7 @@ async function main() {
   // Inclui os endereços ".data" (o que o navegador pede ao navegar por clique, ex. /admin.data), que o prefixo sozinho não pega.
   app.use((req, res, next) => {
     // /u/<@>/quarto (visita) lê a sessão para saber se quem vê é o dono: também nunca vai para cache compartilhado.
-    if (/^\/(admin|api|login|sair|quarto|aceite|check-in|missoes|loja|notificacoes|salvos|perfil|configuracoes|esqueci-senha|redefinir-senha|blog\/(editor|dashboard|imagem)|pedido-patrocinado|anuncie\/pedir|u\/[^/]+\/quarto)(\.data)?(\/|$)/.test(req.path)) {
+    if (/^\/(admin|api|login|sair|quarto|aceite|check-in|missoes|loja|notificacoes|salvos|perfil|configuracoes|esqueci-senha|redefinir-senha|blog\/(editor|dashboard|imagem)|pedido-patrocinado|u\/[^/]+\/quarto)(\.data)?(\/|$)/.test(req.path)) {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
       // Exceção: o topo do site pede estes dois endereços públicos (iguais para todos); eles mesmos definem o cache.
       if (!/^\/api\/(sugestoes|agora)$/.test(req.path)) res.setHeader("Cache-Control", "no-store");
@@ -80,7 +80,7 @@ async function main() {
   // Páginas públicas (sem sessão nem cookie): a CDN pode guardar 60 s e servir a versão antiga por mais 2 min enquanto
   // busca a nova. Aguenta a virada do domínio sem pesar no banco. Notícia nova demora no máximo ~1 min para aparecer.
   app.use((req, res, next) => {
-    if ((req.method === "GET" || req.method === "HEAD") && !res.getHeader("Cache-Control") && !/^\/(api|admin|unsubscribe|login|sair)\b/.test(req.path)) {
+    if ((req.method === "GET" || req.method === "HEAD") && !res.getHeader("Cache-Control") && !/^\/(api|admin|unsubscribe|login|sair|anuncie\/pedir)\b/.test(req.path)) {
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=120");
     }
     next();

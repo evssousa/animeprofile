@@ -9,13 +9,15 @@ import { PAGINA_SEM_TOPO } from "~/lib/layout";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
 import { mailtoKit } from "~/midia-kit/regras";
+import { autoatendimentoAberto } from "~/patrocinado/autoatendimento.server";
 import { FRASE_FATURA, PRECO_LANCAMENTO, RESPOSTA_DIAS_UTEIS } from "~/patrocinado/config";
 import { aPartirDe, formatarReais } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
+import { hasDatabase } from "~/server/db.server";
 
 export const loader = async () => {
   const precos = await carregarPrecos();
-  return { precos, aPartir: aPartirDe(precos) };
+  return { precos, aPartir: aPartirDe(precos), aberto: hasDatabase() && (await autoatendimentoAberto()) };
 };
 
 export const meta = ({ loaderData }: Route.MetaArgs) =>
@@ -25,7 +27,7 @@ export const meta = ({ loaderData }: Route.MetaArgs) =>
     path: "/anuncie",
   });
 
-const pedir = mailtoKit(SITE.email, "Publicidade", [
+const porEmail = mailtoKit(SITE.email, "Publicidade", [
   `Olá, equipe ${SITE.name}.`,
   "",
   "Marca, produto ou projeto:",
@@ -75,7 +77,9 @@ const Regras = ({ titulo, itens, marca, cor }: { titulo: string; itens: string[]
 );
 
 export default function Anuncie({ loaderData }: Route.ComponentProps) {
-  const { precos, aPartir } = loaderData;
+  const { precos, aPartir, aberto } = loaderData;
+  // Com o pedido pelo site aberto, os botões levam para o formulário; senão, para o e-mail.
+  const pedir = aberto ? "/anuncie/pedir" : porEmail;
   return (
     <>
       <PageHeader
@@ -140,10 +144,16 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
           <article className="prose-ap max-w-[72ch]">
             <h2 id="como-funciona">Como funciona</h2>
             <ol>
-              <li>
-                Escreva para <a href={pedir}>{SITE.email}</a> com o assunto “Publicidade”, contando o que quer divulgar. Respondemos em até{" "}
-                {RESPOSTA_DIAS_UTEIS} dias úteis com um link pessoal.
-              </li>
+              {aberto ? (
+                <li>
+                  <a href={pedir}>Peça o seu link pessoal</a> com nome e e-mail: ele chega na hora.
+                </li>
+              ) : (
+                <li>
+                  Escreva para <a href={porEmail}>{SITE.email}</a> com o assunto “Publicidade”, contando o que quer divulgar. Respondemos em até{" "}
+                  {RESPOSTA_DIAS_UTEIS} dias úteis com um link pessoal.
+                </li>
+              )}
               <li>No link você monta a matéria: texto, imagens, links, pacote, editoria e data.</li>
               <li>A redação revisa em até {RESPOSTA_DIAS_UTEIS} dias úteis: aprova, pede um ajuste ou recusa.</li>
               <li>Só depois da aprovação aparece o pagamento, por Pix ou cartão, pelo Mercado Pago.</li>
@@ -189,7 +199,7 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
 
             <h2 id="contato">Contato</h2>
             <p>
-              Escreva para <a href={pedir}>{SITE.email}</a> com o assunto “Publicidade”. Respondemos em até {RESPOSTA_DIAS_UTEIS} dias úteis.
+              Escreva para <a href={porEmail}>{SITE.email}</a> com o assunto “Publicidade”. Respondemos em até {RESPOSTA_DIAS_UTEIS} dias úteis.
             </p>
           </article>
         </div>

@@ -771,6 +771,8 @@ Feita, com `tests/patrocinado-db.test.ts` (envio, publicação, vencimento, recu
 
 ### Fatia 6 — `/anuncie/pedir` (pedido pelo próprio site)
 
+✅ Feita em 2026-12-14. Uma regra a mais que o plano: a página só abre com SMTP **e** Mercado Pago configurados (sem ele ninguém conseguiria pagar), mesmo com a chave ligada; até lá mostra o caminho por e-mail e `/anuncie` continua apontando para o e-mail. Os modelos de resposta passam a citar `/anuncie/pedir` quando a página está aberta.
+
 34. Criar `routes/patrocinado-inicio.tsx` (Tela 2) e `route("anuncie/pedir", ...)`. `visitas/config.ts` → `fixos`:
     `"/anuncie/pedir": "Pedir uma matéria"`.
 35. `/anuncie`: botão principal e "Como funciona" passam a apontar para `/anuncie/pedir` quando `autoAberto()` (do
