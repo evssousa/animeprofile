@@ -31,6 +31,9 @@ function Img({ src, className }: { src: string | null; className: string }) {
   );
 }
 
+/** Rótulo de matéria paga, no lugar da categoria: invertido, para não parecer conteúdo da redação. */
+const Publicidade = () => <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] leading-4 font-bold tracking-wider text-paper uppercase">Publicidade</span>;
+
 /** Cartão padrão: imagem em cima, categoria, título e data. */
 export function PostCard({ post, priority = false, hover = true }: { post: Card; priority?: boolean; /** `false`: sem a borda vermelha e o brilho ao passar o mouse. */ hover?: boolean }) {
   return (
@@ -49,7 +52,7 @@ export function PostCard({ post, priority = false, hover = true }: { post: Card;
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <span className="block h-4 truncate text-[11px] leading-4 font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category?.name}</span>
+        <span className="block h-4 truncate text-[11px] leading-4 font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.patrocinador ? <Publicidade /> : post.category?.name}</span>
         <h3 className="line-clamp-2 min-h-[2.75rem] font-display text-base leading-snug font-bold transition-colors group-hover:text-link">
           <Link to={post.url} className="after:absolute after:inset-0">
             {post.title}
@@ -87,7 +90,7 @@ export function PostRow({ post, index, meta }: { post: Card; index?: number; met
       {index !== undefined && <span className="w-7 shrink-0 font-display text-[1.6rem] leading-none font-bold text-brand/30">{index}</span>}
       <Img src={post.image} className="aspect-[4/3] w-24 shrink-0 rounded-lg" />
       <div className="min-w-0">
-        {post.category && <span className="text-[11px] font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category.name}</span>}
+        {post.patrocinador ? <Publicidade /> : post.category && <span className="text-[11px] font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category.name}</span>}
         <h3 className="mt-0.5 line-clamp-2 text-[0.92rem] leading-snug font-semibold">
           <Link to={post.url} className="after:absolute after:inset-0 group-hover:underline">
             {post.title}
@@ -108,7 +111,7 @@ export function PostHorizontal({ post }: { post: Card }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:px-5 sm:py-3.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold tracking-wider text-ink-soft uppercase">
-          {post.category && <span className="text-brand dark:text-glow">{post.category.name}</span>}
+          {post.patrocinador ? <Publicidade /> : post.category && <span className="text-brand dark:text-glow">{post.category.name}</span>}
           <span>{formatDate(post.publishedAt)}</span>
         </div>
         <h3 className="mt-1.5 line-clamp-3 font-display text-[15px] leading-tight font-bold transition-colors group-hover:text-link sm:mt-1.5 sm:line-clamp-2 sm:text-base md:text-lg">

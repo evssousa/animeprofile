@@ -27,7 +27,7 @@ export function youtubeIds(html: string): string[] {
 
 /** Refaz post_videos a partir do texto de todas as matérias. */
 export async function rebuildPostVideos() {
-  const rows = await query<{ id: string; content_html: string }>("SELECT id, content_html FROM posts WHERE content_html LIKE '%youtu%'");
+  const rows = await query<{ id: string; content_html: string }>("SELECT id, content_html FROM posts WHERE content_html LIKE '%youtu%' AND sponsor_order_id IS NULL");
   const pairs = rows.flatMap((r) => youtubeIds(r.content_html).map((v) => [v, r.id]));
   await tx(async (conn) => {
     await conn.query("DELETE FROM post_videos");
@@ -67,7 +67,7 @@ export async function listPostVideos(q: string, page: number, perPage = 24) {
   if (!hasDatabase()) return paginate<TvVideo>([], 1, perPage);
   const rows = await query<PostVideoRow>(
     `SELECT v.video_id, p.title, p.excerpt, p.post_type, p.slug, p.published_at, p.anilist_id
-     FROM post_videos v JOIN posts p ON p.id = v.post_id WHERE ${VISIBLE} ${q ? "AND p.title LIKE ?" : ""}
+     FROM post_videos v JOIN posts p ON p.id = v.post_id WHERE ${VISIBLE} AND p.sponsor_order_id IS NULL ${q ? "AND p.title LIKE ?" : ""}
      ORDER BY p.published_at DESC`,
     q ? [likeOf(q)] : [],
   );
@@ -89,7 +89,7 @@ export async function listAnimeVideos(q: string, page: number, perPage = 24) {
   const all = await cached("tv:materias", FIVE_MIN, async () => {
     const rows = await query<PostVideoRow>(
       `SELECT v.video_id, p.title, p.excerpt, p.post_type, p.slug, p.published_at, p.anilist_id
-       FROM post_videos v JOIN posts p ON p.id = v.post_id WHERE ${VISIBLE} AND ${IS_ANIME}
+       FROM post_videos v JOIN posts p ON p.id = v.post_id WHERE ${VISIBLE} AND p.sponsor_order_id IS NULL AND ${IS_ANIME}
        ORDER BY p.published_at DESC`,
     );
     const seen = new Set<string>();
@@ -108,7 +108,7 @@ export async function listShelves(perShelf = 12): Promise<TvShelf[]> {
       `SELECT v.video_id, p.title, p.excerpt, p.post_type, p.slug, p.published_at, p.anilist_id, c.slug AS cat_slug, c.name AS cat_name
        FROM post_videos v JOIN posts p ON p.id = v.post_id
        JOIN post_categories pc ON pc.post_id = p.id JOIN categories c ON c.id = pc.category_id
-       WHERE ${VISIBLE} AND NOT ${IS_ANIME} AND c.slug <> 'sem-categoria'
+       WHERE ${VISIBLE} AND p.sponsor_order_id IS NULL AND NOT ${IS_ANIME} AND c.slug <> 'sem-categoria'
        ORDER BY p.published_at DESC`,
     );
     const byCat = new Map<string, TvShelf & { seen: Set<string> }>();
@@ -159,7 +159,7 @@ export async function findVideo(id: string): Promise<TvVideo | null> {
   if (!hasDatabase() || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
   const [post] = await query<PostVideoRow>(
     `SELECT v.video_id, p.title, p.excerpt, p.post_type, p.slug, p.published_at, p.anilist_id
-     FROM post_videos v JOIN posts p ON p.id = v.post_id WHERE v.video_id = ? AND ${VISIBLE} ORDER BY p.published_at DESC LIMIT 1`,
+     FROM post_videos v JOIN posts p ON p.id = v.post_id WHERE v.video_id = ? AND ${VISIBLE} AND p.sponsor_order_id IS NULL ORDER BY p.published_at DESC LIMIT 1`,
     [id],
   );
   if (post) return fromPost(post);

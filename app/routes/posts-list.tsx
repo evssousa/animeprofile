@@ -48,7 +48,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const cfg = PAGES[path];
   if (!cfg) throw data(null, { status: 404 });
   const page = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
-  const [list, categories, sidebar] = await Promise.all([listPosts({ type: cfg.type }, page, 12), listCategories(cfg.type), loadSidebar("central", { now: new Date(), type: cfg.type })]);
+  const [list, categories, sidebar] = await Promise.all([listPosts({ type: cfg.type, patrocinadas: "incluir" }, page, 12), listCategories(cfg.type), loadSidebar("central", { now: new Date(), type: cfg.type })]);
   if (page > list.pages && list.total > 0) throw data(null, { status: 404 });
   return { path, cfg, list, categories: categories.slice(0, 30), sidebar };
 }
@@ -66,7 +66,9 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 export default function PostsList({ loaderData }: Route.ComponentProps) {
   const { path, cfg, list, categories, sidebar } = loaderData;
   const first = list.page === 1;
-  const [lead, ...rest] = list.items;
+  // Matéria paga nunca é a "Matéria de capa".
+  const lead = list.items.find((p) => !p.patrocinador);
+  const rest = list.items.filter((p) => p !== lead);
   const tabs = [
     { label: "Todos", to: "/noticias" },
     { label: "Notícias", to: "/noticias?tipo=noticias" },

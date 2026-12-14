@@ -55,7 +55,7 @@ export async function comentar(
   if (!pode.ok) return negado(pode.motivo);
   const t = conferirTexto(texto);
   if (!t.ok) return { ok: false, erro: t.erro, codigo: 400 };
-  const [materia] = await query<{ id: string; title: string; slug: string; post_type: PostType }>(`SELECT p.id, p.title, p.slug, p.post_type FROM posts p WHERE p.id = ? AND ${VISIBLE}`, [postId]);
+  const [materia] = await query<{ id: string; title: string; slug: string; post_type: PostType }>(`SELECT p.id, p.title, p.slug, p.post_type FROM posts p WHERE p.id = ? AND ${VISIBLE} AND p.sponsor_order_id IS NULL`, [postId]);
   if (!materia) return { ok: false, erro: "Matéria não encontrada.", codigo: 404 };
 
   // Resposta: o pai tem de ser da mesma matéria e estar visível; resposta a uma resposta fica sob a raiz.

@@ -287,11 +287,11 @@ async function escrever(req: Linha, chain: ModelChain, log: (m: string) => void,
   const est = kind === "temporada" || !anime ? parseSeasonTopic(req.topic) : null;
   const lista = est ? ((await gql<{ Page: { media: AniMediaCompleta[] } }>(SEASON_QUERY, est).catch(() => null))?.Page.media ?? []) : [];
   const materias = await query<{ title: string; slug: string; post_type: string }>(
-    `(SELECT title, slug, post_type FROM posts WHERE status = 'published' AND anilist_id = ? ORDER BY published_at DESC LIMIT 8)
-     UNION (SELECT title, slug, post_type FROM posts WHERE status = 'published' AND post_type = 'article' ORDER BY published_at DESC LIMIT 4)`,
+    `(SELECT title, slug, post_type FROM posts WHERE status = 'published' AND sponsor_order_id IS NULL AND anilist_id = ? ORDER BY published_at DESC LIMIT 8)
+     UNION (SELECT title, slug, post_type FROM posts WHERE status = 'published' AND sponsor_order_id IS NULL AND post_type = 'article' ORDER BY published_at DESC LIMIT 4)`,
     [req.anilist_id ?? -1],
   );
-  const recentes = await query<{ title: string }>("SELECT title FROM posts WHERE post_type = 'article' ORDER BY created_at DESC LIMIT 20");
+  const recentes = await query<{ title: string }>("SELECT title FROM posts WHERE post_type = 'article' AND sponsor_order_id IS NULL ORDER BY created_at DESC LIMIT 20");
   const { contexto, midia } = montarContexto({
     anime,
     temporada: est ? { rotulo: `${SEASON_PT[est.season] ?? est.season} ${est.year}`, lista } : null,
@@ -343,7 +343,7 @@ async function imagensDasSecoes(html: string, midia: ReturnType<typeof montarCon
   const banco = new Map<number, { url: string; legenda: string | null }[]>();
   if (ids.length) {
     const rows = await query<{ anilist_id: number; featured_image: string | null; content_html: string }>(
-      `SELECT anilist_id, featured_image, content_html FROM posts WHERE status = 'published' AND anilist_id IN (${ids.map(() => "?").join(",")}) ORDER BY published_at DESC LIMIT 200`,
+      `SELECT anilist_id, featured_image, content_html FROM posts WHERE status = 'published' AND sponsor_order_id IS NULL AND anilist_id IN (${ids.map(() => "?").join(",")}) ORDER BY published_at DESC LIMIT 200`,
       ids,
     );
     for (const r of rows) {
@@ -373,7 +373,7 @@ async function gravarRascunho(req: Linha, artigo: EvergreenArticle, midia: Retur
   // Sem banner no AniList: a capa (grande) de uma matéria já publicada do anime, a mais nova.
   if (!capa && req.anilist_id) {
     const [r] = await query<{ featured_image: string; image_width: number; image_height: number }>(
-      "SELECT featured_image, image_width, image_height FROM posts WHERE status = 'published' AND anilist_id = ? AND featured_image LIKE '/media/%' AND image_width >= 1200 ORDER BY published_at DESC LIMIT 1",
+      "SELECT featured_image, image_width, image_height FROM posts WHERE status = 'published' AND sponsor_order_id IS NULL AND anilist_id = ? AND featured_image LIKE '/media/%' AND image_width >= 1200 ORDER BY published_at DESC LIMIT 1",
       [req.anilist_id],
     );
     if (r) capa = { url: r.featured_image, width: Number(r.image_width), height: Number(r.image_height), source: r.featured_image };

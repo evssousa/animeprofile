@@ -61,7 +61,7 @@ export function agora(now = new Date()): Promise<Agora> {
       latestPosts({ type: "news" }, 3),
       airingBetween(now, fimHoje),
       trendingTags(6),
-      query<{ n: number }>(`SELECT COUNT(*) AS n FROM posts p WHERE ${VISIBLE} AND p.post_type = 'news' AND p.published_at >= ?`, [inicioHoje]),
+      query<{ n: number }>(`SELECT COUNT(*) AS n FROM posts p WHERE ${VISIBLE} AND p.sponsor_order_id IS NULL AND p.post_type = 'news' AND p.published_at >= ?`, [inicioHoje]),
     ]);
     const amanha = restantes.length === 0;
     const lista = amanha ? await airingBetween(fimHoje, fimAmanha) : restantes;

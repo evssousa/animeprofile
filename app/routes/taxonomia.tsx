@@ -36,7 +36,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     head = { label: "Autor da redação", title: a.name, intro: a.bio ?? "Autor de IA da redação do Anime Profile. Todo texto passa por revisão humana.", avatar: a.avatar_url };
   }
 
-  const list = await listPosts(filter, page, 12);
+  // Matéria paga aparece na categoria e na tag; na página de autor, não (ela não tem autor).
+  const list = await listPosts(kind === "autores" ? filter : { ...filter, patrocinadas: "incluir" }, page, 12);
   if (page > list.pages && list.total > 0) throw data(null, { status: 404 });
   return { kind, path, head, list };
 }

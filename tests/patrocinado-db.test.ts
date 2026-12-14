@@ -7,10 +7,13 @@ import { createDB } from "mysql-memory-server";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
+import { marcarLinksPatrocinados } from "~/lib/patrocinio";
 import { blocosParaHtml } from "~/patrocinado/blocos";
 import { criarPedido, decidir, pedidoPorId, salvarEnvio, type Envio } from "~/patrocinado/pedidos.server";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { marcarPago, retirar } from "~/patrocinado/publicar.server";
+import { excluirRascunhos } from "~/server/admin/posts.server";
+import { getPost, listPosts } from "~/server/content/posts.server";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
@@ -56,6 +59,14 @@ describe("texto do cliente em HTML", () => {
     const html = blocosParaHtml([{ type: "p", text: '<script>x</script> **forte** *leve* [ir](https://a.com/x*y)' }]);
     expect(html).toBe('<p>&lt;script&gt;x&lt;/script&gt; <strong>forte</strong> <em>leve</em> <a href="https://a.com/x*y">ir</a></p>');
   });
+
+  it("marca como patrocinado só o link que sai do site", () => {
+    const interno = '<a href="/noticias">a</a> <a href="https://animeprofile.com.br/anuncie">b</a>';
+    expect(marcarLinksPatrocinados(interno)).toBe(interno);
+    expect(marcarLinksPatrocinados('<a href="https://a.com" rel="nofollow">c</a>')).toBe('<a href="https://a.com" rel="sponsored noopener noreferrer">c</a>');
+    // Domínio que só começa igual não é nosso.
+    expect(marcarLinksPatrocinados('<a href="https://animeprofile.com.br.golpe.com">d</a>')).toContain('rel="sponsored');
+  });
 });
 
 describe("pedido patrocinado com banco", () => {
@@ -99,6 +110,17 @@ describe("pedido patrocinado com banco", () => {
     expect(post.sponsored_until).not.toBeNull();
     expect((await pedidoPorId(id))!.status).toBe("no_ar");
 
+    // Fora da home, das laterais e do RSS por padrão; nas listagens que pedem, aparece com o nome de quem pagou.
+    const [{ slug }] = await query<{ slug: string }>("SELECT slug FROM posts WHERE id = ?", [enviado.postId]);
+    expect((await listPosts({})).total).toBe(0);
+    expect((await listPosts({ patrocinadas: "incluir" })).items).toMatchObject([{ slug, patrocinador: "Loja Teste" }]);
+    expect((await getPost(slug))!.patrocinio).toEqual({ nome: "Loja Teste" });
+
+    // Venceu e a varredura ainda não rodou: já some do site.
+    await exec("UPDATE posts SET sponsored_until = UTC_TIMESTAMP(3) - INTERVAL 1 MINUTE WHERE id = ?", [enviado.postId]);
+    expect((await listPosts({ patrocinadas: "incluir" })).total).toBe(0);
+    expect(await getPost(slug)).toBeNull();
+
     await retirar(id, "vencido");
     const [arquivado] = await query<{ status: string }>("SELECT status FROM posts WHERE id = ?", [enviado.postId]);
     expect(arquivado.status).toBe("archived");
@@ -109,6 +131,8 @@ describe("pedido patrocinado com banco", () => {
     const { id } = await criarPedido({ contactEmail: "outro@exemplo.com" });
     await salvarEnvio((await pedidoPorId(id))!, { ...envio("x.webp"), titulo: "Outro anúncio para recusar", imagens: [] });
     const { postId } = (await pedidoPorId(id))!;
+    // O rascunho do cliente não é apagado pelo "excluir rascunhos" do painel.
+    expect(await excluirRascunhos([postId!])).toBe(0);
     expect(await decidir(id, "recusar", { motivos: ["fora"], nota: "", valorCentavos: null })).toBeNull();
     expect(await query("SELECT 1 FROM posts WHERE id = ?", [postId])).toHaveLength(0);
     expect(await query("SELECT 1 FROM post_categories WHERE post_id = ?", [postId])).toHaveLength(0);

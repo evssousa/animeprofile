@@ -349,6 +349,11 @@ export default function EditarPost({ loaderData }: Route.ComponentProps) {
               </p>
             </Aviso>
           )}
+          {post?.pedidoPatrocinio != null && (
+            <Aviso tom="info">
+              <p>Matéria patrocinada (pedido #{post.pedidoPatrocinio}). Dá para corrigir o texto e salvar; quem publica e tira do ar é o pagamento.</p>
+            </Aviso>
+          )}
           {marcacoes > 0 && (
             <Aviso>
               <p>

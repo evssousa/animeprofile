@@ -12,6 +12,7 @@ import { Sidebar } from "~/components/sidebar";
 import { PostCard } from "~/components/posts";
 import { formatDateLong, formatDateTime, readingLabel, timeAgo } from "~/lib/format";
 import { routePath } from "~/lib/route-path";
+import { marcarLinksPatrocinados } from "~/lib/patrocinio";
 import { seo } from "~/lib/seo";
 import { SITE, absoluteUrl } from "~/lib/site";
 import { isWideImage } from "~/lib/images";
@@ -37,6 +38,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // Parágrafos longos (as matérias do robô antigo vinham em blocos de 150+ palavras) viram parágrafos de 2 a 3 frases.
   const comCards = await injetarCardsAnime(post.html); // cards de anime colocados no texto pelo editor
   let { html, toc } = withToc(splitLongParagraphs(comCards));
+  if (post.patrocinio) html = marcarLinksPatrocinados(html);
   // Vídeo no começo do texto: vai ANTES da matéria, em largura total.
   let video: string | null = null;
   const lead = html.match(/^\s*(<div class="aspect-video[^"]*">\s*<iframe[\s\S]*?<\/iframe>\s*<\/div>)/i);
@@ -51,7 +53,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const anime = post.anilistId ? await getAnime(post.anilistId, { remote: false }).catch(() => null) : null;
   const [related, comments, sidebar] = await Promise.all([
     relatedPosts(post, 4),
-    comentariosDaMateria(post.id, await recursosAbertos(request)),
+    // Matéria paga não tem comentários.
+    post.patrocinio ? { total: 0, raizes: [] } : comentariosDaMateria(post.id, await recursosAbertos(request)),
     loadSidebar("materia", { now, type: post.type, excludeId: post.id, anilistId: post.anilistId, anime, toc }),
   ]);
   const labelComentario = <T extends { criadoEm: string }>(c: T) => ({ ...c, ago: timeAgo(c.criadoEm, now) });
@@ -60,7 +63,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // no banco é buscado no AniList (que guarda para as próximas visitas).
   let paraCard: AnimeFull | null = anime;
   if (!paraCard && post.anilistId) paraCard = await animeParaCard(post.anilistId);
-  if (!paraCard && post.type === "news") {
+  if (!paraCard && post.type === "news" && !post.patrocinio) {
     const idPorNome = await acharAnimePorNomes([post.focusKeyword ?? "", ...post.tags.map((t) => t.name)]).catch(() => null);
     if (idPorNome) paraCard = await animeParaCard(idPorNome);
   }
@@ -90,14 +93,16 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
     modifiedTime: p.updatedAt,
     jsonLd: {
       "@context": "https://schema.org",
-      "@type": p.type === "news" ? "NewsArticle" : "Article",
+      "@type": p.type === "news" && !p.patrocinio ? "NewsArticle" : "Article",
       headline: p.title,
       description: p.excerpt ?? undefined,
       image: p.image ? [p.image] : undefined,
       datePublished: p.publishedAt,
       dateModified: p.updatedAt ?? p.publishedAt,
       mainEntityOfPage: absoluteUrl(p.url),
-      author: p.author
+      author: p.patrocinio
+        ? { "@type": "Organization", name: p.patrocinio.nome }
+        : p.author
         ? { "@type": "Person", name: p.author.name, url: absoluteUrl(p.author.url), ...(p.isAi ? { disambiguatingDescription: "Autor de IA, com revisão da redação" } : {}) }
         : { "@type": "Organization", name: SITE.name },
       publisher: { "@type": "Organization", name: SITE.name, logo: { "@type": "ImageObject", url: absoluteUrl("/logo-192.png") } },
@@ -121,7 +126,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 export default function Post({ loaderData }: Route.ComponentProps) {
   const { post, related, video, sidebar, comments, animeCard } = loaderData;
   const section = post.type === "news" ? { label: "Notícias", to: "/noticias?tipo=noticias" } : { label: "Artigos", to: "/artigos" };
-  useCronometroMissao("ler_materia", post.id, true); // Missões: só no navegador de quem está logado
+  useCronometroMissao("ler_materia", post.id, !post.patrocinio); // Missões: só no navegador de quem está logado
   return (
     <article>
       <header className="relative isolate overflow-hidden border-b border-line">
@@ -132,6 +137,17 @@ export default function Post({ loaderData }: Route.ComponentProps) {
           </>
         )}
         <div className={`${CONTEINER} pt-6 pb-8 sm:pt-10 sm:pb-10 lg:pt-16`}>
+        {post.patrocinio && (
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface/85 px-4 py-3 text-sm backdrop-blur">
+            <span className="rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] text-paper uppercase">Publicidade</span>
+            <span className="text-ink">
+              Conteúdo pago por <strong>{post.patrocinio.nome}</strong>
+            </span>
+            <Link to="/anuncie#como-funciona" className="ml-auto inline-flex min-h-11 items-center font-semibold text-link hover:underline">
+              Como funciona
+            </Link>
+          </div>
+        )}
         <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           <Link to="/" className="inline-flex min-h-11 items-center hover:text-ink">
             Início
@@ -152,7 +168,8 @@ export default function Post({ loaderData }: Route.ComponentProps) {
         <h1 className="mt-2 max-w-[28ch] font-display text-3xl leading-tight font-bold text-balance md:text-5xl">{post.title}</h1>
         {post.excerpt && <p className="mt-4 max-w-[64ch] text-base leading-relaxed text-ink-soft sm:text-lg">{post.excerpt}</p>}
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-ink-soft">
-          {post.author && (
+          {post.patrocinio && <span className="font-semibold text-ink">Publicidade · {post.patrocinio.nome}</span>}
+          {!post.patrocinio && post.author && (
             <Link to={post.author.url} className="flex items-center gap-2.5 font-semibold text-ink hover:underline">
               {post.author.avatar ? (
                 <img src={post.author.avatar} alt="" className="size-9 rounded-full object-cover" />
@@ -179,7 +196,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
           </div>
           {video && <div className="prose-ap mb-8 max-w-none" dangerouslySetInnerHTML={{ __html: video }} />}
           {/* o texto é cortado em parágrafos de primeiro nível para o anúncio do meio entrar sem quebrar o HTML (spoiler, lista, citação) */}
-          {textoComAnuncios(post.html, post.type).map((p, i) =>
+          {(post.patrocinio ? [{ html: post.html }] : textoComAnuncios(post.html, post.type)).map((p, i) =>
             "anuncio" in p ? <AdSlot key={`ad-${i}`} slot="inArticle" /> : <div key={i} className="prose-ap max-w-none" dangerouslySetInnerHTML={{ __html: p.html }} />,
           )}
           {animeCard && <div className="prose-ap mt-8 max-w-none" dangerouslySetInnerHTML={{ __html: animeCard }} />}
@@ -195,7 +212,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             </div>
           )}
 
-          {post.author && (
+          {!post.patrocinio && post.author && (
             <aside className="mt-10 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card">
               {post.author.avatar ? (
                 <img src={post.author.avatar} alt="" className="size-14 rounded-full object-cover" />
@@ -221,7 +238,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             .
           </p>
 
-          <Comentarios lista={comments} postId={post.id} url={post.url} />
+          {!post.patrocinio && <Comentarios lista={comments} postId={post.id} url={post.url} />}
         </div>
 
         <Sidebar blocks={sidebar} label="Mais do Anime Profile" anuncio />

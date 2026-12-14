@@ -705,6 +705,8 @@ Feita, com `tests/patrocinado-db.test.ts` (envio, publicação, vencimento, recu
 
 ### Fatia 3 — Visibilidade, exclusões e a página da matéria
 
+✅ Feita em 2026-12-14. Os testes ficaram em `tests/patrocinado-db.test.ts`; o aviso no editor não tem o link do pedido (o painel é a fatia 5).
+
 17. `posts.server.ts`: `VISIBLE` ganha `AND (p.sponsored_until IS NULL OR p.sponsored_until > UTC_TIMESTAMP(3))`. `ListFilter` ganha
     `patrocinadas?: "incluir"`; em `where()`, sem ele, acrescentar `p.sponsor_order_id IS NULL`. `CARD_COLUMNS` ganha
     `p.sponsor_name`; `PostCard` ganha `patrocinador: string | null`. `getPost` lê também `sponsor_order_id`, `sponsored_until`,

@@ -91,7 +91,7 @@ async function conferirCronometro(userId: string, tipo: string, ref: string) {
   if (!ev?.cronometro || !REF_VALIDA.test(ref)) return null;
   if ((await missoesDoEvento(userId, tipo)).length === 0) return null;
   if (tipo === "ler_materia") {
-    const [p] = await query<{ ok: number }>("SELECT 1 ok FROM posts p WHERE p.id = ? AND p.status = 'published' AND p.published_at IS NOT NULL AND p.published_at <= UTC_TIMESTAMP(3)", [ref]);
+    const [p] = await query<{ ok: number }>("SELECT 1 ok FROM posts p WHERE p.id = ? AND p.status = 'published' AND p.published_at IS NOT NULL AND p.published_at <= UTC_TIMESTAMP(3) AND p.sponsor_order_id IS NULL", [ref]);
     if (!p) return null;
   }
   const cfg = await lerConfig();

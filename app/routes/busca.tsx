@@ -13,7 +13,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 100);
   const page = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
-  const list = q.length >= 2 ? await listPosts({ search: q }, page, 24) : null;
+  const list = q.length >= 2 ? await listPosts({ search: q, patrocinadas: "incluir" }, page, 24) : null;
   const pessoas = q.length >= 2 ? await buscarPessoas(q, 12).catch(() => []) : [];
   return { q, list, pessoas };
 }

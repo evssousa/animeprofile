@@ -19,6 +19,8 @@ export type PostCard = {
   readingMinutes: number;
   category: { name: string; slug: string } | null;
   author: { name: string; slug: string; kind: "ai" | "user"; avatar: string | null; url: string } | null;
+  /** Nome do anunciante quando a matéria é paga (o cartão mostra "Publicidade"). */
+  patrocinador: string | null;
 };
 
 export type PostFull = PostCard & {
@@ -30,16 +32,19 @@ export type PostFull = PostCard & {
   tags: { name: string; slug: string }[];
   authorBio: string | null;
   anilistId: number | null;
+  patrocinio: { nome: string } | null;
 };
 
 export const postUrl = (type: PostType, slug: string) => `${type === "article" ? "/artigos" : "/noticias"}/${slug}`;
 export const authorUrl = (kind: string, slug: string) => (kind === "ai" ? `/autores/${slug}` : `/u/${slug}`);
 
-export const VISIBLE = "p.status = 'published' AND p.published_at IS NOT NULL AND p.published_at <= UTC_TIMESTAMP(3)";
+// Matéria paga vencida some sozinha, mesmo se a varredura falhar.
+export const VISIBLE =
+  "p.status = 'published' AND p.published_at IS NOT NULL AND p.published_at <= UTC_TIMESTAMP(3) AND (p.sponsored_until IS NULL OR p.sponsored_until > UTC_TIMESTAMP(3))";
 
 // Categoria principal: a primeira do mesmo tipo da matéria (notícia ou artigo), por nome.
 const CARD_COLUMNS = `
-  p.id, p.post_type, p.slug, p.title, p.excerpt, p.featured_image, p.image_width, p.published_at, p.reading_minutes,
+  p.id, p.post_type, p.slug, p.title, p.excerpt, p.featured_image, p.image_width, p.published_at, p.reading_minutes, p.sponsor_order_id, p.sponsor_name,
   (SELECT c.name FROM post_categories pc JOIN categories c ON c.id = pc.category_id WHERE pc.post_id = p.id ORDER BY c.kind = p.post_type DESC, c.name LIMIT 1) AS cat_name,
   (SELECT c.slug FROM post_categories pc JOIN categories c ON c.id = pc.category_id WHERE pc.post_id = p.id ORDER BY c.kind = p.post_type DESC, c.name LIMIT 1) AS cat_slug,
   a.name AS author_name, a.slug AS author_slug, a.kind AS author_kind, a.avatar_url AS author_avatar`;
@@ -60,6 +65,8 @@ type CardRow = {
   author_slug: string | null;
   author_kind: "ai" | "user" | null;
   author_avatar: string | null;
+  sponsor_order_id: number | null;
+  sponsor_name: string | null;
 };
 
 function toCard(r: CardRow): PostCard {
@@ -79,14 +86,16 @@ function toCard(r: CardRow): PostCard {
       r.author_name && r.author_slug && r.author_kind
         ? { name: r.author_name, slug: r.author_slug, kind: r.author_kind, avatar: r.author_avatar, url: authorUrl(r.author_kind, r.author_slug) }
         : null,
+    patrocinador: r.sponsor_order_id == null ? null : r.sponsor_name || "um parceiro",
   };
 }
 
-export type ListFilter = { type?: PostType; categoryId?: string; tagId?: string; authorId?: string; anilistId?: number; search?: string; excludeIds?: string[] };
+export type ListFilter = { type?: PostType; categoryId?: string; tagId?: string; authorId?: string; anilistId?: number; search?: string; excludeIds?: string[]; /** Sem isto, matéria paga fica de fora (home, laterais, RSS...). */ patrocinadas?: "incluir" };
 
 function where(f: ListFilter): { sql: string; params: unknown[] } {
   const parts = [VISIBLE];
   const params: unknown[] = [];
+  if (f.patrocinadas !== "incluir") parts.push("p.sponsor_order_id IS NULL");
   if (f.type) {
     parts.push("p.post_type = ?");
     params.push(f.type);
@@ -177,6 +186,7 @@ export async function getPost(slug: string): Promise<PostFull | null> {
     tags,
     authorBio: r.author_bio,
     anilistId: r.anilist_id == null ? null : Number(r.anilist_id),
+    patrocinio: r.sponsor_order_id == null ? null : { nome: toCard(r).patrocinador! },
   };
 }
 
@@ -224,7 +234,7 @@ export async function trendingTags(limit = 14) {
   if (!hasDatabase()) return [];
   return query<{ name: string; slug: string; total: number }>(
     `SELECT t.name, t.slug, COUNT(*) AS total FROM post_tags pt JOIN tags t ON t.id = pt.tag_id JOIN posts p ON p.id = pt.post_id
-     WHERE ${VISIBLE} AND p.published_at > UTC_TIMESTAMP(3) - INTERVAL 60 DAY GROUP BY t.id ORDER BY total DESC, t.name LIMIT ?`,
+     WHERE ${VISIBLE} AND p.sponsor_order_id IS NULL AND p.published_at > UTC_TIMESTAMP(3) - INTERVAL 60 DAY GROUP BY t.id ORDER BY total DESC, t.name LIMIT ?`,
     [limit],
   );
 }

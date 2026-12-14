@@ -31,6 +31,8 @@ export type PostEditavel = {
   autorId: string | null;
   autor: string | null;
   origem: string;
+  /** Número do pedido quando é matéria patrocinada. */
+  pedidoPatrocinio: number | null;
   /** Já teve data de publicação: o endereço fica travado (não há redirecionamento de matéria). */
   jaPublicado: boolean;
   url: string;
@@ -56,8 +58,8 @@ function quemSalvou(r: { origin: string; edited_at: string | null; source_url: s
 
 export async function carregarPost(id: string): Promise<{ post: PostEditavel; versoes: Versao[] } | null> {
   if (!hasDatabase() || !/^[a-zA-Z0-9-]{8,36}$/.test(id)) return null;
-  const [p] = await query<{ id: string; title: string; slug: string; excerpt: string | null; featured_image: string | null; post_type: string; content_html: string; status: string; published_at: string | null; updated_at: string; focus_keyword: string | null; author_id: string | null; autor: string | null; origin: string }>(
-    "SELECT p.id, p.title, p.slug, p.excerpt, p.featured_image, p.post_type, p.content_html, p.status, p.published_at, p.updated_at, p.focus_keyword, p.author_id, a.name AS autor, p.origin FROM posts p LEFT JOIN post_authors a ON a.id = p.author_id WHERE p.id = ?",
+  const [p] = await query<{ id: string; title: string; slug: string; excerpt: string | null; featured_image: string | null; post_type: string; content_html: string; status: string; published_at: string | null; updated_at: string; focus_keyword: string | null; author_id: string | null; autor: string | null; origin: string; sponsor_order_id: number | null }>(
+    "SELECT p.id, p.title, p.slug, p.excerpt, p.featured_image, p.post_type, p.content_html, p.status, p.published_at, p.updated_at, p.focus_keyword, p.author_id, a.name AS autor, p.origin, p.sponsor_order_id FROM posts p LEFT JOIN post_authors a ON a.id = p.author_id WHERE p.id = ?",
     [id],
   );
   if (!p) return null;
@@ -85,6 +87,7 @@ export async function carregarPost(id: string): Promise<{ post: PostEditavel; ve
       autorId: p.author_id,
       autor: p.autor,
       origem: p.origin,
+      pedidoPatrocinio: p.sponsor_order_id == null ? null : Number(p.sponsor_order_id),
       jaPublicado: p.published_at !== null,
       url: `/${tipo === "article" ? "artigos" : "noticias"}/${p.slug}`,
     },
@@ -151,15 +154,18 @@ export async function salvarPost(bruto: unknown, acao: SaveAction, agora = Date.
   const medidas = await medidasDaCapa(e.capa);
 
   const resultado = await tx<ResultadoSalvar>(async (conn) => {
-    let atual: (RowDataPacket & { id: string; status: string; published_at: string | null; updated_at: string; origin: string; edited_at: string | null; source_url: string | null; slug: string; title: string; excerpt: string | null; content_html: string; featured_image: string | null }) | undefined;
+    let atual: (RowDataPacket & { id: string; status: string; published_at: string | null; updated_at: string; origin: string; edited_at: string | null; source_url: string | null; slug: string; title: string; excerpt: string | null; content_html: string; featured_image: string | null; sponsor_order_id: number | null }) | undefined;
     if (e.id) {
-      const [rows] = await conn.query<NonNullable<typeof atual>[]>("SELECT id, status, published_at, updated_at, origin, edited_at, source_url, slug, title, excerpt, content_html, featured_image FROM posts WHERE id = ? FOR UPDATE", [e.id]);
+      const [rows] = await conn.query<NonNullable<typeof atual>[]>("SELECT id, status, published_at, updated_at, origin, edited_at, source_url, slug, title, excerpt, content_html, featured_image, sponsor_order_id FROM posts WHERE id = ? FOR UPDATE", [e.id]);
       atual = rows[0];
       if (!atual) return { ok: false, erro: "Este post não existe mais." };
       if (e.atualizadoEm && iso(atual.updated_at) !== e.atualizadoEm) {
         const quando = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(iso(atual.updated_at)!));
         return { ok: false, conflito: true, erro: `Este post foi alterado às ${quando} (robô, agenda ou outra aba). Copie o que escreveu e recarregue.` };
       }
+    }
+    if (atual?.sponsor_order_id != null && (acao === "publish" || acao === "schedule" || acao === "unpublish")) {
+      return { ok: false, erro: `Matéria patrocinada: quem publica e tira do ar é o pagamento (Publicidade → pedido #${atual.sponsor_order_id}).` };
     }
     const statusAtual = (atual?.status === "published" || atual?.status === "scheduled" ? atual.status : "draft") as "draft" | "scheduled" | "published";
     const publicadoAtual = atual ? (iso(atual.published_at) ?? null) : null;
@@ -202,6 +208,8 @@ export async function salvarPost(bruto: unknown, acao: SaveAction, agora = Date.
     }
     await conn.query("DELETE FROM post_categories WHERE post_id = ?", [id]);
     for (const c of catIds) await conn.query("INSERT INTO post_categories (post_id, category_id) VALUES (?, ?)", [id, c]);
+    // A matéria paga não perde a categoria "Publicidade" (o editor só lista as de notícia ou artigo).
+    if (atual?.sponsor_order_id != null) await conn.query("INSERT IGNORE INTO post_categories (post_id, category_id) SELECT ?, id FROM categories WHERE kind = 'publi'", [id]);
     await conn.query("DELETE FROM post_tags WHERE post_id = ?", [id]);
     for (const t of tagIds) await conn.query("INSERT INTO post_tags (post_id, tag_id) VALUES (?, ?)", [id, t]);
     const [novo] = await conn.query<(RowDataPacket & { updated_at: string })[]>("SELECT updated_at FROM posts WHERE id = ?", [id]);

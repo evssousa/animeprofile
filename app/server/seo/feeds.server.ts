@@ -94,7 +94,7 @@ export async function sitemapArticles() {
 export async function sitemapNews() {
   const rows = hasDatabase()
     ? await query<{ slug: string; title: string; published_at: string }>(
-        `SELECT p.slug, p.title, p.published_at FROM posts p WHERE ${VISIBLE} AND p.post_type = 'news'
+        `SELECT p.slug, p.title, p.published_at FROM posts p WHERE ${VISIBLE} AND p.sponsor_order_id IS NULL AND p.post_type = 'news'
          AND p.published_at > UTC_TIMESTAMP(3) - INTERVAL 48 HOUR ORDER BY p.published_at DESC LIMIT 1000`,
       )
     : [];

@@ -74,6 +74,7 @@ export type LinhaPost = {
   origem: OrigemPost;
   autor: string | null;
   categoria: string | null;
+  patrocinada: boolean;
 };
 
 export type ListaPosts = {
@@ -104,8 +105,8 @@ export async function listarPosts(f: FiltrosPosts): Promise<ListaPosts> {
   const total = Number(cont?.n ?? 0);
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const pagina = Math.min(f.pagina, paginas);
-  const rows = await query<{ id: string; slug: string; title: string; status: string; post_type: string; featured_image: string | null; published_at: string | null; created_at: string; views_count: number; classe: string; autor: string | null; categoria: string | null }>(
-    `SELECT p.id, p.slug, p.title, p.status, p.post_type, p.featured_image, p.published_at, p.created_at, p.views_count, ${CLASSE} AS classe, a.name AS autor,
+  const rows = await query<{ id: string; slug: string; title: string; status: string; post_type: string; featured_image: string | null; published_at: string | null; created_at: string; views_count: number; classe: string; autor: string | null; categoria: string | null; sponsor_order_id: number | null }>(
+    `SELECT p.id, p.slug, p.title, p.status, p.post_type, p.featured_image, p.published_at, p.created_at, p.views_count, p.sponsor_order_id, ${CLASSE} AS classe, a.name AS autor,
             (SELECT c.name FROM post_categories pc JOIN categories c ON c.id = pc.category_id WHERE pc.post_id = p.id ORDER BY c.name LIMIT 1) AS categoria
      FROM posts p LEFT JOIN post_authors a ON a.id = p.author_id WHERE ${w.sql} ORDER BY ${ORDEM_SQL[f.ordem]} LIMIT ? OFFSET ?`,
     [...w.params, POR_PAGINA, (pagina - 1) * POR_PAGINA],
@@ -134,6 +135,7 @@ export async function listarPosts(f: FiltrosPosts): Promise<ListaPosts> {
       origem: (ORIGENS as string[]).includes(r.classe) ? (r.classe as OrigemPost) : "painel",
       autor: r.autor,
       categoria: r.categoria,
+      patrocinada: r.sponsor_order_id != null,
     })),
   };
 }
@@ -143,7 +145,7 @@ export async function excluirRascunhos(ids: string[]): Promise<number> {
   const limpos = [...new Set(ids)].filter((id) => /^[a-zA-Z0-9-]{8,36}$/.test(id)).slice(0, 100);
   if (!limpos.length) return 0;
   const apagados = await tx(async (conn) => {
-    const [alvo] = await conn.query<(import("mysql2/promise").RowDataPacket & { id: string })[]>(`SELECT id FROM posts WHERE status = 'draft' AND id IN (${limpos.map(() => "?").join(",")})`, limpos);
+    const [alvo] = await conn.query<(import("mysql2/promise").RowDataPacket & { id: string })[]>(`SELECT id FROM posts WHERE status = 'draft' AND sponsor_order_id IS NULL AND id IN (${limpos.map(() => "?").join(",")})`, limpos);
     const validos = alvo.map((r) => r.id);
     if (!validos.length) return 0;
     const marcas = validos.map(() => "?").join(",");

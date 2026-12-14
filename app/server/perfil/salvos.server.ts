@@ -9,7 +9,7 @@ export type Salvo = { tipo: "materia" | "blog"; id: string; titulo: string; url:
 export async function listarSalvos(userId: string): Promise<Salvo[]> {
   const materias = await query<{ id: string; title: string; slug: string; post_type: string; featured_image: string | null; created_at: string }>(
     `SELECT p.id, p.title, p.slug, p.post_type, p.featured_image, b.created_at FROM post_bookmarks b JOIN posts p ON p.id = b.post_id
-      WHERE b.user_id = ? AND p.status = 'published' ORDER BY b.created_at DESC LIMIT 200`,
+      WHERE b.user_id = ? AND p.status = 'published' AND (p.sponsored_until IS NULL OR p.sponsored_until > UTC_TIMESTAMP(3)) ORDER BY b.created_at DESC LIMIT 200`,
     [userId],
   );
   const blog = await query<{ id: string; title: string; slug: string; cover_url: string | null; author: string; created_at: string }>(
@@ -30,7 +30,7 @@ export async function materiaSalva(userId: string, postId: string): Promise<bool
 
 /** Salva ou tira dos salvos uma notícia ou artigo publicado. Devolve o estado novo, ou null se a matéria não existe. */
 export async function alternarMateria(userId: string, postId: string, ligar: boolean): Promise<boolean | null> {
-  const [p] = await query<{ id: string }>("SELECT id FROM posts WHERE id = ? AND status = 'published'", [postId]);
+  const [p] = await query<{ id: string }>("SELECT id FROM posts WHERE id = ? AND status = 'published' AND (sponsored_until IS NULL OR sponsored_until > UTC_TIMESTAMP(3))", [postId]);
   if (!p) return null;
   if (ligar) {
     await exec("INSERT IGNORE INTO post_bookmarks (user_id, post_id) VALUES (?, ?)", [userId, postId]);

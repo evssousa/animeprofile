@@ -122,7 +122,7 @@ async function candidatosIdeias(): Promise<Partial<Record<FonteIdeia, CandidatoI
     ).catch(() => []),
     query<{ id: number; titulo: string; n: number }>(
       `SELECT p.anilist_id AS id, c.title AS titulo, COUNT(*) AS n FROM posts p JOIN anime_catalog c ON c.anilist_id = p.anilist_id AND c.is_adult = 0
-        WHERE p.status = 'published' AND p.published_at >= UTC_TIMESTAMP(3) - INTERVAL 7 DAY GROUP BY p.anilist_id, c.title ORDER BY n DESC LIMIT 20`,
+        WHERE p.status = 'published' AND p.sponsor_order_id IS NULL AND p.published_at >= UTC_TIMESTAMP(3) - INTERVAL 7 DAY GROUP BY p.anilist_id, c.title ORDER BY n DESC LIMIT 20`,
     ),
     query<{ id: number; titulo: string; pop: number }>("SELECT anilist_id AS id, title AS titulo, popularity AS pop FROM anime_catalog WHERE season = ? AND season_year = ? AND is_adult = 0 ORDER BY popularity DESC LIMIT 20", [season, year]),
     query<{ id: number; titulo: string; r: number }>("SELECT anilist_id AS id, title AS titulo, trending_rank AS r FROM anime_catalog WHERE trending_rank IS NOT NULL AND is_adult = 0 ORDER BY trending_rank LIMIT 20"),

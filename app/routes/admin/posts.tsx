@@ -58,6 +58,7 @@ function Linha({ p, marcado, onMarcar }: { p: LinhaPost; marcado: boolean; onMar
         <p className="line-clamp-2 text-[0.92rem] leading-snug font-semibold">{p.titulo}</p>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem] text-ink-soft">
           <Selo tom={p.status === "published" ? "ok" : p.status === "scheduled" ? "aviso" : "neutro"}>{p.status === "published" ? "Publicado" : p.status === "scheduled" ? "Agendado" : "Rascunho"}</Selo>
+          {p.patrocinada && <Selo tom="info">Publicidade</Selo>}
           <span>{p.tipo === "article" ? "Artigo" : "Notícia"}</span>
           {p.categoria && <span>· {p.categoria}</span>}
           <span>· {ORIGEM_ROTULO[p.origem]}</span>
