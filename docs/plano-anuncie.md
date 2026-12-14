@@ -782,6 +782,8 @@ Feita, com `tests/patrocinado-db.test.ts` (envio, publicação, vencimento, recu
 
 ### Fatia 7 — Mídia kit (nasce desligado)
 
+✅ Feita em 2026-12-14, no ar e desligada. As regras Sempre/Nunca agora ficam em `app/midia-kit/config.ts` e o `/anuncie` as importa de lá. O quadro "Plataformas" do respawnou saiu (não se aplica).
+
 37. Copiar `app/midia-kit/` (tabela), com `rede.ts` (`ESTE_SITE = "animeprofile"`, `patrocinado: true` no animeprofile),
     `config.ts` (textos da Tela 6; `ARQUIVO = "Anime Profile - Midia kit"`; `PARCERIAS_ATIVAS = false`), `dados.server.ts` (visitas de
     `visit_daily`/`visit_dims`, matérias por `post_type` sem patrocinadas, "Animes no catálogo", manuais) e `ui/` no tema.

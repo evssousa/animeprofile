@@ -1,5 +1,5 @@
 // Painel → Publicidade (docs/plano-anuncie.md, Tela 5): números, novo pedido, fila por situação, preços e modelos de
-// resposta, e a chave dos pedidos pelo site. O mídia kit (fatia 7) entra aqui quando existir.
+// resposta, a chave dos pedidos pelo site e o mídia kit (interruptor e números informados à mão).
 import { Form, Link, useNavigation, data } from "react-router";
 import type { Route } from "./+types/patrocinado";
 import { CAMPO } from "~/components/admin/campos";
@@ -7,6 +7,9 @@ import { Abas, Aviso, Botao, Cabecalho, Cartao, Numero, Selo, Tabela, Vazio } fr
 import { SeloPedido } from "~/components/patrocinado/SeloPedido";
 import { adminMeta } from "~/lib/admin-meta";
 import { SITE } from "~/lib/site";
+import { limparCacheKit } from "~/midia-kit/dados.server";
+import { definirKitAtivo, kitAtivo, lerManual, salvarManual } from "~/midia-kit/manual.server";
+import { estadoManual, todayInBrazil, type ManualKit } from "~/midia-kit/regras";
 import { autoatendimentoAberto, contadoresSite, contagemSiteHoje, definirSelfservice, selfserviceLigado } from "~/patrocinado/autoatendimento.server";
 import { avisarCliente } from "~/patrocinado/avisos.server";
 import { DURACOES, PACOTES, PACOTES_A_VENDA, ROTA_INICIO } from "~/patrocinado/config";
@@ -35,7 +38,7 @@ const ABAS: { id: string; rotulo: string; status: Status[] }[] = [
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const aba = ABAS.find((a) => a.id === new URL(request.url).searchParams.get("aba")) ?? ABAS[0];
-  const [pedidos, cont, mes, precos, ligado, aberto, hoje] = await Promise.all([
+  const [pedidos, cont, mes, precos, ligado, aberto, hoje, kit, manual] = await Promise.all([
     listarPedidos(aba.status, 100),
     contagens(),
     recebidoNoMes(),
@@ -43,6 +46,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     selfserviceLigado(),
     autoatendimentoAberto(),
     contagemSiteHoje().catch(() => ({ pedidos: 0, abertos: 0 })),
+    kitAtivo(),
+    lerManual(),
   ]);
   return {
     aba: aba.id,
@@ -51,8 +56,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     mp: mpConfigurado(),
     mail: mailConfigured(),
     precos,
+    kit: { ativo: kit, manual, hoje: todayInBrazil() },
     site: { ligado, aberto, pedidos: hoje.pedidos, abertos: hoje.abertos, barrados: contadoresSite().barrados },
-    modelos: modelosDeResposta(SITE.url, precos, aberto ? `${SITE.url}${ROTA_INICIO}` : undefined).map((m) => ({ ...m, html: modeloHtml(m.texto, SITE.url, SITE.email) })),
+    modelos: modelosDeResposta(SITE.url, precos, aberto ? `${SITE.url}${ROTA_INICIO}` : undefined, kit ? `${SITE.url}/midia-kit` : undefined).map((m) => ({ ...m, html: modeloHtml(m.texto, SITE.url, SITE.email) })),
     assinatura: assinaturaHtml(SITE.url, SITE.email),
     pedidos: pedidos.map((p) => ({
       id: p.id,
@@ -78,6 +84,25 @@ export async function action({ request }: Route.ActionArgs) {
     const ligar = f.get("ligado") === "1";
     await definirSelfservice(ligar);
     return { ok: ligar ? "Pedidos pelo site ligados." : "Pedidos pelo site desligados: a página mostra só o caminho por e-mail." };
+  }
+
+  if (intent === "kit-ativo") {
+    const ligar = f.get("ligar") === "1";
+    await definirKitAtivo(ligar);
+    return { ok: ligar ? "Mídia kit ligado: a página e o /anuncie já mostram." : "Mídia kit desligado: só você vê a página." };
+  }
+
+  if (intent === "midia-kit") {
+    const hoje = todayInBrazil();
+    const item = (k: string) => {
+      const v = str(`${k}_valor`);
+      const d = str(`${k}_data`);
+      const valor = v === "" ? null : Number(v.replace(/\D/g, ""));
+      return { valor: valor != null && Number.isFinite(valor) && valor >= 0 ? valor : null, data: /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= hoje ? d : null };
+    };
+    await salvarManual({ instagram: item("instagram"), indexadas: item("indexadas") });
+    limparCacheKit();
+    return { ok: "Números do mídia kit salvos." };
   }
 
   if (intent === "precos" || intent === "precos_padrao") {
@@ -138,7 +163,12 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
       <Cabecalho
         titulo="Publicidade"
         desc="Pedidos de matéria patrocinada: o cliente envia pelo link, você aprova, ele paga e a matéria entra e sai do ar sozinha."
-        acoes={<Botao href="/anuncie">Ver a página</Botao>}
+        acoes={
+          <div className="flex flex-wrap gap-2">
+            <Botao href="/anuncie">Ver a página</Botao>
+            {d.kit.ativo && <Botao href="/midia-kit">Mídia kit</Botao>}
+          </div>
+        }
       />
 
       {!d.mp && (
@@ -296,6 +326,43 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
             <CopiarFormatado html={d.assinatura} textoSimples={`Equipe ${SITE.name}\nanimeprofile.com.br · ${SITE.email}`} rotulo="Copiar assinatura" />
           </div>
         </details>
+      </Cartao>
+
+      <Cartao titulo="Mídia kit" dica="Página com números, público e preços (/midia-kit). Nasce desligada.">
+        <Form method="post" className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="intent" value="kit-ativo" />
+          <input type="hidden" name="ligar" value={d.kit.ativo ? "0" : "1"} />
+          <Selo tom={d.kit.ativo ? "ok" : "neutro"}>{d.kit.ativo ? "No ar" : "Desligado"}</Selo>
+          <Botao type="submit" variante={d.kit.ativo ? "secundario" : "primario"} ocupado={ocupado}>
+            {d.kit.ativo ? "Desligar" : "Ligar mídia kit"}
+          </Botao>
+          <Botao href="/midia-kit" variante="fantasma">
+            {d.kit.ativo ? "Abrir" : "Ver antes de ligar"}
+          </Botao>
+        </Form>
+        <Form key={JSON.stringify(d.kit.manual)} method="post" className="mt-4 grid gap-3 sm:grid-cols-2">
+          <input type="hidden" name="intent" value="midia-kit" />
+          {(
+            [
+              ["instagram", "Seguidores no Instagram"],
+              ["indexadas", "Páginas no Google (Search Console)"],
+            ] as [keyof ManualKit, string][]
+          ).map(([k, texto]) => (
+            <div key={k} className="contents">
+              <label className={rotulo}>
+                {texto}
+                <input name={`${k}_valor`} type="number" min={0} defaultValue={d.kit.manual[k].valor ?? ""} className={CAMPO} />
+              </label>
+              <label className={rotulo}>
+                {estadoManual(d.kit.manual[k], d.kit.hoje) === "vencido" ? "Contado em (vencido: atualize)" : "Contado em (vale 90 dias)"}
+                <input name={`${k}_data`} type="date" max={d.kit.hoje} defaultValue={d.kit.manual[k].data ?? d.kit.hoje} className={CAMPO} />
+              </label>
+            </div>
+          ))}
+          <Botao type="submit" ocupado={ocupado} className="sm:justify-self-start">
+            Salvar números
+          </Botao>
+        </Form>
       </Cartao>
     </div>
   );

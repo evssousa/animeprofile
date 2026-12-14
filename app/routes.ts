@@ -62,6 +62,8 @@ export default [
   route("anuncie", "routes/anuncie.tsx"),
   // Pedido pelo próprio site: nome + e-mail → link pessoal por e-mail (noindex, fora do sitemap).
   route("anuncie/pedir", "routes/patrocinado-inicio.tsx"),
+  // Mídia kit (nasce desligado no painel Publicidade; noindex, fora do sitemap).
+  route("midia-kit", "routes/midia-kit.tsx"),
   route("conteudo-patrocinado", "routes/conteudo-patrocinado.ts"),
   // Link pessoal do cliente de matéria patrocinada (noindex, fora do sitemap) e o aviso de pagamento dela.
   route("pedido-patrocinado/:token", "routes/patrocinado-pedido.tsx"),

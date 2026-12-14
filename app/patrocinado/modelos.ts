@@ -13,7 +13,7 @@ export interface Modelo {
 }
 
 /** `pedir` = endereço do pedido pelo site, quando ele está aberto; sem ele, o modelo pede para responder o e-mail. */
-export function modelosDeResposta(siteUrl: string, precos: TabelaPrecos, pedir?: string): Modelo[] {
+export function modelosDeResposta(siteUrl: string, precos: TabelaPrecos, pedir?: string, midiaKit?: string): Modelo[] {
   const comecar = pedir ? `peça o seu link pessoal com nome e e-mail: ${pedir}` : "responda este e-mail que mandamos o seu link pessoal";
   const aPartirDe = formatarReais(menorPreco(precos));
   const { pequena, maior } = precos.pacotes;
@@ -108,7 +108,7 @@ ${assinatura}`,
       assunto: `Publicidade no ${SITE_NOME}`,
       texto: `Olá, [nome]! Obrigado pelo contato.
 
-Hoje o formato aberto para contratação direta é a matéria patrocinada (preço de lançamento a partir de ${aPartirDe}, com selo "Publicidade", links patrocinados e revisão em até ${RESPOSTA_DIAS_UTEIS} dias úteis). Os formatos e as regras estão em ${siteUrl}/anuncie
+Hoje o formato aberto para contratação direta é a matéria patrocinada (preço de lançamento a partir de ${aPartirDe}, com selo "Publicidade", links patrocinados e revisão em até ${RESPOSTA_DIAS_UTEIS} dias úteis). Os formatos e as regras estão em ${siteUrl}/anuncie${midiaKit ? `\nOs números e o público estão no mídia kit: ${midiaKit}` : ""}
 
 ${assinatura}`,
     },

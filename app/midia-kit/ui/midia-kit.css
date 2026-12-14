@@ -1,0 +1,141 @@
+/* Mídia kit: versão de impressão A4 (o "Baixar PDF" usa a impressão do navegador). [SITE nas cores]
+   Papel branco, texto #1a1314, apoio #5f5354, bordas #e5dede; destaque de texto #a32b22; faixas cheias #c2352b. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 12mm 14mm;
+  }
+  /* Some tudo o que não é a folha (menu, topo, rodapé, barra do celular) e zera o layout dos ancestrais dela. */
+  body:has(.mk-page) *:not(:has(.mk-page)):not(.mk-page):not(.mk-page *) {
+    display: none !important;
+  }
+  body *:has(.mk-page) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+  }
+  html:has(.mk-page),
+  body:has(.mk-page) {
+    background: #fff !important;
+    color-scheme: light;
+  }
+  .mk-page {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .mk-page > div {
+    max-width: none !important;
+    gap: 0 !important;
+  }
+  .mk-sheet {
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #1a1314;
+    font-size: 10pt;
+    /* Encolhe a folha para fechar em 2 páginas A4: 1 a 3 na primeira, 4 a 7 na segunda. */
+    zoom: 0.68;
+  }
+  .mk-sheet .mk-card,
+  .mk-sheet #formatos .rounded-2xl {
+    padding: 8pt !important;
+    gap: 4pt !important;
+  }
+  .mk-sheet dl > div {
+    padding: 7pt !important;
+  }
+  .mk-sheet ul,
+  .mk-sheet ol {
+    gap: 2pt !important;
+  }
+  .mk-sheet > p {
+    padding: 8pt 0 0 !important;
+  }
+  .mk-sheet * {
+    color: #1a1314 !important;
+    border-color: #e5dede !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+  }
+  .mk-sheet .mk-acc {
+    color: #a32b22 !important;
+    -webkit-text-fill-color: #a32b22;
+  }
+  .mk-sheet .mk-apoio {
+    color: #5f5354 !important;
+  }
+  .mk-sheet .mk-cover {
+    padding: 0 0 10pt !important;
+    border-bottom: 4pt solid #c2352b !important;
+    gap: 8pt !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .mk-sheet .mk-cover h1 {
+    font-size: 30pt !important;
+  }
+  .mk-sheet .mk-sec {
+    padding: 10pt 0 !important;
+    gap: 8pt !important;
+  }
+  .mk-sheet .mk-sec h2 {
+    font-size: 15pt !important;
+  }
+  .mk-sheet dl dd {
+    font-size: 20pt !important;
+  }
+  /* A4 é estreito para o "sm:": garante 4 números por linha no papel. */
+  .mk-sheet dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  .mk-sheet .mk-contact,
+  .mk-sheet .mk-contact * {
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .mk-sheet .mk-contact {
+    background-color: #c2352b !important;
+    padding: 12pt !important;
+  }
+  .mk-sheet .mk-bar > *,
+  .mk-sheet [class*="mk-legenda-"] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .mk-sheet .mk-bar > :nth-child(1),
+  .mk-sheet .mk-legenda-1 {
+    background-color: #c2352b !important;
+  }
+  .mk-sheet .mk-bar > :nth-child(2),
+  .mk-sheet .mk-legenda-2 {
+    background-color: #5f5354 !important;
+  }
+  .mk-sheet .mk-bar > :nth-child(3),
+  .mk-sheet .mk-legenda-3 {
+    background-color: #e5dede !important;
+  }
+  #formatos {
+    break-before: page;
+  }
+  .mk-sec li,
+  .mk-sheet dl > div,
+  .mk-contact,
+  .mk-card {
+    break-inside: avoid;
+  }
+  .mk-sec h2,
+  .mk-sec h3 {
+    break-after: avoid;
+  }
+  .mk-sheet a {
+    text-decoration: none;
+  }
+}

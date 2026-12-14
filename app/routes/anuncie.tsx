@@ -1,14 +1,17 @@
 // Anuncie: venda da matéria patrocinada, preços, regras e termos do conteúdo pago (/conteudo-patrocinado redireciona
 // para cá). Plano: docs/plano-anuncie.md (Tela 1). Sem <AdSlot> nesta página.
+import { Download } from "lucide-react";
 import { Link } from "react-router";
 import type { Route } from "./+types/anuncie";
 import { PageHeader } from "~/components/PageHeader";
 import { PacotesPatrocinado } from "~/components/PacotesPatrocinado";
-import { BOTAO_MARCA, Cartao, Eyebrow, Pilula } from "~/components/base";
+import { BOTAO_MARCA, BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO, Cartao, Eyebrow, Pilula } from "~/components/base";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
-import { mailtoKit } from "~/midia-kit/regras";
+import { NUNCA, SEMPRE } from "~/midia-kit/config";
+import { kitAtivo } from "~/midia-kit/manual.server";
+import { mailtoKit, mesAnoBR, todayInBrazil } from "~/midia-kit/regras";
 import { autoatendimentoAberto } from "~/patrocinado/autoatendimento.server";
 import { FRASE_FATURA, PRECO_LANCAMENTO, RESPOSTA_DIAS_UTEIS } from "~/patrocinado/config";
 import { aPartirDe, formatarReais } from "~/patrocinado/precos";
@@ -17,7 +20,7 @@ import { hasDatabase } from "~/server/db.server";
 
 export const loader = async () => {
   const precos = await carregarPrecos();
-  return { precos, aPartir: aPartirDe(precos), aberto: hasDatabase() && (await autoatendimentoAberto()) };
+  return { precos, aPartir: aPartirDe(precos), aberto: hasDatabase() && (await autoatendimentoAberto()), kit: (await kitAtivo()) ? mesAnoBR(todayInBrazil()) : null };
 };
 
 export const meta = ({ loaderData }: Route.MetaArgs) =>
@@ -46,20 +49,6 @@ const PASSOS = [
   "Aprovada, você paga por Pix ou cartão e ela entra no ar",
 ];
 
-const SEMPRE = [
-  "Selo “Publicidade” no topo, nos cards e no fim do texto, com o nome de quem pagou",
-  "Links pagos marcados como patrocinados para o Google",
-  "Revisão da redação antes de publicar",
-  "Sai do site e do Google quando o prazo vence",
-];
-
-const NUNCA = [
-  "Nota, ranking, Top 10, quiz ou lugar em lista",
-  "Entrar na home, nas “mais lidas”, no RSS ou nas redes do site",
-  "Apostas, cripto ou NFT, remédios, conteúdo +18, bebida, vape ou tabaco",
-  "Pirataria de anime ou mangá",
-];
-
 const Regras = ({ titulo, itens, marca, cor }: { titulo: string; itens: string[]; marca: string; cor: string }) => (
   <Cartao className="flex flex-col gap-3">
     <h3 className={`font-display text-lg font-bold ${cor}`}>{titulo}</h3>
@@ -77,7 +66,7 @@ const Regras = ({ titulo, itens, marca, cor }: { titulo: string; itens: string[]
 );
 
 export default function Anuncie({ loaderData }: Route.ComponentProps) {
-  const { precos, aPartir, aberto } = loaderData;
+  const { precos, aPartir, aberto, kit } = loaderData;
   // Com o pedido pelo site aberto, os botões levam para o formulário; senão, para o e-mail.
   const pedir = aberto ? "/anuncie/pedir" : porEmail;
   return (
@@ -132,6 +121,29 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
             <Regras titulo="Sempre" itens={SEMPRE} marca="✓" cor="text-ok" />
             <Regras titulo="Nunca" itens={NUNCA} marca="✕" cor="text-brand dark:text-glow" />
           </section>
+
+          {kit && (
+            <section id="midia-kit" aria-labelledby="midia-kit-t">
+              <Cartao className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-center">
+                <div className="flex flex-col gap-2">
+                  <Eyebrow>Mídia kit · {kit}</Eyebrow>
+                  <h2 id="midia-kit-t" className="font-display text-xl font-bold md:text-2xl">
+                    Números, público e preços numa página
+                  </h2>
+                  <p className="text-[0.95rem] text-ink-soft">Visitas com fonte e data, editorias, pacotes e regras, para ler aqui ou guardar em PDF.</p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Link to="/midia-kit" className={BOTAO_MARCA_QUADRADO}>
+                    Ver mídia kit
+                  </Link>
+                  <a href="/midia-kit?pdf=1" className={BOTAO_SECUNDARIO}>
+                    <Download className="size-4" aria-hidden />
+                    Baixar PDF
+                  </a>
+                </div>
+              </Cartao>
+            </section>
+          )}
 
           <aside id="banners" className="flex flex-col gap-2 rounded-2xl border border-dashed border-line p-5">
             <Eyebrow>Banners · Google AdSense</Eyebrow>
