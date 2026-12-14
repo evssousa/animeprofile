@@ -751,6 +751,8 @@ Feita, com `tests/patrocinado-db.test.ts` (envio, publicação, vencimento, recu
 
 ### Fatia 5 — Painel
 
+✅ Feita em 2026-12-14. Sem o quadro de extras (o site não vende extras; ficam desligados como estão no banco) e sem os quadros das fatias 6 e 7. Os modelos de resposta não citam `/anuncie/pedir` (fatia 6): pedem para a pessoa responder o e-mail.
+
 29. `app/lib/admin-nav.ts`: item "Publicidade" (Tela 5), ícone `Megaphone`. `tests/admin-nav.test.ts`: lista de prontos com
     "Publicidade" depois de "Receita", total 25, Economia com o item novo.
 30. Criar `routes/admin/patrocinado.tsx`, `routes/admin/patrocinado-pedido.tsx` e `routes/admin/patrocinado-arquivo.ts`, registrar

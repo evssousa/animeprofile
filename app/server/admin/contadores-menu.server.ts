@@ -33,6 +33,9 @@ export async function contadoresBarraPainel(papeis: readonly string[]): Promise<
       contar("SELECT COUNT(*) AS n FROM email_log WHERE status = 'falhou' AND created_at > UTC_TIMESTAMP(3) - INTERVAL 24 HOUR"),
       contar("SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE target_type = 'post_comment' AND status = 'aberta'"),
     ]);
+    // Matérias patrocinadas: o que espera o dono (envio para analisar e pedido do site já confirmado).
+    const pedidos = await contar("SELECT COUNT(*) AS n FROM sponsored_orders WHERE status = 'em_analise' OR (origin = 'site' AND email_confirmed_at IS NOT NULL AND status = 'aguardando_envio')");
+    if (pedidos > 0) valor["/admin/patrocinado"] = { tipo: "acao", n: pedidos, texto: `${pedidos} pedidos para analisar` };
     if (comentarios > 0) valor["/admin/comentarios"] = { tipo: "acao", n: comentarios, texto: `${comentarios} denunciados` };
     if (fontes > 0) valor["/admin/ai-news"] = { tipo: "alerta", texto: `${fontes} fontes com falha` };
     else if (rascunhos > 0) valor["/admin/ai-news"] = { tipo: "neutro", n: rascunhos, texto: `${rascunhos} rascunhos para revisar` };

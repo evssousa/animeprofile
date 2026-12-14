@@ -17,6 +17,7 @@ import {
   Frame,
   LayoutDashboard,
   Mail,
+  Megaphone,
   MessageSquareText,
   Newspaper,
   PenLine,
@@ -74,6 +75,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: "Molduras", href: "/admin/molduras", icon: Frame, desc: "Catálogo de molduras, encaixe e preços.", papeis: ADMIN, pronto: true },
       { label: "Emblemas", href: "/admin/emblemas", icon: Award, desc: "Emblemas personalizados e de nick.", papeis: ADMIN, pronto: true },
       { label: "Receita", href: "/admin/finances", icon: DollarSign, desc: "Moedas que entram e saem e as vendas antigas.", papeis: ADMIN, pronto: true },
+      { label: "Publicidade", href: "/admin/patrocinado", icon: Megaphone, desc: "Matérias patrocinadas: pedidos, aprovação, pagamento e preços.", papeis: ADMIN, pronto: true },
     ],
   },
   {
