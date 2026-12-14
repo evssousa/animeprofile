@@ -1,6 +1,7 @@
 # E-mail de reabertura aos cadastrados (fatia 11)
 
-**Status:** rascunho de 2026-12-13, aguardando o dono aprovar. Nada foi enviado.
+**Status:** texto aprovado pelo dono em 2026-12-13; envio pronto no código, ainda não começado. O texto que sai está em
+`app/server/auth/aviso-contas.server.ts` (mudou aqui, mude lá).
 
 ## Texto
 
@@ -38,11 +39,13 @@ Equipe Anime Profile
 
 *Você está recebendo este e-mail porque tem uma conta no Anime Profile. Não quer receber avisos como este? [Cancelar e-mails]({link_de_descadastro}). Para excluir a conta, entre e vá em Configurações → Privacidade.*
 
-## Antes de enviar
+## Como enviar
 
-1. O dono aprova o texto.
-2. Criar a tarefa `aviso-contas` (lotes de 20 a cada 10 min, sem repetir, só e-mail confirmado ou com Google, com descadastro):
-   [plano](plano-fechar-menus-e-abrir-usuarios.md), fatia 11.
-3. Conferir o limite diário de envio do Zoho (171 e-mails, mais os links de senha que as pessoas vão pedir).
-4. Testar o envio e o "Criar ou redefinir" com uma conta de teste.
-5. Pôr o login em "Todos" em `/admin/users`: sem isso o link de senha não é enviado.
+1. Em `/admin/users`, pôr o login em **"Todos"**.
+2. Conferir o limite diário de envio no Zoho (171 e-mails, mais os links de senha que as pessoas vão pedir).
+3. Em `/admin/emails`, **"Enviar teste para mim"** e conferir como chegou (inclusive o spam).
+4. Ainda em `/admin/emails`, **"Começar envio"**.
+
+A tarefa `aviso-contas` manda 20 a cada 10 minutos, só para conta ativa com e-mail confirmado ou do Google, sem pedido de exclusão
+nem descadastro, uma vez por pessoa. Três falhas seguidas pausam o envio e o motivo aparece na tela; cada endereço é tentado até 3
+vezes. Quando não falta ninguém, ela se desliga.

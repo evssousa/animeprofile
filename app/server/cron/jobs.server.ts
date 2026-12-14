@@ -13,6 +13,7 @@ import { gravarRetrato, ultimaSemanaCompleta } from "../admin/metricas.server";
 import { publicarAgendados } from "../admin/posts-edit.server";
 import { diaBrasilia } from "~/visitas/core/dia";
 import { anonimizarVencidas } from "../perfil/privacidade.server";
+import { enviarLoteAviso } from "../auth/aviso-contas.server";
 import { avisarSequenciasEmRisco } from "../mundo/marcos.server";
 import { enviarResumoSemanal, enviarRiscoPorEmail } from "../social/email-social.server";
 
@@ -59,6 +60,13 @@ export const JOBS: Job[] = [
     schedule: "15 5 * * *",
     leaseMinutes: 10,
     run: () => anonimizarVencidas(20),
+  },
+  {
+    // Aviso de reabertura aos cadastrados: 20 por vez. Só anda depois do botão em /admin/emails e com o login em "Todos".
+    name: "aviso-contas",
+    schedule: "*/10 * * * *",
+    leaseMinutes: 9,
+    run: () => enviarLoteAviso(),
   },
   {
     // Robô de notícias. Minuto 20: não cruza com animes-anilist (:10) nem videos-materias (:40). Com modo "desligado" não faz nada.
