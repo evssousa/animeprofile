@@ -25,7 +25,7 @@ export default function Categorias({ loaderData: d }: Route.ComponentProps) {
       <Cartao titulo="Categorias">
         <Tabela
           colunas={[{ rotulo: "Nome" }, { rotulo: "Tipo" }, { rotulo: "Matérias", alinhar: "dir" }]}
-          linhas={d.categorias.map((c) => [<Link key={c.slug} to={`/categoria/${c.slug}`} className="font-semibold underline">{c.name}</Link>, c.kind === "news" ? "Notícias" : "Artigos", Number(c.n)])}
+          linhas={d.categorias.map((c) => [<Link key={c.slug} to={`/categoria/${c.slug}`} className="font-semibold underline">{c.name}</Link>, c.kind === "news" ? "Notícias" : c.kind === "publi" ? "Publicidade" : "Artigos", Number(c.n)])}
           vazio={<Vazio titulo="Nenhuma categoria" />}
         />
       </Cartao>

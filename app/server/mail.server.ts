@@ -8,7 +8,7 @@ export function mailConfigured() {
 }
 
 type Mail = { replyTo?: string; subject: string; text: string };
-export type MailPara = { to: string; subject: string; text: string; html?: string; headers?: Record<string, string> };
+export type MailPara = { to: string; replyTo?: string; subject: string; text: string; html?: string; headers?: Record<string, string> };
 
 function transporte() {
   const port = Number(process.env.SMTP_PORT) || 465;
@@ -24,10 +24,10 @@ function transporte() {
 }
 
 /** Envia um e-mail a uma pessoa (o site é o remetente). Nunca lança: devolve o motivo da falha em `erro`. */
-export async function sendMail({ to, subject, text, html, headers }: MailPara): Promise<{ ok: boolean; erro?: string }> {
+export async function sendMail({ to, replyTo, subject, text, html, headers }: MailPara): Promise<{ ok: boolean; erro?: string }> {
   if (!mailConfigured()) return { ok: false, erro: "SMTP não configurado" };
   try {
-    await transporte().sendMail({ from: process.env.MAIL_FROM || `${SITE.name} <${process.env.SMTP_USER}>`, to, subject, text, html, headers });
+    await transporte().sendMail({ from: process.env.MAIL_FROM || `${SITE.name} <${process.env.SMTP_USER}>`, to, replyTo, subject, text, html, headers });
     return { ok: true };
   } catch (err) {
     console.error("[mail] não enviou:", (err as Error).message);

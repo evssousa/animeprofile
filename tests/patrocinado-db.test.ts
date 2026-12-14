@@ -1,0 +1,116 @@
+// Matéria patrocinada com banco: envio do cliente vira rascunho, pagamento publica (imagens vão para o /media) e o
+// vencimento arquiva. Não chama o Mercado Pago nem envia e-mail.
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createDB } from "mysql-memory-server";
+import sharp from "sharp";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { migrate } from "../db/migrate.mjs";
+import { blocosParaHtml } from "~/patrocinado/blocos";
+import { criarPedido, decidir, pedidoPorId, salvarEnvio, type Envio } from "~/patrocinado/pedidos.server";
+import { carregarPrecos } from "~/patrocinado/precos.server";
+import { marcarPago, retirar } from "~/patrocinado/publicar.server";
+import { createPool, exec, query, setPool } from "~/server/db.server";
+
+let server: Awaited<ReturnType<typeof createDB>>;
+let media: string;
+const mediaAntes = process.env.MEDIA_DIR;
+
+beforeAll(async () => {
+  server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
+  const config = { host: "127.0.0.1", port: server.port, user: server.username, database: server.dbName, charset: "utf8mb4", timezone: "Z" };
+  await migrate(config, () => {});
+  setPool(createPool({ ...config, connectionLimit: 4 }));
+  media = await mkdtemp(join(tmpdir(), "patrocinado-"));
+  Object.assign(process.env, { DB_NAME: server.dbName, DB_USER: server.username, MEDIA_DIR: media });
+});
+
+afterAll(async () => {
+  setPool(undefined);
+  await server?.stop();
+  if (mediaAntes === undefined) delete process.env.MEDIA_DIR;
+  else process.env.MEDIA_DIR = mediaAntes;
+  await rm(media, { recursive: true, force: true });
+});
+
+const envio = (arquivo: string): Envio => ({
+  advertiser: "Loja Teste",
+  contactEmail: "cliente@exemplo.com",
+  pacote: "pequena",
+  duracao: "6m",
+  secao: "noticias",
+  publishAt: null,
+  titulo: "Loja Teste abre pré-venda de mangá",
+  texto: `## Novidade\n\n${"A loja abre a pré-venda de um mangá inédito para colecionadores. ".repeat(20)}`,
+  links: [{ url: "https://exemplo.com/pre-venda", label: "pré-venda" }],
+  game: null,
+  videoUrl: null,
+  extras: [],
+  imagens: [{ file: arquivo, w: 800, h: 450, credit: "Divulgação" }],
+  rightsOk: true,
+});
+
+describe("texto do cliente em HTML", () => {
+  it("escapa o que veio do cliente e aplica só a formatação prevista", () => {
+    const html = blocosParaHtml([{ type: "p", text: '<script>x</script> **forte** *leve* [ir](https://a.com/x*y)' }]);
+    expect(html).toBe('<p>&lt;script&gt;x&lt;/script&gt; <strong>forte</strong> <em>leve</em> <a href="https://a.com/x*y">ir</a></p>');
+  });
+});
+
+describe("pedido patrocinado com banco", () => {
+  it("a migration cria a categoria e os preços do animeprofile", async () => {
+    // Tipo próprio: o robô de notícias só escolhe categorias 'news'.
+    expect(await query("SELECT kind FROM categories WHERE slug = 'publicidade'")).toEqual([{ kind: "publi" }]);
+    const precos = await carregarPrecos();
+    expect(precos.pacotes.pequena).toBe(1990);
+    expect(Object.values(precos.extrasAtivos)).not.toContain(true);
+  });
+
+  it("do envio ao vencimento", async () => {
+    const { id } = await criarPedido({ contactEmail: "cliente@exemplo.com" });
+    const arquivo = "abc123.webp";
+    await mkdir(join(media, "_pedidos", String(id)), { recursive: true });
+    await writeFile(join(media, "_pedidos", String(id), arquivo), await sharp({ create: { width: 800, height: 450, channels: 3, background: "#c2352b" } }).webp().toBuffer());
+
+    expect(await salvarEnvio((await pedidoPorId(id))!, envio(arquivo))).toBe(true);
+    const enviado = (await pedidoPorId(id))!;
+    expect(enviado.postId).toMatch(/^[0-9a-f-]{36}$/);
+    const [rascunho] = await query<{ status: string; post_type: string; origin: string; content_html: string; categorias: number }>(
+      `SELECT status, post_type, origin, content_html,
+         (SELECT COUNT(*) FROM post_categories pc JOIN categories c ON c.id = pc.category_id WHERE pc.post_id = posts.id AND c.slug = 'publicidade') AS categorias
+       FROM posts WHERE id = ?`,
+      [enviado.postId],
+    );
+    expect(rascunho).toMatchObject({ status: "draft", post_type: "news", origin: "publi" });
+    expect(Number(rascunho.categorias)).toBe(1);
+    expect(rascunho.content_html).toContain("publicidade de Loja Teste");
+
+    await exec("UPDATE sponsored_orders SET status = 'aguardando_pagamento', price_cents = 1990 WHERE id = ?", [id]);
+    expect(await marcarPago((await pedidoPorId(id))!, { id: "ORD1" } as never, 1990)).toBe("publicado");
+    const [post] = await query<{ status: string; content_html: string; featured_image: string; image_width: number; sponsored_until: string | null }>(
+      "SELECT status, content_html, featured_image, image_width, sponsored_until FROM posts WHERE id = ?",
+      [enviado.postId],
+    );
+    expect(post.status).toBe("published");
+    expect(post.featured_image).toMatch(/^\/media\/patrocinado\/[0-9a-f]{24}\.webp$/);
+    expect(post.content_html).not.toContain("/admin/patrocinado/arquivo"); // a 1ª imagem é só a capa
+    expect(Number(post.image_width)).toBe(800);
+    expect(post.sponsored_until).not.toBeNull();
+    expect((await pedidoPorId(id))!.status).toBe("no_ar");
+
+    await retirar(id, "vencido");
+    const [arquivado] = await query<{ status: string }>("SELECT status FROM posts WHERE id = ?", [enviado.postId]);
+    expect(arquivado.status).toBe("archived");
+    expect((await pedidoPorId(id))!.status).toBe("encerrado");
+  });
+
+  it("pedido recusado apaga o rascunho e a categoria dele", async () => {
+    const { id } = await criarPedido({ contactEmail: "outro@exemplo.com" });
+    await salvarEnvio((await pedidoPorId(id))!, { ...envio("x.webp"), titulo: "Outro anúncio para recusar", imagens: [] });
+    const { postId } = (await pedidoPorId(id))!;
+    expect(await decidir(id, "recusar", { motivos: ["fora"], nota: "", valorCentavos: null })).toBeNull();
+    expect(await query("SELECT 1 FROM posts WHERE id = ?", [postId])).toHaveLength(0);
+    expect(await query("SELECT 1 FROM post_categories WHERE post_id = ?", [postId])).toHaveLength(0);
+  });
+});

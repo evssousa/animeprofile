@@ -205,7 +205,7 @@ export async function listCategories(kind?: PostType) {
   return query<{ name: string; slug: string; kind: string; total: number }>(
     `SELECT c.name, c.slug, c.kind, COUNT(p.id) AS total FROM categories c
      JOIN post_categories pc ON pc.category_id = c.id JOIN posts p ON p.id = pc.post_id AND ${VISIBLE}
-     ${kind ? "WHERE c.kind = ?" : ""} GROUP BY c.id ORDER BY total DESC`,
+     ${kind ? "WHERE c.kind = ?" : "WHERE c.kind <> 'publi'"} GROUP BY c.id ORDER BY total DESC`,
     kind ? [kind] : [],
   );
 }

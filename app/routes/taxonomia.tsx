@@ -22,7 +22,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     const c = await getCategory(slug);
     if (!c) throw data(null, { status: 404 });
     filter = { categoryId: c.id };
-    head = { label: c.kind === "article" ? "Artigos" : "Notícias", title: c.name, intro: c.description ?? undefined };
+    head = { label: c.kind === "publi" ? "Conteúdo pago" : c.kind === "article" ? "Artigos" : "Notícias", title: c.name, intro: c.description ?? undefined };
   } else if (kind === "tag") {
     const t = await getTag(slug);
     if (!t) throw data(null, { status: 404 });

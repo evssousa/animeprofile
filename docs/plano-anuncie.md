@@ -33,7 +33,7 @@ Marcadores: **[NÚCLEO]** = copiar do respawnou sem mexer (só os caminhos de im
   site antigo) só gravam o aviso em `inbox` (`saveInbox`). **Não mexer neles.** `docs/arquitetura.md` reserva
   `MERCADO_PAGO_ACCESS_TOKEN`/`MERCADO_PAGO_WEBHOOK_SECRET` para Rubis/Premium (etapa 3, ainda 💤).
 - AdSense ligado (`app/lib/ads.ts`): cada página põe os próprios `<AdSlot>`; na matéria, `textoComAnuncios` põe o do meio do texto.
-- Próxima migration: **060** (a última é `059_nakamas_perfil.sql`). Banco: **MariaDB 11.8** (aceita `ADD COLUMN IF NOT EXISTS`;
+- Próxima migration: **060** (a última é `059_nakamas_perfil.sql`). Banco: **MariaDB 11.8** (os testes rodam em **MySQL 8.4**, sem `ADD COLUMN IF NOT EXISTS`;
   nada de `CAST(? AS JSON)`). As migrations do animeprofile **não** gravam `schema_migrations` (o runner grava).
 
 **Diferenças do animeprofile que mudam a instalação** (por isso não dá para copiar tudo às cegas):
@@ -496,11 +496,11 @@ Desligado: `/midia-kit` → 302 para `/anuncie` (admin logado vê com aviso, sem
 SET NAMES utf8mb4;
 
 ALTER TABLE posts
-  ADD COLUMN IF NOT EXISTS sponsor_order_id INT UNSIGNED NULL AFTER origin,
-  ADD COLUMN IF NOT EXISTS sponsor_name     VARCHAR(120) NULL AFTER sponsor_order_id,   -- "Publicidade · <nome>"
-  ADD COLUMN IF NOT EXISTS sponsored_until  DATETIME     NULL AFTER sponsor_name,       -- UTC; NULL = permanente
-  ADD COLUMN IF NOT EXISTS sponsor_meta     JSON         NULL AFTER sponsored_until,    -- botão de ação / ficha (extras, depois)
-  ADD KEY IF NOT EXISTS ix_posts_sponsor (sponsor_order_id);
+  ADD COLUMN sponsor_order_id INT UNSIGNED NULL AFTER origin,
+  ADD COLUMN sponsor_name     VARCHAR(120) NULL AFTER sponsor_order_id,   -- "Publicidade · <nome>"
+  ADD COLUMN sponsored_until  DATETIME     NULL AFTER sponsor_name,       -- UTC; NULL = permanente
+  ADD COLUMN sponsor_meta     JSON         NULL AFTER sponsored_until,    -- botão de ação / ficha (extras, depois)
+  ADD KEY ix_posts_sponsor (sponsor_order_id);
 
 CREATE TABLE IF NOT EXISTS sponsored_orders (
   id                 INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -512,7 +512,7 @@ CREATE TABLE IF NOT EXISTS sponsored_orders (
   contact_email      VARCHAR(190) NOT NULL,
   email_confirmed_at DATETIME     NULL,
   ip_hash            CHAR(64)     NULL,
-  lead               JSON         NULL,
+  `lead`             JSON         NULL,
   admin_note         VARCHAR(1000) NULL,
   advertiser         VARCHAR(120) NULL,
   package            ENUM('pequena','maior','vitrine') NULL,
@@ -605,7 +605,7 @@ CREATE TABLE IF NOT EXISTS sponsored_boosts (
 
 -- Categoria das patrocinadas (/categoria/publicidade). UUID fixo para o código achar pelo slug.
 INSERT IGNORE INTO categories (id, name, slug, kind, description)
-VALUES ('5e0a1d2c-7b3f-4c60-9a1e-0d6f2b8c4e60', 'Publicidade', 'publicidade', 'news',
+VALUES ('5e0a1d2c-7b3f-4c60-9a1e-0d6f2b8c4e60', 'Publicidade', 'publicidade', 'publi',
         'Conteúdo pago por parceiros, sempre marcado como publicidade e revisado pela redação.');
 
 -- Preços recomendados (docs/plano-anuncie.md, D9) e extras desligados; pedido pelo site ligado; mídia kit desligado.
@@ -660,7 +660,9 @@ Modelo de resposta para o dono usar a partir da fatia 1 (também vai para `model
 > aceitamos estão aqui: https://animeprofile.com.br/anuncie. Se quiser seguir, responda com o que quer divulgar e o pacote, que eu
 > mando um link pessoal para você enviar o texto e as imagens. Você só paga depois da aprovação. Abraço, Equipe Anime Profile.
 
-### Fatia 2 — Banco e núcleo (sem tela nova)
+### Fatia 2 — Banco e núcleo (sem tela nova) ✅ 2026-12-14
+
+Feita, com `tests/patrocinado-db.test.ts` (envio, publicação, vencimento, recusa). Na migration: `ADD COLUMN` simples e `` `lead` `` entre crases (MySQL 8 dos testes).
 
 9. Criar `app/patrocinado/site.server.ts` [SITE] exportando:
    - `mailConfigured` (reexporta de `~/server/mail.server`);

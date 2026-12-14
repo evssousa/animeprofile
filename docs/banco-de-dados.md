@@ -139,3 +139,10 @@ ver [plano-painel-visitas.md](plano-painel-visitas.md). O sal diário fica em `s
 - Baú: chaves `social.bau_ap` e `social.bau_amigos`; extrato com fonte `laco_bau` (soma no teto social).
 - `world_items.weekly_only` e chave `quarto.vitrine_qtd`.
 - `profiles.pinned_bonds`: JSON em texto com até 3 ids.
+
+## Anuncie e matérias patrocinadas (migration 060)
+
+- `posts`: `sponsor_order_id`, `sponsor_name` (selo "Publicidade · nome"), `sponsored_until` (UTC; vazio = permanente), `sponsor_meta`. `origin = 'publi'`.
+- `sponsored_orders` (pedido do cliente; `post_id` é o UUID da matéria), `sponsored_events` (histórico), `sponsored_payments` (pagamento inicial, prorrogação, extra), `sponsored_boosts` (extras agendados, desligados).
+- Categoria `publicidade` (`kind = 'publi'`, fora do robô e das listas de notícias) e chaves em `system_config`: `sponsored_prices`, `sponsored_selfservice`, `media_kit_ativo`.
+- Código em `app/patrocinado/`; ver [plano-anuncie.md](plano-anuncie.md). `lead` é palavra reservada no MySQL 8 (testes): sempre entre crases.
