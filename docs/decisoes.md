@@ -7,7 +7,7 @@ Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 se apaga (só sai da Loja); imagem de cosmético é gravada como veio (PNG/WebP/GIF, sem converter, para não perder transparência e animação). **Receita
 não finge venda:** sem pagamento integrado não há receita em reais desde 15/11; a tela mostra o fluxo real de AP/Rubis (`wallet_ledger`) e, à parte,
 o histórico em R$ do site antigo. Emblema não dá papel no site novo (papéis só em Usuários). Por quê: fechar os 3 últimos itens "em construção" com o
-que o banco já tem, sem número enganoso.
+que o banco já tem, sem número enganoso. Compras com `environment` de teste (`sandbox`/`test`) ficam fora das somas em R$, como no painel antigo.
 
 ## 2026-12-13 — E-mail de reabertura com layout do site (plano)
 O dono achou o teste "muito simples". Layout novo em [plano-email-reabertura-design.md](plano-email-reabertura-design.md): faixa escura
