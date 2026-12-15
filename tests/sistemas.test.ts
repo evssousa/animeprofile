@@ -17,10 +17,10 @@ import {
 } from "~/lib/sistemas";
 
 describe("catálogo", () => {
-  it("37 sistemas (18 do site + 19 de personalização) com ids únicos, na ordem de SISTEMA_IDS", () => {
-    expect(SISTEMAS).toHaveLength(37);
+  it("38 sistemas (19 do site + 19 de personalização) com ids únicos, na ordem de SISTEMA_IDS", () => {
+    expect(SISTEMAS).toHaveLength(38);
     expect(SISTEMAS.map((s) => s.id)).toEqual([...SISTEMA_IDS]);
-    expect(new Set(SISTEMAS.map((s) => s.id)).size).toBe(37);
+    expect(new Set(SISTEMAS.map((s) => s.id)).size).toBe(38);
   });
 
   it("personalização: todo `p-*` tem recurso igual ao id, os novos exigem a Loja, sem rotas; só molduras, cores e emblemas nascem ligados", () => {
@@ -52,6 +52,7 @@ describe("catálogo", () => {
       ["/", null], ["/noticias", null], ["/quarto/avatar", "quarto"], ["/api/eu/colecao", "figurinhas"], ["/api/eu", null],
       ["/api/salvar", "salvos"], ["/api/blog/leitor", "blog"], ["/check-in/", "checkin"], ["/configuracoes?aba=privacidade", null],
       ["/api/public/payments/webhook", null], ["/loja", "loja"], ["/loja/x", "loja"], ["/pagamentos", "premium"], ["/rubi", "premium"], ["/notificacoes", null], ["/api/comentarios", "comentarios"], ["/noticias/x", null],
+      ["/anuncie/pedir", "anuncie"], ["/midia-kit", "anuncie"], ["/pedido-patrocinado/abc", null], ["/api/patrocinado/mp", null],
     ];
     for (const [p, id] of casos) expect([p, sistemaDaRota(p)]).toEqual([p, id]);
   });

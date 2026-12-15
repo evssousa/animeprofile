@@ -68,7 +68,7 @@ export function Footer() {
         {publico(FOOTER_LINKS, sistema).map((g) => (
           <Column key={g.label} title={g.label} links={g.items} />
         ))}
-        <Column title="Anime Profile" links={INSTITUTIONAL} />
+        <Column title="Anime Profile" links={INSTITUTIONAL.filter((i) => sistema(i.sistema).visivel && !sistema(i.sistema).previa)} />
         <Column title="Políticas" links={LEGAL_LINKS} />
       </div>
       <div className="border-t border-line">

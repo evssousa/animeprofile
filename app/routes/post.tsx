@@ -1,5 +1,6 @@
 // Página da matéria: /noticias/<slug> e /artigos/<slug>, os mesmos endereços do site antigo.
 // Se o tipo do endereço não bater (artigo aberto em /noticias), redireciona para o certo.
+import { useSistemas } from "~/components/layout/UserMenu";
 import { MobileRow, MobileRowItem } from "~/components/MobileRow";
 import { useCronometroMissao } from "~/lib/missoes/use-cronometro-missao";
 import { medir } from "~/analytics/gtag";
@@ -125,6 +126,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 
 export default function Post({ loaderData }: Route.ComponentProps) {
   const { post, related, video, sidebar, comments, animeCard } = loaderData;
+  const anuncie = useSistemas()("anuncie").visivel;
   const section = post.type === "news" ? { label: "Notícias", to: "/noticias?tipo=noticias" } : { label: "Artigos", to: "/artigos" };
   useCronometroMissao("ler_materia", post.id, !post.patrocinio); // Missões: só no navegador de quem está logado
   return (
@@ -143,9 +145,11 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             <span className="text-ink">
               Conteúdo pago por <strong>{post.patrocinio.nome}</strong>
             </span>
-            <Link to="/anuncie#como-funciona" className="ml-auto inline-flex min-h-11 items-center font-semibold text-link hover:underline">
-              Como funciona
-            </Link>
+            {anuncie && (
+              <Link to="/anuncie#como-funciona" className="ml-auto inline-flex min-h-11 items-center font-semibold text-link hover:underline">
+                Como funciona
+              </Link>
+            )}
           </div>
         )}
         <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">

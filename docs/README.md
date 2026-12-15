@@ -173,6 +173,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Interruptor "Anuncie" (2026-12-14, migration 061):** em `/admin/sistemas`, grupo Publicidade, ligado. Desligar esconde `/anuncie`, `/anuncie/pedir`, `/midia-kit`, o link do rodapé, do Contato e da matéria patrocinada; pedidos abertos, pagamento e matérias publicadas continuam. Atenção: com ele desligado, o link das regras no link do cliente dá 404.
 - **Anuncie e matérias patrocinadas (plano de 2026-12-14, [plano-anuncie.md](plano-anuncie.md)):** fatias 1 a 7 feitas em 2026-12-14; falta a **fatia 8** (teste real de R$ 1), que depende do dono. Para aprovar e cobrar falta a aplicação no Mercado Pago. Vale o que está nas "Perguntas em aberto" do plano (recomendadas) até o dono dizer outra coisa.
 - **Painel Molduras, Emblemas e Receita: concluído em 2026-12-13** ([plano](plano-painel-molduras-emblemas-receita.md), fatias 1 a 7, sem migration). Não há mais item "em construção" no `/admin`. Falta só o dono conferir no navegador (ver "Pendências suas").
 - **Amizades e retorno, fatia 1 feita (2026-12-12):** sequências de 3, 7, 14 e 30 dias pagam 5, 15, 25 e 50 AP aos dois (uma vez na vida por dupla), aviso das 19h no sino, estrelas a cada 30 dias, teto social de 150 AP/semana, só contas com 3 dias e nível 3 geram AP; nível "Amigos" virou **Parceiros**. Migration 054. 

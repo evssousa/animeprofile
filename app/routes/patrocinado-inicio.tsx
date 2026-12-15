@@ -14,6 +14,7 @@ import { RESPOSTA_DIAS_UTEIS, SITE_NOME } from "~/patrocinado/config";
 import { aPartirDe, formatarReais } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { hasDatabase } from "~/server/db.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 const SEM_CACHE = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, follow" };
 
@@ -26,12 +27,14 @@ export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
   return h;
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "anuncie");
   const aberto = hasDatabase() && (await autoatendimentoAberto());
   return data({ aberto, carimbo: aberto ? carimbo() : "", aPartir: aPartirDe(await carregarPrecos()) }, { headers: SEM_CACHE });
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await portaoSistema(request, "anuncie");
   if (!hasDatabase()) return data({ erros: ["No momento, os pedidos são feitos por e-mail."] }, { status: 400, headers: SEM_CACHE });
   const f = await request.formData();
   const r = await pedirPeloSite(request, f);

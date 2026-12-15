@@ -11,17 +11,19 @@ import { autoatendimentoAberto } from "~/patrocinado/autoatendimento.server";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { getViewer, hasRole } from "~/server/auth/viewer.server";
 import { hasDatabase } from "~/server/db.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 const SEM_CACHE = { "Cache-Control": "private, no-store" };
 
 export async function loader({ request }: Route.LoaderArgs) {
+  const acesso = await portaoSistema(request, "anuncie");
   const ativo = await kitAtivo();
   // Desligado: o admin logado vê a página (com aviso); o resto vai para o /anuncie.
   if (!ativo && !hasRole(await getViewer(request), "admin")) throw redirect("/anuncie", { status: 302, headers: SEM_CACHE });
   const [dados, precos, aberto] = await Promise.all([dadosKit(), carregarPrecos(), hasDatabase() ? autoatendimentoAberto() : false]);
   return data(
     { dados, precos, pedirPeloSite: aberto, pdf: new URL(request.url).searchParams.get("pdf") === "1", previa: !ativo },
-    { headers: ativo ? { "Cache-Control": "public, max-age=600" } : SEM_CACHE },
+    { headers: ativo && acesso === "todos" ? { "Cache-Control": "public, max-age=600" } : SEM_CACHE },
   );
 }
 

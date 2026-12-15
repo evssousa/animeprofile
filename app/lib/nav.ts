@@ -158,10 +158,10 @@ export const FOOTER_LINKS: NavGroup[] = [
   },
 ];
 
-export const INSTITUTIONAL: { label: string; to: string }[] = [
+export const INSTITUTIONAL: { label: string; to: string; sistema?: SistemaId }[] = [
   { label: "Sobre", to: "/sobre" },
   { label: "Contato", to: "/contato" },
-  { label: "Anuncie", to: "/anuncie" },
+  { label: "Anuncie", to: "/anuncie", sistema: "anuncie" },
   { label: "Como instalar", to: "/como-instalar" },
 ];
 

@@ -17,11 +17,13 @@ import { FRASE_FATURA, PRECO_LANCAMENTO, RESPOSTA_DIAS_UTEIS } from "~/patrocina
 import { aPartirDe, formatarReais } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { hasDatabase } from "~/server/db.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
-export const loader = async () => {
+export async function loader({ request }: Route.LoaderArgs) {
+  await portaoSistema(request, "anuncie");
   const precos = await carregarPrecos();
   return { precos, aPartir: aPartirDe(precos), aberto: hasDatabase() && (await autoatendimentoAberto()), kit: (await kitAtivo()) ? mesAnoBR(todayInBrazil()) : null };
-};
+}
 
 export const meta = ({ loaderData }: Route.MetaArgs) =>
   seo({

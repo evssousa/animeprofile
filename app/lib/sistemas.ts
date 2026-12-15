@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   Crown,
   Gift,
+  Megaphone,
   MessageCircle,
   MessagesSquare,
   MessageSquareText,
@@ -27,14 +28,14 @@ import type { Recurso } from "./loja/recursos";
 
 export const SISTEMA_IDS = [
   "quiz", "otaku-tv", "feed", "blog", "figurinhas", "quarto", "missoes", "ranking",
-  "mensagens", "amigos", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios",
+  "mensagens", "amigos", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios", "anuncie",
   // Personalização da Loja (docs/plano-loja-personalizacao.md): um interruptor por recurso, ids `p-<recurso>` (ver RECURSOS).
   "p-moldura", "p-cor", "p-emblema", "p-visita", "p-cartao", "p-titulo", "p-comentario", "p-capa", "p-efeito",
   "p-aura", "p-pilula", "p-curtida", "p-fundo", "p-fonte", "p-status", "p-favoritos", "p-modelo", "p-assinatura", "p-marca",
 ] as const;
 export type SistemaId = (typeof SISTEMA_IDS)[number];
 export type EstadoSistema = { admin: boolean; todos: boolean };
-export const GRUPOS_SISTEMA = ["Descobrir", "Comunidade", "Coleção", "Recompensas", "Seu espaço", "Loja", "Personalização"] as const;
+export const GRUPOS_SISTEMA = ["Descobrir", "Comunidade", "Coleção", "Recompensas", "Seu espaço", "Loja", "Publicidade", "Personalização"] as const;
 export type GrupoSistema = (typeof GRUPOS_SISTEMA)[number];
 
 export type Sistema = {
@@ -131,6 +132,8 @@ export const SISTEMAS: Sistema[] = [
     rotas: [], arquivos: [], telaExiste: true, padrao: LIGADO },
   { id: "comentarios", nome: "Comentários", icone: MessageSquareText, grupo: "Comunidade", desc: "Comentar nas notícias e artigos. Os comentários já publicados continuam visíveis.", conta: "parte",
     rotas: ["/api/comentarios"], arquivos: ["routes/api.comentarios.ts"], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
+  { id: "anuncie", nome: "Anuncie", icone: Megaphone, grupo: "Publicidade", desc: "Página Anuncie, pedido pelo site e mídia kit. Pedidos já abertos e matérias publicadas continuam valendo.", conta: "nao",
+    rotas: ["/anuncie", "/midia-kit"], arquivos: ["routes/anuncie.tsx", "routes/patrocinado-inicio.tsx", "routes/midia-kit.tsx"], fixas: ["/anuncie"], telaExiste: true, padrao: LIGADO },
   ...PERSONALIZACAO.map(([recurso, nome, desc, padrao, telaExiste]): Sistema => ({
     id: `p-${recurso}`, nome, icone: Palette, grupo: "Personalização", desc, conta: "sim", rotas: [], arquivos: [], requer: padrao.todos ? undefined : ["loja"], recurso, telaExiste, padrao,
   })),
