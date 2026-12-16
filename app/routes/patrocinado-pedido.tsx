@@ -28,9 +28,10 @@ import {
   SECAO_DESTINO,
   SITE_NOME,
 } from "~/patrocinado/config";
-import { idDaImagem, marcaImagem, textoParaBlocos, tirarMarca } from "~/patrocinado/formato";
+import { CampoMateria, type CampoMateriaRef } from "~/patrocinado/editor/CampoMateria";
+import { corpoDoPedido, idDaImagem, idsNoTexto } from "~/patrocinado/formato";
 import { adicionarImagem, pedidoPorToken, removerImagem, salvarEnvio } from "~/patrocinado/pedidos.server";
-import { contarPalavras, diaBR, formatarReais, precoCentavos, quandoBR } from "~/patrocinado/precos";
+import { diaBR, formatarReais, precoCentavos, quandoBR } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { iniciarProrrogacao, podeProrrogar } from "~/patrocinado/prorrogacao.server";
 import { conciliar, conciliarPagamentosAvulsos } from "~/patrocinado/publicar.server";
@@ -412,14 +413,6 @@ function Prorrogar({ d, erros }: { d: D; erros: string[] }) {
   );
 }
 
-const FERRAMENTAS: { rotulo: string; titulo: string; envolve?: string; prefixo?: string; exemplo: string }[] = [
-  { rotulo: "Negrito", titulo: "**texto**", envolve: "**", exemplo: "negrito" },
-  { rotulo: "Itálico", titulo: "*texto*", envolve: "*", exemplo: "itálico" },
-  { rotulo: "Intertítulo", titulo: "## no começo da linha", prefixo: "## ", exemplo: "Intertítulo" },
-  { rotulo: "Lista", titulo: "- no começo da linha", prefixo: "- ", exemplo: "item" },
-  { rotulo: "Citação", titulo: "> no começo da linha", prefixo: "> ", exemplo: "citação" },
-];
-
 const botaoPequeno = "min-h-9 rounded-lg border border-line bg-surface px-3 text-xs font-semibold transition-colors hover:border-brand/50 disabled:opacity-50";
 
 function Formulario({ d, erros }: { d: D; erros: string[] }) {
@@ -429,35 +422,49 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
   const [secao, setSecao] = useState(d.secao ?? SECAO_DESTINO);
   const [quando, setQuando] = useState(d.publishAt ? "data" : "pagar");
   const [titulo, setTitulo] = useState(d.titulo);
-  const [texto, setTexto] = useState(d.texto);
-  const [previa, setPrevia] = useState(false);
-  const [links, setLinks] = useState<LinkPedido[]>(d.links.length ? d.links : [{ url: "", label: "" }]);
+  // Cópia do texto do editor, para os selos das imagens ("No texto" / "Automática").
+  const [textoAtual, setTextoAtual] = useState(d.texto);
+  const [creditos, setCreditos] = useState<Record<string, string>>({});
   const [fila, setFila] = useState<File[]>([]);
   const [capa, setCapa] = useState<string | null>(d.imagens[0]?.file ?? null);
   // Limites da data só depois de montar: no servidor e no navegador o "agora" é diferente.
   const [limites, setLimites] = useState<{ min?: string; max?: string }>({});
-  const areaTexto = useRef<HTMLTextAreaElement>(null);
+  const materia = useRef<CampoMateriaRef>(null);
   const caixaErros = useRef<HTMLDivElement>(null);
   const envioImg = useFetcher<typeof action>();
   const remocao = useFetcher<typeof action>();
 
   const p = PACOTES[pacote];
-  const palavras = contarPalavras(texto);
-  const palavrasOk = palavras >= p.minPalavras && palavras <= p.maxPalavras;
   const total = precoCentavos(pacote, duracao, d.precos);
   // Imagens já enviadas, com a capa escolhida em primeiro: a mesma ordem do servidor.
   const capaAtual = d.imagens.some((i) => i.file === capa) ? capa : (d.imagens[0]?.file ?? null);
   const imagens = [...d.imagens].sort((a, b) => Number(b.file === capaAtual) - Number(a.file === capaAtual));
   const enviandoImg = fila.length + (envioImg.state !== "idle" ? 1 : 0);
   const erroImg = envioImg.data?.erroImagem ?? remocao.data?.erroImagem;
-  const htmlPrevia = previa
-    ? blocosParaHtml(
-        textoParaBlocos(texto, imagens.map((i) => idDaImagem(i.file)), (id) => {
-          const i = imagens.find((x) => idDaImagem(x.file) === id);
-          return i ? { type: "img", src: i.src, alt: "" } : null;
-        }),
-      )
-    : "";
+  const noTexto = idsNoTexto(textoAtual, imagens.map((i) => idDaImagem(i.file)));
+  const imagensDoEditor = imagens.map((i) => ({ id: idDaImagem(i.file), src: i.src, credito: creditos[i.file] ?? i.credit, capa: i.file === capaAtual }));
+  /** A matéria como vai ficar no site (mesmas regras do servidor; blocosParaHtml escapa o que o cliente escreveu). */
+  const renderizar = (texto: string, videoUrl: string) => {
+    const corpo = corpoDoPedido({
+      texto,
+      ids: imagens.map((i) => idDaImagem(i.file)),
+      imagem: (id) => {
+        const i = imagens.find((x) => idDaImagem(x.file) === id);
+        return i ? { type: "img", src: i.src, alt: "", credit: (creditos[i.file] ?? i.credit) || undefined } : null;
+      },
+      links: [],
+      videoUrl,
+      titulo,
+      advertiser: d.advertiser || null,
+    });
+    return (
+      <>
+        {imagens[0] && <img src={imagens[0].src} alt="" className="mb-4 aspect-video w-full rounded-xl object-cover" />}
+        <h2 className="mb-4 font-display text-2xl font-bold">{titulo || "Título da matéria"}</h2>
+        <div className="prose-ap max-w-none" dangerouslySetInnerHTML={{ __html: blocosParaHtml(corpo) }} />
+      </>
+    );
+  };
 
   // Envia as imagens escolhidas uma por vez.
   useEffect(() => {
@@ -477,36 +484,9 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
     if (erros.length) caixaErros.current?.focus();
   }, [erros]);
 
-  /** Envolve a seleção com as marcas, ou começa um bloco novo na posição do cursor. */
-  function aplicar(f: { envolve?: string; prefixo?: string; bloco?: string; exemplo?: string }) {
-    const el = areaTexto.current;
-    if (!el) return;
-    setPrevia(false);
-    const ini = el.selectionStart ?? texto.length;
-    const fim = el.selectionEnd ?? ini;
-    const sel = texto.slice(ini, fim) || f.exemplo || "texto";
-    let novo: string;
-    let cursor: number;
-    if (f.envolve) {
-      novo = texto.slice(0, ini) + f.envolve + sel + f.envolve + texto.slice(fim);
-      cursor = ini + sel.length + f.envolve.length * 2;
-    } else {
-      const miolo = f.bloco ?? sel.split("\n").map((l) => f.prefixo + l.replace(/^(#{1,3}|>|-)\s+/, "")).join("\n");
-      const antes = texto.slice(0, ini).replace(/\s*$/, "");
-      const depois = texto.slice(fim).replace(/^\s*/, "");
-      novo = (antes ? `${antes}\n\n` : "") + miolo + (depois ? `\n\n${depois}` : "");
-      cursor = (antes ? antes.length + 2 : 0) + miolo.length;
-    }
-    setTexto(novo);
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(cursor, cursor);
-    });
-  }
-
   function remover(file: string) {
     remocao.submit({ intent: "remover", file }, { method: "post" });
-    setTexto((t) => tirarMarca(t, file));
+    materia.current?.tirarImagem(file);
   }
 
   return (
@@ -590,7 +570,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
 
         <Grupo n={3} titulo="Imagens">
           <p className="text-sm text-ink-soft">
-            As imagens sobem na hora. Escolha a capa e, se quiser, coloque as outras no meio do texto. Dá para remover e trocar antes de enviar.
+            As imagens sobem na hora. Escolha a capa; as outras você coloca no texto pelo botão Imagem do editor (ou em “Colocar no texto”). As que ficarem fora entram sozinhas no texto.
           </p>
           <input type="hidden" name="capa" value={capaAtual ?? ""} />
           {imagens.length > 0 && (
@@ -599,15 +579,15 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
                 <li key={img.file} className={`flex min-w-0 flex-col gap-2 rounded-2xl border-2 p-2 ${img.file === capaAtual ? "border-brand" : "border-line"}`}>
                   <div className="relative">
                     <img src={img.src} alt="" className="aspect-video w-full rounded-xl object-cover" />
-                    {img.file === capaAtual && <Pilula className="absolute top-2 left-2">Capa</Pilula>}
+                    <Pilula className="absolute top-2 left-2">{img.file === capaAtual ? "Capa" : noTexto.has(idDaImagem(img.file)) ? "No texto" : "Automática"}</Pilula>
                   </div>
                   <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
                     <input type="radio" name="capa_escolha" checked={img.file === capaAtual} onChange={() => setCapa(img.file)} className="size-4 accent-[var(--brand)]" />
                     Usar como capa
                   </label>
                   <div className="flex flex-wrap gap-2">
-                    {i > 0 && (
-                      <button type="button" onClick={() => aplicar({ bloco: marcaImagem(img.file) })} className={botaoPequeno}>
+                    {img.file !== capaAtual && !noTexto.has(idDaImagem(img.file)) && (
+                      <button type="button" onClick={() => materia.current?.inserirImagem(img.file)} className={botaoPequeno}>
                         Colocar no texto
                       </button>
                     )}
@@ -615,7 +595,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
                       Remover
                     </button>
                   </div>
-                  <input name={`credito_${img.file}`} defaultValue={img.credit} maxLength={120} placeholder="Crédito (ex.: Divulgação)" aria-label={`Crédito da imagem ${i + 1}`} className={inputCls} />
+                  <input name={`credito_${img.file}`} defaultValue={img.credit} onChange={(e) => setCreditos((c) => ({ ...c, [img.file]: e.target.value }))} maxLength={120} placeholder="Crédito (ex.: Divulgação)" aria-label={`Crédito da imagem ${i + 1}`} className={inputCls} />
                 </li>
               ))}
             </ul>
@@ -661,92 +641,24 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
             <input name="titulo" required minLength={10} maxLength={90} value={titulo} onChange={(e) => setTitulo(e.target.value)} className={inputCls} />
           </label>
           <div className="flex flex-col gap-2">
-            <span className="flex flex-wrap justify-between gap-2">
-              <label htmlFor="texto-materia" className={rotulo}>
-                Texto
-              </label>
-              <span className={`text-xs font-bold tabular-nums ${palavrasOk ? "text-ok" : "text-warn"}`} aria-live="polite">
-                {palavras} de {p.maxPalavras} palavras
-                {palavras < p.minPalavras ? ` · abaixo do mínimo (${p.minPalavras})` : palavras > p.maxPalavras ? " · acima do limite" : ""}
-              </span>
-            </span>
-            <div role="toolbar" aria-label="Formatação" className="flex flex-wrap gap-1.5">
-              {FERRAMENTAS.map((f) => (
-                <button key={f.rotulo} type="button" title={f.titulo} onClick={() => aplicar(f)} className={botaoPequeno}>
-                  {f.rotulo}
-                </button>
-              ))}
-              <button type="button" aria-pressed={previa} onClick={() => setPrevia((v) => !v)} className={`${botaoPequeno} ml-auto !border-brand text-brand dark:text-glow`}>
-                {previa ? "Voltar a editar" : "Ver como fica"}
-              </button>
-            </div>
-            <textarea
-              id="texto-materia"
-              ref={areaTexto}
-              name="texto"
-              rows={16}
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              className={`${inputCls} leading-relaxed ${previa ? "hidden" : ""}`}
+            <span className={rotulo}>Texto</span>
+            <CampoMateria
+              ref={materia}
+              texto={d.texto}
+              links={d.links}
+              videoUrl={d.videoUrl}
+              imagens={imagensDoEditor}
+              limites={p}
+              enviandoImagens={enviandoImg}
+              erroImagem={erroImg}
+              aoEnviarImagem={(f) => setFila((x) => [...x, f])}
+              renderizar={renderizar}
+              aoMudarTexto={setTextoAtual}
             />
-            {previa && (
-              <div className="rounded-xl border border-line bg-paper p-4 sm:p-6">
-                {imagens[0] && <img src={imagens[0].src} alt="" className="mb-4 aspect-video w-full rounded-xl object-cover" />}
-                <h2 className="mb-4 font-display text-2xl font-bold">{titulo || "Título da matéria"}</h2>
-                {/* blocosParaHtml escapa tudo o que o cliente escreveu. */}
-                <div className="prose-ap max-w-none" dangerouslySetInnerHTML={{ __html: htmlPrevia }} />
-              </div>
-            )}
-            <span className="text-xs text-ink-soft">
-              Separe os parágrafos com uma linha em branco. Os links entram pelo campo “Links”. Não cole HTML.
-            </span>
           </div>
         </Grupo>
 
-        <Grupo n={5} titulo="Links e vídeo">
-          {links.map((l, i) => (
-            <div key={i} className="grid gap-2 sm:grid-cols-[1fr_220px]">
-              <input
-                name="link_url"
-                type="url"
-                placeholder="https://..."
-                value={l.url}
-                onChange={(e) => setLinks((ls) => ls.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))}
-                className={inputCls}
-                aria-label={`Endereço do link ${i + 1}`}
-              />
-              <input
-                name="link_label"
-                maxLength={60}
-                placeholder="Texto do link"
-                value={l.label}
-                onChange={(e) => setLinks((ls) => ls.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
-                className={inputCls}
-                aria-label={`Texto do link ${i + 1}`}
-              />
-            </div>
-          ))}
-          <div className="flex flex-wrap items-center gap-3">
-            {links.length < p.maxLinks && (
-              <button type="button" onClick={() => setLinks((ls) => [...ls, { url: "", label: "" }])} className={botaoPequeno}>
-                Adicionar link
-              </button>
-            )}
-            <span className={`text-xs ${links.filter((l) => l.url).length > p.maxLinks ? "font-semibold text-warn" : "text-ink-soft"}`}>
-              {links.filter((l) => l.url).length} de {p.maxLinks}
-            </span>
-          </div>
-          <p className="text-xs text-ink-soft">
-            O link entra no texto onde aparecer o “texto do link”; se não aparecer, vai para o fim, em “Saiba mais”. Todos são marcados como patrocinados para o Google.
-          </p>
-          <label className="flex flex-col gap-1.5 border-t border-line pt-4">
-            <span className={rotulo}>Vídeo do YouTube (opcional)</span>
-            <input name="video" type="url" maxLength={300} placeholder="https://www.youtube.com/watch?v=..." defaultValue={d.videoUrl} className={inputCls} />
-            <span className="text-xs text-ink-soft">Entra depois do 1º parágrafo, sem custo.</span>
-          </label>
-        </Grupo>
-
-        <Grupo n={6} titulo="Quando publicar">
+        <Grupo n={5} titulo="Quando publicar">
           <label className="flex min-h-10 items-center gap-3">
             <input type="radio" name="quando" value="pagar" checked={quando === "pagar"} onChange={() => setQuando("pagar")} className="size-4 accent-[var(--brand)]" />
             Assim que o pagamento for confirmado
