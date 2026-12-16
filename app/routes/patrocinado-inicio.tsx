@@ -1,5 +1,5 @@
 // /anuncie/pedir: a pessoa informa nome e e-mail e recebe o link pessoal (docs/plano-anuncie.md, Tela 2).
-// Noindex, fora do sitemap, sem anúncios. Sem cache: o carimbo é por visita. Só abre com e-mail e Mercado Pago prontos.
+// Noindex, fora do sitemap, sem anúncios. Sem cache: o carimbo é por visita. Só abre com o e-mail (SMTP) pronto; o Mercado Pago só é preciso na hora de aprovar.
 import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/patrocinado-inicio";

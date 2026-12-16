@@ -173,6 +173,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Pedido pelo site igual ao respawnou (2026-12-15):** `/anuncie/pedir` abre sem o Mercado Pago (só exige SMTP, segredo e a chave do painel): a pessoa pede o link, preenche o formulário todo e você só confere e decide. Sem o Mercado Pago dá para analisar, mas **não aprovar** (o painel avisa). Falta só o Mercado Pago (ver "Pendências suas").
 - **Interruptor "Anuncie" (2026-12-14, migration 061):** em `/admin/sistemas`, grupo Publicidade, ligado. Desligar esconde `/anuncie`, `/anuncie/pedir`, `/midia-kit`, o link do rodapé, do Contato e da matéria patrocinada; pedidos abertos, pagamento e matérias publicadas continuam. Atenção: com ele desligado, o link das regras no link do cliente dá 404.
 - **Anuncie e matérias patrocinadas (plano de 2026-12-14, [plano-anuncie.md](plano-anuncie.md)):** fatias 1 a 7 feitas em 2026-12-14; falta a **fatia 8** (teste real de R$ 1), que depende do dono. Para aprovar e cobrar falta a aplicação no Mercado Pago. Vale o que está nas "Perguntas em aberto" do plano (recomendadas) até o dono dizer outra coisa.
 - **Painel Molduras, Emblemas e Receita: concluído em 2026-12-13** ([plano](plano-painel-molduras-emblemas-receita.md), fatias 1 a 7, sem migration). Não há mais item "em construção" no `/admin`. Falta só o dono conferir no navegador (ver "Pendências suas").

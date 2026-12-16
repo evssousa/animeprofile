@@ -248,7 +248,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
       <Cartao titulo="Pedidos pelo site" dica={`A pessoa informa nome e e-mail em ${ROTA_INICIO} e recebe o link sozinha.`}>
         {d.site.ligado && !d.site.aberto && (
           <div className="mb-3">
-            <Aviso>Ligado, mas ainda fechado: a página só abre com o e-mail e o Mercado Pago configurados.</Aviso>
+            <Aviso>Ligado, mas ainda fechado: a página só abre com o e-mail (SMTP) configurado.</Aviso>
           </div>
         )}
         <Form key={String(d.site.ligado)} method="post" className="flex flex-wrap items-center gap-3">

@@ -7,7 +7,6 @@ import { absoluteUrl } from "~/lib/site";
 import { avisarCliente, avisarNovoPedidoSite } from "./avisos.server";
 import { AUTO, ROTA_INICIO } from "./config";
 import { exec, json, query } from "./db";
-import { mpConfigurado } from "./mercadopago.server";
 import { criarPedido, evento } from "./pedidos.server";
 import type { LeadPedido, Pedido } from "./tipos";
 
@@ -30,9 +29,9 @@ export async function definirSelfservice(ligado: boolean) {
   await exec("INSERT INTO system_config (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [CHAVE_LIGA, JSON.stringify(ligado)]);
 }
 
-/** A página de pedido está aberta? (chave ligada, SMTP, segredo do carimbo e Mercado Pago: sem ele ninguém conseguiria pagar). */
+/** A página de pedido está aberta? (chave ligada, SMTP e segredo do carimbo). Igual ao respawnou: não exige o Mercado Pago, que só é preciso na hora de aprovar e cobrar. */
 export async function autoatendimentoAberto(): Promise<boolean> {
-  return mailConfigured() && mpConfigurado() && Boolean(adminConfig().secret) && (await selfserviceLigado());
+  return mailConfigured() && Boolean(adminConfig().secret) && (await selfserviceLigado());
 }
 
 const contadores = { desde: new Date().toISOString(), criados: 0, barrados: 0 };
