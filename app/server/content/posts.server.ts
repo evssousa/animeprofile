@@ -288,7 +288,7 @@ export async function latestComments(type: PostType, limit = 5) {
     query<CommentRow & LinhaAutor & { deletion_requested_at: string | null; released_at: string | null }>(
       `SELECT c.id, c.parent_id, c.content, c.created_at, ${COLUNAS_AUTOR}, p.title AS p_title, p.post_type AS p_type, p.slug AS p_slug
        FROM post_comments c ${JOINS_AUTOR} JOIN posts p ON p.id = c.post_id
-       WHERE ${VISIBLE} AND p.post_type = ? AND c.deleted_at IS NULL AND c.hidden_at IS NULL ORDER BY c.created_at DESC LIMIT ?`,
+       WHERE ${VISIBLE} AND p.sponsor_order_id IS NULL AND p.post_type = ? AND c.deleted_at IS NULL AND c.hidden_at IS NULL ORDER BY c.created_at DESC LIMIT ?`,
       [type, limit],
     ),
     regraPerfilPublico(),

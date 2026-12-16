@@ -55,7 +55,12 @@ export async function comentar(
   if (!pode.ok) return negado(pode.motivo);
   const t = conferirTexto(texto);
   if (!t.ok) return { ok: false, erro: t.erro, codigo: 400 };
-  const [materia] = await query<{ id: string; title: string; slug: string; post_type: PostType }>(`SELECT p.id, p.title, p.slug, p.post_type FROM posts p WHERE p.id = ? AND ${VISIBLE} AND p.sponsor_order_id IS NULL`, [postId]);
+  // Matéria paga só aceita comentário se o anunciante abriu (e o painel não travou).
+  const [materia] = await query<{ id: string; title: string; slug: string; post_type: PostType; sponsor_order_id: number | null }>(
+    `SELECT p.id, p.title, p.slug, p.post_type, p.sponsor_order_id FROM posts p WHERE p.id = ? AND ${VISIBLE} AND (p.sponsor_order_id IS NULL
+       OR EXISTS (SELECT 1 FROM sponsored_orders o WHERE o.id = p.sponsor_order_id AND o.comments = 'abertos' AND o.comments_locked = 0))`,
+    [postId],
+  );
   if (!materia) return { ok: false, erro: "Matéria não encontrada.", codigo: 404 };
 
   // Resposta: o pai tem de ser da mesma matéria e estar visível; resposta a uma resposta fica sob a raiz.
@@ -113,7 +118,8 @@ export async function comentar(
     }
   });
   const item = await comentarioPorId(id, abertos);
-  if (item) await registrarEvento(userId, "comentar", { ref: id, agora });
+  // Comentário em matéria paga não conta para missões.
+  if (item && !materia.sponsor_order_id) await registrarEvento(userId, "comentar", { ref: id, agora });
   return item ? { ok: true, item } : { ok: false, erro: "Não foi possível publicar agora.", codigo: 400 };
 }
 
@@ -166,7 +172,10 @@ export async function curtir(userId: string, id: string, ligar: boolean): Promis
     const [n] = await query<{ likes_count: number }>("SELECT likes_count FROM post_comments WHERE id = ?", [id], conn);
     return { ok: true as const, curtiu: ligar, curtidas: Number(n?.likes_count ?? 0) };
   });
-  if (ligar) await registrarEvento(userId, "curtir_comentario", { ref: id });
+  if (ligar) {
+    const [paga] = await query<{ n: number }>("SELECT COUNT(*) n FROM posts WHERE id = ? AND sponsor_order_id IS NOT NULL", [c.post_id]);
+    if (!Number(paga?.n)) await registrarEvento(userId, "curtir_comentario", { ref: id });
+  }
   return resp;
 }
 

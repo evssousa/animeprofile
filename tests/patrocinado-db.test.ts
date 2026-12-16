@@ -8,6 +8,7 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { marcarLinksPatrocinados } from "~/lib/patrocinio";
+import { abertosNaMateria, comentariosDoPedido, definirComentarios, travarComentarios } from "~/patrocinado/comentarios.server";
 import { blocosParaHtml } from "~/patrocinado/blocos";
 import { criarPedido, decidir, pedidoPorId, salvarEnvio, type Envio } from "~/patrocinado/pedidos.server";
 import { carregarPrecos } from "~/patrocinado/precos.server";
@@ -115,6 +116,16 @@ describe("pedido patrocinado com banco", () => {
     expect((await listPosts({})).total).toBe(0);
     expect((await listPosts({ patrocinadas: "incluir" })).items).toMatchObject([{ slug, patrocinador: "Loja Teste" }]);
     expect((await getPost(slug))!.patrocinio).toEqual({ nome: "Loja Teste" });
+
+    // Comentários: fechados por padrão; o anunciante abre, o painel trava.
+    expect(await abertosNaMateria(enviado.postId!)).toBe(false);
+    expect(await definirComentarios(id, "abertos", "cliente")).toBeNull();
+    expect(await abertosNaMateria(enviado.postId!)).toBe(true);
+    await travarComentarios(id, true);
+    expect(await abertosNaMateria(enviado.postId!)).toBe(false);
+    expect(await definirComentarios(id, "abertos", "cliente")).toContain("fechados pela equipe");
+    await travarComentarios(id, false);
+    expect(await comentariosDoPedido(id)).toMatchObject({ modo: "fechados", travado: false, total: 0 });
 
     // Venceu e a varredura ainda não rodou: já some do site.
     await exec("UPDATE posts SET sponsored_until = UTC_TIMESTAMP(3) - INTERVAL 1 MINUTE WHERE id = ?", [enviado.postId]);

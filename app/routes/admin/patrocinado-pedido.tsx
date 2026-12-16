@@ -9,6 +9,7 @@ import { SeloPedido } from "~/components/patrocinado/SeloPedido";
 import { adminMeta } from "~/lib/admin-meta";
 import { avisarCliente } from "~/patrocinado/avisos.server";
 import { blocosParaHtml } from "~/patrocinado/blocos";
+import { comentariosDoPedido, travarComentarios } from "~/patrocinado/comentarios.server";
 import { DURACOES, EDITORIAS, MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PACOTES } from "~/patrocinado/config";
 import { urlAdmin } from "~/patrocinado/enderecos";
 import { mpConfigurado } from "~/patrocinado/mercadopago.server";
@@ -38,10 +39,11 @@ async function carregar(id: string): Promise<Pedido> {
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
   const p = await carregar(params.id);
-  const [eventos, posts, precos] = await Promise.all([
+  const [eventos, posts, precos, comentarios] = await Promise.all([
     eventosDo(p.id),
     p.postId ? query<{ post_type: string; slug: string; status: string }>("SELECT post_type, slug, status FROM posts WHERE id = ?", [p.postId]) : Promise.resolve([]),
     carregarPrecos(),
+    comentariosDoPedido(p.id),
   ]);
   const post = posts[0];
   const urlMateria = post?.status === "published" ? `/${post.post_type === "article" ? "artigos" : "noticias"}/${post.slug}` : null;
@@ -53,6 +55,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     // blocosParaHtml escapa tudo o que o cliente escreveu.
     html: p.submissions ? blocosParaHtml(montarCorpo(p, (f) => urlAdmin(p.id, f))) : "",
     eventos,
+    comentarios,
     link,
     temRascunho: Boolean(post),
     urlMateria,
@@ -72,6 +75,8 @@ const FEITO: Record<string, string> = {
   cancelar: "Pedido cancelado.",
   reabrir: "Pedido reaberto com novo prazo.",
   retirar: "Matéria tirada do ar e pedido encerrado.",
+  comentarios_travar: "Comentários fechados e travados.",
+  comentarios_destravar: "Comentários destravados: o anunciante pode abrir de novo.",
   antecipar: "Fim antecipado: a matéria já saiu do site. A varredura (a cada 30 min) encerra o pedido e avisa o cliente.",
   varrer: "Varredura feita: prazos, pagamentos, agendadas e vencidas conferidos.",
 };
@@ -98,7 +103,8 @@ export async function action({ request, params }: Route.ActionArgs) {
   else if (intent === "conferir") {
     const res = await conciliar(id).catch((e) => `erro: ${(e as Error).message}`);
     return data({ erro: null, info: `Conferência: ${res}.` });
-  } else erro = "Ação desconhecida.";
+  } else if (intent === "comentarios_travar" || intent === "comentarios_destravar") await travarComentarios(id, intent === "comentarios_travar");
+  else erro = "Ação desconhecida.";
 
   if (erro) return data({ erro, info: null }, { status: 400 });
   // E-mail automático ao cliente. Sem SMTP, fica o "Texto pronto".
@@ -311,6 +317,27 @@ function Situacao({ d }: { d: D }) {
             <ComConfirmacao intent="antecipar" botao="Antecipar o fim" titulo="Vencer agora?" texto="A matéria sai do ar como num vencimento normal e o cliente recebe o e-mail de encerramento." ocupado={ocupado} />
             <ComConfirmacao intent="retirar" botao="Tirar do ar agora" titulo="Tirar a matéria do ar?" texto="Não há reembolso automático." variante="perigo" ocupado={ocupado} />
           </div>
+        </Cartao>
+      )}
+
+      {p.submissions > 0 && (
+        <Cartao titulo="Comentários" dica="Escolha do anunciante. Travar fecha e impede que ele reabra.">
+          <p className="mb-3 text-[0.9rem]">
+            {d.comentarios.travado ? "Fechados e travados pela equipe." : d.comentarios.modo === "abertos" ? "Abertos pelo anunciante." : "Fechados pelo anunciante."}
+          </p>
+          {d.comentarios.total > 0 && (
+            <p className="mb-3 text-[0.85rem]">
+              <Link to="/admin/comentarios" className="font-semibold underline">
+                {d.comentarios.total} comentário(s)
+              </Link>
+            </p>
+          )}
+          <Form method="post">
+            <input type="hidden" name="intent" value={d.comentarios.travado ? "comentarios_destravar" : "comentarios_travar"} />
+            <Botao type="submit" disabled={ocupado} className="w-full">
+              {d.comentarios.travado ? "Destravar" : "Fechar e travar"}
+            </Botao>
+          </Form>
         </Cartao>
       )}
 

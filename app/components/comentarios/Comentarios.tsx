@@ -37,7 +37,7 @@ function Faixa({ icone, titulo, texto, acao }: { icone: React.ReactNode; titulo:
   );
 }
 
-export function Comentarios({ lista, postId, url }: { lista: ListaComAgo; postId: string; url: string }) {
+export function Comentarios({ lista, postId, url, pago = false }: { lista: ListaComAgo; postId: string; url: string; pago?: boolean }) {
   const sistema = useSistemas()("comentarios");
   const { logado } = useMarcador();
   const v = useViewer();
@@ -150,6 +150,12 @@ export function Comentarios({ lista, postId, url }: { lista: ListaComAgo; postId
           </span>
         )}
       </h2>
+      {pago && sistema.visivel && (
+        <p className="mt-2 flex items-start gap-2 text-[0.85rem] text-ink-soft">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          Comentários abertos pelo anunciante e moderados pela equipe do Anime Profile.
+        </p>
+      )}
       {entrada}
       {c.total === 0 && sistema.visivel && <p className="mt-6 text-ink-soft">Ninguém comentou ainda. Seja o primeiro!</p>}
       {c.arvore.length > 0 && (

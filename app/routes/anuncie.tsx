@@ -179,7 +179,7 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
               <li>Em Notícias ou Artigos, na categoria “Publicidade”, com o selo “Publicidade” e o nome do anunciante. Nunca em quiz, nota ou ranking.</li>
               <li>Todos os links pagos são marcados como patrocinados para o Google (rel="sponsored").</li>
               <li>Fazemos pequenas correções de português e formatação sem aviso. Mudança de sentido, só pedindo ajuste a você.</li>
-              <li>A matéria patrocinada não entra na home, nas “mais lidas”, no RSS nem nas redes sociais do site, e não tem comentários.</li>
+              <li>A matéria patrocinada não entra na home, nas “mais lidas”, no RSS nem nas redes sociais do site. Comentários: você escolhe (fechados por padrão).</li>
             </ul>
 
             <h2 id="nao-aceitamos">O que não aceitamos</h2>

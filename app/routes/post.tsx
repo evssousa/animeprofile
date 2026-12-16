@@ -19,6 +19,7 @@ import { SITE, absoluteUrl } from "~/lib/site";
 import { isWideImage } from "~/lib/images";
 import { getAnime } from "~/server/anime/anime.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
+import { abertosNaMateria } from "~/patrocinado/comentarios.server";
 import { recursosAbertos } from "~/server/loja/recursos.server";
 import { getPost, relatedPosts, withToc } from "~/server/content/posts.server";
 import { acharAnimePorNomes, type AnimeFull } from "~/server/anime/anime.server";
@@ -52,10 +53,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // (docs/plano-sidebars.md). O anime vem só do banco (sem buscar no AniList), para a matéria abrir rápido.
   const now = new Date();
   const anime = post.anilistId ? await getAnime(post.anilistId, { remote: false }).catch(() => null) : null;
+  const comentariosPagos = post.patrocinio ? await abertosNaMateria(post.id) : false;
   const [related, comments, sidebar] = await Promise.all([
     relatedPosts(post, 4),
-    // Matéria paga não tem comentários.
-    post.patrocinio ? { total: 0, raizes: [] } : comentariosDaMateria(post.id, await recursosAbertos(request)),
+    // Matéria paga só tem comentários se o anunciante abriu.
+    post.patrocinio && !comentariosPagos ? { total: 0, raizes: [] } : comentariosDaMateria(post.id, await recursosAbertos(request)),
     loadSidebar("materia", { now, type: post.type, excludeId: post.id, anilistId: post.anilistId, anime, toc }),
   ]);
   const labelComentario = <T extends { criadoEm: string }>(c: T) => ({ ...c, ago: timeAgo(c.criadoEm, now) });
@@ -77,6 +79,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     // Vídeo do YouTube que a matéria mostra (o do topo, senão o primeiro do texto): vira VideoObject no JSON-LD.
     videoId: youtubeIds(video ?? "")[0] ?? youtubeIds(html)[0] ?? null,
     sidebar,
+    comentariosPagos,
     comments: { total: comments.total, raizes: comments.raizes.map((c) => ({ ...labelComentario(c), respostas: c.respostas.map(labelComentario) })) },
   };
 }
@@ -125,7 +128,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 }
 
 export default function Post({ loaderData }: Route.ComponentProps) {
-  const { post, related, video, sidebar, comments, animeCard } = loaderData;
+  const { post, related, video, sidebar, comments, comentariosPagos, animeCard } = loaderData;
   const anuncie = useSistemas()("anuncie").visivel;
   const section = post.type === "news" ? { label: "Notícias", to: "/noticias?tipo=noticias" } : { label: "Artigos", to: "/artigos" };
   useCronometroMissao("ler_materia", post.id, !post.patrocinio); // Missões: só no navegador de quem está logado
@@ -243,7 +246,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
             .
           </p>
 
-          {!post.patrocinio && <Comentarios lista={comments} postId={post.id} url={post.url} />}
+          {(!post.patrocinio || comentariosPagos) && <Comentarios lista={comments} postId={post.id} url={post.url} pago={comentariosPagos} />}
         </div>
 
         <Sidebar blocks={sidebar} label="Mais do Anime Profile" anuncio />

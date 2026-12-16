@@ -86,6 +86,7 @@ function Linha({ c, onAcao }: { c: LinhaModeracao; onAcao: (tipo: "ocultar" | "a
         <a href={c.materia.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold hover:underline">
           <ExternalLink className="size-3.5" aria-hidden /> {c.materia.titulo}
         </a>
+        {c.materia.paga && <Selo>Publicidade</Selo>}
         {c.curtidas > 0 && (
           <span className="inline-flex items-center gap-1">
             <Heart className="size-3.5" aria-hidden /> {n(c.curtidas)}

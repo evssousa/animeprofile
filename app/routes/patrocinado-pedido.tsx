@@ -13,6 +13,7 @@ import { confirmarAbertura } from "~/patrocinado/autoatendimento.server";
 import { avisarCliente, avisarDono } from "~/patrocinado/avisos.server";
 import { blocosParaHtml } from "~/patrocinado/blocos";
 import { validarEnvio, ERRO_TEXTO_LONGO, MAX_CARACTERES_TEXTO } from "~/patrocinado/checagem";
+import { comentariosDoPedido, definirComentarios, type ModoComentarios } from "~/patrocinado/comentarios.server";
 import {
   DURACOES,
   EDITORIAS,
@@ -107,6 +108,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       urlMateria,
       precos: await carregarPrecos(),
       podeProrrogar: await podeProrrogar(p),
+      comentarios: await comentariosDoPedido(p.id),
     },
     { headers: NOINDEX },
   );
@@ -133,6 +135,14 @@ export async function action({ request, params }: Route.ActionArgs) {
     const r = await iniciarProrrogacao(p, opcao, await carregarPrecos());
     if ("erro" in r) return resposta([r.erro], 400);
     return redirect(r.url);
+  }
+
+  // Comentários: o anunciante muda quando quiser depois de pagar.
+  const modoComentarios: ModoComentarios = str("comentarios") === "abertos" ? "abertos" : "fechados";
+  if (str("intent") === "comentarios") {
+    if (p.status !== "pago" && p.status !== "no_ar") return resposta(["Recarregue a página."], 400);
+    const erro = await definirComentarios(p.id, modoComentarios, "cliente");
+    return erro ? resposta([erro], 400) : resposta([]);
   }
 
   if (!["aguardando_envio", "ajuste"].includes(p.status) || Date.parse(p.linkExpiresAt) < Date.now())
@@ -189,6 +199,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   const ok = await salvarEnvio(p, { advertiser, contactEmail: email, pacote, duracao, secao, publishAt, titulo, texto, links, game: null, videoUrl: videoUrl || null, extras: [], imagens, rightsOk: true });
   if (!ok) return resposta(["Não foi possível salvar. Recarregue a página e tente de novo."], 400);
+  await definirComentarios(p.id, modoComentarios, "cliente");
   void avisarCliente(p.id);
   void avisarDono(p.id);
   return resposta([]);
@@ -259,13 +270,14 @@ function Linha({ termo, children }: { termo: string; children: React.ReactNode }
   );
 }
 
-function Dados({ pacote, duracao, secao, quando }: { pacote: Pacote; duracao: Duracao; secao: string | null; quando: string }) {
+function Dados({ pacote, duracao, secao, quando, comentarios }: { pacote: Pacote; duracao: Duracao; secao: string | null; quando: string; comentarios?: string }) {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
       <Linha termo="Pacote">{PACOTES[pacote].nome}</Linha>
       <Linha termo="Tempo no ar">{DURACOES[duracao].nome}</Linha>
       <Linha termo="Editoria">{EDITORIAS.find((e) => e.slug === (secao ?? SECAO_DESTINO))?.nome}</Linha>
       <Linha termo="Publicação">{quando}</Linha>
+      {comentarios && <Linha termo="Comentários">{comentarios === "abertos" ? "Abertos" : "Fechados"}</Linha>}
     </dl>
   );
 }
@@ -275,7 +287,7 @@ function Enviado({ d }: { d: D }) {
   if (!d.pacote || !d.duracao) return null;
   return (
     <div className="flex flex-col gap-2 border-t border-dashed border-line pt-4">
-      <Dados pacote={d.pacote} duracao={d.duracao} secao={d.secao} quando={d.publishAt ? quandoBR(d.publishAt) : "Assim que pagar"} />
+      <Dados pacote={d.pacote} duracao={d.duracao} secao={d.secao} quando={d.publishAt ? quandoBR(d.publishAt) : "Assim que pagar"} comentarios={d.comentarios.modo} />
       <p className="flex justify-between text-sm">
         <span className="text-ink-soft">Total</span>
         <strong className="tabular-nums">{formatarReais(d.preco ?? precoCentavos(d.pacote, d.duracao, d.precos))}</strong>
@@ -317,6 +329,7 @@ function Situacao({ d, erros }: { d: D; erros: string[] }) {
       <Faixa tom="ok" titulo="Pagamento confirmado">
         <p>{d.publishAt ? `A matéria será publicada em ${quandoBR(d.publishAt)}.` : "A matéria entra no ar em instantes."}</p>
         <p className="text-sm text-ink-soft">{FRASE_FATURA}</p>
+        <EscolhaComentarios d={d} />
       </Faixa>
     );
   if (d.status === "no_ar")
@@ -330,6 +343,7 @@ function Situacao({ d, erros }: { d: D; erros: string[] }) {
           </p>
         )}
         <p>{d.liveUntil ? `Fica no ar até ${diaBR(d.liveUntil)}.` : "Permanente."}</p>
+        <EscolhaComentarios d={d} />
         {d.podeProrrogar && <Prorrogar d={d} erros={erros} />}
       </Faixa>
     );
@@ -372,6 +386,31 @@ function Situacao({ d, erros }: { d: D; erros: string[] }) {
         <p>Este pedido foi cancelado.</p>
       )}
     </Faixa>
+  );
+}
+
+/** Abrir ou fechar os comentários da matéria já paga. */
+function EscolhaComentarios({ d }: { d: D }) {
+  const ocupado = useNavigation().state !== "idle";
+  const { modo, travado } = d.comentarios;
+  return (
+    <div className="mt-2 flex flex-col gap-2 border-t border-line pt-4">
+      <h3 className="font-display text-lg font-bold">Comentários</h3>
+      {travado ? (
+        <p className="text-sm text-ink-soft">Os comentários foram fechados pela equipe. Responda o e-mail se quiser conversar.</p>
+      ) : (
+        <Form method="post" className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="intent" value="comentarios" />
+          <input type="hidden" name="comentarios" value={modo === "abertos" ? "fechados" : "abertos"} />
+          <p className="text-sm text-ink-soft">
+            {modo === "abertos" ? "Abertos: leitores com conta comentam e nossa equipe modera." : "Fechados: ninguém comenta na sua matéria."}
+          </p>
+          <button disabled={ocupado} className={BOTAO_SECUNDARIO}>
+            {modo === "abertos" ? "Fechar comentários" : "Abrir comentários"}
+          </button>
+        </Form>
+      )}
+    </div>
   );
 }
 
@@ -421,6 +460,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
   const [duracao, setDuracao] = useState<Duracao>(d.duracao ?? "6m");
   const [secao, setSecao] = useState(d.secao ?? SECAO_DESTINO);
   const [quando, setQuando] = useState(d.publishAt ? "data" : "pagar");
+  const [comentarios, setComentarios] = useState(d.comentarios.modo);
   const [titulo, setTitulo] = useState(d.titulo);
   // Cópia do texto do editor, para os selos das imagens ("No texto" / "Automática").
   const [textoAtual, setTextoAtual] = useState(d.texto);
@@ -658,7 +698,21 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
           </div>
         </Grupo>
 
-        <Grupo n={5} titulo="Quando publicar">
+        <Grupo n={5} titulo="Comentários">
+          <div role="radiogroup" aria-label="Comentários" className="grid gap-3 sm:grid-cols-2">
+            <Opcao name="comentarios" value="fechados" checked={comentarios === "fechados"} onChange={() => setComentarios("fechados")}>
+              <span className="text-sm font-semibold">Fechados</span>
+              <span className="text-xs text-ink-soft">Ninguém comenta na sua matéria.</span>
+            </Opcao>
+            <Opcao name="comentarios" value="abertos" checked={comentarios === "abertos"} onChange={() => setComentarios("abertos")}>
+              <span className="text-sm font-semibold">Abertos</span>
+              <span className="text-xs text-ink-soft">Leitores com conta comentam. Nossa equipe modera e você pode fechar quando quiser por este link.</span>
+            </Opcao>
+          </div>
+          <p className="text-xs text-ink-soft">Grátis. Comentários seguem as regras da comunidade.</p>
+        </Grupo>
+
+        <Grupo n={6} titulo="Quando publicar">
           <label className="flex min-h-10 items-center gap-3">
             <input type="radio" name="quando" value="pagar" checked={quando === "pagar"} onChange={() => setQuando("pagar")} className="size-4 accent-[var(--brand)]" />
             Assim que o pagamento for confirmado
@@ -710,6 +764,7 @@ const FAQ: [string, string][] = [
     "Como a matéria aparece?",
     "Em Notícias ou em Artigos, a que você escolher, com o selo “Publicidade” no topo e nos cards e o nome que você informou. Os links são marcados como patrocinados para o Google.",
   ],
+  ["Minha matéria terá comentários?", "Só se você quiser. Você escolhe no pedido e pode mudar depois por este link. A moderação é nossa."],
   ["Posso pôr imagem e link no meio do texto?", "Sim. Use os botões Imagem e Link do editor. O limite do pacote vale para os dois e todo link sai marcado como publicidade."],
   ["Vocês mudam o meu texto?", "Só correções de português e formatação. Mudança de sentido, só pedindo ajuste a você."],
   ["O que vocês não aceitam?", "Apostas e cassino, cripto com promessa de ganho, remédios, conteúdo adulto, golpes e pirataria. Patrocínio não compra quiz, notas e rankings."],

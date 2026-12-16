@@ -16,7 +16,7 @@ export type LinhaModeracao = {
   motivoOculto: string | null;
   ocultoPor: string | null;
   autor: { id: string | null; nome: string; username: string | null };
-  materia: { titulo: string; url: string };
+  materia: { titulo: string; url: string; paga: boolean };
   denuncias: { motivo: string; nota: string | null; quando: string }[];
 };
 export type NumerosComentarios = { denunciados: number; ocultos: number; hoje: number };
@@ -43,7 +43,7 @@ export async function numerosComentarios(agora = new Date()): Promise<NumerosCom
 type Crua = {
   id: string; author_id: string | null; parent_id: string | null; content: string; created_at: string; hidden_at: string | null; deleted_at: string | null;
   hidden_reason: string | null; hidden_by: string | null; likes_count: number; origin: string; username: string | null; display_name: string | null;
-  a_name: string | null; title: string; slug: string; post_type: PostType;
+  a_name: string | null; title: string; slug: string; post_type: PostType; sponsor_order_id: number | null;
 };
 
 export async function filaComentarios({ aba, busca = "", pagina = 1 }: { aba: AbaComentarios; busca?: string; pagina?: number }): Promise<{ linhas: LinhaModeracao[]; temMais: boolean }> {
@@ -56,7 +56,7 @@ export async function filaComentarios({ aba, busca = "", pagina = 1 }: { aba: Ab
   }
   const rows = await query<Crua>(
     `SELECT c.id, c.author_id, c.parent_id, c.content, c.created_at, c.hidden_at, c.deleted_at, c.hidden_reason, c.hidden_by, c.likes_count, c.origin,
-            pf.username, pf.display_name, a.name AS a_name, p.title, p.slug, p.post_type
+            pf.username, pf.display_name, a.name AS a_name, p.title, p.slug, p.post_type, p.sponsor_order_id
        FROM post_comments c
        JOIN posts p ON p.id = c.post_id
        LEFT JOIN profiles pf ON pf.id = c.author_id
@@ -86,7 +86,7 @@ export async function filaComentarios({ aba, busca = "", pagina = 1 }: { aba: Ab
       motivoOculto: r.hidden_reason,
       ocultoPor: r.hidden_by,
       autor: { id: r.author_id, nome: r.display_name ?? r.a_name ?? "Conta sem nome", username: r.username },
-      materia: { titulo: r.title, url: `${postUrl(r.post_type, r.slug)}#c-${r.id}` },
+      materia: { titulo: r.title, url: `${postUrl(r.post_type, r.slug)}#c-${r.id}`, paga: Boolean(r.sponsor_order_id) },
       denuncias: den.filter((d) => d.target_id === r.id).map((d) => ({ motivo: d.reason, nota: d.note, quando: iso(d.created_at)! })),
     })),
   };
