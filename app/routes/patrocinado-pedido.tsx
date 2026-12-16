@@ -710,6 +710,7 @@ const FAQ: [string, string][] = [
     "Como a matéria aparece?",
     "Em Notícias ou em Artigos, a que você escolher, com o selo “Publicidade” no topo e nos cards e o nome que você informou. Os links são marcados como patrocinados para o Google.",
   ],
+  ["Posso pôr imagem e link no meio do texto?", "Sim. Use os botões Imagem e Link do editor. O limite do pacote vale para os dois e todo link sai marcado como publicidade."],
   ["Vocês mudam o meu texto?", "Só correções de português e formatação. Mudança de sentido, só pedindo ajuste a você."],
   ["O que vocês não aceitam?", "Apostas e cassino, cripto com promessa de ganho, remédios, conteúdo adulto, golpes e pirataria. Patrocínio não compra quiz, notas e rankings."],
   ["Quanto tempo fica no ar?", "6 meses incluídos, 12 meses ou permanente. Ao vencer, sai do site e do Google."],
