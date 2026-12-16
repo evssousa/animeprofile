@@ -40,7 +40,7 @@ export function NoImagemView(p: ReactNodeViewProps) {
           <figcaption className={`${TEMA.legenda} ${img.credito ? "" : "italic"}`}>{img.credito || "Sem crédito · preencha na seção 03"}</figcaption>
         </>
       ) : (
-        <div contentEditable={false} className="flex aspect-video items-center justify-center rounded-lg border border-dashed border-current p-4 text-center">
+        <div contentEditable={false} className={`flex aspect-video items-center justify-center border border-dashed border-current p-4 text-center ${TEMA.canto}`}>
           <span className={TEMA.alerta}>Imagem removida · ela sai do texto ao enviar</span>
         </div>
       )}
@@ -53,9 +53,9 @@ export function NoVideoView(p: ReactNodeViewProps) {
   const id = String(p.node.attrs.youtubeId);
   return (
     <NodeViewWrapper className={`relative my-4 ${p.selected ? "pe-no-sel" : ""}`} data-drag-handle="">
-      <div contentEditable={false} className="relative aspect-video overflow-hidden rounded-lg bg-black">
+      <div contentEditable={false} className={`relative aspect-video overflow-hidden bg-black ${TEMA.canto}`}>
         <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="Vídeo do YouTube" draggable={false} className="!m-0 size-full object-cover opacity-70" />
-        <span aria-hidden className="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-2xl text-white" style={{ background: "var(--pe-acc)" }}>
+        <span aria-hidden className={`absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-2xl ${TEMA.play}`} style={{ background: "var(--pe-acc)" }}>
           ▶
         </span>
         <span className={TEMA.seloVideo}>YouTube · youtu.be/{id}</span>

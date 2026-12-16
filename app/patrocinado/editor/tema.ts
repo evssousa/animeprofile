@@ -24,6 +24,8 @@ export const TEMA = {
   seloVideo: "absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-bold text-white",
   menuNo: "absolute top-2 right-2 z-10 flex gap-0.5 rounded-lg border border-line bg-surface/95 p-1 shadow-[0_8px_24px_-12px_rgba(0,0,0,.35)]",
   legenda: "mt-1.5 text-[0.8rem] text-ink-soft",
+  canto: "rounded-lg",
+  play: "rounded-full text-white",
   dica: "text-xs text-ink-soft",
   linkDica: "font-semibold text-brand underline underline-offset-4 dark:text-glow",
 };

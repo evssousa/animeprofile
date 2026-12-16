@@ -8,3 +8,5 @@
 @keyframes pe-entra { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .pe-entra { animation: pe-entra 120ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .pe-entra { animation: none; } }
+/* A caixa já mostra o foco: a folha não repete a borda (vale sobre um :focus-visible global do site). */
+.pe-folha.pe-folha:focus, .pe-folha.pe-folha:focus-visible { outline: none; }
