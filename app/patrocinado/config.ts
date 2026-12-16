@@ -51,7 +51,7 @@ export const ROTA_INICIO = "/anuncie/pedir";
 export const CAPA_MIN_DESTAQUE = 1200; // largura mínima da capa para o destaque principal da home
 
 /** Os 4 primeiros são obrigatórios (o núcleo usa estes nomes); o site pode acrescentar os dele. */
-export type ExtraCodigo = "home_principal" | "home_log" | "lateral" | "botao";
+export type ExtraCodigo = "home_principal" | "home_log" | "lateral" | "botao" | "capa_lista" | "leia_tambem";
 
 export interface ExtraConfig {
   nome: string;
@@ -67,49 +67,75 @@ export interface ExtraConfig {
   capaMin?: number;
 }
 
+// A ordem das chaves é a ordem de reserva (home_principal antes de home_log). Onde cada um aparece: docs/plano-extras-patrocinado.md.
 export const EXTRAS: Record<ExtraCodigo, ExtraConfig> = {
   home_principal: {
-    nome: "Destaque principal",
+    nome: "Destaque do dia",
     curto: "Destaque",
-    descricao: "Sua matéria no bloco grande do topo da home.",
+    descricao: "Sua matéria no cartão grande do topo da home.",
     opcoes: {
-      "24h": { rotulo: "24 h", horas: 24, centavos: 790 },
-      "48h": { rotulo: "48 h", horas: 48, centavos: 1290 },
-      "72h": { rotulo: "72 h", horas: 72, centavos: 1790 },
+      "24h": { rotulo: "24 h", horas: 24, centavos: 1290 },
+      "48h": { rotulo: "48 h", horas: 48, centavos: 1990 },
+      "72h": { rotulo: "72 h", horas: 72, centavos: 2690 },
     },
     capacidade: 1,
     intervaloHoras: 24,
     capaMin: CAPA_MIN_DESTAQUE,
   },
   home_log: {
-    nome: "Log de transmissões",
-    curto: "Log",
-    descricao: "Na lista ao lado do destaque, sempre em 3º lugar.",
+    nome: "Card na home",
+    curto: "Card",
+    descricao: "Um cartão entre as notícias ou os artigos da home.",
     opcoes: {
-      "24h": { rotulo: "24 h", horas: 24, centavos: 390 },
-      "48h": { rotulo: "48 h", horas: 48, centavos: 590 },
-      "72h": { rotulo: "72 h", horas: 72, centavos: 790 },
+      "24h": { rotulo: "24 h", horas: 24, centavos: 490 },
+      "3d": { rotulo: "3 dias", horas: 72, centavos: 1190 },
+      "7d": { rotulo: "7 dias", horas: 168, centavos: 2290 },
     },
     capacidade: 1,
     intervaloHoras: 0,
   },
-  lateral: {
-    nome: "Publicidade em destaque",
-    curto: "Lateral",
-    descricao: "Card na lateral das matérias do site (fora de Reviews).",
+  capa_lista: {
+    nome: "Matéria de capa",
+    curto: "Capa",
+    descricao: "O cartão grande do topo da Central de notícias (página 1).",
     opcoes: {
-      "7d": { rotulo: "7 dias", horas: 7 * 24, centavos: 590 },
-      "15d": { rotulo: "15 dias", horas: 15 * 24, centavos: 990 },
-      "30d": { rotulo: "30 dias", horas: 30 * 24, centavos: 1490 },
+      "24h": { rotulo: "24 h", horas: 24, centavos: 990 },
+      "48h": { rotulo: "48 h", horas: 48, centavos: 1590 },
+      "72h": { rotulo: "72 h", horas: 72, centavos: 2190 },
     },
-    capacidade: 4,
+    capacidade: 1,
+    intervaloHoras: 24,
+    capaMin: CAPA_MIN_DESTAQUE,
+  },
+  lateral: {
+    nome: "Destaque na lateral",
+    curto: "Lateral",
+    descricao: "Cartão no topo da lateral das matérias e da Central de notícias.",
+    opcoes: {
+      "7d": { rotulo: "7 dias", horas: 168, centavos: 790 },
+      "15d": { rotulo: "15 dias", horas: 360, centavos: 1290 },
+      "30d": { rotulo: "30 dias", horas: 720, centavos: 1990 },
+    },
+    capacidade: 3,
+    intervaloHoras: 0,
+  },
+  leia_tambem: {
+    nome: "No “Leia também”",
+    curto: "Leia também",
+    descricao: "Um cartão no “Leia também”, no fim das matérias do site.",
+    opcoes: {
+      "7d": { rotulo: "7 dias", horas: 168, centavos: 590 },
+      "15d": { rotulo: "15 dias", horas: 360, centavos: 990 },
+      "30d": { rotulo: "30 dias", horas: 720, centavos: 1490 },
+    },
+    capacidade: 3,
     intervaloHoras: 0,
   },
   botao: {
     nome: "Botão de ação",
     curto: "Botão",
     descricao: "Botão grande no fim da sua matéria, levando ao seu link.",
-    opcoes: { sempre: { rotulo: "Enquanto estiver no ar", horas: null, centavos: 390 } },
+    opcoes: { sempre: { rotulo: "Enquanto estiver no ar", horas: null, centavos: 490 } },
     capacidade: null,
     intervaloHoras: 0,
     soNaoVitrine: true,

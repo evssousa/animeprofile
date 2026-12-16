@@ -4,13 +4,15 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { data, Form, Link, redirect, useNavigation, useSubmit } from "react-router";
 import type { Route } from "./+types/patrocinado-pedido";
 import { CAMPO } from "~/components/admin/campos";
-import { Aviso, Botao, Cabecalho, Cartao, Confirmar } from "~/components/admin/ui";
+import { Aviso, Botao, Cabecalho, Cartao, Confirmar, Selo } from "~/components/admin/ui";
 import { SeloPedido } from "~/components/patrocinado/SeloPedido";
 import { adminMeta } from "~/lib/admin-meta";
 import { avisarCliente } from "~/patrocinado/avisos.server";
 import { blocosParaHtml } from "~/patrocinado/blocos";
 import { comentariosDoPedido, travarComentarios } from "~/patrocinado/comentarios.server";
-import { DURACOES, EDITORIAS, MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PACOTES } from "~/patrocinado/config";
+import { DURACOES, EDITORIAS, EXTRAS, MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PACOTES } from "~/patrocinado/config";
+import { rotuloOpcao } from "~/patrocinado/extras";
+import { adiarExtra, boostsDoPedido, cancelarExtra, estadoDoBoost } from "~/patrocinado/extras.server";
 import { urlAdmin } from "~/patrocinado/enderecos";
 import { mpConfigurado } from "~/patrocinado/mercadopago.server";
 import { cancelar, decidir, eventosDo, linkDoPedido, pedidoPorId, reabrir, type Acao } from "~/patrocinado/pedidos.server";
@@ -39,11 +41,12 @@ async function carregar(id: string): Promise<Pedido> {
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
   const p = await carregar(params.id);
-  const [eventos, posts, precos, comentarios] = await Promise.all([
+  const [eventos, posts, precos, comentarios, boosts] = await Promise.all([
     eventosDo(p.id),
     p.postId ? query<{ post_type: string; slug: string; status: string }>("SELECT post_type, slug, status FROM posts WHERE id = ?", [p.postId]) : Promise.resolve([]),
     carregarPrecos(),
     comentariosDoPedido(p.id),
+    boostsDoPedido(p.id).catch(() => []),
   ]);
   const post = posts[0];
   const urlMateria = post?.status === "published" ? `/${post.post_type === "article" ? "artigos" : "noticias"}/${post.slug}` : null;
@@ -56,11 +59,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     html: p.submissions ? blocosParaHtml(montarCorpo(p, (f) => urlAdmin(p.id, f))) : "",
     eventos,
     comentarios,
+    precos,
+    boosts: boosts.map((b) => ({ ...b, estado: estadoDoBoost(b) })),
     link,
     temRascunho: Boolean(post),
     urlMateria,
     texto: comAssinatura(textoDaSituacao(p, link, urlMateria), SITE.url, SITE.email),
-    tabela: p.package && p.duration ? precoCentavos(p.package, p.duration, precos) : null,
+    tabela: p.package && p.duration ? precoCentavos(p.package, p.duration, precos, p.extras) : null,
     mp: mpConfigurado(),
     mail: mailConfigured(),
     feito: new URL(request.url).searchParams.get("ok"),
@@ -75,6 +80,8 @@ const FEITO: Record<string, string> = {
   cancelar: "Pedido cancelado.",
   reabrir: "Pedido reaberto com novo prazo.",
   retirar: "Matéria tirada do ar e pedido encerrado.",
+  extra_adiar: "Destaque adiado para a próxima vaga livre (a partir de 24 h).",
+  extra_cancelar: "Destaque cancelado. O estorno, se houver, é pelo app do Mercado Pago.",
   comentarios_travar: "Comentários fechados e travados.",
   comentarios_destravar: "Comentários destravados: o anunciante pode abrir de novo.",
   antecipar: "Fim antecipado: a matéria já saiu do site. A varredura (a cada 30 min) encerra o pedido e avisa o cliente.",
@@ -83,7 +90,8 @@ const FEITO: Record<string, string> = {
 
 export async function action({ request, params }: Route.ActionArgs) {
   await requireAdmin(request);
-  const { id } = await carregar(params.id);
+  const pedido = await carregar(params.id);
+  const { id } = pedido;
   const f = await request.formData();
   const intent = String(f.get("intent"));
   let erro: string | null = null;
@@ -94,7 +102,13 @@ export async function action({ request, params }: Route.ActionArgs) {
     erro =
       valor && valorCentavos == null
         ? "Valor combinado inválido (use, por exemplo, 1,00)."
-        : await decidir(id, intent as Acao, { motivos: f.getAll("motivo").map(String), nota: String(f.get("nota") ?? ""), valorCentavos });
+        : await decidir(id, intent as Acao, {
+            motivos: f.getAll("motivo").map(String),
+            nota: String(f.get("nota") ?? ""),
+            valorCentavos,
+            // Só no "aprovar": os destaques que continuam marcados.
+            extrasMantidos: intent === "aprovar" ? f.getAll("extra_ok").map(String) : undefined,
+          });
   } else if (intent === "cancelar") erro = await cancelar(id);
   else if (intent === "reabrir") erro = await reabrir(id);
   else if (intent === "retirar") await retirar(id, "manual");
@@ -103,6 +117,9 @@ export async function action({ request, params }: Route.ActionArgs) {
   else if (intent === "conferir") {
     const res = await conciliar(id).catch((e) => `erro: ${(e as Error).message}`);
     return data({ erro: null, info: `Conferência: ${res}.` });
+  } else if (intent === "extra_adiar" || intent === "extra_cancelar") {
+    const boost = Number(f.get("boost"));
+    erro = intent === "extra_adiar" ? await adiarExtra(boost, pedido) : await cancelarExtra(boost, pedido);
   } else if (intent === "comentarios_travar" || intent === "comentarios_destravar") await travarComentarios(id, intent === "comentarios_travar");
   else erro = "Ação desconhecida.";
 
@@ -221,6 +238,29 @@ function Dado({ termo, children }: { termo: string; children: ReactNode }) {
   );
 }
 
+function AcaoDestaque({ intent, boost, botao, titulo, texto, ocupado }: { intent: string; boost: number; botao: string; titulo: string; texto: string; ocupado: boolean }) {
+  const [aberto, setAberto] = useState(false);
+  const submit = useSubmit();
+  return (
+    <>
+      <Botao disabled={ocupado} onClick={() => setAberto(true)} className="w-full">
+        {botao}
+      </Botao>
+      <Confirmar
+        aberto={aberto}
+        titulo={titulo}
+        texto={texto}
+        botao={botao}
+        onCancelar={() => setAberto(false)}
+        onConfirmar={() => {
+          setAberto(false);
+          submit({ intent, boost }, { method: "post" });
+        }}
+      />
+    </>
+  );
+}
+
 /** Botão que abre o diálogo de confirmação e só então envia a ação. */
 function ComConfirmacao({ intent, botao, titulo, texto, ocupado, variante = "secundario" }: { intent: string; botao: string; titulo: string; texto: string; ocupado: boolean; variante?: "secundario" | "perigo" }) {
   const [aberto, setAberto] = useState(false);
@@ -320,6 +360,32 @@ function Situacao({ d }: { d: D }) {
         </Cartao>
       )}
 
+      {d.boosts.length > 0 && (
+        <Cartao titulo="Destaques">
+          <ul className="flex flex-col gap-3 text-[0.85rem]">
+            {d.boosts.map((b) => (
+              <li key={b.id} className="flex flex-col gap-2 rounded-xl border border-line p-3">
+                <p className="flex items-center justify-between gap-2">
+                  <strong>
+                    {EXTRAS[b.kind]?.nome ?? b.kind} {b.kind === "botao" ? "" : rotuloOpcao(b.kind, b.opcao)}
+                  </strong>
+                  <Selo tom={b.estado === "ativo" ? "ok" : b.estado === "agendado" ? "aviso" : "neutro"}>{b.estado}</Selo>
+                </p>
+                <p className="text-ink-soft tabular-nums">
+                  {quandoBR(b.startsAt)} até {b.endsAt ? quandoBR(b.endsAt) : "enquanto estiver no ar"}
+                </p>
+                {(b.estado === "ativo" || b.estado === "agendado") && (
+                  <div className="flex flex-col gap-2">
+                    {b.endsAt && <AcaoDestaque intent="extra_adiar" boost={b.id} botao="Adiar" titulo="Adiar este destaque?" texto="Ele vai para a próxima vaga livre, a partir de 24 h, com a mesma duração." ocupado={ocupado} />}
+                    <AcaoDestaque intent="extra_cancelar" boost={b.id} botao="Cancelar destaque" titulo="Cancelar este destaque?" texto="O estorno, se houver, é pelo app do Mercado Pago." ocupado={ocupado} />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Cartao>
+      )}
+
       {p.submissions > 0 && (
         <Cartao titulo="Comentários" dica="Escolha do anunciante. Travar fecha e impede que ele reabra.">
           <p className="mb-3 text-[0.9rem]">
@@ -372,7 +438,10 @@ function Decisao({ d, ocupado }: { d: D; ocupado: boolean }) {
   const aprovado = useRef(false);
   const submit = useSubmit();
   const bloqueio = d.p.checkResult.some((c) => c.level === "bloqueio");
-  const combinado = valor.trim() ? lerReais(valor) : d.tabela;
+  // Destaques pedidos: desmarcar tira do pedido e do preço.
+  const [mantidos, setMantidos] = useState<string[]>(() => d.p.extras.map((e) => e.codigo));
+  const tabela = d.p.package && d.p.duration ? precoCentavos(d.p.package, d.p.duration, d.precos, d.p.extras.filter((e) => mantidos.includes(e.codigo))) : null;
+  const combinado = valor.trim() ? lerReais(valor) : tabela;
 
   /** Segura o envio, abre o diálogo e reenvia se o dono confirmar. */
   const pedir = (titulo: string, texto: string, botao: string) => (e: FormEvent<HTMLFormElement>) => {
@@ -388,10 +457,31 @@ function Decisao({ d, ocupado }: { d: D; ocupado: boolean }) {
           <summary className="min-h-8 cursor-pointer font-bold">Aprovar</summary>
           <Form method="post" className="mt-3 flex flex-col gap-3" onSubmit={bloqueio ? pedir("A checagem tem bloqueio", "Aprovar mesmo assim?", "Aprovar") : undefined}>
             <input type="hidden" name="intent" value="aprovar" />
+            {d.p.extras.length > 0 && (
+              <fieldset className="flex flex-col gap-1">
+                <legend className="text-[0.8rem] font-semibold">Destaques pedidos</legend>
+                {d.p.extras.map((e) => (
+                  <label key={e.codigo} className="flex min-h-9 items-start gap-2 text-[0.85rem]">
+                    <input
+                      type="checkbox"
+                      name="extra_ok"
+                      value={e.codigo}
+                      checked={mantidos.includes(e.codigo)}
+                      onChange={(ev) => setMantidos((m) => (ev.target.checked ? [...m, e.codigo] : m.filter((c) => c !== e.codigo)))}
+                      className="mt-1 accent-[var(--brand)]"
+                    />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      {EXTRAS[e.codigo].nome}
+                      {e.codigo === "botao" ? `: “${e.label}” → ${e.url}` : ` ${rotuloOpcao(e.codigo, e.opcao)}`} · {formatarReais(d.precos.extras[e.codigo]?.[e.opcao] ?? 0)}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
             <label className={rotulo}>
               Valor combinado (R$, opcional)
               <input name="valor" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className={CAMPO} />
-              <span className="font-normal text-ink-soft">Vazio = tabela{d.tabela ? ` (${formatarReais(d.tabela)})` : ""}. Use 1,00 para o teste.</span>
+              <span className="font-normal text-ink-soft">Vazio = tabela{tabela ? ` (${formatarReais(tabela)})` : ""}. Use 1,00 para o teste.</span>
             </label>
             <p className="text-[0.9rem]">
               Será cobrado: <strong>{combinado ? formatarReais(combinado) : "valor inválido"}</strong>

@@ -12,14 +12,15 @@ import { definirKitAtivo, kitAtivo, lerManual, salvarManual } from "~/midia-kit/
 import { estadoManual, todayInBrazil, type ManualKit } from "~/midia-kit/regras";
 import { autoatendimentoAberto, contadoresSite, contagemSiteHoje, definirSelfservice, selfserviceLigado } from "~/patrocinado/autoatendimento.server";
 import { avisarCliente } from "~/patrocinado/avisos.server";
-import { DURACOES, PACOTES, PACOTES_A_VENDA, ROTA_INICIO } from "~/patrocinado/config";
+import { DURACOES, EXTRAS, PACOTES, PACOTES_A_VENDA, ROTA_INICIO } from "~/patrocinado/config";
+import { agendaDosExtras, proximasVagas } from "~/patrocinado/extras.server";
 import { mpConfigurado } from "~/patrocinado/mercadopago.server";
 import { assinaturaHtml, comAssinatura, modeloHtml, modelosDeResposta } from "~/patrocinado/modelos";
 import { contagens, criarPedido, listarPedidos, recebidoNoMes } from "~/patrocinado/pedidos.server";
-import { aPartirDe, formatarReais, lerReais, precoCentavos, quandoBR, TABELA_PADRAO, type TabelaPrecos } from "~/patrocinado/precos";
+import { aPartirDe, CODIGOS_EXTRA, formatarReais, lerReais, precoCentavos, quandoBR, TABELA_PADRAO, type TabelaPrecos } from "~/patrocinado/precos";
 import { carregarPrecos, salvarPrecos } from "~/patrocinado/precos.server";
 import { textoInicial } from "~/patrocinado/textos";
-import type { Duracao, Status } from "~/patrocinado/tipos";
+import type { Duracao, ExtraCodigo, Status } from "~/patrocinado/tipos";
 import { Copiar, CopiarFormatado } from "~/patrocinado/ui";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { mailConfigured } from "~/server/mail.server";
@@ -38,7 +39,7 @@ const ABAS: { id: string; rotulo: string; status: Status[] }[] = [
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const aba = ABAS.find((a) => a.id === new URL(request.url).searchParams.get("aba")) ?? ABAS[0];
-  const [pedidos, cont, mes, precos, ligado, aberto, hoje, kit, manual] = await Promise.all([
+  const [pedidos, cont, mes, precos, ligado, aberto, hoje, kit, manual, agenda, vagas] = await Promise.all([
     listarPedidos(aba.status, 100),
     contagens(),
     recebidoNoMes(),
@@ -48,6 +49,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     contagemSiteHoje().catch(() => ({ pedidos: 0, abertos: 0 })),
     kitAtivo(),
     lerManual(),
+    agendaDosExtras().catch(() => []),
+    proximasVagas().catch((): Partial<Record<ExtraCodigo, string | null>> => ({})),
   ]);
   return {
     aba: aba.id,
@@ -56,6 +59,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     mp: mpConfigurado(),
     mail: mailConfigured(),
     precos,
+    agora: new Date().toISOString(),
+    agenda: agenda.map((b) => ({ id: b.id, orderId: b.orderId, kind: b.kind, startsAt: b.startsAt, endsAt: b.endsAt, anunciante: b.anunciante ?? b.titulo ?? `#${b.orderId}` })),
+    vagas,
     kit: { ativo: kit, manual, hoje: todayInBrazil() },
     site: { ligado, aberto, pedidos: hoje.pedidos, abertos: hoje.abertos, barrados: contadoresSite().barrados },
     modelos: modelosDeResposta(SITE.url, precos, aberto ? `${SITE.url}${ROTA_INICIO}` : undefined, kit ? `${SITE.url}/midia-kit` : undefined).map((m) => ({ ...m, html: modeloHtml(m.texto, SITE.url, SITE.email) })),
@@ -68,7 +74,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       email: p.contactEmail,
       pacote: p.package,
       duracao: p.duration,
-      valor: p.priceCents ?? (p.package && p.duration ? precoCentavos(p.package, p.duration, precos) : null),
+      valor: p.priceCents ?? (p.package && p.duration ? precoCentavos(p.package, p.duration, precos, p.extras) : null),
       atualizado: p.updatedAt,
     })),
   };
@@ -107,7 +113,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   if (intent === "precos" || intent === "precos_padrao") {
     const atual = await carregarPrecos();
-    // Os extras não têm tela neste site: o que vale é o que já está gravado (desligados).
+    // Voltar ao padrão mexe nos preços, não no que está oferecido.
     if (intent === "precos_padrao") {
       await salvarPrecos({ ...TABELA_PADRAO, extrasAtivos: atual.extrasAtivos });
       return { ok: "Preços voltaram ao padrão." };
@@ -125,7 +131,11 @@ export async function action({ request }: Route.ActionArgs) {
       t.duracoes[k] = ler(`d_${k}`, 0);
       t.prorrogacao[k] = ler(`r_${k}`, 100);
     }
-    if (ruim) return data({ erro: "Preço inválido: use o formato 49,90 (pacotes e prorrogação a partir de 1,00; tempo no ar pode ser 0)." }, { status: 400 });
+    for (const c of CODIGOS_EXTRA) {
+      t.extrasAtivos[c] = f.get(`ea_${c}`) === "1";
+      for (const o of Object.keys(EXTRAS[c].opcoes)) t.extras[c][o] = ler(`e_${c}_${o}`, 100);
+    }
+    if (ruim) return data({ erro: "Preço inválido: use o formato 49,90 (pacotes, prorrogação e destaques a partir de 1,00; tempo no ar pode ser 0)." }, { status: 400 });
     await salvarPrecos(t);
     return { ok: "Preços salvos. Valem para os próximos pedidos aprovados; os já aprovados mantêm o valor." };
   }
@@ -292,6 +302,26 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
                 <input name={nome} defaultValue={reais(valor)} inputMode="decimal" required className={CAMPO} />
               </label>
             ))}
+            <div className="flex flex-col gap-3 border-t border-line pt-4 sm:col-span-2 lg:col-span-4">
+              <p className="text-[0.9rem] font-bold">Destaques (extras): só aparece para o cliente o que estiver marcado em “Oferecer”.</p>
+              {CODIGOS_EXTRA.map((c) => (
+                <fieldset key={c} className="flex flex-col gap-2 rounded-xl border border-line p-3">
+                  <label className="flex min-h-9 items-center gap-2 text-[0.9rem] font-semibold">
+                    <input type="checkbox" name={`ea_${c}`} value="1" defaultChecked={d.precos.extrasAtivos[c]} className="size-4 accent-[var(--brand)]" />
+                    Oferecer: {EXTRAS[c].nome}
+                  </label>
+                  <p className="text-[0.75rem] text-ink-soft">{EXTRAS[c].descricao}</p>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {Object.entries(EXTRAS[c].opcoes).map(([o, cfg]) => (
+                      <label key={o} className={rotulo}>
+                        {cfg.rotulo} (padrão {formatarReais(cfg.centavos)})
+                        <input name={`e_${c}_${o}`} defaultValue={reais(d.precos.extras[c][o])} inputMode="decimal" required className={CAMPO} />
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
             <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
               {/* o intent fica nos botões: um campo escondido com o mesmo nome venceria o do "Voltar ao padrão" */}
               <Botao type="submit" name="intent" value="precos" variante="primario" ocupado={ocupado}>
@@ -303,6 +333,37 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
             </div>
           </Form>
         </details>
+      </Cartao>
+
+      <Cartao titulo="Agenda dos destaques" dica="Ativos e agendados nas próximas 2 semanas.">
+        <div className="grid gap-4 lg:grid-cols-3">
+          {CODIGOS_EXTRA.filter((c) => EXTRAS[c].capacidade != null).map((c) => {
+            const itens = d.agenda.filter((b) => b.kind === c);
+            const prox = d.vagas[c];
+            return (
+              <div key={c} className="flex min-w-0 flex-col gap-2 rounded-xl border border-line p-3">
+                <p className="text-[0.85rem] font-bold">{EXTRAS[c].nome}</p>
+                <ul className="flex flex-col divide-y divide-line text-[0.8rem]">
+                  {itens.map((b) => (
+                    <li key={b.id} className="flex flex-col gap-1 py-2">
+                      <span className="tabular-nums">
+                        {quandoBR(b.startsAt)} até {b.endsAt ? quandoBR(b.endsAt) : "sempre"}
+                      </span>
+                      <span className="flex items-center justify-between gap-2">
+                        <Link to={`/admin/patrocinado/${b.orderId}`} className="truncate font-semibold underline">
+                          #{b.orderId} {b.anunciante}
+                        </Link>
+                        <Selo tom={Date.parse(b.startsAt) <= Date.parse(d.agora) ? "ok" : "neutro"}>{Date.parse(b.startsAt) <= Date.parse(d.agora) ? "ativo" : "agendado"}</Selo>
+                      </span>
+                    </li>
+                  ))}
+                  {itens.length === 0 && <li className="py-2 text-ink-soft">Nenhum destaque agendado.</li>}
+                </ul>
+                {prox && <p className="text-[0.75rem] text-ink-soft">Próxima vaga livre: {Date.parse(prox) <= Date.parse(d.agora) + 60_000 ? "agora" : quandoBR(prox)}</p>}
+              </div>
+            );
+          })}
+        </div>
       </Cartao>
 
       <Cartao titulo="Modelos de resposta (e-mails que chegam)" dica="Copie, cole na resposta e troque o [nome].">

@@ -62,7 +62,7 @@ assert.deepEqual(
 assert.equal(precoCentavos("vitrine", "6m"), 2990);
 assert.equal(
   precoCentavos("maior", "12m", TABELA_PADRAO, [{ codigo: "home_principal", opcao: "24h" }, { codigo: "botao", opcao: "sempre" }]),
-  3990 + 990 + 790 + 390,
+  3990 + 990 + 1290 + 490,
 );
 
 // v2: agenda dos extras (proximaVaga).
