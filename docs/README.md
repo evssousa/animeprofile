@@ -124,7 +124,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 3 | Economia, etapa 3: Premium, Rubis (Mercado Pago), Receita | 💤 |
 | 3 | **Anuncie e matérias patrocinadas** (módulo do respawnou: `/anuncie`, link do cliente, aprovação, Pix/cartão pelo Mercado Pago, selo "Publicidade", saída automática, painel, pedido pelo site, mídia kit) ([plano](plano-anuncie.md)) | 🟡 **fatias 1 a 7 feitas em 2026-12-14** (`/anuncie` no ar; migration 060 e núcleo; matéria paga com selo "Publicidade", vencimento e exclusões); link do cliente, aviso do Mercado Pago e painel Publicidade no ar; `/anuncie/pedir` pronta, abre sozinha quando o Mercado Pago for configurado; mídia kit no ar e desligado; falta só a fatia 8 (teste real de R$ 1), que depende da aplicação nova no Mercado Pago |
 | 3 | **Editor visual do cliente na seção "04 · A matéria"** (barra do painel em miniatura, imagem/link/vídeo no texto com o limite do pacote; animeprofile e respawnou) ([plano](plano-editor-patrocinado.md)) | ✅ fatias 1 a 7 feitas em 2026-12-16, nos dois sites; sem migration |
-| 3 | **Destaques pagos e comentários da matéria patrocinada** (Destaque do dia, Card na home, Matéria de capa, Destaque na lateral; comentários à escolha do anunciante) ([plano](plano-extras-patrocinado.md)) | ⏳ plano pronto em 2026-12-16; fatias 0 a 8 (a 0 mexe no núcleo dos dois sites), migration 062; 5 perguntas, nenhuma bloqueia |
+| 3 | **Destaques pagos e comentários da matéria patrocinada** (Destaque do dia, Card na home, Matéria de capa, Destaque na lateral; comentários à escolha do anunciante) ([plano](plano-extras-patrocinado.md)) | ✅ fatias 0 a 7 no ar em 2026-12-16 (migration 062), com os opcionais; extras nascem desligados. Falta a fatia 8 (teste de R$ 1 e ligar), do dono |
 | 4 | **Quarto: amizades e motivos para voltar** (seguir/amigos/bloqueio, sequência que paga, aviso de risco, baú diário, e-mail opt-in, descoberta, vitrine semanal, Nakamas no perfil) ([plano](plano-quarto-amizades-retorno.md)) | 🟡 fatia 1 feita em 2026-12-12 (sequência que paga + aviso no sino, migration 054), atrás do sistema quarto; próxima: fatia 2 (seguir, amigos e bloqueio); 6 perguntas |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
@@ -177,12 +177,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Destaques pagos e comentários da matéria patrocinada (plano de 2026-12-16, [plano-extras-patrocinado.md](plano-extras-patrocinado.md)):**
-  uma fatia por commit (typecheck, testes de `C:\`, build antes do push): **0** núcleo v3 nos dois sites (animeprofile e respawnou, sem mudar
-  comportamento) → **1** comentários à escolha do anunciante (migration 062) → **2** config dos 5 extras + painel (preços, agenda, aprovação,
-  Adiar/Cancelar), tudo desligado → **3** leitura dos destaques + home (Destaque do dia, Card na home) → **4** Matéria de capa → **5** Destaque
-  na lateral (matéria e Central) → **6** formulário do cliente, compra depois e `/anuncie` → **7** opcionais (Botão de ação, "Leia também"), só
-  com o "ok" do dono → **8** deploy, teste real de R$ 1 e ligar. Sem resposta às 5 perguntas, valem as recomendadas.
+- **Destaques pagos e comentários da matéria patrocinada ([plano](plano-extras-patrocinado.md)):** feito em 2026-12-16 (fatias 0 a 7, com o Botão de ação e o
+  "Leia também"). Falta só a **fatia 8**, o teste real de R$ 1 (Pendências suas). Junto entrou o **Despublicar / Republicar** nos dois painéis: esconde a
+  matéria sem encerrar o pedido (o prazo segue contando); "Encerrar de vez" continua definitivo.
 - **Editor do cliente da matéria patrocinada ([plano](plano-editor-patrocinado.md)):** feito nos dois sites em 2026-12-16 (fatias 1 a 7).
 - **Pedido pelo site igual ao respawnou (2026-12-15):** `/anuncie/pedir` abre sem o Mercado Pago (só exige SMTP, segredo e a chave do painel): a pessoa pede o link, preenche o formulário todo e você só confere e decide. Sem o Mercado Pago dá para analisar, mas **não aprovar** (o painel avisa). Falta só o Mercado Pago (ver "Pendências suas").
 - **Interruptor "Anuncie" (2026-12-14, migration 061):** em `/admin/sistemas`, grupo Publicidade, ligado. Desligar esconde `/anuncie`, `/anuncie/pedir`, `/midia-kit`, o link do rodapé, do Contato e da matéria patrocinada; pedidos abertos, pagamento e matérias publicadas continuam. Atenção: com ele desligado, o link das regras no link do cliente dá 404.
@@ -600,10 +597,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Destaques pagos e comentários da matéria patrocinada ([plano](plano-extras-patrocinado.md), 2026-12-16):** se quiser, responder as 5
-  perguntas do fim do plano (preços e vagas dos destaques, comentários grátis e fechados por padrão, o que acontece com os comentários ao
-  fechar, os opcionais Botão de ação e "Leia também", lateral paga também na Central). Sem resposta, valem as recomendadas. No fim (fatia 8):
-  ligar "Oferecer" em `/admin/patrocinado` e fazer o teste de R$ 1 com o Destaque do dia.
+- **Destaques pagos (no ar, todos desligados), teste de R$ 1:**
+  1. Em `/admin/patrocinado`, quadro de preços, ligar "Oferecer" só no **Destaque do dia**.
+  2. Criar um pedido com o seu e-mail, enviar pelo link com capa de 1200 px ou mais, marcando o Destaque do dia 24 h.
+  3. Aprovar com valor combinado R$ 1,00 e pagar por Pix.
+  4. Conferir a home no computador e no celular.
+  5. No painel, Cancelar o destaque e ver a home voltar ao normal em até 1 minuto. Testar também Despublicar e Republicar.
+  6. Deu certo: ligar "Oferecer" nos outros destaques que quiser vender.
 - **Editor do cliente da matéria patrocinada:** abra o link de um pedido de teste (`/admin/patrocinado`) e experimente o editor no computador e no celular.
 - **Anuncie (plano de 2026-12-14, [plano-anuncie.md](plano-anuncie.md)):**
   - No ar: quem escrever querendo anunciar pode receber `https://animeprofile.com.br/anuncie` (modelos prontos em `/admin/patrocinado`).

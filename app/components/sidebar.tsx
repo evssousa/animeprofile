@@ -132,6 +132,8 @@ function Block({ b }: { b: SideBlockData }) {
   switch (b.kind) {
     case "anime":
       return <SideAnime block={b} />;
+    case "publi":
+      return <PostOverlay post={b.post} publi className="min-h-[260px]" titleClass="text-[1.15rem]" />;
     case "featured":
       return <PostOverlay post={b.post} className="min-h-[260px]" titleClass="text-[1.15rem]" />;
     case "posts":

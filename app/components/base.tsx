@@ -8,6 +8,8 @@ export const CARTAO = "rounded-2xl border border-line bg-surface shadow-card";
 export const BOTAO_MARCA = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gradient-brand px-6 py-3 text-sm font-semibold shadow-glow transition hover:opacity-90 disabled:opacity-50";
 export const BOTAO_MARCA_QUADRADO = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-brand px-6 py-3 text-sm font-semibold shadow-glow transition hover:opacity-90 disabled:opacity-50";
 export const BOTAO_SECUNDARIO = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-6 py-3 text-sm font-semibold shadow-card transition hover:bg-sunken";
+/** Botão dos cartões pagos: neutro, para não parecer chamada da redação. */
+export const BOTAO_PUBLI = "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface/90 px-5 text-sm font-semibold text-ink backdrop-blur transition hover:bg-sunken";
 const EYEBROW = "inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] text-brand uppercase dark:text-glow";
 
 /** Cartão. `clicavel` acrescenta o hover de borda. */

@@ -144,5 +144,6 @@ ver [plano-painel-visitas.md](plano-painel-visitas.md). O sal diário fica em `s
 
 - `posts`: `sponsor_order_id`, `sponsor_name` (selo "Publicidade · nome"), `sponsored_until` (UTC; vazio = permanente), `sponsor_meta`. `origin = 'publi'`.
 - `sponsored_orders` (pedido do cliente; `post_id` é o UUID da matéria), `sponsored_events` (histórico), `sponsored_payments` (pagamento inicial, prorrogação, extra), `sponsored_boosts` (extras agendados, desligados).
+- Migration 062: `sponsored_orders.comments` (`fechados`/`abertos`, escolha do anunciante) e `comments_locked` (travado pelo painel).
 - Categoria `publicidade` (`kind = 'publi'`, fora do robô e das listas de notícias) e chaves em `system_config`: `sponsored_prices`, `sponsored_selfservice`, `media_kit_ativo`.
 - Código em `app/patrocinado/`; ver [plano-anuncie.md](plano-anuncie.md). `lead` é palavra reservada no MySQL 8 (testes): sempre entre crases.

@@ -5,8 +5,9 @@ import type { Route } from "./+types/posts-list";
 import { PageHeader } from "~/components/PageHeader";
 import { Link } from "react-router";
 import { ChevronDown, Clock, Sparkles } from "lucide-react";
-import { BOTAO_MARCA } from "~/components/base";
-import { Pagination, PostHorizontal } from "~/components/posts";
+import { BOTAO_MARCA, BOTAO_PUBLI } from "~/components/base";
+import { Pagination, PostHorizontal, SeloPublicidade } from "~/components/posts";
+import { destaquesPagos, sortear } from "~/server/content/destaques-pagos.server";
 import { readingLabel } from "~/lib/format";
 import { isCardImage } from "~/lib/images";
 import { AdSlot } from "~/components/ads/AdSlot";
@@ -50,7 +51,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const page = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
   const [list, categories, sidebar] = await Promise.all([listPosts({ type: cfg.type, patrocinadas: "incluir" }, page, 12), listCategories(cfg.type), loadSidebar("central", { now: new Date(), type: cfg.type })]);
   if (page > list.pages && list.total > 0) throw data(null, { status: 404 });
-  return { path, cfg, list, categories: categories.slice(0, 30), sidebar };
+  const pagos = await destaquesPagos();
+  // Matéria de capa paga: só na página 1 e na lista do tipo dela.
+  const capaPaga = page === 1 && pagos.capa && (!cfg.type || pagos.capa.type === cfg.type) ? pagos.capa : null;
+  const lateral = sortear(pagos.laterais, capaPaga?.id);
+  return { path, cfg, list, categories: categories.slice(0, 30), capaPaga, sidebar: lateral ? [{ key: "destaque" as const, kind: "publi" as const, post: lateral }, ...sidebar] : sidebar };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -64,11 +69,11 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 }
 
 export default function PostsList({ loaderData }: Route.ComponentProps) {
-  const { path, cfg, list, categories, sidebar } = loaderData;
+  const { path, cfg, list, categories, capaPaga, sidebar } = loaderData;
   const first = list.page === 1;
-  // Matéria paga nunca é a "Matéria de capa".
-  const lead = list.items.find((p) => !p.patrocinador);
-  const rest = list.items.filter((p) => p !== lead);
+  // Matéria paga só é a "Matéria de capa" quando comprou o destaque.
+  const lead = capaPaga ?? list.items.find((p) => !p.patrocinador);
+  const rest = list.items.filter((p) => p !== lead && p.id !== lead?.id);
   const tabs = [
     { label: "Todos", to: "/noticias" },
     { label: "Notícias", to: "/noticias?tipo=noticias" },
@@ -86,9 +91,16 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
               {lead.image && <img src={lead.image} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isCardImage(lead) ? "" : "scale-110 blur-2xl"}`} />}
               <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent" aria-hidden />
               <div className="absolute inset-x-0 bottom-0 flex max-w-2xl flex-col items-start gap-3 p-5 sm:p-8">
-                <span className="inline-flex items-center gap-2 rounded-md bg-gradient-brand px-3 py-1.5 text-[11px] font-bold tracking-widest uppercase">
-                  <Sparkles className="size-3" aria-hidden /> Matéria de capa
-                </span>
+                {lead.patrocinador ? (
+                  <span className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
+                    <SeloPublicidade tamanho="md" />
+                    Conteúdo pago por {lead.patrocinador}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-2 rounded-md bg-gradient-brand px-3 py-1.5 text-[11px] font-bold tracking-widest uppercase">
+                    <Sparkles className="size-3" aria-hidden /> Matéria de capa
+                  </span>
+                )}
                 <h2 className="font-display text-2xl leading-tight font-bold transition-colors group-hover:text-link sm:text-3xl md:text-4xl">
                   <Link to={lead.url} className="after:absolute after:inset-0">
                     {lead.title}
@@ -96,7 +108,7 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
                 </h2>
                 {lead.excerpt && <p className="line-clamp-2 max-w-xl text-ink-soft">{lead.excerpt}</p>}
                 <div className="mt-1 flex flex-wrap items-center gap-4">
-                  <span className={`${BOTAO_MARCA} pointer-events-none`}>Ler agora</span>
+                  <span className={`${lead.patrocinador ? BOTAO_PUBLI : BOTAO_MARCA} pointer-events-none`}>{lead.patrocinador ? "Ler a matéria" : "Ler agora"}</span>
                   <span className="inline-flex items-center gap-1.5 text-sm text-ink-soft">
                     <Clock className="size-3.5" aria-hidden /> {readingLabel(lead.readingMinutes)}
                   </span>

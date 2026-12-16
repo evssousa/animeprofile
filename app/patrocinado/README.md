@@ -103,3 +103,7 @@ A ponte com o site fica em `site.server.ts` (e-mail, IP, segredo, slug, imagem p
 Imagem no texto (2026-12-16): `[imagem:ID]` = largura toda; `|esquerda`, `|centro`, `|direita` mudam o `data-align` da figura (CSS no fim do `app.css`; no celular todas ocupam a largura).
 
 v3 (2026-12-16): o tipo `ExtraCodigo` fica no `config.ts` do site; capa mínima por extra em `capaMin`; extra novo nasce desligado quando já há tabela de preços gravada.
+
+Extras deste site (todos nascem desligados): **Destaque do dia** (cartão grande da home), **Card na home**, **Matéria de capa** (Central, `/noticias` e `/artigos`), **Destaque na lateral** (matéria e Central), **No “Leia também”** e **Botão de ação**. Leitura em `app/server/content/destaques-pagos.server.ts` (cache de 60 s). Comentários: o anunciante escolhe abrir ou fechar, e o painel pode travar.
+
+Despublicar (`despublicar` em `publicar.server.ts`): post `archived` com o pedido ainda `pago`/`no_ar`. O prazo segue contando e a prorrogação não devolve a matéria ao ar; `retirar` ("Encerrar de vez") é definitivo.

@@ -13,8 +13,8 @@ import { NUNCA, SEMPRE } from "~/midia-kit/config";
 import { kitAtivo } from "~/midia-kit/manual.server";
 import { mailtoKit, mesAnoBR, todayInBrazil } from "~/midia-kit/regras";
 import { autoatendimentoAberto } from "~/patrocinado/autoatendimento.server";
-import { FRASE_FATURA, PRECO_LANCAMENTO, RESPOSTA_DIAS_UTEIS } from "~/patrocinado/config";
-import { aPartirDe, formatarReais } from "~/patrocinado/precos";
+import { EXTRAS, FRASE_FATURA, PRECO_LANCAMENTO, RESPOSTA_DIAS_UTEIS } from "~/patrocinado/config";
+import { aPartirDe, CODIGOS_EXTRA, formatarReais } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { hasDatabase } from "~/server/db.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
@@ -69,6 +69,7 @@ const Regras = ({ titulo, itens, marca, cor }: { titulo: string; itens: string[]
 
 export default function Anuncie({ loaderData }: Route.ComponentProps) {
   const { precos, aPartir, aberto, kit } = loaderData;
+  const destaques = CODIGOS_EXTRA.filter((c) => precos.extrasAtivos[c]);
   // Com o pedido pelo site aberto, os botões levam para o formulário; senão, para o e-mail.
   const pedir = aberto ? "/anuncie/pedir" : porEmail;
   return (
@@ -118,6 +119,40 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
               </a>
             </div>
           </section>
+
+          {destaques.length > 0 && (
+            <section id="destaques" aria-labelledby="destaques-t" className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <Eyebrow>Opcional</Eyebrow>
+                <h2 id="destaques-t" className="font-display text-2xl font-bold md:text-3xl">
+                  Destaques extras
+                </h2>
+                <p className="max-w-[62ch] leading-relaxed text-ink-soft">
+                  Períodos curtos, sempre com o selo Publicidade. Começam quando a matéria entra no ar ou, se o lugar estiver ocupado, na próxima vaga livre.
+                </p>
+              </div>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {destaques.map((c) => {
+                  const vagas = EXTRAS[c].capacidade;
+                  return (
+                    <li key={c} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5 shadow-card">
+                      <h3 className="font-display text-lg font-bold">{EXTRAS[c].nome}</h3>
+                      <p className="text-sm text-ink-soft">{EXTRAS[c].descricao}</p>
+                      <dl className="mt-auto grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 pt-1 text-sm">
+                        {Object.entries(EXTRAS[c].opcoes).map(([o, cfg]) => (
+                          <div key={o} className="contents">
+                            <dt>{cfg.rotulo}</dt>
+                            <dd className="text-right font-bold tabular-nums">{formatarReais(precos.extras[c][o])}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {vagas != null && <p className="text-xs text-ink-soft">{vagas === 1 ? "1 anunciante por vez" : `Até ${vagas} ao mesmo tempo`}</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           <section aria-label="O que vale em toda matéria paga" className="grid gap-4 sm:grid-cols-2">
             <Regras titulo="Sempre" itens={SEMPRE} marca="✓" cor="text-ok" />
@@ -179,7 +214,7 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
               <li>Em Notícias ou Artigos, na categoria “Publicidade”, com o selo “Publicidade” e o nome do anunciante. Nunca em quiz, nota ou ranking.</li>
               <li>Todos os links pagos são marcados como patrocinados para o Google (rel="sponsored").</li>
               <li>Fazemos pequenas correções de português e formatação sem aviso. Mudança de sentido, só pedindo ajuste a você.</li>
-              <li>A matéria patrocinada não entra na home, nas “mais lidas”, no RSS nem nas redes sociais do site. Comentários: você escolhe (fechados por padrão).</li>
+              <li>A matéria patrocinada não entra no RSS, nas “mais lidas” nem nas redes sociais do site. Na home e nas listas de destaque, só com um destaque pago. Comentários: você escolhe (fechados por padrão).</li>
             </ul>
 
             <h2 id="nao-aceitamos">O que não aceitamos</h2>

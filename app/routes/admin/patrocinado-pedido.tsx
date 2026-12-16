@@ -18,7 +18,7 @@ import { mpConfigurado } from "~/patrocinado/mercadopago.server";
 import { cancelar, decidir, eventosDo, linkDoPedido, pedidoPorId, reabrir, type Acao } from "~/patrocinado/pedidos.server";
 import { contarPalavras, diaBR, formatarReais, lerReais, precoCentavos, quandoBR } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
-import { anteciparFim, conciliar, retirar, varrer } from "~/patrocinado/publicar.server";
+import { anteciparFim, conciliar, despublicar, retirar, varrer } from "~/patrocinado/publicar.server";
 import { montarCorpo } from "~/patrocinado/rascunho.server";
 import { textoDaSituacao } from "~/patrocinado/textos";
 import type { Pedido } from "~/patrocinado/tipos";
@@ -64,6 +64,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     link,
     temRascunho: Boolean(post),
     urlMateria,
+    despublicada: post?.status === "archived" && (p.status === "pago" || p.status === "no_ar"),
     texto: comAssinatura(textoDaSituacao(p, link, urlMateria), SITE.url, SITE.email),
     tabela: p.package && p.duration ? precoCentavos(p.package, p.duration, precos, p.extras) : null,
     mp: mpConfigurado(),
@@ -80,6 +81,8 @@ const FEITO: Record<string, string> = {
   cancelar: "Pedido cancelado.",
   reabrir: "Pedido reaberto com novo prazo.",
   retirar: "Matéria tirada do ar e pedido encerrado.",
+  despublicar: "Matéria despublicada. O pedido continua valendo; é só republicar quando quiser.",
+  republicar: "Matéria de volta ao ar.",
   extra_adiar: "Destaque adiado para a próxima vaga livre (a partir de 24 h).",
   extra_cancelar: "Destaque cancelado. O estorno, se houver, é pelo app do Mercado Pago.",
   comentarios_travar: "Comentários fechados e travados.",
@@ -113,6 +116,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   else if (intent === "reabrir") erro = await reabrir(id);
   else if (intent === "retirar") await retirar(id, "manual");
   else if (intent === "antecipar") erro = await anteciparFim(id);
+  else if (intent === "despublicar" || intent === "republicar") erro = await despublicar(id, intent === "despublicar");
   else if (intent === "varrer") await varrer();
   else if (intent === "conferir") {
     const res = await conciliar(id).catch((e) => `erro: ${(e as Error).message}`);
@@ -352,10 +356,16 @@ function Situacao({ d }: { d: D }) {
       {(p.status === "pago" || p.status === "no_ar") && (
         <Cartao titulo="Publicação">
           <div className="flex flex-col gap-2 text-[0.9rem]">
+            {d.despublicada && <Aviso tom="aviso">Matéria despublicada: ninguém consegue abrir. O pedido continua valendo e o prazo segue contando.</Aviso>}
             {d.urlMateria && <Botao href={d.urlMateria}>Ver a matéria</Botao>}
             <p className="text-ink-soft">{p.liveUntil ? `Sai do ar em ${diaBR(p.liveUntil)}.` : "Permanente."}</p>
+            {d.despublicada ? (
+              <ComConfirmacao intent="republicar" botao="Republicar" titulo="Colocar a matéria de volta no ar?" texto="Ela volta no mesmo endereço." ocupado={ocupado} />
+            ) : (
+              <ComConfirmacao intent="despublicar" botao="Despublicar" titulo="Despublicar a matéria?" texto="Ela sai do site até você republicar. O pedido continua valendo." ocupado={ocupado} />
+            )}
             <ComConfirmacao intent="antecipar" botao="Antecipar o fim" titulo="Vencer agora?" texto="A matéria sai do ar como num vencimento normal e o cliente recebe o e-mail de encerramento." ocupado={ocupado} />
-            <ComConfirmacao intent="retirar" botao="Tirar do ar agora" titulo="Tirar a matéria do ar?" texto="Não há reembolso automático." variante="perigo" ocupado={ocupado} />
+            <ComConfirmacao intent="retirar" botao="Encerrar de vez" titulo="Encerrar o pedido?" texto="A matéria sai do ar e não dá para republicar. Não há reembolso automático." variante="perigo" ocupado={ocupado} />
           </div>
         </Cartao>
       )}

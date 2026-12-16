@@ -1069,3 +1069,9 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - Sem missão do Otaku TV (pedido do dono). Ler no blog não conta como "ler matéria". Sem multiplicador Premium. As épicas do site antigo (nível 5 e 10, sequência 30) viram missões únicas e quem já resgatou lá não recebe de novo.
 - Layout: a tela segue a do animeprofile-old (abas com prontas/total, selo "Pronta"), adaptada ao tema atual.
 - 2026-12-10: missão de um recurso só aparece, conta e se resgata quando o sistema do recurso está aberto "Para todos" (o "Para mim" deles não vale). Só o sistema Missões em si usa o "Para mim" do dono. Ao abrir um sistema, as missões dele surgem sozinhas.
+
+## Matéria patrocinada: destaques, comentários e despublicar (2026-12-16)
+
+- Destaque pago sempre leva o selo "Publicidade", tem poucas vagas e nasce desligado ([plano](plano-extras-patrocinado.md)).
+- Comentários: fechados por padrão, grátis, à escolha do anunciante; a equipe pode travar.
+- "Despublicar" é reversível e não para o prazo contratado; "Encerrar de vez" (antigo "Tirar do ar agora") é definitivo.

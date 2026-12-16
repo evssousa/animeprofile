@@ -32,7 +32,7 @@ export type PostFull = PostCard & {
   tags: { name: string; slug: string }[];
   authorBio: string | null;
   anilistId: number | null;
-  patrocinio: { nome: string } | null;
+  patrocinio: { nome: string; botao?: { url: string; label: string } } | null;
 };
 
 export const postUrl = (type: PostType, slug: string) => `${type === "article" ? "/artigos" : "/noticias"}/${slug}`;
@@ -160,10 +160,35 @@ export async function mostRead(limit: number, type?: PostType) {
   return rows.map(toCard);
 }
 
+/** Matérias pagas com um destaque ativo agora (os horários da agenda são em UTC). */
+export async function postsComExtra(kind: string, limit: number): Promise<PostCard[]> {
+  if (!hasDatabase()) return [];
+  const rows = await query<CardRow>(
+    `SELECT ${CARD_COLUMNS} FROM posts p
+       JOIN sponsored_boosts b ON b.order_id = p.sponsor_order_id
+       LEFT JOIN post_authors a ON a.id = p.author_id
+      WHERE ${VISIBLE} AND b.kind = ? AND b.status = 'agendado'
+        AND b.starts_at <= UTC_TIMESTAMP() AND (b.ends_at IS NULL OR b.ends_at > UTC_TIMESTAMP())
+      ORDER BY b.starts_at, b.id LIMIT ?`,
+    [kind, limit],
+  );
+  return rows.map(toCard);
+}
+
+/** O botão de ação comprado pelo anunciante (só https). */
+function botaoDe(meta: unknown): { url: string; label: string } | undefined {
+  try {
+    const b = (typeof meta === "string" ? JSON.parse(meta) : meta)?.botao;
+    return b && /^https:\/\//i.test(b.url) && b.label ? { url: String(b.url), label: String(b.label) } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function getPost(slug: string): Promise<PostFull | null> {
   if (!hasDatabase()) return null;
-  const rows = await query<CardRow & { content_html: string; updated_at: string; is_ai_generated: number; focus_keyword: string | null; author_bio: string | null; anilist_id: number | null }>(
-    `SELECT ${CARD_COLUMNS}, p.content_html, p.updated_at, p.is_ai_generated, p.focus_keyword, a.bio AS author_bio, p.anilist_id
+  const rows = await query<CardRow & { content_html: string; updated_at: string; is_ai_generated: number; focus_keyword: string | null; author_bio: string | null; anilist_id: number | null; sponsor_meta: unknown }>(
+    `SELECT ${CARD_COLUMNS}, p.content_html, p.updated_at, p.is_ai_generated, p.focus_keyword, a.bio AS author_bio, p.anilist_id, p.sponsor_meta
      FROM posts p LEFT JOIN post_authors a ON a.id = p.author_id WHERE ${VISIBLE} AND p.slug = ? LIMIT 1`,
     [slug],
   );
@@ -186,7 +211,7 @@ export async function getPost(slug: string): Promise<PostFull | null> {
     tags,
     authorBio: r.author_bio,
     anilistId: r.anilist_id == null ? null : Number(r.anilist_id),
-    patrocinio: r.sponsor_order_id == null ? null : { nome: toCard(r).patrocinador! },
+    patrocinio: r.sponsor_order_id == null ? null : { nome: toCard(r).patrocinador!, ...(botaoDe(r.sponsor_meta) ? { botao: botaoDe(r.sponsor_meta) } : {}) },
   };
 }
 

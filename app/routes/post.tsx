@@ -20,6 +20,8 @@ import { isWideImage } from "~/lib/images";
 import { getAnime } from "~/server/anime/anime.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
 import { abertosNaMateria } from "~/patrocinado/comentarios.server";
+import { BotaoAnunciante } from "~/components/patrocinado/BotaoAnunciante";
+import { destaquesPagos, sortear } from "~/server/content/destaques-pagos.server";
 import { recursosAbertos } from "~/server/loja/recursos.server";
 import { getPost, relatedPosts, withToc } from "~/server/content/posts.server";
 import { acharAnimePorNomes, type AnimeFull } from "~/server/anime/anime.server";
@@ -60,6 +62,24 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     post.patrocinio && !comentariosPagos ? { total: 0, raizes: [] } : comentariosDaMateria(post.id, await recursosAbertos(request)),
     loadSidebar("materia", { now, type: post.type, excludeId: post.id, anilistId: post.anilistId, anime, toc }),
   ]);
+  // Destaques pagos só nas matérias da redação (a paga nunca mostra anúncio de outro).
+  let lateralDaPagina = sidebar;
+  let relacionadas = related;
+  if (!post.patrocinio) {
+    const pagos = await destaquesPagos();
+    const lateral = sortear(pagos.laterais, post.id);
+    if (lateral) {
+      const bloco = { key: "destaque" as const, kind: "publi" as const, post: lateral };
+      const i = sidebar.findIndex((b) => b.key === "destaque");
+      const depoisDoAnime = sidebar.findIndex((b) => b.key === "anime") + 1;
+      lateralDaPagina = i >= 0 ? sidebar.map((b, n) => (n === i ? bloco : b)) : [...sidebar.slice(0, depoisDoAnime), bloco, ...sidebar.slice(depoisDoAnime)];
+    }
+    const extra = sortear(
+      pagos.leiaTambem.filter((p) => p.id !== lateral?.id),
+      post.id,
+    );
+    if (extra) relacionadas = [...related.slice(0, 3), extra];
+  }
   const labelComentario = <T extends { criadoEm: string }>(c: T) => ({ ...c, ago: timeAgo(c.criadoEm, now) });
   // Card "Sobre o anime" no fim da matéria (quando ela é sobre um anime), a não ser que o texto já tenha o card desse anime.
   // Quem não tem anime ligado (anilist_id) pode ter um com o mesmo nome da palavra-chave ou de uma tag; e o anime que ainda não tem ficha
@@ -74,11 +94,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   return {
     post: { ...post, html },
     animeCard,
-    related,
+    related: relacionadas,
     video,
     // Vídeo do YouTube que a matéria mostra (o do topo, senão o primeiro do texto): vira VideoObject no JSON-LD.
     videoId: youtubeIds(video ?? "")[0] ?? youtubeIds(html)[0] ?? null,
-    sidebar,
+    sidebar: lateralDaPagina,
     comentariosPagos,
     comments: { total: comments.total, raizes: comments.raizes.map((c) => ({ ...labelComentario(c), respostas: c.respostas.map(labelComentario) })) },
   };
@@ -207,6 +227,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
           {(post.patrocinio ? [{ html: post.html }] : textoComAnuncios(post.html, post.type)).map((p, i) =>
             "anuncio" in p ? <AdSlot key={`ad-${i}`} slot="inArticle" /> : <div key={i} className="prose-ap max-w-none" dangerouslySetInnerHTML={{ __html: p.html }} />,
           )}
+          {post.patrocinio?.botao && <BotaoAnunciante url={post.patrocinio.botao.url} label={post.patrocinio.botao.label} />}
           {animeCard && <div className="prose-ap mt-8 max-w-none" dangerouslySetInnerHTML={{ __html: animeCard }} />}
           <AdSlot slot="endOfArticle" />
 

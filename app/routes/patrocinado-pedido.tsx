@@ -1,11 +1,12 @@
 // Link pessoal do cliente de matéria patrocinada (docs/plano-anuncie.md, Tela 3). Fora do menu e do sitemap, noindex,
-// Disallow no robots.txt, sem contagem de visitas, sem GA e sem anúncios. Só formato "Matéria patrocinada" (sem extras).
+// Disallow no robots.txt, sem contagem de visitas, sem GA e sem anúncios. Formato "Matéria patrocinada", com destaques opcionais.
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ImagePlus } from "lucide-react";
 import { data, Form, Link, redirect, useFetcher, useNavigation } from "react-router";
 import type { Route } from "./+types/patrocinado-pedido";
 import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO, BotaoMarca, Cartao, Eyebrow, Pilula } from "~/components/base";
 import { PageHeader } from "~/components/PageHeader";
+import { ExtrasPedido, type ItemCatalogo } from "~/components/patrocinado/ExtrasPedido";
 import { Faixa, Grupo, inputCls, Opcao, rotulo } from "~/components/patrocinado/form-ui";
 import { CONTEINER, PAGINA_SEM_TOPO } from "~/lib/layout";
 import { apagarImagem, guardarImagem, urlCliente } from "~/patrocinado/arquivos.server";
@@ -17,6 +18,7 @@ import { comentariosDoPedido, definirComentarios, type ModoComentarios } from "~
 import {
   DURACOES,
   EDITORIAS,
+  EXTRAS,
   FRASE_FATURA,
   MAX_ENVIO_BYTES,
   MOTIVOS_AJUSTE,
@@ -30,13 +32,15 @@ import {
   SITE_NOME,
 } from "~/patrocinado/config";
 import { CampoMateria, type CampoMateriaRef } from "~/patrocinado/editor/CampoMateria";
+import { errosDoBotao, extrasValidos, rotuloOpcao } from "~/patrocinado/extras";
+import { aceitaExtras, boostsDoPedido, estadoDoBoost, iniciarExtras, proximasVagas } from "~/patrocinado/extras.server";
 import { corpoDoPedido, idDaImagem, idsNoTexto } from "~/patrocinado/formato";
 import { adicionarImagem, pedidoPorToken, removerImagem, salvarEnvio } from "~/patrocinado/pedidos.server";
-import { diaBR, formatarReais, precoCentavos, quandoBR } from "~/patrocinado/precos";
+import { diaBR, formatarReais, precoCentavos, quandoBR, type TabelaPrecos } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { iniciarProrrogacao, podeProrrogar } from "~/patrocinado/prorrogacao.server";
 import { conciliar, conciliarPagamentosAvulsos } from "~/patrocinado/publicar.server";
-import type { Duracao, ImagemPedido, LinkPedido, Pacote, Status } from "~/patrocinado/tipos";
+import type { Duracao, ExtraCodigo, ExtraPedido, ImagemPedido, LinkPedido, Pacote, Status } from "~/patrocinado/tipos";
 import { hasDatabase, query } from "~/server/db.server";
 import { sameOrigin } from "~/server/http.server";
 
@@ -57,6 +61,31 @@ async function carregar(token: string) {
   return p;
 }
 
+/** Destaques marcados no formulário: `extra` (vários), `extra_<codigo>` (opção) e, no botão, endereço e texto. */
+function lerExtras(f: FormData): ExtraPedido[] {
+  return f
+    .getAll("extra")
+    .map(String)
+    .filter((c): c is ExtraCodigo => c in EXTRAS)
+    .map((codigo) => ({
+      codigo,
+      opcao: String(f.get(`extra_${codigo}`) ?? Object.keys(EXTRAS[codigo].opcoes)[0]),
+      ...(codigo === "botao" ? { url: String(f.get("botao_url") ?? "").trim(), label: String(f.get("botao_label") ?? "").trim() } : {}),
+    }));
+}
+
+/** Destaques à venda (os ligados no painel), com os preços do momento. */
+const catalogoDe = (t: TabelaPrecos): ItemCatalogo[] =>
+  (Object.keys(EXTRAS) as ExtraCodigo[])
+    .filter((c) => t.extrasAtivos[c])
+    .map((c) => ({
+      codigo: c,
+      nome: EXTRAS[c].nome,
+      descricao: EXTRAS[c].descricao,
+      soNaoVitrine: EXTRAS[c].soNaoVitrine,
+      opcoes: Object.entries(EXTRAS[c].opcoes).map(([id, o]) => ({ id, rotulo: o.rotulo, centavos: t.extras[c][id] ?? o.centavos })),
+    }));
+
 export async function loader({ request, params }: Route.LoaderArgs) {
   let p = await carregar(params.token);
   // Pedido feito pelo site: abrir o link confirma o e-mail e avisa o dono.
@@ -74,10 +103,15 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     p = await carregar(params.token);
   }
   let urlMateria: string | null = null;
-  if (p.postId && p.status === "no_ar") {
-    const [post] = await query<{ post_type: string; slug: string }>("SELECT post_type, slug FROM posts WHERE id = ?", [p.postId]);
-    if (post) urlMateria = `/${post.post_type === "article" ? "artigos" : "noticias"}/${post.slug}`;
+  let despublicada = false;
+  if (p.postId && (p.status === "no_ar" || p.status === "pago")) {
+    const [post] = await query<{ post_type: string; slug: string; status: string }>("SELECT post_type, slug, status FROM posts WHERE id = ?", [p.postId]);
+    despublicada = post?.status === "archived";
+    if (post && !despublicada && p.status === "no_ar") urlMateria = `/${post.post_type === "article" ? "artigos" : "noticias"}/${post.slug}`;
   }
+  const precos = await carregarPrecos();
+  const agora = new Date();
+  const boosts = (await boostsDoPedido(p.id).catch(() => [])).map((b) => ({ id: b.id, kind: b.kind, opcao: b.opcao, startsAt: b.startsAt, endsAt: b.endsAt, estado: estadoDoBoost(b) }));
   // Só o que o cliente pode ver (nunca a checagem, a observação interna ou o nome do contato).
   return data(
     {
@@ -106,7 +140,15 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       liveUntil: p.liveUntil,
       closedAt: p.closedAt,
       urlMateria,
-      precos: await carregarPrecos(),
+      despublicada,
+      precos,
+      extras: p.extras,
+      catalogo: catalogoDe(precos),
+      vagas: await proximasVagas(agora).catch((): Partial<Record<ExtraCodigo, string | null>> => ({})),
+      agora: agora.toISOString(),
+      boosts,
+      aceitaExtras: (p.status === "pago" || p.status === "no_ar") && aceitaExtras(p),
+      jaTemBotao: boosts.some((b) => b.kind === "botao" && b.estado !== "cancelado"),
       podeProrrogar: await podeProrrogar(p),
       comentarios: await comentariosDoPedido(p.id),
     },
@@ -143,6 +185,18 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (p.status !== "pago" && p.status !== "no_ar") return resposta(["Recarregue a página."], 400);
     const erro = await definirComentarios(p.id, modoComentarios, "cliente");
     return erro ? resposta([erro], 400) : resposta([]);
+  }
+
+  // Destaques comprados depois do envio: cria a cobrança e manda para o checkout.
+  if (str("intent") === "extras") {
+    const tabela = await carregarPrecos();
+    const marcados = lerExtras(f);
+    const itens = extrasValidos(marcados, p.package, tabela);
+    const botao = marcados.find((e) => e.codigo === "botao");
+    if (botao && !itens.some((e) => e.codigo === "botao") && errosDoBotao(botao).length) return resposta(errosDoBotao(botao), 400);
+    const r = await iniciarExtras(p, itens, tabela);
+    if ("erro" in r) return resposta([r.erro], 400);
+    return redirect(r.url);
   }
 
   if (!["aguardando_envio", "ajuste"].includes(p.status) || Date.parse(p.linkExpiresAt) < Date.now())
@@ -194,10 +248,15 @@ export async function action({ request, params }: Route.ActionArgs) {
   const imagens: ImagemPedido[] = [...p.images]
     .sort((a, b) => Number(b.file === capa) - Number(a.file === capa))
     .map((i) => ({ ...i, credit: str(`credito_${i.file}`).slice(0, 120) }));
-  erros.push(...validarEnvio({ pacote, titulo, texto, links, imagens: imagens.length, ficha: null, videoUrl, extras: [], capaLargura: imagens[0]?.w ?? null }));
+  const marcados = lerExtras(f);
+  const extras = extrasValidos(marcados, pacote, await carregarPrecos());
+  erros.push(...validarEnvio({ pacote, titulo, texto, links, imagens: imagens.length, ficha: null, videoUrl, extras, capaLargura: imagens[0]?.w ?? null }));
+  // Botão marcado com dados inválidos não some em silêncio.
+  const botaoMarcado = marcados.find((e) => e.codigo === "botao");
+  if (botaoMarcado && !extras.some((e) => e.codigo === "botao")) erros.push(...errosDoBotao(botaoMarcado));
   if (erros.length) return resposta(erros, 400);
 
-  const ok = await salvarEnvio(p, { advertiser, contactEmail: email, pacote, duracao, secao, publishAt, titulo, texto, links, game: null, videoUrl: videoUrl || null, extras: [], imagens, rightsOk: true });
+  const ok = await salvarEnvio(p, { advertiser, contactEmail: email, pacote, duracao, secao, publishAt, titulo, texto, links, game: null, videoUrl: videoUrl || null, extras, imagens, rightsOk: true });
   if (!ok) return resposta(["Não foi possível salvar. Recarregue a página e tente de novo."], 400);
   await definirComentarios(p.id, modoComentarios, "cliente");
   void avisarCliente(p.id);
@@ -270,7 +329,7 @@ function Linha({ termo, children }: { termo: string; children: React.ReactNode }
   );
 }
 
-function Dados({ pacote, duracao, secao, quando, comentarios }: { pacote: Pacote; duracao: Duracao; secao: string | null; quando: string; comentarios?: string }) {
+function Dados({ pacote, duracao, secao, quando, comentarios, destaques = [] }: { pacote: Pacote; duracao: Duracao; secao: string | null; quando: string; comentarios?: string; destaques?: ExtraPedido[] }) {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
       <Linha termo="Pacote">{PACOTES[pacote].nome}</Linha>
@@ -278,6 +337,11 @@ function Dados({ pacote, duracao, secao, quando, comentarios }: { pacote: Pacote
       <Linha termo="Editoria">{EDITORIAS.find((e) => e.slug === (secao ?? SECAO_DESTINO))?.nome}</Linha>
       <Linha termo="Publicação">{quando}</Linha>
       {comentarios && <Linha termo="Comentários">{comentarios === "abertos" ? "Abertos" : "Fechados"}</Linha>}
+      {destaques.map((e) => (
+        <Linha key={e.codigo} termo={EXTRAS[e.codigo].nome}>
+          {e.codigo === "botao" ? "Incluído" : rotuloOpcao(e.codigo, e.opcao)}
+        </Linha>
+      ))}
     </dl>
   );
 }
@@ -287,10 +351,10 @@ function Enviado({ d }: { d: D }) {
   if (!d.pacote || !d.duracao) return null;
   return (
     <div className="flex flex-col gap-2 border-t border-dashed border-line pt-4">
-      <Dados pacote={d.pacote} duracao={d.duracao} secao={d.secao} quando={d.publishAt ? quandoBR(d.publishAt) : "Assim que pagar"} comentarios={d.comentarios.modo} />
+      <Dados pacote={d.pacote} duracao={d.duracao} secao={d.secao} quando={d.publishAt ? quandoBR(d.publishAt) : "Assim que pagar"} comentarios={d.comentarios.modo} destaques={d.extras} />
       <p className="flex justify-between text-sm">
         <span className="text-ink-soft">Total</span>
-        <strong className="tabular-nums">{formatarReais(d.preco ?? precoCentavos(d.pacote, d.duracao, d.precos))}</strong>
+        <strong className="tabular-nums">{formatarReais(d.preco ?? precoCentavos(d.pacote, d.duracao, d.precos, d.extras))}</strong>
       </p>
     </div>
   );
@@ -330,11 +394,13 @@ function Situacao({ d, erros }: { d: D; erros: string[] }) {
         <p>{d.publishAt ? `A matéria será publicada em ${quandoBR(d.publishAt)}.` : "A matéria entra no ar em instantes."}</p>
         <p className="text-sm text-ink-soft">{FRASE_FATURA}</p>
         <EscolhaComentarios d={d} />
+        <SeusDestaques d={d} erros={erros} />
       </Faixa>
     );
   if (d.status === "no_ar")
     return (
-      <Faixa tom="ok" titulo="No ar">
+      <Faixa tom="ok" titulo={d.despublicada ? "Fora do ar por enquanto" : "No ar"}>
+        {d.despublicada && <p>Nossa equipe despublicou a matéria. Para saber o motivo ou combinar a volta, fale com a gente.</p>}
         {d.urlMateria && (
           <p>
             <Link to={d.urlMateria} className={link}>
@@ -344,6 +410,7 @@ function Situacao({ d, erros }: { d: D; erros: string[] }) {
         )}
         <p>{d.liveUntil ? `Fica no ar até ${diaBR(d.liveUntil)}.` : "Permanente."}</p>
         <EscolhaComentarios d={d} />
+        <SeusDestaques d={d} erros={erros} />
         {d.podeProrrogar && <Prorrogar d={d} erros={erros} />}
       </Faixa>
     );
@@ -414,6 +481,45 @@ function EscolhaComentarios({ d }: { d: D }) {
   );
 }
 
+const ESTADO_DESTAQUE = { ativo: "no ar agora", agendado: "agendado", encerrado: "encerrado", cancelado: "cancelado" } as const;
+
+/** Destaques já comprados e, se couber, a compra de mais. */
+function SeusDestaques({ d, erros }: { d: D; erros: string[] }) {
+  const lista = d.boosts.filter((b) => b.estado !== "cancelado");
+  const vender = d.aceitaExtras && d.catalogo.length > 0;
+  if (!lista.length && !vender) return null;
+  return (
+    <div className="mt-2 flex flex-col gap-3 border-t border-line pt-4">
+      <h3 className="font-display text-lg font-bold">Destaques</h3>
+      {lista.length > 0 && (
+        <ul className="flex flex-col gap-1 text-sm">
+          {lista.map((b) => (
+            <li key={b.id}>
+              <strong>{EXTRAS[b.kind]?.nome ?? b.kind}</strong>: {ESTADO_DESTAQUE[b.estado]}
+              <span className="text-ink-soft">
+                {" "}
+                · {quandoBR(b.startsAt)}
+                {b.endsAt ? ` até ${quandoBR(b.endsAt)}` : " enquanto a matéria estiver no ar"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {vender && (
+        <>
+          {erros.map((e) => (
+            <p key={e} role="alert" className="text-sm font-semibold text-warn">
+              {e}
+            </p>
+          ))}
+          <ExtrasPedido modo="depois" catalogo={d.catalogo} vagas={d.vagas} agora={d.agora} pacote={d.pacote ?? "pequena"} capaLargura={null} jaTemBotao={d.jaTemBotao} />
+          <p className="text-xs text-ink-soft">{FRASE_FATURA}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Opções de prorrogação (cada uma leva ao checkout do Mercado Pago). */
 function Prorrogar({ d, erros }: { d: D; erros: string[] }) {
   const ocupado = useNavigation().state !== "idle";
@@ -461,6 +567,8 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
   const [secao, setSecao] = useState(d.secao ?? SECAO_DESTINO);
   const [quando, setQuando] = useState(d.publishAt ? "data" : "pagar");
   const [comentarios, setComentarios] = useState(d.comentarios.modo);
+  // Só o que ainda está à venda (o dono pode ter desligado um destaque depois do 1º envio).
+  const [extras, setExtras] = useState<ExtraPedido[]>(() => d.extras.filter((e) => d.catalogo.some((c) => c.codigo === e.codigo)));
   const [titulo, setTitulo] = useState(d.titulo);
   // Cópia do texto do editor, para os selos das imagens ("No texto" / "Automática").
   const [textoAtual, setTextoAtual] = useState(d.texto);
@@ -475,7 +583,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
   const remocao = useFetcher<typeof action>();
 
   const p = PACOTES[pacote];
-  const total = precoCentavos(pacote, duracao, d.precos);
+  const total = precoCentavos(pacote, duracao, d.precos, extras);
   // Imagens já enviadas, com a capa escolhida em primeiro: a mesma ordem do servidor.
   const capaAtual = d.imagens.some((i) => i.file === capa) ? capa : (d.imagens[0]?.file ?? null);
   const imagens = [...d.imagens].sort((a, b) => Number(b.file === capaAtual) - Number(a.file === capaAtual));
@@ -712,7 +820,13 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
           <p className="text-xs text-ink-soft">Grátis. Comentários seguem as regras da comunidade.</p>
         </Grupo>
 
-        <Grupo n={6} titulo="Quando publicar">
+        {d.catalogo.length > 0 && (
+          <Grupo n={6} titulo="Destaques (opcional)">
+            <ExtrasPedido modo="envio" catalogo={d.catalogo} vagas={d.vagas} agora={d.agora} pacote={pacote} capaLargura={imagens[0]?.w ?? null} selecionados={extras} onChange={setExtras} />
+          </Grupo>
+        )}
+
+        <Grupo n={d.catalogo.length > 0 ? 7 : 6} titulo="Quando publicar">
           <label className="flex min-h-10 items-center gap-3">
             <input type="radio" name="quando" value="pagar" checked={quando === "pagar"} onChange={() => setQuando("pagar")} className="size-4 accent-[var(--brand)]" />
             Assim que o pagamento for confirmado
@@ -744,7 +858,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
       <aside className="self-start lg:sticky lg:top-24">
         <Cartao className="flex flex-col gap-4">
           <Eyebrow>Resumo</Eyebrow>
-          <Dados pacote={pacote} duracao={duracao} secao={secao} quando={quando === "data" ? "Na data escolhida" : "Assim que pagar"} />
+          <Dados pacote={pacote} duracao={duracao} secao={secao} quando={quando === "data" ? "Na data escolhida" : "Assim que pagar"} destaques={extras} />
           <div className="border-t border-dashed border-line" />
           <p className="text-sm text-ink-soft">Total</p>
           <p className="font-display text-5xl font-bold tabular-nums">{formatarReais(total)}</p>
@@ -764,6 +878,7 @@ const FAQ: [string, string][] = [
     "Como a matéria aparece?",
     "Em Notícias ou em Artigos, a que você escolher, com o selo “Publicidade” no topo e nos cards e o nome que você informou. Os links são marcados como patrocinados para o Google.",
   ],
+  ["Posso aparecer na home?", "Com os destaques opcionais, quando estiverem à venda: cada um dura pouco e leva o selo Publicidade. Eles começam quando a matéria entra no ar ou, se o lugar estiver ocupado, na próxima vaga livre."],
   ["Minha matéria terá comentários?", "Só se você quiser. Você escolhe no pedido e pode mudar depois por este link. A moderação é nossa."],
   ["Posso pôr imagem e link no meio do texto?", "Sim. Use os botões Imagem e Link do editor. O limite do pacote vale para os dois e todo link sai marcado como publicidade."],
   ["Vocês mudam o meu texto?", "Só correções de português e formatação. Mudança de sentido, só pedindo ajuste a você."],

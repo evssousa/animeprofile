@@ -12,7 +12,7 @@ import { abertosNaMateria, comentariosDoPedido, definirComentarios, travarComent
 import { blocosParaHtml } from "~/patrocinado/blocos";
 import { criarPedido, decidir, pedidoPorId, salvarEnvio, type Envio } from "~/patrocinado/pedidos.server";
 import { carregarPrecos } from "~/patrocinado/precos.server";
-import { marcarPago, retirar } from "~/patrocinado/publicar.server";
+import { despublicar, marcarPago, retirar } from "~/patrocinado/publicar.server";
 import { excluirRascunhos } from "~/server/admin/posts.server";
 import { getPost, listPosts } from "~/server/content/posts.server";
 import { createPool, exec, query, setPool } from "~/server/db.server";
@@ -127,6 +127,14 @@ describe("pedido patrocinado com banco", () => {
     await travarComentarios(id, false);
     expect(await comentariosDoPedido(id)).toMatchObject({ modo: "fechados", travado: false, total: 0 });
 
+    // Despublicar esconde sem encerrar o pedido; republicar devolve no mesmo endereço.
+    expect(await despublicar(id, true)).toBeNull();
+    expect(await getPost(slug)).toBeNull();
+    expect((await pedidoPorId(id))!.status).toBe("no_ar");
+    expect(await despublicar(id, true)).toContain("já está fora");
+    expect(await despublicar(id, false)).toBeNull();
+    expect(await getPost(slug)).not.toBeNull();
+
     // Venceu e a varredura ainda não rodou: já some do site.
     await exec("UPDATE posts SET sponsored_until = UTC_TIMESTAMP(3) - INTERVAL 1 MINUTE WHERE id = ?", [enviado.postId]);
     expect((await listPosts({ patrocinadas: "incluir" })).total).toBe(0);
@@ -136,6 +144,7 @@ describe("pedido patrocinado com banco", () => {
     const [arquivado] = await query<{ status: string }>("SELECT status FROM posts WHERE id = ?", [enviado.postId]);
     expect(arquivado.status).toBe("archived");
     expect((await pedidoPorId(id))!.status).toBe("encerrado");
+    expect(await despublicar(id, false)).toContain("pago ou no ar");
   });
 
   it("pedido recusado apaga o rascunho e a categoria dele", async () => {

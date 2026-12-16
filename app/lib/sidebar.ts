@@ -67,6 +67,7 @@ export type SideBlockData = Common &
   (
     | { kind: "anime"; anime: AnimeFull | null; guideTitle: string; guide: { title: string; url: string; type: "news" | "article" }[] }
     | { kind: "featured"; post: PostCard }
+    | { kind: "publi"; post: PostCard }
     | { kind: "posts"; title: string; items: PostCard[]; numbered?: boolean; more?: SideLink; meta?: string[] }
     | { kind: "comments"; items: Labeled<CommentItem>[] }
     | { kind: "toc"; items: { id: string; text: string }[] }

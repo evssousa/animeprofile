@@ -4,9 +4,10 @@ import { AdSlot } from "~/components/ads/AdSlot";
 import { Link } from "react-router";
 import { Award, Flame, MessagesSquare, Play, Sofa, Sparkles, Trophy } from "lucide-react";
 import type { Route } from "./+types/home";
-import { BOTAO_MARCA, Eyebrow, Selo } from "~/components/base";
+import { BOTAO_MARCA, BOTAO_PUBLI, Eyebrow, Selo } from "~/components/base";
 import { AiringPoster, AnimePoster } from "~/components/anime";
-import { PostCard, PostOverlay, PostRow, SectionHead } from "~/components/posts";
+import { PostCard, PostOverlay, PostRow, SectionHead, SeloPublicidade } from "~/components/posts";
+import { destaquesPagos } from "~/server/content/destaques-pagos.server";
 import { SEASON_PT, brDay } from "~/lib/anime";
 import { readingLabel } from "~/lib/format";
 import { seo } from "~/lib/seo";
@@ -37,7 +38,7 @@ export async function loader() {
   // Sistemas desligados não aparecem na home e nem consultam o banco (docs/plano-sistemas-interruptores.md). Igual para todos.
   const abertos = await sistemasPublicos();
   const tem = (id: SistemaId) => abertos.includes(id);
-  const [news, articles, topArticles, topAll, tags, airing, season, tv, quizzes, blog, teaser, podio] = await Promise.all([
+  const [news, articles, topArticles, topAll, tags, airing, season, tv, quizzes, blog, teaser, podio, pagos] = await Promise.all([
     latestPosts({ type: "news", excludeIds: exclude }, 8),
     // Artigos sem tirar os da capa: um artigo novo vai para a capa grande e, se fosse tirado daqui, sumiria da seção Artigos.
     latestPosts({ type: "article" }, 5),
@@ -51,7 +52,17 @@ export async function loader() {
     tem("blog") ? latestBlogWithCover(6) : Promise.resolve([] as Awaited<ReturnType<typeof latestBlogWithCover>>),
     tem("figurinhas") ? collectionTeaser() : Promise.resolve(null),
     podioDoMes(),
+    destaquesPagos(),
   ]);
+  // Destaques pagos (marcados como publicidade): o do dia vira o cartão grande; o card entra nas notícias ou nos artigos.
+  const { principal, home: card } = pagos;
+  if (principal) featured.splice(0, 0, principal);
+  featured.length = Math.min(featured.length, 3);
+  if (card?.type === "news") news.splice(2, 0, card);
+  if (news.length > 8) news.length = 8;
+  // O 1º artigo é o cartão grande da seção: o pago entra na 2ª posição de "Mais artigos", nunca no grande.
+  if (card?.type === "article") articles.splice(2, 0, card);
+  if (articles.length > 5) articles.length = 5;
   return { featured, news, articles, topArticles, topAll, tags, airing, season, tv, quizzes, blog, teaser, podio, quizAberto: tem("quiz") };
 }
 
@@ -270,21 +281,31 @@ const FEATURES = [
 /** Destaque: um cartão grande e dois menores (a regra de escolha fica no loader). A imagem do grande é o LCP da página. */
 function HeroGrid({ posts }: { posts: Card[] }) {
   const [grande, ...lado] = posts;
+  const pago = grande.patrocinador;
+  // O título de um anúncio nunca é o h1 da home.
+  const Titulo = pago ? "h2" : "h1";
   return (
+    <>
+    {pago && <h1 className="sr-only">{SITE.homeTitle}</h1>}
     <section aria-label="Destaques" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
       <article className="group relative h-[360px] overflow-hidden rounded-3xl border border-line shadow-card sm:h-[460px] lg:col-span-2">
         <img src={grande.image!} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isCardImage(grande) ? "" : "scale-110 blur-2xl"}`} />
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent" aria-hidden />
+        {pago && (
+          <span className="absolute top-4 left-4 sm:top-6 sm:left-6">
+            <SeloPublicidade tamanho="md" />
+          </span>
+        )}
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 sm:p-8">
-          <Eyebrow icone={Flame}>Destaque do dia</Eyebrow>
-          <h1 className="font-display text-2xl leading-tight font-bold text-balance sm:text-3xl md:text-4xl">
+          {pago ? <p className="text-xs text-ink-soft">Conteúdo pago por {pago}</p> : <Eyebrow icone={Flame}>Destaque do dia</Eyebrow>}
+          <Titulo className={`font-display text-2xl leading-tight font-bold text-balance sm:text-3xl md:text-4xl ${pago ? "line-clamp-3" : ""}`}>
             <Link to={grande.url} className="after:absolute after:inset-0">
               {grande.title}
             </Link>
-          </h1>
+          </Titulo>
           {grande.excerpt && <p className="line-clamp-2 max-w-2xl text-sm text-ink-soft sm:text-base">{grande.excerpt}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-ink-soft">
-            <span className={`${BOTAO_MARCA} pointer-events-none min-h-10 px-5`}>{grande.type === "article" ? "Ler artigo" : "Ler matéria"}</span>
+            <span className={`${pago ? BOTAO_PUBLI : `${BOTAO_MARCA} min-h-10 px-5`} pointer-events-none`}>{pago ? "Ler a matéria" : grande.type === "article" ? "Ler artigo" : "Ler matéria"}</span>
             <span>{readingLabel(grande.readingMinutes)}</span>
           </div>
         </div>
@@ -308,6 +329,7 @@ function HeroGrid({ posts }: { posts: Card[] }) {
         </div>
       )}
     </section>
+    </>
   );
 }
 
