@@ -10,7 +10,7 @@ export type Block =
   | { type: "h3"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "quote"; text: string }
-  | { type: "img"; src: string; alt: string; width?: number; height?: number; credit?: string }
+  | { type: "img"; src: string; alt: string; width?: number; height?: number; credit?: string; align?: "full" | "left" | "middle" | "right" }
   | { type: "video"; youtubeId: string; title: string };
 
 const IMG = /^!\[([^\]]*)\]\((\S+)(?:\s+"([^"]*)")?\)(?:\s*=(\d+)x(\d+))?$/;
@@ -74,7 +74,8 @@ function blocoParaHtml(b: Block): string {
     case "img": {
       const medidas = b.width && b.height ? ` width="${b.width}" height="${b.height}"` : "";
       const credito = b.credit ? `<figcaption>${esc(b.credit)}</figcaption>` : "";
-      return `<figure><img src="${esc(b.src)}" alt="${esc(b.alt)}"${medidas} loading="lazy">${credito}</figure>`;
+      const lado = b.align ? ` data-align="${b.align}"` : "";
+      return `<figure${lado}><img src="${esc(b.src)}" alt="${esc(b.alt)}"${medidas} loading="lazy">${credito}</figure>`;
     }
     case "video":
       return `<div class="aspect-video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(b.youtubeId)}" title="${esc(b.title)}" loading="lazy" allowfullscreen></iframe></div>`;

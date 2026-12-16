@@ -99,3 +99,5 @@ Pasta `editor/`: editor visual (Tiptap) da seção "A matéria" do link do clien
 
 A ponte com o site fica em `site.server.ts` (e-mail, IP, segredo, slug, imagem pública) e `blocos.ts` (texto para HTML);
 `rascunho.server.ts` grava em `posts` (`content_html`). Plano: `docs/plano-anuncie.md`.
+
+Imagem no texto (2026-12-16): `[imagem:ID]` = largura toda; `|esquerda`, `|centro`, `|direita` mudam o `data-align` da figura (CSS no fim do `app.css`; no celular todas ocupam a largura).

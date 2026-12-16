@@ -679,3 +679,14 @@ body { padding-bottom: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
   .sticker-foil--raro::before, .sticker-foil--epico::before, .sticker-foil--epico::after, .sticker-foil--lendario::before, .sticker-foil--lendario::after { animation: none; opacity: 0.6; }
 }
+
+/* Imagens das matérias patrocinadas (o cliente escolhe no editor). No celular, todas ocupam a largura. */
+.prose-ap { display: flow-root; }
+.prose-ap h2, .prose-ap h3 { clear: both; }
+.prose-ap figure[data-align="full"] img, .prose-ap figure[data-align="left"] img, .prose-ap figure[data-align="right"] img, .prose-ap figure[data-align="middle"] img { display: block; width: 100%; height: auto; }
+@media (min-width: 640px) {
+  .prose-ap figure[data-align="middle"] img { width: 70%; margin-inline: auto; }
+  .prose-ap figure[data-align="middle"] figcaption { text-align: center; }
+  .prose-ap figure[data-align="left"] { float: left; width: 46%; margin: 0.35em 1.4em 0.8em 0; }
+  .prose-ap figure[data-align="right"] { float: right; width: 46%; margin: 0.35em 0 0.8em 1.4em; }
+}

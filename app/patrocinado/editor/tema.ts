@@ -22,7 +22,7 @@ export const TEMA = {
   miniatura: "relative overflow-hidden rounded-lg border border-line bg-surface text-left transition-colors hover:border-brand/60 focus-visible:ring-2 focus-visible:ring-link/60 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
   selo: "absolute top-1.5 left-1.5 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-bold text-white",
   seloVideo: "absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-bold text-white",
-  menuNo: "absolute top-2 right-2 z-10 flex gap-0.5 rounded-lg border border-line bg-surface/95 p-1 shadow-[0_8px_24px_-12px_rgba(0,0,0,.35)]",
+  menuNo: "absolute top-2 right-2 z-10 flex justify-end max-sm:max-w-[calc(100%-1rem)] max-sm:flex-wrap gap-0.5 rounded-lg border border-line bg-surface/95 p-1 shadow-[0_8px_24px_-12px_rgba(0,0,0,.35)]",
   legenda: "mt-1.5 text-[0.8rem] text-ink-soft",
   canto: "rounded-lg",
   play: "rounded-full text-white",

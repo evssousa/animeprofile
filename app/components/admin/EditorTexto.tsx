@@ -36,7 +36,7 @@ const Figura = Image.extend({
           const img = fig.querySelector("img");
           if (!img) return false;
           const a = fig.getAttribute("data-align");
-          return { src: img.getAttribute("src"), alt: img.getAttribute("alt"), caption: fig.querySelector("figcaption")?.textContent?.trim() || null, align: a === "center" || a === "full" ? a : null };
+          return { src: img.getAttribute("src"), alt: img.getAttribute("alt"), caption: fig.querySelector("figcaption")?.textContent?.trim() || null, align: a && ["center", "full", "left", "middle", "right"].includes(a) ? a : null };
         },
       },
       { tag: "img[src]" },
