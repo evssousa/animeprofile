@@ -1,0 +1,123 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`corpo do pedido > formato antigo não mudou 1`] = `
+[
+  [
+    {
+      "text": "Chegou",
+      "type": "h2",
+    },
+    {
+      "text": "Primeiro parágrafo com a [loja nova](https://a.com/x).",
+      "type": "p",
+    },
+    {
+      "title": "Título de exemplo",
+      "type": "video",
+      "youtubeId": "dQw4w9WgXcQ",
+    },
+    {
+      "alt": "Título de exemplo",
+      "credit": undefined,
+      "height": 450,
+      "src": "/x/cc33.webp",
+      "type": "img",
+      "width": 800,
+    },
+    {
+      "text": "Segundo parágrafo.",
+      "type": "p",
+    },
+    {
+      "alt": "Título de exemplo",
+      "credit": undefined,
+      "height": 450,
+      "src": "/x/bb22.webp",
+      "type": "img",
+      "width": 800,
+    },
+    {
+      "items": [
+        "um",
+        "dois",
+      ],
+      "type": "ul",
+    },
+    {
+      "text": "citado",
+      "type": "quote",
+    },
+    {
+      "text": "Saiba mais: [não aparece](https://b.com)",
+      "type": "p",
+    },
+    {
+      "text": "Este conteúdo é publicidade de Loja X. [Saiba como funciona](/anuncie#como-funciona).",
+      "type": "p",
+    },
+  ],
+  [
+    {
+      "text": "Um.",
+      "type": "p",
+    },
+    {
+      "text": "Dois.",
+      "type": "p",
+    },
+    {
+      "alt": "Título de exemplo",
+      "credit": undefined,
+      "height": 450,
+      "src": "/x/bb22.webp",
+      "type": "img",
+      "width": 800,
+    },
+    {
+      "text": "Três.",
+      "type": "p",
+    },
+    {
+      "text": "Quatro.",
+      "type": "p",
+    },
+    {
+      "alt": "Título de exemplo",
+      "credit": undefined,
+      "height": 450,
+      "src": "/x/cc33.webp",
+      "type": "img",
+      "width": 800,
+    },
+    {
+      "text": "Este conteúdo é publicidade de Loja X. [Saiba como funciona](/anuncie#como-funciona).",
+      "type": "p",
+    },
+  ],
+  [
+    {
+      "text": "Só título",
+      "type": "h2",
+    },
+    {
+      "items": [
+        "item com [oferta](https://d.com)",
+      ],
+      "type": "ul",
+    },
+    {
+      "text": "Saiba mais: [c.com](https://www.c.com)",
+      "type": "p",
+    },
+    {
+      "title": "Título de exemplo",
+      "type": "video",
+      "youtubeId": "dQw4w9WgXcQ",
+    },
+    {
+      "text": "Este conteúdo é publicidade de um parceiro. [Saiba como funciona](/anuncie#como-funciona).",
+      "type": "p",
+    },
+  ],
+]
+`;

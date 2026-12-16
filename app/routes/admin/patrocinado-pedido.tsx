@@ -20,6 +20,7 @@ import { montarCorpo } from "~/patrocinado/rascunho.server";
 import { textoDaSituacao } from "~/patrocinado/textos";
 import type { Pedido } from "~/patrocinado/tipos";
 import { SITE } from "~/lib/site";
+import { linksDoTexto } from "~/patrocinado/formato";
 import { comAssinatura } from "~/patrocinado/modelos";
 import { Copiar, CopiarFormatado } from "~/patrocinado/ui";
 import { requireAdmin } from "~/server/auth/viewer.server";
@@ -170,12 +171,15 @@ function Conteudo({ d }: { d: D }) {
             </ul>
           </Cartao>
 
-          {p.links.length > 0 && (
+          {p.links.length + linksDoTexto(p.bodyText ?? "").length > 0 && (
             <Cartao titulo="Links">
               <ul className="divide-y divide-line text-[0.9rem]">
-                {p.links.map((l) => (
-                  <li key={l.url} className="py-2">
-                    <p className="font-semibold">{l.label || "(sem texto)"}</p>
+                {[...p.links, ...linksDoTexto(p.bodyText ?? "").map((l) => ({ ...l, noTexto: true }))].map((l, i) => (
+                  <li key={i} className="py-2">
+                    <p className="font-semibold">
+                      {l.label || "(sem texto)"}
+                      {"noTexto" in l && <span className="ml-2 text-xs font-normal text-ink-soft">no texto</span>}
+                    </p>
                     <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-ink-soft underline">
                       {l.url}
                     </a>

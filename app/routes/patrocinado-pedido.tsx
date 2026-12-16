@@ -12,7 +12,7 @@ import { apagarImagem, guardarImagem, urlCliente } from "~/patrocinado/arquivos.
 import { confirmarAbertura } from "~/patrocinado/autoatendimento.server";
 import { avisarCliente, avisarDono } from "~/patrocinado/avisos.server";
 import { blocosParaHtml } from "~/patrocinado/blocos";
-import { validarEnvio } from "~/patrocinado/checagem";
+import { validarEnvio, ERRO_TEXTO_LONGO, MAX_CARACTERES_TEXTO } from "~/patrocinado/checagem";
 import {
   DURACOES,
   EDITORIAS,
@@ -159,6 +159,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const videoUrl = str("video").slice(0, 300);
   const titulo = str("titulo").replace(/\s+/g, " ");
   const texto = str("texto").replace(/\r/g, "");
+  if (texto.length > MAX_CARACTERES_TEXTO) return resposta([ERRO_TEXTO_LONGO], 400);
   const rotulos = f.getAll("link_label").map((v) => String(v).trim().slice(0, 60));
   const links: LinkPedido[] = f
     .getAll("link_url")

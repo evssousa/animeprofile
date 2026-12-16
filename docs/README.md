@@ -68,6 +68,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-painel-molduras-emblemas-receita.md](plano-painel-molduras-emblemas-receita.md) | Plano (temporário, 2026-12-13): os 3 últimos itens "em construção" do `/admin`, no formato do antigo: **Molduras** (abas, à venda, ordem, editor com envio de PNG/WebP/GIF sem converter e encaixe com prévia, nova/duplicar/apagar sem dono, "Quem tem" com dar/tirar), **Emblemas** (personalizados e de nick), **Receita** (sem pagamento integrado: fluxo real de AP/Rubis do `wallet_ledger`, circulação, Premium herdado, mais vendidos + histórico em R$ do antigo até 15/11 com CSV); sem migration; fatias 1 a 7 (a 1 conserta `tests/admin-nav.test.ts`); 6 perguntas. Substitui a fatia 6 do plano-loja-coins |
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 | [plano-anuncie.md](plano-anuncie.md) | **Plano (2026-12-14): Anuncie e matérias patrocinadas**, instalando o módulo `app/patrocinado/` do respawnou: `/anuncie` com preços e regras (fatia 1, sem banco), migration 060, ponte `site.server.ts`/`blocos.ts`, exclusões (home, RSS, Google News, Otaku TV, robô, missões, comentários), página da matéria com selo, link do cliente, Mercado Pago (aplicação nova, prefixo `anp`), painel `/admin/patrocinado`, `/anuncie/pedir`, mídia kit desligado; Vitrine e extras depois; fatias 1 a 8 (passos 1 a 42); 9 perguntas, nenhuma bloqueia |
+| [plano-editor-patrocinado.md](plano-editor-patrocinado.md) | **Plano (2026-12-16): editor visual na seção "04 · A matéria" do link do cliente** (animeprofile e respawnou): barra igual à do editor de Posts do painel, enxuta (título, negrito, itálico, lista, citação, link, imagem no meio do texto, vídeo), limites do pacote, mesmo texto com marcas no banco (`[texto](https://...)` e `[video]` novos, sem migration), Tiptap só por `lazy`, modo simples de reserva, `tema.ts` por site; fatias 1 a 7; 5 perguntas, nenhuma bloqueia |
 
 ## Status
 
@@ -121,6 +122,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 3 | **Missões** (diárias, semanais e únicas com AP e XP, só com o que o site já tem; uma missão nova a cada recurso novo) ([plano](plano-missoes.md)) | 🟡 código das fatias 0 a 8 no ar em 2026-12-10 (migration 050, `/missoes`, `/admin/missoes`); "Para mim" ligado, "Para todos" fechado; falta o dono testar e ver no navegador (roteiro nas Pendências suas) |
 | 3 | Economia, etapa 3: Premium, Rubis (Mercado Pago), Receita | 💤 |
 | 3 | **Anuncie e matérias patrocinadas** (módulo do respawnou: `/anuncie`, link do cliente, aprovação, Pix/cartão pelo Mercado Pago, selo "Publicidade", saída automática, painel, pedido pelo site, mídia kit) ([plano](plano-anuncie.md)) | 🟡 **fatias 1 a 7 feitas em 2026-12-14** (`/anuncie` no ar; migration 060 e núcleo; matéria paga com selo "Publicidade", vencimento e exclusões); link do cliente, aviso do Mercado Pago e painel Publicidade no ar; `/anuncie/pedir` pronta, abre sozinha quando o Mercado Pago for configurado; mídia kit no ar e desligado; falta só a fatia 8 (teste real de R$ 1), que depende da aplicação nova no Mercado Pago |
+| 3 | **Editor visual do cliente na seção "04 · A matéria"** (barra do painel em miniatura, imagem/link/vídeo no texto com o limite do pacote; animeprofile e respawnou) ([plano](plano-editor-patrocinado.md)) | ⏳ plano pronto em 2026-12-16: fatias 1 a 7 (1 regras no servidor → 2 conversor → 3 editor → 4 imagens e vídeo → 5 textos/docs → 6 respawnou → 7 cópia no navegador); sem migration |
 | 4 | **Quarto: amizades e motivos para voltar** (seguir/amigos/bloqueio, sequência que paga, aviso de risco, baú diário, e-mail opt-in, descoberta, vitrine semanal, Nakamas no perfil) ([plano](plano-quarto-amizades-retorno.md)) | 🟡 fatia 1 feita em 2026-12-12 (sequência que paga + aviso no sino, migration 054), atrás do sistema quarto; próxima: fatia 2 (seguir, amigos e bloqueio); 6 perguntas |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
@@ -173,6 +175,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Editor do cliente da matéria patrocinada (planejado em 2026-12-16, [plano-editor-patrocinado.md](plano-editor-patrocinado.md)):** o dono não via
+  como pôr imagem no meio do texto porque o botão "Colocar no texto" só existe na seção 03 e só para a 2ª imagem (`i > 0`), e o atalho "+ IMG" da barra
+  do respawnou não foi copiado. Executar em Sonnet, uma fatia por commit: **1** (M) regras no servidor (links `https` no texto, marca `[video]`,
+  `corpoDoPedido`, testes "não mudou") → **2** (M) conversor e esquema do Tiptap (pacotes avulsos na mesma versão) → **3** (G) editor na seção 04
+  (barra igual à do painel, link, status, prévia, modo simples) → **4** (M) imagens e vídeo no editor → **5** (P) textos e docs → **6** (M) respawnou →
+  **7** (P) cópia no navegador. Sem migration.
 - **Pedido pelo site igual ao respawnou (2026-12-15):** `/anuncie/pedir` abre sem o Mercado Pago (só exige SMTP, segredo e a chave do painel): a pessoa pede o link, preenche o formulário todo e você só confere e decide. Sem o Mercado Pago dá para analisar, mas **não aprovar** (o painel avisa). Falta só o Mercado Pago (ver "Pendências suas").
 - **Interruptor "Anuncie" (2026-12-14, migration 061):** em `/admin/sistemas`, grupo Publicidade, ligado. Desligar esconde `/anuncie`, `/anuncie/pedir`, `/midia-kit`, o link do rodapé, do Contato e da matéria patrocinada; pedidos abertos, pagamento e matérias publicadas continuam. Atenção: com ele desligado, o link das regras no link do cliente dá 404.
 - **Anuncie e matérias patrocinadas (plano de 2026-12-14, [plano-anuncie.md](plano-anuncie.md)):** fatias 1 a 7 feitas em 2026-12-14; falta a **fatia 8** (teste real de R$ 1), que depende do dono. Mercado Pago configurado em 2026-12-16. Vale o que está nas "Perguntas em aberto" do plano (recomendadas) até o dono dizer outra coisa.
@@ -589,6 +597,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Editor do cliente da matéria patrocinada ([plano-editor-patrocinado.md](plano-editor-patrocinado.md)):** se quiser, responder as 5 perguntas do fim
+  do plano (só ícones como no painel, capa fora do texto, cópia no navegador etc.); sem resposta, valem as recomendadas. Depois da fatia 5, conferir no
+  link de um pedido de teste em 390 e 1440 px.
 - **Anuncie (plano de 2026-12-14, [plano-anuncie.md](plano-anuncie.md)):**
   - No ar: quem escrever querendo anunciar pode receber `https://animeprofile.com.br/anuncie` (modelos prontos em `/admin/patrocinado`).
   - Testar o painel: em `/admin/patrocinado`, criar um pedido com o seu e-mail, conferir se o e-mail chega, enviar pelo link com 2 imagens, pedir ajuste, reenviar e recusar um segundo pedido. **Aprovar** já funciona (Mercado Pago configurado); não crie pedido de cliente de verdade antes disso.

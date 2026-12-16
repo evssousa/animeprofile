@@ -2,6 +2,17 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-16 — Editor visual do cliente da matéria patrocinada (plano)
+Pedido do dono: na seção "04 · A matéria" do link do cliente (animeprofile e respawnou), ferramentas no mesmo formato do editor de Posts do painel,
+mais enxutas, com imagem no meio do texto. Causa de não ver a imagem: o "Colocar no texto" só existe na seção 03 e só para a 2ª imagem; o atalho
+"+ IMG" do respawnou não veio na instalação. Decidido ([plano-editor-patrocinado.md](plano-editor-patrocinado.md)): **editor pequeno no próprio módulo**
+(`app/patrocinado/editor/`, Tiptap avulso por `lazy`, núcleo igual nos dois sites e `tema.ts` por site), e **não** o `EditorTexto` do painel (grava HTML
+livre) nem o `app/editor/` do respawnou (não existe no animeprofile e é maior). O banco continua com o texto com marcas (sem migration); entram
+`[texto](https://...)` no texto (mantém a decisão do dono de 2026-11-29 no respawnou: links no texto com o limite do pacote) e `[video]` para o lugar do
+vídeo; pedidos antigos seguem funcionando (campo de links e vídeo depois do 1º parágrafo). Servidor continua sem confiar no navegador (só texto,
+`validarEnvio` com links do texto, teto de 40 mil caracteres, `rel="sponsored"` na página). Substitui a "fase 2" (EDC1–EDC6) do `editor-visual.md` do
+respawnou. Ordem: animeprofile primeiro, depois respawnou.
+
 ## 2026-12-14 — Anuncie e matérias patrocinadas (plano)
 O dono pediu o "Anunciar" do respawnou porque chegam e-mails de quem quer anunciar ou publicar. Plano em [plano-anuncie.md](plano-anuncie.md):
 instalar o módulo `app/patrocinado/` do respawnou com as diferenças do animeprofile (posts com UUID e `content_html`, `system_config`, e-mail com
