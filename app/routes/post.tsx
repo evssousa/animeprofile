@@ -140,17 +140,18 @@ export default function Post({ loaderData }: Route.ComponentProps) {
         )}
         <div className={`${CONTEINER} pt-6 pb-8 sm:pt-10 sm:pb-10 lg:pt-16`}>
         {post.patrocinio && (
-          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface/85 px-4 py-3 text-sm backdrop-blur">
-            <span className="rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] text-paper uppercase">Publicidade</span>
-            <span className="text-ink">
-              Conteúdo pago por <strong>{post.patrocinio.nome}</strong>
-            </span>
+          <p className="mb-2 text-xs text-ink-soft">
+            <span className="font-bold text-ink">PUBLICIDADE</span> · conteúdo pago por {post.patrocinio.nome}
             {anuncie && (
-              <Link to="/anuncie#como-funciona" className="ml-auto inline-flex min-h-11 items-center font-semibold text-link hover:underline">
-                Como funciona
-              </Link>
+              <>
+                {" "}
+                ·{" "}
+                <Link to="/anuncie#como-funciona" className="-my-3 inline-block py-3 underline underline-offset-4 hover:text-ink">
+                  como funciona
+                </Link>
+              </>
             )}
-          </div>
+          </p>
         )}
         <nav aria-label="Você está em" className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           <Link to="/" className="inline-flex min-h-11 items-center hover:text-ink">
