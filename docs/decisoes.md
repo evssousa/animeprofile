@@ -2,6 +2,19 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-16 — Destaques pagos e comentários da matéria patrocinada (plano)
+Pedido do dono depois do 1º pedido pago: os "adicionais" do respawnou também aqui (destaques do dia, home, lateral da matéria, matéria de capa
+e outras ideias) e comentários abertos à escolha do anunciante. Conferido: o motor de extras (núcleo, tabelas, reserva no pagamento, e-mails)
+já está instalado, mas não há painel, formulário nem exibição, e os 4 extras estão desligados. Decidido ([plano-extras-patrocinado.md](plano-extras-patrocinado.md)):
+os 4 códigos do núcleo ficam com nomes de anime (Destaque do dia, Card na home, Destaque na lateral, Botão de ação) e entra o código do site
+`capa_lista` (Matéria de capa da Central); para isso, **núcleo v3 nos dois sites** (tipo `ExtraCodigo` declarado no `config.ts` de cada site,
+`capaMin` por extra, extra novo nasce desligado quando já há tabela de preços), sem mudar o respawnou. Todo lugar pago usa a pílula neutra
+PUBLICIDADE e "Conteúdo pago por X", nunca o vermelho editorial; sem patrocinado, as páginas ficam iguais (sem "Anuncie aqui"). **Sem
+interruptor novo em `/admin/sistemas`**: a venda é ligada por extra no painel ("Oferecer"), porque desligar a exibição quebraria destaque já
+pago; o teste é um pedido real de R$ 1. Comentários: **grátis, fechados por padrão**, o anunciante escolhe no pedido e muda pelo link, o painel
+pode fechar e travar, moderação só da equipe; comentário em matéria paga não conta missão nem entra em "Últimos comentários" (migration 062).
+Substitui D5 e completa D4/D10 do [plano-anuncie.md](plano-anuncie.md).
+
 ## 2026-12-16 — Editor visual do cliente da matéria patrocinada (plano)
 Pedido do dono: na seção "04 · A matéria" do link do cliente (animeprofile e respawnou), ferramentas no mesmo formato do editor de Posts do painel,
 mais enxutas, com imagem no meio do texto. Causa de não ver a imagem: o "Colocar no texto" só existe na seção 03 e só para a 2ª imagem; o atalho
