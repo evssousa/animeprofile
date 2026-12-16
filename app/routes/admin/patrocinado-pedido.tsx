@@ -19,7 +19,9 @@ import { anteciparFim, conciliar, retirar, varrer } from "~/patrocinado/publicar
 import { montarCorpo } from "~/patrocinado/rascunho.server";
 import { textoDaSituacao } from "~/patrocinado/textos";
 import type { Pedido } from "~/patrocinado/tipos";
-import { Copiar } from "~/patrocinado/ui";
+import { SITE } from "~/lib/site";
+import { comAssinatura } from "~/patrocinado/modelos";
+import { Copiar, CopiarFormatado } from "~/patrocinado/ui";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { query } from "~/server/db.server";
 import { mailConfigured } from "~/server/mail.server";
@@ -53,7 +55,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     link,
     temRascunho: Boolean(post),
     urlMateria,
-    texto: textoDaSituacao(p, link, urlMateria),
+    texto: comAssinatura(textoDaSituacao(p, link, urlMateria), SITE.url, SITE.email),
     tabela: p.package && p.duration ? precoCentavos(p.package, p.duration, precos) : null,
     mp: mpConfigurado(),
     mail: mailConfigured(),
@@ -309,7 +311,7 @@ function Situacao({ d }: { d: D }) {
       )}
 
       <Cartao titulo="Texto pronto" dica={d.mail ? "O e-mail já sai sozinho; isto é para responder à mão." : "Copie e responda o cliente."}>
-        <Copiar valor={d.texto} multilinha rotulo="Copiar texto" />
+        <CopiarFormatado html={d.texto.html} textoSimples={d.texto.simples} rotulo="Copiar texto" />
       </Cartao>
 
       {p.status === "expirado" && (

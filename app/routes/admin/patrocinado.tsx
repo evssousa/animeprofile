@@ -14,7 +14,7 @@ import { autoatendimentoAberto, contadoresSite, contagemSiteHoje, definirSelfser
 import { avisarCliente } from "~/patrocinado/avisos.server";
 import { DURACOES, PACOTES, PACOTES_A_VENDA, ROTA_INICIO } from "~/patrocinado/config";
 import { mpConfigurado } from "~/patrocinado/mercadopago.server";
-import { assinaturaHtml, modeloHtml, modelosDeResposta } from "~/patrocinado/modelos";
+import { assinaturaHtml, comAssinatura, modeloHtml, modelosDeResposta } from "~/patrocinado/modelos";
 import { contagens, criarPedido, listarPedidos, recebidoNoMes } from "~/patrocinado/pedidos.server";
 import { aPartirDe, formatarReais, lerReais, precoCentavos, quandoBR, TABELA_PADRAO, type TabelaPrecos } from "~/patrocinado/precos";
 import { carregarPrecos, salvarPrecos } from "~/patrocinado/precos.server";
@@ -137,7 +137,7 @@ export async function action({ request }: Route.ActionArgs) {
   const r = await criarPedido({ contactEmail: email, contactName: nome, adminNote: str("nota").slice(0, 1000) });
   const enviado = mailConfigured();
   if (enviado) await avisarCliente(r.id);
-  return { criado: { id: r.id, url: r.url, texto: textoInicial(nome || null, r.url, aPartirDe(await carregarPrecos())), enviado } };
+  return { criado: { id: r.id, url: r.url, email: comAssinatura(textoInicial(nome || null, r.url, aPartirDe(await carregarPrecos())), SITE.url, SITE.email), enviado } };
 }
 
 const reais = (c: number) => (c / 100).toFixed(2).replace(".", ",");
@@ -196,7 +196,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
               </Link>
             </Aviso>
             <Copiar valor={criado.url} rotulo="Copiar link" />
-            <Copiar valor={criado.texto} multilinha rotulo="Copiar texto do e-mail" />
+            <CopiarFormatado html={criado.email.html} textoSimples={criado.email.simples} rotulo="Copiar texto do e-mail" />
           </div>
         )}
         <Form key={criado?.id ?? "novo"} method="post" className="grid gap-3 sm:grid-cols-2">
