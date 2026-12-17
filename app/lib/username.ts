@@ -6,6 +6,9 @@ export const RESERVADOS = new Set([
   "contato", "equipe", "moderador", "noticias", "artigos", "blog", "quiz", "animes", "figurinhas", "media", "root", "null", "undefined",
   // endereços do blog: /blog/editor, /blog/dashboard, /blog/categoria/..., /blog/tag/..., /blog/criadores, /blog/seguindo, /blog/rss.xml
   "editor", "dashboard", "categoria", "tag", "criadores", "seguindo", "rss.xml", "escrever",
+  // telas da conta e nomes que passariam por equipe (só valem para @ novo)
+  "confirmar-conta", "boas-vindas", "esqueci-senha", "aceite", "loja", "missoes", "quarto", "quartos", "checkin", "notificacoes",
+  "salvos", "anuncie", "oficial", "staff", "moderacao",
 ]);
 
 /** Chave para comparar @ sem distinguir maiúsculas e acentos. */

@@ -5,7 +5,7 @@ export type Chave = { key: string; grupo: string; rotulo: string; unidade: Unida
 
 const c = (key: string, grupo: string, rotulo: string, unidade: Unidade, min: number, max: number): Chave => ({ key, grupo, rotulo, unidade, min, max });
 
-export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja", "Missões", "Quarto e amigos"] as const;
+export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja", "Missões", "Quarto e amigos", "Cadastro"] as const;
 
 export const CHAVES: Chave[] = [
   c("checkin.base_coins", "Check-in", "AP Coins base do dia", "ap", 0, 100000),
@@ -81,6 +81,11 @@ export const CHAVES: Chave[] = [
   c("social.bau_ap", "Quarto e amigos", "AP do Baú da amizade (um por dia)", "ap", 0, 100000),
   c("social.bau_amigos", "Quarto e amigos", "Amigos do dia para abrir o Baú", "qtd", 1, 20),
   ...[3, 7, 14, 30].map((n) => c(`social.marco_${n}`, "Quarto e amigos", `Prêmio dos ${n} dias seguidos com alguém`, "ap", 0, 100000)),
+  c("cadastro.teto_dia", "Cadastro", "Contas novas por dia (todas)", "qtd", 0, 10000),
+  c("cadastro.teto_hora", "Cadastro", "Pedidos de cadastro por hora (todos)", "qtd", 0, 2000),
+  c("cadastro.ip_hora", "Cadastro", "Pedidos por rede por hora", "qtd", 1, 50),
+  c("cadastro.ip_dia", "Cadastro", "Pedidos por rede por dia", "qtd", 1, 200),
+  c("cadastro.email_hora", "Cadastro", "Pedidos por e-mail por hora", "qtd", 1, 20),
 ];
 
 export type Config = Record<string, number>;

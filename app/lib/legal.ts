@@ -10,6 +10,7 @@ export const PROPOSITOS: Record<string, string> = {
   cookies_analytics: "Cookies de estatística",
   cookies_ads: "Cookies de anúncios",
   exclusao_pedida: "Pedido de exclusão da conta",
+  idade_minima: "Declaração de idade mínima (16 anos)",
 };
 
 /** Nome legível do propósito; desconhecido mostra o código. */
