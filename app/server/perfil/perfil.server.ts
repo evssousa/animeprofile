@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { chaveUsername, motivoUsernameInvalido } from "~/lib/username";
 import { levelForXp } from "~/lib/nivel";
+import { MAX_FAVORITOS } from "~/lib/anime";
 import { LIMITE_VITRINE, ordenarVitrine } from "~/lib/perfil/vitrine";
 import { numerosDasFigurinhas } from "~/server/stickers/stickers.server";
 import { diaEMes, LIMITES, rotuloGenero, validarDetalhes } from "~/lib/perfil/validar";
@@ -146,7 +147,7 @@ export async function meuPerfil(userId: string): Promise<MeuPerfil | null> {
   );
   if (!r) return null;
   const [animes, vitrine] = await Promise.all([
-    query<{ anime_id: number; title: string; cover_image: string | null }>("SELECT anime_id, title, cover_image FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT 10", [userId]).catch(() => []),
+    query<{ anime_id: number; title: string; cover_image: string | null }>(`SELECT anime_id, title, cover_image FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT ${MAX_FAVORITOS}`, [userId]).catch(() => []),
     query<{ id: string; name: string | null; thumb_url: string | null }>(
       "SELECT c.id, c.name, c.thumb_url FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id WHERE us.user_id = ? AND us.count > 0 AND us.favorite = 1 ORDER BY us.first_obtained_at LIMIT 6",
       [userId],
@@ -177,7 +178,7 @@ export async function meuPerfil(userId: string): Promise<MeuPerfil | null> {
 }
 
 export type ResultadoSalvar = { ok: true } | { ok: false; campo: "nome" | "username" | "bio" | "sobre" | "local" | "genero" | "aniversario" | "redes" | "animes" | "geral"; erro: string };
-export type DadosPerfil = { nome: string; username: string; bio: string; sobre: string; local: string; genero: string; aniversario: string; mostrarAniversario: boolean; /** JSON do formulário (lista de {rede, usuario}). */ redes?: unknown; /** Ids do AniList, em ordem (até 10). */ animes?: number[] };
+export type DadosPerfil = { nome: string; username: string; bio: string; sobre: string; local: string; genero: string; aniversario: string; mostrarAniversario: boolean; /** JSON do formulário (lista de {rede, usuario}). */ redes?: unknown; /** Ids do AniList, em ordem (até MAX_FAVORITOS). */ animes?: number[] };
 
 /** Missões: foto, capa e "Sobre você" preenchidos (0 a 3). Nunca lança. */
 async function registrarPerfilCompleto(userId: string) {
@@ -195,7 +196,7 @@ export async function salvarPerfil(userId: string, d: DadosPerfil): Promise<Resu
   const redes = validarRedes(d.redes);
   if (!redes.ok) return { ok: false, campo: "redes", erro: redes.erro };
   const ids = d.animes ? [...new Set(d.animes.filter((n) => Number.isInteger(n) && n > 0))] : null;
-  if (ids && ids.length > 10) return { ok: false, campo: "animes", erro: "Até 10 animes favoritos." };
+  if (ids && ids.length > MAX_FAVORITOS) return { ok: false, campo: "animes", erro: `Até ${MAX_FAVORITOS} animes favoritos.` };
   const atual = await meuPerfil(userId);
   if (!atual) return { ok: false, campo: "geral", erro: "Conta não encontrada." };
   const mudouUsername = !!username && chaveUsername(username) !== chaveUsername(atual.username ?? "");

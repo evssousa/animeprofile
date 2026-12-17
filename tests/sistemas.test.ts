@@ -17,10 +17,10 @@ import {
 } from "~/lib/sistemas";
 
 describe("catálogo", () => {
-  it("39 sistemas (20 do site + 19 de personalização) com ids únicos, na ordem de SISTEMA_IDS", () => {
-    expect(SISTEMAS).toHaveLength(39);
+  it("40 sistemas (21 do site + 19 de personalização) com ids únicos, na ordem de SISTEMA_IDS", () => {
+    expect(SISTEMAS).toHaveLength(40);
     expect(SISTEMAS.map((s) => s.id)).toEqual([...SISTEMA_IDS]);
-    expect(new Set(SISTEMAS.map((s) => s.id)).size).toBe(39);
+    expect(new Set(SISTEMAS.map((s) => s.id)).size).toBe(40);
   });
 
   it("personalização: todo `p-*` tem recurso igual ao id, os novos exigem a Loja, sem rotas; só molduras, cores e emblemas nascem ligados", () => {

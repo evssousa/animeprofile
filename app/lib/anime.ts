@@ -109,3 +109,14 @@ export const airTime = (iso: string) => timeFmt.format(new Date(iso));
 export const brDay = (d: Date | string) => dayKeyFmt.format(new Date(d));
 /** "sexta-feira, 14 de novembro". */
 export const brDayLabel = (d: Date | string) => dayLabelFmt.format(new Date(d));
+
+/** Teto de animes favoritos por conta (botão Favoritar e editor do perfil, docs/plano-animes-favoritos-seguir.md). */
+export const MAX_FAVORITOS = 100;
+
+/** Texto e endereço do aviso de episódio (também dos avisos do site antigo, gravados só com o tipo). */
+export function avisoEpisodio(type: string): { mensagem: string; link: string } | null {
+  const m = /^anime_release:(\d+):(\d+):(.*)$/s.exec(type);
+  if (!m) return null;
+  const titulo = m[3].trim() || "um anime que você segue";
+  return { mensagem: `Saiu o episódio ${m[2]} de ${titulo}.`, link: `/animes/${m[1]}` };
+}

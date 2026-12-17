@@ -18,6 +18,7 @@ import {
   Puzzle,
   ShoppingBag,
   Sofa,
+  Heart,
   Sparkles,
   Trophy,
   User,
@@ -28,7 +29,7 @@ import {
 import type { Recurso } from "./loja/recursos";
 
 export const SISTEMA_IDS = [
-  "quiz", "otaku-tv", "feed", "blog", "figurinhas", "quarto", "missoes", "ranking",
+  "quiz", "otaku-tv", "animes-listas", "feed", "blog", "figurinhas", "quarto", "missoes", "ranking",
   "mensagens", "amigos", "checkin", "perfil", "cadastro", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios", "anuncie",
   // Personalização da Loja (docs/plano-loja-personalizacao.md): um interruptor por recurso, ids `p-<recurso>` (ver RECURSOS).
   "p-moldura", "p-cor", "p-emblema", "p-visita", "p-cartao", "p-titulo", "p-comentario", "p-capa", "p-efeito",
@@ -95,6 +96,8 @@ export const SISTEMAS: Sistema[] = [
     rotas: ["/quiz"], arquivos: ["routes/quiz-list.tsx", "routes/quiz.tsx"], sitemaps: ["/sitemap-quiz.xml"], fixas: ["/quiz"], telaExiste: true, padrao: LIGADO },
   { id: "otaku-tv", nome: "Otaku TV", icone: MonitorPlay, grupo: "Descobrir", desc: "Vídeos, trailers e aberturas.", conta: "nao",
     rotas: ["/otaku-tv"], arquivos: ["routes/otaku-tv.tsx"], fixas: ["/otaku-tv"], telaExiste: true, padrao: LIGADO },
+  { id: "animes-listas", nome: "Favoritar e seguir animes", icone: Heart, grupo: "Descobrir", desc: "Botões Favoritar e Seguir lançamentos na ficha do anime, as abas Favoritos e Seguindo em Animes e o aviso de episódio novo no sino.", conta: "sim",
+    rotas: ["/animes/favoritos", "/animes/seguindo", "/api/eu/anime"], arquivos: ["routes/animes-lista.tsx", "routes/api.eu-anime.ts"], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
   { id: "feed", nome: "Feed", icone: MessagesSquare, grupo: "Comunidade", desc: "Publicações da comunidade.", conta: "sim",
     rotas: ["/feed", "/explorar"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["perfil"], telaExiste: false, padrao: DESLIGADO },
   { id: "blog", nome: "Blog", icone: PenSquare, grupo: "Comunidade", desc: "Leitura pública e escrita de quem tem conta.", conta: "parte",

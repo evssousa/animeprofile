@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import type { PoolConnection } from "mysql2/promise";
 import { exec, iso, query } from "../db.server";
+import { avisoEpisodio } from "~/lib/anime";
 
 export async function notificar(conn: PoolConnection, userId: string, n: { type: string; message: string; link?: string | null }) {
   await exec("INSERT INTO notifications (id, user_id, type, message, link) VALUES (?, ?, ?, ?, ?)", [randomUUID(), userId, n.type.slice(0, 100), n.message, n.link ?? null], conn);
@@ -16,6 +17,8 @@ export function linkDe(n: { type: string; link: string | null; post_slug?: strin
   if (n.link && n.link.startsWith("/") && !n.link.startsWith("//")) return n.link;
   const album = /^album_near_complete:([a-z0-9-]+)$/i.exec(n.type);
   if (album) return `/figurinhas/${album[1]}`;
+  const ep = avisoEpisodio(n.type);
+  if (ep) return ep.link;
   if (n.post_slug) return `/${n.post_type === "article" ? "artigos" : "noticias"}/${n.post_slug}`;
   return null;
 }
@@ -39,7 +42,7 @@ export async function listarAvisos(userId: string, o: { naoLidas?: boolean; ante
   );
   return {
     mais: rows.length > limite,
-    avisos: rows.slice(0, limite).map((r) => ({ id: r.id, tipo: r.type, mensagem: r.message?.trim() || TEXTO_PADRAO, link: linkDe(r), lida: r.read_at !== null, quando: iso(r.created_at) ?? r.created_at })),
+    avisos: rows.slice(0, limite).map((r) => ({ id: r.id, tipo: r.type, mensagem: r.message?.trim() || avisoEpisodio(r.type)?.mensagem || TEXTO_PADRAO, link: linkDe(r), lida: r.read_at !== null, quando: iso(r.created_at) ?? r.created_at })),
   };
 }
 

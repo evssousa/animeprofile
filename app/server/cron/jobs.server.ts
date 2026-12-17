@@ -3,6 +3,7 @@
 import { varrer } from "~/patrocinado/publicar.server";
 import { publishWeeklyAgenda } from "../agenda/agenda.server";
 import { syncAnimes } from "../anime/anime.server";
+import { avisarEpisodios } from "../anime/listas.server";
 import { rebuildPostVideos } from "../tv/tv.server";
 import { exec } from "../db.server";
 import { limparAntigas } from "../notificacoes/notificacoes.server";
@@ -145,6 +146,14 @@ export const JOBS: Job[] = [
     schedule: "10 */6 * * *",
     leaseMinutes: 10,
     run: () => syncAnimes(),
+  },
+  {
+    // Aviso no sino de episódio novo de anime seguido (docs/plano-animes-favoritos-seguir.md). Usa os horários que o
+    // animes-anilist guarda (sem chamar o AniList). Com o sistema "Favoritar e seguir animes" desligado, não avisa ninguém.
+    name: "episodios-seguidos",
+    schedule: "5,15,25,35,45,55 * * * *",
+    leaseMinutes: 5,
+    run: () => avisarEpisodios(),
   },
   {
     // Matérias patrocinadas: publica as pagas e agendadas, tira do ar as vencidas e limpa pedidos antigos.

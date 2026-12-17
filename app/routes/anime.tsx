@@ -1,5 +1,6 @@
 // Ficha do anime: /animes/<id do AniList>, o mesmo endereço do site antigo.
 import { AdSlot } from "~/components/ads/AdSlot";
+import { BotoesAnime } from "~/components/BotoesAnime";
 import { useState } from "react";
 import { data, Link } from "react-router";
 import { Play } from "lucide-react";
@@ -154,6 +155,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
                 {airTime(a.nextAiringAt)}
               </p>
             )}
+            <BotoesAnime animeId={a.id} noAr={a.status === "RELEASING" || a.status === "NOT_YET_RELEASED"} />
           </div>
         </div>
       </header>

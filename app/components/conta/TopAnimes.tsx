@@ -1,10 +1,11 @@
-// Animes favoritos do perfil (até 10; os 5 primeiros são o "Top 5"). Busca no nosso catálogo pelo mesmo endereço da busca do topo.
+// Animes favoritos do perfil (todos, até MAX_FAVORITOS; os 5 primeiros são o "Top 5"). Os do botão Favoritar entram no fim. Busca no nosso catálogo pelo mesmo endereço da busca do topo.
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Search, X } from "lucide-react";
 import type { AnimeFav } from "~/server/perfil/perfil.server";
+import { MAX_FAVORITOS } from "~/lib/anime";
 
 export type { AnimeFav };
-const MAX = 10;
+const MAX = MAX_FAVORITOS;
 type Sug = { id: number; titulo: string; capa: string | null; info: string };
 
 export function TopAnimes({ lista, onChange }: { lista: AnimeFav[]; onChange: (l: AnimeFav[]) => void }) {
