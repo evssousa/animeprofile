@@ -180,7 +180,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **Otaku TV no padrão das outras páginas (2026-12-17):** PageHeader, abas em pílula, fundo claro e sem ícones decorativos. Falta o dono conferir no navegador.
+- **Otaku TV no padrão das outras páginas (2026-12-17):** PageHeader, abas em pílula, fundo claro e sem ícones decorativos. Concluído: conferido e aprovado pelo dono.
 - **RANKING: concluído (2026-12-17, aprovado pelo dono), [plano-ranking.md](plano-ranking.md).** Depois: setas de subiu/caiu (foto diária) e, se o dono quiser, prêmio semanal.
 - **"Pessoas para conhecer" refeito (2026-12-17):** cartões iguais no celular e no computador, sem botão azul, e "Ver outras pessoas" gira os grupos de 4 (até 12). Falta o dono ver no navegador.
 - **CADASTRO DE CONTAS NOVAS: concluído (2026-12-17, confirmado pelo dono), [plano-cadastro.md](plano-cadastro.md).**
