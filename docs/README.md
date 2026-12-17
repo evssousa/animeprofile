@@ -182,7 +182,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 ## Próximos passos
 
 - **Otaku TV no padrão das outras páginas (2026-12-17):** PageHeader, abas em pílula, fundo claro e sem ícones decorativos. Concluído: conferido e aprovado pelo dono.
-- **RUBIS EM AP: feito (2026-12-17), [plano-rubis-em-ap.md](plano-rubis-em-ap.md).** Com o Premium desligado tudo que era Rubi sai em AP Coins e o plano Premium fica sem efeito (multiplicador, desconto, selo). Volta sozinho ao ligar o Premium. Falta o dono conferir.
+- **RUBIS EM AP: feito (2026-12-17), [plano-rubis-em-ap.md](plano-rubis-em-ap.md).** Com o Premium desligado tudo que era Rubi sai em AP Coins e o plano Premium fica sem efeito (multiplicador, desconto, selo). Volta sozinho ao ligar o Premium. Conferido e aprovado pelo dono em 2026-12-17.
 - **RANKING: concluído (2026-12-17, aprovado pelo dono), [plano-ranking.md](plano-ranking.md).** Depois: setas de subiu/caiu (foto diária) e, se o dono quiser, prêmio semanal.
 - **"Pessoas para conhecer" refeito (2026-12-17):** cartões iguais no celular e no computador, sem botão azul, e "Ver outras pessoas" gira os grupos de 4 (até 12). Falta o dono ver no navegador.
 - **CADASTRO DE CONTAS NOVAS: concluído (2026-12-17, confirmado pelo dono), [plano-cadastro.md](plano-cadastro.md).**
@@ -609,7 +609,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Rubis em AP:** conferir /loja, /figurinhas (aba Especiais) e /check-in (save em AP) e, se quiser, ajustar as taxas em `/admin` → Custos → "Rubis em AP" (padrão: pacotes 1000, moldura 3000, cor 50, emblema 75, outros 50 AP por Rubi). Decidir se Termos, Privacidade e Sobre deixam de citar Rubis enquanto o Premium está desligado.
+- **Rubis em AP:** ✅ conferido e aprovado pelo dono em 2026-12-17. Opcional: ajustar as taxas em `/admin` → Custos → "Rubis em AP". Decidir se Termos, Privacidade e Sobre deixam de citar Rubis enquanto o Premium está desligado.
 - **Ranking:** ✅ conferido e aprovado pelo dono em 2026-12-17 ("Para mim"). Se ainda não estiver, ligar **Para todos** em `/admin/sistemas`. Opcional: responder as 4 perguntas do fim do [plano](plano-ranking.md).
 - **Cadastro de contas novas ([plano-cadastro.md](plano-cadastro.md), 2026-12-17):**
   - Se quiser, responder as 9 perguntas do fim do plano. As principais: confirmar o e-mail antes de entrar (recomendado: sim); idade
