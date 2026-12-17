@@ -19,6 +19,31 @@ export function textoLinkSenha(link: string) {
   return { text, html };
 }
 
+const botao = (link: string, rotulo: string) => `<p><a href="${link}" style="display:inline-block;background:#c2352b;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700">${rotulo}</a></p>`;
+const miudo = (t: string) => `<p style="color:#555;font-size:13px">${t}</p>`;
+
+export function textoConfirmacaoCadastro(username: string, link: string) {
+  const text = `Olá, @${username}!\n\nFalta só um passo para criar sua conta no ${SITE.name}.\n\nAbra este link para confirmar o e-mail e entrar (vale por 24 horas):\n${link}\n\nSe não foi você, ignore este e-mail: nenhuma conta será criada.\n\n${SITE.name}`;
+  const html = `<p>Olá, @${username}!</p><p>Falta só um passo para criar sua conta no <strong>${SITE.name}</strong>.</p>${botao(link, "Confirmar minha conta")}${miudo(`O link vale por 24 horas. Se o botão não abrir, copie este endereço:<br>${link}`)}${miudo("Se não foi você, ignore este e-mail: nenhuma conta será criada.")}`;
+  return { text, html };
+}
+
+/** O @ já passou pela regra de caracteres (letras, números, _ e .), então pode ir no HTML. */
+export async function enviarConfirmacaoCadastro(email: string, username: string, link: string): Promise<boolean> {
+  const r = await sendMail({ to: email, subject: `Confirme sua conta no ${SITE.name}`, ...textoConfirmacaoCadastro(username, link) });
+  await registrarEmail(null, email, "cadastro", r.ok ? "enviado" : "falhou", r.erro);
+  return r.ok;
+}
+
+export async function enviarJaTemConta(email: string): Promise<void> {
+  const entrar = `${SITE.url}/login`;
+  const senha = `${SITE.url}/esqueci-senha`;
+  const text = `Olá!\n\nAlguém (talvez você) tentou criar uma conta com este e-mail, mas ele já tem conta.\n\nPara entrar: ${entrar}\nEsqueceu a senha? ${senha}\n\nSe não foi você, ignore este e-mail.\n\n${SITE.name}`;
+  const html = `<p>Olá!</p><p>Alguém (talvez você) tentou criar uma conta com este e-mail, mas ele já tem conta.</p>${botao(entrar, "Entrar")}${miudo(`Esqueceu a senha? <a href="${senha}">Crie uma nova</a>.`)}${miudo("Se não foi você, ignore este e-mail.")}`;
+  const r = await sendMail({ to: email, subject: `Você já tem conta no ${SITE.name}`, text, html });
+  await registrarEmail(null, email, "cadastro_existe", r.ok ? "enviado" : "falhou", r.erro);
+}
+
 /** Cria o link e envia. Devolve o status gravado em email_log. */
 export async function enviarLinkSenha(userId: string, email: string, token: string): Promise<"enviado" | "falhou"> {
   const link = `${SITE.url}/redefinir-senha?t=${token}`;

@@ -153,7 +153,7 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
       [userId],
     );
     await conn.query(
-      "UPDATE users SET email = ?, password_hash = NULL, status = 'excluido', deletion_due_at = NULL, edited_at = UTC_TIMESTAMP(3) WHERE id = ?",
+      "UPDATE users SET email = ?, email_canon = NULL, signup_ip_hash = NULL, password_hash = NULL, status = 'excluido', deletion_due_at = NULL, edited_at = UTC_TIMESTAMP(3) WHERE id = ?",
       [`excluido-${userId}@invalid.local`, userId],
     );
     await conn.query("INSERT INTO admin_log (admin_id, target_user_id, action, detail) VALUES (NULL, ?, 'exclusao', 'Conta anonimizada após o prazo de 7 dias')", [userId]);

@@ -46,13 +46,15 @@ export const JOBS: Job[] = [
       const tentativas = await exec("DELETE FROM login_attempts WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 30 DAY");
       const tokens = await exec("DELETE FROM auth_tokens WHERE expires_at < UTC_TIMESTAMP(3) - INTERVAL 1 DAY");
       const avisos = await limparAntigas();
+      const pedidosCadastro = await exec("DELETE FROM signup_requests WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 48 HOUR");
+      await exec("UPDATE users SET signup_ip_hash = NULL WHERE signup_ip_hash IS NOT NULL AND created_at < UTC_TIMESTAMP(3) - INTERVAL 30 DAY");
       const configAntiga = await exec("DELETE FROM economy_config_log WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 1 YEAR");
       // Missões: eventos de repetição diária (35 dias) e progresso de diárias antigas (180 dias); semanais e únicas ficam.
       const diaCorte = (dias: number) => new Date(Date.now() - dias * 86_400_000).toISOString().slice(0, 10);
       const missoesEventos = await exec("DELETE FROM mission_events WHERE day_key < ? AND (dedupe_key IS NULL OR dedupe_key LIKE 'd:%')", [diaCorte(35)]);
       const missoesProgresso = await exec("DELETE FROM mission_progress WHERE period_key < ? AND period_key REGEXP '^[0-9]{4}-'", [diaCorte(180)]);
       const runs = await exec("DELETE FROM ai_news_runs WHERE started_at < UTC_TIMESTAMP(3) - INTERVAL 60 DAY");
-      return { execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, avisosApagados: avisos, historicoConfigApagado: configAntiga.affected, missoesEventosApagados: missoesEventos.affected, missoesProgressoApagado: missoesProgresso.affected, ...visitas };
+      return { pedidosCadastroApagados: pedidosCadastro.affected, execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, avisosApagados: avisos, historicoConfigApagado: configAntiga.affected, missoesEventosApagados: missoesEventos.affected, missoesProgressoApagado: missoesProgresso.affected, ...visitas };
     },
   },
   {

@@ -2,11 +2,13 @@
 import { query } from "../db.server";
 import { clientIp } from "../http.server";
 import { lerAbertura, podeEntrar } from "./abertura.server";
+import { pedidoPendente } from "./cadastro.server";
+import { mascarar } from "./emails.server";
 import { conferirSenha, hashFalso, limiteLogin, regravarSeBcrypt, registrarTentativa } from "./senha.server";
 import { criarSessao } from "./sessao.server";
 
-export type ErroEntrar = "credenciais" | "bloqueado" | "fora_da_lista" | "suspenso" | "fechado";
-export type ResultadoEntrar = { ok: true; cookies: string[]; precisaAceite: boolean; exclusaoPendente: boolean } | { ok: false; erro: ErroEntrar; ate?: string };
+export type ErroEntrar = "credenciais" | "bloqueado" | "fora_da_lista" | "suspenso" | "fechado" | "nao_confirmado";
+export type ResultadoEntrar = { ok: true; cookies: string[]; precisaAceite: boolean; exclusaoPendente: boolean } | { ok: false; erro: ErroEntrar; ate?: string; emailMascarado?: string };
 
 type Conta = { id: string; password_hash: string | null; status: string; suspended_until: string | null; released_at: string | null; terms_version: string | null; deletion_requested_at: string | null };
 
@@ -22,8 +24,14 @@ export async function entrarUsuario(request: Request, identificador: string, sen
       WHERE u.email = ? OR p.username = ? LIMIT 1`,
     [ident, ident],
   );
+  // Sem conta: pode ser um cadastro que ainda não confirmou o e-mail.
+  const pendente = conta ? undefined : await pedidoPendente(ident);
   // Sempre gasta o tempo de conferir uma senha, exista a conta ou não.
-  const certa = await conferirSenha(conta?.password_hash ?? hashFalso(), senha);
+  const certa = await conferirSenha(conta?.password_hash ?? pendente?.password_hash ?? hashFalso(), senha);
+  if (pendente && certa) {
+    await registrarTentativa(ip, ident, false, "nao_confirmado");
+    return { ok: false, erro: "nao_confirmado", emailMascarado: mascarar(pendente.email) };
+  }
   if (!conta || !conta.password_hash || !certa) {
     await registrarTentativa(ip, ident, false, !conta || certa === false ? (conta && !conta.password_hash ? "sem_senha" : "credenciais") : "credenciais", conta?.id ?? null);
     return { ok: false, erro: "credenciais" };

@@ -21,6 +21,7 @@ import {
   Sparkles,
   Trophy,
   User,
+  UserPlus,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -28,7 +29,7 @@ import type { Recurso } from "./loja/recursos";
 
 export const SISTEMA_IDS = [
   "quiz", "otaku-tv", "feed", "blog", "figurinhas", "quarto", "missoes", "ranking",
-  "mensagens", "amigos", "checkin", "perfil", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios", "anuncie",
+  "mensagens", "amigos", "checkin", "perfil", "cadastro", "salvos", "loja", "premium", "indicacoes", "reportar", "comentarios", "anuncie",
   // Personalização da Loja (docs/plano-loja-personalizacao.md): um interruptor por recurso, ids `p-<recurso>` (ver RECURSOS).
   "p-moldura", "p-cor", "p-emblema", "p-visita", "p-cartao", "p-titulo", "p-comentario", "p-capa", "p-efeito",
   "p-aura", "p-pilula", "p-curtida", "p-fundo", "p-fonte", "p-status", "p-favoritos", "p-modelo", "p-assinatura", "p-marca",
@@ -120,6 +121,8 @@ export const SISTEMAS: Sistema[] = [
     rotas: ["/check-in"], arquivos: ["routes/check-in.tsx"], telaExiste: true, padrao: LIGADO },
   { id: "perfil", nome: "Meu Perfil", icone: User, grupo: "Seu espaço", desc: "Página pública /u/, a faixa do dono e o login (botões Entrar).", conta: "sim",
     rotas: ["/perfil", "/u"], arquivos: ["routes/perfil.ts", "routes/perfil-publico.tsx"], telaExiste: true, padrao: LIGADO },
+  { id: "cadastro", nome: "Cadastro", icone: UserPlus, grupo: "Seu espaço", desc: "Criar conta nova em /cadastro. Só abre com o login em Todos. Contas já criadas continuam.", conta: "nao",
+    rotas: [], arquivos: [], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
   { id: "salvos", nome: "Salvos", icone: Bookmark, grupo: "Seu espaço", desc: "Matérias e posts guardados.", conta: "sim",
     rotas: ["/salvos", "/api/salvar"], arquivos: ["routes/salvos.tsx", "routes/api.salvar.ts"], telaExiste: true, padrao: LIGADO },
   { id: "loja", nome: "Loja", icone: ShoppingBag, grupo: "Loja", desc: "Molduras, cores do nome e emblemas com AP Coins.", conta: "sim",
