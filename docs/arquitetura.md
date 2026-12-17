@@ -89,9 +89,16 @@ permissão e grava.
   - **Cookie:** `ap_session` (`HttpOnly`, `Secure`, `SameSite=Lax`), com 60 dias de validade renovados a cada uso.
   - **No banco:** fica só o hash SHA-256 do token. Sair encerra a sessão; trocar a senha encerra todas.
 - **Proteções:**
-  - Turnstile no cadastro, no login e no "esqueci a senha".
+  - Turnstile no cadastro e no "esqueci a senha", só quando as duas chaves existem (o login não usa).
   - Limite de tentativas por IP e por e-mail.
   - Conferência do `Origin` em todo POST.
+- **Cadastro** (`app/server/auth/cadastro.server.ts`):
+  - **Caminho:** `/cadastro` grava em `signup_requests` e manda o link; `/confirmar-conta` (botão, POST) cria a conta e a sessão;
+    depois vem `/boas-vindas`.
+  - **Chave:** sistema "Cadastro" em `/admin/sistemas`; para o público só abre com o login em "Todos".
+  - **Anti-robô** (`anti-robo.server.ts`): campo-isca, carimbo de tempo assinado, limites por rede e por e-mail, teto por hora e
+    por dia, domínios descartáveis, conferência de MX, e-mail canônico e Turnstile opcional.
+  - **Sem revelar contas:** a resposta é igual; quem já tem conta recebe o e-mail "Você já tem conta".
 - **Papéis:** os papéis `admin`, `author` e `moderator` vêm da tabela `user_roles`. O painel `/admin` confere o
   papel no `loader` e na `action` de cada rota.
 
@@ -212,7 +219,7 @@ Tarefas previstas, vindas do site antigo, sem as dos recursos que saem:
 | `ADMIN_EMAIL` `ADMIN_PASSWORD_HASH` | Login do painel `/admin` (hash gerado com `npm run admin:hash`) |
 | `GOOGLE_CLIENT_ID` `GOOGLE_CLIENT_SECRET` | Login com Google |
 | `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASSWORD` `MAIL_FROM` | E-mails do site |
-| `TURNSTILE_SITE_KEY` `TURNSTILE_SECRET_KEY` | Proteção contra robôs |
+| `TURNSTILE_SITE_KEY` `TURNSTILE_SECRET` | Proteção contra robôs (opcional) |
 | `MERCADO_PAGO_ACCESS_TOKEN` `MERCADO_PAGO_WEBHOOK_SECRET` | Compra de Rubis e Premium |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` + `VITE_FIREBASE_*` | Push |
 | `GEMINI_API_KEY` | Notícias por IA e traduções |

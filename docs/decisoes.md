@@ -23,6 +23,9 @@ Decidido (propostas; o dono pode mudar pelas perguntas do plano):
 - Achados que entram na fatia 0: o aviso de reabertura mandaria "Sua conta está de volta" para conta nova (falta `origin = 'supabase'`);
   `/convite/:code` era convite de grupo do chat e `/w/:code` o link curto do WhatsApp (não eram indicação); `/w/:code` volta como redirecionamento.
 
+**Feito em 2026-12-17:** fatias 0 a 8 no ar, com as recomendadas, e o sistema "Cadastro" desligado. Conferido na produção: migration 063,
+nenhum usuário sem `email_canon`, abertura em "todos" e o Traefik não confia no `X-Forwarded-For` do visitante (os limites por rede valem).
+
 ## 2026-12-16 — Destaques pagos e comentários da matéria patrocinada (plano)
 Pedido do dono depois do 1º pedido pago: os "adicionais" do respawnou também aqui (destaques do dia, home, lateral da matéria, matéria de capa
 e outras ideias) e comentários abertos à escolha do anunciante. Conferido: o motor de extras (núcleo, tabelas, reserva no pagamento, e-mails)

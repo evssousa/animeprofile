@@ -128,6 +128,13 @@ A capa da home e o topo das matérias ocupam a largura da tela. Imagem pequena e
 - **Editar perfil** (`/configuracoes`): `PageHeader` + abas Perfil, Conta e Privacidade; cada aba em `grid gap-6 lg:grid-cols-3` (formulários em 2/3, lateral em 1/3, sticky). Na aba Perfil a lateral
   é a **prévia ao vivo** (foto e capa trocadas ali); a barra de salvar gruda embaixo só quando há mudança. Cada cartão é uma `Secao` (`app/components/conta/Secao.tsx`).
 
+## Telas de conta (2026-12-17)
+
+- `/cadastro`, `/confirmar-conta` e `/boas-vindas` usam a moldura do login (`AuthMoldura`), sem topo nem rodapé.
+- Senha com medidor (`components/conta/ForcaSenha.tsx`) e @ conferido enquanto se digita.
+- Convite ao visitante: `components/conta/BotoesConta.tsx` ("Criar conta" + "Já tenho conta" com o cadastro aberto; só "Entrar"
+  com ele fechado). Usar este componente em toda tela nova que pede conta.
+
 ## Histórico
 
 O primeiro layout do código ("página de mangá carimbada", com Dela Gothic One e M PLUS 2) foi reprovado pelo dono

@@ -140,6 +140,13 @@ ver [plano-painel-visitas.md](plano-painel-visitas.md). O sal diário fica em `s
 - `world_items.weekly_only` e chave `quarto.vitrine_qtd`.
 - `profiles.pinned_bonds`: JSON em texto com até 3 ids.
 
+## Cadastro de contas novas (migration 063)
+
+- `signup_requests`: pedido ainda não confirmado (e-mail, @, senha em scrypt, hash do link e do IP). A conta só vira `users` +
+  `profiles` + `wallets` no clique do link; o cron apaga pedidos com mais de 48 h.
+- `users.email_canon` (e-mail canônico; preenchido para as contas antigas) e `users.signup_ip_hash` (apagado após 30 dias).
+- `system_config`: `sistema.cadastro` (nasce desligado) e os tetos `cadastro.teto_dia`, `teto_hora`, `ip_hora`, `ip_dia`, `email_hora`.
+
 ## Anuncie e matérias patrocinadas (migration 060)
 
 - `posts`: `sponsor_order_id`, `sponsor_name` (selo "Publicidade · nome"), `sponsored_until` (UTC; vazio = permanente), `sponsor_meta`. `origin = 'publi'`.
