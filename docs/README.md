@@ -179,8 +179,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **CADASTRO DE CONTAS NOVAS: no ar e desligado (2026-12-17), [plano-cadastro.md](plano-cadastro.md).** Falta a fatia 9: o dono
-  testar com "Para mim" e ligar "Para todos" (roteiro em "Pendências suas"). Depois: acompanhar `/admin/seguranca` e `/admin/emails`
+- **CADASTRO DE CONTAS NOVAS: concluído (2026-12-17, confirmado pelo dono), [plano-cadastro.md](plano-cadastro.md).**
+  Agora: acompanhar `/admin/seguranca` e `/admin/emails`
   por 48 h e ajustar os tetos em Custos → Cadastro. Não conferido no navegador: botões "Criar conta" do site, bloco vermelho da home
   e as telas do painel (Segurança e Users). Google fica para um plano próprio.
 - **Destaques pagos e comentários da matéria patrocinada ([plano](plano-extras-patrocinado.md)):** feito em 2026-12-16 (fatias 0 a 7, com o Botão de ação e o
@@ -610,14 +610,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   - Conferir no painel do Zoho o limite diário de envio do seu plano (cada cadastro manda 1 e-mail).
   - Opcional, antes do "Para todos": criar as chaves do Turnstile na Cloudflare (grátis, domínio `animeprofile.com.br`) e pôr
     `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET` no Coolify.
-  - **Abrir (o código já está no ar, desligado):**
-    1. Em `/admin/sistemas`, ligar **Cadastro → Para mim**.
-    2. Em `/cadastro`, criar uma conta com um e-mail que não tenha conta.
-    3. Ver se o e-mail chegou (inclusive no spam) e abrir o link numa **janela anônima**.
-    4. Confirmar, ver as boas-vindas, abrir o pacote grátis e fazer o check-in. Não deve chegar o e-mail "sua conta está de volta".
-    5. Olhar no celular `/cadastro`, a home deslogada e, no painel, Segurança e Users.
-    6. Tudo certo: ligar **Para todos** (de preferência num dia em que dê para acompanhar) e olhar `/admin/seguranca` e
-       `/admin/emails` por 48 h.
+  - ✅ Teste e abertura concluídos (dono confirmou em 2026-12-17). Olhar `/admin/seguranca` e `/admin/emails` por 48 h.
   - Google: quando quiser o "Entrar com Google" de volta, criar o cliente OAuth no Google Cloud (plano próprio, depois).
 
 - **Destaques pagos (no ar, todos desligados), teste de R$ 1:**
