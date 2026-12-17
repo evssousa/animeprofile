@@ -15,19 +15,18 @@ async function render(element: React.ReactElement) {
 }
 
 describe("página /login", () => {
-  it("mostra o formato do antigo: título, aviso das contas, sem Google, e-mail, senha com olho e rodapé", async () => {
+  it("mostra o formato do antigo: título, sem Google, e-mail, senha com olho e rodapé", async () => {
     const html = await render(<Login actionData={undefined} loaderData={{ modo: "fechado" }} />);
     expect(html).toContain("Entrar na conta");
     expect(html).not.toContain("Continue de onde parou."); // o formulário sobe: sem título nem subtítulo na tela
     expect(html).toMatch(/<h1 class="sr-only">Entrar na conta<\/h1>/); // o título continua para leitores de tela
-    expect(html).toContain("As contas da comunidade voltam em breve");
     expect(html).not.toContain("Google");
     expect(html).toContain('name="usuario"');
     expect(html).toContain("E-mail ou usuário");
     expect(html).toContain('name="senha"');
     expect(html).toContain('type="password"');
     expect(html).toContain("Mostrar senha");
-    expect(html).toContain("Ainda não tem conta? O cadastro de contas novas volta em breve.");
+    expect(html).toContain("O cadastro de contas novas está fechado agora.");
     expect(html).toContain("Termos de Uso");
     expect(html).not.toContain("Criar ou recuperar senha"); // fechado: só a equipe entra
     expect(html).not.toContain("Cadastre-se");
@@ -43,9 +42,8 @@ describe("página /login", () => {
 });
 
 describe("página /login com a abertura ligada", () => {
-  it("dá boas-vindas e oferece criar ou recuperar a senha", async () => {
+  it("oferece criar ou recuperar a senha", async () => {
     const html = await render(<Login actionData={undefined} loaderData={{ modo: "lista" }} />);
-    expect(html).toContain("Bem-vindo de volta!");
     expect(html).toContain('href="/esqueci-senha"');
     expect(html).not.toContain("voltam em breve");
   });

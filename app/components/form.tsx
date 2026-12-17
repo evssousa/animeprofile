@@ -34,7 +34,7 @@ function describedBy(id: string, error?: string, hint?: string) {
   return error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 }
 
-export function TextField({ defaultValue, type = "text", icon: Icon, ...props }: BaseProps & { defaultValue?: string; type?: string; autoComplete?: string; maxLength?: number; placeholder?: string; icon?: LucideIcon; value?: string; onChange?: React.ChangeEventHandler<HTMLInputElement> }) {
+export function TextField({ defaultValue, type = "text", icon: Icon, ...props }: BaseProps & { defaultValue?: string; type?: string; autoComplete?: string; maxLength?: number; placeholder?: string; icon?: LucideIcon; value?: string; onChange?: React.ChangeEventHandler<HTMLInputElement>; onBlur?: React.FocusEventHandler<HTMLInputElement> }) {
   const id = useId();
   const { label, name, error, hint, optional, ...rest } = props;
   return (
@@ -58,7 +58,7 @@ export function TextField({ defaultValue, type = "text", icon: Icon, ...props }:
 }
 
 /** Campo de senha: cadeado à esquerda e olho para mostrar ou esconder à direita. */
-export function PasswordField(props: BaseProps & { autoComplete?: string; maxLength?: number; placeholder?: string }) {
+export function PasswordField(props: BaseProps & { autoComplete?: string; maxLength?: number; placeholder?: string; onChange?: React.ChangeEventHandler<HTMLInputElement> }) {
   const id = useId();
   const [visivel, setVisivel] = useState(false);
   const { label, name, error, hint, optional, ...rest } = props;

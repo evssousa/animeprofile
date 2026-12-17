@@ -5,11 +5,17 @@ import { Mail } from "lucide-react";
 import type { Route } from "./+types/esqueci-senha";
 import { AuthMoldura } from "~/components/AuthMoldura";
 import { Honeypot, Notice, SubmitButton, TextField } from "~/components/form";
+import { Turnstile } from "~/components/Turnstile";
+import { conferirTurnstile, turnstileChaves } from "~/server/auth/turnstile.server";
 import { pedirLinkSenha } from "~/server/auth/link-senha.server";
 import { hasDatabase } from "~/server/db.server";
 import { clientIp, sameOrigin } from "~/server/http.server";
 
 export const meta = () => [{ title: "Esqueceu sua senha? | Anime Profile" }, { name: "robots", content: "noindex, follow" }];
+
+export function loader() {
+  return { turnstile: turnstileChaves()?.siteKey ?? null };
+}
 
 export async function action({ request }: Route.ActionArgs) {
   if (!sameOrigin(request)) return data({ estado: "origem" as const }, { status: 403 });
@@ -19,11 +25,14 @@ export async function action({ request }: Route.ActionArgs) {
   const igual = data({ estado: "enviado" as const });
   if (String(form.get("site") ?? "") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return String(form.get("site") ?? "") ? igual : data({ estado: "invalido" as const }, { status: 400 });
 
+  // Com as chaves do Turnstile, robô não dispara e-mail; Cloudflare fora do ar não trava ninguém.
+  if (turnstileChaves() && (await conferirTurnstile(String(form.get("cf-turnstile-response") ?? ""), clientIp(request))) === "recusado") return data({ estado: "robo" as const }, { status: 400 });
+
   await pedirLinkSenha(clientIp(request) || "local", email); // a resposta é a mesma em qualquer resultado
   return igual;
 }
 
-export default function EsqueciSenha({ actionData }: Route.ComponentProps) {
+export default function EsqueciSenha({ loaderData, actionData }: Route.ComponentProps) {
   const busy = useNavigation().state === "submitting";
   const estado = actionData?.estado;
   return (
@@ -46,10 +55,11 @@ export default function EsqueciSenha({ actionData }: Route.ComponentProps) {
       ) : (
         <Form method="post" replace className="relative mt-5 flex flex-col gap-4">
           {estado && (
-            <Notice tone="erro">{estado === "invalido" ? "Digite um e-mail válido." : estado === "origem" ? "Pedido recusado. Recarregue a página e tente de novo." : "Não foi possível agora. Tente mais tarde."}</Notice>
+            <Notice tone="erro">{estado === "invalido" ? "Digite um e-mail válido." : estado === "robo" ? "Não conseguimos confirmar que você não é um robô. Tente de novo." : estado === "origem" ? "Pedido recusado. Recarregue a página e tente de novo." : "Não foi possível agora. Tente mais tarde."}</Notice>
           )}
           <Honeypot />
           <TextField label="E-mail da conta" name="email" type="email" icon={Mail} autoComplete="email" placeholder="voce@email.com" maxLength={255} />
+          <Turnstile siteKey={loaderData.turnstile} tentativa={actionData} />
           <SubmitButton busy={busy} busyLabel="Enviando..." className="h-12 w-full">
             Enviar o link
           </SubmitButton>

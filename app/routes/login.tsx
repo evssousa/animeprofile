@@ -24,7 +24,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { modo: (hasDatabase() ? await lerAbertura() : "fechado") as ModoAbertura };
 }
 
-type Erro = "credenciais" | "bloqueado" | "origem" | "config" | "fora_da_lista" | "suspenso" | "fechado";
+type Erro = "credenciais" | "bloqueado" | "origem" | "config" | "fora_da_lista" | "suspenso" | "fechado" | "nao_confirmado";
 const MENSAGENS: Record<Erro, string> = {
   credenciais: "E-mail ou senha incorretos.",
   bloqueado: "Muitas tentativas. Espere 15 minutos e tente de novo.",
@@ -33,6 +33,7 @@ const MENSAGENS: Record<Erro, string> = {
   fora_da_lista: "Sua conta entra numa das próximas levas. Avisaremos por e-mail.",
   suspenso: "Sua conta está suspensa.",
   fechado: "O login dos usuários está fechado agora. Volte em breve.",
+  nao_confirmado: "Falta confirmar seu e-mail. Abra o link que enviamos para você.",
 };
 
 export async function action({ request }: Route.ActionArgs) {
@@ -73,8 +74,11 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function Login({ actionData, loaderData }: Route.ComponentProps) {
   // Com o sistema Meu Perfil ligado o login está de volta: o aviso de "contas em breve" só vale com ele desligado.
-  const aberto = useSistemas()("perfil").visivel || loaderData.modo !== "fechado";
+  const sistema = useSistemas();
+  const aberto = sistema("perfil").visivel || loaderData.modo !== "fechado";
+  const cadastro = sistema("cadastro").visivel;
   const [sp] = useSearchParams();
+  const voltarPara = sp.get("redirect");
   const senhaCriada = sp.get("senha") === "ok";
   const excluida = sp.get("excluida") === "1";
   const busy = useNavigation().state === "submitting";
@@ -89,10 +93,14 @@ export default function Login({ actionData, loaderData }: Route.ComponentProps) 
       rodape={
         <>
         <p className="mt-6 text-center text-[0.95rem] text-ink-soft">
-          Ainda não tem conta? O cadastro de contas novas volta em breve.{" "}
-          <Link to="/site-novo" className="font-semibold text-link underline">
-            Saiba mais
-          </Link>
+          Ainda não tem conta?{" "}
+          {cadastro ? (
+            <Link to={voltarPara ? `/cadastro?redirect=${encodeURIComponent(voltarPara)}` : "/cadastro"} className="font-semibold text-link underline">
+              Criar conta
+            </Link>
+          ) : (
+            "O cadastro de contas novas está fechado agora."
+          )}
         </p>
         <p className="mt-3 text-center text-[0.8rem] text-ink-soft">
           Ao entrar, você aceita os{" "}
@@ -130,6 +138,15 @@ export default function Login({ actionData, loaderData }: Route.ComponentProps) 
               Entrar
             </SubmitButton>
           </Form>
+          {erro === "nao_confirmado" && (
+            <Form method="post" action="/cadastro" className="mt-3">
+              <input type="hidden" name="intent" value="reenviar" />
+              <input type="hidden" name="email" value={actionData?.email ?? ""} />
+              <button type="submit" className="flex h-11 w-full items-center justify-center rounded-xl border border-line font-semibold hover:bg-sunken">
+                Reenviar o link
+              </button>
+            </Form>
+          )}
           {aberto && (
             <Link to="/esqueci-senha" className="mt-3 flex h-11 w-full items-center justify-center rounded-xl border border-line font-semibold hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
               Esqueceu sua senha? Criar ou redefinir
