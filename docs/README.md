@@ -180,7 +180,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
-- **RANKING: pronto e desligado (2026-12-17), [plano-ranking.md](plano-ranking.md).** Falta o dono ligar "Para mim" em `/admin/sistemas`, conferir e abrir "Para todos" (roteiro em "Pendências suas"). Não conferido no navegador. Depois: setas de subiu/caiu (foto diária) e, se o dono quiser, prêmio semanal.
+- **RANKING: concluído (2026-12-17, aprovado pelo dono), [plano-ranking.md](plano-ranking.md).** Depois: setas de subiu/caiu (foto diária) e, se o dono quiser, prêmio semanal.
 - **"Pessoas para conhecer" refeito (2026-12-17):** cartões iguais no celular e no computador, sem botão azul, e "Ver outras pessoas" gira os grupos de 4 (até 12). Falta o dono ver no navegador.
 - **CADASTRO DE CONTAS NOVAS: concluído (2026-12-17, confirmado pelo dono), [plano-cadastro.md](plano-cadastro.md).**
   Agora: acompanhar `/admin/seguranca` e `/admin/emails`
@@ -606,11 +606,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Ranking ([plano-ranking.md](plano-ranking.md), 2026-12-17):**
-  1. Depois do deploy, em `/admin/sistemas`, ligar **Ranking → Para mim**.
-  2. Abrir `/ranking` no computador e no celular: trocar XP / Check-in / Colecionador, Semana / Mês / Geral e Todos / Quem eu sigo; buscar um nome na lista.
-  3. Tudo certo: ligar **Para todos** (o item "Ranking" aparece no menu).
-  4. Se quiser, responder as 4 perguntas do fim do plano (período padrão, prêmio semanal, equipe no ranking, opção de esconder). Sem resposta, valem as recomendadas.
+- **Ranking:** ✅ conferido e aprovado pelo dono em 2026-12-17 ("Para mim"). Se ainda não estiver, ligar **Para todos** em `/admin/sistemas`. Opcional: responder as 4 perguntas do fim do [plano](plano-ranking.md).
 - **Cadastro de contas novas ([plano-cadastro.md](plano-cadastro.md), 2026-12-17):**
   - Se quiser, responder as 9 perguntas do fim do plano. As principais: confirmar o e-mail antes de entrar (recomendado: sim); idade
     por caixa de declaração (recomendado) ou data de nascimento; nenhum AP de boas-vindas (recomendado); indicação guardada sem prêmio
