@@ -19,7 +19,8 @@ describe("RankingTela", () => {
     const html = await render(<RankingTela f={f} linhas={linhas} total={120} visuais={{}} logado seguirAberto eu={{ posicao: 101, valor: 40, total: 120, acima: { username: "zeca", nome: "Zeca", valor: 45 }, corteTop: 50 }} />);
     expect(html).toContain("Pódio");
     expect(html).toContain("Do 4º ao 5º lugar");
-    expect(html).toContain("#101");
+    expect(html).toContain("101º");
+    expect(html).toContain("Quem reina no topo");
     expect(html).toContain("6 XP para passar @zeca");
     expect(html).toContain("Faltam 11 para entrar no Top 100");
     expect(html).toContain("Quem eu sigo");

@@ -62,6 +62,7 @@ item de 40 px (44 px na gaveta), ícone de 20 px, ativo em `brand-soft` com barr
 ## Economia na tela (2026-12-06)
 
 - **Check-in:** `/check-in` no padrão das outras páginas (`PageHeader`, cartões `CARTAO`, só texto: sem ícones decorativos, gradientes nem ilustrações). Cartão "Hoje" em duas colunas (prêmio e botão; "Amanhã" ou os 3 passos), cartão único com "Rumo a" (metas) e o calendário de 30 dias, "Como funciona" recolhido. Estados: primeira vez, sequência guardada, em risco, resgatado e já resgatado. Só o número do prêmio conta até o valor no resgate. Código em `app/components/economia/checkin/`.
+- **Ranking:** `/ranking` no mesmo padrão (`PageHeader`, `Abas` para Ranking / Período / Quem, cartões só com texto, sem ícones decorativos nem gradientes; só o 1º lugar leva a cor `coin`).
 - **Pacotes:** loja no alto de `/figurinhas`; a revelação mostra carta por carta, e as chances vêm da configuração (Custos).
 - **Sino:** painel de avisos no topo (consulta a cada 60 s com a aba visível) e a página `/notificacoes`.
 - **Painéis:** Custos, Figurinhas e Níveis no grupo Economia do `/admin`.

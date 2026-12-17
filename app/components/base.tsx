@@ -97,9 +97,9 @@ export function Barra({ valor, max = 100, rotulo, fina = false, className = "" }
 }
 
 /** Abas em pílula, como links reais (a ativa leva o gradiente). */
-export function Abas({ itens, ativo }: { itens: { to: string; rotulo: string }[]; ativo: string }) {
+export function Abas({ itens, ativo, rotulo = "Seções" }: { itens: { to: string; rotulo: string }[]; ativo: string; rotulo?: string }) {
   return (
-    <nav aria-label="Seções" className="flex gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none]">
+    <nav aria-label={rotulo} className="flex gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none]">
       {itens.map((i) => {
         const on = i.to === ativo;
         return (
