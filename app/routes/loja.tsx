@@ -1,5 +1,7 @@
 // Loja de perfil (/loja): molduras, cores do nome e emblemas com AP Coins; prova, compra e equipa na mesma tela.
 // Só para quem o sistema Loja alcança (404 comum se fechado). Preço e posse são decididos no servidor.
+import { itemEmAp } from "~/lib/economia/rubis";
+import { premiumLigado } from "~/server/economia/premium.server";
 import { BotoesConta } from "~/components/conta/BotoesConta";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useFetcher } from "react-router";
@@ -43,8 +45,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const g = url.searchParams.get("grupo");
   const grupo: Grupo = (GRUPOS as string[]).includes(g ?? "") ? (g as Grupo) : "simples";
   const u = await obterUsuarioLogado(request);
-  const [todos, estado, cfg] = await Promise.all([catalogoLoja(), u ? estadoLoja(u.userId) : null, lerConfig()]);
-  const catalogo = todos.filter((i) => abertos.has(i.tipo)); // recurso fechado some da Loja (a posse não é tocada)
+  const [todos, estado, cfg, premium] = await Promise.all([catalogoLoja(), u ? estadoLoja(u.userId) : null, lerConfig(), premiumLigado(u?.userId ?? null)]);
+  // Recurso fechado some da Loja (a posse não é tocada). Sem o Premium, o que custa Rubis passa a custar AP (docs/plano-rubis-em-ap.md).
+  const catalogo = todos.filter((i) => abertos.has(i.tipo)).map((i) => (premium ? i : itemEmAp(i, cfg)));
   return { catalogo, estado, aba, ver, grupo, tipos, maxEspeciais: cfg["loja.max_emblemas_especiais"], agora: Date.now() };
 }
 

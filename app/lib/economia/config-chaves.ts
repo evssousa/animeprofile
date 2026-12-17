@@ -5,7 +5,7 @@ export type Chave = { key: string; grupo: string; rotulo: string; unidade: Unida
 
 const c = (key: string, grupo: string, rotulo: string, unidade: Unidade, min: number, max: number): Chave => ({ key, grupo, rotulo, unidade, min, max });
 
-export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja", "Missões", "Quarto e amigos", "Cadastro"] as const;
+export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Rubis em AP (Premium desligado)", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja", "Missões", "Quarto e amigos", "Cadastro"] as const;
 
 export const CHAVES: Chave[] = [
   c("checkin.base_coins", "Check-in", "AP Coins base do dia", "ap", 0, 100000),
@@ -28,6 +28,11 @@ export const CHAVES: Chave[] = [
   c("bau.raro_coins", "Baú do dia", "Raro: AP Coins", "ap", 0, 1000000),
   c("bau.lendario_coins", "Baú do dia", "Lendário: AP Coins", "ap", 0, 1000000),
   c("save.custo_rubis", "Sequência e Premium", "Preço de um save de sequência", "rubis", 0, 1000),
+  c("rubi.ap_pacotes", "Rubis em AP (Premium desligado)", "1 Rubi vale (pacotes de figurinhas, save e prêmios de nível)", "ap", 1, 100000),
+  c("rubi.ap_moldura", "Rubis em AP (Premium desligado)", "1 Rubi vale (molduras da Loja)", "ap", 1, 100000),
+  c("rubi.ap_cor", "Rubis em AP (Premium desligado)", "1 Rubi vale (cores do nome)", "ap", 1, 100000),
+  c("rubi.ap_emblema", "Rubis em AP (Premium desligado)", "1 Rubi vale (emblemas)", "ap", 1, 100000),
+  c("rubi.ap_outros", "Rubis em AP (Premium desligado)", "1 Rubi vale (outros itens da Loja e móveis)", "ap", 1, 100000),
   c("premium.mult_bronze_pct", "Sequência e Premium", "Multiplicador Bronze", "pct", 100, 1000),
   c("premium.mult_prata_pct", "Sequência e Premium", "Multiplicador Prata", "pct", 100, 1000),
   c("premium.mult_ouro_pct", "Sequência e Premium", "Multiplicador Ouro", "pct", 100, 1000),

@@ -6,6 +6,7 @@ import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { comprarSave, estadoCheckin, fazerCheckin } from "~/server/economia/checkin.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
+import { clearCache } from "~/server/cache.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 const SEM_BAU = () => 6000; // baú "bom": +10 XP, sem AP (mantém as contas de AP dos testes)
@@ -25,9 +26,32 @@ beforeAll(async () => {
   const config = { host: "127.0.0.1", port: server.port, user: server.username, database: server.dbName, charset: "utf8mb4", timezone: "Z" };
   await migrate(config, () => {});
   setPool(createPool({ ...config, connectionLimit: 6 }));
+  await premium(true); // os testes de Premium e Rubis abaixo contam com o sistema ligado
 }, 120_000);
 afterAll(async () => {
   await server?.stop();
+});
+
+/** Liga ou desliga o sistema Premium (Rubis e plano só valem com ele ligado; docs/plano-rubis-em-ap.md). */
+async function premium(ligado: boolean) {
+  await exec("INSERT INTO system_config (name, value) VALUES ('sistema.premium', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify({ admin: ligado, todos: ligado })]);
+  clearCache();
+}
+
+describe("Premium desligado", () => {
+  it("sem plano, sem multiplicador; save e prêmio de nível em AP", async () => {
+    await premium(false);
+    try {
+      const u = await conta({ ap_coins: 5000, rubis: 3, premium_plan: "ouro", premium_until: "2027-06-01 00:00:00.000" });
+      const e = await estadoCheckin(u, dia(10));
+      expect(e.premio).toMatchObject({ mult: 1, plano: null });
+      expect(e).toMatchObject({ moedaSave: "ap", custoSave: 1000 });
+      await comprarSave(u, randomUUID(), dia(10));
+      expect(await carteira(u)).toMatchObject({ ap_coins: 4000, rubis: 3, bought_streak_saves: 1 });
+    } finally {
+      await premium(true);
+    }
+  });
 });
 
 describe("check-in", () => {

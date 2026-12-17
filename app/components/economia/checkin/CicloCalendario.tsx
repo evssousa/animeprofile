@@ -1,6 +1,7 @@
 // Calendário leve do ciclo de 30 dias: uma peça por dia, detalhe do dia tocado embaixo.
 import { useState } from "react";
 import { Barra } from "~/components/base";
+import { useSistemas } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
 import { nf, plural } from "./util";
 
@@ -13,6 +14,7 @@ export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: Es
   const diaHoje = modoPrevia ? 1 : estado.diaCiclo;
   const feitos = modoPrevia ? 0 : feito ? diaHoje : diaHoje - 1;
   const premium = Boolean(estado?.premio.plano);
+  const premiumOn = useSistemas()("premium").visivel;
   const [sel, setSel] = useState<number | null>(null);
   const escolhido = sel ?? diaHoje;
   const p = ciclo[escolhido - 1];
@@ -31,7 +33,7 @@ export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: Es
           const d = i + 1;
           const ok = d <= feitos;
           const hoje = d === diaHoje;
-          const marco = [7, 14, 21].includes(d);
+          const marco = premiumOn && [7, 14, 21].includes(d);
           const bonus = d === 30;
           const estadoTxt = ok ? "resgatado" : hoje && !feito ? "hoje" : "ainda não chegou";
           let cls = "bg-sunken text-ink-soft hover:text-ink";
@@ -61,7 +63,7 @@ export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: Es
           <p>
             Dia {escolhido} · <b className="text-coin tabular-nums">+{nf.format(p.coins)} AP</b> · <span className="text-info tabular-nums">+{nf.format(p.xp)} XP</span>
             {escolhido === 30 && ` · +${nf.format(marco30)} bônus`}
-            {[7, 14, 21].includes(escolhido) && " · +1 save no Premium"}
+            {premiumOn && [7, 14, 21].includes(escolhido) && " · +1 save no Premium"}
           </p>
           <span className={`shrink-0 font-semibold ${escolhido <= feitos ? "text-ok" : escolhido === diaHoje && !feito ? "text-brand dark:text-glow" : "text-ink-soft"}`}>
             {escolhido <= feitos ? "Resgatado" : escolhido === diaHoje && !feito ? "Hoje" : (() => {

@@ -1,6 +1,8 @@
 // Pacotes de figurinhas (docs/plano-economia-etapa2.md): oferta, abrir pacote e evoluir. Tudo roda dentro de `operacao`
 // (carteira travada, chave única por pedido): preço, desconto, sorteio, repetidas e álbum completo são decididos aqui.
 import { randomInt, randomUUID } from "node:crypto";
+import { emAp } from "~/lib/economia/rubis";
+import { premiumLigado } from "../economia/premium.server";
 import { diaBrasilia } from "~/lib/economia/regras";
 import { ORDEM_FALLBACK, custoEvolucao, figurinhaDoDia, pesosGerais, pesosRubiAlbum, precoComDesconto, sortearRaridade, type Raridade, type Rng } from "~/lib/economia/sorteio";
 import { exec, query } from "../db.server";
@@ -27,16 +29,23 @@ export type ResultadoPacote = {
 
 const rngPadrao: Rng = (max) => randomInt(max);
 
-/** Quanto custa cada tipo agora (com desconto do destaque nos pacotes de álbum). */
-async function precos(cfg: Awaited<ReturnType<typeof lerConfig>>, albumId: string | null) {
+/**
+ * Quanto custa cada tipo agora (com desconto do destaque nos pacotes de álbum). Com o Premium desligado, os pacotes
+ * especiais (os "de Rubis") custam AP pela taxa de Custos, e `rubis` fica zerado (docs/plano-rubis-em-ap.md).
+ */
+async function precos(cfg: Awaited<ReturnType<typeof lerConfig>>, albumId: string | null, premium: boolean) {
   const destaque = await weeklyFeaturedAlbum().catch(() => null);
   const desconto = albumId && destaque?.album.id === albumId ? destaque.discountPct : 0;
   const com = (v: number) => (desconto ? precoComDesconto(v, desconto) : v);
   return {
     desconto,
     destaque,
-    ap: { ap1: cfg["pacote.ap1"], ap10: cfg["pacote.ap10"], album1: com(cfg["pacote.album1"]), album3: com(cfg["pacote.album3"]) },
-    rubis: { rubi5_raro: cfg["pacote.rubi5_raro"], rubi5_epico: cfg["pacote.rubi5_epico"], rubi_album1: cfg["pacote.rubi_album1"] },
+    ap: {
+      ap1: cfg["pacote.ap1"], ap10: cfg["pacote.ap10"], album1: com(cfg["pacote.album1"]), album3: com(cfg["pacote.album3"]),
+      ...(premium ? {} : { rubi5_raro: emAp(cfg["pacote.rubi5_raro"], "pacotes", cfg), rubi5_epico: emAp(cfg["pacote.rubi5_epico"], "pacotes", cfg), rubi_album1: emAp(cfg["pacote.rubi_album1"], "pacotes", cfg) }),
+    } as Record<string, number>,
+    rubis: premium ? { rubi5_raro: cfg["pacote.rubi5_raro"], rubi5_epico: cfg["pacote.rubi5_epico"], rubi_album1: cfg["pacote.rubi_album1"] } : { rubi5_raro: 0, rubi5_epico: 0, rubi_album1: 0 },
+    especiaisEmAp: !premium,
   };
 }
 
@@ -61,7 +70,7 @@ export async function figurinhaDoDiaHoje(agora = new Date()) {
 /** Tudo o que a loja de pacotes precisa (só leitura). */
 export async function ofertaPacotes(userId: string, albumId?: string | null, agora = new Date()) {
   const cfg = await lerConfig();
-  const p = await precos(cfg, albumId ?? null);
+  const p = await precos(cfg, albumId ?? null, await premiumLigado(userId));
   const [w] = await query<{ ap_coins: number; rubis: number }>("SELECT ap_coins, rubis FROM wallets WHERE user_id = ?", [userId]);
   const ativas = await query<Figurinha>("SELECT id, rarity, xp, album_id, name, COALESCE(thumb_url, image_url) AS thumb FROM sticker_catalog WHERE active = 1 AND rarity IN ('epico','lendario') AND image_url IS NOT NULL");
   const diaId = figurinhaDoDia(ativas.map((f) => f.id), diaBrasilia(agora));
@@ -74,6 +83,8 @@ export async function ofertaPacotes(userId: string, albumId?: string | null, ago
     ap: p.ap,
     base: { album1: cfg["pacote.album1"], album3: cfg["pacote.album3"] },
     rubis: p.rubis,
+    /** Premium desligado: os pacotes especiais custam AP (preço em `ap`). */
+    especiaisEmAp: p.especiaisEmAp,
     desconto: p.desconto,
     destaque: p.destaque ? { slug: p.destaque.album.slug, nome: p.destaque.album.name, capa: p.destaque.album.coverUrl, id: p.destaque.album.id, desconto: p.destaque.discountPct } : null,
     albumSorteavel: albumId ? albumAtivas > 0 : null,
@@ -131,8 +142,8 @@ export async function abrirPacote(userId: string, p: PedidoPacote, rng: Rng = rn
       if (Number(recentes.n) > cfg["pacote.limite_minuto"]) throw new ErroEconomia("limite", "Calma: muitos pacotes em pouco tempo.", 429);
 
       if (p.tipo === "gratis" && !(await primeiroGratisDisponivel(userId))) throw new ErroEconomia("gratis_indisponivel", "O pacote grátis já foi usado.");
-      const pr = await precos(cfg, albumId);
-      const custoAp = p.tipo in pr.ap ? pr.ap[p.tipo as keyof typeof pr.ap] : 0;
+      const pr = await precos(cfg, albumId, ctx.premium);
+      const custoAp = pr.ap[p.tipo] ?? 0;
       const custoRubis = p.tipo in pr.rubis ? pr.rubis[p.tipo as keyof typeof pr.rubis] : 0;
       if (p.precoVisto && ((p.precoVisto.ap !== undefined && p.precoVisto.ap !== custoAp) || (p.precoVisto.rubis !== undefined && p.precoVisto.rubis !== custoRubis))) {
         const novo = custoAp ? `${custoAp} AP Coins` : `${custoRubis} Rubis`;

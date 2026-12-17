@@ -24,11 +24,18 @@ async function conta(ap = 2000, w: Record<string, string | number> = {}) {
 const saldo = async (id: string) => Number((await query<{ a: number }>("SELECT ap_coins a FROM wallets WHERE user_id = ?", [id]))[0].a);
 const compra = (u: string, tipo: TipoLoja, id: string, precoVisto: number, usar = false, pedido = randomUUID()) => comprarItem(u, { tipo, id, pedido, precoVisto, usar }, agora);
 
+/** Liga ou desliga o sistema Premium (Rubis e plano só valem com ele ligado; docs/plano-rubis-em-ap.md). */
+async function premium(ligado: boolean) {
+  await exec("INSERT INTO system_config (name, value) VALUES ('sistema.premium', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify({ admin: ligado, todos: ligado })]);
+  clearCache();
+}
+
 beforeAll(async () => {
   server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
   const config = { host: "127.0.0.1", port: server.port, user: server.username, database: server.dbName, charset: "utf8mb4", timezone: "Z" };
   await migrate(config, () => {});
   setPool(createPool({ ...config, connectionLimit: 8 }));
+  await premium(true); // os testes de Premium e Rubis contam com o sistema ligado
   await exec("INSERT INTO profile_frames (id, label, anime, description, category, tier, price, currency, image_url) VALUES ('mold-ok','Folhas','Fofo','','comum','raro',1000,'coins','/media/cosmeticos/frames/ok.png'), ('mold-rubi','Chamas','Anime','','especial','raro',4,'rubis','/media/cosmeticos/frames/r.png'), ('mold-fora','Sem arte','Fofo','','comum','raro',500,'coins','https://antigo.example/x.png')");
 }, 120_000);
 afterAll(async () => {
@@ -77,6 +84,18 @@ describe("comprar", () => {
     await expect(compra(u, "cor", "amber", 500)).rejects.toMatchObject({ codigo: "nao_vende" });
     await expect(compra(u, "cor", "nao-existe", 1)).rejects.toMatchObject({ codigo: "nao_existe", status: 404 });
     expect(await saldo(u)).toBe(100000);
+  });
+
+  it("Premium desligado: item de Rubis sai em AP pela taxa do tipo e o desconto do plano não vale", async () => {
+    await premium(false);
+    try {
+      const u = await conta(5000, { premium_plan: "ouro", premium_until: "2027-06-01 00:00:00.000" });
+      expect((await estadoLoja(u, agora)).desconto).toBe(0);
+      expect((await compra(u, "cor", "grad-sunset", 1500)).resultado.pago).toBe(1500); // 30 Rubis × 50
+      expect(await saldo(u)).toBe(3500);
+    } finally {
+      await premium(true);
+    }
   });
 
   it("desconto do Premium Ouro (50%) é aplicado; moldura vendável compra normalmente", async () => {

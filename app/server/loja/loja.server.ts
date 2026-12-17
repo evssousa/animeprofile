@@ -1,4 +1,6 @@
 // Loja de perfil (docs/plano-loja-coins.md): estado da conta, comprar (porta única da carteira) e equipar (só confere a posse).
+import { itemEmAp } from "~/lib/economia/rubis";
+import { premiumLigado, semPlano } from "../economia/premium.server";
 import { levelForXp } from "~/lib/nivel";
 import { SO_POSSE, TIPOS, aVenda, descontoPremium, ehTipoAntigo, precoFinal, type TipoLoja } from "~/lib/loja/regras";
 import { exec, json, query, tx, type Executor } from "../db.server";
@@ -48,7 +50,8 @@ export type EstadoLoja = {
 
 export async function estadoLoja(userId: string, agora = new Date()): Promise<EstadoLoja> {
   const cfg = await lerConfig();
-  const [w] = await query<{ ap_coins: number; xp: number; premium_plan: string | null; premium_until: string | null }>("SELECT ap_coins, xp, premium_plan, premium_until FROM wallets WHERE user_id = ?", [userId]);
+  const [bruta] = await query<{ ap_coins: number; xp: number; premium_plan: string | null; premium_until: string | null }>("SELECT ap_coins, xp, premium_plan, premium_until FROM wallets WHERE user_id = ?", [userId]);
+  const w = bruta ? semPlano(bruta, await premiumLigado(userId)) : bruta;
   const desconto = w ? descontoPremium(w.premium_plan, w.premium_until, agora, cfg) : 0;
   const ids = async (t: "moldura" | "cor" | "emblema") => (await query<{ i: string }>(`SELECT ${TABELA[t].coluna} i FROM ${TABELA[t].tabela} WHERE user_id = ?`, [userId])).map((r) => r.i);
   const [moldura, cor, emblema, eq, especiais, novos, slots] = await Promise.all([
@@ -102,7 +105,8 @@ export async function comprarItem(userId: string, p: PedidoCompra, agora = new D
     "loja",
     `loja:${userId}:${p.pedido}`,
     async (ctx) => {
-      const item = await itemLoja(p.tipo, p.id, ctx.conn);
+      const bruto = await itemLoja(p.tipo, p.id, ctx.conn);
+      const item = bruto && !ctx.premium ? itemEmAp(bruto, ctx.cfg) : bruto; // sem o Premium, item em Rubis custa AP
       if (!item) throw new ErroEconomia("nao_existe", "Este item não existe mais.", 404);
       const tinha = await possui(ctx.conn, userId, p.tipo, p.id, true);
       let pago = 0;

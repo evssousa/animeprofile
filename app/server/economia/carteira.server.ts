@@ -2,6 +2,7 @@
 // passa por `operacao`. Transação com a carteira travada (FOR UPDATE), chave única por operação (repetir devolve o mesmo
 // resultado, sem pagar de novo) e uma linha do extrato (`wallet_ledger`) para cada moeda mexida.
 import type { PoolConnection } from "mysql2/promise";
+import { premiumLigado } from "./premium.server";
 import { levelForXp } from "~/lib/nivel";
 import type { Config } from "~/lib/economia/config-chaves";
 import { inicioMes, inicioSemana, maxSaves } from "~/lib/economia/regras";
@@ -61,6 +62,8 @@ export type Ctx = {
   carteira: Carteira;
   cfg: Config;
   agora: Date;
+  /** Sistema Premium aberto para a conta. Desligado: a carteira chega sem plano e os Rubis viram AP (lib/economia/rubis.ts). */
+  premium: boolean;
   creditar(moeda: "ap" | "rubi" | "xp", n: number, source: string): Promise<void>;
   debitar(moeda: "ap" | "rubi", n: number, source: string): Promise<void>;
   /** Devolve AP que a pessoa já tinha gasto (venda de móvel): volta ao saldo sem contar como ganho (pódio, totais da semana e do mês). */
@@ -110,6 +113,7 @@ export type Resultado<T> = { resultado: T; repetido: boolean };
  */
 export async function operacao<T>(userId: string, kind: string, idemKey: string, regra: (ctx: Ctx) => Promise<T>, agora = new Date()): Promise<Resultado<T>> {
   const cfg = await lerConfig(); // antes da transação: não prende duas conexões do pool
+  const premium = await premiumLigado(userId);
   return tx(async (conn) => {
     await exec("INSERT IGNORE INTO wallets (user_id) VALUES (?)", [userId], conn);
     const [w] = await query<Record<string, unknown>>("SELECT * FROM wallets WHERE user_id = ? FOR UPDATE", [userId], conn);
@@ -117,11 +121,12 @@ export async function operacao<T>(userId: string, kind: string, idemKey: string,
     if (antes) return { resultado: (antes.result ? JSON.parse(antes.result) : null) as T, repetido: true };
 
     const carteira = lerCarteira(w);
+    if (!premium) Object.assign(carteira, { premium_plan: null, premium_until: null }); // só na memória: o plano não é regravado
     const { insertId: opId } = await exec("INSERT INTO economy_ops (user_id, kind, idem_key) VALUES (?, ?, ?)", [userId, kind, idemKey], conn);
     const linhas: Linha[] = [];
 
     const ctx: Ctx = {
-      conn, userId, opId, carteira, cfg, agora,
+      conn, userId, opId, carteira, cfg, agora, premium,
       async creditar(moeda, n, source) {
         if (!Number.isInteger(n) || n < 0) throw new Error("Valor de crédito inválido");
         if (n === 0) return;

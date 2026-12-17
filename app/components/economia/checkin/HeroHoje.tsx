@@ -117,7 +117,8 @@ function Disponivel({ estado, fetcher, pedido, erro }: { estado: EstadoCheckin; 
   const enviando = fetcher.state !== "idle" && fetcher.formData?.get("intent") === "resgatar";
   const comprando = fetcher.state !== "idle" && fetcher.formData?.get("intent") === "comprar-save";
   const cobertura = faltou > 0 && !saves.perderia;
-  const podeComprar = saves.perderia && saves.salvavel !== null && estado.rubis >= estado.custoSave;
+  const saldoSave = estado.moedaSave === "ap" ? estado.apCoins : estado.rubis;
+  const podeComprar = saves.perderia && saves.salvavel !== null && saldoSave >= estado.custoSave;
   const ciclo = Math.floor(estado.sequencia / 30) + 1;
   const selo = inicio === "nova" ? "Comece sua jornada" : inicio === "guardada" ? "Bem-vindo de volta" : `Dia ${estado.diaCiclo} de 30${ciclo > 1 && estado.sequencia >= 30 ? ` · ciclo ${ciclo}` : ""}`;
   const botao = inicio === "nova" ? "Começar minha sequência" : inicio === "guardada" ? "Continuar minha sequência" : cobertura ? `Resgatar e usar ${saves.usariam} ${plural(saves.usariam, "save", "saves")}` : saves.perderia ? "Resgatar e recomeçar" : "Resgatar agora";
@@ -152,7 +153,7 @@ function Disponivel({ estado, fetcher, pedido, erro }: { estado: EstadoCheckin; 
           <input type="hidden" name="intent" value="comprar-save" />
           <input type="hidden" name="pedido" value={pedido} />
           <button type="submit" disabled={comprando} className={`${BOTAO_SECUNDARIO} w-full sm:max-w-sm`}>
-            Comprar save · {estado.custoSave} {plural(estado.custoSave, "Rubi", "Rubis")}
+            Comprar save · {nf.format(estado.custoSave)} {estado.moedaSave === "ap" ? "AP Coins" : plural(estado.custoSave, "Rubi", "Rubis")}
             {saves.salvavel && saves.salvavel > 1 ? ` (faltam ${saves.salvavel})` : ""}
           </button>
         </fetcher.Form>

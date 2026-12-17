@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
+import { clearCache } from "~/server/cache.server";
 import { alternarSorteio, editarFigurinha, figurinhasDoAlbum } from "~/server/stickers/admin-figurinhas.server";
 import { abrirPacote, evoluirFigurinha, ofertaPacotes } from "~/server/stickers/pacotes.server";
 
@@ -22,12 +23,19 @@ async function conta(ap = 10_000, rubis = 0) {
 const w = async (id: string) => (await query<Record<string, number>>("SELECT * FROM wallets WHERE user_id = ?", [id]))[0];
 const pedido = () => randomUUID();
 
+/** Liga ou desliga o sistema Premium (Rubis e plano só valem com ele ligado; docs/plano-rubis-em-ap.md). */
+async function premium(ligado: boolean) {
+  await exec("INSERT INTO system_config (name, value) VALUES ('sistema.premium', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify({ admin: ligado, todos: ligado })]);
+  clearCache();
+}
+
 beforeAll(async () => {
   server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
   const config = { host: "127.0.0.1", port: server.port, user: server.username, database: server.dbName, charset: "utf8mb4", timezone: "Z" };
   await migrate(config, () => {});
   Object.assign(process.env, { DB_NAME: server.dbName, DB_USER: server.username });
   setPool(createPool({ ...config, connectionLimit: 6 }));
+  await premium(true); // os testes de Rubis contam com o sistema ligado
   await exec("INSERT INTO sticker_albums (id, slug, name, created_at, updated_at) VALUES (?, 'alb-um', 'Álbum Um', NOW(3), NOW(3)), (?, 'alb-dois', 'Álbum Dois', NOW(3), NOW(3))", [ALB, ALB2]);
   // Álbum Um: 3 comuns (xp 10) + 1 lendária inativa. Álbum Dois: 5 comuns.
   for (const [id, alb, rar, xp, ativo] of [["a1", ALB, "comum", 10, 1], ["a2", ALB, "comum", 10, 1], ["a3", ALB, "comum", 10, 1], ["a4", ALB, "lendario", 99, 0],
@@ -133,6 +141,20 @@ describe("pacotes", () => {
     const r = await abrirPacote(u, { tipo: "rubi5_raro", pedido: pedido() }, first);
     expect(r.resultado.figurinhas.at(-1)?.rarity).toBe("raro");
     expect((await w(u)).rubis).toBe(3);
+  });
+
+  it("Premium desligado: pacotes especiais em AP pela taxa de Custos; os Rubis não mudam", async () => {
+    await premium(false);
+    try {
+      const u = await conta(5000, 5);
+      const o = await ofertaPacotes(u);
+      expect(o.especiaisEmAp).toBe(true);
+      expect(o.ap.rubi5_raro).toBe(2000); // 2 Rubis × 1000
+      await abrirPacote(u, { tipo: "rubi5_raro", pedido: pedido(), precoVisto: { ap: 2000 } }, first);
+      expect(await w(u)).toMatchObject({ ap_coins: 3000, rubis: 5 });
+    } finally {
+      await premium(true);
+    }
   });
 
   it("evoluir gasta os fragmentos certos e para em 5 estrelas", async () => {

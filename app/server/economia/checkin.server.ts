@@ -2,6 +2,8 @@
 // Premium multiplica os AP Coins, marcos nos dias 7/14/21 (save, Premium), 30 (AP) e em 365 dias seguidos (AP + emblema).
 // Tudo roda dentro de `operacao` (uma vez por dia por conta, mesmo com duas abas ou clique duplo).
 import { randomInt, randomUUID } from "node:crypto";
+import { emAp } from "~/lib/economia/rubis";
+import { premiumLigado, semPlano } from "./premium.server";
 import { levelForXp, progressoNivel } from "~/lib/nivel";
 import { CICLO, calcularSequencia, corteIso, diaCheckin, diaDoCiclo, inicioJornada, marcoDoDia, maxSaves, multiplicadorPremium, premiumAtivo, proximaVirada, proximoMarco, recompensaDoDia, savesParaSalvar, sequenciaVisivel, sortearBau, tabelaBau, type NivelBau } from "~/lib/economia/regras";
 import { exec, query } from "../db.server";
@@ -24,6 +26,8 @@ export type EstadoCheckin = {
   apCoins: number;
   xp: number;
   custoSave: number;
+  /** Moeda do save: Rubis com o Premium ligado; AP Coins com ele desligado. */
+  moedaSave: "rubis" | "ap";
   ciclo: { coins: number; xp: number }[]; // prêmio de cada dia 1..30 (sem Premium)
   viradaHora: number;
   bau: { nivel: NivelBau; bp: number; coins: number; xp: number }[];
@@ -74,7 +78,8 @@ type Linha = { ap_coins?: number; xp?: number; streak_days: number; last_check_i
 export async function estadoCheckin(userId: string, agora = new Date()): Promise<EstadoCheckin> {
   const cfg = await lerConfig();
   const [w] = await query<Linha>("SELECT ap_coins, xp, streak_days, last_check_in, max_streak_days, streak_saves, bought_streak_saves, rubis, premium_plan, premium_until FROM wallets WHERE user_id = ?", [userId]);
-  const c: Linha = w ?? { streak_days: 0, last_check_in: null, max_streak_days: 0, streak_saves: 0, bought_streak_saves: 0, rubis: 0, premium_plan: null, premium_until: null };
+  const ligado = await premiumLigado(userId);
+  const c: Linha = semPlano(w ?? { streak_days: 0, last_check_in: null, max_streak_days: 0, streak_saves: 0, bought_streak_saves: 0, rubis: 0, premium_plan: null, premium_until: null }, ligado);
   const hora = cfg["checkin.virada_hora"];
   const hoje = diaCheckin(agora, hora);
   const base = { ultimo: c.last_check_in, seq: Number(c.streak_days), saves: Number(c.streak_saves), comprados: Number(c.bought_streak_saves), hoje, corte: corteIso(cfg["checkin.corte_importacao"]), maxSeq: cfg["checkin.max_sequencia"] };
@@ -93,7 +98,8 @@ export async function estadoCheckin(userId: string, agora = new Date()): Promise
     "SELECT coins, rubis, streak_saves, grant_frame_id, grant_name_color_id, grant_nick_emblem_id FROM level_rewards WHERE level = ?",
     [nivel + 1],
   );
-  const premio: PremioNivel | null = rw ? { coins: Number(rw.coins), rubis: Number(rw.rubis), saves: Number(rw.streak_saves), moldura: Boolean(rw.grant_frame_id), corNome: Boolean(rw.grant_name_color_id), emblema: Boolean(rw.grant_nick_emblem_id) } : null;
+  // Premium desligado: os Rubis do prêmio de nível aparecem (e chegam) em AP.
+  const premio: PremioNivel | null = rw ? { coins: Number(rw.coins) + (ligado ? 0 : emAp(Number(rw.rubis), "pacotes", cfg)), rubis: ligado ? Number(rw.rubis) : 0, saves: Number(rw.streak_saves), moldura: Boolean(rw.grant_frame_id), corNome: Boolean(rw.grant_name_color_id), emblema: Boolean(rw.grant_nick_emblem_id) } : null;
   const diaAmanha = diaDoCiclo(seqDeHoje + 1 > cfg["checkin.max_sequencia"] ? 1 : seqDeHoje + 1);
   const dAmanha = recompensaDoDia(diaAmanha, cfg);
   const maxS = maxSaves(c.premium_plan, c.premium_until, agora, cfg);
@@ -128,7 +134,8 @@ export async function estadoCheckin(userId: string, agora = new Date()): Promise
     rubis: Number(c.rubis),
     apCoins: ap,
     xp,
-    custoSave: cfg["save.custo_rubis"],
+    custoSave: ligado ? cfg["save.custo_rubis"] : emAp(cfg["save.custo_rubis"], "pacotes", cfg),
+    moedaSave: (ligado ? "rubis" : "ap") as "rubis" | "ap",
     ciclo: Array.from({ length: CICLO }, (_, i) => recompensaDoDia(i + 1, cfg)),
     viradaHora: hora,
     bau: tabelaBau(cfg),
@@ -220,7 +227,7 @@ export async function fazerCheckin(userId: string, agora = new Date(), rng: () =
   return r;
 }
 
-/** Compra um save com Rubis (só se ainda não está no máximo do plano). `pedido` é um UUID gerado na tela. */
+/** Compra um save com Rubis, ou com AP enquanto o Premium está desligado (só se ainda não está no máximo do plano). `pedido` é um UUID gerado na tela. */
 export async function comprarSave(userId: string, pedido: string, agora = new Date()) {
   return operacao(
     userId,
@@ -231,13 +238,14 @@ export async function comprarSave(userId: string, pedido: string, agora = new Da
       const max = maxSaves(c.premium_plan, c.premium_until, agora, ctx.cfg);
       if (c.streak_saves + c.bought_streak_saves >= max) throw new ErroEconomia("saves_cheio", "Você já está com o máximo de saves do seu plano.");
       try {
-        await ctx.debitar("rubi", ctx.cfg["save.custo_rubis"], "save_compra");
+        if (ctx.premium) await ctx.debitar("rubi", ctx.cfg["save.custo_rubis"], "save_compra");
+        else await ctx.debitar("ap", emAp(ctx.cfg["save.custo_rubis"], "pacotes", ctx.cfg), "save_compra");
       } catch (e) {
-        if (e instanceof SaldoInsuficiente) throw new ErroEconomia("sem_saldo", `Faltam ${e.falta} Rubi${e.falta > 1 ? "s" : ""} para comprar o save.`);
+        if (e instanceof SaldoInsuficiente) throw new ErroEconomia("sem_saldo", e.moeda === "ap" ? `Faltam ${e.falta} AP Coins para comprar o save.` : `Faltam ${e.falta} Rubi${e.falta > 1 ? "s" : ""} para comprar o save.`);
         throw e;
       }
       await ctx.darSave(1, "save_compra", true);
-      return { saves: c.streak_saves + c.bought_streak_saves, rubis: c.rubis };
+      return { saves: c.streak_saves + c.bought_streak_saves, rubis: c.rubis, apCoins: c.ap_coins };
     },
     agora,
   );

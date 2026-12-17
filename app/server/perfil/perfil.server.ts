@@ -1,5 +1,6 @@
 // Perfil dos usuários: página pública, edição (nome, @, bio, fotos), senha e exportação dos dados.
 // docs/plano-fechar-menus-e-abrir-usuarios.md, fatia 7.
+import { premiumLigado } from "../economia/premium.server";
 import { contagens } from "../social/seguir.server";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
@@ -51,6 +52,7 @@ export type PerfilPublico = {
 };
 
 export async function perfilPublico(username: string): Promise<PerfilPublico | null> {
+  const premiumPublico = await premiumLigado(null);
   const [p] = await query<{ id: string; username: string; display_name: string | null; bio: string | null; personal_bio: string | null; location: string | null; birthdate: string | null; show_birthday: number; gender: string | null; links: string | null; avatar_url: string | null; cover_url: string | null; created_at: string; status: string; suspended_until: string | null; released_at: string | null; deletion_requested_at: string | null; face_url: string | null; level: number | null; xp: number | null; premium_until: string | null }>(
     `SELECT p.id, p.username, p.display_name, p.bio, p.personal_bio, p.location, p.birthdate, p.show_birthday, p.gender, p.links, p.avatar_url, p.cover_url, u.created_at, u.status, u.suspended_until, u.released_at, u.deletion_requested_at, a.face_url, w.level, w.xp, w.premium_until
        FROM profiles p JOIN users u ON u.id = p.id LEFT JOIN avatars a ON a.user_id = p.id LEFT JOIN wallets w ON w.user_id = p.id
@@ -100,7 +102,8 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     capa: p.cover_url,
     desde: p.created_at,
     nivel: p.level ? Number(p.level) : levelForXp(Number(p.xp ?? 0)),
-    premium: !!p.premium_until && Date.parse(p.premium_until.replace(" ", "T") + "Z") > Date.now(),
+    // O selo "Premium" só aparece com o sistema Premium aberto para todos (a página do perfil é pública e cacheável).
+    premium: premiumPublico && !!p.premium_until && Date.parse(p.premium_until.replace(" ", "T") + "Z") > Date.now(),
     seguidores: soc.seguidores,
     seguindo: soc.seguindo,
     figurinhas: { total: Number(tot?.total ?? 0), catalogo: Number(cat?.n ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total), capa: a.cover_url })) },

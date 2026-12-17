@@ -2,6 +2,7 @@
 // (`level_reward_claims` tem chave única por conta e nível; quem já recebeu no site antigo não recebe de novo).
 import { randomUUID } from "node:crypto";
 import { exec, query } from "../db.server";
+import { emAp } from "~/lib/economia/rubis";
 import type { Ctx } from "./carteira.server";
 
 type Premio = { level: number; coins: number; rubis: number; streak_saves: number; grant_frame_id: string | null; grant_name_color_id: string | null; grant_nick_emblem_id: string | null };
@@ -12,8 +13,9 @@ export async function pagarNiveisPendentes(ctx: Ctx, nivelNovo: number) {
   for (const p of premios) {
     const nivel = Number(p.level);
     if (feitos.has(nivel)) continue;
-    const coins = Number(p.coins);
-    const rubis = Number(p.rubis);
+    // Premium desligado: os Rubis do prêmio chegam em AP Coins.
+    const rubis = ctx.premium ? Number(p.rubis) : 0;
+    const coins = Number(p.coins) + (ctx.premium ? 0 : emAp(Number(p.rubis), "pacotes", ctx.cfg));
     await ctx.creditar("ap", coins, "nivel");
     await ctx.creditar("rubi", rubis, "nivel");
     const saves = await ctx.darSave(Number(p.streak_saves), "nivel");

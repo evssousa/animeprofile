@@ -209,7 +209,7 @@ function EscolherAlbum({ albums, ativo, destaqueId, onEscolher, onFechar }: { al
   );
 }
 
-/** Cartão de sorteio no formato do antigo: ícone (ou a capa do álbum), "Trocar", abas AP/Rubis/Grátis, Pull x1 / x10 / Escolher, chances e Gold Pull. */
+/** Cartão de sorteio no formato do antigo: ícone (ou a capa do álbum), "Trocar", abas AP/Rubis (Especiais em AP sem o Premium)/Grátis, Pull x1 / x10 / Escolher, chances e Gold Pull. */
 export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumId: albumControlado, onAlbum }: { chances?: ChancesPagina; albums?: AlbumCard[]; albumId?: string | null; onAlbum?: (id: string | null) => void }) {
   const [albumLocal, setAlbumLocal] = useState<string | null>(null);
   // A página pode controlar o álbum do sorteio (o "Sortear deste álbum" do destaque da semana); sem isso, o cartão cuida sozinho.
@@ -295,6 +295,13 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
     </button>
   );
   const livre = !a.ocupado && sorteavel;
+  // Pacotes especiais: em Rubis com o Premium ligado; em AP com ele desligado (docs/plano-rubis-em-ap.md).
+  const emAp = oferta.especiaisEmAp;
+  type Especial = "rubi5_raro" | "rubi5_epico" | "rubi_album1";
+  const precoEsp = (t: Especial) => (emAp ? (oferta.ap[t] ?? 0) : oferta.rubis[t]);
+  const saldoEsp = emAp ? saldo.ap : saldo.rubis;
+  const unidadeEsp = (n: number) => (emAp ? "AP" : n === 1 ? "Rubi" : "Rubis");
+  const abrirEsp = (t: Especial) => a.abrir({ tipo: t, albumId: t === "rubi_album1" ? albumId : undefined, precoVisto: emAp ? { ap: precoEsp(t) } : { rubis: precoEsp(t) } });
   const casca = (ok: boolean) => (ok ? "border-brand/40 bg-surface hover:bg-brand/10" : "border-line bg-sunken text-ink-soft");
   return (
     <section id="sortear" aria-labelledby="loja-pacotes" className={`${moldura} scroll-mt-20`}>
@@ -323,7 +330,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
       )}
       <div role="tablist" aria-label="Moeda" className="mt-5 grid h-10 w-full grid-cols-3 gap-1 rounded-lg bg-sunken p-1">
         {tab("ap", "AP", Coins)}
-        {tab("rubis", "Rubis", Gem)}
+        {tab("rubis", emAp ? "Especiais" : "Rubis", emAp ? Sparkles : Gem)}
         {tab("gratis", "Grátis", Gift, oferta.gratis)}
       </div>
       {aba === "ap" && (
@@ -370,21 +377,21 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
       {aba === "rubis" && (
         <div className="mt-3 space-y-2">
           {doAlbum ? (
-            <button type="button" disabled={!livre || saldo.rubis < oferta.rubis.rubi_album1} onClick={() => a.abrir({ tipo: "rubi_album1", albumId, precoVisto: { rubis: oferta.rubis.rubi_album1 } })} className={`flex w-full flex-col items-center gap-1 rounded-xl border-2 py-3 text-sm font-bold transition disabled:cursor-not-allowed ${livre && saldo.rubis >= oferta.rubis.rubi_album1 ? "border-ruby/50 bg-ruby-soft text-ruby hover:bg-ruby/20" : "border-line bg-sunken text-ink-soft"}`}>
+            <button type="button" disabled={!livre || saldoEsp < precoEsp("rubi_album1")} onClick={() => abrirEsp("rubi_album1")} className={`flex w-full flex-col items-center gap-1 rounded-xl border-2 py-3 text-sm font-bold transition disabled:cursor-not-allowed ${livre && saldoEsp >= precoEsp("rubi_album1") ? (emAp ? "border-coin/60 bg-coin-soft text-coin hover:bg-coin/20" : "border-ruby/50 bg-ruby-soft text-ruby hover:bg-ruby/20") : "border-line bg-sunken text-ink-soft"}`}>
               <span>1x deste álbum</span>
               <span className="text-[10px] font-semibold opacity-80">Garantia: Raro ou melhor</span>
               <span className="inline-flex items-center gap-1 text-xs font-bold">
-                <Gem className="size-3" aria-hidden /> {oferta.rubis.rubi_album1} {oferta.rubis.rubi_album1 === 1 ? "Rubi" : "Rubis"}
+                {emAp ? <Coins className="size-3" aria-hidden /> : <Gem className="size-3" aria-hidden />} {nf.format(precoEsp("rubi_album1"))} {unidadeEsp(precoEsp("rubi_album1"))}
               </span>
             </button>
           ) : (
             <div className="grid grid-cols-2 gap-2">
-              <CartaoPreco titulo="5 figurinhas" sub="1 rara garantida" preco={oferta.rubis.rubi5_raro} moeda="rubis" saldo={saldo.rubis} ocupado={a.ocupado} onClick={() => a.abrir({ tipo: "rubi5_raro", precoVisto: { rubis: oferta.rubis.rubi5_raro } })} />
-              <CartaoPreco titulo="5 figurinhas" sub="1 épica garantida" preco={oferta.rubis.rubi5_epico} moeda="rubis" saldo={saldo.rubis} ocupado={a.ocupado} onClick={() => a.abrir({ tipo: "rubi5_epico", precoVisto: { rubis: oferta.rubis.rubi5_epico } })} />
+              <CartaoPreco titulo="5 figurinhas" sub="1 rara garantida" preco={precoEsp("rubi5_raro")} moeda={emAp ? "ap" : "rubis"} saldo={saldoEsp} ocupado={a.ocupado} onClick={() => abrirEsp("rubi5_raro")} />
+              <CartaoPreco titulo="5 figurinhas" sub="1 épica garantida" preco={precoEsp("rubi5_epico")} moeda={emAp ? "ap" : "rubis"} saldo={saldoEsp} ocupado={a.ocupado} onClick={() => abrirEsp("rubi5_epico")} />
             </div>
           )}
           <p className="pt-1 text-center text-[10px] text-ink-soft">
-            Saldo: <span className="font-bold text-ruby">{nf.format(saldo.rubis)} Rubis</span>
+            Saldo: <span className={`font-bold ${emAp ? "text-coin" : "text-ruby"}`}>{nf.format(saldoEsp)} {emAp ? "AP" : "Rubis"}</span>
           </p>
         </div>
       )}
@@ -452,7 +459,7 @@ function col_texto(album: AlbumCard) {
   return `${album.total} figurinhas`;
 }
 
-/** Na página do álbum: "Sortear deste álbum" (1 ou 3 com AP, 1 rara+ com Rubi), com o desconto do destaque riscado. */
+/** Na página do álbum: "Sortear deste álbum" (1 ou 3 com AP, 1 rara+ com Rubi, ou com AP sem o Premium), com o desconto do destaque riscado. */
 export function BarraAlbum({ albumId }: { albumId: string }) {
   const { oferta, fase, carregar, setOferta } = usePacotes(albumId);
   const a = useAbrir(carregar, setOferta);
@@ -481,9 +488,15 @@ export function BarraAlbum({ albumId }: { albumId: string }) {
               <span className={d > 0 ? "text-brand dark:text-glow" : ""}>{nf.format(oferta.ap[t])} AP</span>
             </button>
           ))}
-          <button type="button" disabled={a.ocupado || oferta.saldo.rubis < oferta.rubis.rubi_album1} onClick={() => a.abrir({ tipo: "rubi_album1", albumId, precoVisto: { rubis: oferta.rubis.rubi_album1 } })} className={pill}>
-            1 rara+ · {oferta.rubis.rubi_album1} {oferta.rubis.rubi_album1 === 1 ? "Rubi" : "Rubis"}
-          </button>
+          {oferta.especiaisEmAp ? (
+            <button type="button" disabled={a.ocupado || oferta.saldo.ap < (oferta.ap.rubi_album1 ?? 0)} onClick={() => a.abrir({ tipo: "rubi_album1", albumId, precoVisto: { ap: oferta.ap.rubi_album1 } })} className={pill}>
+              1 rara+ · {nf.format(oferta.ap.rubi_album1 ?? 0)} AP
+            </button>
+          ) : (
+            <button type="button" disabled={a.ocupado || oferta.saldo.rubis < oferta.rubis.rubi_album1} onClick={() => a.abrir({ tipo: "rubi_album1", albumId, precoVisto: { rubis: oferta.rubis.rubi_album1 } })} className={pill}>
+              1 rara+ · {oferta.rubis.rubi_album1} {oferta.rubis.rubi_album1 === 1 ? "Rubi" : "Rubis"}
+            </button>
+          )}
         </div>
       )}
       {a.erro && (
