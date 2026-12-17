@@ -9,6 +9,7 @@ const GOOGLE = "EXISTS (SELECT 1 FROM user_identities i WHERE i.user_id = u.id A
 const EQUIPE = "EXISTS (SELECT 1 FROM user_roles r WHERE r.user_id = u.id)";
 const COND: Record<Filtro, string> = {
   todos: "1",
+  contas_novas: "u.origin = 'novo'",
   com_senha: `u.password_hash IS NOT NULL AND NOT ${GOOGLE}`,
   so_google: `u.password_hash IS NULL AND ${GOOGLE}`,
   senha_e_google: `u.password_hash IS NOT NULL AND ${GOOGLE}`,
@@ -101,7 +102,7 @@ export async function contagens(): Promise<Record<Filtro, number>> {
 }
 
 export type Ficha = {
-  conta: { id: string; email: string; status: string; suspended_until: string | null; confirmado: boolean; senha: boolean; google: boolean; papeis: string[]; created_at: string; old_last_sign_in_at: string | null; imported_at: string | null };
+  conta: { id: string; email: string; status: string; suspended_until: string | null; confirmado: boolean; senha: boolean; google: boolean; papeis: string[]; created_at: string; old_last_sign_in_at: string | null; imported_at: string | null; origin: string };
   perfil: {
     username: string | null; display_name: string | null; avatar_url: string | null; cover_url: string | null; bio: string | null; personal_bio: string | null;
     birthdate: string | null; gender: string | null; location: string | null; ban_reason: string | null; legado: Record<string, unknown>;
@@ -133,9 +134,9 @@ export type Ficha = {
 };
 
 export async function ficha(id: string): Promise<Ficha | null> {
-  const [u] = await query<{ id: string; email: string; status: string; suspended_until: string | null; confirmado: number; senha: number; google: number; created_at: string; old_last_sign_in_at: string | null; imported_at: string | null }>(
+  const [u] = await query<{ id: string; email: string; status: string; suspended_until: string | null; confirmado: number; senha: number; google: number; created_at: string; old_last_sign_in_at: string | null; imported_at: string | null; origin: string }>(
     `SELECT u.id, u.email, u.status, u.suspended_until, u.email_confirmed_at IS NOT NULL confirmado, u.password_hash IS NOT NULL senha, ${GOOGLE} google,
-            u.created_at, u.old_last_sign_in_at, u.imported_at FROM users u WHERE u.id = ?`,
+            u.created_at, u.old_last_sign_in_at, u.imported_at, u.origin FROM users u WHERE u.id = ?`,
     [id],
   );
   if (!u) return null;

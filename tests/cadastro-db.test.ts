@@ -177,3 +177,23 @@ describe("migration 063", () => {
     }
   });
 });
+
+describe("painel", () => {
+  it("mostra pedidos e contas, cancela pendentes e cuida dos domínios", async () => {
+    const { bloquearDominio, cadastrosResumo, cancelarPendentes, liberarDominio } = await import("~/server/admin/cadastros.server");
+    await pedirCadastro(req(), pedido({ email: "joao8812@example.com" }));
+    expect((await confirmarPedido(req(), ultimoToken())).estado).toBe("ok");
+    await pedirCadastro(req("2.2.2.2"), pedido({ email: "bia@example.com", username: "bia_b" }));
+    const pendente = ultimoToken();
+    expect(await cadastrosResumo()).toMatchObject({ pedidos: 2, contas: 1, confirmaram: 50, pendentes: 1, recentes: [{ username: "ana_otaku", email: "jo***@example.com", nomeGerado: true }] });
+    expect(await cancelarPendentes()).toBe(1);
+    expect(await estadoPedido(pendente)).toEqual({ estado: "vencido" });
+
+    expect((await bloquearDominio("gmail.com")).ok).toBe(false);
+    expect((await bloquearDominio("sem ponto")).ok).toBe(false);
+    expect(await bloquearDominio("x@Lixo.example")).toEqual({ ok: true, dominio: "lixo.example" });
+    expect((await cadastrosResumo("lixo")).dominios).toEqual(["lixo.example"]);
+    await liberarDominio("lixo.example");
+    expect((await cadastrosResumo("lixo")).dominios).toEqual([]);
+  });
+});

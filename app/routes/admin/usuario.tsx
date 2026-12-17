@@ -121,8 +121,8 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
               {conta.email}
             </p>
             <p className="mt-1 text-[0.8rem] text-ink-soft">
-              Cadastro em {dataBR(conta.created_at)}
-              {conta.old_last_sign_in_at ? ` · último acesso no antigo ${dataBR(conta.old_last_sign_in_at)}` : " · nunca entrou no antigo"}
+              {conta.origin === "novo" ? "Cadastro no site em" : "Importada do site antigo · cadastro em"} {dataBR(conta.created_at)}
+              {conta.origin === "novo" ? "" : conta.old_last_sign_in_at ? ` · último acesso no antigo ${dataBR(conta.old_last_sign_in_at)}` : " · nunca entrou no antigo"}
               {conta.imported_at ? ` · importado em ${dataBR(conta.imported_at)}` : ""}
             </p>
           </div>
