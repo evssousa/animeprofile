@@ -2,6 +2,27 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-17 — Cadastro de contas novas (plano)
+Pedido do dono: abrir a criação de contas (hoje só entra quem já tinha conta). Plano em [plano-cadastro.md](plano-cadastro.md) (B6 da Parte B).
+Decidido (propostas; o dono pode mudar pelas perguntas do plano):
+- **Conta só nasce ao confirmar o e-mail.** O pedido fica em `signup_requests` (migration 063) e vira `users` + `profiles` + `wallets` no
+  clique do link (botão, POST). **Por quê:** é a barreira principal contra robôs, `users` não se enche de lixo e ninguém "reserva" o e-mail
+  de outra pessoa.
+- **Anti-robô que funciona sem chaves:** isca, carimbo de tempo assinado, limites por rede e por e-mail, teto global por hora e por dia
+  (em Custos → Cadastro), domínios descartáveis (`blocked_email_domains`, com "pai"), domínio sem MX recusado e e-mail canônico (Gmail sem
+  pontos e `+tag`). Turnstile só quando `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET` existirem. **Por quê:** abrir sem depender do dono criar chaves.
+- **Resposta igual exista ou não a conta** (quem já tem conta recebe um e-mail "Você já tem conta"). **Por quê:** não revelar quem tem conta.
+- **Interruptor = sistema "Cadastro" em `/admin/sistemas`**, nasce desligado e só abre com o login em "Todos"; fechado mostra uma tela
+  "fechado" com 200 (não 404). **Por quê:** mesmo padrão dos outros sistemas; rollback sem deploy.
+- **Idade por caixa de declaração** (16+, autorização do responsável abaixo de 18) gravada em `user_consents` (`idade_minima`); aceite dos
+  Termos no próprio cadastro. **Por quê:** os Termos já dizem 16; não guardar data de nascimento sem necessidade.
+- **Sem AP de boas-vindas e indicação sem prêmio** (`referrals` pendente). **Por quê:** nada para robô farmar; o pacote grátis de 10
+  figurinhas já é o presente.
+- **Sem missão nova para o cadastro** (exceção à regra das missões, como no Anuncie). **Por quê:** a ação acontece antes de existir conta.
+- **Google fica para depois** (plano próprio). **Por quê:** não existe código de OAuth e depende do cliente do dono.
+- Achados que entram na fatia 0: o aviso de reabertura mandaria "Sua conta está de volta" para conta nova (falta `origin = 'supabase'`);
+  `/convite/:code` era convite de grupo do chat e `/w/:code` o link curto do WhatsApp (não eram indicação); `/w/:code` volta como redirecionamento.
+
 ## 2026-12-16 — Destaques pagos e comentários da matéria patrocinada (plano)
 Pedido do dono depois do 1º pedido pago: os "adicionais" do respawnou também aqui (destaques do dia, home, lateral da matéria, matéria de capa
 e outras ideias) e comentários abertos à escolha do anunciante. Conferido: o motor de extras (núcleo, tabelas, reserva no pagamento, e-mails)

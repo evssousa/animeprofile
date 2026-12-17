@@ -26,8 +26,8 @@ export async function gravarAviso(ligado: boolean, motivoPausa: string | null = 
   await exec("INSERT INTO system_config (name, value) VALUES ('contas.aviso', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify({ ligado, motivoPausa })]);
 }
 
-// Conta ativa, com e-mail confirmado ou do Google, sem pedido de exclusão e sem descadastro.
-const PODE_RECEBER = `u.status = 'ativo' AND u.deletion_requested_at IS NULL AND u.email NOT LIKE '%@invalid.local'
+// Só conta importada do site antigo (conta criada aqui não "voltou"): ativa, com e-mail confirmado ou do Google, sem pedido de exclusão e sem descadastro.
+const PODE_RECEBER = `u.origin = 'supabase' AND u.status = 'ativo' AND u.deletion_requested_at IS NULL AND u.email NOT LIKE '%@invalid.local'
   AND (u.email_confirmed_at IS NOT NULL OR EXISTS (SELECT 1 FROM user_identities i WHERE i.user_id = u.id AND i.provider = 'google'))
   AND NOT EXISTS (SELECT 1 FROM email_unsubscribe_tokens t WHERE t.email = u.email AND t.used_at IS NOT NULL)`;
 const JA_RECEBEU = `EXISTS (SELECT 1 FROM email_log e WHERE e.user_id = u.id AND e.kind = '${TIPO}' AND e.status = 'enviado')`;

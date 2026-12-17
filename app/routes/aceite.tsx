@@ -7,16 +7,17 @@ import { SubmitButton } from "~/components/form";
 import { safeRedirect } from "~/lib/safe-redirect";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { TERMOS_VERSAO } from "~/lib/legal";
-import { tx, uuidv7 } from "~/server/db.server";
+import { query, tx, uuidv7 } from "~/server/db.server";
 import { sameOrigin } from "~/server/http.server";
 
 export { TERMOS_VERSAO };
-export const meta = () => [{ title: "Bem-vindo de volta | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
+export const meta = () => [{ title: "Termos | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const u = await obterUsuarioLogado(request);
   if (!u) throw redirect("/login");
-  return { nome: u.nome };
+  const [conta] = await query<{ origin: string }>("SELECT origin FROM users WHERE id = ?", [u.userId]);
+  return { nome: u.nome, importada: conta?.origin === "supabase" };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -41,12 +42,13 @@ const ITENS = [
 
 export default function Aceite({ loaderData }: Route.ComponentProps) {
   const busy = useNavigation().state === "submitting";
+  const titulo = loaderData.importada ? "O Anime Profile mudou de casa" : "Atualizamos nossos termos";
   return (
-    <AuthMoldura titulo="O Anime Profile mudou de casa">
-      <h2 className="text-[1.25rem] font-extrabold">O Anime Profile mudou de casa</h2>
+    <AuthMoldura titulo={titulo}>
+      <h2 className="text-[1.25rem] font-extrabold">{titulo}</h2>
       <p className="mt-1 text-[0.92rem] text-ink-soft">Olá, {loaderData.nome}! Antes de continuar:</p>
       <ul className="mt-4 flex flex-col gap-3">
-        {ITENS.map((t) => (
+        {(loaderData.importada ? ITENS : []).map((t) => (
           <li key={t} className="flex gap-2.5 text-[0.95rem]">
             <CheckCircle2 className="mt-0.5 size-[18px] shrink-0 text-ok" aria-hidden /> {t}
           </li>

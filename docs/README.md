@@ -69,6 +69,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-blog-usuarios.md](plano-blog-usuarios.md) | Plano (temporário): recriar o Blog dos usuários: auditoria das páginas do blog, escrita completa (Meu blog `/blog/dashboard`, editor `/blog/editor`) atrás do login com prévia "ver como" no painel, moderação `/admin/blog` com promover a artigo, curtir/salvar/seguir/denunciar, design concreto, 15 ideias de implementar e 8 de remover para o dono escolher, fatias A–G (passos 1 a 29), migration 027, 4 perguntas |
 | [plano-anuncie.md](plano-anuncie.md) | **Plano (2026-12-14): Anuncie e matérias patrocinadas**, instalando o módulo `app/patrocinado/` do respawnou: `/anuncie` com preços e regras (fatia 1, sem banco), migration 060, ponte `site.server.ts`/`blocos.ts`, exclusões (home, RSS, Google News, Otaku TV, robô, missões, comentários), página da matéria com selo, link do cliente, Mercado Pago (aplicação nova, prefixo `anp`), painel `/admin/patrocinado`, `/anuncie/pedir`, mídia kit desligado; Vitrine e extras depois; fatias 1 a 8 (passos 1 a 42); 9 perguntas, nenhuma bloqueia |
 | [plano-editor-patrocinado.md](plano-editor-patrocinado.md) | **Plano (2026-12-16): editor visual na seção "04 · A matéria" do link do cliente** (animeprofile e respawnou): barra igual à do editor de Posts do painel, enxuta (título, negrito, itálico, lista, citação, link, imagem no meio do texto, vídeo), limites do pacote, mesmo texto com marcas no banco (`[texto](https://...)` e `[video]` novos, sem migration), Tiptap só por `lazy`, modo simples de reserva, `tema.ts` por site; fatias 1 a 7; 5 perguntas, nenhuma bloqueia |
+| [plano-cadastro.md](plano-cadastro.md) | **Plano (2026-12-17): abrir o cadastro de contas novas** (B6). `/cadastro` na moldura do login (e-mail, @ com checagem ao vivo, senha com força, caixa de 16 anos e termos, novidades opcional), pedido em `signup_requests` e conta criada só ao confirmar o e-mail (`/confirmar-conta`, `/boas-vindas`), anti-robô sem chaves (isca, carimbo de tempo, limites por rede/e-mail, teto global, descartáveis, MX, e-mail canônico) e Turnstile quando houver chaves, sistema "Cadastro" em `/admin/sistemas` como rollback, indicação guardada sem prêmio, `/w/:code` de volta, Segurança com cadastros e domínios, textos legais; migration 063; fatias 0 a 9; Google depois; 9 perguntas, nenhuma bloqueia |
 | [plano-extras-patrocinado.md](plano-extras-patrocinado.md) | **Plano (2026-12-16): destaques pagos da matéria patrocinada e comentários à escolha do anunciante.** O motor de extras veio do respawnou mas não tem painel, formulário nem exibição; plano: núcleo v3 nos dois sites (tipo `ExtraCodigo` no config, `capaMin`, extra novo nasce desligado), Destaque do dia, Card na home, Matéria de capa (código novo `capa_lista`) e Destaque na lateral, com design concreto (pílula PUBLICIDADE neutra), regras de vaga e fila, comentários grátis e fechados por padrão (migration 062), opcionais Botão de ação e "Leia também"; fatias 0 a 8; 5 perguntas, nenhuma bloqueia |
 
 ## Status
@@ -115,6 +116,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 2 | **Sistemas com dois interruptores** ("Para mim" e "Para todos") em `/admin/sistemas`, obedecidos por menus, páginas, APIs, sitemap e home ([plano](plano-sistemas-interruptores.md)) | ✅ feito em 2026-12-07 (fatias 1 a 7, migration 031); as 6 perguntas seguiram as recomendadas; falta o dono conferir `/admin/sistemas` no navegador e ligar o que quiser |
 | 2 | **Editar perfil** (`/configuracoes` em 2 colunas, Sobre mim em Markdown, Conta e Privacidade completas) e **contêiner único** das páginas ([plano](plano-editar-perfil.md)) | ✅ **fatias 0 a 7 no ar em 2026-12-07** (o dono mandou seguir as recomendadas): contêiner único, casca em 2 colunas com prévia ao vivo, Sobre mim em Markdown, Detalhes, Top animes, redes, vitrine, @ disponível, aviso de saída, Conta (aparelhos, trocar e-mail), Privacidade (cookies, novidades, documentos, histórico, dados completos) e exclusão com 7 dias; migrations 032 e 033. **Falta o dono conferir no navegador e testar a exclusão com uma conta de teste** |
 | 2 | **Comentários das matérias abertos** a quem está logado (sistema "Comentários", escrever, responder, curtir, editar, apagar, reportar, `/admin/comentarios`) ([plano](plano-comentarios-materias.md)) | ⏳ em andamento (2026-12-07): código e docs prontos (fatias 1 a 7); falta só abrir: "Para mim", testar e depois "Para todos" (roteiro nas Pendências suas). Plano: fatias 1 a 7 (a 6, aviso no sino, opcional), migration 034; 6 decisões do dono (nenhuma bloqueia; sem resposta, valem as recomendadas) |
+| 2 | **Cadastro de contas novas** (`/cadastro`, confirmação de e-mail, boas-vindas, anti-robô, interruptor "Cadastro", Segurança) ([plano](plano-cadastro.md)) | ⏳ plano pronto em 2026-12-17: fatias 0 a 9, migration 063; nasce desligado; Google fica para depois; 9 perguntas (nenhuma bloqueia; sem resposta, valem as recomendadas) |
 | 2 | Base: contas, login, perfis, notícias, artigos | 💤 |
 | 3 | **Economia, etapa 2:** check-in `/check-in`, abrir pacotes e coleção, notificações, painel Custos, Figurinhas e Níveis ([plano](plano-economia-etapa2.md)) | ⏳ plano pronto em 2026-12-06: fatias 0 a 11, migrations 029–030; 6 perguntas (nenhuma bloqueia) |
 | 3 | **Check-in v2**: congelado até o 1º resgate, tela nova com herói "Hoje", "Rumo a" e baú animado ([plano](plano-checkin-v2.md)) | ✅ fatias 1 a 6 feitas em 2026-12-08 (regras, dados, peças, tela nova, faixa do perfil), sem migration; falta conferir no navegador e a meta semanal (I1) depois de 2 semanas no ar |
@@ -177,6 +179,13 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **CADASTRO DE CONTAS NOVAS (planejado em 2026-12-17, pedido do dono): [plano-cadastro.md](plano-cadastro.md).** Uma fatia por commit
+  (typecheck, testes de `C:\`, build antes do push; migration aplicada pelo Claude no deploy): **0** conferências (abertura em "todos",
+  Traefik e IP) e correções seguras (aviso de reabertura só para importadas, aceite e "em breve" sem "15/11" para conta nova) →
+  **1** migration 063 + `app/lib/cadastro.ts` + testes → **2** servidor (pedido, reenvio, confirmação, e-mails, Turnstile, limites) +
+  testes de banco → **3** sistema "Cadastro" (desligado) → **4** tela `/cadastro` → **5** `/confirmar-conta`, `/boas-vindas`, login
+  "falta confirmar" → **6** botões "Criar conta" e textos do site, `/w/:code` → **7** painel Segurança e filtro "Contas novas" →
+  **8** textos legais → **9** abrir ("Para mim", roteiro do dono, "Para todos") e docs. Google fica para um plano próprio.
 - **Destaques pagos e comentários da matéria patrocinada ([plano](plano-extras-patrocinado.md)):** feito em 2026-12-16 (fatias 0 a 7, com o Botão de ação e o
   "Leia também"). Falta só a **fatia 8**, o teste real de R$ 1 (Pendências suas). Junto entrou o **Despublicar / Republicar** nos dois painéis: esconde a
   matéria sem encerrar o pedido (o prazo segue contando); "Encerrar de vez" continua definitivo.
@@ -596,6 +605,18 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
    `select_content`. Depois, levar o módulo para respawnou → vibecoin → criasite (seção final de [plano-google-analytics.md](plano-google-analytics.md)).
 
 ## Pendências suas
+
+- **Cadastro de contas novas ([plano-cadastro.md](plano-cadastro.md), 2026-12-17):**
+  - Se quiser, responder as 9 perguntas do fim do plano. As principais: confirmar o e-mail antes de entrar (recomendado: sim); idade
+    por caixa de declaração (recomendado) ou data de nascimento; nenhum AP de boas-vindas (recomendado); indicação guardada sem prêmio
+    (recomendado); teto de 100 contas por dia. Sem resposta, valem as recomendadas.
+  - Conferir no painel do Zoho o limite diário de envio do seu plano (cada cadastro manda 1 e-mail).
+  - Opcional, antes do "Para todos": criar as chaves do Turnstile na Cloudflare (grátis, domínio `animeprofile.com.br`) e pôr
+    `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET` no Coolify.
+  - Depois da fatia 9 no ar: em `/admin/sistemas` ligar **Cadastro → Para mim**; em `/cadastro`, criar uma conta com um e-mail que
+    não tenha conta; abrir o link do e-mail numa **janela anônima**, confirmar, ver as boas-vindas, abrir o pacote grátis e fazer o
+    check-in; olhar `/cadastro` no celular. Tudo certo: ligar **Para todos** e acompanhar `/admin/seguranca` nas primeiras horas.
+  - Google: quando quiser o "Entrar com Google" de volta, criar o cliente OAuth no Google Cloud (plano próprio, depois).
 
 - **Destaques pagos (no ar, todos desligados), teste de R$ 1:**
   1. Em `/admin/patrocinado`, quadro de preços, ligar "Oferecer" só no **Destaque do dia**.

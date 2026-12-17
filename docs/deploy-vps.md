@@ -42,3 +42,8 @@ segundos). Tirar um domínio só apaga roteadores e é seguro. Para **mudar** um
 - Rodar uma tarefa: `.../api/cron/run?nome=<tarefa>&wait=1`
 - SQL: `docker exec -it djg6eojhrivnayhax7ohoszd sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" animeprofile'`
 - Variável nova só entra no container com **deploy** (o `docker restart` não basta).
+
+## Proxy e IP do visitante (conferido em 2026-12-17)
+
+O Traefik do Coolify não usa `forwardedHeaders.insecure` nem `trustedIPs`: o `X-Forwarded-For` mandado pelo visitante é
+descartado, então os limites por rede (login e cadastro) valem. Se isso mudar (ex.: CDN na frente), rever `clientIp`.

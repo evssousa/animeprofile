@@ -31,9 +31,10 @@ export function ContasEmBreveConteudo({ label, invite = false, recurso = false }
       <PageHeader
         label={recurso ? "Em breve" : "Contas"}
         title={label ? `${label} volta em breve` : recurso ? "Esta parte volta em breve" : "Login e contas voltam em breve"}
-        intro={recurso ? "Estamos refazendo esta parte. O que você tinha em 15/11 está guardado e aparece aqui quando ela voltar." : "O Anime Profile mudou de casa. Notícias, animes, quiz, blog e figurinhas já estão aqui. Entrar, comentar, AP Coins, Rubis e o resto que depende da sua conta voltam em breve: dá uma passada por aqui mais tarde."}
+        intro={recurso ? "Estamos refazendo esta parte. Ela volta em breve." : "O Anime Profile mudou de casa. Notícias, animes, quiz, blog e figurinhas já estão aqui. Entrar, comentar, AP Coins, Rubis e o resto que depende da sua conta voltam em breve: dá uma passada por aqui mais tarde."}
       />
       <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-12`}>
+        {recurso && <p className="-mb-6 text-[0.85rem] text-ink-soft">Tinha conta no site antigo? O que você tinha em 15/11 está guardado.</p>}
         {invite && <Notice tone="ok">O seu convite continua valendo: guarde este link e abra de novo quando as contas voltarem.</Notice>}
 
         <section aria-labelledby="guardado">

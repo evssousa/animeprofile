@@ -23,7 +23,7 @@ let server: Awaited<ReturnType<typeof createDB>>;
 
 async function conta(nome: string, { status = "ativo", confirmado = true, google = false } = {}) {
   const id = randomUUID();
-  await exec("INSERT INTO users (id, email, status, origin, email_confirmed_at) VALUES (?, ?, ?, 'novo', ?)", [id, `${nome}@example.com`, status, confirmado ? new Date() : null]);
+  await exec("INSERT INTO users (id, email, status, origin, email_confirmed_at) VALUES (?, ?, ?, 'supabase', ?)", [id, `${nome}@example.com`, status, confirmado ? new Date() : null]);
   if (google) await exec("INSERT INTO user_identities (id, user_id, provider, provider_id) VALUES (?, ?, 'google', ?)", [randomUUID(), id, id]);
   return id;
 }
@@ -68,6 +68,12 @@ describe("aviso de reabertura", () => {
     expect(envio.para).not.toContain("sem-confirmar@example.com");
     expect((await enviarLoteAviso()).motivo).toBe("todos já receberam");
     expect((await lerAviso()).ligado).toBe(false);
+  });
+
+  it("conta criada no site novo não recebe o aviso de volta", async () => {
+    const id = await conta("nova");
+    await exec("UPDATE users SET origin = 'novo' WHERE id = ?", [id]);
+    expect((await contarAviso()).faltam).toBe(0);
   });
 
   it("descadastro pelo link do e-mail tira a pessoa da fila", async () => {
