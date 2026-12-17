@@ -52,7 +52,7 @@ async function main() {
   // Inclui os endereços ".data" (o que o navegador pede ao navegar por clique, ex. /admin.data), que o prefixo sozinho não pega.
   app.use((req, res, next) => {
     // /u/<@>/quarto (visita) lê a sessão para saber se quem vê é o dono: também nunca vai para cache compartilhado.
-    if (/^\/(admin|api|login|sair|quarto|aceite|check-in|missoes|loja|notificacoes|salvos|perfil|configuracoes|esqueci-senha|redefinir-senha|cadastro|confirmar-conta|boas-vindas|blog\/(editor|dashboard|imagem)|pedido-patrocinado|u\/[^/]+\/quarto)(\.data)?(\/|$)/.test(req.path)) {
+    if (/^\/(admin|api|login|sair|quarto|aceite|check-in|missoes|ranking|loja|notificacoes|salvos|perfil|configuracoes|esqueci-senha|redefinir-senha|cadastro|confirmar-conta|boas-vindas|blog\/(editor|dashboard|imagem)|pedido-patrocinado|u\/[^/]+\/quarto)(\.data)?(\/|$)/.test(req.path)) {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
       // Exceção: o topo do site pede estes dois endereços públicos (iguais para todos); eles mesmos definem o cache.
       if (!/^\/api\/(sugestoes|agora)$/.test(req.path)) res.setHeader("Cache-Control", "no-store");

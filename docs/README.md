@@ -59,6 +59,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [plano-checkin-v2.md](plano-checkin-v2.md) | **Plano (temporário, 2026-12-08): check-in v2.** Sequência congelada até o 1º resgate (conta nova e importada; corrige o aviso falso de "dias fora" da importada), tela nova com um cartão herói "Hoje" (9 estados, baú animado, motion-reduce), "Rumo a" (pacote de figurinha, próximo nível com prêmio real, bônus do ciclo), "Amanhã" com gancho, "N resgataram hoje", calendário leve; 6 fatias sem migration; 12 ideias para depois; 4 perguntas |
 | [plano-loja-coins.md](plano-loja-coins.md) | **Plano (temporário, 2026-12-08): AP Coins e Loja de perfil.** Saldo de AP visível com Check-in/Figurinhas (fatia 0); catálogo de cores e emblemas no banco (migration 035, com o seed do antigo) e molduras em `profile_frames`; comprar pela porta única (`loja:<user>:<pedido>`) e equipar 1 moldura, 1 cor, 1 emblema e até 3 especiais; tela `/loja` com "Seu visual" e provador; visual no perfil, comentários e cartão da conta; painel Molduras e Emblemas; avatar (roupas do boneco) depois; fatias 0 a 8; 6 perguntas |
 | [plano-loja-personalizacao.md](plano-loja-personalizacao.md) | **Plano (temporário, 2026-12-08): Loja de personalização.** ~20 recursos de perfil e conta (título, capa, efeito do nome, estilo do comentário, forma e aura do avatar, cor de destaque, fundo, modelos de perfil, efeito de visita, fonte da bio, status do dia, favoritos extras, pílula, ícone da curtida, assinatura moderada, cor do site, cartão para compartilhar), **cada um um sistema `p-*` com "Para mim"/"Para todos" em `/admin/sistemas`, nascendo desligado** (desligar esconde, não apaga); posse e equipado genéricos (`user_cosmetics`, `user_slots`), Loja em áreas, mais cores/degradês/emblemas, promoção de lançamento; fatias 0 a 22, migrations 037+; 12 perguntas |
+| [plano-ranking.md](plano-ranking.md) | **Plano (2026-12-17): Ranking** em `/ranking`: XP, check-in e colecionador; semana, mês e geral; todos ou quem eu sigo; pódio, Top 100 e a sua posição. Sem prêmio semanal por enquanto |
 | [plano-missoes.md](plano-missoes.md) | **Plano (temporário, 2026-12-10): Missões.** Catálogo orientado a dados (tipos de evento no código, missões no banco), `registrarEvento` chamado depois de cada ação, progresso gravado no servidor, repetição e cronômetro anti-abuso, diárias (meio-dia), semanais (segunda ao meio-dia) e únicas, resgate manual pela porta única (`missao:<user>:<code>:<periodo>`), bônus "Dia completo", tetos diário/semanal, legado das épicas do antigo; tela `/missoes`, atalhos (faixa do dono, check-in), painel `/admin/missoes`; migration 050; fatias 0 a 8; 9 perguntas |
 | [email-reabertura.md](email-reabertura.md) | E-mail aos cadastrados (fatia 11): texto aprovado em 2026-12-13 e como enviar |
 | [plano-email-reabertura-design.md](plano-email-reabertura-design.md) | Plano (temporário, 2026-12-13): layout HTML do e-mail de reabertura (faixa escura com logo, cartões "Como entrar", botão largo, painel escuro "O que tem para fazer agora", rodapé), tabelas e CSS inline, 600 px, Gmail/Outlook/modo escuro; texto não muda |
@@ -179,6 +180,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **RANKING: pronto e desligado (2026-12-17), [plano-ranking.md](plano-ranking.md).** Falta o dono ligar "Para mim" em `/admin/sistemas`, conferir e abrir "Para todos" (roteiro em "Pendências suas"). Não conferido no navegador. Depois: setas de subiu/caiu (foto diária) e, se o dono quiser, prêmio semanal.
 - **"Pessoas para conhecer" refeito (2026-12-17):** cartões iguais no celular e no computador, sem botão azul, e "Ver outras pessoas" gira os grupos de 4 (até 12). Falta o dono ver no navegador.
 - **CADASTRO DE CONTAS NOVAS: concluído (2026-12-17, confirmado pelo dono), [plano-cadastro.md](plano-cadastro.md).**
   Agora: acompanhar `/admin/seguranca` e `/admin/emails`
@@ -604,6 +606,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Ranking ([plano-ranking.md](plano-ranking.md), 2026-12-17):**
+  1. Depois do deploy, em `/admin/sistemas`, ligar **Ranking → Para mim**.
+  2. Abrir `/ranking` no computador e no celular: trocar XP / Check-in / Colecionador, Semana / Mês / Geral e Todos / Quem eu sigo; buscar um nome na lista.
+  3. Tudo certo: ligar **Para todos** (o item "Ranking" aparece no menu).
+  4. Se quiser, responder as 4 perguntas do fim do plano (período padrão, prêmio semanal, equipe no ranking, opção de esconder). Sem resposta, valem as recomendadas.
 - **Cadastro de contas novas ([plano-cadastro.md](plano-cadastro.md), 2026-12-17):**
   - Se quiser, responder as 9 perguntas do fim do plano. As principais: confirmar o e-mail antes de entrar (recomendado: sim); idade
     por caixa de declaração (recomendado) ou data de nascimento; nenhum AP de boas-vindas (recomendado); indicação guardada sem prêmio
