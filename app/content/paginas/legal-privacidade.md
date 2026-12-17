@@ -2,7 +2,7 @@
 title: Política de Privacidade
 description: Política de Privacidade do Anime Profile, de acordo com a LGPD: quais dados coletamos, bases legais, operadores, prazos e como exercer seus direitos.
 intro: Como tratamos seus dados pessoais de acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018).
-updated: 2026-12-14
+updated: 2026-12-17
 toc: true
 ---
 
@@ -16,11 +16,11 @@ toc: true
 
 ### 2.1 Dados de cadastro
 
-Coletamos **nome de exibição**, **nome de usuário**, **e-mail**, **senha** (armazenada apenas em *hash* criptográfico), **avatar**, **biografia** e **data de nascimento** (opcional) diretamente no formulário de cadastro.
+No cadastro coletamos **e-mail**, **nome de usuário** e **senha** (armazenada apenas em *hash* criptográfico), além da **declaração de que você tem 16 anos ou mais**. Nome de exibição, foto, capa, biografia e aniversário são opcionais e ficam em Editar perfil. Para evitar contas falsas, guardamos por 30 dias um código calculado a partir do IP do cadastro (não o IP).
 
 ### 2.2 Autenticação social
 
-Ao entrar com o **Google**, recebemos do provedor o *nome*, o *e-mail* e a *foto pública* do seu perfil para criar ou vincular a sua conta no Anime Profile.
+Hoje não há entrada com o Google. Contas do site antigo que entravam com o Google guardam o *nome*, o *e-mail* e a *foto pública* recebidos na época; para entrar, a pessoa cria uma senha pelo e-mail.
 
 ### 2.3 Conteúdo gerado por você
 
@@ -73,10 +73,9 @@ Compartilhamos dados apenas com os operadores listados abaixo, todos vinculados 
 | Operador | Finalidade | Dados envolvidos | Local |
 |---|---|---|---|
 | Hostinger | Hospedagem do site, banco de dados, arquivos enviados e envio de e-mails | Cadastro, conteúdo, logs de acesso, e-mail | EUA |
-| Google (login) | Login social, quando você escolhe entrar com o Google | Nome, e-mail e foto pública do perfil Google | EUA |
 | Google (Firebase Cloud Messaging) | Notificações no celular e no navegador, quando você as ativa | Identificador do dispositivo para notificações | EUA |
 | Google (Gemini) | Geração de conteúdo pelos autores de IA | Pautas editoriais (sem dados pessoais) | EUA |
-| Cloudflare (Turnstile) | Verificação contra robôs no cadastro, no login e nos formulários | IP e dados técnicos do navegador | Global |
+| Cloudflare (Turnstile) | Verificação contra robôs no cadastro e no pedido de link de senha, quando ativada | IP e dados técnicos do navegador | Global |
 | Mercado Pago | Processamento das compras de Rubi por PIX e das matérias patrocinadas (Pix e cartão) | Identificação do pagador e dados da transação | Brasil |
 | Google Analytics 4 (Google LLC) | Medição de audiência e desempenho (apenas com consentimento de Estatística) | Identificador aleatório do navegador, páginas vistas e eventos; o IP só é usado para estimar a região e não é guardado | EUA |
 | Google AdSense (Google LLC) | Exibição de anúncios em notícias e artigos; com consentimento de cookies de marketing, personalização de anúncios. Não exibido para quem está logado na equipe do site. | IP, identificadores de anúncio e, com consentimento, dados de navegação para personalização | EUA |
@@ -92,6 +91,8 @@ Alguns provedores de infraestrutura podem armazenar dados fora do Brasil. Nesses
 | Categoria | Prazo de retenção | Base |
 |---|---|---|
 | Dados de cadastro | Enquanto a conta estiver ativa | Execução de contrato |
+| Pedido de cadastro não confirmado | 48 horas | Execução de contrato |
+| Código do IP do cadastro | 30 dias | Legítimo interesse |
 | Conteúdo público (posts, comentários) | Enquanto a conta estiver ativa; após exclusão, é removido ou anonimizado | Execução de contrato |
 | Logs de acesso (IP, user-agent) | 6 meses | Marco Civil, art. 15 |
 | Contagem de visitas (números por dia, página, origem e aparelho, sem dado pessoal) | 13 meses; os totais por dia ficam sem prazo | Legítimo interesse |
