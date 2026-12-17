@@ -1,26 +1,47 @@
 // Otaku TV (/otaku-tv): vídeos de anime num lugar só, com cara de "YouTube" (docs/plano-otaku-tv.md).
-// Palco escuro em cima (player + "A seguir"), grade e fileiras "Veja também" embaixo. Abas: das matérias, trailers da
+// PageHeader com a busca, abas em pílula, player + "A seguir", grade e fileiras "Veja também" embaixo. Abas: das matérias, trailers da
 // temporada e aberturas/encerramentos. `/otaku-tv?v=<id do YouTube>` abre o vídeo (parado: só toca depois de um clique).
 import { AdSlot } from "~/components/ads/AdSlot";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams, type ShouldRevalidateFunctionArgs } from "react-router";
-import { Clapperboard, Music, Newspaper } from "lucide-react";
+import { Abas, BOTAO_MARCA, BOTAO_SECUNDARIO } from "~/components/base";
+import { PageHeader } from "~/components/PageHeader";
 import type { Route } from "./+types/otaku-tv";
-import { EmptyStage, fromTheme, fromVideo, Info, Player, PlayerSkeleton, SearchForm, SearchInput, Shelf, Stage, StageHead, Tabs, TypeSwitch, UpNext, useThemes, VideoCard, ytThumb, type TvItem } from "~/components/otaku-tv";
+import { EmptyStage, fromTheme, fromVideo, Info, Player, PlayerSkeleton, SearchForm, SearchInput, Shelf, TypeSwitch, UpNext, useThemes, VideoCard, ytThumb, type TvItem } from "~/components/otaku-tv";
 import { Pagination } from "~/components/posts";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { cardHref, interleaveShelves, shelfCopy, upNext } from "~/lib/tv";
 import { findVideo, listAnimeVideos, listShelves, listTrailers, type TvVideo } from "~/server/tv/tv.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
-import { PAGINA } from "~/lib/layout";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
 type Tab = "materias" | "trailers" | "musicas";
 const TABS = [
-  { value: "materias", label: "Das matérias", href: "/otaku-tv", icon: Newspaper },
-  { value: "trailers", label: "Trailers da temporada", href: "/otaku-tv?tab=trailers", icon: Clapperboard },
-  { value: "musicas", label: "Aberturas e encerramentos", href: "/otaku-tv?tab=musicas", icon: Music },
+  { value: "materias", label: "Das matérias", href: "/otaku-tv" },
+  { value: "trailers", label: "Trailers da temporada", href: "/otaku-tv?tab=trailers" },
+  { value: "musicas", label: "Aberturas e encerramentos", href: "/otaku-tv?tab=musicas" },
 ];
+const INTRO = "Trailers, vídeos das nossas matérias e as aberturas e encerramentos dos animes, num lugar só.";
+
+/** Cabeçalho padrão (PageHeader) com a busca embaixo da introdução. */
+function Cabecalho({ busca }: { busca: React.ReactNode }) {
+  return (
+    <PageHeader label="Otaku TV" title="Vídeos de" destaque="anime" intro={INTRO}>
+      <div className="mt-5">{busca}</div>
+    </PageHeader>
+  );
+}
+
+/** As 3 abas em pílula (as mesmas das outras páginas); `extra` entra ao lado. */
+function AbasTv({ atual, extra }: { atual: Tab; extra?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Abas rotulo="Seções da Otaku TV" itens={TABS.map((t) => ({ to: t.href, rotulo: t.label }))} ativo={TABS.find((t) => t.value === atual)!.href} />
+      {extra}
+    </div>
+  );
+}
 const ID = /^[A-Za-z0-9_-]{11}$/;
 
 export function links() {
@@ -148,11 +169,11 @@ function VideoPage({ data }: { data: Route.ComponentProps["loaderData"] }) {
 
   return (
     <>
-      <Stage>
-        <StageHead search={<SearchForm tab={tab} q={q} placeholder={placeholder} />} />
-        <Tabs tabs={TABS} current={tab} />
+      <Cabecalho busca={<SearchForm tab={tab} q={q} placeholder={placeholder} />} />
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-6`}>
+        <AbasTv atual={tab} />
         {current ? (
-          <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0">
               <Player item={current} playing={playId === current.key} onPlay={() => setPlayId(current.key)} />
               <Info item={current} shareUrl={absoluteUrl(cardHref({ tab }, current.src))} />
@@ -169,51 +190,51 @@ function VideoPage({ data }: { data: Route.ComponentProps["loaderData"] }) {
             text={emptyText}
             action={
               q ? (
-                <Link to={tab === "materias" ? "/otaku-tv" : `/otaku-tv?tab=${tab}`} className="inline-flex h-11 items-center rounded-full bg-white/10 px-4 font-semibold hover:bg-white/[.18]">
+                <Link to={tab === "materias" ? "/otaku-tv" : `/otaku-tv?tab=${tab}`} className={BOTAO_SECUNDARIO}>
                   Limpar busca
                 </Link>
               ) : (
-                <Link to={tab === "trailers" ? "/otaku-tv" : "/otaku-tv?tab=trailers"} className="inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 font-semibold shadow-glow hover:opacity-90">
+                <Link to={tab === "trailers" ? "/otaku-tv" : "/otaku-tv?tab=trailers"} className={BOTAO_MARCA}>
                   {tab === "trailers" ? "Ver os vídeos das matérias" : "Ver os trailers da temporada"}
                 </Link>
               )
             }
           />
         )}
-      </Stage>
 
-      {items.length > 0 && (
-        <div className={PAGINA}>
-          <div className="flex items-end justify-between gap-4">
-            <h2 id="lista" className="scroll-mt-24 font-display text-xl font-bold md:text-2xl">
-              {title}
-            </h2>
-            {list && <span className="text-[0.9rem] text-ink-soft">{list.total} vídeos</span>}
+        {items.length > 0 && (
+          <div className="mt-2">
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="lista" className="scroll-mt-24 font-display text-xl font-bold md:text-2xl">
+                {title}
+              </h2>
+              {list && <span className="text-[0.9rem] text-ink-soft">{list.total} vídeos</span>}
+            </div>
+            <div className="mt-6 flex flex-col gap-8">
+              {blocks.map((b, bi) =>
+                b.kind === "grid" ? (
+                  <div key={`g${bi}`} className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+                    {b.items.map((it) => (
+                      <VideoCard key={it.key} item={it} href={hrefFor(it)} onPick={onPick} active={current?.key === it.key} />
+                    ))}
+                  </div>
+                ) : (
+                  <ShelfBlock key={b.shelf.slug} shelf={b.shelf} hrefFor={hrefFor} onPick={onPick} activeKey={current?.key ?? null} />
+                ),
+              )}
+            </div>
+            <AdSlot slot="list" className="mt-8" />
+            <div className="mt-10">{list && <Pagination page={list.page} pages={list.pages} basePath="/otaku-tv" query={{ ...(tab !== "materias" ? { tab } : {}), ...(q ? { q } : {}) }} />}</div>
           </div>
-          <div className="mt-6 flex flex-col gap-8">
-            {blocks.map((b, bi) =>
-              b.kind === "grid" ? (
-                <div key={`g${bi}`} className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
-                  {b.items.map((it) => (
-                    <VideoCard key={it.key} item={it} href={hrefFor(it)} onPick={onPick} active={current?.key === it.key} />
-                  ))}
-                </div>
-              ) : (
-                <ShelfBlock key={b.shelf.slug} shelf={b.shelf} hrefFor={hrefFor} onPick={onPick} activeKey={current?.key ?? null} />
-              ),
-            )}
-          </div>
-          <AdSlot slot="list" className="mt-8" />
-          <div className="mt-10">{list && <Pagination page={list.page} pages={list.pages} basePath="/otaku-tv" query={{ ...(tab !== "materias" ? { tab } : {}), ...(q ? { q } : {}) }} />}</div>
-        </div>
-      )}
+        )}
+      </div>
     </>
   );
 }
 
 function ShelfBlock({ shelf, hrefFor, onPick, activeKey }: { shelf: { slug: string; name: string; items: TvItem[] }; hrefFor: (i: TvItem) => string; onPick: (i: TvItem) => void; activeKey: string | null }) {
   const copy = shelfCopy(shelf.slug, shelf.name);
-  return <Shelf id={`fileira-${shelf.slug}`} icon={copy.icon} title={copy.title} tagline={copy.tagline} moreHref={`/categoria/${shelf.slug}`} moreLabel={`Mais de ${shelf.name}`} items={shelf.items} hrefFor={hrefFor} onPick={onPick} activeKey={activeKey} />;
+  return <Shelf id={`fileira-${shelf.slug}`} title={copy.title} tagline={copy.tagline} moreHref={`/categoria/${shelf.slug}`} moreLabel={`Mais de ${shelf.name}`} items={shelf.items} hrefFor={hrefFor} onPick={onPick} activeKey={activeKey} />;
 }
 
 function MusicPage() {
@@ -231,21 +252,21 @@ function MusicPage() {
 
   return (
     <>
-      <Stage>
-        <StageHead search={<SearchInput value={t.q} onChange={t.setQ} placeholder="Buscar músicas de um anime" />} />
-        <Tabs tabs={TABS} current="musicas" extra={<TypeSwitch value={t.type} onChange={t.setType} />} />
+      <Cabecalho busca={<SearchInput value={t.q} onChange={t.setQ} placeholder="Buscar músicas de um anime" />} />
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-6`}>
+        <AbasTv atual="musicas" extra={<TypeSwitch value={t.type} onChange={t.setType} />} />
         {t.state === "loading" ? (
           <PlayerSkeleton text={`Carregando as músicas de ${t.term.length >= 2 ? `“${t.term}”` : t.label}. Esse serviço é lento: pode levar uns segundos.`} />
         ) : t.state === "error" ? (
-          <div className="mt-5 rounded-2xl border border-white/15 bg-white/[.04] p-5">
+          <div className="rounded-2xl border border-line bg-surface p-5 shadow-card">
             <p className="font-semibold">Não consegui carregar as músicas agora.</p>
-            <p className="mt-1 text-[0.9rem] text-white/70">O serviço que guarda os vídeos (AnimeThemes) está fora do ar ou lento. Isso não afeta o resto do site.</p>
-            <button type="button" onClick={t.retry} className="mt-3 inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 font-semibold shadow-glow hover:opacity-90">
+            <p className="mt-1 text-[0.9rem] text-ink-soft">O serviço que guarda os vídeos (AnimeThemes) está fora do ar ou lento. Isso não afeta o resto do site.</p>
+            <button type="button" onClick={t.retry} className={`${BOTAO_MARCA} mt-3`}>
               Tentar de novo
             </button>
           </div>
         ) : current ? (
-          <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0">
               <Player item={current} playing={playId === current.key} onPlay={() => setPlayId(current.key)} />
               <Info item={current} shareUrl={null} />
@@ -260,34 +281,34 @@ function MusicPage() {
         ) : (
           <EmptyStage text={`Nenhuma música encontrada${t.term ? ` para “${t.term}”` : ""}.`} />
         )}
-      </Stage>
 
-      {all.length > 0 && (
-        <div className={PAGINA}>
-          <h2 id="lista" className="scroll-mt-24 font-display text-xl font-bold md:text-2xl">
-            {t.term.length >= 2 ? `Músicas de “${t.term}”` : `Aberturas e encerramentos de ${t.label}`}
-          </h2>
-          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-5">
-            {all.map((it) => (
-              <VideoCard key={it.key} item={it} href={null} onPick={onPick} active={current?.key === it.key} cover />
-            ))}
-          </div>
-          <AdSlot slot="list" className="mt-8" />
-          {t.hasMore && (
-            <div className="mt-10 text-center">
-              <button type="button" onClick={t.loadMore} className="rounded-full border border-line bg-surface px-6 py-3 font-semibold hover:bg-sunken">
-                Carregar mais
-              </button>
+        {all.length > 0 && (
+          <div className="mt-2">
+            <h2 id="lista" className="scroll-mt-24 font-display text-xl font-bold md:text-2xl">
+              {t.term.length >= 2 ? `Músicas de “${t.term}”` : `Aberturas e encerramentos de ${t.label}`}
+            </h2>
+            <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-5">
+              {all.map((it) => (
+                <VideoCard key={it.key} item={it} href={null} onPick={onPick} active={current?.key === it.key} cover />
+              ))}
             </div>
-          )}
-          <p className="mt-8 text-center text-[0.85rem] text-ink-soft">
-            Fonte:{" "}
-            <a href="https://animethemes.moe" target="_blank" rel="noreferrer" className="font-semibold text-link underline">
-              AnimeThemes.moe
-            </a>
-          </p>
-        </div>
-      )}
+            <AdSlot slot="list" className="mt-8" />
+            {t.hasMore && (
+              <div className="mt-10 text-center">
+                <button type="button" onClick={t.loadMore} className="rounded-full border border-line bg-surface px-6 py-3 font-semibold hover:bg-sunken">
+                  Carregar mais
+                </button>
+              </div>
+            )}
+            <p className="mt-8 text-center text-[0.85rem] text-ink-soft">
+              Fonte:{" "}
+              <a href="https://animethemes.moe" target="_blank" rel="noreferrer" className="font-semibold text-link underline">
+                AnimeThemes.moe
+              </a>
+            </p>
+          </div>
+        )}
+      </div>
     </>
   );
 }

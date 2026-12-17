@@ -1,14 +1,13 @@
-// Peças da Otaku TV (docs/plano-otaku-tv.md): palco escuro com player e fila "A seguir", cartões, fileiras e o hook das
-// aberturas e encerramentos (AnimeThemes, carregado no navegador). Nada daqui usa cookie nem conta.
+// Peças da Otaku TV (docs/plano-otaku-tv.md): player e fila "A seguir", cartões, fileiras e o hook das aberturas e
+// encerramentos (AnimeThemes, carregado no navegador). No padrão das outras páginas: fundo claro, sem ícones decorativos.
+// Nada daqui usa cookie nem conta.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Form, Link } from "react-router";
-import { AudioLines, Check, ChevronLeft, ChevronRight, ExternalLink, Eye, Gamepad2, Link2, MessageCircle, MonitorPlay, Play, Popcorn, Search, Smartphone, Ticket, Tv, X, type LucideIcon } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ExternalLink, Link2, MessageCircle, Play, Search, Tv, X } from "lucide-react";
 import { currentSeason, SEASON_PT } from "~/lib/anime";
 import { formatDate } from "~/lib/format";
 import { fetchSeasonThemes, searchThemes, type ThemeItem } from "~/lib/themes";
-import type { ShelfIcon } from "~/lib/tv";
 import type { TvVideo } from "~/server/tv/tv.server";
-import { CONTEINER } from "~/lib/layout";
 
 export const ytThumb = (id: string, size: "mq" | "hq" = "hq") => `https://i.ytimg.com/vi/${id}/${size}default.jpg`;
 
@@ -58,36 +57,9 @@ export const fromTheme = (t: ThemeItem): TvItem => ({
 const thumbOf = (item: TvItem, size: "mq" | "hq") => (item.kind === "youtube" ? ytThumb(item.src, size) : item.thumb);
 const metaOf = (item: TvItem) => (item.date ? `${item.badge} · ${formatDate(item.date)}` : item.subtitle);
 
-/* ---------- palco ---------- */
+/* ---------- busca ---------- */
 
-/** O palco escuro do topo (modo cinema): cabeçalho, abas, player e fila. */
-export function Stage({ children }: { children: ReactNode }) {
-  return (
-    <section aria-labelledby="otaku-tv-titulo" className="relative mx-3 mt-4 overflow-hidden rounded-3xl border border-line bg-night text-night-ink shadow-card sm:mx-4 lg:mx-10 lg:mt-6">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(620px_320px_at_85%_0%,rgba(194,53,43,.38),rgba(13,13,13,0)_70%)]" />
-      <div className={`${CONTEINER} relative pt-5 pb-7 lg:pt-7 lg:pb-10`}>{children}</div>
-    </section>
-  );
-}
-
-/** Rótulo, título e o campo de busca (à direita em telas largas). */
-export function StageHead({ search }: { search: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.22em] text-glow uppercase">
-          <MonitorPlay className="size-3.5" aria-hidden /> Otaku TV
-        </p>
-        <h1 id="otaku-tv-titulo" className="mt-1 font-display text-2xl leading-tight font-bold md:text-3xl">
-          Vídeos de <span className="text-gradient-brand">anime</span>
-        </h1>
-      </div>
-      {search}
-    </div>
-  );
-}
-
-const searchBox = "h-11 w-full rounded-full border border-white/10 bg-white/10 pr-10 pl-10 text-white placeholder:text-white/50 focus:bg-white/15 focus:outline-none";
+const searchBox = "h-11 w-full rounded-full border border-line bg-surface pr-10 pl-10 text-[0.92rem] placeholder:text-ink-soft focus:border-brand/50 focus:outline-none";
 
 /** Busca por formulário (aba das matérias e dos trailers): recarrega a lista com `?q=`. */
 export function SearchForm({ tab, q, placeholder }: { tab: string; q: string; placeholder: string }) {
@@ -97,11 +69,11 @@ export function SearchForm({ tab, q, placeholder }: { tab: string; q: string; pl
       {tab !== "materias" && <input type="hidden" name="tab" value={tab} />}
       <label>
         <span className="sr-only">{placeholder}</span>
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/60" aria-hidden />
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
         <input type="search" name="q" defaultValue={q} placeholder={placeholder} className={searchBox} />
       </label>
       {q && (
-        <Link to={clear} aria-label="Limpar busca" className="absolute top-1/2 right-1.5 grid size-10 -translate-y-1/2 place-items-center rounded-full text-white/70 hover:bg-white/10">
+        <Link to={clear} aria-label="Limpar busca" className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:bg-sunken">
           <X className="size-4" aria-hidden />
         </Link>
       )}
@@ -115,32 +87,10 @@ export function SearchInput({ value, onChange, placeholder }: { value: string; o
     <form role="search" onSubmit={(e) => e.preventDefault()} className="relative w-full sm:w-80">
       <label>
         <span className="sr-only">{placeholder}</span>
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/60" aria-hidden />
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
         <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={searchBox} />
       </label>
     </form>
-  );
-}
-
-/** As 3 abas em pílula; rolam para o lado no celular. `extra` entra ao lado (o seletor das músicas). */
-export function Tabs({ tabs, current, extra }: { tabs: { value: string; label: string; href: string; icon: LucideIcon }[]; current: string; extra?: ReactNode }) {
-  return (
-    <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <nav aria-label="Seções da Otaku TV" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
-        {tabs.map(({ value, label, href, icon: Icon }) => (
-          <Link
-            key={value}
-            to={href}
-            aria-current={value === current ? "page" : undefined}
-            className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[0.88rem] font-semibold ${value === current ? "bg-white text-night" : "bg-white/12 text-white hover:bg-white/20"}`}
-          >
-            <Icon className="size-4" aria-hidden />
-            {label}
-          </Link>
-        ))}
-      </nav>
-      {extra}
-    </div>
   );
 }
 
@@ -149,7 +99,7 @@ export function Tabs({ tabs, current, extra }: { tabs: { value: string; label: s
 /** Player 16:9. O iframe do YouTube (sem cookies) e o <video> só existem depois do clique: a página abre leve. */
 export function Player({ item, playing, onPlay }: { item: TvItem; playing: boolean; onPlay: () => void }) {
   return (
-    <div id="player" className="relative -mx-4 aspect-video scroll-mt-[84px] overflow-hidden bg-black sm:mx-0 sm:rounded-2xl sm:shadow-[0_30px_60px_rgba(0,0,0,.45)] sm:ring-1 sm:ring-white/10">
+    <div id="player" className="relative -mx-4 aspect-video scroll-mt-[84px] overflow-hidden bg-black sm:mx-0 sm:rounded-2xl sm:shadow-card">
       {playing && item.kind === "youtube" ? (
         <iframe
           key={item.key}
@@ -187,10 +137,9 @@ export function Player({ item, playing, onPlay }: { item: TvItem; playing: boole
 /** Página do player sem vídeo (lista vazia, busca sem resultado): o lugar do player com uma frase e uma ação. */
 export function EmptyStage({ text, action }: { text: string; action?: ReactNode }) {
   return (
-    <div className="mt-5 grid aspect-video place-items-center rounded-2xl border border-dashed border-white/15 bg-white/[.03] p-6 text-center">
+    <div className="grid aspect-video place-items-center rounded-2xl border border-dashed border-line bg-surface p-6 text-center">
       <div>
-        <MonitorPlay className="mx-auto size-10 text-white/40" aria-hidden />
-        <p className="mt-3 font-semibold">{text}</p>
+        <p className="font-semibold">{text}</p>
         {action && <div className="mt-4">{action}</div>}
       </div>
     </div>
@@ -200,19 +149,19 @@ export function EmptyStage({ text, action }: { text: string; action?: ReactNode 
 /** Esqueleto da aba das músicas, enquanto o AnimeThemes responde. */
 export function PlayerSkeleton({ text }: { text: string }) {
   return (
-    <div className="mt-5">
-      <div className="aspect-video rounded-2xl bg-white/5 motion-safe:animate-pulse" />
+    <div>
+      <div className="aspect-video rounded-2xl bg-sunken motion-safe:animate-pulse" />
       <div className="mt-4 space-y-2">
         {[48, 70, 30].map((w) => (
-          <div key={w} className="h-3 rounded bg-white/10 motion-safe:animate-pulse" style={{ width: `${w}%` }} />
+          <div key={w} className="h-3 rounded bg-sunken motion-safe:animate-pulse" style={{ width: `${w}%` }} />
         ))}
       </div>
-      <p className="mt-4 text-[0.9rem] text-white/60">{text}</p>
+      <p className="mt-4 text-[0.9rem] text-ink-soft">{text}</p>
     </div>
   );
 }
 
-const btnSecondary = "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-white/10 px-3 font-semibold text-white hover:bg-white/[.18]";
+const btnSecondary = "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-3 text-[0.9rem] font-semibold hover:bg-sunken";
 
 /** Título, resumo e botões do vídeo. `shareUrl`: o endereço para copiar/compartilhar (sem ele, esses dois botões somem). */
 export function Info({ item, shareUrl }: { item: TvItem; shareUrl: string | null }) {
@@ -228,16 +177,15 @@ export function Info({ item, shareUrl }: { item: TvItem; shareUrl: string | null
       /* sem permissão da área de transferência: o botão do WhatsApp continua */
     }
   };
-  const primary = item.postUrl ? { to: item.postUrl, label: "Ler a matéria", icon: Tv } : item.animeUrl ? { to: item.animeUrl, label: "Ver o anime", icon: Tv } : null;
+  const primary = item.postUrl ? { to: item.postUrl, label: "Ler a matéria" } : item.animeUrl ? { to: item.animeUrl, label: "Ver o anime" } : null;
   return (
     <div className="mt-4">
-      <p className="text-[0.8rem] font-bold tracking-[0.08em] text-glow uppercase">{metaOf(item)}</p>
+      <p className="text-[0.78rem] font-bold tracking-[0.08em] text-brand uppercase dark:text-glow">{metaOf(item)}</p>
       <h2 className="mt-1.5 line-clamp-3 font-display text-xl leading-tight font-bold sm:text-2xl">{item.title}</h2>
-      {item.excerpt && <p className="mt-2 line-clamp-2 max-w-[70ch] text-white/70">{item.excerpt}</p>}
+      {item.excerpt && <p className="mt-2 line-clamp-2 max-w-[70ch] text-ink-soft">{item.excerpt}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         {primary && (
-          <Link to={primary.to} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-brand px-5 font-semibold shadow-glow hover:opacity-90 sm:w-auto">
-            <primary.icon className="size-4" aria-hidden />
+          <Link to={primary.to} className="inline-flex h-11 w-full items-center justify-center rounded-full bg-gradient-brand px-5 font-semibold text-white shadow-glow hover:opacity-90 sm:w-auto">
             {primary.label}
           </Link>
         )}
@@ -278,16 +226,16 @@ export function Info({ item, shareUrl }: { item: TvItem; shareUrl: string | null
 function QueueItem({ item, href, onPick }: { item: TvItem; href: string | null; onPick: (i: TvItem) => void }) {
   const inner = (
     <>
-      <span className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-lg bg-white/5 sm:w-[148px]">
+      <span className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-lg bg-sunken sm:w-[148px]">
         {thumbOf(item, "mq") && <img src={thumbOf(item, "mq")} alt="" loading="lazy" width={320} height={180} className={`size-full ${item.kind === "file" ? "object-contain" : "object-cover"}`} />}
       </span>
       <span className="min-w-0">
-        <span className="line-clamp-2 block text-[0.88rem] leading-snug font-semibold group-hover:text-glow">{item.title}</span>
-        <span className="mt-0.5 block text-[0.75rem] text-white/55">{metaOf(item)}</span>
+        <span className="line-clamp-2 block text-[0.88rem] leading-snug font-semibold group-hover:text-brand dark:group-hover:text-glow">{item.title}</span>
+        <span className="mt-0.5 block text-[0.75rem] text-ink-soft">{metaOf(item)}</span>
       </span>
     </>
   );
-  const cls = "group flex w-full gap-3 rounded-xl p-2 text-left hover:bg-white/8";
+  const cls = "group flex w-full gap-3 rounded-xl p-2 text-left hover:bg-sunken";
   return href ? (
     <Link to={href} preventScrollReset onClick={() => onPick(item)} className={cls}>
       {inner}
@@ -304,9 +252,9 @@ export function UpNext({ items, variant, hrefFor, onPick }: { items: TvItem[]; v
   if (items.length === 0) return null;
   const head = (
     <div className="flex items-baseline justify-between">
-      <h2 className="text-[0.78rem] font-bold tracking-[0.14em] text-white/60 uppercase">A seguir</h2>
+      <h2 className="font-display text-lg font-bold">A seguir</h2>
       {variant === "below" && (
-        <a href="#lista" className="text-[0.85rem] font-bold text-glow hover:underline">
+        <a href="#lista" className="text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
           Ver todos
         </a>
       )}
@@ -323,7 +271,7 @@ export function UpNext({ items, variant, hrefFor, onPick }: { items: TvItem[]; v
             </li>
           ))}
         </ol>
-        <div aria-hidden className="pointer-events-none -mt-8 h-8 bg-gradient-to-t from-night" />
+        <div aria-hidden className="pointer-events-none -mt-8 h-8 bg-gradient-to-t from-paper" />
       </div>
     );
   return (
@@ -340,7 +288,7 @@ export function UpNext({ items, variant, hrefFor, onPick }: { items: TvItem[]; v
   );
 }
 
-/* ---------- grade e fileiras (área clara) ---------- */
+/* ---------- grade e fileiras ---------- */
 
 /** Cartão de vídeo. `cover`: capa em pé (aberturas e encerramentos). `active`: é o que está no player. */
 export function VideoCard({ item, href, onPick, active, cover, compact }: { item: TvItem; href: string | null; onPick: (i: TvItem) => void; active: boolean; cover?: boolean; compact?: boolean }) {
@@ -360,8 +308,7 @@ export function VideoCard({ item, href, onPick, active, cover, compact }: { item
             className="size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-[1.03]"
           />
         )}
-        <span className={`absolute top-2 left-2 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[0.7rem] font-bold ${active ? "bg-brand text-brand-ink" : "bg-night/80 text-white"}`}>
-          {active && <AudioLines className="size-3" aria-hidden />}
+        <span className={`absolute top-2 left-2 rounded-md px-2 py-0.5 text-[0.7rem] font-bold ${active ? "bg-brand text-brand-ink" : "bg-night/80 text-white"}`}>
           {active ? "No player" : item.badge}
         </span>
         <span className="absolute inset-0 grid place-items-center bg-black/0 group-hover:bg-black/25">
@@ -386,12 +333,9 @@ export function VideoCard({ item, href, onPick, active, cover, compact }: { item
   );
 }
 
-const SHELF_ICONS: Record<ShelfIcon, LucideIcon> = { games: Gamepad2, filmes: Popcorn, eventos: Ticket, apps: Smartphone, outros: Eye };
-
 /** Fileira "Veja também": vídeos de outras categorias, numa faixa que rola para o lado. */
 export function Shelf({
   id,
-  icon,
   title,
   tagline,
   moreHref,
@@ -402,7 +346,6 @@ export function Shelf({
   activeKey,
 }: {
   id: string;
-  icon: ShelfIcon;
   title: string;
   tagline: string;
   moreHref: string;
@@ -413,7 +356,6 @@ export function Shelf({
   activeKey: string | null;
 }) {
   const strip = useRef<HTMLDivElement>(null);
-  const Icon = SHELF_ICONS[icon];
   const scroll = (dir: 1 | -1) => {
     const el = strip.current;
     if (!el) return;
@@ -424,20 +366,15 @@ export function Shelf({
   return (
     <section aria-labelledby={id} className="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand dark:text-glow">
-            <Icon className="size-[18px]" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <h3 id={id} className="font-display text-lg font-bold">
-              {title}
-            </h3>
-            <p className="text-[0.85rem] text-ink-soft">{tagline}</p>
-          </div>
+        <div className="min-w-0">
+          <h3 id={id} className="font-display text-lg font-bold">
+            {title}
+          </h3>
+          <p className="text-[0.85rem] text-ink-soft">{tagline}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Link to={moreHref} className="text-[0.85rem] font-bold text-link hover:underline">
-            {moreLabel} →
+          <Link to={moreHref} className="text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
+            {moreLabel}
           </Link>
           <button type="button" onClick={() => scroll(-1)} className={arrow} aria-label="Anterior">
             <ChevronLeft className="size-4" aria-hidden />
@@ -513,17 +450,17 @@ export function useThemes() {
   };
 }
 
-/** Seletor Tudo / Aberturas / Encerramentos, no palco escuro. */
+/** Seletor Tudo / Aberturas / Encerramentos, no mesmo estilo das abas em pílula. */
 export function TypeSwitch({ value, onChange }: { value: "ALL" | "OP" | "ED"; onChange: (v: "ALL" | "OP" | "ED") => void }) {
   return (
-    <div role="group" aria-label="Tipo de música" className="inline-flex self-start rounded-full bg-white/10 p-1">
+    <div role="group" aria-label="Tipo de música" className="inline-flex self-start rounded-full border border-line bg-surface p-1">
       {(["ALL", "OP", "ED"] as const).map((t) => (
         <button
           key={t}
           type="button"
           aria-pressed={value === t}
           onClick={() => onChange(t)}
-          className={`h-9 rounded-full px-3.5 text-[0.85rem] font-semibold ${value === t ? "bg-gradient-brand shadow-glow" : "text-white/70 hover:text-white"}`}
+          className={`min-h-10 rounded-full px-4 text-sm font-semibold ${value === t ? "bg-gradient-brand text-white shadow-glow" : "text-ink-soft hover:text-ink"}`}
         >
           {t === "ALL" ? "Tudo" : t === "OP" ? "Aberturas" : "Encerramentos"}
         </button>
