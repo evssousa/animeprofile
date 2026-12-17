@@ -1,6 +1,7 @@
 // Cartão "Hoje" do check-in: um foco só (prêmio + botão), com os estados de primeira vez, sequência guardada,
 // disponível, em risco, resgatado agora, já resgatado e sem sessão (docs/plano-checkin-v2.md). Só texto e os
 // componentes do site (sem ícones decorativos, sem ilustrações).
+import { BotoesConta } from "~/components/conta/BotoesConta";
 import type { ReactNode } from "react";
 import { Link, type useFetcher } from "react-router";
 import { BOTAO_MARCA, BOTAO_SECUNDARIO, BotaoMarca, CARTAO, Pilula } from "~/components/base";
@@ -247,9 +248,9 @@ function SemSessao({ previa }: { previa: PreviaCheckin | null }) {
         +{nf.format(d1)} AP Coins no dia 1, até +{nf.format(d30)} no dia 30, e um baú surpresa todo dia.
       </p>
       {loginAberto ? (
-        <Link to="/login?redirect=/check-in" className={`${BOTAO_MARCA} mt-5 h-12 w-full text-base sm:max-w-sm`}>
-          Entrar
-        </Link>
+        <div className="mt-5">
+          <BotoesConta redirect="/check-in" className={`${BOTAO_MARCA} h-12 w-full text-base sm:w-auto sm:min-w-64`} />
+        </div>
       ) : (
         <p className="mt-5 text-sm font-semibold">As contas abrem em breve.</p>
       )}

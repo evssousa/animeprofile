@@ -1,6 +1,7 @@
 // Tela das missões (docs/plano-missoes.md), no formato da "Central de missões" do site antigo: título, números, faixa "Dia completo",
 // abas com "Resgatar todas", blocos por período em grade e uma lateral com o seu dia e "Como funciona". Tudo é decidido no servidor;
 // o navegador manda só a intenção (resgatar uma, resgatar todas, resgatar o bônus) e a página se atualiza com os dados novos do loader.
+import { BotoesConta } from "~/components/conta/BotoesConta";
 import { useEffect, useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
 import { Award, Clock, Gift, Info } from "lucide-react";
@@ -141,9 +142,9 @@ export function MissoesTela({ estado, previa }: { estado: EstadoMissoes | null; 
           <h2 className="font-display text-xl font-bold">Entre para fazer missões</h2>
           <p className="mt-2 max-w-[52ch] text-ink-soft">Ganhe AP Coins e XP lendo, jogando quizzes e completando o perfil.</p>
           {loginAberto && (
-            <Link to="/login?redirect=/missoes" className={`${BOTAO_MARCA} mt-5`}>
-              Entrar
-            </Link>
+            <div className="mt-5">
+              <BotoesConta redirect="/missoes" className={BOTAO_MARCA} />
+            </div>
           )}
         </CartaoDestaque>
       )}

@@ -1,4 +1,5 @@
 // Notificações (/notificacoes): todos os avisos da conta, agrupados por dia, com "Carregar mais" e "Marcar todas como lidas".
+import { BotoesConta } from "~/components/conta/BotoesConta";
 import { useState } from "react";
 import { Link, useRevalidator } from "react-router";
 import { Smartphone } from "lucide-react";
@@ -38,9 +39,9 @@ export default function Notificacoes({ loaderData }: Route.ComponentProps) {
         <div className={`${PAGINA_SEM_TOPO} text-center`}>
           <p className="font-bold">Entre para ver suas notificações</p>
           {loginAberto && (
-            <Link to="/login?redirect=/notificacoes" className="mt-4 inline-flex h-12 items-center rounded-full bg-brand px-8 font-bold text-brand-ink">
-              Entrar
-            </Link>
+            <div className="mt-4 flex justify-center">
+              <BotoesConta redirect="/notificacoes" className="inline-flex h-12 items-center rounded-full bg-brand px-8 font-bold text-brand-ink" />
+            </div>
           )}
         </div>
       </div>

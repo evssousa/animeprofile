@@ -88,7 +88,7 @@ describe("MissoesTela (HTML do servidor)", () => {
   it("sem sessão: convite para entrar, missões em andamento e sem botão de ação", async () => {
     const html = await render(<MissoesTela estado={null} previa={estado({ diarias: [m({})], prontas: 0, antigoResgatadas: 0 })} />);
     expect(html).toContain("Entre para fazer missões");
-    expect(html).toContain("/login?redirect=/missoes");
+    expect(html).toContain("/login?redirect=%2Fmissoes");
     expect(html).toContain("Faça o check-in do dia");
     expect(html).not.toContain("Resgatar recompensa");
     expect(html).not.toContain("Ir para missão");

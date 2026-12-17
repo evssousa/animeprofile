@@ -1,5 +1,6 @@
 // Página inicial, na divisão de seções do site atual (docs/design.md). As seções que dependem de dados
 // ainda não migrados (ranking do mês, Otaku TV, quiz, blog, comentários e feed) entram quando cada área for construída.
+import { useSistemas } from "~/components/layout/UserMenu";
 import { AdSlot } from "~/components/ads/AdSlot";
 import { Link } from "react-router";
 import { Award, Flame, MessagesSquare, Play, Sofa, Sparkles, Trophy } from "lucide-react";
@@ -76,6 +77,7 @@ export function meta() {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { featured, news, articles, topArticles, topAll, tags, airing, season, tv, quizzes, blog, teaser, podio, quizAberto } = loaderData;
+  const cadastroAberto = useSistemas()("cadastro").visivel;
   const [leadArticle, ...moreArticles] = articles;
   return (
     <>
@@ -254,12 +256,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <span aria-hidden className="pointer-events-none absolute inset-0 opacity-20 [background-image:radial-gradient(circle,#fff_1px,transparent_1px)] [background-size:22px_22px]" />
           <p className="relative text-[11px] font-bold tracking-[0.22em] text-white/80 uppercase">Faça parte da comunidade</p>
           <h2 className="relative max-w-[24ch] font-display text-3xl leading-tight font-bold md:text-4xl">Notícias, artigos e uma comunidade otaku gamificada esperando por você</h2>
-          <p className="relative max-w-[56ch] text-white/85">As contas voltam em breve, com AP Coins, figurinhas e ranking. Enquanto isso, leia, jogue um quiz e conheça os álbuns.</p>
+          <p className="relative max-w-[56ch] text-white/85">
+            {cadastroAberto ? "Crie sua conta grátis: AP Coins todo dia, figurinhas, missões e o seu Quarto Otaku." : "Entre na sua conta para juntar AP Coins e figurinhas, ou jogue um quiz e conheça os álbuns."}
+          </p>
           <div className="relative mt-2 flex flex-wrap justify-center gap-3">
-            <Link to="/site-novo" className="inline-flex min-h-11 items-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#a8362d]">
-              Contas em breve
+            {cadastroAberto && (
+              <Link to="/cadastro" className="inline-flex min-h-11 items-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#a8362d]">
+                Criar conta grátis
+              </Link>
+            )}
+            <Link to="/login" className={`inline-flex min-h-11 items-center rounded-full px-6 py-3 text-sm font-semibold ${cadastroAberto ? "bg-white/15 hover:bg-white/25" : "bg-white text-[#a8362d]"}`}>
+              Entrar
             </Link>
-            {quizAberto && (
+            {!cadastroAberto && quizAberto && (
               <Link to="/quiz" className="inline-flex min-h-11 items-center rounded-full bg-white/15 px-6 py-3 text-sm font-semibold hover:bg-white/25">
                 Jogar um quiz
               </Link>

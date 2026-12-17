@@ -1,5 +1,6 @@
 // Hub do Quarto Otaku (/quarto, docs/plano-quarto-otaku-social.md): o meu quarto em destaque, números, interações recebidas
 // (ver e retribuir), laços (nível e sequência), visibilidade e quartos em alta. Sem conta: o convite e a vitrine.
+import { BotoesConta } from "~/components/conta/BotoesConta";
 import { useEffect, useRef, useState } from "react";
 import { Link, useFetcher, useRevalidator } from "react-router";
 import { useSistemas } from "~/components/layout/UserMenu";
@@ -470,9 +471,7 @@ export function HubVisitante({ emAlta, loginAberto }: { emAlta: Cartao[]; loginA
           <p className="mt-2 max-w-[56ch] text-ink-soft">Decore com móveis e itens de anime, vista o seu boneco e interaja com a comunidade direto no perfil de cada um.</p>
         </div>
         {loginAberto && (
-          <Link to="/login?redirect=/quarto" className={BOTAO_MARCA}>
-            Entrar e começar
-          </Link>
+          <BotoesConta redirect="/quarto" className={BOTAO_MARCA} criar="Criar conta e começar" entrar="Entrar e começar" />
         )}
       </section>
       <EmAlta quartos={emAlta} />

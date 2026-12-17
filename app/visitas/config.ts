@@ -3,7 +3,7 @@
 import type { TipoPagina } from "./core/caminho";
 
 /** Primeiros trechos dos endereços que dependem de conta (login, perfil, feed...) e hoje mostram "volta em breve". */
-const CONTAS = "login|cadastro|esqueci-senha|redefinir-senha|configuracoes|perfil|notificacoes|salvos|u|check-in|missoes|conquistas|ranking|loja|premium|rubi|pagamentos|convidar|indicacoes|convite|w|feed|mensagens|explorar|quarto";
+const CONTAS = "login|esqueci-senha|redefinir-senha|configuracoes|perfil|notificacoes|salvos|u|check-in|missoes|conquistas|ranking|loja|premium|rubi|pagamentos|convidar|indicacoes|feed|mensagens|explorar|quarto";
 
 export const VISITAS = {
   site: "Anime Profile",
@@ -24,7 +24,8 @@ export const VISITAS = {
     { tipo: "quiz", rotulo: "Quiz", re: /^\/quiz\/[^/]+$/ },
     { tipo: "figurinhas", rotulo: "Figurinhas", re: /^\/figurinhas\/[^/]+$/ },
     { tipo: "otaku-tv", rotulo: "Otaku TV", re: /^\/otaku-tv$/ },
-    { tipo: "contas", rotulo: "Volta em breve", re: new RegExp(`^/(${CONTAS})(/|$)`) },
+    { tipo: "conta", rotulo: "Conta", re: /^\/(login|confirmar-conta|boas-vindas|esqueci-senha|redefinir-senha)$/ },
+    { tipo: "contas", rotulo: "Páginas da conta", re: new RegExp(`^/(${CONTAS})(/|$)`) },
     { tipo: "lista", rotulo: "Lista", re: /^\/(noticias|artigos|categoria\/[^/]+|tag\/[^/]+|autores\/[^/]+|animes|animes\/calendario|quiz|blog|figurinhas|busca)$/ },
   ] as TipoPagina[],
   /** Abas do "Páginas mais vistas". `tipos: null` = todos. */
@@ -34,7 +35,7 @@ export const VISITAS = {
     { id: "animes", rotulo: "Animes", tipos: ["anime", "personagem"] },
     { id: "quiz", rotulo: "Quiz", tipos: ["quiz"] },
     { id: "blog", rotulo: "Blog", tipos: ["blog"] },
-    { id: "outras", rotulo: "Outras", tipos: ["inicio", "lista", "otaku-tv", "figurinhas", "contas", "outra"] },
+    { id: "outras", rotulo: "Outras", tipos: ["inicio", "lista", "otaku-tv", "figurinhas", "conta", "contas", "outra"] },
   ] as { id: string; rotulo: string; tipos: string[] | null }[],
   /** Contadores por matéria: o endereço bate com `re` e o `sql` soma as visitas (primeiro parâmetro = quantidade). */
   contadores: [
@@ -57,6 +58,7 @@ export const VISITAS = {
     "/figurinhas": "Figurinhas",
     "/otaku-tv": "Otaku TV",
     "/busca": "Busca",
+    "/cadastro": "Criar conta",
     "/sobre": "Sobre",
     "/contato": "Contato",
     "/anuncie": "Anuncie",

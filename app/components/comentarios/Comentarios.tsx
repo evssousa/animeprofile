@@ -1,6 +1,7 @@
 // Seção de comentários da matéria. O HTML do servidor é igual para todos (a matéria fica em cache): lista estática e, se o sistema
 // "Comentários" está aberto a todos, a faixa "Entre para comentar". Para quem está logado, o navegador troca pela lista fresca e mostra o campo
 // de comentar, curtir, responder, editar e apagar. Desligado (padrão): "fechados por enquanto" e só leitura; o admin vê a prévia.
+import { BotoesConta } from "~/components/conta/BotoesConta";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Info, MessageCircle } from "lucide-react";
@@ -110,9 +111,7 @@ export function Comentarios({ lista, postId, url, pago = false }: { lista: Lista
         titulo="Entre para comentar"
         texto="Use sua conta do Anime Profile para participar da conversa."
         acao={
-          <Link to={`/login?redirect=${encodeURIComponent(url)}`} className={`${BOTAO_PRINCIPAL} w-full sm:w-auto`}>
-            Entrar
-          </Link>
+          <BotoesConta redirect={url} className={`${BOTAO_PRINCIPAL} w-full sm:w-auto`} />
         }
       />
     );

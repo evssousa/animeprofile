@@ -56,7 +56,8 @@ describe("endereço da página", () => {
     expect(t("/quiz/qual-personagem")).toBe("quiz");
     expect(t("/figurinhas/one-piece")).toBe("figurinhas");
     expect(t("/otaku-tv")).toBe("otaku-tv");
-    expect(t("/login")).toBe("contas");
+    expect(t("/login")).toBe("conta");
+    expect(t("/cadastro")).toBe("conta");
     expect(t("/convite/abc")).toBe("contas");
     expect(t("/noticias")).toBe("lista");
     expect(t("/categoria/games")).toBe("lista");

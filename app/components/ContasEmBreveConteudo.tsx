@@ -35,7 +35,7 @@ export function ContasEmBreveConteudo({ label, invite = false, recurso = false }
       />
       <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-12`}>
         {recurso && <p className="-mb-6 text-[0.85rem] text-ink-soft">Tinha conta no site antigo? O que você tinha em 15/11 está guardado.</p>}
-        {invite && <Notice tone="ok">O seu convite continua valendo: guarde este link e abra de novo quando as contas voltarem.</Notice>}
+        {invite && <Notice tone="ok">Convites de grupo voltam junto com as Mensagens.</Notice>}
 
         <section aria-labelledby="guardado">
           <h2 id="guardado" className="text-[1.5rem] font-extrabold tracking-[-0.02em]">

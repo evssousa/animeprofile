@@ -1,4 +1,5 @@
 // Um álbum de figurinhas (/figurinhas/:slug). Filtros por raridade e ordem no navegador.
+import { BotoesConta } from "~/components/conta/BotoesConta";
 import { AdSlot } from "~/components/ads/AdSlot";
 import { useMemo, useState } from "react";
 import { data, Link } from "react-router";
@@ -131,11 +132,13 @@ export default function Album({ loaderData }: Route.ComponentProps) {
               <Gift className="size-6 shrink-0 text-brand dark:text-glow" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="font-display font-bold">Comece a sua coleção</p>
-                <p className="text-xs text-ink-soft">Entre na sua conta: o primeiro pacote de 10 figurinhas é por nossa conta. As que você ainda não tem aparecem em silhueta.</p>
+                <p className="text-xs text-ink-soft">Com uma conta, o primeiro pacote de 10 figurinhas é por nossa conta. As que você ainda não tem aparecem em silhueta.</p>
               </div>
-              <Link to="/login" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-gradient-brand px-4 py-2 text-xs font-bold shadow-glow">
-                <Sparkles className="size-3.5" aria-hidden /> Entrar e sortear grátis
-              </Link>
+              <BotoesConta
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-gradient-brand px-4 py-2 text-xs font-bold shadow-glow"
+                criar={<><Sparkles className="size-3.5" aria-hidden /> Criar conta e sortear grátis</>}
+                entrar={<><Sparkles className="size-3.5" aria-hidden /> Entrar e sortear grátis</>}
+              />
             </div>
           )}
 

@@ -17,7 +17,7 @@ const TEXT_PAGES = [
 
 // Endereços que dependem de conta (login, perfil, economia, feed...): mostram "volta em breve" (200, noindex) até as
 // contas voltarem. Cada um sai desta lista quando a página for construída.
-const ACCOUNT_PENDING = ["convite/:code", "w/:code"];
+const ACCOUNT_PENDING = ["convite/:code"];
 
 // Recursos que ainda estão sendo refeitos (loja, missões, feed...): mostram "volta em breve" de recurso (200, noindex).
 const FEATURE_SOON = [
@@ -87,6 +87,7 @@ export default [
   route("configuracoes/dados", "routes/configuracoes-dados.ts"),
   route("esqueci-senha", "routes/esqueci-senha.tsx"),
   route("cadastro", "routes/cadastro.tsx"),
+  route("w/:code", "routes/w.ts"),
   route("confirmar-conta", "routes/confirmar-conta.tsx"),
   route("boas-vindas", "routes/boas-vindas.tsx"),
   route("api/cadastro/usuario", "routes/api.cadastro-usuario.ts"),

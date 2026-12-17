@@ -1,4 +1,6 @@
 // Catálogo de figurinhas (/figurinhas): álbuns e raridades. Só ver; abrir pacotes chega com as contas.
+import { BotoesConta } from "~/components/conta/BotoesConta";
+import { useSistemas } from "~/components/layout/UserMenu";
 import { AdSlot } from "~/components/ads/AdSlot";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -249,9 +251,7 @@ function PainelColecao({ albums, semana, dia, onSortearAlbum }: { albums: AlbumC
           <p className="min-w-0 flex-1 text-sm text-ink-soft">
             <b className="text-ink">Comece a sua coleção:</b> o primeiro pacote de 10 figurinhas é por nossa conta.
           </p>
-          <Link to="/login" className={BOTAO_MARCA}>
-            Entrar e sortear grátis
-          </Link>
+          <BotoesConta className={BOTAO_MARCA} criar="Criar conta e sortear grátis" entrar="Entrar e sortear grátis" />
         </div>
       )}
 
@@ -352,6 +352,8 @@ function ProximoPasso({ albums }: { albums: AlbumCard[] }) {
   let texto = "Entre na sua conta: o primeiro pacote de 10 figurinhas é por nossa conta.";
   let to = "/login";
   let rotulo = "Entrar e sortear grátis";
+  const cadastro = useSistemas()("cadastro").visivel;
+  if (!col.logado && cadastro) [texto, to, rotulo] = ["Crie sua conta: o primeiro pacote de 10 figurinhas é por nossa conta.", "/cadastro?redirect=%2Ffigurinhas", "Criar conta e sortear grátis"];
   if (col.logado) {
     const quase = albums
       .map((a) => ({ a, falta: a.total - (col.albuns[a.id] ?? 0) }))

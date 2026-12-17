@@ -1,5 +1,6 @@
 // Loja de perfil (/loja): molduras, cores do nome e emblemas com AP Coins; prova, compra e equipa na mesma tela.
 // Só para quem o sistema Loja alcança (404 comum se fechado). Preço e posse são decididos no servidor.
+import { BotoesConta } from "~/components/conta/BotoesConta";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useFetcher } from "react-router";
 import { z } from "zod";
@@ -160,7 +161,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
             <p className="text-sm text-ink-soft">
               {loginAberto ? (
                 <>
-                  Entre para comprar e usar. <Link to="/login?redirect=/loja" className="font-semibold text-link">Entrar</Link>
+                  Para comprar e usar, entre na sua conta. <BotoesConta redirect="/loja" className="font-semibold text-link" />
                 </>
               ) : (
                 "As contas abrem em breve."
