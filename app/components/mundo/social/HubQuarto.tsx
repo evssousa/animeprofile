@@ -8,7 +8,7 @@ import { BotaoSeguir } from "~/components/social/BotaoSeguir";
 import { ChipRelacao } from "~/components/social/ChipRelacao";
 import { useRelacao } from "~/components/social/use-relacao";
 import { NIVEL_MAX_SEM_AMIZADE } from "~/lib/mundo/lacos";
-import { ArrowRight, Copy, Eye, Flame, Globe, Heart, HeartHandshake, Lock, Mail, Paintbrush, Shirt, Sofa, Sparkles } from "lucide-react";
+import { ArrowRight, Copy, Eye, Flame, Globe, Heart, HeartHandshake, Lock, Mail, Paintbrush, RefreshCw, Shirt, Sofa, Sparkles } from "lucide-react";
 import { BOTAO_MARCA, CARTAO, Eyebrow, Vazio } from "~/components/base";
 import { CEU } from "~/components/mundo/Palco";
 import { interacaoPorId, type TipoInteracao } from "~/lib/mundo/interacoes";
@@ -373,11 +373,15 @@ function EmAlta({ quartos }: { quartos: Cartao[] }) {
   );
 }
 
-/** Até 4 sugestões; dispensar uma traz a próxima. Sem lista completa, para o quarto não virar diretório de gente. */
+/** 4 sugestões por vez, com "Ver outras pessoas" girando o grupo. Sem lista completa, para o quarto não virar diretório de gente. */
 function Conhecer({ pessoas }: { pessoas: PessoaDoCartao[] }) {
   const { escondido, dispensar } = useDispensados();
-  const quatro = pessoas.filter((p) => !escondido(p.username)).slice(0, 4);
-  if (!quatro.length) return null;
+  const [giro, setGiro] = useState(0);
+  const visiveis = pessoas.filter((p) => !escondido(p.username));
+  const grupos = Math.ceil(visiveis.length / 4);
+  if (!grupos) return null;
+  const atual = giro % grupos;
+  const quatro = visiveis.slice(atual * 4, atual * 4 + 4);
   return (
     <section aria-labelledby="h-conhecer">
       <div className="mb-3 flex items-end justify-between gap-3">
@@ -385,8 +389,14 @@ function Conhecer({ pessoas }: { pessoas: PessoaDoCartao[] }) {
           <Eyebrow>Gente nova</Eyebrow>
           <h2 id="h-conhecer" className="mt-1 font-display text-xl font-bold">Pessoas para conhecer</h2>
         </div>
+        {grupos > 1 && (
+          <button type="button" onClick={() => setGiro(atual + 1)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[0.8rem] font-bold hover:bg-sunken">
+            <RefreshCw className="size-3.5" aria-hidden /> Ver outras<span className="max-sm:hidden"> pessoas</span>
+            <span className="font-semibold text-ink-soft tabular-nums">{atual + 1}/{grupos}</span>
+          </button>
+        )}
       </div>
-      <ul className="grid gap-3 md:grid-cols-4">
+      <ul aria-live="polite" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {quatro.map((p) => <CartaoPessoa key={p.username} p={p} onDispensar={() => dispensar(p.username)} />)}
       </ul>
     </section>

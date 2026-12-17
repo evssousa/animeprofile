@@ -3,7 +3,7 @@ import type { Relacao } from "~/lib/social/relacoes";
 
 const CHIPS: Partial<Record<Relacao, [string, string]>> = {
   amigos: ["Amigos", "bg-ok-soft text-ok"],
-  te_segue: ["Te segue", "bg-info-soft text-info"],
+  te_segue: ["Te segue", "bg-brand-soft text-brand dark:text-glow"],
   seguindo: ["Seguindo", "border border-line bg-surface text-ink"],
 };
 

@@ -179,6 +179,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **"Pessoas para conhecer" refeito (2026-12-17):** cartões iguais no celular e no computador, sem botão azul, e "Ver outras pessoas" gira os grupos de 4 (até 12). Falta o dono ver no navegador.
 - **CADASTRO DE CONTAS NOVAS: concluído (2026-12-17, confirmado pelo dono), [plano-cadastro.md](plano-cadastro.md).**
   Agora: acompanhar `/admin/seguranca` e `/admin/emails`
   por 48 h e ajustar os tetos em Custos → Cadastro. Não conferido no navegador: botões "Criar conta" do site, bloco vermelho da home

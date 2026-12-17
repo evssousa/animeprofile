@@ -11,7 +11,7 @@ export function BotaoSeguir({ v, username, nome, compacto = false, noite = false
   const borda = noite ? "border border-white/25 text-white hover:bg-white/10" : "border border-line bg-surface hover:bg-sunken";
   const VISUAIS: Record<string, Visual> = {
     nenhuma: { texto: "Seguir", icone: UserPlus, classe: "bg-gradient-brand text-white shadow-glow hover:opacity-90" },
-    te_segue: { texto: "Seguir de volta", icone: UserPlus, classe: "bg-info text-white hover:opacity-90" },
+    te_segue: { texto: "Seguir de volta", icone: UserPlus, classe: "bg-gradient-brand text-white shadow-glow hover:opacity-90" },
     seguindo: { texto: "Seguindo", aoPassar: "Deixar de seguir", icone: UserCheck, classe: borda },
     amigos: { texto: "Amigos", aoPassar: "Deixar de seguir", icone: Users, classe: "border border-ok/30 bg-ok-soft text-ok" },
     bloqueado: v.bloqueio === "eu" ? { texto: "Desbloquear", icone: Ban, classe: `${borda} text-ink-soft` } : { texto: "Indisponível", icone: null, classe: `${borda} opacity-50` },
