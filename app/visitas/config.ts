@@ -3,7 +3,7 @@
 import type { TipoPagina } from "./core/caminho";
 
 /** Primeiros trechos dos endereços que dependem de conta (login, perfil, feed...) e hoje mostram "volta em breve". */
-const CONTAS = "login|esqueci-senha|redefinir-senha|configuracoes|perfil|notificacoes|salvos|u|check-in|missoes|conquistas|ranking|loja|premium|rubi|pagamentos|convidar|indicacoes|feed|mensagens|explorar|quarto";
+const CONTAS = "login|esqueci-senha|redefinir-senha|configuracoes|perfil|notificacoes|salvos|u|check-in|missoes|conquistas|ranking|loja|premium|rubi|pagamentos|convidar|indicacoes|convite|feed|mensagens|explorar|quarto";
 
 export const VISITAS = {
   site: "Anime Profile",
