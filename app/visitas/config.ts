@@ -24,7 +24,7 @@ export const VISITAS = {
     { tipo: "quiz", rotulo: "Quiz", re: /^\/quiz\/[^/]+$/ },
     { tipo: "figurinhas", rotulo: "Figurinhas", re: /^\/figurinhas\/[^/]+$/ },
     { tipo: "otaku-tv", rotulo: "Otaku TV", re: /^\/otaku-tv$/ },
-    { tipo: "conta", rotulo: "Conta", re: /^\/(login|confirmar-conta|boas-vindas|esqueci-senha|redefinir-senha)$/ },
+    { tipo: "conta", rotulo: "Conta", re: /^\/(login|cadastro|confirmar-conta|boas-vindas|esqueci-senha|redefinir-senha)$/ },
     { tipo: "contas", rotulo: "Páginas da conta", re: new RegExp(`^/(${CONTAS})(/|$)`) },
     { tipo: "lista", rotulo: "Lista", re: /^\/(noticias|artigos|categoria\/[^/]+|tag\/[^/]+|autores\/[^/]+|animes|animes\/calendario|quiz|blog|figurinhas|busca)$/ },
   ] as TipoPagina[],
