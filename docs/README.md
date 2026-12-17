@@ -607,6 +607,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **Editor do cliente da matéria patrocinada:** abra o link de um pedido de teste (`/admin/patrocinado`) e experimente o editor no computador e no celular.
 - **Anuncie (plano de 2026-12-14, [plano-anuncie.md](plano-anuncie.md)):**
   - No ar: quem escrever querendo anunciar pode receber `https://animeprofile.com.br/anuncie` (modelos prontos em `/admin/patrocinado`).
+  - Ao criar pedido, a caixa "Não mandar e-mail" já vem marcada (2026-12-17): para o teste abaixo, desmarque.
   - Testar o painel: em `/admin/patrocinado`, criar um pedido com o seu e-mail, conferir se o e-mail chega, enviar pelo link com 2 imagens, pedir ajuste, reenviar e recusar um segundo pedido. **Aprovar** já funciona (Mercado Pago configurado); não crie pedido de cliente de verdade antes disso.
   - Se quiser, responder as 9 perguntas do fim do plano (preços R$ 19,90/39,90, categoria "Publicidade" pública, comentários fechados etc.); sem resposta, valem as recomendadas.
   - `/anuncie/pedir` (pedido pelo próprio site) está no ar, atrás do interruptor **Anuncie** (hoje em "Só você": ligue "Para todos" em `/admin/sistemas` para abrir). A chave para desligar só o pedido fica em `/admin/patrocinado`, quadro "Pedidos pelo site".

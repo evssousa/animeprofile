@@ -145,7 +145,8 @@ export async function action({ request }: Route.ActionArgs) {
   const nome = str("nome").slice(0, 120);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return data({ erro: "Informe o e-mail de quem pediu." }, { status: 400 });
   const r = await criarPedido({ contactEmail: email, contactName: nome, adminNote: str("nota").slice(0, 1000) });
-  const enviado = mailConfigured();
+  // Marcada por padrão: o dono costuma responder o e-mail de quem pediu e colar o texto ele mesmo.
+  const enviado = str("sem_email") !== "1" && mailConfigured();
   if (enviado) await avisarCliente(r.id);
   return { criado: { id: r.id, url: r.url, email: comAssinatura(textoInicial(nome || null, r.url, aPartirDe(await carregarPrecos())), SITE.url, SITE.email), enviado } };
 }
@@ -223,8 +224,12 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
             Observação interna (opcional)
             <input name="nota" maxLength={1000} className={CAMPO} />
           </label>
+          <label className="flex items-center gap-2 text-[0.85rem] sm:col-span-2">
+            <input type="checkbox" name="sem_email" value="1" defaultChecked className="size-4 shrink-0 accent-[var(--brand)]" />
+            Não mandar e-mail: vou colar o texto na minha resposta
+          </label>
           <Botao type="submit" variante="primario" ocupado={ocupado} className="sm:justify-self-start">
-            {d.mail ? "Criar e mandar o link" : "Criar o link"}
+            Criar o link
           </Botao>
         </Form>
       </Cartao>
