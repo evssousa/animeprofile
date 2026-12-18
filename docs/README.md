@@ -182,6 +182,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Degradê do topo: feito (2026-12-18).** `BrilhoTopo` (usado pelo `PageHeader`) agora aparece também em Missões, Figurinhas, Quarto Otaku
+  (início, decorar, avatar) e `/quartos`. Página nova com cabeçalho próprio: contêiner `relative`, `<BrilhoTopo />` e cabeçalho `relative`.
 - **CRIAR PUBLICAÇÃO (autores): feito (2026-12-18).** Quem tem o papel de autor ganha o menu "Criar publicação" (grupo Equipe da lateral,
   gaveta do celular e menu da conta) e usa `/publicacoes`, dentro do site: lista só com as próprias notícias e artigos, o mesmo editor do
   painel, prévia, agendamento e versões. Publica direto, assinado pela conta. As telas são as de `/admin/posts` (`TelaPosts`,

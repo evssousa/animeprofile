@@ -1,4 +1,5 @@
 // Catálogo de figurinhas (/figurinhas): álbuns e raridades. Só ver; abrir pacotes chega com as contas.
+import { BrilhoTopo } from "~/components/BrilhoTopo";
 import { BotoesConta } from "~/components/conta/BotoesConta";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { AdSlot } from "~/components/ads/AdSlot";
@@ -414,8 +415,9 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
   const filtros = <Filtros q={q} setQ={setQ} status={status} setStatus={setStatus} sort={sort} setSort={setSort} counts={counts} logado={col.logado} />;
   return (
     <>
-      <div className={`${PAGINA} flex flex-col gap-10`}>
-        <header>
+      <div className={`${PAGINA} relative flex flex-col gap-10`}>
+        <BrilhoTopo />
+        <header className="relative">
           <Eyebrow>Gacha de Figurinhas</Eyebrow>
           <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">
             Sorteie. Colecione. <span className="text-gradient-brand">Lendárias esperam.</span>

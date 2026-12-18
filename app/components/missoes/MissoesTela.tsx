@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
 import { Award, Clock, Gift, Info } from "lucide-react";
 import { BOTAO_MARCA, BotaoMarca, CARTAO, CartaoDestaque, Eyebrow, Vazio } from "~/components/base";
+import { BrilhoTopo } from "~/components/BrilhoTopo";
 import { recarregarViewer, useSistemas } from "~/components/layout/UserMenu";
 import { PAGINA } from "~/lib/layout";
 import type { EstadoMissoes, MissaoVista } from "~/server/missoes/estado.server";
@@ -116,8 +117,9 @@ export function MissoesTela({ estado, previa }: { estado: EstadoMissoes | null; 
   const prontas = estado?.prontas ?? 0;
 
   return (
-    <div className={`${PAGINA} flex flex-col gap-8`}>
-      <header>
+    <div className={`${PAGINA} relative flex flex-col gap-8`}>
+      <BrilhoTopo />
+      <header className="relative">
         <Eyebrow>Central de missões</Eyebrow>
         <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">
           Aceite o desafio. <span className="text-gradient-brand">Conquiste o loot.</span>

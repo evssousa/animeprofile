@@ -3,6 +3,7 @@
 import { Link } from "react-router";
 import { Home, Paintbrush, Shirt } from "lucide-react";
 import { Eyebrow } from "~/components/base";
+import { BrilhoTopo } from "~/components/BrilhoTopo";
 
 type Aba = "inicio" | "quarto" | "avatar";
 
@@ -20,13 +21,14 @@ export function CabecalhoMundo({ aba, linkQuarto, linkAvatar, linkInicio, emPain
   ];
   const t = TITULO[aba];
   return (
-    <header className={`flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between ${emPainel ? "" : "pt-8 sm:pt-10"}`}>
-      <div>
+    <header className={`relative flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between ${emPainel ? "" : "pt-8 sm:pt-10"}`}>
+      {!emPainel && <BrilhoTopo noCabecalho />}
+      <div className="relative">
         <Eyebrow>Quarto Otaku</Eyebrow>
         <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">{aba === "quarto" && !linkInicio ? "Meu quarto" : t.h1}</h1>
         <p className="mt-2 max-w-2xl text-ink-soft">{t.texto}</p>
       </div>
-      <nav aria-label="Quarto Otaku" className="inline-flex self-start rounded-full border border-line bg-surface p-1 sm:self-auto">
+      <nav aria-label="Quarto Otaku" className="relative inline-flex self-start rounded-full border border-line bg-surface p-1 sm:self-auto">
         {abas.map(({ id, rotulo, href, Icone }) => (
           <Link
             key={id}

@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Route } from "./+types/quartos";
 import { Eyebrow, Vazio } from "~/components/base";
+import { BrilhoTopo } from "~/components/BrilhoTopo";
 import { CartaoQuarto } from "~/components/mundo/social/CartaoQuarto";
 import { ABAS_VITRINE, lerAba, paginaValida } from "~/lib/mundo/vitrine";
 import { listarVitrine } from "~/server/mundo/social.server";
@@ -25,8 +26,9 @@ export const meta = () => [{ title: "Quartos otaku da comunidade | Anime Profile
 export default function Quartos({ loaderData: d }: Route.ComponentProps) {
   const href = (aba: string, pagina = 1) => `/quartos?aba=${aba}${pagina > 1 ? `&pagina=${pagina}` : ""}`;
   return (
-    <div className={`${PAGINA} flex flex-col gap-8`}>
-      <header>
+    <div className={`${PAGINA} relative flex flex-col gap-8`}>
+      <BrilhoTopo />
+      <header className="relative">
         <Eyebrow>Quarto Otaku</Eyebrow>
         <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">
           Quartos da <span className="text-gradient-brand">comunidade</span>
