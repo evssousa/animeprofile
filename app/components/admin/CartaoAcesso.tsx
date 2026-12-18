@@ -1,8 +1,8 @@
 // Cartão "Acesso" da ficha do usuário (/admin/users/:id): liberar para entrar, link de criar senha, encerrar sessões, suspender.
-// As ações vão para a action da própria ficha (intents liberar, tirar-lista, link-senha, encerrar-sessoes, suspender, reativar).
+// As ações vão para a action da própria ficha (intents liberar, tirar-lista, dar-autor, tirar-autor, link-senha, encerrar-sessoes, suspender, reativar).
 import { useState } from "react";
 import { useFetcher } from "react-router";
-import { KeyRound, LogOut, ShieldCheck } from "lucide-react";
+import { KeyRound, LogOut, PenLine, ShieldCheck } from "lucide-react";
 import { Aviso, Botao, Cartao, Confirmar, Selo } from "~/components/admin/ui";
 import { Select, TextArea } from "~/components/form";
 import type { Acesso } from "~/server/admin/contas-admin.server";
@@ -38,6 +38,9 @@ export function CartaoAcesso({ acesso }: { acesso: Acesso }) {
             Liberar
           </Botao>
         )}
+        <Botao icone={PenLine} disabled={ocupado} onClick={() => enviar(acesso.autor ? "tirar-autor" : "dar-autor")}>
+          {acesso.autor ? "Tirar de autor" : "Tornar autor"}
+        </Botao>
         <Botao icone={KeyRound} disabled={ocupado} onClick={() => enviar("link-senha")}>
           Enviar link de criar senha
         </Botao>

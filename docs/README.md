@@ -182,6 +182,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **CRIAR PUBLICAÇÃO (autores): feito (2026-12-18).** Quem tem o papel de autor ganha o menu "Criar publicação" (grupo Equipe da lateral,
+  gaveta do celular e menu da conta) e usa `/publicacoes`, dentro do site: lista só com as próprias notícias e artigos, o mesmo editor do
+  painel, prévia, agendamento e versões. Publica direto, assinado pela conta. As telas são as de `/admin/posts` (`TelaPosts`,
+  `EditorMateria`, `PreviaMateria`), com `dono` conferido no servidor. O papel se dá em `/admin/users/:id` → Acesso → "Tornar autor".
+  Falta o dono conferir (Pendências suas). Regras em [decisoes.md](decisoes.md).
 - **Otaku TV no padrão das outras páginas (2026-12-17):** PageHeader, abas em pílula, fundo claro e sem ícones decorativos. Concluído: conferido e aprovado pelo dono.
 - **FAVORITAR E SEGUIR ANIMES: feito (2026-12-17), [plano-animes-favoritos-seguir.md](plano-animes-favoritos-seguir.md).** Conferido e aprovado pelo dono em 2026-12-17. **O card de favoritos voltou ao perfil** (Visão geral, como no antigo: Top 5, "Outros favoritos" com prévia de 21 e "Ver todos", e para o dono "Gerenciar" e "Editar Top 5"); aparece com o sistema desligado também, porque é dado do perfil. Depois, se quiser: botões para visitante, aviso por e-mail/push.
 - **RUBIS EM AP: feito (2026-12-17), [plano-rubis-em-ap.md](plano-rubis-em-ap.md).** Com o Premium desligado tudo que era Rubi sai em AP Coins e o plano Premium fica sem efeito (multiplicador, desconto, selo). Volta sozinho ao ligar o Premium. Conferido e aprovado pelo dono em 2026-12-17.
@@ -611,6 +616,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Criar publicação (2026-12-18):** dar o papel a quem escreve (`/admin/users` → a pessoa → Acesso → "Tornar autor") e conferir
+  `/publicacoes` com a sua conta. Decidir se o autor publica direto (como está) ou se a matéria passa antes pela sua aprovação.
 - **Favoritar e seguir animes:** ✅ conferido e aprovado pelo dono em 2026-12-17. Se ainda não estiver, abrir **Para todos** em `/admin/sistemas` (os 11 que já seguiam animes no site antigo voltam a receber aviso no sino).
 - **Rubis em AP:** ✅ conferido e aprovado pelo dono em 2026-12-17. Opcional: ajustar as taxas em `/admin` → Custos → "Rubis em AP". Decidir se Termos, Privacidade e Sobre deixam de citar Rubis enquanto o Premium está desligado.
 - **Ranking:** ✅ conferido e aprovado pelo dono em 2026-12-17 ("Para mim"). Se ainda não estiver, ligar **Para todos** em `/admin/sistemas`. Opcional: responder as 4 perguntas do fim do [plano](plano-ranking.md).

@@ -1,13 +1,14 @@
 // Editor de texto das matérias (Tiptap). SÓ a página do editor importa este arquivo, para o Tiptap não ir para as páginas públicas.
 // Marcação suportada: parágrafo, H2/H3, negrito, itálico, sublinhado, tachado, link, listas, citação, divisor, imagem com legenda,
 // vídeo do YouTube, spoiler (<details class="spoiler-box">, o mesmo do robô) e "Ver HTML".
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Node, mergeAttributes } from "@tiptap/core";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import Youtube from "@tiptap/extension-youtube";
 import StarterKit from "@tiptap/starter-kit";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
+import { BasePosts } from "./base-posts";
 import { BibliotecaMidias } from "./BibliotecaMidias";
 import { MoreHorizontal, AlignCenter, AlignLeft, Bold, Clapperboard, Code2, EyeOff, Heading2, Heading3, Image as ImageIcon, Images, MoveHorizontal, Italic, Link as LinkIcon, List, ListOrdered, Loader2, Minus, Quote, Redo, Search, Strikethrough, Underline as UnderlineIcon, Undo, Video, X } from "lucide-react";
 
@@ -183,8 +184,9 @@ const CardAnime = Node.create({
 
 type AnimeBusca = { id: number; titulo: string; capa: string | null; info: string };
 
-/** Busca de anime (diálogo nativo): digitou, espera 350 ms, procura em /admin/posts/anime e entrega o escolhido. */
+/** Busca de anime (diálogo nativo): digitou, espera 350 ms, procura em <base>/anime e entrega o escolhido. */
 function DialogoAnime({ aberto, onFechar, onEscolher }: { aberto: boolean; onFechar: () => void; onEscolher: (a: AnimeBusca) => void }) {
+  const base = useContext(BasePosts);
   const ref = useRef<HTMLDialogElement>(null);
   const [q, setQ] = useState("");
   const [itens, setItens] = useState<AnimeBusca[]>([]);
@@ -206,7 +208,7 @@ function DialogoAnime({ aberto, onFechar, onEscolher }: { aberto: boolean; onFec
     setEstado("buscando");
     const ctl = new AbortController();
     const t = setTimeout(() => {
-      fetch(`/admin/posts/anime?q=${encodeURIComponent(termo)}`, { signal: ctl.signal, credentials: "same-origin" })
+      fetch(`${base}/anime?q=${encodeURIComponent(termo)}`, { signal: ctl.signal, credentials: "same-origin" })
         .then((r) => (r.ok ? (r.json() as Promise<{ itens: AnimeBusca[] }>) : Promise.reject(new Error(String(r.status)))))
         .then((j) => {
           setItens(j.itens);
@@ -218,7 +220,7 @@ function DialogoAnime({ aberto, onFechar, onEscolher }: { aberto: boolean; onFec
       clearTimeout(t);
       ctl.abort();
     };
-  }, [q, aberto]);
+  }, [q, aberto, base]);
   return (
     <dialog
       ref={ref}

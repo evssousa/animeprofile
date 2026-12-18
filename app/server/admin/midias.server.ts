@@ -6,7 +6,7 @@ import { imagensDaMateria } from "../robot/artigos/artigo";
 export type Midia = { url: string; legenda: string | null; materia: string; capa: boolean };
 const POSTS_POR_PAGINA = 24;
 
-export async function listarMidias(opts: { q?: string; pagina?: number; anime?: number | null }): Promise<{ itens: Midia[]; mais: boolean }> {
+export async function listarMidias(opts: { q?: string; pagina?: number; anime?: number | null; dono?: string }): Promise<{ itens: Midia[]; mais: boolean }> {
   const q = (opts.q ?? "").trim().slice(0, 80);
   const pagina = Math.max(0, Math.min(200, Math.floor(opts.pagina ?? 0)));
   const where: string[] = ["(featured_image IS NOT NULL OR content_html LIKE '%<img%')"];
@@ -18,6 +18,11 @@ export async function listarMidias(opts: { q?: string; pagina?: number; anime?: 
   if (opts.anime) {
     where.push("anilist_id = ?");
     params.push(opts.anime);
+  }
+  // Autor: não vê imagens nem títulos de matérias dos outros que ainda não foram ao ar.
+  if (opts.dono !== undefined) {
+    where.push("(status = 'published' OR author_id = ?)");
+    params.push(opts.dono);
   }
   const rows = await query<{ title: string; featured_image: string | null; content_html: string | null }>(
     `SELECT title, featured_image, content_html FROM posts WHERE ${where.join(" AND ")}

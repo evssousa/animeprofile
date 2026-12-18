@@ -9,7 +9,7 @@ import { adminMeta } from "~/lib/admin-meta";
 import { ficha } from "~/server/admin/usuarios.server";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { CartaoAcesso } from "~/components/admin/CartaoAcesso";
-import { acessoDaConta, encerrarSessoesDaConta, enviarLinkDaConta, liberar, reativar, suspender } from "~/server/admin/contas-admin.server";
+import { acessoDaConta, definirAutor, encerrarSessoesDaConta, enviarLinkDaConta, liberar, reativar, suspender } from "~/server/admin/contas-admin.server";
 import { CartaoMundo, type DadosCartaoMundo } from "~/components/admin/CartaoMundo";
 import { itensParaDar } from "~/server/mundo/catalogo.server";
 import { darItem, resumoMundo, tirarItem } from "~/server/mundo/usuario.server";
@@ -44,6 +44,10 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (intent === "liberar" || intent === "tirar-lista") {
       const ok = await liberar(params.id, intent === "liberar");
       return ok ? { ok: true, msg: intent === "liberar" ? "Conta liberada para entrar." : "Conta fora da lista." } : { ok: false, msg: "Conta não encontrada." };
+    }
+    if (intent === "dar-autor" || intent === "tirar-autor") {
+      await definirAutor(params.id, intent === "dar-autor");
+      return { ok: true, msg: intent === "dar-autor" ? "Agora é autor: o menu “Criar publicação” aparece para esta conta." : "Não é mais autor. As matérias publicadas continuam no site." };
     }
     if (intent === "link-senha") {
       const r = await enviarLinkDaConta(params.id);

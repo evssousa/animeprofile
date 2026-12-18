@@ -14,6 +14,7 @@ import {
   MessagesSquare,
   MonitorPlay,
   Newspaper,
+  PenLine,
   PenSquare,
   Puzzle,
   Receipt,
@@ -29,7 +30,7 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
-import { EQUIPE, type Papel } from "./papeis";
+import { AUTORES, EQUIPE, type Papel } from "./papeis";
 import type { SistemaId } from "./sistemas";
 
 /** `soon`: a página ainda é a "volta em breve" das contas (só serve de dado para os testes; o menu não mostra selo). */
@@ -73,7 +74,10 @@ export const NAV: NavGroup[] = [
   },
   {
     label: "Equipe",
-    items: [{ label: "Administração", to: "/admin", icon: LayoutDashboard, auth: true, papeis: EQUIPE }],
+    items: [
+      { label: "Administração", to: "/admin", icon: LayoutDashboard, auth: true, papeis: EQUIPE },
+      { label: "Criar publicação", to: "/publicacoes", icon: PenLine, auth: true, papeis: AUTORES },
+    ],
   },
 ];
 
@@ -106,7 +110,12 @@ export const HEADER_ACOES: { id: "mensagens" | "notificacoes"; label: string; ic
 export type UserMenuItem = { label: string; to: string; icon: LucideIcon; papeis?: Papel[]; sistema?: SistemaId };
 export type UserMenuBloco = { titulo?: string; itens: UserMenuItem[] };
 export const USER_MENU: UserMenuBloco[] = [
-  { itens: [{ label: "Administração", to: "/admin", icon: LayoutDashboard, papeis: EQUIPE }] },
+  {
+    itens: [
+      { label: "Administração", to: "/admin", icon: LayoutDashboard, papeis: EQUIPE },
+      { label: "Criar publicação", to: "/publicacoes", icon: PenLine, papeis: AUTORES },
+    ],
+  },
   {
     titulo: "Seu espaço",
     itens: [

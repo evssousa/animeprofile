@@ -55,7 +55,7 @@ describe("menu do usuário", () => {
     const { USER_MENU_ITENS } = await import("~/lib/nav");
     const todos = USER_MENU_ITENS;
     expect(todos.map((i) => i.label)).toEqual([
-      "Administração", "Meu perfil", "Meu avatar", "Meu blog", "Salvos", "Editar perfil", "Privacidade e dados",
+      "Administração", "Criar publicação", "Meu perfil", "Meu avatar", "Meu blog", "Salvos", "Editar perfil", "Privacidade e dados",
       "Notificações", "Loja", "Premium", "Pagamentos", "Indicações", "Reportar um problema",
     ]);
     expect(todos.find((i) => i.label === "Reportar um problema")?.to).toBe("/contato");
@@ -63,6 +63,9 @@ describe("menu do usuário", () => {
     const visiveis = (papeis: string[]) => USER_MENU_ITENS.filter((i) => podeVer(i.papeis, papeis)).map((i) => i.label);
     expect(visiveis(["admin"])).toContain("Administração");
     expect(visiveis([])).not.toContain("Administração");
+    expect(visiveis([])).not.toContain("Criar publicação");
+    expect(visiveis(["author"])).toContain("Criar publicação");
+    expect(visiveis(["author"])).not.toContain("Administração");
   });
   it("todo bloco com mais de um item tem título, exceto o da equipe", async () => {
     const { USER_MENU } = await import("~/lib/nav");

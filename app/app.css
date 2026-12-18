@@ -12,6 +12,8 @@
 @custom-variant topo-oculto (&:where([data-topo="oculto"], [data-topo="oculto"] *));
 @custom-variant papel-admin (&:where([data-papeis~="admin"], [data-papeis~="admin"] *));
 @custom-variant equipe (&:where([data-papeis~="admin"], [data-papeis~="admin"] *, [data-papeis~="moderator"], [data-papeis~="moderator"] *));
+@custom-variant papel-autor (&:where([data-papeis~="admin"], [data-papeis~="admin"] *, [data-papeis~="author"], [data-papeis~="author"] *));
+@custom-variant com-papel (&:where([data-papeis], [data-papeis] *));
 
 :root {
   --paper: #fcfafa;

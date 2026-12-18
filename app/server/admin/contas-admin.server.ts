@@ -29,17 +29,18 @@ export async function encerrarTodasAsSessoes() {
   return n;
 }
 
-export type Acesso = { liberado_em: string | null; sessoes: number; status: string; suspended_until: string | null; status_reason: string | null; tem_senha: boolean; email_confirmado: boolean };
+export type Acesso = { liberado_em: string | null; sessoes: number; status: string; suspended_until: string | null; status_reason: string | null; tem_senha: boolean; email_confirmado: boolean; autor: boolean };
 
 export async function acessoDaConta(userId: string): Promise<Acesso | null> {
-  const [r] = await query<{ released_at: string | null; sessoes: number; status: string; suspended_until: string | null; status_reason: string | null; senha: number; confirmado: number }>(
+  const [r] = await query<{ released_at: string | null; sessoes: number; status: string; suspended_until: string | null; status_reason: string | null; senha: number; confirmado: number; autor: number }>(
     `SELECT u.released_at, u.status, u.suspended_until, u.status_reason, u.password_hash IS NOT NULL AS senha, u.email_confirmed_at IS NOT NULL AS confirmado,
-            (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > UTC_TIMESTAMP(3)) AS sessoes
+            (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > UTC_TIMESTAMP(3)) AS sessoes,
+            EXISTS (SELECT 1 FROM user_roles r WHERE r.user_id = u.id AND r.role = 'author') AS autor
        FROM users u WHERE u.id = ?`,
     [userId],
   );
   if (!r) return null;
-  return { liberado_em: r.released_at, sessoes: Number(r.sessoes), status: r.status, suspended_until: r.suspended_until, status_reason: r.status_reason, tem_senha: !!Number(r.senha), email_confirmado: !!Number(r.confirmado) };
+  return { liberado_em: r.released_at, sessoes: Number(r.sessoes), status: r.status, suspended_until: r.suspended_until, status_reason: r.status_reason, tem_senha: !!Number(r.senha), email_confirmado: !!Number(r.confirmado), autor: !!Number(r.autor) };
 }
 
 export async function liberar(userId: string, ligar: boolean) {
@@ -47,6 +48,12 @@ export async function liberar(userId: string, ligar: boolean) {
   if (!r.affected && ligar) return false;
   await log(userId, ligar ? "liberar" : "tirar_lista");
   return true;
+}
+
+/** Dá ou tira o papel de autor (menu "Criar publicação", /publicacoes). As matérias já feitas continuam como estão. */
+export async function definirAutor(userId: string, ligar: boolean) {
+  await exec(ligar ? "INSERT IGNORE INTO user_roles (user_id, role) VALUES (?, 'author')" : "DELETE FROM user_roles WHERE user_id = ? AND role = 'author'", [userId]);
+  await log(userId, ligar ? "dar_autor" : "tirar_autor");
 }
 
 export async function suspender(userId: string, dias: number | null, motivo: string) {

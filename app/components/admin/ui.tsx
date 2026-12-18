@@ -286,9 +286,10 @@ export function Abas({ itens, ativo }: { itens: { id: string; rotulo: string; hr
 /**
  * Barra de ações presa embaixo (editores do painel). A partir de `sm` mostra tudo em linha; no celular fica o `principal`
  * e os outros botões (`children`) vão para o menu "Mais". O menu só esconde por CSS, então formulários continuam enviando.
- * A página reserva o espaço com `pb-24`; a rota precisa estar em `ROTAS_SEM_BARRA` (admin-nav.ts) para não ter duas barras.
+ * `noSite`: fora do painel; a barra acompanha o conteúdo (sticky), sem cobrir o rodapé, e no celular fica acima da barra de baixo do site.
+ * No painel, a página reserva o espaço com `pb-24`; a rota precisa estar em `ROTAS_SEM_BARRA` (admin-nav.ts) para não ter duas barras.
  */
-export function BarraAcoes({ estado, principal, largura = "max-w-[1200px]", children }: { estado?: ReactNode; principal: ReactNode; largura?: string; children?: ReactNode }) {
+export function BarraAcoes({ estado, principal, largura = "max-w-[1200px]", noSite = false, children }: { estado?: ReactNode; principal: ReactNode; largura?: string; noSite?: boolean; children?: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   const barra = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -304,7 +305,7 @@ export function BarraAcoes({ estado, principal, largura = "max-w-[1200px]", chil
   }, [aberto]);
   const temMais = Children.toArray(children).length > 0;
   return (
-    <div ref={barra} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]">
+    <div ref={barra} className={noSite ? "sticky bottom-0 z-20 mt-6 rounded-t-[14px] border border-line bg-surface/95 backdrop-blur max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))]" : "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]"}>
       <div className={`mx-auto flex items-center gap-2 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 ${largura}`}>
         <div className="mr-auto flex min-w-0 items-center gap-2 overflow-hidden text-[0.82rem] whitespace-nowrap text-ink-soft" aria-live="polite">
           {estado}

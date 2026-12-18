@@ -9,6 +9,7 @@ import { autoExcerpt, checklistPublicar, htmlToPlain, resolveSave, slugify, type
 import { clearCache } from "../cache.server";
 import { sanitizePostHtml, readingMinutes } from "../content/sanitize.server";
 import { mediaDir } from "../../../server-paths.mjs";
+import { garantirAutor } from "../blog/autoria.server";
 import { rebuildPostVideos } from "../tv/tv.server";
 import { exec, hasDatabase, iso, query, tx } from "../db.server";
 
@@ -56,13 +57,14 @@ function quemSalvou(r: { origin: string; edited_at: string | null; source_url: s
   return "painel";
 }
 
-export async function carregarPost(id: string): Promise<{ post: PostEditavel; versoes: Versao[] } | null> {
+/** Com `dono`, matéria de outra pessoa volta como se não existisse. */
+export async function carregarPost(id: string, dono?: string): Promise<{ post: PostEditavel; versoes: Versao[] } | null> {
   if (!hasDatabase() || !/^[a-zA-Z0-9-]{8,36}$/.test(id)) return null;
   const [p] = await query<{ id: string; title: string; slug: string; excerpt: string | null; featured_image: string | null; post_type: string; content_html: string; status: string; published_at: string | null; updated_at: string; focus_keyword: string | null; author_id: string | null; autor: string | null; origin: string; sponsor_order_id: number | null }>(
     "SELECT p.id, p.title, p.slug, p.excerpt, p.featured_image, p.post_type, p.content_html, p.status, p.published_at, p.updated_at, p.focus_keyword, p.author_id, a.name AS autor, p.origin, p.sponsor_order_id FROM posts p LEFT JOIN post_authors a ON a.id = p.author_id WHERE p.id = ?",
     [id],
   );
-  if (!p) return null;
+  if (!p || (dono !== undefined && p.author_id !== dono)) return null;
   const [cats, tags, versoes] = await Promise.all([
     query<{ category_id: string }>("SELECT category_id FROM post_categories WHERE post_id = ?", [id]),
     query<{ tag_id: string }>("SELECT tag_id FROM post_tags WHERE post_id = ?", [id]),
@@ -144,7 +146,11 @@ async function medidasDaCapa(url: string): Promise<{ w: number; h: number } | nu
   }
 }
 
-export async function salvarPost(bruto: unknown, acao: SaveAction, agora = Date.now()): Promise<ResultadoSalvar> {
+/**
+ * Grava a matéria. `dono` (tela /publicacoes) = id da conta logada: só mexe nas matérias dela e a assinatura é sempre a dela,
+ * não importa o que o navegador mandar. Sem `dono` é o painel, que mexe em todas.
+ */
+export async function salvarPost(bruto: unknown, acao: SaveAction, agora = Date.now(), dono?: string): Promise<ResultadoSalvar> {
   const parsed = Entrada.safeParse(bruto);
   if (!parsed.success) return { ok: false, erro: parsed.error.issues[0]?.message ?? "Confira os campos." };
   const e = parsed.data;
@@ -154,11 +160,11 @@ export async function salvarPost(bruto: unknown, acao: SaveAction, agora = Date.
   const medidas = await medidasDaCapa(e.capa);
 
   const resultado = await tx<ResultadoSalvar>(async (conn) => {
-    let atual: (RowDataPacket & { id: string; status: string; published_at: string | null; updated_at: string; origin: string; edited_at: string | null; source_url: string | null; slug: string; title: string; excerpt: string | null; content_html: string; featured_image: string | null; sponsor_order_id: number | null }) | undefined;
+    let atual: (RowDataPacket & { id: string; status: string; published_at: string | null; updated_at: string; origin: string; edited_at: string | null; source_url: string | null; slug: string; title: string; excerpt: string | null; content_html: string; featured_image: string | null; sponsor_order_id: number | null; author_id: string | null }) | undefined;
     if (e.id) {
-      const [rows] = await conn.query<NonNullable<typeof atual>[]>("SELECT id, status, published_at, updated_at, origin, edited_at, source_url, slug, title, excerpt, content_html, featured_image, sponsor_order_id FROM posts WHERE id = ? FOR UPDATE", [e.id]);
+      const [rows] = await conn.query<NonNullable<typeof atual>[]>("SELECT id, status, published_at, updated_at, origin, edited_at, source_url, slug, title, excerpt, content_html, featured_image, sponsor_order_id, author_id FROM posts WHERE id = ? FOR UPDATE", [e.id]);
       atual = rows[0];
-      if (!atual) return { ok: false, erro: "Este post não existe mais." };
+      if (!atual || (dono !== undefined && atual.author_id !== dono)) return { ok: false, erro: "Este post não existe mais." };
       if (e.atualizadoEm && iso(atual.updated_at) !== e.atualizadoEm) {
         const quando = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(iso(atual.updated_at)!));
         return { ok: false, conflito: true, erro: `Este post foi alterado às ${quando} (robô, agenda ou outra aba). Copie o que escreveu e recarregue.` };
@@ -167,6 +173,7 @@ export async function salvarPost(bruto: unknown, acao: SaveAction, agora = Date.
     if (atual?.sponsor_order_id != null && (acao === "publish" || acao === "schedule" || acao === "unpublish")) {
       return { ok: false, erro: `Matéria patrocinada: quem publica e tira do ar é o pagamento (Publicidade → pedido #${atual.sponsor_order_id}).` };
     }
+    if (dono !== undefined && !(await garantirAutor(conn, dono))) return { ok: false, erro: "Escolha o seu @ em Editar perfil antes de escrever." };
     const statusAtual = (atual?.status === "published" || atual?.status === "scheduled" ? atual.status : "draft") as "draft" | "scheduled" | "published";
     const publicadoAtual = atual ? (iso(atual.published_at) ?? null) : null;
 
@@ -192,7 +199,7 @@ export async function salvarPost(bruto: unknown, acao: SaveAction, agora = Date.
     const tagIds = e.tagIds.length ? (await conn.query<(RowDataPacket & { id: string })[]>(`SELECT id FROM tags WHERE id IN (${e.tagIds.map(() => "?").join(",")})`, e.tagIds))[0].map((t) => t.id) : [];
 
     const id = e.id ?? randomUUID();
-    const dados = [e.titulo, slug, r.status, resumo, html, e.capa || null, medidas?.w ?? null, medidas?.h ?? null, e.tipo, e.autorId, e.palavraChave || null, readingMinutes(html), r.published_at ? r.published_at.replace("T", " ").replace("Z", "") : null];
+    const dados = [e.titulo, slug, r.status, resumo, html, e.capa || null, medidas?.w ?? null, medidas?.h ?? null, e.tipo, dono ?? e.autorId, e.palavraChave || null, readingMinutes(html), r.published_at ? r.published_at.replace("T", " ").replace("Z", "") : null];
     if (atual) {
       await conn.query("INSERT INTO post_revisions (post_id, title, excerpt, content_html, featured_image, status, saved_by) VALUES (?, ?, ?, ?, ?, ?, ?)", [id, atual.title, atual.excerpt, atual.content_html, atual.featured_image, atual.status, quemSalvou(atual)]);
       await conn.query(
@@ -202,8 +209,8 @@ export async function salvarPost(bruto: unknown, acao: SaveAction, agora = Date.
       await conn.query("DELETE FROM post_revisions WHERE post_id = ? AND id NOT IN (SELECT id FROM (SELECT id FROM post_revisions WHERE post_id = ? ORDER BY id DESC LIMIT ?) x)", [id, id, MAX_VERSOES]);
     } else {
       await conn.query(
-        "INSERT INTO posts (title, slug, status, excerpt, content_html, featured_image, image_width, image_height, post_type, author_id, focus_keyword, reading_minutes, published_at, id, origin, edited_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'painel', UTC_TIMESTAMP(3))",
-        [...dados, id],
+        "INSERT INTO posts (title, slug, status, excerpt, content_html, featured_image, image_width, image_height, post_type, author_id, focus_keyword, reading_minutes, published_at, id, origin, edited_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))",
+        [...dados, id, dono !== undefined ? "autor" : "painel"],
       );
     }
     await conn.query("DELETE FROM post_categories WHERE post_id = ?", [id]);

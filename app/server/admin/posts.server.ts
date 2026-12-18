@@ -6,13 +6,13 @@ import { clearCache } from "../cache.server";
 export const POR_PAGINA = 25;
 
 export type StatusLista = "todos" | "published" | "scheduled" | "draft";
-export type OrigemPost = "old" | "robo" | "agenda" | "painel";
+export type OrigemPost = "old" | "robo" | "agenda" | "painel" | "autor";
 export type Ordem = "recentes" | "antigos" | "vistas";
 
 export type FiltrosPosts = { status: StatusLista; tipo: "" | "news" | "article"; origem: "" | OrigemPost; autor: string; q: string; ordem: Ordem; pagina: number };
 
 const STATUS: StatusLista[] = ["todos", "published", "scheduled", "draft"];
-const ORIGENS: OrigemPost[] = ["old", "robo", "agenda", "painel"];
+const ORIGENS: OrigemPost[] = ["old", "robo", "agenda", "painel", "autor"];
 const ORDENS: Ordem[] = ["recentes", "antigos", "vistas"];
 
 /** Lê os filtros do endereço, ignorando valores inválidos. */
@@ -31,8 +31,8 @@ export function lerFiltros(sp: URLSearchParams): FiltrosPosts {
   };
 }
 
-/** A origem "de verdade" de cada matéria: a agenda do robô é separada, e o que veio do painel tem origin = 'painel'. */
-const CLASSE = `CASE WHEN p.source_url LIKE 'agenda de animes%' THEN 'agenda' WHEN p.origin = 'robo' THEN 'robo' WHEN p.origin = 'old' THEN 'old' ELSE 'painel' END`;
+/** A origem "de verdade" de cada matéria: a agenda do robô é separada, o que veio do painel tem origin = 'painel' e o criado em /publicacoes, 'autor'. */
+const CLASSE = `CASE WHEN p.source_url LIKE 'agenda de animes%' THEN 'agenda' WHEN p.origin = 'robo' THEN 'robo' WHEN p.origin = 'old' THEN 'old' WHEN p.origin = 'autor' THEN 'autor' ELSE 'painel' END`;
 
 function onde(f: FiltrosPosts, comStatus = true): { sql: string; params: unknown[] } {
   const partes = ["1 = 1"];
@@ -92,6 +92,11 @@ const ORDEM_SQL: Record<Ordem, string> = {
   vistas: "p.views_count DESC, p.id",
 };
 
+/** Só as publicações de uma pessoa (/publicacoes): o dono vem da sessão, nunca do endereço, e não sai a lista dos outros autores. */
+export async function listarPostsDoAutor(f: FiltrosPosts, userId: string): Promise<ListaPosts> {
+  return { ...(await listarPosts({ ...f, origem: "", autor: userId })), autores: [] };
+}
+
 export async function listarPosts(f: FiltrosPosts): Promise<ListaPosts> {
   const vazio: ListaPosts = { itens: [], total: 0, pagina: 1, paginas: 1, contagens: { todos: 0, published: 0, scheduled: 0, draft: 0 }, autores: [] };
   if (!hasDatabase()) return vazio;
@@ -140,12 +145,12 @@ export async function listarPosts(f: FiltrosPosts): Promise<ListaPosts> {
   };
 }
 
-/** Exclui só RASCUNHOS (publicado precisa ser despublicado antes: evita 404 de matéria indexada). Devolve quantos saíram. */
-export async function excluirRascunhos(ids: string[]): Promise<number> {
+/** Exclui só RASCUNHOS (publicado precisa ser despublicado antes: evita 404 de matéria indexada). Com `dono`, só os dessa conta. Devolve quantos saíram. */
+export async function excluirRascunhos(ids: string[], dono?: string): Promise<number> {
   const limpos = [...new Set(ids)].filter((id) => /^[a-zA-Z0-9-]{8,36}$/.test(id)).slice(0, 100);
   if (!limpos.length) return 0;
   const apagados = await tx(async (conn) => {
-    const [alvo] = await conn.query<(import("mysql2/promise").RowDataPacket & { id: string })[]>(`SELECT id FROM posts WHERE status = 'draft' AND sponsor_order_id IS NULL AND id IN (${limpos.map(() => "?").join(",")})`, limpos);
+    const [alvo] = await conn.query<(import("mysql2/promise").RowDataPacket & { id: string })[]>(`SELECT id FROM posts WHERE status = 'draft' AND sponsor_order_id IS NULL AND id IN (${limpos.map(() => "?").join(",")})${dono !== undefined ? " AND author_id = ?" : ""}`, dono !== undefined ? [...limpos, dono] : limpos);
     const validos = alvo.map((r) => r.id);
     if (!validos.length) return 0;
     const marcas = validos.map(() => "?").join(",");

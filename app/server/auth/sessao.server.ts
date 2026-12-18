@@ -41,6 +41,8 @@ export type SessaoUsuario = {
   username: string | null;
   avatar: string | null;
   termsVersion: string | null;
+  /** Tem o papel "author" (escreve em /publicacoes). Lido a cada pedido: tirar o papel vale na hora. */
+  autor: boolean;
 };
 
 type Linha = {
@@ -53,6 +55,7 @@ type Linha = {
   display_name: string | null;
   avatar_url: string | null;
   renovar: number;
+  autor: number;
 };
 
 /** Quem é o usuário desta sessão, ou null (sem cookie, vencida, conta suspensa, fora da lista ou site fechado). */
@@ -63,6 +66,7 @@ export async function lerSessao(request: Request): Promise<SessaoUsuario | null>
   if (modo === "fechado") return null;
   const [r] = await query<Linha>(
     `SELECT s.user_id, u.status, u.suspended_until, u.released_at, u.terms_version, p.username, p.display_name, p.avatar_url,
+            EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role = 'author') AS autor,
             (s.last_seen_at < UTC_TIMESTAMP(3) - INTERVAL 1 HOUR) AS renovar
        FROM sessions s JOIN users u ON u.id = s.user_id LEFT JOIN profiles p ON p.id = u.id
       WHERE s.id = ? AND s.expires_at > UTC_TIMESTAMP(3)`,
@@ -71,7 +75,7 @@ export async function lerSessao(request: Request): Promise<SessaoUsuario | null>
   if (!r || !podeEntrar(r, modo).ok) return null;
   if (Number(r.renovar)) await exec(`UPDATE sessions SET last_seen_at = UTC_TIMESTAMP(3), expires_at = UTC_TIMESTAMP(3) + INTERVAL ${DIAS} DAY WHERE id = ?`, [sha(token)]);
   const nome = r.display_name?.trim() || r.username || "Otaku";
-  return { userId: r.user_id, nome, username: r.username, avatar: r.avatar_url, termsVersion: r.terms_version };
+  return { userId: r.user_id, nome, username: r.username, avatar: r.avatar_url, termsVersion: r.terms_version, autor: !!Number(r.autor) };
 }
 
 /** Apaga a sessão deste navegador e devolve os cookies zerados. */

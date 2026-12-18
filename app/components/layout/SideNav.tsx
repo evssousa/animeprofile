@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { NAV, isActive } from "~/lib/nav";
-import { EQUIPE, podeVer, type Papel } from "~/lib/papeis";
+import { AUTORES, EQUIPE, podeVer, type Papel } from "~/lib/papeis";
 import { useMarcador } from "~/lib/use-marcador";
 import { Logo } from "./Logo";
 import { SeloPrevia } from "./SeloPrevia";
@@ -25,11 +25,20 @@ type Variant = "rail" | "drawer";
 // por extenso para o Tailwind enxergá-las.
 const VISIVEL_LOGADO = "hidden logado:block";
 const VISIVEL_EQUIPE = "hidden equipe:block";
+const VISIVEL_AUTOR = "hidden papel-autor:block";
 const VISIVEL_ADMIN = "hidden papel-admin:block";
+const VISIVEL_COM_PAPEL = "hidden com-papel:block"; // grupo com itens de papéis diferentes: basta ter um papel
 
 function classeVisibilidade(item: { auth?: true; papeis?: Papel[] }) {
-  if (item.papeis) return item.papeis.every((p) => EQUIPE.includes(p)) && item.papeis.length === EQUIPE.length ? VISIVEL_EQUIPE : VISIVEL_ADMIN;
+  if (item.papeis) return item.papeis === EQUIPE ? VISIVEL_EQUIPE : item.papeis === AUTORES ? VISIVEL_AUTOR : VISIVEL_ADMIN;
   return item.auth ? VISIVEL_LOGADO : "";
+}
+
+/** O título do grupo aparece para quem vê pelo menos um item dele. */
+function classeGrupo(items: { auth?: true; papeis?: Papel[] }[]) {
+  if (!items.every((i) => i.auth)) return "";
+  const classes = [...new Set(items.map(classeVisibilidade))];
+  return classes.length === 1 ? classes[0] : items.every((i) => i.papeis) ? VISIVEL_COM_PAPEL : VISIVEL_LOGADO;
 }
 
 /** Os grupos do menu. Na lateral, os nomes somem quando recolhida; na gaveta aparecem sempre. */
@@ -43,7 +52,7 @@ export function NavGroups({ variant, onNavigate, ocultar = [] }: { variant: Vari
   return (
     <div className="flex flex-col gap-5">
       {grupos.map((group, gi) => (
-        <div key={group.label} className={group.items.every((i) => i.auth) ? classeVisibilidade(group.items[0]) : ""}>
+        <div key={group.label} className={classeGrupo(group.items)}>
           <p className={`${ROTULO_GRUPO} ${rail ? RAIL_TEXTO : ""}`}>{group.label}</p>
           {rail && gi > 0 && <span aria-hidden className="mx-auto my-1 hidden h-px w-8 bg-line lg:block xl:hidden xl:mini:block" />}
           <ul className="flex flex-col gap-0.5">

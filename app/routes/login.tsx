@@ -20,7 +20,12 @@ export const meta = () => [{ title: "Entrar | Anime Profile" }, { name: "robots"
 
 export async function loader({ request }: Route.LoaderArgs) {
   const v = await getViewer(request);
-  if (v) throw redirect(safeRedirect(new URL(request.url).searchParams.get("redirect"), v.papeis.includes("admin") ? "/admin" : "/"));
+  if (v) {
+    const admin = v.papeis.includes("admin");
+    const destino = safeRedirect(new URL(request.url).searchParams.get("redirect"), admin ? "/admin" : "/");
+    // Conta logada sem ser admin: o painel a mandaria de volta para cá, sem fim. Vai para o início.
+    throw redirect(!admin && /^\/admin(?:[/?#]|$)/.test(destino) ? "/" : destino);
+  }
   return { modo: (hasDatabase() ? await lerAbertura() : "fechado") as ModoAbertura };
 }
 

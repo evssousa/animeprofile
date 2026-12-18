@@ -181,7 +181,7 @@ async function ligarCategoriaETags(conn: PoolConnection, postId: string, userId:
 }
 
 /** Garante a linha do autor em post_authors (nome, @, avatar e bio vêm da conta). Sem @, não dá para publicar. */
-async function garantirAutor(conn: PoolConnection, userId: string): Promise<boolean> {
+export async function garantirAutor(conn: PoolConnection, userId: string): Promise<boolean> {
   const [p] = await query<{ username: string | null; display_name: string | null; avatar_url: string | null; bio: string | null }>(
     "SELECT username, display_name, avatar_url, bio FROM profiles WHERE id = ?",
     [userId],

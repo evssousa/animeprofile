@@ -61,7 +61,9 @@ function sessions() {
 export function hintCookie(papeis: Papel[] | null): string {
   const ligado = papeis !== null;
   const valor = !ligado ? "" : papeis.length ? papeis.join(".") : "1";
-  const base = `${SESSION_HINT}=${valor}; Path=/; SameSite=Lax; Max-Age=${ligado ? 7 * 24 * 3600 : 0}`;
+  // Dura o mesmo que a sessão: 7 dias a do admin, 60 as das contas (senão o autor pareceria deslogado antes da hora).
+  const dias = papeis?.includes("admin") ? 7 : 60;
+  const base = `${SESSION_HINT}=${valor}; Path=/; SameSite=Lax; Max-Age=${ligado ? dias * 24 * 3600 : 0}`;
   return process.env.NODE_ENV === "production" ? `${base}; Secure` : base;
 }
 

@@ -1,12 +1,14 @@
 // Biblioteca de mídias (diálogo nativo): grade com as imagens já usadas nas matérias do site, busca pelo título da matéria e
-// "Carregar mais". Serve à capa e às imagens do texto no editor de Posts. Dados de /admin/posts/midias.
-import { useEffect, useRef, useState } from "react";
+// "Carregar mais". Serve à capa e às imagens do texto no editor de Posts. Dados de <base>/midias (base-posts.ts).
+import { useContext, useEffect, useRef, useState } from "react";
 import { ImageOff, Loader2, Search, X } from "lucide-react";
+import { BasePosts } from "./base-posts";
 
 export type MidiaEscolhida = { url: string; legenda: string | null; materia: string };
 type Item = MidiaEscolhida & { capa: boolean };
 
 export function BibliotecaMidias({ aberto, titulo, onFechar, onEscolher }: { aberto: boolean; titulo: string; onFechar: () => void; onEscolher: (m: MidiaEscolhida) => void }) {
+  const base = useContext(BasePosts);
   const ref = useRef<HTMLDialogElement>(null);
   const [q, setQ] = useState("");
   const [itens, setItens] = useState<Item[]>([]);
@@ -33,13 +35,13 @@ export function BibliotecaMidias({ aberto, titulo, onFechar, onEscolher }: { abe
     const ctl = new AbortController();
     const t = setTimeout(
       () => {
-        fetch(`/admin/posts/midias?q=${encodeURIComponent(q.trim())}&pagina=${pagina}`, { signal: ctl.signal, credentials: "same-origin" })
+        fetch(`${base}/midias?q=${encodeURIComponent(q.trim())}&pagina=${pagina}`, { signal: ctl.signal, credentials: "same-origin" })
           .then((r) => (r.ok ? (r.json() as Promise<{ itens: Item[]; mais: boolean }>) : Promise.reject(new Error(String(r.status)))))
           .then((j) => {
             setItens((atual) => {
-              const base = pagina === 0 ? [] : atual;
-              const ja = new Set(base.map((x) => x.url));
-              return [...base, ...j.itens.filter((x) => !ja.has(x.url))];
+              const antes = pagina === 0 ? [] : atual;
+              const ja = new Set(antes.map((x) => x.url));
+              return [...antes, ...j.itens.filter((x) => !ja.has(x.url))];
             });
             setMais(j.mais);
             setEstado("ok");
@@ -52,7 +54,7 @@ export function BibliotecaMidias({ aberto, titulo, onFechar, onEscolher }: { abe
       clearTimeout(t);
       ctl.abort();
     };
-  }, [q, pagina, aberto]);
+  }, [q, pagina, aberto, base]);
 
   return (
     <dialog
