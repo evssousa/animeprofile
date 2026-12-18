@@ -20,6 +20,13 @@ quando sai episódio novo).
 - Aviso só para conta ativa e com o sistema aberto para ela ("Para mim" = só o dono).
 - Os 32 avisos antigos (`anime_release:<id>:<ep>:<título>`, sem texto) agora mostram "Saiu o episódio X de Y." e levam à ficha.
 
+## No perfil
+
+O card de favoritos volta à Visão geral do perfil (tinha saído em 2026-12-07 "para voltar depois"), como no antigo: Top 5 com
+medalhas e, embaixo, "Outros favoritos" com o nome sobre a capa, prévia de 21 e "Ver todos (n)". O dono vê "Gerenciar"
+(aba Favoritos, se o sistema estiver aberto), "Editar Top 5" (Editar perfil) e, sem favoritos, o convite "Explorar animes".
+Aparece mesmo com o sistema desligado: é dado do perfil.
+
 ## Correção junto
 
 O editor do perfil carregava só 10 favoritos e, ao salvar, apagava o resto. 10 contas importadas têm mais de 10 (uma tem 67).
@@ -32,5 +39,4 @@ Agora o editor carrega e grava todos (até 100).
 ## Depois (se o dono quiser)
 
 - Botões para visitante (levando ao login) em vez de esconder.
-- "Ver todos" no card de favoritos do perfil (hoje mostra 12).
 - Aviso por e-mail ou push além do sino.

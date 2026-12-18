@@ -15,7 +15,7 @@ import { BarraXp } from "~/components/perfil/BarraXp";
 import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { FaixaDono } from "~/components/perfil/FaixaDono";
 import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
-import { AlbunsResumo, BlogRecente, Colecao, SobreMim } from "~/components/perfil/SecoesPerfil";
+import { AlbunsResumo, AnimesFavoritos, BlogRecente, Colecao, SobreMim } from "~/components/perfil/SecoesPerfil";
 import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
@@ -142,6 +142,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
         {aba === "visao" && (
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
+              <AnimesFavoritos animes={p.animes} nome={p.nome} dono={dono} gerenciar={sistema("animes-listas").visivel} />
               <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />
               {temFig && <VitrineFigurinhas itens={p.vitrine} verTudo={() => setAba("album")} />}
             </div>

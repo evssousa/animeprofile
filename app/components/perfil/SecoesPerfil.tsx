@@ -1,7 +1,7 @@
 // Cartões do perfil, no estilo do site antigo: título com ícone colorido, "Ver tudo ›" e cantos de 16 px.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Album, Cake, CalendarDays, Check, ChevronRight, Crown, MapPin, PenSquare, Sparkles, type LucideIcon } from "lucide-react";
+import { Album, Cake, CalendarDays, Check, ChevronRight, Crown, Heart, MapPin, PenSquare, Sparkles, type LucideIcon } from "lucide-react";
 import { RARITY_STYLE, type Rarity } from "~/lib/stickers";
 import type { BlogCardData } from "~/lib/blog";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
@@ -96,40 +96,85 @@ export function BlogRecente({ posts, total, username, dono = false, resumo = fal
 
 const MEDALHA = ["bg-[#f2c14e] text-black", "bg-slate-300 text-black", "bg-[#CD7F32] text-black"];
 
-export function AnimesFavoritos({ animes, nome }: { animes: PerfilPublico["animes"]; nome: string }) {
-  if (animes.length === 0) return null;
+/** Quantos "Outros favoritos" aparecem antes do "Ver todos" (como no site antigo). */
+const FAVS_PREVIA = 21;
+
+/**
+ * Top 5 e, embaixo, os outros favoritos (como no site antigo). Visitante só vê se houver favoritos; o dono vê o convite
+ * e os atalhos "Gerenciar" (aba Favoritos de Animes, se o sistema estiver aberto) e "Editar Top 5" (Editar perfil).
+ */
+export function AnimesFavoritos({ animes, nome, dono = false, gerenciar = false }: { animes: PerfilPublico["animes"]; nome: string; dono?: boolean; gerenciar?: boolean }) {
+  const [todos, setTodos] = useState(false);
+  if (animes.length === 0 && !dono) return null;
   const top = animes.filter((a) => a.posicao != null).slice(0, 5);
   const outros = animes.filter((a) => !top.includes(a));
-  return (
-    <Cartao titulo={top.length > 0 ? `Top 5 de ${nome}` : `Animes favoritos de ${nome}`} icone={Crown}>
-      {top.length > 0 && (
-        <ol className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-          {top.map((a, i) => (
-            <li key={a.id}>
-              <Link to={a.link} className="group block" title={a.titulo}>
-                <span className="relative block aspect-[3/4] overflow-hidden rounded-xl border border-line bg-sunken group-hover:border-brand/50">
-                  {a.capa && <img src={a.capa} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
-                  <span className={`absolute top-1.5 left-1.5 grid size-7 place-items-center rounded-full text-[0.75rem] font-bold shadow ${MEDALHA[i] ?? "border border-line bg-surface text-ink"}`}>{i + 1}</span>
-                </span>
-                <span className="mt-1.5 line-clamp-2 block text-[0.78rem] leading-tight font-semibold group-hover:text-brand">{a.titulo}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+  const visiveis = todos ? outros : outros.slice(0, FAVS_PREVIA);
+  const link = "text-[0.8rem] font-semibold whitespace-nowrap text-brand hover:underline dark:text-glow";
+  const titulo = top.length > 0 ? (dono ? "Meu Top 5" : `Top 5 de ${nome}`) : dono ? "Meus animes favoritos" : `Animes favoritos de ${nome}`;
+  const extra = (
+    <div className="flex items-center gap-3">
+      {outros.length > FAVS_PREVIA && (
+        <button type="button" onClick={() => setTodos((v) => !v)} className={link} aria-expanded={todos}>
+          {todos ? "Ver menos" : `Ver todos (${outros.length})`}
+        </button>
       )}
-      {outros.length > 0 && (
-        <>
-          {top.length > 0 && <p className="mt-5 mb-2 text-[0.72rem] font-bold tracking-[0.12em] text-ink-soft uppercase">Outros favoritos</p>}
-          <ul className="grid grid-cols-4 gap-3 sm:grid-cols-6 lg:grid-cols-7">
-            {outros.map((a) => (
+      {dono && gerenciar && animes.length > 0 && (
+        <Link to="/animes/favoritos" className="text-[0.8rem] font-semibold whitespace-nowrap text-ink-soft hover:text-ink">
+          Gerenciar
+        </Link>
+      )}
+      {dono && animes.length > 0 && (
+        <Link to="/configuracoes#top-animes" className={link}>
+          Editar Top 5
+        </Link>
+      )}
+    </div>
+  );
+  return (
+    <Cartao titulo={titulo} icone={Crown} extra={extra}>
+      {animes.length === 0 ? (
+        <p className="text-[0.9rem] text-ink-soft">
+          Favorite alguns animes para montar o seu Top 5.{" "}
+          <Link to="/animes" className="font-semibold text-brand hover:underline dark:text-glow">
+            Explorar animes
+          </Link>
+        </p>
+      ) : (
+        top.length > 0 && (
+          <ol className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+            {top.map((a, i) => (
               <li key={a.id}>
-                <Link to={a.link} className="block" title={a.titulo}>
-                  {a.capa ? <img src={a.capa} alt={a.titulo} loading="lazy" className="aspect-[3/4] w-full rounded-lg object-cover" /> : <span className="block aspect-[3/4] rounded-lg bg-sunken" aria-hidden />}
+                <Link to={a.link} className="group block" title={a.titulo}>
+                  <span className="relative block aspect-[3/4] overflow-hidden rounded-xl border border-line bg-sunken group-hover:border-brand/50">
+                    {a.capa && <img src={a.capa} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
+                    <span className={`absolute top-1.5 left-1.5 grid size-7 place-items-center rounded-full text-[0.75rem] font-bold shadow ${MEDALHA[i] ?? "border border-line bg-surface text-ink"}`}>{i + 1}</span>
+                  </span>
+                  <span className="mt-1.5 line-clamp-2 block text-[0.78rem] leading-tight font-semibold group-hover:text-brand">{a.titulo}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        )
+      )}
+      {visiveis.length > 0 && (
+        <div className={top.length > 0 ? "mt-5 border-t border-line pt-4" : ""}>
+          {top.length > 0 && (
+            <p className="mb-2 inline-flex items-center gap-1.5 text-[0.72rem] font-bold tracking-[0.12em] text-ink-soft uppercase">
+              <Heart className="size-3.5 text-brand dark:text-glow" aria-hidden /> Outros favoritos
+            </p>
+          )}
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-7">
+            {visiveis.map((a) => (
+              <li key={a.id}>
+                <Link to={a.link} title={a.titulo} className="group relative block aspect-[3/4] overflow-hidden rounded-lg border border-line bg-sunken hover:border-brand/40">
+                  {a.capa && <img src={a.capa} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" aria-hidden />
+                  <span className="absolute right-1.5 bottom-1 left-1.5 line-clamp-2 text-[0.65rem] leading-tight font-bold text-white">{a.titulo}</span>
                 </Link>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </Cartao>
   );

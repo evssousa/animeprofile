@@ -82,7 +82,7 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
       [p.id],
     ),
     query<{ anime_id: number; title: string; cover_image: string | null; pinned_position: number | null }>(
-      "SELECT anime_id, title, cover_image, pinned_position FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT 12",
+      `SELECT anime_id, title, cover_image, pinned_position FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT ${MAX_FAVORITOS}`,
       [p.id],
     ).catch(() => []),
     query<{ n: number }>("SELECT COUNT(*) n FROM sticker_catalog WHERE active = 1"),
