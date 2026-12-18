@@ -183,7 +183,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 ## Próximos passos
 
 - **Otaku TV no padrão das outras páginas (2026-12-17):** PageHeader, abas em pílula, fundo claro e sem ícones decorativos. Concluído: conferido e aprovado pelo dono.
-- **FAVORITAR E SEGUIR ANIMES: feito (2026-12-17), [plano-animes-favoritos-seguir.md](plano-animes-favoritos-seguir.md).** Desligado; falta o dono ligar "Para mim", testar e abrir "Para todos". **O card de favoritos voltou ao perfil** (Visão geral, como no antigo: Top 5, "Outros favoritos" com prévia de 21 e "Ver todos", e para o dono "Gerenciar" e "Editar Top 5"); aparece com o sistema desligado também, porque é dado do perfil. Depois, se quiser: botões para visitante, aviso por e-mail/push.
+- **FAVORITAR E SEGUIR ANIMES: feito (2026-12-17), [plano-animes-favoritos-seguir.md](plano-animes-favoritos-seguir.md).** Conferido e aprovado pelo dono em 2026-12-17. **O card de favoritos voltou ao perfil** (Visão geral, como no antigo: Top 5, "Outros favoritos" com prévia de 21 e "Ver todos", e para o dono "Gerenciar" e "Editar Top 5"); aparece com o sistema desligado também, porque é dado do perfil. Depois, se quiser: botões para visitante, aviso por e-mail/push.
 - **RUBIS EM AP: feito (2026-12-17), [plano-rubis-em-ap.md](plano-rubis-em-ap.md).** Com o Premium desligado tudo que era Rubi sai em AP Coins e o plano Premium fica sem efeito (multiplicador, desconto, selo). Volta sozinho ao ligar o Premium. Conferido e aprovado pelo dono em 2026-12-17.
 - **RANKING: concluído (2026-12-17, aprovado pelo dono), [plano-ranking.md](plano-ranking.md).** Depois: setas de subiu/caiu (foto diária) e, se o dono quiser, prêmio semanal.
 - **"Pessoas para conhecer" refeito (2026-12-17):** cartões iguais no celular e no computador, sem botão azul, e "Ver outras pessoas" gira os grupos de 4 (até 12). Falta o dono ver no navegador.
@@ -611,7 +611,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
-- **Favoritar e seguir animes:** em `/admin/sistemas` ligar **Favoritar e seguir animes** "Para mim"; abrir a ficha de um anime em exibição, tocar em Favoritar e Seguir lançamentos; conferir as abas Favoritos e Seguindo em `/animes` e o seu perfil; depois abrir "Para todos" (os 11 que já seguiam animes no site antigo voltam a receber aviso no sino).
+- **Favoritar e seguir animes:** ✅ conferido e aprovado pelo dono em 2026-12-17. Se ainda não estiver, abrir **Para todos** em `/admin/sistemas` (os 11 que já seguiam animes no site antigo voltam a receber aviso no sino).
 - **Rubis em AP:** ✅ conferido e aprovado pelo dono em 2026-12-17. Opcional: ajustar as taxas em `/admin` → Custos → "Rubis em AP". Decidir se Termos, Privacidade e Sobre deixam de citar Rubis enquanto o Premium está desligado.
 - **Ranking:** ✅ conferido e aprovado pelo dono em 2026-12-17 ("Para mim"). Se ainda não estiver, ligar **Para todos** em `/admin/sistemas`. Opcional: responder as 4 perguntas do fim do [plano](plano-ranking.md).
 - **Cadastro de contas novas ([plano-cadastro.md](plano-cadastro.md), 2026-12-17):**
