@@ -617,7 +617,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 ## Pendências suas
 
 - **Criar publicação (2026-12-18):** dar o papel a quem escreve (`/admin/users` → a pessoa → Acesso → "Tornar autor") e conferir
-  `/publicacoes` com a sua conta. Decidir se o autor publica direto (como está) ou se a matéria passa antes pela sua aprovação.
+  `/publicacoes` com a sua conta. (Publicar direto, sem aprovação: ✅ decidido pelo dono em 2026-12-18.)
 - **Favoritar e seguir animes:** ✅ conferido e aprovado pelo dono em 2026-12-17. Se ainda não estiver, abrir **Para todos** em `/admin/sistemas` (os 11 que já seguiam animes no site antigo voltam a receber aviso no sino).
 - **Rubis em AP:** ✅ conferido e aprovado pelo dono em 2026-12-17. Opcional: ajustar as taxas em `/admin` → Custos → "Rubis em AP". Decidir se Termos, Privacidade e Sobre deixam de citar Rubis enquanto o Premium está desligado.
 - **Ranking:** ✅ conferido e aprovado pelo dono em 2026-12-17 ("Para mim"). Se ainda não estiver, ligar **Para todos** em `/admin/sistemas`. Opcional: responder as 4 perguntas do fim do [plano](plano-ranking.md).

@@ -1105,5 +1105,5 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - O autor não entra no painel: escreve em `/publicacoes`, com topo, menu e rodapé do site. Conta sem o papel recebe 404.
 - A sessão comum só reconhece o papel `author` de `user_roles`. `admin` e `moderator` da tabela não abrem nada por ela: o painel segue exigindo a sessão do administrador.
 - O papel é lido a cada pedido (tirar vale na hora). O dono da matéria vem sempre da sessão; matéria alheia responde como inexistente.
-- O autor publica, agenda e despublica sem aprovação. Pode criar tag, mas não categoria (categoria vira página do site).
+- O autor publica, agenda e despublica sem aprovação (confirmado pelo dono em 2026-12-18). Pode criar tag, mas não categoria (categoria vira página do site).
 - Matéria criada ali tem `origin = 'autor'`: aparece como "Autor" no filtro de origem de `/admin/posts` e não muda quem assina os artigos da IA "com opinião" (que seguem o último post do painel).
