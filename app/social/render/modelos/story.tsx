@@ -3,7 +3,8 @@
 import { COR, SOCIAL } from "../../config";
 import { cortar } from "../../core/texto";
 import type { EntradaSocial, Modelo } from "../../tipos";
-import { ajustarTitulo, ANTON, CenaVertical, MarcaVertical, MONO, quebrarTitulo, SeloEditoria, Seta, Tela, TituloImpacto, caixa } from "../ui";
+import { ajustarTitulo, ANTON, CenaVertical, MarcaVertical, MONO, quebrarTitulo, Faixas, SeloEditoria, Seta, Tela, caixa } from "../ui";
+import { alturaFaixas } from "./noticia";
 
 export const ALTURA_STORY = 1920;
 
@@ -19,27 +20,29 @@ export interface InsumosStory {
   reticula?: string | null;
 }
 
-/** Título grande (até 4 linhas) que termina em y 1440, acima do rodapé do story. */
+/** Título em faixas (até 4 linhas) que termina em y 1440, acima do rodapé do story. */
 function planejarStory(e: EntradaSocial) {
-  const t = ajustarTitulo(cortar(e.titulo, 110), 952, 4, [96, 88, 80, 72]);
-  return { linhas: quebrarTitulo(t.texto, t.tam, 952), tam: t.tam };
+  const t = ajustarTitulo(cortar(e.titulo, 110), 900, 4, [84, 76, 68, 60]);
+  return { linhas: quebrarTitulo(t.texto, t.tam, 900), tam: t.tam };
 }
 
 /**
- * ST-N: foto em tela cheia, a editoria num selo inclinado com um filete, título grande branco com sombra na cor de destaque e,
+ * ST-N: foto em tela cheia, a editoria num selo inclinado com um filete, título em faixas branco/vermelho (como no feed) e,
  * no pé, o @ e o "LINK NA BIO". Nada importante acima de y 250 nem abaixo de 1580.
  */
 export function ModeloStoryNoticia({ e, ins }: { e: EntradaSocial; ins: InsumosStory }) {
   const { linhas, tam } = planejarStory(e);
   const rumor = /rumor|vazamento/i.test(`${e.titulo} ${e.tags.join(" ")}`);
-  const ty = 1440 - linhas.length * tam;
+  const ty = 1440 - alturaFaixas(linhas.length, tam);
   return (
     <Tela grade={ins.grade} altura={ALTURA_STORY}>
       <CenaVertical foto={ins.arte} reticula={ins.reticula ?? null} />
       <MarcaVertical logo={ins.logo} />
       {e.capa?.credito && <div style={{ position: "absolute", right: 64, top: 330, display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 18, color: COR.texto, opacity: 0.6 }}>{caixa(cortar(e.capa.credito, 44))}</div>}
       <SeloEditoria texto={(e.tag ?? SOCIAL.rotuloSecao[e.section] ?? "Notícia").toLocaleUpperCase("pt-BR")} y={ty - 110} alerta={rumor ? "RUMOR" : null} />
-      <TituloImpacto linhas={linhas} tam={tam} y={ty} />
+      <div style={{ position: "absolute", left: 64, top: ty, width: 952, display: "flex" }}>
+        <Faixas linhas={linhas} tam={tam} />
+      </div>
       <PeStory />
     </Tela>
   );

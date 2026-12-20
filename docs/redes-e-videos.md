@@ -62,7 +62,7 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
   direita, filete vermelho; **sem** a linha "notícias · anime, mangá e cultura pop"), título em faixas de marca-texto alternando branco e
   vermelho, linha fina e rodapé "@ · MATÉRIA COMPLETA NO LINK DA BIO" (ou "ARRASTA PRO LADO"), retícula de mangá no pé. Story ST-N e capa
   do vídeo vertical: foto em tela cheia, selo inclinado da editoria com filete, título grande branco com sombra vermelha; o story leva o @ e
-  "LINK NA BIO" no pé (sem caixa de adesivo). Na capa/abertura do vídeo o título vai em faixas branco/vermelho como nos posts (pedido do
+  "LINK NA BIO" no pé (sem caixa de adesivo). No story ST-N e na capa/abertura do vídeo o título vai em faixas branco/vermelho como nos posts (pedido do
   dono: o título branco com sombra mal se lia), com halo e moldura de baixo mais escuros. A abertura do vídeo usa um halo escuro gerado pelo sharp (o satori não suaviza gradiente
   radial), que some antes das bordas da faixa 940–1520 que o ffmpeg recorta: era essa faixa com degradê de largura inteira que aparecia
   "cortada". **Recorte da capa:** `capaDeFundo` (em `imagem.server.ts`) sempre enche a arte (o dono não gostou da versão com a imagem
