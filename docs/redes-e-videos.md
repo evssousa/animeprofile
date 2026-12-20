@@ -53,7 +53,7 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
   `social_materias` entrega os nomes de coluna que os módulos esperam.
 - **O catálogo de animes no lugar da Steam.** Os nomes do núcleo continuam (`steamGame`, `appid`) para o código ser copiável: aqui, `appid` é
   o `anilist_id`. O trailer vem do YouTube (`anime_catalog.trailer_youtube`), mas o vídeo que estiver na própria matéria tem preferência.
-  Quem baixa é o `yt-dlp`, instalado pelo `Dockerfile`; se o YouTube recusar, o vídeo sai só com imagens, sem travar.
+  Quem baixa é o `yt-dlp`, instalado pelo `Dockerfile`; se o YouTube recusar (é o que acontece na VPS, ver "Custos e limites"), o vídeo sai só com imagens, sem travar.
 - **Entrada na fila.** `social_vistas` guarda as matérias que já passaram: cada uma entra sozinha uma vez só, e as que já estavam no ar antes
   da migration não entram (há um botão para trazer as 30 últimas). Patrocinada não entra sozinha.
 - **Sem spoiler:** a tag de spoiler da matéria não vai para a arte nem para o roteiro, e o prompt proíbe contar desfecho.
@@ -61,6 +61,10 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
 
 ## Custos e limites
 
+- **O YouTube bloqueia o download na VPS** (conferido em 2026-12-20 com 3 trailers: "Sign in to confirm you're not a bot"). O selo TRAILER do
+  painel diz que o trailer existe, não que vai baixar. Em produção o vídeo sai só com imagens, a menos que o dono envie o arquivo: no
+  horizontal, "Seus vídeos (opcional)" no passo do roteiro; no vertical, o envio de vídeo do cartão. No computador o download funciona.
+  O módulo aceita cookies (`YTDLP_COOKIES`), mas isso usa uma conta do Google no servidor e arrisca o bloqueio dela: só com decisão do dono.
 - Imagens e Instagram: grátis. Roteiros: Gemini grátis (cada chamada aparece em Custos).
 - Voz: créditos da ElevenLabs. O vídeo horizontal de teste, de 96 a 119 s, custaria perto de 1.000 créditos; o painel mostra a estimativa.
 - A VPS tem 1 núcleo: um vídeo é montado de cada vez e o horizontal demora. O painel mostra o andamento e dá para fechar a página.
