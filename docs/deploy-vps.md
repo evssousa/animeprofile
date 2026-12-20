@@ -47,3 +47,9 @@ segundos). Tirar um domínio só apaga roteadores e é seguro. Para **mudar** um
 
 O Traefik do Coolify não usa `forwardedHeaders.insecure` nem `trustedIPs`: o `X-Forwarded-For` mandado pelo visitante é
 descartado, então os limites por rede (login e cadastro) valem. Se isso mudar (ex.: CDN na frente), rever `clientIp`.
+
+## Painel da agência (Mídia Kest)
+
+Desde 2026-12-19, `painel-midiakest.mjs` pergunta a cada minuto ao painel da Mídia Kest se o site pode ficar no ar e manda a contagem de
+páginas abertas. Variáveis no Coolify: `MIDIAKEST_URL` e `MIDIAKEST_CHAVE`; sem elas, não faz nada. Sem mensalidade, o site só sai do ar se o dono
+tirar em `/admin/sites` do painel. Os avisos do Mercado Pago (`/api/public/payments/`) continuam respondendo. Se o painel cair, o site fica como estava. Detalhes: `midiakest/docs/ecossistema.md`.

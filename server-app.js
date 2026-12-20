@@ -3,6 +3,7 @@ import compression from "compression";
 import express from "express";
 import { createRequestHandler } from "@react-router/express";
 import { dbConfigFromEnv, migrate } from "./db/migrate.mjs";
+import { painelMidiaKest } from "./painel-midiakest.mjs";
 import { mediaDir } from "./server-paths.mjs";
 import { redirectInfo } from "./redirects.mjs";
 
@@ -47,6 +48,8 @@ async function main() {
       next();
     });
   }
+  // Liga o site ao painel da agência Mídia Kest (no ar ou fora do ar). Sem as variáveis, não faz nada.
+  app.use(painelMidiaKest({ livres: ["/api/public/payments/"] }));
   app.use(compression());
   // Painel, contas, o quarto otaku (lê a sessão) e rotas internas nunca entram no Google nem em cache compartilhado.
   // Inclui os endereços ".data" (o que o navegador pede ao navegar por clique, ex. /admin.data), que o prefixo sozinho não pega.
