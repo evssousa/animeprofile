@@ -10,11 +10,13 @@ import {
   Bot,
   BookOpen,
   CalendarClock,
+  Clapperboard,
   DatabaseBackup,
   DollarSign,
   Flag,
   FolderTree,
   Frame,
+  Image as ImageIcon,
   LayoutDashboard,
   Mail,
   Megaphone,
@@ -53,6 +55,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: "Artigos com IA", href: "/admin/artigos-ia", icon: PenLine, desc: "Rascunhos de artigos evergreen para revisar e publicar.", papeis: ADMIN, pronto: true },
       { label: "Quizzes", href: "/admin/quizzes", icon: Puzzle, desc: "Quiz de personalidade e de conhecimento, com página própria em /quiz.", papeis: ADMIN, pronto: true },
       { label: "Categorias e tags", href: "/admin/categories", icon: FolderTree, desc: "Organização das notícias e artigos.", papeis: ADMIN, pronto: true },
+    ],
+  },
+  {
+    label: "Redes sociais",
+    items: [
+      { label: "Instagram", href: "/admin/instagram", icon: ImageIcon, desc: "Posts, carrosséis e Stories das matérias: conta, fila e prévias.", papeis: ADMIN, pronto: true },
+      { label: "Vídeos", href: "/admin/videos", icon: Clapperboard, desc: "Reels, Shorts e vídeos do YouTube feitos das matérias.", papeis: ADMIN, pronto: true },
     ],
   },
   {

@@ -1,0 +1,74 @@
+# Instagram automático e vídeos (verticais e horizontais)
+
+Módulos copiados do respawnou em 2026-12-19. O desenho completo (medidas das artes, regras da fila, formatos de vídeo) está nos documentos
+de lá: `respawnou/docs/instagram.md`, `instagram-stories-videos.md`, `video-horizontal.md`, `video-horizontal-pagina.md` e
+`modulo-video.md`. Este documento diz **o que muda aqui**, como ligar e onde mexer.
+
+## O que faz
+
+| O quê | Onde | Como sai |
+|---|---|---|
+| Notícia no feed (1 imagem) | `/admin/instagram` | sozinha, depois de ligada |
+| Artigo em carrossel (um slide por ponto) | `/admin/instagram` | entra na fila, o dono revisa e clica em postar |
+| Stories (1 por matéria) | `/admin/instagram` → Stories | sozinhos, se ligados |
+| Vídeo vertical 1080×1920 (Reels e Shorts) | `/admin/videos` | o Gemini escreve o roteiro, o dono aprova, o site monta |
+| Vídeo horizontal 1920×1080 (Resumo da semana e Lista) | `/admin/videos/youtube` | o dono escolhe as matérias, confere o roteiro e monta |
+| Página do link da bio | `/links` | matérias citadas no Instagram e as mais recentes (fora do Google e dos menus) |
+
+O upload no YouTube é feito pelo dono, no Studio: o painel entrega o arquivo, as miniaturas, os títulos, a descrição com capítulos e as tags.
+O vertical também pode ir direto para os Reels pelo painel.
+
+## Como ligar (dono)
+
+1. **Chaves no Coolify** (aplicação do animeprofile → Environment Variables), e depois um novo deploy:
+   - `SOCIAL_KEY`: 64 caracteres hexadecimais (`openssl rand -hex 32`). Guarda o token do Instagram criptografado. Trocar a chave
+     obriga a conectar de novo.
+   - `ELEVENLABS_API_KEY`: a voz dos vídeos. Sem ela, o painel escreve roteiros, mas não monta vídeo.
+   - `GEMINI_API_KEY` já existe (é a do robô de notícias).
+2. **Instagram:** a conta @animeprofilebr precisa ser profissional.
+   1. developers.facebook.com → o mesmo app do respawnou serve (ou "Criar app" → "Gerenciar mensagens e conteúdo no Instagram").
+   2. "Funções do app" → "Funções" → adicionar @animeprofilebr como **Testador do Instagram**; aceitar em instagram.com → Configurações →
+      "Apps e sites" → "Convites de testador".
+   3. No caso de uso do Instagram, conferir `instagram_business_basic` e `instagram_business_content_publish`.
+   4. "Gerar tokens de acesso" → "Adicionar conta" → @animeprofilebr → "Gerar token" → copiar.
+   5. `/admin/instagram` → colar o token → "Conectar". Nunca colar o token no chat, no GitHub ou em arquivo.
+   6. Se o painel da Meta só oferecer o login do Facebook, seguir o "Caminho B" de `respawnou/docs/instagram.md`.
+3. Pôr `https://animeprofile.com.br/links` como link da bio.
+4. Marcar **Ligado** com **Modo de teste** marcado: a arte e a legenda aparecem no painel e nada é enviado. Gostou, desmarcar o modo de teste.
+5. **Vídeos:** `/admin/videos` → Configurações → escolher a voz; criar um vídeo, aprovar e assistir antes de postar.
+
+O site renova o token sozinho. Se o painel avisar que ele não vale mais, repetir do passo 2.4.
+
+## Onde fica o código
+
+- `app/marca.ts`: **tudo o que é do site** (cores, fontes, textos, hashtags, horários, séries, vozes). É o primeiro lugar para mexer.
+- `app/social/`: arte (satori), legenda, fila e API da Meta. `site.server.ts` lê as matérias daqui; `rotina.server.ts` é o que o cron chama.
+- `app/video/` e `scripts/video/`: roteiro, voz, montagem com ffmpeg. `longo/` é o horizontal.
+- `db/migrations/067_redes_videos.sql`: tabelas `social_*` e `video_*`, a coluna `posts.num` e a view `social_materias`.
+- Agendamentos (`app/server/cron/jobs.server.ts`): `instagram`, a cada 10 min, e `videos-redes`, a cada 30 min.
+
+## O que é diferente do respawnou
+
+- **Número da matéria.** Os módulos usam id numérico e aqui a matéria é UUID: `posts.num` é esse número (não aparece no site). A view
+  `social_materias` entrega os nomes de coluna que os módulos esperam.
+- **O catálogo de animes no lugar da Steam.** Os nomes do núcleo continuam (`steamGame`, `appid`) para o código ser copiável: aqui, `appid` é
+  o `anilist_id`. O trailer vem do YouTube (`anime_catalog.trailer_youtube`), mas o vídeo que estiver na própria matéria tem preferência.
+  Quem baixa é o `yt-dlp`, instalado pelo `Dockerfile`; se o YouTube recusar, o vídeo sai só com imagens, sem travar.
+- **Entrada na fila.** `social_vistas` guarda as matérias que já passaram: cada uma entra sozinha uma vez só, e as que já estavam no ar antes
+  da migration não entram (há um botão para trazer as 30 últimas). Patrocinada não entra sozinha.
+- **Sem spoiler:** a tag de spoiler da matéria não vai para a arte nem para o roteiro, e o prompt proíbe contar desfecho.
+- **Ficou de fora:** TikTok, jogo grátis, lançamentos da semana, review, notícia quente automática e calendário automático do horizontal.
+
+## Custos e limites
+
+- Imagens e Instagram: grátis. Roteiros: Gemini grátis (cada chamada aparece em Custos).
+- Voz: créditos da ElevenLabs. O vídeo horizontal de teste, de 96 a 119 s, custaria perto de 1.000 créditos; o painel mostra a estimativa.
+- A VPS tem 1 núcleo: um vídeo é montado de cada vez e o horizontal demora. O painel mostra o andamento e dá para fechar a página.
+- Trailers são material de divulgação de terceiros: usar trechos curtos, com narração por cima e crédito (o site já põe na descrição).
+
+## Testar no computador (sem banco, sem crédito)
+
+- Testes: `npx vitest run tests/redes-videos-db.test.ts` (a partir de `C:\` maiúsculo) e os `*.teste.ts` com `npx tsx --tsconfig tsconfig.json <arquivo>`.
+- Vertical: `npx tsx --tsconfig tsconfig.json scripts/video/teste-local.ts`.
+- Horizontal: `npx tsx --tsconfig tsconfig.json scripts/video/teste-horizontal.ts --exemplo scripts/video/fixtures/resumo-anime.json --voz falsa`.
+  Os trailers de exemplo (`scripts/video/fixtures/anime/`) ficam fora do git.

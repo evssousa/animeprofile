@@ -1,6 +1,7 @@
 // Catálogo das tarefas agendadas. O horário mora aqui (versionado); o estado mora em cron_jobs.
 // Cada tarefa devolve um resumo curto (vai para cron_runs.stats) ou lança erro.
 import { varrer } from "~/patrocinado/publicar.server";
+import { rodarInstagram, rodarVideos } from "~/social/rotina.server";
 import { publishWeeklyAgenda } from "../agenda/agenda.server";
 import { syncAnimes } from "../anime/anime.server";
 import { avisarEpisodios } from "../anime/listas.server";
@@ -114,6 +115,20 @@ export const JOBS: Job[] = [
     async run() {
       return { publicados: await publicarAgendados() };
     },
+  },
+  {
+    // Instagram (/admin/instagram): põe na fila as matérias novas e envia no máximo um post por vez. Sem conta, não posta nada.
+    name: "instagram",
+    schedule: "4,14,24,34,44,54 * * * *",
+    leaseMinutes: 8,
+    run: () => rodarInstagram(),
+  },
+  {
+    // Vídeos (/admin/videos): escolhe a matéria do dia (se ligado), limpa arquivos velhos e monta o que foi aprovado.
+    name: "videos-redes",
+    schedule: "12,42 * * * *",
+    leaseMinutes: 10,
+    run: () => rodarVideos(),
   },
   {
     // Retrato semanal das métricas do painel (/admin/retention): grava a última semana completa. Segunda às 9h30 (Brasília).

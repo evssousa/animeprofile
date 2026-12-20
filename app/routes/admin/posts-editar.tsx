@@ -1,7 +1,9 @@
 // Editor de matéria do painel (/admin/posts/novo e /admin/posts/:id). A tela é a mesma do autor no site (EditorMateria).
-import { data } from "react-router";
+import { data, Form, useNavigation } from "react-router";
+import { Clapperboard } from "lucide-react";
 import type { Route } from "./+types/posts-editar";
 import { EditorMateria } from "~/components/admin/EditorMateria";
+import { Botao } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { acaoDoEditor } from "~/server/admin/posts-acoes.server";
 import { carregarPost, opcoesEditor } from "~/server/admin/posts-edit.server";
@@ -24,5 +26,18 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function EditarPost({ loaderData }: Route.ComponentProps) {
-  return <EditorMateria post={loaderData.post} versoes={loaderData.versoes} opcoes={loaderData.opcoes} />;
+  const { post } = loaderData;
+  const criando = useNavigation().formAction?.startsWith("/admin/videos");
+  return (
+    <>
+      {post?.status === "published" && (
+        <Form method="post" action="/admin/videos" className="mb-4 flex justify-end">
+          <input type="hidden" name="intent" value="criar" />
+          <input type="hidden" name="post" value={post.id} />
+          <Botao type="submit" icone={Clapperboard} ocupado={criando}>Fazer vídeo desta matéria</Botao>
+        </Form>
+      )}
+      <EditorMateria post={post} versoes={loaderData.versoes} opcoes={loaderData.opcoes} />
+    </>
+  );
 }

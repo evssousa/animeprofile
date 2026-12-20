@@ -26,6 +26,7 @@ Lovable Cloud. Por isso, o domínio animeprofile.com.br passa para cá numa **vi
 | [arquitetura.md](arquitetura.md) | Stack, pastas, o que substitui o Supabase, login, economia, cron, imagens, variáveis |
 | [banco-de-dados.md](banco-de-dados.md) | MySQL: migrations, conversão do PostgreSQL, tabelas por área, importação |
 | [enderecos.md](enderecos.md) | Endereços que continuam e redirecionamentos do que saiu |
+| [redes-e-videos.md](redes-e-videos.md) | Instagram automático, vídeos verticais e horizontais: o que faz, como ligar, o que muda em relação ao respawnou |
 | [design.md](design.md) | Identidade visual: cores, tipografia, estrutura e componentes |
 | [deploy-vps.md](deploy-vps.md) | **Como o app roda hoje:** VPS com Coolify (app, domínios, banco, imagens, tarefa `tick`, rótulos do proxy, comandos) |
 | [deploy-hostinger.md](deploy-hostinger.md) | Histórico: como o app rodava na Hostinger (Cloud Startup) até 2026-11-26 |
@@ -132,6 +133,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 | 3 | **Destaques pagos e comentários da matéria patrocinada** (Destaque do dia, Card na home, Matéria de capa, Destaque na lateral; comentários à escolha do anunciante) ([plano](plano-extras-patrocinado.md)) | ✅ fatias 0 a 7 no ar em 2026-12-16 (migration 062), com os opcionais; extras nascem desligados. Falta a fatia 8 (teste de R$ 1 e ligar), do dono |
 | 4 | **Quarto: amizades e motivos para voltar** (seguir/amigos/bloqueio, sequência que paga, aviso de risco, baú diário, e-mail opt-in, descoberta, vitrine semanal, Nakamas no perfil) ([plano](plano-quarto-amizades-retorno.md)) | 🟡 fatia 1 feita em 2026-12-12 (sequência que paga + aviso no sino, migration 054), atrás do sistema quarto; próxima: fatia 2 (seguir, amigos e bloqueio); 6 perguntas |
 | 4 | Social: Feed, mensagens, blog, comentários, quarto otaku, Otaku TV | 💤 |
+| 5 | **Instagram automático e vídeos** verticais e horizontais ([guia](redes-e-videos.md)) | 🟡 código pronto em 2026-12-19 (migration 067), desligado; faltam as chaves e a conta do dono |
 | 5 | Painel admin e robôs (notícias por IA, redes sociais) | 💤 |
 | 5 | Painel `/admin` de visitas sem contas (contador próprio sem cookie, base para os outros 3 sites) ([plano](plano-painel-visitas.md)) | ✅ concluído em 2026-11-29 (passos 1 a 15): login do admin, migration 013, coleta `/api/v`, `views_count` voltando a andar, limpeza, tela, textos legais, idioma no lugar de país (sem CDN na VPS) e guia `app/visitas/README.md`. Conferido em produção. Falta o passo 16 (irmãos) |
 | 6 | **Virada parcial (sem contas) em 4 dias:** backup completo do Lovable Cloud, imagens no `/media`, páginas das contas honestas, ensaio e DNS ([plano](plano-virada-parcial.md)) | 🔄 urgente. **Dia 1 (15/11) feito:** backup do banco validado, storage inteiro baixado (6.757 arquivos), 2.436 imagens no `/media`, páginas das contas, faixa, `/site-novo`, redirects, arquivos públicos, Mercado Pago/descadastro guardados, conferência de 1.898 endereços com zero falhas, cache de 60 s para a CDN. Faltam o ensaio e a DNS (dias 2 e 3). Site antigo sai do ar no fim do dia 4 (18/11) |
@@ -182,6 +184,11 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **INSTAGRAM E VÍDEOS: código pronto (2026-12-19), desligado** ([guia](redes-e-videos.md)). Copiado do respawnou: `/admin/instagram` (feed,
+  carrossel, stories), `/admin/videos` (verticais para Reels e Shorts), `/admin/videos/youtube` (Resumo da semana e Lista, 16:9) e `/links`
+  (link da bio). Migration 067. Falta o dono pôr as chaves e conectar a conta (Pendências suas). Depois: conferir o primeiro post em modo de
+  teste, o primeiro vídeo de cada tipo na VPS (tempo de montagem e download do trailer) e só então abrir a automação. Ideia: botão
+  "Fazer vídeo desta matéria" no editor.
 - **Degradê do topo: feito (2026-12-18).** `BrilhoTopo` (usado pelo `PageHeader`) agora aparece também em Missões, Figurinhas, Quarto Otaku
   (início, decorar, avatar) e `/quartos`. Página nova com cabeçalho próprio: contêiner `relative`, `<BrilhoTopo />` e cabeçalho `relative`.
 - **CRIAR PUBLICAÇÃO (autores): feito (2026-12-18).** Quem tem o papel de autor ganha o menu "Criar publicação" (grupo Equipe da lateral,
@@ -618,6 +625,12 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Pendências suas
 
+- **Instagram e vídeos (2026-12-19), na ordem** ([passo a passo](redes-e-videos.md#como-ligar-dono)):
+  1. No Coolify, criar `SOCIAL_KEY` (64 hex) e `ELEVENLABS_API_KEY` no animeprofile. Os créditos da ElevenLabs seriam os mesmos do respawnou.
+  2. Deixar @animeprofilebr como conta profissional, gerar o token na Meta e colar em `/admin/instagram`.
+  3. Pôr `animeprofile.com.br/links` no link da bio.
+  4. Ligar em modo de teste, conferir as artes e depois desmarcar o modo de teste.
+  5. Em `/admin/videos`, escolher a voz e aprovar o primeiro vídeo vertical; em "YouTube", o primeiro horizontal.
 - **Criar publicação (2026-12-18):** dar o papel a quem escreve (`/admin/users` → a pessoa → Acesso → "Tornar autor") e conferir
   `/publicacoes` com a sua conta. (Publicar direto, sem aprovação: ✅ decidido pelo dono em 2026-12-18.)
 - **Favoritar e seguir animes:** ✅ conferido e aprovado pelo dono em 2026-12-17. Se ainda não estiver, abrir **Para todos** em `/admin/sistemas` (os 11 que já seguiam animes no site antigo voltam a receber aviso no sino).

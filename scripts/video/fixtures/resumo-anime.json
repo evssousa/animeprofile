@@ -1,0 +1,168 @@
+{
+  "tipo": "resumo",
+  "edicao": 0,
+  "periodo": {
+    "ini": "2026-12-13",
+    "fim": "2026-12-19"
+  },
+  "gancho": {
+    "fala": "Teve trailer novo, estreia confirmada e abertura inédita de um clássico. Segura essa, que o número um é enorme."
+  },
+  "blocos": [
+    {
+      "posicao": 3,
+      "titulo_curto": "Irumafia revela trailer",
+      "status": "confirmado",
+      "clima": "aventura",
+      "rotulo": "Número três.",
+      "gancho": "Iruma-kun virou mafioso: o trailer oficial de Irumafia chegou.",
+      "cenas": [
+        {
+          "fala": "É uma história paralela, com os mesmos personagens em outro mundo, cheio de terno, pose e confusão.",
+          "visual": "dividido",
+          "cartao": "citacao"
+        },
+        {
+          "fala": "Para quem acompanha a escola dos demônios, é a chance de ver a turma de um jeito bem diferente."
+        }
+      ],
+      "fatos": {
+        "jogo": "Irumafia",
+        "status": {
+          "valor": "confirmado",
+          "fonte": "Site oficial"
+        },
+        "citacao": {
+          "texto": "O trailer oficial apresenta a turma em um mundo de máfia.",
+          "fonte": "Site oficial"
+        }
+      },
+      "jogo": "Irumafia",
+      "url": "https://animeprofile.com.br/noticias/welcome-to-demon-school-iruma-kun-irumafia-revela-trailer-oficial",
+      "materiais": {
+        "imagens": [
+          "anime/c/img0.jpg"
+        ],
+        "arte": "anime/c/img0.jpg"
+      },
+      "destaques": [
+        "MAFIOSO"
+      ]
+    },
+    {
+      "posicao": 2,
+      "titulo_curto": "Apothecary Diaries: novo trailer",
+      "status": "confirmado",
+      "clima": "misterio",
+      "rotulo": "Número dois.",
+      "gancho": "Maomao está de volta: a terceira temporada ganhou um trailer novo.",
+      "cenas": [
+        {
+          "fala": "O vídeo destaca a segunda parte da temporada, com mais mistério dentro e fora do palácio.",
+          "visual": "dividido",
+          "cartao": "status"
+        },
+        {
+          "fala": "E se você parou no meio, agora é uma boa hora para colocar os episódios em dia."
+        }
+      ],
+      "fatos": {
+        "jogo": "The Apothecary Diaries",
+        "status": {
+          "valor": "confirmado",
+          "fonte": "Produção do anime"
+        },
+        "citacao": {
+          "texto": "O novo trailer destaca a segunda parte da temporada.",
+          "fonte": "Produção do anime"
+        }
+      },
+      "jogo": "The Apothecary Diaries",
+      "url": "https://animeprofile.com.br/noticias/the-apothecary-diaries-season-3-novo-trailer-destaca-o-cour-2",
+      "materiais": {
+        "trailer": "anime/b/trailer.mp4",
+        "imagens": [
+          "anime/b/img0.jpg"
+        ],
+        "arte": "anime/b/img0.jpg",
+        "credito": "Trailer: canal oficial"
+      },
+      "destaques": [
+        "TRAILER"
+      ]
+    },
+    {
+      "posicao": 1,
+      "titulo_curto": "Jujutsu Kaisen volta em 2027",
+      "status": "confirmado",
+      "clima": "tensao",
+      "rotulo": "E o número um da semana.",
+      "gancho": "Sukuna que se prepare: Jujutsu Kaisen volta em 2027.",
+      "cenas": [
+        {
+          "fala": "A produção confirmou a quarta temporada e soltou um trailer com a segunda parte do Jogo do Abate.",
+          "visual": "dividido",
+          "cartao": "status"
+        },
+        {
+          "fala": "O foco é o confronto que todo mundo espera, com a animação lá no alto de novo."
+        },
+        {
+          "fala": "Ainda falta o dia exato da estreia, mas o ano já está marcado no calendário."
+        }
+      ],
+      "fatos": {
+        "jogo": "Jujutsu Kaisen",
+        "status": {
+          "valor": "confirmado",
+          "fonte": "Produção do anime"
+        },
+        "citacao": {
+          "texto": "A quarta temporada estreia em 2027.",
+          "fonte": "Produção do anime"
+        }
+      },
+      "jogo": "Jujutsu Kaisen",
+      "url": "https://animeprofile.com.br/noticias/jujutsu-kaisen-4-temporada-confirma-estreia-para-2027-com-trailer",
+      "materiais": {
+        "trailer": "anime/a/trailer.mp4",
+        "imagens": [
+          "anime/a/img0.jpg"
+        ],
+        "arte": "anime/a/img0.jpg",
+        "credito": "Trailer: canal oficial"
+      },
+      "destaques": [
+        "2027"
+      ]
+    }
+  ],
+  "previas": [
+    {
+      "depoisDoBloco": 0,
+      "fala": "Fica até o fim: o número um desta semana já tem ano para estrear."
+    }
+  ],
+  "pergunta": "Qual dessas notícias te deixou mais ansioso?",
+  "fechamento": "Comenta aqui embaixo.",
+  "youtube": {
+    "titulos": [
+      "JUJUTSU KAISEN volta em 2027 e mais 2 notícias | Resumo #0",
+      "Novo trailer de APOTHECARY DIARIES e Jujutsu em 2027 | Resumo #0"
+    ],
+    "resumo": "As três notícias de anime mais lidas da semana no Anime Profile."
+  },
+  "miniatura": {
+    "a": [
+      "SUKUNA",
+      "ESTÁ",
+      "DE",
+      "VOLTA"
+    ],
+    "destaqueA": 0,
+    "b": [
+      "JUJUTSU",
+      "2027"
+    ]
+  }
+}

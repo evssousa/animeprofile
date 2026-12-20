@@ -10,7 +10,6 @@ const RULES = [
   // Endereços do site antigo que não existem no novo (docs/plano-virada-parcial.md 2.3). Os 302 voltam com as contas.
   [/^\/privacidade\/?$/, () => "/legal/privacidade"],
   [/^\/(ajuda(\/.*)?|reportar-bug)\/?$/, () => ({ to: "/contato", status: 302 })],
-  [/^\/links\/?$/, () => ({ to: "/", status: 302 })],
   [/^\/animes\/ranking\/?$/, () => ({ to: "/animes", status: 302 })],
   [/^\/clas(\/.*)?$/, () => "/ranking"],
   [/^\/comunidades(\/.*)?$/, () => "/feed"],

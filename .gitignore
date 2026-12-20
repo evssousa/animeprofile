@@ -11,3 +11,6 @@ node_modules
 # Backups e exportações sensíveis nunca entram no repositório
 export-temp/
 *.backup
+scripts/video/saida/
+scripts/video/fixtures/video0.mp4
+scripts/video/fixtures/anime/

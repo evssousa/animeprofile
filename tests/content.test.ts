@@ -196,7 +196,7 @@ describe("redirecionamentos do que saiu", () => {
     expect(redirectInfo("/animes/ranking")).toEqual({ to: "/animes", status: 302 });
     expect(redirectInfo("/ajuda/123")).toEqual({ to: "/contato", status: 302 });
     expect(redirectInfo("/reportar-bug")).toEqual({ to: "/contato", status: 302 });
-    expect(redirectInfo("/links")).toEqual({ to: "/", status: 302 });
+    expect(redirectInfo("/links")).toBeNull();
     expect(redirectInfo("/privacidade")?.status).toBe(301);
   });
 });

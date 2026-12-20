@@ -2,6 +2,16 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-19 — Instagram e vídeos copiados do respawnou
+Pedido do dono: postar notícias e artigos no Instagram como o respawnou e criar vídeos verticais e horizontais para o YouTube. Guia em
+[redes-e-videos.md](redes-e-videos.md).
+- **Copiar o módulo, não refazer.** O núcleo fica quase igual e o que é do site vai para `app/marca.ts`. **Por quê:** já foi testado lá e uma
+  correção serve aos dois sites.
+- **Coluna `posts.num` e view `social_materias`.** **Por quê:** o módulo usa id numérico; assim nenhuma consulta dele precisou conhecer UUID.
+- **Trailer do YouTube no lugar da Steam:** primeiro o vídeo da própria matéria, depois o trailer oficial do anime no catálogo; sem trailer, só imagens.
+- **Nasce desligado e em modo de teste.** Notícia sai sozinha depois de ligada; artigo (carrossel) e todo vídeo esperam o dono.
+- **Nada de notícia quente automática, TikTok nem calendário automático do horizontal** por enquanto.
+
 ## 2026-12-17 — Cadastro de contas novas (plano)
 Pedido do dono: abrir a criação de contas (hoje só entra quem já tinha conta). Plano em [plano-cadastro.md](plano-cadastro.md) (B6 da Parte B).
 Decidido (propostas; o dono pode mudar pelas perguntas do plano):

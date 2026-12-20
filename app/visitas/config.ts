@@ -64,6 +64,7 @@ export const VISITAS = {
     "/anuncie": "Anuncie",
     "/anuncie/pedir": "Pedir uma matéria",
     "/midia-kit": "Mídia kit",
+    "/links": "Link da bio (Instagram)",
     "/site-novo": "Site novo",
     "/legal/termos": "Termos de uso",
     "/legal/privacidade": "Privacidade",

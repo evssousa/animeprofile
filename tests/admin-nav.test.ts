@@ -5,11 +5,11 @@ const todos = ADMIN_NAV.flatMap((g) => g.items);
 
 describe("barra lateral do painel", () => {
   it("tem os grupos do antigo, endereços únicos em /admin e Painel, Métricas, Posts, Notícias IA, Artigos com IA, Quizzes, Quarto otaku, Molduras, Blog dos usuários, Comentários, Categorias e tags, Denúncias, Importação, Usuários, Segurança, Agendamentos e E-mails prontos", () => {
-    expect(ADMIN_NAV.map((g) => g.label)).toEqual(["Visão geral", "Conteúdo", "Comunidade", "Economia", "Sistema"]);
+    expect(ADMIN_NAV.map((g) => g.label)).toEqual(["Visão geral", "Conteúdo", "Redes sociais", "Comunidade", "Economia", "Sistema"]);
     expect(new Set(todos.map((i) => i.href)).size).toBe(todos.length);
     expect(todos.every((i) => i.href === "/admin" || i.href.startsWith("/admin/"))).toBe(true);
-    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Artigos com IA", "Quizzes", "Categorias e tags", "Usuários", "Denúncias", "Comentários", "Blog dos usuários", "Quarto otaku", "Figurinhas", "Níveis", "Missões", "Custos", "Molduras", "Emblemas", "Receita", "Publicidade", "Sistemas", "Segurança", "E-mails", "Agendamentos", "Importação"]);
-    expect(todos).toHaveLength(25);
+    expect(todos.filter((i) => i.pronto).map((i) => i.label)).toEqual(["Painel", "Métricas", "Posts", "Notícias IA", "Artigos com IA", "Quizzes", "Categorias e tags", "Instagram", "Vídeos", "Usuários", "Denúncias", "Comentários", "Blog dos usuários", "Quarto otaku", "Figurinhas", "Níveis", "Missões", "Custos", "Molduras", "Emblemas", "Receita", "Publicidade", "Sistemas", "Segurança", "E-mails", "Agendamentos", "Importação"]);
+    expect(todos).toHaveLength(27);
   });
 
   it("não tem WhatsApp, e os nomes são Níveis e Custos", () => {
@@ -22,7 +22,7 @@ describe("barra lateral do painel", () => {
   });
 
   it("admin vê tudo; moderador, só Painel e Denúncias; autor, só Posts", () => {
-    expect(adminNavVisivel(["admin"]).flatMap((g) => g.items)).toHaveLength(25);
+    expect(adminNavVisivel(["admin"]).flatMap((g) => g.items)).toHaveLength(27);
     const nomes = (p: string[]) => adminNavVisivel(p).flatMap((g) => g.items.map((i) => i.label));
     expect(nomes(["moderator"])).toEqual(["Painel", "Denúncias"]);
     expect(nomes(["author"])).toEqual(["Posts"]);
