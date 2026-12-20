@@ -26,7 +26,7 @@ O vertical também pode ir direto para os Reels pelo painel.
    - `ELEVENLABS_API_KEY`: a voz dos vídeos. Sem ela, o painel escreve roteiros, mas não monta vídeo.
    - `GEMINI_API_KEY` já existe (é a do robô de notícias).
 2. **Instagram:** a conta @animeprofilebr precisa ser profissional.
-   1. developers.facebook.com → o mesmo app do respawnou serve (ou "Criar app" → "Gerenciar mensagens e conteúdo no Instagram").
+   1. developers.facebook.com → usar o app **"Anime Profile Auto Publisher"** (já existe; o do respawnou também serviria).
    2. "Funções do app" → "Funções" → adicionar @animeprofilebr como **Testador do Instagram**; aceitar em instagram.com → Configurações →
       "Apps e sites" → "Convites de testador".
    3. No caso de uso do Instagram, conferir `instagram_business_basic` e `instagram_business_content_publish`.

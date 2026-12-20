@@ -633,7 +633,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 - **Instagram e vídeos (2026-12-19), na ordem** ([passo a passo](redes-e-videos.md#como-ligar-dono)):
   1. No Coolify, criar `SOCIAL_KEY` (64 hex) e `ELEVENLABS_API_KEY` no animeprofile. Os créditos da ElevenLabs seriam os mesmos do respawnou.
-  2. Deixar @animeprofilebr como conta profissional, gerar o token na Meta e colar em `/admin/instagram`.
+  2. Deixar @animeprofilebr como conta profissional, gerar o token na Meta e colar em `/admin/instagram`. Usar o app que o dono já tem
+     na Meta, **"Anime Profile Auto Publisher"** (o site aceita token do login do Instagram, `IG…`, ou do Facebook, `EAA…`).
   3. Pôr `animeprofile.com.br/links` no link da bio.
   4. Ligar em modo de teste, conferir as artes e depois desmarcar o modo de teste.
   5. Em `/admin/videos`, escolher a voz e aprovar o primeiro vídeo vertical (editor da matéria → "Fazer vídeo desta matéria"); em "YouTube", o
