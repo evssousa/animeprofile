@@ -160,7 +160,7 @@ export const MARCA = {
       videoDaMateria: true,
       /** 3 hashtags em minúsculas no fim da descrição do YouTube (decisão de 2026-11-29). */
       hashtags: ["anime", "noticiasdeanime", "otakubr"],
-      /** Tags fixas do YouTube (somadas aos nomes dos jogos). */
+      /** Tags fixas do YouTube (somadas aos nomes dos animes). */
       tags: ["notícias de anime", "resumo da semana", "anime", "mangá", "Anime Profile"],
       /** Quantos blocos viram corte vertical fora do calendário (criado à mão); no calendário, ver `calendario.cortes`. */
       cortes: 3,
@@ -208,6 +208,11 @@ export const MARCA = {
     hashtagTikTokExtra: "otakubr",
     avisoVoz: "Narração gerada por voz sintética.",
     userAgent: "animeprofile-video",
+    /**
+     * Cartões que o vídeo horizontal pode usar (o Gemini e o editor só oferecem estes). No respawnou há também preço, nota da crítica,
+     * requisitos de PC, jogo grátis e plataformas, que não existem para anime.
+     */
+    cartoesLongo: ["lancamento", "status", "citacao"] as ("preco" | "lancamento" | "nota" | "requisitos" | "gratis" | "plataformas" | "status" | "citacao")[],
     /** Séries de vídeo: rótulo na tela (chip da abertura e da moldura), estilo da trilha e pergunta padrão do fechamento. */
     series: {
       top5: { rotulo: "TOP 5", nome: "Top 5", trilha: "energia", perguntaPadrao: "Qual seria o seu número 1?" },
@@ -219,10 +224,9 @@ export const MARCA = {
       { de: "MAPPA", para: "mápa" },
       { de: "CG", para: "cê gê" },
       { de: "IA", para: "i á" },
-      { de: "DLC", para: "dê éle cê" },
-      { de: "RPG", para: "érre pê gê" },
-      { de: "PS5", para: "pê ésse cinco" },
-      { de: "PC", para: "pê cê" },
+      { de: "ONA", para: "ôna" },
+      { de: "OST", para: "ô ésse tê" },
+      { de: "CGI", para: "cê gê í" },
       { de: "HD", para: "agá dê" },
       { de: "4K", para: "quatro ká" },
     ] as { de: string; para: string }[],

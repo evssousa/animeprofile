@@ -221,7 +221,7 @@ const MSG: Record<string, string> = {
   miniaturas: "Miniaturas refeitas (o vídeo não mudou, 0 crédito).",
 };
 
-const ROTULO_CARTAO: Record<string, string> = { preco: "Preço", lancamento: "Lançamento", nota: "Nota", requisitos: "Requisitos", gratis: "Grátis", plataformas: "Plataformas", status: "Confirmado ou rumor", citacao: "Citação" };
+const ROTULO_CARTAO: Record<string, string> = { preco: "Preço", lancamento: "Estreia", nota: "Nota", requisitos: "Requisitos", gratis: "Grátis", plataformas: "Plataformas", status: "Confirmado ou rumor", citacao: "Citação" };
 const botao = "inline-flex min-h-11 items-center justify-center gap-2 px-4 font-semibold text-xs font-bold uppercase";
 const botaoNormal = `${botao} border rounded-xl border-line text-ink hover:border-brand hover:text-brand dark:text-glow`;
 const botaoPrimario = `${botao} bg-brand text-brand-ink hover:brightness-110`;

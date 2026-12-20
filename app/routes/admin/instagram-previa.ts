@@ -9,7 +9,8 @@ import { overridesDoPost } from "~/social/server/fila.server";
 import { escolherModelo, lerEntrada } from "~/social/site.server";
 import type { Modelo } from "~/social/tipos";
 
-const MODELOS: Modelo[] = ["N", "C-artigo", "C-review", "C-guia", "P1", "P2", "S"];
+// Só os modelos que o site usa (review, guia de requisitos, grátis, ofertas e semana são do respawnou).
+const MODELOS: Modelo[] = ["N", "C-artigo"];
 const cache = new Map<string, { at: number; jpegs: Buffer[]; legenda: string; modelo: Modelo }>();
 
 export async function loader({ request, params }: Route.LoaderArgs) {

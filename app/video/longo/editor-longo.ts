@@ -1,12 +1,14 @@
 // NÚCLEO (copiar igual para outro site; o que é do site fica em app/marca.ts)
 // Editor do vídeo longo (docs/video-horizontal.md, VH8), puro: aplica o formulário do painel ao roteiro salvo e reordena
 // os blocos. Vale no navegador e no servidor.
+import { MARCA } from "~/marca";
 import { limitarEscala } from "../render/miniatura-linhas";
 import { contagemRegressiva, indiceDoAlvo, LIMITES_LONGO, rotuloDaPosicao, type BlocoLongo, type ClimaBloco, type RoteiroLongo, type TipoCartaoLongo, type VisualCena } from "./roteiro-longo";
 
 const CLIMAS: ClimaBloco[] = ["energia", "tensao", "aventura"];
 const VISUAIS: VisualCena[] = ["trailer", "imagem", "dividido"];
-export const CARTOES_LONGO: TipoCartaoLongo[] = ["preco", "lancamento", "nota", "requisitos", "gratis", "plataformas", "status", "citacao"];
+/** Os do site (MARCA.video.cartoesLongo). */
+export const CARTOES_LONGO: TipoCartaoLongo[] = MARCA.video.cartoesLongo;
 
 /** Posição e rótulo de cada bloco pela ordem de exibição: contagem regressiva (Resumo e Lista 7..1: o último é o nº 1) ou 1..N. */
 export function numerarBlocos(r: RoteiroLongo): RoteiroLongo {

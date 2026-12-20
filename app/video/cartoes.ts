@@ -140,7 +140,7 @@ export function rotuloOpcaoCartao(tipo: TipoCartao, f: FatosVideo | null | undef
     case "nota":
       return `Nota: ${f?.nota ? f.nota.valor.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : ""}`;
     case "lancamento":
-      return `Lançamento: ${f?.lancamento ? dataCurta(f.lancamento.data, f.lancamento.ano) : ""}`;
+      return `Estreia: ${f?.lancamento ? dataCurta(f.lancamento.data, f.lancamento.ano) : ""}`;
     case "gratis":
       return `Grátis: ${f?.gratis?.[0]?.nome ?? ""}`;
     case "plataformas":

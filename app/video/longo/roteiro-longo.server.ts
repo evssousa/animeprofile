@@ -58,7 +58,7 @@ ESTRUTURA
   - cenas: de ${L.cenas[0]} a ${L.cenas[1]}, cada uma com uma fala. A voz lê o gancho do bloco e em seguida as cenas: as cenas CONTINUAM o assunto e NUNCA repetem nem reescrevem a frase do gancho. Estrutura: fato, por que importa para os fãs, e a piada no fim da última cena.
   - Soma de palavras do gancho do bloco + falas das cenas: entre ${LB[0]} e ${LB[1]}.
   - titulo_curto: até ${L.tituloCurto} caracteres (vai no cartão do número e no capítulo do YouTube).
-  - clima: "energia" (anúncio, lançamento, novidade boa), "tensao" (adiamento, polêmica, problema) ou "aventura" (recorde, mundo aberto, nostalgia).
+  - clima: "energia" (anúncio, lançamento, novidade boa), "tensao" (adiamento, polêmica, problema) ou "aventura" (recorde, ação, jornada, nostalgia).
   - cartao (opcional, no máximo 2 por bloco, cada tipo uma vez): só um dos tipos listados em CARTÕES da matéria e só na cena cuja fala cita o dado. "status" exige o campo status; "citacao" exige o campo citacao.
   - visual (opcional): "dividido" (trailer à esquerda e o cartão num painel à direita; só em cena com cartão), "trailer" ou "imagem". Na dúvida, omita.
   - citacao (opcional): uma frase dita por alguém que o texto cita pelo nome (texto até 120 caracteres, fonte = "Nome, cargo"). Não invente.
@@ -115,7 +115,7 @@ ESTRUTURA
 }
 const L2 = (r: readonly [number, number]) => `${r[0]} a ${r[1]}`;
 
-const ENUM_CARTOES = ["preco", "lancamento", "nota", "requisitos", "gratis", "plataformas", "status", "citacao"];
+const ENUM_CARTOES: string[] = MARCA.video.cartoesLongo;
 
 const SCHEMA_LONGO = {
   type: "OBJECT",
