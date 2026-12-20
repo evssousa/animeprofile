@@ -6,6 +6,7 @@ import { adminMeta, Button, Card, Field, inputCls, Notice, PageTitle, Pill, Stat
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { hasDatabase } from "~/server/db.server";
 import { SOCIAL } from "~/social/config";
+import { ampliacao, AMPLIACAO_MAXIMA, tamanhoDaImagem } from "~/social/render/imagem.server";
 import { ErroUpload, salvarUpload } from "~/social/server/uploads.server";
 import type { Foco } from "~/social/tipos";
 import { conectar, desconectar, getConta, salvarConfig, salvarConfigStory } from "~/social/server/conta.server";
@@ -61,7 +62,13 @@ export async function loader({ request }: Route.LoaderArgs) {
       }
       const ov = lerOverrides(l.overrides, l.model, pontos);
       const podeEditar = kind === "feed" && l.status !== "published" && l.status !== "sending";
-      return { ...l, caption, categoria, slides, link, ov, slots: slotsDoModelo(l.model, pontos).map((sl) => ({ ...sl, aspecto: aspectoDoSlot(l.model, sl.slide), origem: sl.slide === 1 ? capaOriginal : (pontos[sl.slide - 2]?.imagem ?? null), foco: ov.trocas?.[String(sl.slide)]?.foco ?? ov.focos?.[String(sl.slide)] ?? null })), maxExtras: maxExtrasDoModelo(l.model, pontos.length), podeEditar, resumoOv: resumoOverrides(ov), ovHash: JSON.stringify(ov).length.toString(36) + (l.rendered_at ?? "").slice(-5).replace(/\D/g, "") };
+      // Capa que precisa ser ampliada demais para encher a arte 4:5 sai borrada: o painel avisa para trocar por uma maior.
+      let capaPequena: string | null = null;
+      if (podeEditar && (l.model === "N" || l.model === "C-artigo")) {
+        const t = await tamanhoDaImagem(ov.trocas?.["1"]?.src ?? capaOriginal).catch(() => null);
+        if (t && ampliacao(t.w, t.h, 1080, 1350) > AMPLIACAO_MAXIMA) capaPequena = `${t.w}×${t.h}`;
+      }
+      return { ...l, capaPequena, caption, categoria, slides, link, ov, slots: slotsDoModelo(l.model, pontos).map((sl) => ({ ...sl, aspecto: aspectoDoSlot(l.model, sl.slide), origem: sl.slide === 1 ? capaOriginal : (pontos[sl.slide - 2]?.imagem ?? null), foco: ov.trocas?.[String(sl.slide)]?.foco ?? ov.focos?.[String(sl.slide)] ?? null })), maxExtras: maxExtrasDoModelo(l.model, pontos.length), podeEditar, resumoOv: resumoOverrides(ov), ovHash: JSON.stringify(ov).length.toString(36) + (l.rendered_at ?? "").slice(-5).replace(/\D/g, "") };
     }),
   );
   let usoApi: string | null = null;
@@ -90,7 +97,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     erro: url.searchParams.get("erro"),
     aviso: url.searchParams.get("aviso"),
     postados: postados.map((l) => ({ id: l.id, post_id: l.post_id, title: l.title ?? "", model: l.model, published_at: l.published_at, permalink: l.permalink, imagem: imagensDe(l.images)[0] ?? null })),
-    fila: fila.map((l) => ({ id: l.id, post_id: l.post_id, title: l.title ?? "", model: l.model, status: l.status, origin: l.origin, created_at: l.created_at, published_at: l.published_at, permalink: l.permalink, error: l.error, attempts: l.attempts, caption: l.caption ? hashtagsMinusculas(l.caption) : l.caption, categoria: l.categoria, slides: l.slides, link: l.link, ov: l.ov, slots: l.slots, maxExtras: l.maxExtras, podeEditar: l.podeEditar, resumoOv: l.resumoOv, ovHash: l.ovHash, expires_at: l.expires_at ?? null, imagens: imagensDe(l.images) })),
+    fila: fila.map((l) => ({ id: l.id, post_id: l.post_id, title: l.title ?? "", model: l.model, status: l.status, origin: l.origin, created_at: l.created_at, published_at: l.published_at, permalink: l.permalink, error: l.error, attempts: l.attempts, caption: l.caption ? hashtagsMinusculas(l.caption) : l.caption, categoria: l.categoria, slides: l.slides, link: l.link, ov: l.ov, slots: l.slots, maxExtras: l.maxExtras, podeEditar: l.podeEditar, resumoOv: l.resumoOv, ovHash: l.ovHash, capaPequena: l.capaPequena, expires_at: l.expires_at ?? null, imagens: imagensDe(l.images) })),
   };
 }
 
@@ -293,6 +300,7 @@ function BlocoImagens({ l, busy, ver }: { l: LinhaPainel; busy: boolean; ver: (i
                     <img src={l.imagens[s.slide - 1] ?? `/admin/instagram/previa/${l.post_id}?s=${s.slide}&v=${l.ovHash}`} alt="" width={216} height={270} loading="lazy" className="h-[270px] w-[216px] border rounded-xl border-line object-cover" />
                   </button>
                   <p className="font-semibold text-[11px] leading-tight text-ink-soft">{s.rotulo}</p>
+                  {s.slide === 1 && l.capaPequena && <p className="text-[11px] leading-tight text-warn">{`Imagem pequena (${l.capaPequena} px): a arte pode sair borrada. Troque por uma maior.`}</p>}
                   <span className={`self-start px-2 py-0.5 font-semibold text-[10px] font-bold ${troca ? "bg-brand text-brand-ink" : "border rounded-xl border-line text-ink-soft"}`}>{troca ? "SUA IMAGEM" : "ORIGINAL"}</span>
                   <Form method="post" encType="multipart/form-data" className="flex flex-col gap-2">
                     <input type="hidden" name="intent" value="img_trocar" /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="slide" value={s.slide} />

@@ -23,9 +23,9 @@ export function foco(v: unknown): Foco {
 
 /** Proporção (largura/altura) em que a imagem do slide aparece na arte: serve para mostrar o enquadramento certo no painel. */
 export function aspectoDoSlot(modelo: Modelo, slide: number): number {
-  if (modelo === "N") return 1080 / 760;
+  if (modelo === "N") return 1080 / 1350;
   if (modelo === "P1") return 948 / 476;
-  if (modelo === "C-artigo") return slide === 1 ? 952 / 536 : 952 / 600;
+  if (modelo === "C-artigo") return slide === 1 ? 1080 / 1350 : 952 / 600;
   return 952 / 536;
 }
 

@@ -64,10 +64,11 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
   do vídeo vertical: foto em tela cheia, selo inclinado da editoria com filete, título grande branco com sombra vermelha; o story leva o @ e
   "LINK NA BIO" no pé (sem caixa de adesivo). A abertura do vídeo usa um halo escuro gerado pelo sharp (o satori não suaviza gradiente
   radial), que some antes das bordas da faixa 940–1520 que o ffmpeg recorta: era essa faixa com degradê de largura inteira que aparecia
-  "cortada". **Capa que não cabe:** `capaDeFundo` (em `imagem.server.ts`) só enche a arte se o recorte mantém 80% da imagem e a
-  ampliação fica até 1,6× (foco escolhido pelo dono: até 2,2×). Fora disso a imagem vai inteira e nítida no alto, dissolvida num fundo
-  dela mesma desfocado (panorâmica: ao menos 40% da altura, cortando só as pontas). Evita personagem cortado e imagem pequena borrada.
-  O vídeo continua com a regra dele (`enquadrarVertical`: recorte, ou "imagem inteira" escolhida no painel). Peças em `app/social/render/ui.tsx` (`NomeMarca`, `Cabecalho`, `Faixas`, `RodapeRevista`, `FundoFoto`, `CenaVertical`,
+  "cortada". **Recorte da capa:** `capaDeFundo` (em `imagem.server.ts`) sempre enche a arte (o dono não gostou da versão com a imagem
+  inteira sobre fundo desfocado). Sem foco escolhido: recorte pelo centro, deslocado no máximo 20% da janela rumo ao ponto
+  "attention" do sharp (sozinho ele fugia do personagem central, como no Sukuna). Ampliação acima de 1,6× ganha nitidez extra; acima
+  de 2,4× (capa com menos de ~560 px de altura) o `/admin/instagram` avisa "Imagem pequena: troque por uma maior". O alinhamento do
+  slide 1 no painel agora usa a proporção 4:5. O vídeo continua com a regra dele (`enquadrarVertical`: recorte, ou "imagem inteira" escolhida no painel). Peças em `app/social/render/ui.tsx` (`NomeMarca`, `Cabecalho`, `Faixas`, `RodapeRevista`, `FundoFoto`, `CenaVertical`,
   `MarcaVertical`, `SeloEditoria`, `TituloImpacto`). Para conferir com matérias reais: `scripts/video/saida/novo-visual.ts` (ignorado
   no git).
 - **Ficou de fora:** TikTok, jogo grátis, lançamentos da semana, review, notícia quente automática e calendário automático do horizontal.

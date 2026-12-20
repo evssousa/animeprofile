@@ -43,8 +43,8 @@ async function gerarBase(modelo: Modelo, e: EntradaSocial, ov: Overrides, extras
   const capaSrc = t1?.src ?? e.capa?.src;
   const focoCapa = t1 ? (t1.foco ?? "auto") : ov.focos?.["1"];
   const capaOpts = focoCapa ? { foco: focoCapa } : {};
-  // Fundo inteiro (4:5): enche só se não cortar o assunto nem borrar; senão a capa vai inteira, logo abaixo do cabeçalho.
-  const cheiaOpts = { foco: focoCapa, topo: 110 };
+  // Fundo inteiro (4:5): foco do dono, ou centro deslocado só se o ponto mais chamativo ficaria de fora.
+  const cheiaOpts = { foco: focoCapa };
 
   if (modelo === "N") {
     const [capa, reticula] = await Promise.all([capaDeFundo(capaSrc, 1080, 1350, cheiaOpts), reticulaDataUri()]);
@@ -121,7 +121,7 @@ async function gerarBase(modelo: Modelo, e: EntradaSocial, ov: Overrides, extras
 export async function gerarStory(modeloFeed: Modelo, e: EntradaSocial, opts: { slide1Src?: string | null; noFeed: boolean }): Promise<Buffer> {
   const [logo, grade] = await Promise.all([logoDataUri(128), gradeDataUri(1080, ALTURA_STORY)]);
   if (modeloFeed === "N") {
-    const [arte, reticula] = await Promise.all([capaDeFundo(e.capa?.src, 1080, ALTURA_STORY, { topo: 330 }), reticulaDataUri(1080, 1100)]);
+    const [arte, reticula] = await Promise.all([capaDeFundo(e.capa?.src, 1080, ALTURA_STORY), reticulaDataUri(1080, 1100)]);
     if (!arte) throw new Error("sem capa utilizável");
     return renderizar(createElement(ModeloStoryNoticia, { e, ins: { logo, grade, arte, reticula, noFeed: opts.noFeed } }), { altura: ALTURA_STORY });
   }

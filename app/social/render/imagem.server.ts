@@ -66,65 +66,67 @@ export async function imagemDataUri(src: string | null | undefined, w: number, h
 }
 
 /**
- * Decide se a capa pode encher a arte inteira (w×h) sem perder o assunto nem ficar borrada. Encher só quando o recorte mantém ao
- * menos 80% da largura e da altura da imagem e a ampliação fica até 1,6×; foco escolhido pelo dono vale até 2,2× de ampliação.
- * Fora disso a imagem vai inteira (sem corte). Puro: testável sem sharp.
+ * Janela do recorte (em px da imagem já ampliada `sw`) para mostrar `w`: centralizada, e deslocada (no máximo 20% da janela) para que o ponto
+ * mais chamativo (`atencao`, da estratégia "attention" do sharp) fique dentro dela com 12% de folga. O "attention" sozinho às vezes
+ * foge do personagem central (puxa para um brilho no canto); o centro acerta a maioria das capas de notícia. Puro: testável.
  */
-export function podeEncher(iw: number, ih: number, w: number, h: number, focoManual: boolean): boolean {
-  const escala = Math.max(w / iw, h / ih);
-  const visivel = Math.min(w / (iw * escala), h / (ih * escala));
-  if (focoManual) return escala <= 2.2;
-  return visivel >= 0.8 && escala <= 1.6;
+export function janelaDoRecorte(sw: number, w: number, atencao: number | null): number {
+  const max = Math.max(0, sw - w);
+  const centro = Math.round(max / 2);
+  let left = centro;
+  if (atencao != null) {
+    const folga = Math.round(w * 0.12);
+    if (atencao < left + folga) left = atencao - folga;
+    else if (atencao > left + w - folga) left = atencao - w + folga;
+    // Nunca sai mais que 20% da janela do centro: o ponto de atenção às vezes é um brilho no canto, e o personagem está no meio.
+    const limite = Math.round(w * 0.2);
+    left = Math.min(centro + limite, Math.max(centro - limite, left));
+  }
+  return Math.min(max, Math.max(0, left));
 }
 
+/** Ampliação (escala da capa para cobrir w×h) acima da qual a arte perde nitidez e o painel avisa para trocar a imagem. */
+export const AMPLIACAO_MAXIMA = 2.4;
+export const ampliacao = (iw: number, ih: number, w: number, h: number) => Math.max(w / iw, h / ih);
+
 /**
- * Capa de fundo inteiro da arte (w×h). Se dá para encher (ver `podeEncher`): recorte pelo foco (ou pela parte mais chamativa).
- * Senão: a imagem INTEIRA na largura da arte, a partir de `topo`, nítida, com as bordas de cima e de baixo dissolvidas num fundo
- * feito dela mesma (ampliada, desfocada e escurecida). Assim personagem no canto não é cortado e imagem pequena não vira borrão.
+ * Capa de fundo inteiro da arte (w×h). Foco escolhido pelo dono: recorte por ele. Sem foco: centro, deslocado só se o ponto mais
+ * chamativo ficaria de fora (`janelaDoRecorte`). Imagem pequena é ampliada com lanczos3 e ganha nitidez para não virar borrão.
  */
-export async function capaDeFundo(src: string | null | undefined, w: number, h: number, opts: { foco?: Foco; topo: number }): Promise<string | null> {
+export async function capaDeFundo(src: string | null | undefined, w: number, h: number, opts: { foco?: Foco } = {}): Promise<string | null> {
   if (!src) return null;
   const b = await bytes(src);
   if (!b) return null;
   try {
     const { data, info } = await sharp(b).rotate().toBuffer({ resolveWithObject: true });
-    const manual = !!opts.foco && opts.foco !== "auto";
-    if (podeEncher(info.width, info.height, w, h, manual)) {
-      const out = await sharp(await recortarComFoco(data, w, h, opts.foco ?? "auto")).jpeg({ quality: 86 }).toBuffer();
-      return `data:image/jpeg;base64,${out.toString("base64")}`;
+    const esc = ampliacao(info.width, info.height, w, h);
+    let p: ReturnType<typeof sharp>;
+    if (opts.foco && opts.foco !== "auto") p = sharp(await recortarComFoco(data, w, h, opts.foco));
+    else {
+      const sw = Math.max(w, Math.round(info.width * esc));
+      const sh = Math.max(h, Math.round(info.height * esc));
+      const { info: at } = await sharp(data).resize(w, h, { fit: "cover", position: sharp.strategy.attention }).toBuffer({ resolveWithObject: true });
+      const ax = (at as { attentionX?: number }).attentionX ?? null;
+      const ay = (at as { attentionY?: number }).attentionY ?? null;
+      const grande = await sharp(data).resize(sw, sh, { fit: "fill", kernel: "lanczos3" }).toBuffer();
+      p = sharp(grande).extract({ left: janelaDoRecorte(sw, w, sw > w ? ax : null), top: janelaDoRecorte(sh, h, sh > h ? ay : null), width: w, height: h });
     }
-    // Frente: a imagem inteira na largura da arte (sem passar de 70% da altura; se for alta, centraliza na horizontal).
-    let fw = w;
-    let fh = Math.round((w * info.height) / info.width);
-    if (fh > h * 0.7) {
-      fh = Math.round(h * 0.7);
-      fw = Math.round((fh * info.width) / info.height);
-    }
-    // Panorâmica (faixa muito larga): ocupa ao menos 40% da altura, cortando só as pontas pela parte mais chamativa.
-    let ajuste: "fill" | "cover" = "fill";
-    if (fh < h * 0.4) {
-      fh = Math.round(h * 0.4);
-      ajuste = "cover";
-    }
-    const ampliou = fw > info.width || fh > info.height;
-    let frente = sharp(data).resize(fw, fh, { fit: ajuste, position: sharp.strategy.attention, kernel: "lanczos3" });
-    if (ampliou) frente = frente.sharpen({ sigma: 0.8 });
-    // Máscara: some nas bordas de cima e de baixo (e nas laterais, se não ocupa a largura toda).
-    const fade = Math.round(Math.min(140, fh * 0.22));
-    const lateral = fw < w ? Math.round(Math.min(120, fw * 0.15)) : 0;
-    const mascara = Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${fw}" height="${fh}"><defs>` +
-        `<linearGradient id="v" x1="0" y1="0" x2="0" y2="${fh}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="${fade / fh}" stop-color="#fff"/><stop offset="${1 - fade / fh}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
-        (lateral ? `<linearGradient id="hz" x1="0" y1="0" x2="${fw}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="${lateral / fw}" stop-color="#fff"/><stop offset="${1 - lateral / fw}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="m"><rect width="${fw}" height="${fh}" fill="url(#hz)"/></mask>` : "") +
-        `</defs><rect width="${fw}" height="${fh}" fill="url(#v)"${lateral ? ' mask="url(#m)"' : ""}/></svg>`,
-    );
-    const frenteRecortada = await frente.ensureAlpha().composite([{ input: await sharp(mascara).png().toBuffer(), blend: "dest-in" }]).png().toBuffer();
-    // Fundo: a própria imagem cobrindo a arte, reduzida e ampliada de volta (desfoque forte e barato) e escurecida.
-    const pequeno = await sharp(data).resize(Math.round(w / 12), Math.round(h / 12), { fit: "cover", position: sharp.strategy.attention }).blur(3).modulate({ brightness: 0.45, saturation: 1.1 }).png().toBuffer();
-    const fundo = await sharp(pequeno).resize(w, h, { kernel: "cubic" }).blur(16).toBuffer();
-    const topo = Math.max(0, Math.min(h - fh, opts.topo));
-    const out = await sharp(fundo).composite([{ input: frenteRecortada, top: topo, left: Math.round((w - fw) / 2) }]).jpeg({ quality: 86 }).toBuffer();
+    if (esc > 1.6) p = p.sharpen({ sigma: Math.min(1.6, 0.6 + (esc - 1.6) * 0.6), m1: 0.6, m2: 2.5 });
+    const out = await p.jpeg({ quality: 88 }).toBuffer();
     return `data:image/jpeg;base64,${out.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
+/** Largura e altura de uma imagem (para o aviso de baixa resolução no painel). */
+export async function tamanhoDaImagem(src: string | null | undefined): Promise<{ w: number; h: number } | null> {
+  if (!src) return null;
+  const b = await bytes(src);
+  if (!b) return null;
+  try {
+    const m = await sharp(b).metadata();
+    return m.width && m.height ? { w: m.width, h: m.height } : null;
   } catch {
     return null;
   }

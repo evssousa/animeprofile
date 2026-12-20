@@ -1,18 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { podeEncher } from "~/social/render/imagem.server";
+import { ampliacao, janelaDoRecorte } from "~/social/render/imagem.server";
 
-describe("podeEncher (capa de fundo inteiro das artes)", () => {
-  it("imagem larga 16:9 no feed 4:5 não enche (cortaria as laterais)", () => {
-    expect(podeEncher(1920, 1080, 1080, 1350, false)).toBe(false);
+describe("janelaDoRecorte (capa de fundo inteiro das artes)", () => {
+  it("sem ponto de atenção fica no centro", () => {
+    expect(janelaDoRecorte(2400, 1080, null)).toBe(660);
   });
-  it("imagem quase no formato e grande o bastante enche", () => {
-    expect(podeEncher(1200, 1400, 1080, 1350, false)).toBe(true);
+  it("ponto de atenção dentro da janela central não desloca", () => {
+    expect(janelaDoRecorte(2400, 1080, 1200)).toBe(660);
   });
-  it("imagem pequena no formato certo não enche (ficaria borrada)", () => {
-    expect(podeEncher(500, 625, 1080, 1350, false)).toBe(false);
+  it("ponto de atenção fora desloca só o mínimo, com folga", () => {
+    expect(janelaDoRecorte(2400, 1080, 1800)).toBe(1800 - 1080 + 130);
   });
-  it("foco escolhido pelo dono enche mesmo cortando, se não ampliar demais", () => {
-    expect(podeEncher(1920, 1080, 1080, 1350, true)).toBe(true);
-    expect(podeEncher(762, 429, 1080, 1920, true)).toBe(false);
+  it("o deslocamento para em 20% da janela (o personagem do meio não sai do quadro)", () => {
+    expect(janelaDoRecorte(2400, 1080, 2390)).toBe(660 + 216);
+    expect(janelaDoRecorte(2400, 1080, 10)).toBe(660 - 216);
+  });
+  it("nunca passa das bordas da imagem", () => {
+    expect(janelaDoRecorte(1200, 1080, 1190)).toBe(120);
+  });
+  it("ampliação de uma capa pequena no feed", () => {
+    expect(ampliacao(762, 429, 1080, 1350)).toBeCloseTo(3.15, 1);
   });
 });
