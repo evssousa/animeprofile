@@ -3,44 +3,37 @@
 // Zonas seguras (Reels/Shorts/TikTok): topo 0–220, base 1500–1920, lateral direita x 950–1080. Texto importante em x 64–916, y 220–1500.
 import { COR, SOCIAL } from "~/social/config";
 import { cortar } from "~/social/core/texto";
-import { ajustarTitulo, ANTON, MONO, Seta, Tela, caixa } from "~/social/render/ui";
+import { ajustarTitulo, ANTON, MarcaVertical, MONO, quebrarTitulo, SeloEditoria, Seta, Tela, TituloImpacto, caixa } from "~/social/render/ui";
 
 const W = 1080;
 const H = 1920;
 
-/** Gradiente do topo (70% → 0) e da base (0 → 85%) + marca pequena e chip da seção. Fica por cima de toda cena. */
-export function Moldura({ logo, secao }: { logo: string; secao: string }) {
+/** Gradiente do topo (70% → 0) e da base (0 → 85%) + logo e nome da marca. Fica por cima de toda cena. */
+export function Moldura({ logo }: { logo: string; secao?: string }) {
   return (
     <div style={{ display: "flex", position: "relative", width: W, height: H }}>
-      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 360, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0.7), rgba(13,13,13,0))" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 420, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0.75), rgba(13,13,13,0.4) 50%, rgba(13,13,13,0))" }} />
       <div style={{ position: "absolute", left: 0, top: 1100, width: W, height: 820, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0), rgba(13,13,13,0.85))" }} />
-      <div style={{ position: "absolute", left: 64, top: 236, width: 852, height: 56, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <img src={logo} width={56} height={56} style={{ marginRight: 14 }} />
-          <div style={{ display: "flex", fontWeight: 800, fontFamily: ANTON, fontSize: 32, color: COR.texto, letterSpacing: 1 }}>
-            <span>{SOCIAL.marca}</span>
-          </div>
-        </div>
-        <div style={{ display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 22, color: COR.destaque }}>{secao.toLocaleUpperCase("pt-BR")}</div>
-      </div>
+      <MarcaVertical logo={logo} y={250} />
     </div>
   );
 }
 
 /**
- * Cartão de abertura: painel escuro (para o título ler sobre qualquer imagem) com a barra verde da marca, o chip da seção e o
- * título (Anton 96/84/72, até 4 linhas), em y 960–1500.
+ * Cartão de abertura (transparente): selo da editoria inclinado com filete e o título de impacto (até 4 linhas), em x 64–916 e
+ * y 960–1500. O vídeo recorta só a faixa y 940–1520 e a faz deslizar; por isso o escurecimento atrás do texto é um halo que some
+ * antes das bordas da faixa (nada de degradê de largura inteira com corte reto).
  */
-export function Abertura({ titulo, secao, topo = 980 }: { titulo: string; secao: string; /** y do painel (tela dividida usa 700, só na capa). */ topo?: number }) {
-  const t = ajustarTitulo(cortar(titulo, 120), 800, 4, [84, 76, 66, 58]);
+export function Abertura({ titulo, secao, halo }: { titulo: string; secao: string; /** PNG 1080×580 do escurecimento (gerado em quadros.server). */ halo?: string }) {
+  const t = ajustarTitulo(cortar(titulo, 120), 852, 4, [96, 88, 80, 72, 64]);
+  const linhas = quebrarTitulo(t.texto, t.tam, 852);
+  const ty = 1490 - linhas.length * t.tam;
   return (
     <div style={{ display: "flex", position: "relative", width: W, height: H }}>
-      {/* O escurecimento de fundo só na posição de sempre (lá ele emenda com a moldura de baixo; mais acima deixaria uma borda reta). */}
-      {topo === 980 && <div style={{ position: "absolute", left: 0, top: topo - 40, width: W, height: 580, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0), rgba(13,13,13,0.55))" }} />}
-      <div style={{ position: "absolute", left: 40, top: topo, width: 900, display: "flex", flexDirection: "column", padding: "32px 40px 40px 40px", borderRadius: 36, backgroundColor: "rgba(13,13,13,0.86)" }}>
-        <div style={{ display: "flex", alignItems: "center", alignSelf: "flex-start", height: 48, padding: "0 22px", borderRadius: 24, backgroundColor: COR.destaque, color: COR.sobreDestaque, fontFamily: MONO, fontWeight: 700, fontSize: 24 }}>{secao.toLocaleUpperCase("pt-BR")}</div>
-        <div style={{ display: "flex", width: 800, marginTop: 22, fontWeight: 800, fontFamily: ANTON, fontSize: t.tam, lineHeight: 1.04, color: COR.texto }}>{caixa(t.texto)}</div>
-      </div>
+      {/* Halo pronto (PNG do sharp; o satori não desenha gradiente radial suave): escuro atrás do texto, zero nas bordas da faixa. */}
+      {halo && <img src={halo} width={W} height={580} style={{ position: "absolute", left: 0, top: 940 }} />}
+      <SeloEditoria texto={secao.toLocaleUpperCase("pt-BR")} y={ty - 100} filete={380} />
+      <TituloImpacto linhas={linhas} tam={t.tam} y={ty} largura={852} />
     </div>
   );
 }

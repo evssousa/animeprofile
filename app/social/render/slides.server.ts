@@ -2,7 +2,7 @@
 import { createElement } from "react";
 import { extrairPontos } from "../core/pontos";
 import type { EntradaSocial, Modelo, Overrides, Ponto } from "../tipos";
-import { bufferDataUri, gradeDataUri, imagemDataUri, logoDataUri } from "./imagem.server";
+import { bufferDataUri, gradeDataUri, imagemDataUri, logoDataUri, reticulaDataUri } from "./imagem.server";
 import { ModeloNoticia } from "./modelos/noticia";
 import { SlideFoto, slidesCarrossel, type ExtraSlide } from "./modelos/carrossel";
 import { ModeloGratis, ModeloOfertas } from "./modelos/promo";
@@ -43,11 +43,13 @@ async function gerarBase(modelo: Modelo, e: EntradaSocial, ov: Overrides, extras
   const capaSrc = t1?.src ?? e.capa?.src;
   const focoCapa = t1 ? (t1.foco ?? "auto") : ov.focos?.["1"];
   const capaOpts = focoCapa ? { foco: focoCapa } : {};
+  // Fundo inteiro (4:5) a partir de uma capa larga: sem foco escolhido, o recorte procura a parte mais interessante (rosto, logo).
+  const cheiaOpts = focoCapa ? { foco: focoCapa } : { posicao: "attention" };
 
   if (modelo === "N") {
-    const capa = await imagemDataUri(capaSrc, 1080, 760, capaOpts);
+    const [capa, reticula] = await Promise.all([imagemDataUri(capaSrc, 1080, 1350, cheiaOpts), reticulaDataUri()]);
     if (!capa) throw new Error("sem capa utilizável");
-    return { jpegs: [await renderizar(createElement(ModeloNoticia, { e, ins: { logo, grade, capa } }))] };
+    return { jpegs: [await renderizar(createElement(ModeloNoticia, { e, ins: { logo, grade, capa, reticula } }))] };
   }
 
   if (modelo === "P1") {
@@ -81,7 +83,7 @@ async function gerarBase(modelo: Modelo, e: EntradaSocial, ov: Overrides, extras
   if (modelo === "C-artigo" && pontos.length < 3) throw new Error("menos de 3 pontos para o carrossel");
   if (modelo === "C-review" && !e.review) throw new Error("sem dados da review");
   if (modelo === "C-guia" && !e.requisitos) throw new Error("sem requisitos lidos");
-  const capa = await imagemDataUri(capaSrc, 952, 536, capaOpts);
+  const [capa, capaCheia, reticula] = await Promise.all([imagemDataUri(capaSrc, 952, 536, capaOpts), imagemDataUri(capaSrc, 1080, 1350, cheiaOpts), reticulaDataUri()]);
   // Todo slide de ponto tem imagem grande: a do trecho, ou um recorte (zoom e enquadramento diferentes) das imagens da matéria e da capa.
   const pool = [...e.corpo.flatMap((b) => (b.type === "img" ? [b.src] : [])), ...(e.capa ? [e.capa.src] : [])];
   const variacoes: { zoom: number; ancora: "centre" | "west" | "east" | "north" | "south" }[] = [
@@ -106,7 +108,7 @@ async function gerarBase(modelo: Modelo, e: EntradaSocial, ov: Overrides, extras
   }
   // Review e guia: slides de dados ganham a capa desfocada e escurecida de fundo (mais chamativo que só texto).
   const fundo = modelo === "C-artigo" ? null : await imagemDataUri(capaSrc, 1080, 1350, { blur: 26 });
-  const slides = slidesCarrossel(modelo, e, { logo, logoGrande, grade, capa, fundo, imagens }, pontos, extras);
+  const slides = slidesCarrossel(modelo, e, { logo, logoGrande, grade, capa, capaCheia, reticula, fundo, imagens }, pontos, extras);
   const jpegs: Buffer[] = [];
   for (const s of slides) jpegs.push(await renderizar(s));
   return { jpegs, pontos: modelo === "C-artigo" ? pontos : undefined };
@@ -119,9 +121,9 @@ async function gerarBase(modelo: Modelo, e: EntradaSocial, ov: Overrides, extras
 export async function gerarStory(modeloFeed: Modelo, e: EntradaSocial, opts: { slide1Src?: string | null; noFeed: boolean }): Promise<Buffer> {
   const [logo, grade] = await Promise.all([logoDataUri(128), gradeDataUri(1080, ALTURA_STORY)]);
   if (modeloFeed === "N") {
-    const arte = await imagemDataUri(e.capa?.src, 1080, 1000);
+    const [arte, reticula] = await Promise.all([imagemDataUri(e.capa?.src, 1080, ALTURA_STORY, { posicao: "attention" }), reticulaDataUri(1080, 1100)]);
     if (!arte) throw new Error("sem capa utilizável");
-    return renderizar(createElement(ModeloStoryNoticia, { e, ins: { logo, grade, arte, noFeed: opts.noFeed } }), { altura: ALTURA_STORY });
+    return renderizar(createElement(ModeloStoryNoticia, { e, ins: { logo, grade, arte, reticula, noFeed: opts.noFeed } }), { altura: ALTURA_STORY });
   }
   let arte = opts.slide1Src ? await imagemDataUri(opts.slide1Src, 860, 1076) : null;
   let fundo: string | null = null;

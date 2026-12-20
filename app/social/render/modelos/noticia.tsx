@@ -2,12 +2,15 @@
 import { COR, SOCIAL } from "../../config";
 import { cortar, frasesInteiras, igual } from "../../core/texto";
 import type { EntradaSocial } from "../../tipos";
-import { ajustarTitulo, ANTON, Chip, Faixa, linhasDoTitulo, Play, Rodape, Tela, Topo, MONO, caixa } from "../ui";
+import { ajustarTitulo, ANTON, Cabecalho, Chip, Faixas, FundoFoto, MONO, Play, quebrarTitulo, RodapeRevista, Tela, caixa } from "../ui";
 
 export interface Insumos {
   logo: string;
   grade: string;
+  /** Capa em 1080×1350 (fundo inteiro). */
   capa: string | null;
+  /** Retícula de mangá 1080×600 (pé da arte). */
+  reticula: string;
 }
 
 /** Palavras do título que coincidem com a palavra-chave saem em verde. */
@@ -25,51 +28,47 @@ export function Titulo({ titulo, chave, tam }: { titulo: string; chave: string |
   );
 }
 
+/** Altura de um título em faixas (cada linha: texto + respiro da faixa + 10 px entre faixas). */
+export const alturaFaixas = (linhas: number, tam: number) => Math.ceil(linhas * (tam * 1.08 + tam * 0.18) + (linhas - 1) * 10);
+
 /**
- * Reserva espaço para a descrição COMPLETA (frase inteira, até 3 linhas): escolhe o maior título que ainda deixa a descrição caber
- * entre y 784 e o rodapé (y 1176). Se nem o menor serve, encurta a descrição por frases e, por último, o título.
+ * Título em faixas (até 3 linhas) e a linha fina inteira (até 2 linhas) ancorados no pé, acima do rodapé (y 1230). Escolhe o maior
+ * título que cabe; se nem o menor serve em 3 linhas, corta o título por palavras.
  */
 function planejar(e: EntradaSocial) {
   const base = e.excerpt || e.metaDescription || "";
-  const tituloBase = cortar(e.titulo, 110);
-  const orcamento = 1176 - 784 - 22 - 20; // altura disponível para título + descrição
-  for (const maxChars of [168, 112, 56]) {
-    const fina = frasesInteiras(base, maxChars);
-    const linhasFina = Math.max(1, Math.ceil(fina.length / 49));
-    for (const tam of [84, 76, 68, 60]) {
-      const linhas = linhasDoTitulo(tituloBase, tam);
-      if (linhas <= 3 && Math.ceil(linhas * tam * 1.02) + linhasFina * 46 <= orcamento) return { titulo: tituloBase, tam, fina, linhasFina };
-    }
-  }
-  // Título enorme: corta o título (2 linhas no menor tamanho) e usa a descrição mais curta.
-  const t = ajustarTitulo(tituloBase, 952, 2, [60]);
-  return { titulo: t.texto, tam: t.tam, fina: frasesInteiras(base, 112), linhasFina: 2 };
+  const fina = frasesInteiras(base, 120);
+  const linhasFina = fina ? Math.min(2, Math.max(1, Math.ceil(fina.length / 62))) : 0;
+  const t = ajustarTitulo(cortar(e.titulo, 110), 900, 3, [72, 66, 60, 54]);
+  return { linhas: quebrarTitulo(t.texto, t.tam, 900), tam: t.tam, fina, linhasFina };
 }
 
+/** Modelo N (feed): foto de fundo inteiro, cabeçalho de revista, título em faixas, linha fina e rodapé com o convite. */
 export function ModeloNoticia({ e, ins }: { e: EntradaSocial; ins: Insumos }) {
-  const { titulo, tam, fina, linhasFina } = planejar(e);
+  const { linhas, tam, fina, linhasFina } = planejar(e);
   const rumor = /rumor|vazamento/i.test(`${e.titulo} ${e.tags.join(" ")}`);
   const trailer = e.corpo.some((b) => b.type === "video");
+  const chips = rumor || trailer;
+  const altFina = linhasFina ? 22 + linhasFina * 38 : 0;
+  const y = 1230 - altFina - alturaFaixas(linhas.length, tam) - (chips ? 66 : 0);
   return (
     <Tela grade={ins.grade}>
-      {ins.capa ? <img src={ins.capa} width={1080} height={760} style={{ position: "absolute", left: 0, top: 0 }} /> : <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 760, backgroundColor: COR.painel }} />}
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 220, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0.88), rgba(13,13,13,0))" }} />
-      <div style={{ position: "absolute", left: 0, top: 460, width: 1080, height: 300, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0), rgba(13,13,13,1))" }} />
-      <Topo logo={ins.logo} direita={`${SOCIAL.rotuloSecao[e.section] ?? "NOTÍCIAS"}`} />
+      <FundoFoto foto={ins.capa} reticula={ins.reticula} />
+      <Cabecalho logo={ins.logo} />
       {e.capa?.credito && (
-        <div style={{ position: "absolute", right: 64, top: 690, display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 18, color: COR.texto, opacity: 0.6 }}>{caixa(cortar(e.capa.credito, 44))}</div>
+        <div style={{ position: "absolute", right: 56, top: 132, display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 17, color: COR.texto, opacity: 0.6 }}>{caixa(cortar(e.capa.credito, 44))}</div>
       )}
-      <div style={{ position: "absolute", left: 64, top: 712, display: "flex" }}>
-        <Chip texto={(e.tag ?? SOCIAL.rotuloSecao[e.section] ?? "Notícia").toLocaleUpperCase("pt-BR")} />
-        {rumor && <Chip texto="RUMOR" tipo="alerta" estilo={{ marginLeft: 12 }} />}
-        {trailer && <Chip texto="TRAILER NA MATÉRIA" tipo="contorno" icone={<Play />} estilo={{ marginLeft: 12 }} />}
+      <div style={{ position: "absolute", left: 56, top: y, width: 968, display: "flex", flexDirection: "column" }}>
+        {chips && (
+          <div style={{ display: "flex", marginBottom: 18 }}>
+            {rumor && <Chip texto="RUMOR" tipo="alerta" estilo={{ marginRight: 12 }} />}
+            {trailer && <Chip texto="TRAILER NA MATÉRIA" tipo="contorno" icone={<Play />} />}
+          </div>
+        )}
+        <Faixas linhas={linhas} tam={tam} />
+        {fina && <div style={{ display: "flex", marginTop: 22, fontSize: 28, lineHeight: 1.35, color: "#e8e2e2", width: 920, maxHeight: linhasFina * 38, overflow: "hidden" }}>{fina}</div>}
       </div>
-      <div style={{ position: "absolute", left: 64, top: 784, display: "flex", flexDirection: "column", width: 952 }}>
-        <Titulo titulo={titulo} chave={e.focusKeyword} tam={tam} />
-        <div style={{ display: "flex", marginTop: 22, fontSize: 34, lineHeight: 1.35, color: COR.corpo, width: 952, maxHeight: linhasFina * 46, overflow: "hidden" }}>{fina}</div>
-      </div>
-      <Rodape frase={SOCIAL.frases.rodape} />
-      <Faixa />
+      <RodapeRevista direita={SOCIAL.frases.linkBio} />
     </Tela>
   );
 }

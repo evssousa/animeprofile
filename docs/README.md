@@ -189,6 +189,10 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   (link da bio). Migration 067. Falta o dono pôr as chaves e conectar a conta (Pendências suas). Depois: conferir o primeiro post em modo de
   teste, o primeiro vídeo de cada tipo na VPS (tempo de montagem) e só então abrir a automação. Aberto: o YouTube bloqueia o download de
   trailers na VPS; por ora o dono envia o arquivo pelo painel ou o vídeo sai só com imagens.
+- **Visual das artes e da capa do vídeo: feito (2026-12-20).** Feed e capa do carrossel em estilo revista (foto de fundo inteiro, título em
+  faixas); story e capa/abertura do vídeo vertical com foto em tela cheia e título grande com sombra vermelha; corrigido o degradê
+  cortado embaixo do título do vídeo. Detalhes em [redes-e-videos.md](redes-e-videos.md). Ainda no estilo antigo: o story de moldura
+  (ST-M, carrossel), os slides internos do carrossel e o fechamento do vídeo; mudar se o dono pedir.
 - **Degradê do topo: feito (2026-12-18).** `BrilhoTopo` (usado pelo `PageHeader`) agora aparece também em Missões, Figurinhas, Quarto Otaku
   (início, decorar, avatar) e `/quartos`. Página nova com cabeçalho próprio: contêiner `relative`, `<BrilhoTopo />` e cabeçalho `relative`.
 - **CRIAR PUBLICAÇÃO (autores): feito (2026-12-18).** Quem tem o papel de autor ganha o menu "Criar publicação" (grupo Equipe da lateral,

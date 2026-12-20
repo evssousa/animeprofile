@@ -91,6 +91,25 @@ export async function gradeDataUri(w = 1080, h = 1350): Promise<string> {
   return uri;
 }
 
+/** Retícula de mangá (pontos pretos que crescem na diagonal para baixo e à direita), PNG transparente, uma vez por tamanho. */
+const reticulaCache = new Map<string, string>();
+export async function reticulaDataUri(w = 1080, h = 600, cor = "#000000"): Promise<string> {
+  const chave = `${w}x${h}${cor}`;
+  const c = reticulaCache.get(chave);
+  if (c) return c;
+  const passo = 18;
+  let pontos = "";
+  for (let y = 0; y < h + passo; y += passo)
+    for (let x = (y / passo) % 2 ? passo / 2 : 0; x < w + passo; x += passo) {
+      const r = Math.min(6, Math.max(0, ((x / w + y / h) / 2 - 0.35) * 9.6));
+      if (r > 0.4) pontos += `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}"/>`;
+    }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><g fill="${cor}">${pontos}</g></svg>`;
+  const uri = `data:image/png;base64,${(await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64")}`;
+  reticulaCache.set(chave, uri);
+  return uri;
+}
+
 /** Recorta bytes JPEG/PNG já em memória (cover) para w×h, com desfoque opcional, e devolve data URI JPEG. */
 export async function bufferDataUri(b: Buffer, w: number, h: number, opts: { blur?: number } = {}): Promise<string> {
   let p = sharp(b).resize(w, h, { fit: "cover" });

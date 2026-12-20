@@ -4,14 +4,19 @@ import type { ReactElement } from "react";
 import { COR, SOCIAL } from "../../config";
 import { cortar, frasesInteiras } from "../../core/texto";
 import type { EntradaSocial, Ponto } from "../../tipos";
-import { ajustarTitulo, ANTON, Chip, Faixa, linhasDoTitulo, MONO, Seta, Tela, Topo, caixa } from "../ui";
+import { ajustarTitulo, ANTON, Cabecalho, Chip, Faixa, Faixas, FundoFoto, linhasDoTitulo, MONO, quebrarTitulo, RodapeRevista, Seta, Tela, Topo, caixa } from "../ui";
+import { alturaFaixas } from "./noticia";
 
 export interface InsumosCarrossel {
   logo: string;
   logoGrande: string;
   grade: string;
-  /** Capa 952×536. */
+  /** Capa 952×536 (guia de requisitos). */
   capa: string | null;
+  /** Capa em 1080×1350 (fundo inteiro da capa do carrossel). */
+  capaCheia: string | null;
+  /** Retícula de mangá 1080×600. */
+  reticula: string;
   /** Capa desfocada em 1080×1350 (fundo dos slides de dados de review e guia). */
   fundo?: string | null;
   /** Imagens dos pontos (952×600), na ordem dos pontos. */
@@ -40,47 +45,39 @@ function Rod({ dir = "ARRASTA" }: { dir?: string }) {
   );
 }
 
-function Capa({ e, ins, total, rotulo, chipFinal }: { e: EntradaSocial; ins: InsumosCarrossel; total: number; rotulo: string; chipFinal: string }) {
-  // Descrição de 1 a 2 linhas embaixo do título (frase inteira); o título diminui o necessário para ela caber antes do rodapé (y 1196).
-  const desc = frasesInteiras(e.excerpt || e.metaDescription || "", 104);
-  const linhasDesc = Math.max(1, Math.ceil(desc.length / 49));
-  const tituloBase = cortar(e.titulo, 110);
-  let aj = ajustarTitulo(tituloBase, 952, 3, [80, 72, 64, 56]);
-  for (const tam of [80, 72, 64, 56]) {
-    const l = linhasDoTitulo(tituloBase, tam);
-    if (l <= 3 && Math.ceil(l * tam * 1.04) + 20 + linhasDesc * 46 <= 1196 - 812 - 24) {
-      aj = { texto: tituloBase, tam, linhas: l };
-      break;
-    }
-  }
-  const titulo = aj.texto;
-  const tam = aj.tam;
+/** Capa do carrossel: o mesmo desenho do post de notícia (foto de fundo inteiro, título em faixas), com o convite para arrastar. */
+function Capa({ e, ins, total, rotulo }: { e: EntradaSocial; ins: InsumosCarrossel; total: number; rotulo: string }) {
+  const desc = frasesInteiras(e.excerpt || e.metaDescription || "", 120);
+  const linhasDesc = desc ? Math.min(2, Math.max(1, Math.ceil(desc.length / 62))) : 0;
+  const aj = ajustarTitulo(cortar(e.titulo, 110), 900, 3, [72, 66, 60, 54]);
+  const linhas = quebrarTitulo(aj.texto, aj.tam, 900);
+  const altDesc = linhasDesc ? 22 + linhasDesc * 38 : 0;
+  const y = 1230 - altDesc - alturaFaixas(linhas.length, aj.tam) - 66;
   return (
     <Tela grade={ins.grade}>
-      <Topo logo={ins.logo} direita={nn(1, total)} />
-      <div style={{ position: "absolute", left: 78, top: 164, width: 952, height: 536, borderRadius: 28, backgroundColor: COR.destaque }} />
-      {ins.capa ? <img src={ins.capa} width={952} height={536} style={{ position: "absolute", left: 64, top: 150, borderRadius: 28 }} /> : <div style={{ position: "absolute", left: 64, top: 150, width: 952, height: 536, backgroundColor: COR.painel }} />}
+      <FundoFoto foto={ins.capaCheia} reticula={ins.reticula} />
+      <Cabecalho logo={ins.logo} direita={nn(1, total)} />
       {e.review && (
-        <div style={{ position: "absolute", left: 760, top: 520, width: 240, height: 240, backgroundColor: corNota(e.review.score), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: COR.sobreDestaque }}>
-          <div style={{ display: "flex", fontWeight: 800, letterSpacing: -1, fontFamily: ANTON, fontSize: 140, lineHeight: 1 }}>{dec(e.review.score)}</div>
-          <div style={{ display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 18 }}>{`MÉDIA DE ${e.review.critics.length} VEÍCULOS`}</div>
+        <div style={{ position: "absolute", left: 800, top: 150, width: 224, height: 224, borderRadius: 28, backgroundColor: corNota(e.review.score), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: COR.sobreDestaque }}>
+          <div style={{ display: "flex", fontWeight: 800, letterSpacing: -1, fontFamily: ANTON, fontSize: 124, lineHeight: 1 }}>{dec(e.review.score)}</div>
+          <div style={{ display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 17 }}>{`MÉDIA DE ${e.review.critics.length} VEÍCULOS`}</div>
         </div>
       )}
-      <div style={{ position: "absolute", left: 64, top: 740, display: "flex" }}>
-        <Chip texto={rotulo} />
-      </div>
-      <div style={{ position: "absolute", left: 64, top: 812, display: "flex", flexDirection: "column", width: 952 }}>
-        <Titulo texto={titulo} tam={tam} />
-        {desc && <div style={{ display: "flex", marginTop: 20, fontSize: 34, lineHeight: 1.35, color: COR.corpo, width: 952 }}>{desc}</div>}
-      </div>
-      <div style={{ position: "absolute", left: 64, top: 1196, width: 952, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        {chipFinal ? <Chip texto={chipFinal} tipo="contorno" /> : <div style={{ display: "flex" }} />}
-        <div style={{ display: "flex", alignItems: "center", fontFamily: MONO, fontWeight: 700, fontSize: 26, color: COR.destaque }}>
-          ARRASTA PRO LADO
-          <Seta cor={COR.destaque} tam={28} />
+      <div style={{ position: "absolute", left: 56, top: y, width: 968, display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", marginBottom: 18 }}>
+          <Chip texto={rotulo} />
         </div>
+        <Faixas linhas={linhas} tam={aj.tam} />
+        {desc && <div style={{ display: "flex", marginTop: 22, fontSize: 28, lineHeight: 1.35, color: "#e8e2e2", width: 920, maxHeight: linhasDesc * 38, overflow: "hidden" }}>{desc}</div>}
       </div>
-      <Faixa />
+      <RodapeRevista
+        direita={
+          <>
+            ARRASTA PRO LADO
+            <Seta cor={COR.destaque} tam={24} />
+          </>
+        }
+      />
     </Tela>
   );
 }
@@ -250,7 +247,7 @@ export function slidesCarrossel(modelo: "C-artigo" | "C-review" | "C-guia", e: E
   const fotos = (inicio: number, total: number) => extras.map((x, k) => <SlideFoto key={`x${k}`} ins={ins} foto={x.foto} legenda={x.legenda} i={inicio + k} total={total} />);
   if (modelo === "C-review" && e.review) {
     const total = 3 + extras.length; // capa (nota + descrição), veredito, fotos do dono, CTA: sem slides intermediários quase vazios
-    out.push(<Capa key="c" e={e} ins={ins} total={total} rotulo="REVIEW · CONSENSO DA CRÍTICA" chipFinal="O QUE A CRÍTICA ACHOU" />);
+    out.push(<Capa key="c" e={e} ins={ins} total={total} rotulo="REVIEW · CONSENSO DA CRÍTICA" />);
     out.push(<VereditoSlide key="v" e={e} i={2} total={total} ins={ins} />);
     out.push(...fotos(3, total));
     out.push(<CtaFinal key="f" ins={ins} total={total} />);
@@ -258,7 +255,7 @@ export function slidesCarrossel(modelo: "C-artigo" | "C-review" | "C-guia", e: E
   }
   if (modelo === "C-guia" && e.requisitos) return [<GuiaUnico key="g" e={e} ins={ins} />];
   const total = pontos.length + 2 + extras.length;
-  out.push(<Capa key="c" e={e} ins={ins} total={total} rotulo={`${SOCIAL.rotuloSecao[e.section] ?? "ARTIGO"} · ${e.tag ? e.tag.toLocaleUpperCase("pt-BR") : "DESTAQUES"}`} chipFinal="" />);
+  out.push(<Capa key="c" e={e} ins={ins} total={total} rotulo={`${SOCIAL.rotuloSecao[e.section] ?? "ARTIGO"} · ${e.tag ? e.tag.toLocaleUpperCase("pt-BR") : "DESTAQUES"}`} />);
   pontos.forEach((p, i) => out.push(<PontoSlide key={`p${i}`} p={p} i={i + 1} total={total} ins={ins} imagem={ins.imagens[i] ?? null} rotulo={SOCIAL.rotuloSecao[e.section] ?? "ARTIGO"} />));
   out.push(...fotos(pontos.length + 2, total));
   out.push(<CtaFinal key="f" ins={ins} total={total} />);

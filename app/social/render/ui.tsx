@@ -48,11 +48,151 @@ export function Topo({ logo, direita, tam = 64, y = 48 }: { logo: string; direit
     <div style={{ position: "absolute", left: 64, top: y, width: 952, height: tam, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
       <div style={{ display: "flex", alignItems: "center" }}>
         <img src={logo} width={tam} height={tam} style={{ marginRight: 16, borderRadius: tam * 0.28 }} />
-        <div style={{ display: "flex", fontFamily: ANTON, fontSize: tam === 64 ? 40 : 32, fontWeight: 800, letterSpacing: -0.5 }}>
-          <span>{SOCIAL.marca}</span>
-        </div>
+        <NomeMarca tam={tam === 64 ? 40 : 32} />
       </div>
       {direita && <div style={{ display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 22, color: COR.destaque }}>{direita}</div>}
+    </div>
+  );
+}
+
+/** Nome da marca em caixa alta: a 1ª palavra na cor do texto e o resto na cor de destaque ("ANIME" + "PROFILE"). */
+export function NomeMarca({ tam, cor = COR.texto, sombra = true }: { tam: number; cor?: string; sombra?: boolean }) {
+  const [primeira, ...resto] = SOCIAL.marca.toLocaleUpperCase("pt-BR").split(" ");
+  return (
+    <div style={{ display: "flex", fontFamily: ANTON, fontSize: tam, fontWeight: 800, letterSpacing: -1, color: cor, ...(sombra ? { textShadow: "0 2px 14px rgba(0,0,0,0.75)" } : {}) }}>
+      <span>{primeira}</span>
+      {resto.length > 0 && <span style={{ color: COR.destaque }}>{resto.join(" ")}</span>}
+    </div>
+  );
+}
+
+/** Data de hoje no estilo de capa de revista: "20 DEZ 2026" (fuso de Brasília). */
+export function dataCapa(d = new Date()): string {
+  const p = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short", year: "numeric" }).formatToParts(d);
+  const v = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+  return `${v("day")} ${v("month").replace(".", "").toLocaleUpperCase("pt-BR")} ${v("year")}`;
+}
+
+/** Cabeçalho de revista (feed): logo + nome à esquerda, data à direita e um filete vermelho embaixo. */
+export function Cabecalho({ logo, y = 50, direita = dataCapa() }: { logo: string; y?: number; direita?: string }) {
+  return (
+    <div style={{ position: "absolute", left: 56, top: y, width: 968, display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <img src={logo} width={50} height={50} style={{ borderRadius: 14, marginRight: 14 }} />
+          <NomeMarca tam={44} />
+        </div>
+        <div style={{ display: "flex", fontWeight: 800, fontSize: 19, letterSpacing: 3, color: COR.texto }}>{direita}</div>
+      </div>
+      <div style={{ display: "flex", marginTop: 12, height: 4, width: 968, backgroundColor: COR.destaque }} />
+    </div>
+  );
+}
+
+/** Quebra o título em linhas pela largura estimada (a mesma conta de `linhasDoTitulo`). */
+export function quebrarTitulo(texto: string, tam: number, largura = 952): string[] {
+  const gap = tam * 0.3;
+  const out: string[] = [];
+  let linha = "";
+  let x = 0;
+  for (const w of texto.split(" ")) {
+    const lw = larguraPalavra(w, tam);
+    if (x > 0 && x + lw > largura) {
+      out.push(linha);
+      linha = w;
+      x = lw + gap;
+      continue;
+    }
+    linha = linha ? `${linha} ${w}` : w;
+    x += lw + gap;
+  }
+  if (linha) out.push(linha);
+  return out;
+}
+
+/** Título em faixas de marca-texto, alternando branco (texto escuro) e a cor de destaque, levemente inclinadas. */
+export function Faixas({ linhas, tam }: { linhas: string[]; tam: number }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column" }}>
+      {linhas.map((l, i) => {
+        const destaque = i % 2 === 1;
+        return (
+          <div key={i} style={{ display: "flex", alignSelf: "flex-start", marginTop: i ? 10 : 0, padding: `${Math.round(tam * 0.06)}px 18px ${Math.round(tam * 0.12)}px`, backgroundColor: destaque ? COR.destaque : "#ffffff", color: destaque ? "#ffffff" : "#111111", fontFamily: ANTON, fontWeight: 800, fontSize: tam, lineHeight: 1.08, transform: `rotate(${destaque ? 0.7 : -0.7}deg)` }}>
+            {caixa(l)}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Rodapé do feed: filete fino, @ à esquerda e o convite (ou outro texto) em vermelho à direita. */
+export function RodapeRevista({ direita }: { direita: ReactNode }) {
+  return (
+    <div style={{ position: "absolute", left: 56, top: 1254, width: 968, height: 60, display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "2px solid rgba(255,255,255,0.25)", paddingTop: 14 }}>
+      <div style={{ display: "flex", fontFamily: ANTON, fontWeight: 800, fontSize: 28, color: COR.texto }}>{`@${SOCIAL.handle}`}</div>
+      <div style={{ display: "flex", alignItems: "center", fontWeight: 800, fontSize: 22, letterSpacing: 2, color: COR.destaque }}>{direita}</div>
+    </div>
+  );
+}
+
+/** Foto de fundo inteiro com sombra no topo (para o cabeçalho) e embaixo (para o título), mais a retícula de mangá no pé. */
+export function FundoFoto({ foto, reticula, w = 1080, h = 1350, alturaBase = 720 }: { foto: string | null; reticula: string; w?: number; h?: number; alturaBase?: number }) {
+  return (
+    <>
+      {foto ? <img src={foto} width={w} height={h} style={{ position: "absolute", left: 0, top: 0 }} /> : <div style={{ position: "absolute", left: 0, top: 0, width: w, height: h, backgroundColor: COR.painel }} />}
+      <div style={{ position: "absolute", left: 0, top: 0, width: w, height: 360, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0.92), rgba(13,13,13,0.55) 45%, rgba(13,13,13,0))" }} />
+      <div style={{ position: "absolute", left: 0, top: h - alturaBase, width: w, height: alturaBase, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0), rgba(13,13,13,0.92) 65%, rgba(13,13,13,0.92))" }} />
+      <img src={reticula} width={w} height={600} style={{ position: "absolute", left: 0, top: h - 600, opacity: 0.3 }} />
+    </>
+  );
+}
+
+/** Vertical (story): foto em tela cheia, sombra no topo, sombra longa e suave do meio até o pé e a retícula de mangá. */
+export function CenaVertical({ foto, reticula }: { foto: string | null; reticula: string | null }) {
+  return (
+    <>
+      {foto ? <img src={foto} width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }} /> : <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, backgroundColor: COR.painel }} />}
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 520, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0.92), rgba(13,13,13,0.55) 45%, rgba(13,13,13,0))" }} />
+      <div style={{ position: "absolute", left: 0, top: 770, width: 1080, height: 1150, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0), rgba(13,13,13,0.75) 40%, rgba(13,13,13,0.97) 75%)" }} />
+      {reticula && <img src={reticula} width={1080} height={1100} style={{ position: "absolute", left: 0, top: 820, opacity: 0.35 }} />}
+    </>
+  );
+}
+
+/** Logo + nome no topo do vertical (abaixo da zona do app, y 240). */
+export function MarcaVertical({ logo, y = 240 }: { logo: string; y?: number }) {
+  return (
+    <div style={{ position: "absolute", left: 64, top: y, display: "flex", alignItems: "center" }}>
+      <img src={logo} width={58} height={58} style={{ borderRadius: 16, marginRight: 14 }} />
+      <NomeMarca tam={44} />
+    </div>
+  );
+}
+
+/** Selo da editoria inclinado, com um filete que corre para a direita (e um selo de alerta opcional, como "RUMOR"). */
+export function SeloEditoria({ texto, y, x = 64, alerta, filete = 520 }: { texto: string; y: number; x?: number; alerta?: string | null; filete?: number }) {
+  const selo = (t: string, cor: string) => (
+    <div style={{ display: "flex", backgroundColor: cor, color: "#ffffff", fontWeight: 800, fontSize: 30, letterSpacing: 4, padding: "10px 24px", borderRadius: 8, transform: "rotate(-3deg)", marginRight: 14 }}>{t}</div>
+  );
+  return (
+    <div style={{ position: "absolute", left: x, top: y, display: "flex", alignItems: "center" }}>
+      {selo(texto, COR.destaque)}
+      {alerta && selo(alerta, COR.alerta)}
+      <div style={{ display: "flex", marginLeft: 4, height: 4, width: filete, backgroundColor: "rgba(255,255,255,0.7)" }} />
+    </div>
+  );
+}
+
+/** Título de impacto: grande, branco, com sombra sólida na cor de destaque (e um halo escuro para ler sobre qualquer imagem). */
+export function TituloImpacto({ linhas, tam, y, x = 64, largura = 952 }: { linhas: string[]; tam: number; y: number; x?: number; largura?: number }) {
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: largura, display: "flex", flexDirection: "column" }}>
+      {linhas.map((l, i) => (
+        <div key={i} style={{ display: "flex", fontFamily: ANTON, fontWeight: 800, fontSize: tam, lineHeight: 1.0, letterSpacing: -2, color: "#ffffff", textShadow: `0 0 28px rgba(13,13,13,0.85), 6px 6px 0 ${COR.destaque}` }}>
+          {caixa(l)}
+        </div>
+      ))}
     </div>
   );
 }

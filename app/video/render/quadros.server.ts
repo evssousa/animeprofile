@@ -1,11 +1,21 @@
 // NÚCLEO (copiar igual para outro site; o que é do site fica em app/marca.ts)
 // Gera os PNGs 1080×1920 do vídeo (usado pelo worker). Reaproveita satori, fontes e logo do módulo social.
 import { createElement } from "react";
+import sharp from "sharp";
 import { gradeDataUri, logoDataUri } from "~/social/render/imagem.server";
 import { renderizarPng } from "~/social/render/render.server";
 import { Abertura, Divisoria, Fechamento, Moldura } from "./quadros";
 
 const TAM = { largura: 1080, altura: 1920 };
+
+/** Halo escuro (elipse que some antes das bordas) da faixa da abertura, 1080×580, gerado uma vez. */
+let haloCache: string | null = null;
+async function haloDataUri(): Promise<string> {
+  if (haloCache) return haloCache;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580"><defs><radialGradient id="h" gradientUnits="userSpaceOnUse" cx="470" cy="320" r="560" gradientTransform="translate(470 320) scale(1 0.5) translate(-470 -320)"><stop offset="0" stop-color="#0d0d0d" stop-opacity="0.82"/><stop offset="0.55" stop-color="#0d0d0d" stop-opacity="0.6"/><stop offset="1" stop-color="#0d0d0d" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="580" fill="url(#h)"/></svg>`;
+  haloCache = `data:image/png;base64,${(await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64")}`;
+  return haloCache;
+}
 
 export interface Quadros {
   moldura: Buffer;
@@ -16,10 +26,10 @@ export interface Quadros {
 }
 
 export async function gerarQuadros(p: { titulo: string; secao: string; cta: string; pergunta?: string | null; dividido?: boolean }): Promise<Quadros> {
-  const [logo, logoGrande, grade] = await Promise.all([logoDataUri(128), logoDataUri(256), gradeDataUri(1080, 1920)]);
+  const [logo, logoGrande, grade, halo] = await Promise.all([logoDataUri(128), logoDataUri(256), gradeDataUri(1080, 1920), haloDataUri()]);
   const q: Quadros = {
     moldura: await renderizarPng(createElement(Moldura, { logo, secao: p.secao }), TAM),
-    abertura: await renderizarPng(createElement(Abertura, { titulo: p.titulo, secao: p.secao }), TAM),
+    abertura: await renderizarPng(createElement(Abertura, { titulo: p.titulo, secao: p.secao, halo }), TAM),
     fechamento: await renderizarPng(createElement(Fechamento, { logoGrande, grade, cta: p.cta, pergunta: p.pergunta ?? null }), TAM),
   };
   if (p.dividido) q.divisoria = await renderizarPng(createElement(Divisoria), { largura: 1080, altura: 160 });

@@ -68,6 +68,8 @@ export const MARCA = {
       legenda: "Matéria completa no link da bio. Siga @animeprofilebr pra não perder nenhuma.",
       ctaFinal: "Notícias, artigos, calendário de animes e quizzes.",
       botaoFinal: "MATÉRIA COMPLETA: LINK NA BIO",
+      /** Convite no rodapé das artes de revista (feed e capa do carrossel). */
+      linkBio: "MATÉRIA COMPLETA NO LINK DA BIO",
     },
     /** Perguntas de engajamento (uma por matéria, escolhida pelo id, sem sorteio). */
     perguntas: {

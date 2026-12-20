@@ -57,6 +57,16 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
 - **Entrada na fila.** `social_vistas` guarda as matérias que já passaram: cada uma entra sozinha uma vez só, e as que já estavam no ar antes
   da migration não entram (há um botão para trazer as 30 últimas). Patrocinada não entra sozinha.
 - **Sem spoiler:** a tag de spoiler da matéria não vai para a arte nem para o roteiro, e o prompt proíbe contar desfecho.
+- **Visual próprio (2026-12-20, escolhido pelo dono entre conceitos renderizados).** Feed (modelo N e capa do carrossel): foto de fundo
+  inteiro (recorte "attention" se o dono não escolheu foco), cabeçalho de revista (logo + ANIME em branco e PROFILE em vermelho, data à
+  direita, filete vermelho; **sem** a linha "notícias · anime, mangá e cultura pop"), título em faixas de marca-texto alternando branco e
+  vermelho, linha fina e rodapé "@ · MATÉRIA COMPLETA NO LINK DA BIO" (ou "ARRASTA PRO LADO"), retícula de mangá no pé. Story ST-N e capa
+  do vídeo vertical: foto em tela cheia, selo inclinado da editoria com filete, título grande branco com sombra vermelha; o story leva o @ e
+  "LINK NA BIO" no pé (sem caixa de adesivo). A abertura do vídeo usa um halo escuro gerado pelo sharp (o satori não suaviza gradiente
+  radial), que some antes das bordas da faixa 940–1520 que o ffmpeg recorta: era essa faixa com degradê de largura inteira que aparecia
+  "cortada". Peças em `app/social/render/ui.tsx` (`NomeMarca`, `Cabecalho`, `Faixas`, `RodapeRevista`, `FundoFoto`, `CenaVertical`,
+  `MarcaVertical`, `SeloEditoria`, `TituloImpacto`). Para conferir com matérias reais: `scripts/video/saida/novo-visual.ts` (ignorado
+  no git).
 - **Ficou de fora:** TikTok, jogo grátis, lançamentos da semana, review, notícia quente automática e calendário automático do horizontal.
 
 ## Custos e limites
