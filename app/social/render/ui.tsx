@@ -111,13 +111,13 @@ export function quebrarTitulo(texto: string, tam: number, largura = 952): string
 }
 
 /** Título em faixas de marca-texto, alternando branco (texto escuro) e a cor de destaque, levemente inclinadas. */
-export function Faixas({ linhas, tam }: { linhas: string[]; tam: number }) {
+export function Faixas({ linhas, tam, centro = false }: { linhas: string[]; tam: number; centro?: boolean }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column" }}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: centro ? "center" : "flex-start" }}>
       {linhas.map((l, i) => {
         const destaque = i % 2 === 1;
         return (
-          <div key={i} style={{ display: "flex", alignSelf: "flex-start", marginTop: i ? 10 : 0, padding: `${Math.round(tam * 0.06)}px 18px ${Math.round(tam * 0.12)}px`, backgroundColor: destaque ? COR.destaque : "#ffffff", color: destaque ? "#ffffff" : "#111111", fontFamily: ANTON, fontWeight: 800, fontSize: tam, lineHeight: 1.08, transform: `rotate(${destaque ? 0.7 : -0.7}deg)` }}>
+          <div key={i} style={{ display: "flex", alignSelf: centro ? "center" : "flex-start", marginTop: i ? 10 : 0, padding: `${Math.round(tam * 0.06)}px 18px ${Math.round(tam * 0.12)}px`, backgroundColor: destaque ? COR.destaque : "#ffffff", color: destaque ? "#ffffff" : "#111111", fontFamily: ANTON, fontWeight: 800, fontSize: tam, lineHeight: 1.08, transform: `rotate(${destaque ? 0.7 : -0.7}deg)` }}>
             {caixa(l)}
           </div>
         );

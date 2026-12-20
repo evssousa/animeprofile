@@ -25,7 +25,7 @@ export function foco(v: unknown): Foco {
 export function aspectoDoSlot(modelo: Modelo, slide: number): number {
   if (modelo === "N") return 1080 / 1350;
   if (modelo === "P1") return 948 / 476;
-  if (modelo === "C-artigo") return slide === 1 ? 1080 / 1350 : 952 / 600;
+  if (modelo === "C-artigo") return 1080 / 1350;
   return 952 / 536;
 }
 

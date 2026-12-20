@@ -82,34 +82,54 @@ function Capa({ e, ins, total, rotulo }: { e: EntradaSocial; ins: InsumosCarross
   );
 }
 
+/** Número do item: selo grande na cor de destaque, inclinado como os selos de editoria. */
+function NumeroItem({ n }: { n: number }) {
+  return (
+    <div style={{ display: "flex", alignSelf: "flex-start", alignItems: "center", backgroundColor: COR.destaque, color: "#ffffff", fontFamily: ANTON, fontWeight: 800, fontSize: 72, lineHeight: 1, letterSpacing: -2, padding: "10px 26px 14px", borderRadius: 14, transform: "rotate(-3deg)", boxShadow: "8px 8px 0 #111111" }}>
+      {String(n).padStart(2, "0")}
+    </div>
+  );
+}
+
+/** Slide de item (artigo em lista): imagem de fundo inteiro, número em selo, título em faixas e o texto do item, ancorados no pé. */
 function PontoSlide({ p, i, total, ins, imagem, rotulo }: { p: Ponto; i: number; total: number; ins: InsumosCarrossel; imagem: string | null; rotulo: string }) {
-  const titulo = cortar(p.titulo, 70);
+  const aj = ajustarTitulo(cortar(p.titulo, 70), 900, 3, [64, 58, 52]);
+  const linhas = quebrarTitulo(aj.texto, aj.tam, 900);
+  const linhasTexto = Math.min(5, Math.max(1, Math.ceil(p.texto.length / 52)));
+  const y = 1230 - (22 + linhasTexto * 44) - alturaFaixas(linhas.length, aj.tam) - 112;
   return (
     <Tela grade={ins.grade}>
-      <Topo logo={ins.logo} tam={48} y={40} direita={`${rotulo} · ${nn(i + 1, total)}`} />
-      {/* Imagem grande no topo (a do trecho ou um recorte da matéria) com o número do ponto em destaque sobre ela. */}
-      {imagem ? <img src={imagem} width={952} height={600} style={{ position: "absolute", left: 64, top: 128, borderRadius: 28 }} /> : <div style={{ position: "absolute", left: 64, top: 128, width: 952, height: 600, backgroundColor: COR.painel }} />}
-      <div style={{ position: "absolute", left: 64, top: 128, width: 952, height: 600, borderRadius: 28, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0) 55%, rgba(13,13,13,0.75))" }} />
-      <div style={{ position: "absolute", left: 64, top: 628, display: "flex", alignItems: "center", justifyContent: "center", width: 150, height: 100, borderRadius: 28, backgroundColor: COR.destaque, color: COR.sobreDestaque, fontWeight: 800, letterSpacing: -1, fontFamily: ANTON, fontSize: 84 }}>{String(i).padStart(2, "0")}</div>
-      <div style={{ position: "absolute", left: 64, top: 760, display: "flex", flexDirection: "column", width: 952 }}>
-        <Titulo texto={titulo} tam={titulo.length > 38 ? 60 : 72} />
-        <div style={{ display: "flex", marginTop: 22, fontSize: 38, lineHeight: 1.36, color: COR.corpo, width: 952 }}>{p.texto}</div>
+      <FundoFoto foto={imagem} reticula={ins.reticula} alturaBase={900} />
+      <Cabecalho logo={ins.logo} direita={`${rotulo} · ${nn(i + 1, total)}`} />
+      <div style={{ position: "absolute", left: 56, top: y, width: 968, display: "flex", flexDirection: "column" }}>
+        <NumeroItem n={i} />
+        <div style={{ display: "flex", marginTop: 26 }}>
+          <Faixas linhas={linhas} tam={aj.tam} />
+        </div>
+        <div style={{ display: "flex", marginTop: 22, fontSize: 32, lineHeight: 1.36, color: "#ece6e6", width: 940 }}>{p.texto}</div>
       </div>
-      <Rod />
+      <RodapeRevista
+        direita={
+          <>
+            ARRASTA
+            <Seta cor={COR.destaque} tam={24} />
+          </>
+        }
+      />
     </Tela>
   );
 }
 
 function VereditoSlide({ e, i, total, ins }: { e: EntradaSocial; i: number; total: number; ins: InsumosCarrossel }) {
   return (
-    <Tela grade={ins.grade}>
-      <Topo logo={ins.logo} tam={48} y={40} direita={`REVIEW · ${nn(i, total)}`} />
-      <div style={{ position: "absolute", left: 64, top: 110, display: "flex", fontWeight: 800, letterSpacing: -1, fontFamily: ANTON, fontSize: 300, lineHeight: 1, color: COR.destaque }}>“</div>
-      <div style={{ position: "absolute", left: 64, top: 430, width: 952, display: "flex", fontWeight: 800, fontSize: 52, lineHeight: 1.28 }}>{cortar(e.review!.verdict, 230)}</div>
-      <div style={{ position: "absolute", left: 64, top: 1100, display: "flex" }}>
+    <Tela grade={ins.grade} fundo={ins.fundo ?? undefined} escuro={0.7}>
+      <Cabecalho logo={ins.logo} direita={`REVIEW · ${nn(i, total)}`} />
+      <div style={{ position: "absolute", left: 56, top: 130, display: "flex", fontWeight: 800, letterSpacing: -1, fontFamily: ANTON, fontSize: 300, lineHeight: 1, color: COR.destaque }}>“</div>
+      <div style={{ position: "absolute", left: 56, top: 430, width: 968, display: "flex", fontFamily: ANTON, fontWeight: 800, fontSize: 52, lineHeight: 1.22 }}>{cortar(e.review!.verdict, 230)}</div>
+      <div style={{ position: "absolute", left: 56, top: 1130, display: "flex" }}>
         <Chip texto={`NOTA MÉDIA ${dec(e.review!.score)} · ${e.review!.critics.length} VEÍCULOS`} />
       </div>
-      <Rod />
+      <RodapeRevista direita="ARRASTA" />
     </Tela>
   );
 }
@@ -194,44 +214,57 @@ function GuiaUnico({ e, ins }: { e: EntradaSocial; ins: InsumosCarrossel }) {
   );
 }
 
-/** Slide de foto (imagem própria do dono, tela cheia) com legenda curta opcional. */
-export function SlideFoto({ ins, foto, legenda, i, total }: { ins: { logo: string; grade: string }; foto: string; legenda?: string; i: number; total: number }) {
+/** Slide de foto (imagem própria do dono, tela cheia) com legenda curta opcional, no mesmo estilo de revista. */
+export function SlideFoto({ ins, foto, legenda, i, total }: { ins: { logo: string; grade: string; reticula?: string }; foto: string; legenda?: string; i: number; total: number }) {
   return (
     <Tela grade={ins.grade}>
-      <img src={foto} width={1080} height={1350} style={{ position: "absolute", left: 0, top: 0 }} />
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 220, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0.85), rgba(13,13,13,0))" }} />
-      <div style={{ position: "absolute", left: 0, top: 860, width: 1080, height: 490, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0), rgba(13,13,13,0.95))" }} />
-      <Topo logo={ins.logo} tam={48} y={40} direita={nn(i, total)} />
+      {ins.reticula ? (
+        <FundoFoto foto={foto} reticula={ins.reticula} alturaBase={legenda ? 620 : 360} />
+      ) : (
+        <img src={foto} width={1080} height={1350} style={{ position: "absolute", left: 0, top: 0 }} />
+      )}
+      <Cabecalho logo={ins.logo} direita={nn(i, total)} />
       {legenda && (
-        <div style={{ position: "absolute", left: 64, top: 1000, width: 952, height: 232, display: "flex", alignItems: "flex-end" }}>
-          <div style={{ display: "flex", fontWeight: 600, fontSize: 40, lineHeight: 1.35, color: COR.texto, width: 952 }}>{legenda}</div>
+        <div style={{ position: "absolute", left: 56, top: 960, width: 968, height: 270, display: "flex", alignItems: "flex-end" }}>
+          <div style={{ display: "flex", borderLeft: `8px solid ${COR.destaque}`, paddingLeft: 24, fontWeight: 600, fontSize: 38, lineHeight: 1.35, color: COR.texto, width: 940 }}>{legenda}</div>
         </div>
       )}
-      <Rod dir={i >= total ? "" : "ARRASTA"} />
-      <Faixa />
+      <RodapeRevista
+        direita={
+          i >= total ? (
+            SOCIAL.frases.linkBio
+          ) : (
+            <>
+              ARRASTA
+              <Seta cor={COR.destaque} tam={24} />
+            </>
+          )
+        }
+      />
     </Tela>
   );
 }
 
+/** Slide final: a capa ao fundo, bem escura, com o convite em faixas, o @ e o botão "link na bio". */
 function CtaFinal({ ins, total }: { ins: InsumosCarrossel; total: number }) {
   return (
     <Tela grade={ins.grade}>
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1350, backgroundImage: "radial-gradient(circle at 540px 560px, rgba(224,86,75,0.18), rgba(224,86,75,0) 520px)" }} />
-      <Topo logo={ins.logo} tam={48} y={40} direita={nn(total, total)} />
-      <div style={{ position: "absolute", left: 0, top: 220, width: 1080, display: "flex", justifyContent: "center" }}>
-        <img src={ins.logoGrande} width={200} height={200} />
+      {ins.capaCheia && <img src={ins.capaCheia} width={1080} height={1350} style={{ position: "absolute", left: 0, top: 0 }} />}
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1350, backgroundColor: "rgba(13,13,13,0.82)" }} />
+      <img src={ins.reticula} width={1080} height={600} style={{ position: "absolute", left: 0, top: 750, opacity: 0.3 }} />
+      <Cabecalho logo={ins.logo} direita={nn(total, total)} />
+      <div style={{ position: "absolute", left: 0, top: 250, width: 1080, display: "flex", justifyContent: "center" }}>
+        <img src={ins.logoGrande} width={180} height={180} style={{ borderRadius: 44 }} />
       </div>
-      <div style={{ position: "absolute", left: 0, top: 480, width: 1080, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ display: "flex", fontWeight: 800, letterSpacing: -1, fontFamily: ANTON, fontSize: 120 }}>Curtiu?</div>
-        <div style={{ display: "flex", fontWeight: 800, letterSpacing: -1, fontFamily: ANTON, fontSize: 96, color: COR.destaque, marginTop: 10 }}>{`Siga @${SOCIAL.handle}`}</div>
-        <div style={{ display: "flex", marginTop: 40, fontSize: 36, color: COR.corpo }}>{SOCIAL.frases.ctaFinal}</div>
+      <div style={{ position: "absolute", left: 0, top: 500, width: 1080, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <Faixas linhas={["Curtiu?", `Siga @${SOCIAL.handle}`]} tam={84} centro />
+        <div style={{ display: "flex", marginTop: 40, fontSize: 34, color: "#ece6e6" }}>{SOCIAL.frases.ctaFinal}</div>
       </div>
-      <div style={{ position: "absolute", left: 160, top: 920, width: 760, height: 88, borderRadius: 44, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: COR.destaque, color: COR.sobreDestaque, fontFamily: MONO, fontWeight: 700, fontSize: 32 }}>
+      <div style={{ position: "absolute", left: 160, top: 930, width: 760, height: 88, borderRadius: 44, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: COR.destaque, color: COR.sobreDestaque, fontWeight: 800, fontSize: 30, letterSpacing: 1 }}>
         {SOCIAL.frases.botaoFinal}
-        <Seta tam={32} />
+        <Seta tam={30} />
       </div>
-      <div style={{ position: "absolute", left: 0, top: 1120, width: 1080, display: "flex", justifyContent: "center", fontFamily: MONO, fontWeight: 700, fontSize: 24, color: COR.apagado }}>{`SALVE PRA CONSULTAR DEPOIS · ${SOCIAL.dominio}`}</div>
-      <Faixa />
+      <RodapeRevista direita={`SALVE PRA CONSULTAR DEPOIS`} />
     </Tela>
   );
 }

@@ -29,9 +29,9 @@ export async function gerarSlides(modelo: Modelo, e: EntradaSocial, ov: Override
   const r = await gerarBase(modelo, e, ov, extras);
   // Modelos de imagem única + fotos extras viram carrossel: [arte, foto, foto...]. (Artigo e review já levam os extras antes do slide final.)
   if (extras.length && modelo !== "C-artigo" && modelo !== "C-review") {
-    const [logo, grade] = await Promise.all([logoDataUri(128), gradeDataUri()]);
+    const [logo, grade, reticula] = await Promise.all([logoDataUri(128), gradeDataUri(), reticulaDataUri()]);
     const total = 1 + extras.length;
-    for (let k = 0; k < extras.length; k++) r.jpegs.push(await renderizar(createElement(SlideFoto, { ins: { logo, grade }, foto: extras[k].foto, legenda: extras[k].legenda, i: 2 + k, total })));
+    for (let k = 0; k < extras.length; k++) r.jpegs.push(await renderizar(createElement(SlideFoto, { ins: { logo, grade, reticula }, foto: extras[k].foto, legenda: extras[k].legenda, i: 2 + k, total })));
   }
   return r;
 }
@@ -84,15 +84,11 @@ async function gerarBase(modelo: Modelo, e: EntradaSocial, ov: Overrides, extras
   if (modelo === "C-review" && !e.review) throw new Error("sem dados da review");
   if (modelo === "C-guia" && !e.requisitos) throw new Error("sem requisitos lidos");
   const [capa, capaCheia, reticula] = await Promise.all([imagemDataUri(capaSrc, 952, 536, capaOpts), capaDeFundo(capaSrc, 1080, 1350, cheiaOpts), reticulaDataUri()]);
-  // Todo slide de ponto tem imagem grande: a do trecho, ou um recorte (zoom e enquadramento diferentes) das imagens da matéria e da capa.
+  // Todo slide de item tem imagem de fundo inteiro: a do trecho ou um pedaço das imagens da matéria e da capa.
   const pool = [...e.corpo.flatMap((b) => (b.type === "img" ? [b.src] : [])), ...(e.capa ? [e.capa.src] : [])];
-  const variacoes: { zoom: number; ancora: "centre" | "west" | "east" | "north" | "south" }[] = [
-    { zoom: 1.5, ancora: "west" },
-    { zoom: 1.8, ancora: "east" },
-    { zoom: 1.4, ancora: "centre" },
-    { zoom: 2, ancora: "south" },
-    { zoom: 1.7, ancora: "west" },
-  ];
+  // Sem imagem própria, cada item pega um pedaço diferente das imagens da matéria (esquerda, direita, centro), sem zoom: a arte é de
+  // fundo inteiro e zoom em imagem larga ampliaria demais.
+  const variacoes: { ancora: "centre" | "west" | "east" }[] = [{ ancora: "west" }, { ancora: "east" }, { ancora: "centre" }];
   const imagens: (string | null)[] = [];
   for (let i = 0; i < pontos.length; i++) {
     const troca = ov.trocas?.[String(i + 2)];
@@ -100,11 +96,11 @@ async function gerarBase(modelo: Modelo, e: EntradaSocial, ov: Overrides, extras
     const propria = troca ? troca.src : pontos[i].imagem;
     const focoPonto = ov.focos?.[String(i + 2)];
     if (troca) {
-      imagens.push(await imagemDataUri(troca.src, 952, 600, { foco: troca.foco ?? "auto" }));
+      imagens.push(await capaDeFundo(troca.src, 1080, 1350, { foco: troca.foco ?? "auto" }));
       continue;
     }
-    // Alinhamento manual da imagem original do trecho (sem zoom); sem ele, o recorte com zoom de sempre.
-    imagens.push(propria && focoPonto ? await imagemDataUri(propria, 952, 600, { foco: focoPonto }) : propria ? await imagemDataUri(propria, 952, 600) : pool.length ? await imagemDataUri(pool[i % pool.length], 952, 600, variacoes[i % variacoes.length]) : null);
+    // Imagem do trecho: recorte central (ou o alinhamento manual do dono); sem ela, um pedaço das imagens da matéria.
+    imagens.push(propria ? await capaDeFundo(propria, 1080, 1350, { foco: focoPonto }) : pool.length ? await imagemDataUri(pool[i % pool.length], 1080, 1350, { posicao: variacoes[i % variacoes.length].ancora }) : null);
   }
   // Review e guia: slides de dados ganham a capa desfocada e escurecida de fundo (mais chamativo que só texto).
   const fundo = modelo === "C-artigo" ? null : await imagemDataUri(capaSrc, 1080, 1350, { blur: 26 });
