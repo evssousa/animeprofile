@@ -16,7 +16,7 @@ import { routePath } from "~/lib/route-path";
 import { marcarLinksPatrocinados } from "~/lib/patrocinio";
 import { seo } from "~/lib/seo";
 import { SITE, absoluteUrl } from "~/lib/site";
-import { isWideImage } from "~/lib/images";
+import { isSideImage, isWideImage } from "~/lib/images";
 import { getAnime } from "~/server/anime/anime.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
 import { abertosNaMateria } from "~/patrocinado/comentarios.server";
@@ -155,10 +155,19 @@ export default function Post({ loaderData }: Route.ComponentProps) {
   return (
     <article>
       <header className="relative isolate overflow-hidden border-b border-line">
-        {post.image && (
+        {post.image && (isWideImage(post) || !isSideImage(post)) && (
           <>
+            {/* Capa larga ocupa o topo todo; capa pequena demais vira fundo desfocado (esticada, ficaria pixelada). */}
             <img src={post.image} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 -z-20 size-full object-cover ${isWideImage(post) ? "opacity-70" : "scale-110 opacity-60 blur-2xl"}`} />
             <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-paper via-paper/80 to-paper/30" />
+          </>
+        )}
+        {post.image && !isWideImage(post) && isSideImage(post) && (
+          <>
+            {/* Capa média (600 a 1279 px): nítida no lado direito, sem esticar até a largura da tela; o degradê leva ao título. */}
+            <img src={post.image} alt="" fetchPriority="high" decoding="async" className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover opacity-70 md:w-[62%] md:max-w-[1040px] md:opacity-90" />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-paper via-paper/80 to-paper/30 md:bg-gradient-to-r md:from-paper md:from-[38%] md:via-paper/70 md:via-[55%] md:to-paper/10" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 hidden h-24 bg-gradient-to-t from-paper to-transparent md:block" />
           </>
         )}
         <div className={`${CONTEINER} pt-6 pb-8 sm:pt-10 sm:pb-10 lg:pt-16`}>
