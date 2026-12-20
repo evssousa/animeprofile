@@ -3,7 +3,7 @@
 // Zonas seguras (Reels/Shorts/TikTok): topo 0–220, base 1500–1920, lateral direita x 950–1080. Texto importante em x 64–916, y 220–1500.
 import { COR, SOCIAL } from "~/social/config";
 import { cortar } from "~/social/core/texto";
-import { ajustarTitulo, ANTON, MarcaVertical, MONO, quebrarTitulo, SeloEditoria, Seta, Tela, TituloImpacto, caixa } from "~/social/render/ui";
+import { ajustarTitulo, Faixas, MarcaVertical, quebrarTitulo, SeloEditoria, Seta, Tela, TituloImpacto } from "~/social/render/ui";
 
 const W = 1080;
 const H = 1920;
@@ -52,54 +52,66 @@ export function Divisoria() {
   );
 }
 
-/** Fechamento (opaco): logo, "SIGA", o @ e o botão com o CTA. Com pergunta: chip "RESPONDA NOS COMENTÁRIOS" e a pergunta em destaque. */
-export function Fechamento({ logoGrande, grade, cta, pergunta }: { logoGrande: string; grade: string; cta: string; pergunta?: string | null }) {
+/** Selo centralizado e inclinado (fechamento). */
+function SeloCentro({ texto, y }: { texto: string; y: number }) {
+  return (
+    <div style={{ position: "absolute", left: 0, top: y, width: W, display: "flex", justifyContent: "center" }}>
+      <div style={{ display: "flex", backgroundColor: COR.destaque, color: "#ffffff", fontWeight: 800, fontSize: 30, letterSpacing: 4, padding: "12px 28px", borderRadius: 8, transform: "rotate(-3deg)", boxShadow: "6px 6px 0 #000000" }}>{texto}</div>
+    </div>
+  );
+}
+
+/** Botão do CTA (largura 852, centralizado). */
+function BotaoCta({ cta, y }: { cta: string; y: number }) {
+  return (
+    <div style={{ position: "absolute", left: 114, top: y, width: 852, height: 88, borderRadius: 44, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: COR.destaque, color: COR.sobreDestaque, fontWeight: 800, fontSize: 30, letterSpacing: 1 }}>
+      {cta}
+      <Seta tam={30} />
+    </div>
+  );
+}
+
+/**
+ * Fechamento (opaco): fundo escuro com o brilho da marca e a retícula vermelha de mangá, logo, "Siga / @" em faixas e o botão do
+ * CTA. Com pergunta: selo "RESPONDA NOS COMENTÁRIOS" e a pergunta em título de impacto, centralizada.
+ */
+export function Fechamento({ logoGrande, grade, cta, pergunta, reticula }: { logoGrande: string; grade: string; cta: string; pergunta?: string | null; /** Retícula vermelha 1080×900 (pé). */ reticula?: string }) {
+  const fundo = (
+    <>
+      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, backgroundImage: "radial-gradient(circle at 540px 760px, rgba(224,86,75,0.22), rgba(224,86,75,0) 620px)" }} />
+      {reticula && <img src={reticula} width={W} height={900} style={{ position: "absolute", left: 0, top: H - 900, opacity: 0.35 }} />}
+    </>
+  );
   if (pergunta) {
     const semInterrogacao = pergunta.replace(/\?+$/, "").trim();
-    const t = ajustarTitulo(cortar(semInterrogacao, 90), 852, 3, [80, 70, 60]);
-    const palavrasPergunta = caixa(t.texto).split(/\s+/).filter(Boolean);
+    const t = ajustarTitulo(`${cortar(semInterrogacao, 90)}?`, 852, 3, [84, 74, 64]);
+    const linhas = quebrarTitulo(t.texto, t.tam, 852);
     return (
       <Tela grade={grade} altura={H}>
-        <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, backgroundImage: "radial-gradient(circle at 540px 900px, rgba(224,86,75,0.18), rgba(224,86,75,0) 560px)" }} />
-        <div style={{ position: "absolute", left: 0, top: 260, width: W, display: "flex", justifyContent: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", height: 56, padding: "0 26px", borderRadius: 28, border: `3px solid ${COR.destaque}`, color: COR.destaque, fontFamily: MONO, fontWeight: 700, fontSize: 26 }}>RESPONDA NOS COMENTÁRIOS</div>
+        {fundo}
+        <SeloCentro texto="RESPONDA NOS COMENTÁRIOS" y={270} />
+        <TituloImpacto linhas={linhas} tam={t.tam} y={390} x={114} largura={852} centro />
+        <div style={{ position: "absolute", left: 0, top: 800, width: W, display: "flex", justifyContent: "center" }}>
+          <img src={logoGrande} width={150} height={150} style={{ borderRadius: 38 }} />
         </div>
-        <div style={{ position: "absolute", left: 114, top: 350, width: 852, display: "flex", flexWrap: "wrap", justifyContent: "center", fontWeight: 800, fontFamily: ANTON, fontSize: t.tam, lineHeight: 1.04, color: COR.texto }}>
-          {palavrasPergunta.map((w, i) => (
-            <div key={i} style={{ display: "flex", marginRight: i === palavrasPergunta.length - 1 ? 0 : Math.round(t.tam * 0.28) }}>
-              <span>{w}</span>
-              {i === palavrasPergunta.length - 1 && <span style={{ color: COR.destaque }}>?</span>}
-            </div>
-          ))}
+        <div style={{ position: "absolute", left: 0, top: 1000, width: W, display: "flex", justifyContent: "center" }}>
+          <Faixas linhas={["Siga", `@${SOCIAL.handle}`]} tam={80} centro />
         </div>
-        <div style={{ position: "absolute", left: 0, top: 740, width: W, display: "flex", justifyContent: "center" }}>
-          <img src={logoGrande} width={160} height={160} />
-        </div>
-        <div style={{ position: "absolute", left: 0, top: 920, width: W, display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <div style={{ display: "flex", fontWeight: 800, fontFamily: ANTON, fontSize: 104, color: COR.texto }}>Siga</div>
-          <div style={{ display: "flex", fontWeight: 800, fontFamily: ANTON, fontSize: 64, color: COR.destaque, marginTop: 10 }}>{`@${caixa(SOCIAL.handle)}`}</div>
-        </div>
-        <div style={{ position: "absolute", left: 114, top: 1250, width: 852, height: 84, borderRadius: 42, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: COR.destaque, color: COR.sobreDestaque, fontFamily: MONO, fontWeight: 700, fontSize: 30 }}>
-          {cta}
-          <Seta tam={30} />
-        </div>
+        <BotaoCta cta={cta} y={1260} />
       </Tela>
     );
   }
   return (
     <Tela grade={grade} altura={H}>
-      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, backgroundImage: "radial-gradient(circle at 540px 700px, rgba(224,86,75,0.18), rgba(224,86,75,0) 560px)" }} />
-      <div style={{ position: "absolute", left: 0, top: 420, width: W, display: "flex", justifyContent: "center" }}>
-        <img src={logoGrande} width={200} height={200} />
+      {fundo}
+      <div style={{ position: "absolute", left: 0, top: 380, width: W, display: "flex", justifyContent: "center" }}>
+        <img src={logoGrande} width={200} height={200} style={{ borderRadius: 50 }} />
       </div>
-      <div style={{ position: "absolute", left: 0, top: 700, width: W, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ display: "flex", fontWeight: 800, fontFamily: ANTON, fontSize: 120, color: COR.texto }}>Siga</div>
-        <div style={{ display: "flex", fontWeight: 800, fontFamily: ANTON, fontSize: 72, color: COR.destaque, marginTop: 14 }}>{`@${caixa(SOCIAL.handle)}`}</div>
+      <div style={{ position: "absolute", left: 0, top: 650, width: W, display: "flex", justifyContent: "center" }}>
+        <Faixas linhas={["Siga", `@${SOCIAL.handle}`]} tam={100} centro />
       </div>
-      <div style={{ position: "absolute", left: 114, top: 1000, width: 852, height: 84, borderRadius: 42, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: COR.destaque, color: COR.sobreDestaque, fontFamily: MONO, fontWeight: 700, fontSize: 30 }}>
-        {cta}
-        <Seta tam={30} />
-      </div>
+      <div style={{ position: "absolute", left: 0, top: 940, width: W, display: "flex", justifyContent: "center", fontSize: 34, fontWeight: 600, color: "#ece6e6" }}>{SOCIAL.frases.rodape}</div>
+      <BotaoCta cta={cta} y={1040} />
     </Tela>
   );
 }

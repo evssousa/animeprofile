@@ -2,7 +2,8 @@
 // Gera os PNGs 1080×1920 do vídeo (usado pelo worker). Reaproveita satori, fontes e logo do módulo social.
 import { createElement } from "react";
 import sharp from "sharp";
-import { gradeDataUri, logoDataUri } from "~/social/render/imagem.server";
+import { gradeDataUri, logoDataUri, reticulaDataUri } from "~/social/render/imagem.server";
+import { COR } from "~/social/config";
 import { renderizarPng } from "~/social/render/render.server";
 import { Abertura, Divisoria, Fechamento, Moldura } from "./quadros";
 
@@ -26,11 +27,11 @@ export interface Quadros {
 }
 
 export async function gerarQuadros(p: { titulo: string; secao: string; cta: string; pergunta?: string | null; dividido?: boolean }): Promise<Quadros> {
-  const [logo, logoGrande, grade, halo] = await Promise.all([logoDataUri(128), logoDataUri(256), gradeDataUri(1080, 1920), haloDataUri()]);
+  const [logo, logoGrande, grade, halo, reticula] = await Promise.all([logoDataUri(128), logoDataUri(256), gradeDataUri(1080, 1920), haloDataUri(), reticulaDataUri(1080, 900, COR.destaque)]);
   const q: Quadros = {
     moldura: await renderizarPng(createElement(Moldura, { logo, secao: p.secao }), TAM),
     abertura: await renderizarPng(createElement(Abertura, { titulo: p.titulo, secao: p.secao, halo }), TAM),
-    fechamento: await renderizarPng(createElement(Fechamento, { logoGrande, grade, cta: p.cta, pergunta: p.pergunta ?? null }), TAM),
+    fechamento: await renderizarPng(createElement(Fechamento, { logoGrande, grade, cta: p.cta, pergunta: p.pergunta ?? null, reticula }), TAM),
   };
   if (p.dividido) q.divisoria = await renderizarPng(createElement(Divisoria), { largura: 1080, altura: 160 });
   return q;

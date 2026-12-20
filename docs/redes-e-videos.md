@@ -70,7 +70,10 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
   de 2,4× (capa com menos de ~560 px de altura) o `/admin/instagram` avisa "Imagem pequena: troque por uma maior". O alinhamento do
   slide 1 no painel agora usa a proporção 4:5. Carrossel: os slides de item também têm foto de fundo inteiro (a do trecho, recorte
   central; sem ela, esquerda/direita/centro das imagens da matéria, sem zoom), número em selo, título em faixas e o texto embaixo;
-  slide final com a capa escurecida ao fundo e "Curtiu? / Siga @" em faixas. Alinhamento de todos os slides do carrossel em 4:5. O vídeo continua com a regra dele (`enquadrarVertical`: recorte, ou "imagem inteira" escolhida no painel). Peças em `app/social/render/ui.tsx` (`NomeMarca`, `Cabecalho`, `Faixas`, `RodapeRevista`, `FundoFoto`, `CenaVertical`,
+  slide final com a capa escurecida ao fundo e "Curtiu? / Siga @" em faixas. Alinhamento de todos os slides do carrossel em 4:5. Story ST-M: o
+  slide 1 num quadro de mangá inclinado (borda branca, sombra vermelha) com selo "NOVO NO FEED" e o pé "@ · LISTA COMPLETA: LINK NA
+  BIO". Fechamento do vídeo: retícula vermelha, "Siga / @" em faixas e, com pergunta, selo "RESPONDA NOS COMENTÁRIOS" e a pergunta em
+  título de impacto centralizado. O vídeo continua com a regra dele (`enquadrarVertical`: recorte, ou "imagem inteira" escolhida no painel). Peças em `app/social/render/ui.tsx` (`NomeMarca`, `Cabecalho`, `Faixas`, `RodapeRevista`, `FundoFoto`, `CenaVertical`,
   `MarcaVertical`, `SeloEditoria`, `TituloImpacto`). Para conferir com matérias reais: `scripts/video/saida/novo-visual.ts` (ignorado
   no git).
 - **Ficou de fora:** TikTok, jogo grátis, lançamentos da semana, review, notícia quente automática e calendário automático do horizontal.

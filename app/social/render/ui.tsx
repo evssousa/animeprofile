@@ -185,9 +185,9 @@ export function SeloEditoria({ texto, y, x = 64, alerta, filete = 520 }: { texto
 }
 
 /** Título de impacto: grande, branco, com sombra sólida na cor de destaque (e um halo escuro para ler sobre qualquer imagem). */
-export function TituloImpacto({ linhas, tam, y, x = 64, largura = 952 }: { linhas: string[]; tam: number; y: number; x?: number; largura?: number }) {
+export function TituloImpacto({ linhas, tam, y, x = 64, largura = 952, centro = false }: { linhas: string[]; tam: number; y: number; x?: number; largura?: number; centro?: boolean }) {
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: largura, display: "flex", flexDirection: "column" }}>
+    <div style={{ position: "absolute", left: x, top: y, width: largura, display: "flex", flexDirection: "column", alignItems: centro ? "center" : "flex-start" }}>
       {linhas.map((l, i) => (
         <div key={i} style={{ display: "flex", fontFamily: ANTON, fontWeight: 800, fontSize: tam, lineHeight: 1.0, letterSpacing: -2, color: "#ffffff", textShadow: `0 0 28px rgba(13,13,13,0.85), 6px 6px 0 ${COR.destaque}` }}>
           {caixa(l)}

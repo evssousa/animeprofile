@@ -3,7 +3,7 @@
 import { COR, SOCIAL } from "../../config";
 import { cortar } from "../../core/texto";
 import type { EntradaSocial, Modelo } from "../../tipos";
-import { ajustarTitulo, ANTON, CenaVertical, Faixa, MarcaVertical, MONO, quebrarTitulo, SeloEditoria, Seta, SetaDiagonal, Tela, TituloImpacto, Topo, caixa } from "../ui";
+import { ajustarTitulo, ANTON, CenaVertical, MarcaVertical, MONO, quebrarTitulo, SeloEditoria, Seta, Tela, TituloImpacto, caixa } from "../ui";
 
 export const ALTURA_STORY = 1920;
 
@@ -17,22 +17,6 @@ export interface InsumosStory {
   noFeed: boolean;
   /** ST-N: retícula de mangá 1080×1100 (pé da arte). */
   reticula?: string | null;
-}
-
-/** "Toque no @ lá em cima" + botão verde 952×84, sempre em y 1448–1580. */
-function CtaStory({ texto }: { texto: string }) {
-  return (
-    <>
-      <div style={{ position: "absolute", left: 64, top: 1448, display: "flex", alignItems: "center", fontFamily: MONO, fontWeight: 700, fontSize: 26, color: COR.corpo }}>
-        <SetaDiagonal />
-        {SOCIAL.story.apontar}
-      </div>
-      <div style={{ position: "absolute", left: 64, top: 1496, width: 952, height: 84, borderRadius: 42, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: COR.destaque, color: COR.sobreDestaque, fontFamily: MONO, fontWeight: 700, fontSize: 32 }}>
-        {texto}
-        <Seta tam={32} />
-      </div>
-    </>
-  );
 }
 
 /** Título grande (até 4 linhas) que termina em y 1440, acima do rodapé do story. */
@@ -56,27 +40,42 @@ export function ModeloStoryNoticia({ e, ins }: { e: EntradaSocial; ins: InsumosS
       {e.capa?.credito && <div style={{ position: "absolute", right: 64, top: 330, display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 18, color: COR.texto, opacity: 0.6 }}>{caixa(cortar(e.capa.credito, 44))}</div>}
       <SeloEditoria texto={(e.tag ?? SOCIAL.rotuloSecao[e.section] ?? "Notícia").toLocaleUpperCase("pt-BR")} y={ty - 110} alerta={rumor ? "RUMOR" : null} />
       <TituloImpacto linhas={linhas} tam={tam} y={ty} />
-      <div style={{ position: "absolute", left: 64, top: 1500, width: 952, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", fontFamily: ANTON, fontWeight: 800, fontSize: 32, color: COR.texto }}>{`@${SOCIAL.handle}`}</div>
-        <div style={{ display: "flex", alignItems: "center", fontWeight: 800, fontSize: 26, letterSpacing: 3, color: COR.destaque }}>
-          LINK NA BIO
-          <Seta cor={COR.destaque} tam={26} />
-        </div>
-      </div>
+      <PeStory />
     </Tela>
   );
 }
 
-export function ModeloStoryMoldura({ e, modelo, ins }: { e: EntradaSocial; modelo: Modelo; ins: InsumosStory }) {
+/** Pé do story: o @ à esquerda e "LINK NA BIO" (ou outro convite) à direita, em y 1500 (acima da zona do app). */
+function PeStory({ direita = "LINK NA BIO" }: { direita?: string }) {
   return (
-    <Tela grade={ins.grade} altura={ALTURA_STORY} fundo={ins.fundo ?? undefined} escuro={0.82}>
-      <Topo logo={ins.logo} tam={56} y={272} direita={ins.noFeed ? SOCIAL.story.noFeed : `${SOCIAL.rotuloSecao[e.section] ?? ""}`} />
-      <div style={{ position: "absolute", left: 120, top: 356, width: 864, height: 1080, backgroundColor: COR.destaqueFundo }} />
-      <div style={{ position: "absolute", left: 108, top: 344, width: 864, height: 1080, display: "flex", border: `2px solid ${COR.linhaSuave}`, backgroundColor: COR.painel }}>
-        {ins.arte && <img src={ins.arte} width={860} height={1076} />}
+    <div style={{ position: "absolute", left: 64, top: 1500, width: 952, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <div style={{ display: "flex", fontFamily: ANTON, fontWeight: 800, fontSize: 32, color: COR.texto }}>{`@${SOCIAL.handle}`}</div>
+      <div style={{ display: "flex", alignItems: "center", fontWeight: 800, fontSize: 26, letterSpacing: 3, color: COR.destaque }}>
+        {direita}
+        <Seta cor={COR.destaque} tam={26} />
       </div>
-      <CtaStory texto={SOCIAL.story.cta[modelo]} />
-      <Faixa y={1912} />
+    </div>
+  );
+}
+
+/**
+ * ST-M: o slide 1 do feed num quadro de mangá (borda branca, levemente inclinado, sombra sólida vermelha) sobre ele mesmo desfocado,
+ * com o selo "NOVO NO FEED" na quina e o mesmo topo e pé do ST-N.
+ */
+export function ModeloStoryMoldura({ e, modelo, ins }: { e: EntradaSocial; modelo: Modelo; ins: InsumosStory }) {
+  const selo = ins.noFeed ? SOCIAL.story.noFeed : (SOCIAL.rotuloSecao[e.section] ?? "").toLocaleUpperCase("pt-BR");
+  const convite = SOCIAL.story.cta[modelo] ?? "LINK NA BIO";
+  return (
+    <Tela grade={ins.grade} altura={ALTURA_STORY} fundo={ins.fundo ?? undefined} escuro={0.72}>
+      <MarcaVertical logo={ins.logo} />
+      <div style={{ position: "absolute", left: 122, top: 372, width: 836, height: 1046, display: "flex", backgroundColor: COR.destaque, transform: "rotate(-2deg)" }} />
+      <div style={{ position: "absolute", left: 100, top: 350, width: 836, height: 1046, display: "flex", border: "10px solid #ffffff", backgroundColor: COR.painel, transform: "rotate(-2deg)" }}>
+        {ins.arte && <img src={ins.arte} width={816} height={1026} />}
+      </div>
+      {selo && (
+        <div style={{ position: "absolute", left: 640, top: 318, display: "flex", backgroundColor: COR.destaque, color: "#ffffff", fontWeight: 800, fontSize: 28, letterSpacing: 4, padding: "10px 22px", borderRadius: 8, transform: "rotate(4deg)", boxShadow: "6px 6px 0 #111111" }}>{selo}</div>
+      )}
+      <PeStory direita={convite} />
     </Tela>
   );
 }

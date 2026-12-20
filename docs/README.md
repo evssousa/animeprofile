@@ -192,8 +192,9 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 - **Visual das artes e da capa do vídeo: feito (2026-12-20).** Feed e capa do carrossel em estilo revista (foto de fundo inteiro, título em
   faixas); story e capa/abertura do vídeo vertical com foto em tela cheia e título grande com sombra vermelha; corrigido o degradê
   cortado embaixo do título do vídeo. Detalhes em [redes-e-videos.md](redes-e-videos.md). Slides internos do carrossel (itens com
-  número em selo, foto de fundo inteiro), slide de foto e slide final também no estilo novo. Ainda no estilo antigo: o story de moldura
-  (ST-M, carrossel) e o fechamento do vídeo; mudar se o dono pedir.
+  número em selo, foto de fundo inteiro), slide de foto e slide final também no estilo novo. Story do carrossel (ST-M: slide 1 num quadro de
+  mangá com selo "NOVO NO FEED") e fechamento do vídeo (Siga/@ em faixas, pergunta em título de impacto) também. Todas as artes no
+  visual novo.
 - **Degradê do topo: feito (2026-12-18).** `BrilhoTopo` (usado pelo `PageHeader`) agora aparece também em Missões, Figurinhas, Quarto Otaku
   (início, decorar, avatar) e `/quartos`. Página nova com cabeçalho próprio: contêiner `relative`, `<BrilhoTopo />` e cabeçalho `relative`.
 - **CRIAR PUBLICAÇÃO (autores): feito (2026-12-18).** Quem tem o papel de autor ganha o menu "Criar publicação" (grupo Equipe da lateral,
