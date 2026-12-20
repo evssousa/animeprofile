@@ -194,7 +194,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   cortado embaixo do título do vídeo. Detalhes em [redes-e-videos.md](redes-e-videos.md). Slides internos do carrossel (itens com
   número em selo, foto de fundo inteiro), slide de foto e slide final também no estilo novo. Story do carrossel (ST-M: slide 1 num quadro de
   mangá com selo "NOVO NO FEED") e fechamento do vídeo (Siga/@ em faixas, pergunta em título de impacto) também. Todas as artes no
-  visual novo.
+  visual novo, inclusive o vídeo horizontal (telas, cartões e miniaturas). Legenda do vertical um pouco menor.
 - **Degradê do topo: feito (2026-12-18).** `BrilhoTopo` (usado pelo `PageHeader`) agora aparece também em Missões, Figurinhas, Quarto Otaku
   (início, decorar, avatar) e `/quartos`. Página nova com cabeçalho próprio: contêiner `relative`, `<BrilhoTopo />` e cabeçalho `relative`.
 - **CRIAR PUBLICAÇÃO (autores): feito (2026-12-18).** Quem tem o papel de autor ganha o menu "Criar publicação" (grupo Equipe da lateral,

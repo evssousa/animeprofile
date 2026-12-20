@@ -57,7 +57,7 @@ async function videoDeTeste(ff: string): Promise<string> {
   return pathToFileURL(arq).href;
 }
 
-const FALA = "Esta cena explica mais um ponto da matéria com calma, citando detalhes importantes para quem joga e quer entender cada passo";
+const FALA = "Esta cena explica mais um ponto da matéria com calma, citando detalhes importantes para quem acompanha e quer entender cada passo";
 
 function pacote(urls: string[], iVideo = -1): PacoteVideo {
   const n = perfil === "longo" ? 10 : 4;

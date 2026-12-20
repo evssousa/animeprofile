@@ -2,7 +2,8 @@
 // Gera os PNGs do vídeo horizontal (satori e sharp). Só no servidor / no teste local.
 import { createElement } from "react";
 import sharp from "sharp";
-import { bufferDataUri, gradeDataUri, logoDataUri } from "~/social/render/imagem.server";
+import { bufferDataUri, gradeDataUri, logoDataUri, reticulaDataUri } from "~/social/render/imagem.server";
+import { COR } from "~/social/config";
 import { renderizarPng } from "~/social/render/render.server";
 import type { FatosVideo, TipoCartao } from "../cartoes";
 import type { FatosLongo, TipoCartaoLongo } from "../longo/roteiro-longo";
@@ -11,17 +12,18 @@ import { ALTURA_CITACAO, ALTURA_STATUS, CartaoCitacao, CartaoNumero, CartaoStatu
 
 const TAM = { largura: 1920, altura: 1080 };
 const grade = () => gradeDataUri(1920, 1080);
+const reticula = () => reticulaDataUri(1920, 700, COR.destaque);
 
-export const pngFundoGrade = async () => renderizarPng(createElement(FundoGrade, { grade: await grade() }), TAM);
+export const pngFundoGrade = async () => renderizarPng(createElement(FundoGrade, { grade: await grade(), reticula: await reticula() }), TAM);
 export const pngVinhetaTexto = (titulo: string, linha: string) => renderizarPng(createElement(VinhetaTexto, { titulo, linha }), TAM);
 export const pngCartaoNumero = (posicao: number, titulo: string, status?: "confirmado" | "rumor" | null) => renderizarPng(createElement(CartaoNumero, { posicao, titulo, status }), TAM);
 export const pngHud = async (posicao: number, total: number, mostrarContador = true) => renderizarPng(createElement(Hud, { posicao, total, mostrarContador, icone: await logoDataUri(96).catch(() => undefined) }), TAM);
 export const pngPalavraGigante = (texto: string) => renderizarPng(createElement(PalavraGigante, { texto }), TAM);
 export const pngPreviaTexto = (rotulo: string, titulo: string) => renderizarPng(createElement(PreviaTexto, { rotulo, titulo }), TAM);
-export const pngTelaFinal = async (pergunta: string, dominio: string, o: { transparente?: boolean } = {}) => renderizarPng(createElement(TelaFinal, { grade: await grade(), pergunta, dominio, transparente: o.transparente }), TAM);
+export const pngTelaFinal = async (pergunta: string, dominio: string, o: { transparente?: boolean } = {}) => renderizarPng(createElement(TelaFinal, { grade: await grade(), pergunta, dominio, transparente: o.transparente, reticula: o.transparente ? undefined : await reticula() }), TAM);
 
 // Estilo TV (docs/video-formato-tv.md).
-export const pngSting = async () => renderizarPng(createElement(Sting, { grade: await grade() }), TAM);
+export const pngSting = async () => renderizarPng(createElement(Sting, { grade: await grade(), reticula: await reticula() }), TAM);
 export const pngFaixaNome = async (nome: string, credito?: string) => renderizarPng(createElement(FaixaNome, { nome, credito, icone: await logoDataUri(96).catch(() => undefined) }), TAM);
 /** Selos de data e plataformas; null quando não há dado nenhum. */
 export const pngSelos = async (data: string | null | undefined, plataformas: string[]) => (data || plataformas.length ? renderizarPng(createElement(SelosLancamento, { data, plataformas }), TAM) : null);

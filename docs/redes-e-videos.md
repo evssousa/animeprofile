@@ -77,6 +77,11 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
   título de impacto centralizado. O vídeo continua com a regra dele (`enquadrarVertical`: recorte, ou "imagem inteira" escolhida no painel). Peças em `app/social/render/ui.tsx` (`NomeMarca`, `Cabecalho`, `Faixas`, `RodapeRevista`, `FundoFoto`, `CenaVertical`,
   `MarcaVertical`, `SeloEditoria`, `TituloImpacto`). Para conferir com matérias reais: `scripts/video/saida/novo-visual.ts` (ignorado
   no git).
+- **Vídeo horizontal no visual novo (2026-12-20):** `quadros-h.tsx` usa `NomeMarca`, `Selo` (etiqueta vermelha inclinada com sombra
+  preta) e `Faixas`; retícula vermelha no fundo, no sting e na tela final; número do item num selo grande; contador em selo; prévia,
+  tela final e miniaturas A/B com o título em faixas; cartões do dividido com o rótulo em selo. Prévia: `scripts/video/saida/horizontal-visual.ts`.
+- **Legenda do vertical (2026-12-20):** letra de 92 para 84 px (102 na tela dividida), porque a palavra da vez cresce 22% e às vezes
+  quebrava a linha. No painel, o 2º gancho se chama "PARA OS FÃS" (era "PARA QUEM JOGA", herança do respawnou).
 - **Ficou de fora:** TikTok, jogo grátis, lançamentos da semana, review, notícia quente automática e calendário automático do horizontal.
 
 ## Custos e limites

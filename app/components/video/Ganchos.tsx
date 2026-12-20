@@ -6,7 +6,7 @@ import { inputCls } from "~/components/redes/admin-ui";
 import { VIDEO } from "~/video/config";
 import type { Roteiro } from "~/video/roteiro";
 
-const ROTULOS = ["FATO", "PARA QUEM JOGA", "CURIOSIDADE"];
+const ROTULOS = ["FATO", "PARA OS FÃS", "CURIOSIDADE"];
 
 export function BlocoGancho({ r }: { r: Roteiro }) {
   const opcoes = r.v === 2 && r.ganchos?.length ? (r.ganchos.includes(r.gancho) ? r.ganchos : [r.gancho, ...r.ganchos].slice(0, 3)) : null;
