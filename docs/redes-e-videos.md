@@ -64,7 +64,10 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
   do vídeo vertical: foto em tela cheia, selo inclinado da editoria com filete, título grande branco com sombra vermelha; o story leva o @ e
   "LINK NA BIO" no pé (sem caixa de adesivo). A abertura do vídeo usa um halo escuro gerado pelo sharp (o satori não suaviza gradiente
   radial), que some antes das bordas da faixa 940–1520 que o ffmpeg recorta: era essa faixa com degradê de largura inteira que aparecia
-  "cortada". Peças em `app/social/render/ui.tsx` (`NomeMarca`, `Cabecalho`, `Faixas`, `RodapeRevista`, `FundoFoto`, `CenaVertical`,
+  "cortada". **Capa que não cabe:** `capaDeFundo` (em `imagem.server.ts`) só enche a arte se o recorte mantém 80% da imagem e a
+  ampliação fica até 1,6× (foco escolhido pelo dono: até 2,2×). Fora disso a imagem vai inteira e nítida no alto, dissolvida num fundo
+  dela mesma desfocado (panorâmica: ao menos 40% da altura, cortando só as pontas). Evita personagem cortado e imagem pequena borrada.
+  O vídeo continua com a regra dele (`enquadrarVertical`: recorte, ou "imagem inteira" escolhida no painel). Peças em `app/social/render/ui.tsx` (`NomeMarca`, `Cabecalho`, `Faixas`, `RodapeRevista`, `FundoFoto`, `CenaVertical`,
   `MarcaVertical`, `SeloEditoria`, `TituloImpacto`). Para conferir com matérias reais: `scripts/video/saida/novo-visual.ts` (ignorado
   no git).
 - **Ficou de fora:** TikTok, jogo grátis, lançamentos da semana, review, notícia quente automática e calendário automático do horizontal.
