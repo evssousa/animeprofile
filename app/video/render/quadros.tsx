@@ -3,6 +3,7 @@
 // Zonas seguras (Reels/Shorts/TikTok): topo 0–220, base 1500–1920, lateral direita x 950–1080. Texto importante em x 64–916, y 220–1500.
 import { COR, SOCIAL } from "~/social/config";
 import { cortar } from "~/social/core/texto";
+import { alturaFaixas } from "~/social/render/modelos/noticia";
 import { ajustarTitulo, Faixas, MarcaVertical, quebrarTitulo, SeloEditoria, Seta, Tela, TituloImpacto } from "~/social/render/ui";
 
 const W = 1080;
@@ -13,7 +14,7 @@ export function Moldura({ logo }: { logo: string; secao?: string }) {
   return (
     <div style={{ display: "flex", position: "relative", width: W, height: H }}>
       <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 420, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0.75), rgba(13,13,13,0.4) 50%, rgba(13,13,13,0))" }} />
-      <div style={{ position: "absolute", left: 0, top: 1100, width: W, height: 820, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0), rgba(13,13,13,0.85))" }} />
+      <div style={{ position: "absolute", left: 0, top: 1100, width: W, height: 820, backgroundImage: "linear-gradient(to bottom, rgba(13,13,13,0), rgba(13,13,13,0.7) 35%, rgba(13,13,13,0.92))" }} />
       <MarcaVertical logo={logo} y={250} />
     </div>
   );
@@ -25,15 +26,23 @@ export function Moldura({ logo }: { logo: string; secao?: string }) {
  * antes das bordas da faixa (nada de degradê de largura inteira com corte reto).
  */
 export function Abertura({ titulo, secao, halo }: { titulo: string; secao: string; /** PNG 1080×580 do escurecimento (gerado em quadros.server). */ halo?: string }) {
-  const t = ajustarTitulo(cortar(titulo, 120), 852, 4, [96, 88, 80, 72, 64]);
-  const linhas = quebrarTitulo(t.texto, t.tam, 852);
-  const ty = 1490 - linhas.length * t.tam;
+  // Título em faixas (como nos posts): o maior tamanho em que selo + faixas cabem na faixa 950–1500 que o vídeo recorta.
+  let t = ajustarTitulo(cortar(titulo, 120), 816, 4, [80, 72, 64, 56]);
+  for (const tam of [80, 72, 64, 56]) {
+    const aj = ajustarTitulo(cortar(titulo, 120), 816, 4, [tam]);
+    t = aj;
+    if (1490 - alturaFaixas(quebrarTitulo(aj.texto, tam, 816).length, tam) - 100 >= 960) break;
+  }
+  const linhas = quebrarTitulo(t.texto, t.tam, 816);
+  const ty = 1490 - alturaFaixas(linhas.length, t.tam);
   return (
     <div style={{ display: "flex", position: "relative", width: W, height: H }}>
       {/* Halo pronto (PNG do sharp; o satori não desenha gradiente radial suave): escuro atrás do texto, zero nas bordas da faixa. */}
       {halo && <img src={halo} width={W} height={580} style={{ position: "absolute", left: 0, top: 940 }} />}
       <SeloEditoria texto={secao.toLocaleUpperCase("pt-BR")} y={ty - 100} filete={380} />
-      <TituloImpacto linhas={linhas} tam={t.tam} y={ty} largura={852} />
+      <div style={{ position: "absolute", left: 64, top: ty, width: 852, display: "flex" }}>
+        <Faixas linhas={linhas} tam={t.tam} />
+      </div>
     </div>
   );
 }

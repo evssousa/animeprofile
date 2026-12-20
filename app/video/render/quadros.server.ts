@@ -13,7 +13,7 @@ const TAM = { largura: 1080, altura: 1920 };
 let haloCache: string | null = null;
 async function haloDataUri(): Promise<string> {
   if (haloCache) return haloCache;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580"><defs><radialGradient id="h" gradientUnits="userSpaceOnUse" cx="470" cy="320" r="560" gradientTransform="translate(470 320) scale(1 0.5) translate(-470 -320)"><stop offset="0" stop-color="#0d0d0d" stop-opacity="0.82"/><stop offset="0.55" stop-color="#0d0d0d" stop-opacity="0.6"/><stop offset="1" stop-color="#0d0d0d" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="580" fill="url(#h)"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580"><defs><radialGradient id="h" gradientUnits="userSpaceOnUse" cx="470" cy="300" r="800" gradientTransform="translate(470 300) scale(1 0.3375) translate(-470 -300)"><stop offset="0" stop-color="#0d0d0d" stop-opacity="0.92"/><stop offset="0.6" stop-color="#0d0d0d" stop-opacity="0.8"/><stop offset="1" stop-color="#0d0d0d" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="580" fill="url(#h)"/></svg>`;
   haloCache = `data:image/png;base64,${(await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64")}`;
   return haloCache;
 }
