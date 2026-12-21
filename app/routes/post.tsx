@@ -16,7 +16,7 @@ import { routePath } from "~/lib/route-path";
 import { marcarLinksPatrocinados } from "~/lib/patrocinio";
 import { seo } from "~/lib/seo";
 import { SITE, absoluteUrl } from "~/lib/site";
-import { isSideImage, isWideImage } from "~/lib/images";
+import { isSideImage, isWideImage, SIDE_MAX_ZOOM } from "~/lib/images";
 import { getAnime } from "~/server/anime/anime.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
 import { abertosNaMateria } from "~/patrocinado/comentarios.server";
@@ -164,8 +164,9 @@ export default function Post({ loaderData }: Route.ComponentProps) {
         )}
         {post.image && !isWideImage(post) && isSideImage(post) && (
           <>
-            {/* Capa média (600 a 1279 px): nítida no lado direito, sem esticar até a largura da tela; o degradê leva ao título. */}
-            <img src={post.image} alt="" fetchPriority="high" decoding="async" className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover opacity-70 md:w-[62%] md:max-w-[1040px] md:opacity-90" />
+            {/* Capa média (480 a 1279 px): nítida no lado direito, sem esticar até a largura da tela; o degradê leva ao título.
+                Capa pequena ganha uma área mais estreita (no máximo 1,5x a largura dela) para não ficar borrada. */}
+            <img src={post.image} alt="" fetchPriority="high" decoding="async" style={{ maxWidth: Math.min(1040, Math.round((post.imageWidth ?? 0) * SIDE_MAX_ZOOM)) }} className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover opacity-70 md:w-[62%] md:opacity-90" />
             <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-paper via-paper/80 to-paper/30 md:bg-gradient-to-r md:from-paper md:from-[38%] md:via-paper/70 md:via-[55%] md:to-paper/10" />
             <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 hidden h-24 bg-gradient-to-t from-paper to-transparent md:block" />
           </>

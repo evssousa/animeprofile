@@ -7,7 +7,10 @@ export const HERO_MIN_WIDTH = 1280;
 export const isWideImage = (p: { image: string | null; imageWidth: number | null }) => Boolean(p.image && p.imageWidth && p.imageWidth >= HERO_MIN_WIDTH);
 
 /** Largura mínima para a capa aparecer nítida no lado direito do topo da matéria (abaixo disso ela vira fundo desfocado). */
-export const SIDE_MIN_WIDTH = 600;
+export const SIDE_MIN_WIDTH = 480;
+
+/** Quanto a capa pode ser ampliada no lado direito: capa pequena ganha uma área mais estreita em vez de esticar. */
+export const SIDE_MAX_ZOOM = 1.5;
 
 /** Boa para o lado direito do topo da matéria? */
 export const isSideImage = (p: { image: string | null; imageWidth: number | null }) => Boolean(p.image && p.imageWidth && p.imageWidth >= SIDE_MIN_WIDTH);
