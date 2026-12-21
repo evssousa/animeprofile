@@ -184,6 +184,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Botão "Fazer carrossel do Instagram" (2026-12-20):** no editor de artigo publicado; cria o carrossel na hora (ou uma variante nova, se já foi postado) e abre o item em `/admin/instagram` para revisar e postar. Detalhes em [redes-e-videos.md](redes-e-videos.md).
 - **INSTAGRAM E VÍDEOS: no ar em 2026-12-20 (commit eb59fae), desligado** ([guia](redes-e-videos.md)). Copiado do respawnou: `/admin/instagram` (feed,
   carrossel, stories), `/admin/videos` (verticais para Reels e Shorts), `/admin/videos/youtube` (Resumo da semana e Lista, 16:9) e `/links`
   (link da bio). Migration 067. Falta o dono pôr as chaves e conectar a conta (Pendências suas). Depois: conferir o primeiro post em modo de
