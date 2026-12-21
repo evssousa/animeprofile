@@ -1,6 +1,6 @@
 // Imagens da arte: local (/media/...) ou remota, recortadas no tamanho final e entregues como data URI (o satori não
 // baixa nada sozinho e não deve receber JPEG enorme).
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { mediaDir } from "../../../server-paths.mjs";
@@ -85,8 +85,11 @@ export function janelaDoRecorte(sw: number, w: number, atencao: number | null): 
   return Math.min(max, Math.max(0, left));
 }
 
-/** Ampliação (escala da capa para cobrir w×h) acima da qual a arte perde nitidez e o painel avisa para trocar a imagem. */
-export const AMPLIACAO_MAXIMA = 2.4;
+/**
+ * Ampliação (escala da capa para cobrir w×h) acima da qual a arte perde nitidez: o painel avisa para trocar a imagem e a notícia
+ * não entra sozinha na fila do Instagram. 1,5 = capa 16:9 de pelo menos 1600×900 no post 4:5 (1080×1350).
+ */
+export const AMPLIACAO_MAXIMA = 1.5;
 export const ampliacao = (iw: number, ih: number, w: number, h: number) => Math.max(w / iw, h / ih);
 
 /**
@@ -117,6 +120,26 @@ export async function capaDeFundo(src: string | null | undefined, w: number, h: 
   } catch {
     return null;
   }
+}
+
+/** Cópia grande da imagem nossa (`/media/<pasta>/<chave>-g.webp`), se existir; senão a própria. Matérias antigas não têm. */
+export async function versaoGrande(src: string | null | undefined): Promise<string | null> {
+  if (!src) return null;
+  const m = /^\/media\/(robo|painel|blog)\/([a-f0-9]{24})\.webp$/.exec(src);
+  if (!m) return src;
+  try {
+    await access(join(mediaDir(), m[1], `${m[2]}-g.webp`));
+    return `/media/${m[1]}/${m[2]}-g.webp`;
+  } catch {
+    return src;
+  }
+}
+
+/** Capa boa o bastante para o post 4:5? (sem capa ou ilegível: não). */
+export async function capaServeNoFeed(src: string | null | undefined): Promise<{ ok: boolean; tamanho: string | null }> {
+  const t = await tamanhoDaImagem(src);
+  if (!t) return { ok: false, tamanho: null };
+  return { ok: ampliacao(t.w, t.h, 1080, 1350) <= AMPLIACAO_MAXIMA, tamanho: `${t.w}×${t.h}` };
 }
 
 /** Largura e altura de uma imagem (para o aviso de baixa resolução no painel). */

@@ -45,9 +45,10 @@ const OWN_KEY = /^[a-f0-9]{24}$/;
  * Imagens próprias (robô e painel): /media/<pasta>/<24 hex>.webp e <24 hex>-640.webp. O nome vem do sha1 (do endereço da fonte,
  * no robô; do conteúdo, no painel), então repetir não duplica. Devolve o endereço público da imagem principal.
  */
-export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil" | "mundo" | "blog" | "patrocinado", key: string, main: Buffer, thumb?: Buffer): Promise<string> {
+/** `grande` (opcional): cópia em resolução maior, `<key>-g.webp`, só para as artes do Instagram e dos vídeos (o site usa a principal). */
+export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil" | "mundo" | "blog" | "patrocinado", key: string, main: Buffer, thumb?: Buffer, grande?: Buffer): Promise<string> {
   if (!OWN_KEY.test(key)) throw new MediaError("chave inválida");
-  for (const b of thumb ? [main, thumb] : [main]) {
+  for (const b of [main, thumb, grande].filter((x): x is Buffer => !!x)) {
     if (b.length > MAX_MEDIA_BYTES) throw new MediaError("arquivo grande demais");
     if (b.length < 12 || b.toString("latin1", 0, 4) !== "RIFF" || b.toString("latin1", 8, 12) !== "WEBP") throw new MediaError("não é WebP");
   }
@@ -55,6 +56,7 @@ export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil" | "mundo"
   await mkdir(dir, { recursive: true });
   const arquivos: [string, Buffer][] = [[`${key}.webp`, main]];
   if (thumb) arquivos.push([`${key}-640.webp`, thumb]);
+  if (grande) arquivos.push([`${key}-g.webp`, grande]);
   for (const [name, bytes] of arquivos) {
     const target = join(dir, name);
     const tmp = `${target}.${randomUUID()}.tmp`;
@@ -85,4 +87,4 @@ export function caminhoDoModelo(url: string): string | null {
 }
 
 /** Imagens das matérias do robô (/media/robo). */
-export const saveRobotMedia = (key: string, main: Buffer, thumb: Buffer) => saveOwnMedia("robo", key, main, thumb);
+export const saveRobotMedia = (key: string, main: Buffer, thumb: Buffer, grande?: Buffer) => saveOwnMedia("robo", key, main, thumb, grande);

@@ -80,6 +80,12 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
 - **Vídeo horizontal no visual novo (2026-12-20):** `quadros-h.tsx` usa `NomeMarca`, `Selo` (etiqueta vermelha inclinada com sombra
   preta) e `Faixas`; retícula vermelha no fundo, no sting e na tela final; número do item num selo grande; contador em selo; prévia,
   tela final e miniaturas A/B com o título em faixas; cartões do dividido com o rótulo em selo. Prévia: `scripts/video/saida/horizontal-visual.ts`.
+- **Capa em alta para as artes (2026-12-20):** o robô salva a capa em 1280 para o site e, se a fonte for maior, uma cópia até 2400 px
+  (`<chave>-g.webp`, `GRANDE_WIDTH` em `app/server/robot/media.server.ts`); o envio do painel faz o mesmo acima de 1600 px. As artes do
+  Instagram e dos vídeos usam a cópia grande (`versaoGrande` em `app/social/render/imagem.server.ts`, chamada em `lerEntrada`). Matérias
+  antigas não têm a cópia. **Regra do dono:** capa que precisa ampliar mais de 1,5× para encher o post 4:5 (menos que 1600×900 numa
+  16:9) não entra sozinha no Instagram, nem no feed nem no Story (`capaServeNoFeed`, `AMPLIACAO_MAXIMA = 1.5`); à mão (botão, "30
+  últimas") entra, com o aviso de imagem pequena no painel.
 - **Botão "Fazer carrossel do Instagram" (2026-12-20):** no editor de um artigo publicado, ao lado do "Fazer vídeo". Artigo é evergreen,
   então vira carrossel a qualquer hora (`criarCarrossel` em `app/social/server/fila.server.ts`): reaproveita o item que ainda não foi ao ar
   ou, se o carrossel já foi publicado, cria uma variante nova (coluna `variante`; o antigo fica no histórico). Precisa de 3 subtítulos H2

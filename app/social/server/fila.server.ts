@@ -11,6 +11,7 @@ import { hashtagsMinusculas } from "../core/texto";
 import { db, exec, hasDatabase, query } from "../db";
 import { gerarSlides, gerarStory } from "../render/slides.server";
 import { salvar } from "../render/render.server";
+import { capaServeNoFeed } from "../render/imagem.server";
 import { escolherModelo, lerEntrada, modeloAtivo, type DicaSocial } from "../site.server";
 import type { Modelo, Overrides } from "../tipos";
 import { getConta, getToken, marcarTokenInvalido, pausar, renovarSePreciso, type Conta } from "./conta.server";
@@ -70,6 +71,14 @@ export async function enfileirar(postId: number, dica?: DicaSocial, origem: "aut
     if (!e || !e.publicada) return null;
     conta = await getConta();
     modelo = escolherModelo(e);
+    // Capa pequena demais para o post 4:5 sai borrada: a matéria não entra sozinha (nem no feed nem no Story). À mão, entra com aviso.
+    if (origem === "auto") {
+      const c = await capaServeNoFeed(e.capa?.src);
+      if (!c.ok) {
+        console.log(`[social] matéria ${postId} fora do Instagram: capa ${c.tamanho ?? "ausente"} pequena para o post 4:5`);
+        return null;
+      }
+    }
     if (origem === "manual" || modeloAtivo(modelo, conta.models)) {
       const cfg = SOCIAL.fila[modelo];
       // Carrossel (artigo, review, guia) nunca sai sozinho: entra na fila para o dono revisar os slides e as fotos e postar à mão.

@@ -4,6 +4,7 @@ import { htmlParaBlocos } from "./blocos.server";
 import { SOCIAL } from "./config";
 import { extrairPontos } from "./core/pontos";
 import { query } from "./db";
+import { versaoGrande } from "./render/imagem.server";
 import type { EntradaSocial, LinhaSemana, Modelo, Oferta } from "./tipos";
 
 /** Dados extras das compilações do módulo (o animeprofile não tem nenhuma; o tipo fica para o núcleo ser igual). */
@@ -55,7 +56,8 @@ export async function lerEntrada(postId: number, dica?: DicaSocial): Promise<(En
     tags: tags.map((t) => t.name),
     plataformas: [],
     tag: p.categoria,
-    capa: p.featured_image ? { src: p.featured_image, credito: null } : null,
+    // Artes usam a cópia grande da capa quando existe (o site continua com a de 1280).
+    capa: p.featured_image ? { src: (await versaoGrande(p.featured_image)) ?? p.featured_image, credito: null } : null,
     corpo,
     jogoNome: p.anime,
     estudios: json<string[]>(p.studios, []).filter((x) => typeof x === "string"),

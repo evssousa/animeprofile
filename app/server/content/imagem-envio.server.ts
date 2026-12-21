@@ -18,7 +18,9 @@ export async function processarImagem(arquivo: FormDataEntryValue | null, pasta:
     const principal = await sharp(bytes).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
     const miniatura = await sharp(bytes).rotate().resize({ width: 640, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
     const chave = createHash("sha1").update(bytes).digest("hex").slice(0, 24);
-    const url = await saveOwnMedia(pasta, chave, principal.data, miniatura);
+    // Fonte maior que 1600: guarda também a cópia grande (até 2400) para as artes do Instagram e dos vídeos.
+    const grande = (meta.width ?? 0) > 1600 || (meta.height ?? 0) > 1600 ? await sharp(bytes).rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).webp({ quality: 84 }).toBuffer() : undefined;
+    const url = await saveOwnMedia(pasta, chave, principal.data, miniatura, grande);
     return { ok: true, url, width: principal.info.width, height: principal.info.height };
   } catch (e) {
     if (e instanceof MediaError) return erro(e.message);

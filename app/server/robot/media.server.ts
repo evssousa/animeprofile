@@ -7,6 +7,8 @@ import { botFetch, readLimited } from "./net.server";
 
 const MAIN_WIDTH = 1280;
 const THUMB_WIDTH = 640;
+/** Cópia grande (só para as artes do Instagram e dos vídeos): o post 4:5 tem 1350 px de altura, e capa 16:9 de 1280 sai ampliada 1,9×. */
+export const GRANDE_WIDTH = 2400;
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
 
 export type MediaResult = { ok: true; cover: string; coverW: number; coverH: number; bodyImages: string[]; trailer?: string; videos: string[] } | { ok: false; reason: string };
@@ -76,13 +78,15 @@ export function replaceImageUrls(html: string, map: Map<string, string>): string
 
 export type LocalImage = { url: string; width: number; height: number };
 
-/** Converte uma imagem em WebP 1280 + miniatura 640 e guarda em /media/robo. GIF e SVG ficam de fora. */
+/** Converte uma imagem em WebP 1280 + miniatura 640 (+ cópia grande até 2400, se a fonte for maior que 1280) e guarda em /media/robo. GIF e SVG ficam de fora. */
 export async function localizeBuffer(sourceUrl: string, bytes: Buffer): Promise<LocalImage> {
   const meta = await sharp(bytes).metadata();
   if ((meta.pages ?? 1) > 1) throw new Error("imagem animada");
   const main = await sharp(bytes).rotate().resize({ width: MAIN_WIDTH, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
   const thumb = await sharp(bytes).rotate().resize({ width: THUMB_WIDTH, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
-  const url = await saveRobotMedia(mediaKey(sourceUrl), main.data, thumb);
+  const larga = Math.max(meta.width ?? 0, meta.orientation && meta.orientation >= 5 ? meta.height ?? 0 : 0) > MAIN_WIDTH;
+  const grande = larga ? await sharp(bytes).rotate().resize({ width: GRANDE_WIDTH, withoutEnlargement: true }).webp({ quality: 84 }).toBuffer() : undefined;
+  const url = await saveRobotMedia(mediaKey(sourceUrl), main.data, thumb, grande);
   return { url, width: main.info.width, height: main.info.height };
 }
 
