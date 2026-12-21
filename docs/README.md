@@ -184,6 +184,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 
 ## Próximos passos
 
+- **Home e perfil (2026-12-20):** Destaque do dia = as 3 últimas matérias publicadas (sem preferir imagem larga); Coleção nova (números, leque com uma figurinha de cada raridade com foil, faixa de álbuns); Otaku TV sem faixa preta; "Mais lidos do mês" com 6 itens espalhados; cards de notícias/artigos sem título vermelho no hover; perfil sem "Figurinhas em destaque" na visão geral (o cartão Álbuns ganhou moldura e foil).
 - **Capa em alta para o Instagram (2026-12-20):** robô e painel guardam cópia até 2400 px só para as artes; notícia com capa pequena (ampliação > 1,5× no post 4:5) não vai sozinha para o Instagram. Conferir nos próximos dias quantas notícias do robô ficam de fora (log `[social] matéria … fora do Instagram`).
 - **Botão "Fazer carrossel do Instagram" (2026-12-20):** no editor de artigo publicado; cria o carrossel na hora (ou uma variante nova, se já foi postado) e abre o item em `/admin/instagram` para revisar e postar. Detalhes em [redes-e-videos.md](redes-e-videos.md).
 - **INSTAGRAM E VÍDEOS: no ar em 2026-12-20 (commit eb59fae), desligado** ([guia](redes-e-videos.md)). Copiado do respawnou: `/admin/instagram` (feed,
