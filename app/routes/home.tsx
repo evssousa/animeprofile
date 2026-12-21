@@ -26,14 +26,14 @@ import { sistemasPublicos } from "~/server/sistemas/sistemas.server";
 import { latestBlogWithCover } from "~/server/blog/blog.server";
 import { podioDoMes, type PodioItem } from "~/server/economia/podio.server";
 import { collectionTeaser } from "~/server/stickers/stickers.server";
+import { FaceFigurinha, moldura } from "~/components/stickers";
+import { RARITIES } from "~/lib/stickers";
 import { latestPosts, mostRead, trendingTags, type PostCard as Card } from "~/server/content/posts.server";
 import { PAGINA } from "~/lib/layout";
 
 export async function loader() {
-  // Capa grande: as 4 matérias mais recentes com imagem de resolução boa (>= 1280 px). Se faltar, completa com
-  // as outras, que aparecem desfocadas no fundo.
-  const recent = (await latestPosts({}, 30)).filter((p) => p.image);
-  const featured = [...recent.filter(isWideImage), ...recent.filter((p) => !isWideImage(p))].slice(0, 3);
+  // Destaque do dia: as 3 últimas matérias publicadas (notícia ou artigo), na ordem de publicação. Só pula as sem imagem.
+  const featured = (await latestPosts({}, 10)).filter((p) => p.image).slice(0, 3);
   const exclude = featured.map((p) => p.id);
   const dayStart = new Date(`${brDay(new Date())}T00:00:00-03:00`);
   // Sistemas desligados não aparecem na home e nem consultam o banco (docs/plano-sistemas-interruptores.md). Igual para todos.
@@ -43,7 +43,7 @@ export async function loader() {
     latestPosts({ type: "news", excludeIds: exclude }, 8),
     // Artigos sem tirar os da capa: um artigo novo vai para a capa grande e, se fosse tirado daqui, sumiria da seção Artigos.
     latestPosts({ type: "article" }, 5),
-    mostRead(5, "article"),
+    mostRead(6, "article"),
     mostRead(4),
     trendingTags(14),
     airingBetween(dayStart, new Date(dayStart.getTime() + 86400_000), 8),
@@ -125,9 +125,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               <PostOverlay post={leadArticle} className="min-h-[320px] sm:min-h-[420px]" titleClass="text-[1.5rem] sm:text-[1.9rem]" />
               {topArticles.length > 0 && (
-                <aside className="rounded-2xl border border-line bg-surface p-5 shadow-card">
+                <aside className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-card">
                   <h3 className="font-display text-lg font-bold">Mais lidos do mês</h3>
-                  <ol className="mt-4 flex flex-col gap-4">
+                  {/* Itens espalhados na altura do artigo grande ao lado (sem sobrar espaço embaixo). */}
+                  <ol className="mt-4 flex flex-1 flex-col justify-between gap-4">
                     {topArticles.map((p, i) => (
                       <li key={p.id} className="flex gap-3">
                         <span className="w-6 shrink-0 font-display text-[1.4rem] leading-none font-bold text-brand/30">{i + 1}</span>
@@ -373,57 +374,97 @@ function Podio({ itens }: { itens: PodioItem[] }) {
 }
 
 /** Painel escuro da coleção de figurinhas (o álbum de verdade chega com as contas). */
+/** Leque da vitrine: posição e giro de cada figurinha (a lendária fica na frente, maior). */
+const LEQUE: Record<string, string> = {
+  comum: "left-[4%] top-[18%] w-[34%] -rotate-[14deg] z-[1]",
+  raro: "left-[22%] top-[8%] w-[36%] -rotate-[6deg] z-[2]",
+  epico: "right-[4%] top-[12%] w-[36%] rotate-[10deg] z-[2]",
+  lendario: "left-1/2 top-[22%] w-[42%] -translate-x-1/2 rotate-[2deg] z-[3]",
+};
+const ROTULO_FIGURINHA: Record<string, string> = { comum: "Comum", raro: "Rara", epico: "Épica", lendario: "Lendária" };
+const CHIP_RARIDADE: Record<string, string> = {
+  comum: "bg-sunken text-ink-soft",
+  raro: "bg-[rgba(99,230,190,.16)] text-[#2fb68f] dark:text-[#63e6be]",
+  epico: "bg-[rgba(177,151,252,.18)] text-[#8b6ff0] dark:text-[#c8b6ff]",
+  lendario: "bg-[rgba(242,193,78,.18)] text-[#b8860b] dark:text-[#f2c14e]",
+};
+
 function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTeaser>> }) {
+  const numeros = [
+    { valor: teaser.stickers.toLocaleString("pt-BR"), rotulo: "figurinhas" },
+    { valor: String(teaser.albums), rotulo: teaser.albums === 1 ? "álbum" : "álbuns" },
+    { valor: "4", rotulo: "raridades" },
+  ];
   return (
     <section
       aria-labelledby="colecao"
-      className="relative flex flex-wrap items-center gap-10 overflow-hidden rounded-3xl border border-line bg-surface bg-[radial-gradient(520px_340px_at_78%_50%,rgba(201,74,64,.22),transparent_70%)] p-6 shadow-card sm:p-10"
+      className="relative flex flex-col gap-8 overflow-hidden rounded-3xl border border-line bg-surface bg-[radial-gradient(560px_380px_at_80%_40%,rgba(201,74,64,.24),transparent_70%),radial-gradient(420px_260px_at_8%_100%,rgba(177,151,252,.12),transparent_70%)] p-6 shadow-card sm:p-10"
     >
-      <div className="flex w-full max-w-[520px] min-w-0 flex-col gap-3.5 md:w-auto md:flex-[1_1_340px]">
-        <Eyebrow icone={Sparkles}>Coleção</Eyebrow>
-        <h2 id="colecao" className="font-display text-3xl leading-tight font-bold md:text-4xl">
-          Colete figurinhas <span className="text-gradient-brand">raras</span> dos seus animes favoritos
-        </h2>
-        <p className="leading-relaxed text-ink-soft">Abra pacotes de 1 ou de 10, troque repetidas com a comunidade e ganhe XP a cada pacote aberto.</p>
-        {teaser.stickers > 0 && (
-          <p className="text-sm font-semibold">
-            {teaser.stickers.toLocaleString("pt-BR")} figurinhas em {teaser.albums} {teaser.albums === 1 ? "álbum" : "álbuns"}
-          </p>
-        )}
-        <ul className="flex flex-wrap gap-2 text-[0.75rem] font-bold">
-          <li className="rounded-full bg-sunken px-2.5 py-1.5 text-ink-soft">Comum</li>
-          <li className="rounded-full bg-[rgba(99,230,190,.16)] px-2.5 py-1.5 text-[#63e6be]">Rara</li>
-          <li className="rounded-full bg-[rgba(177,151,252,.18)] px-2.5 py-1.5 text-[#c8b6ff]">Épica</li>
-          <li className="rounded-full bg-[rgba(242,193,78,.18)] px-2.5 py-1.5 text-[#f2c14e]">Lendária</li>
-        </ul>
-        <Link to="/figurinhas" className={`${BOTAO_MARCA} mt-2 self-start`}>
-          Conhecer as figurinhas
-        </Link>
-        {teaser.featured && (
-          <Link to={`/figurinhas/${teaser.featured.slug}`} className="self-start text-sm font-semibold text-link hover:underline">
-            Álbum da semana: {teaser.featured.name}
-          </Link>
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Eyebrow icone={Sparkles}>Coleção</Eyebrow>
+          <h2 id="colecao" className="font-display text-3xl leading-tight font-bold md:text-4xl">
+            Colete figurinhas <span className="text-gradient-brand">raras</span> dos seus animes favoritos
+          </h2>
+          <p className="max-w-[520px] leading-relaxed text-ink-soft">Abra pacotes de 1 ou de 10, troque repetidas com a comunidade, mostre as favoritas no perfil e ganhe XP a cada pacote aberto.</p>
+          {teaser.stickers > 0 && (
+            <dl className="flex flex-wrap gap-x-8 gap-y-3">
+              {numeros.map((n) => (
+                <div key={n.rotulo} className="flex flex-col">
+                  <dt className="order-2 text-[0.7rem] font-bold tracking-widest text-ink-soft uppercase">{n.rotulo}</dt>
+                  <dd className="order-1 font-display text-3xl leading-none font-bold">{n.valor}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <ul className="flex flex-wrap gap-2 text-[0.75rem] font-bold" aria-label="Raridades">
+            {RARITIES.map((r) => (
+              <li key={r} className={`rounded-full px-2.5 py-1.5 ${CHIP_RARIDADE[r]}`}>{ROTULO_FIGURINHA[r]}</li>
+            ))}
+          </ul>
+          <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link to="/figurinhas" className={BOTAO_MARCA}>
+              Conhecer as figurinhas
+            </Link>
+            {teaser.featured && (
+              <Link to={`/figurinhas/${teaser.featured.slug}`} className="text-sm font-semibold text-link hover:underline">
+                Álbum da semana: {teaser.featured.name}
+              </Link>
+            )}
+          </div>
+        </div>
+        {teaser.vitrine.length > 0 && (
+          <div className="relative mx-auto aspect-[5/4] w-full max-w-[440px]" aria-hidden>
+            <span className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(242,193,78,.28),transparent)] blur-2xl" />
+            {teaser.vitrine.map((f) => (
+              <div key={f.rarity} className={`absolute drop-shadow-[0_18px_30px_rgba(0,0,0,.55)] ${LEQUE[f.rarity]}`}>
+                <div className={`${moldura(f.rarity)} relative flex aspect-[3/4] w-full flex-col`}>
+                  <FaceFigurinha raridade={f.rarity} numero={0} nome={f.name} thumb={f.image} compacta />
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
-      <div className="relative mx-auto h-[300px] w-[300px] max-w-full shrink-0 origin-top scale-[.92] sm:scale-100" aria-hidden>
-        <div className="absolute top-4 left-6 flex h-[260px] w-[170px] -rotate-6 flex-col items-center justify-center gap-3 overflow-hidden rounded-[18px] bg-[linear-gradient(160deg,#f25b4e,#9e1f18_60%,#5c0e0a)] shadow-[0_30px_60px_rgba(0,0,0,.6),inset_0_0_0_2px_rgba(255,255,255,.18)]">
-          <span className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0)_30%,rgba(255,255,255,.35)_45%,rgba(255,255,255,0)_60%)]" />
-          <span className="absolute inset-x-0 top-0 h-5 bg-[repeating-linear-gradient(90deg,rgba(0,0,0,.25)_0_6px,rgba(0,0,0,0)_6px_12px)]" />
-          <img src={teaser.featured?.image ?? "/logo-192.png"} alt="" className={teaser.featured?.image ? "h-24 w-[72px] rounded-xl object-cover" : "size-16 rounded-2xl"} />
-          <span className="text-center text-[1.05rem] leading-tight font-extrabold">
-            Pacote
-            <br />
-            da temporada
-          </span>
+      {teaser.albuns.length > 0 && (
+        <div className="flex flex-col gap-3 border-t border-line pt-6">
+          <h3 className="text-[0.7rem] font-bold tracking-widest text-ink-soft uppercase">Álbuns para completar</h3>
+          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+            {teaser.albuns.map((a) => (
+              <li key={a.slug}>
+                <Link to={`/figurinhas/${a.slug}`} className="group flex flex-col gap-1.5">
+                  <span className="relative block aspect-[3/4] overflow-hidden rounded-xl border border-line bg-sunken">
+                    {a.image && <img src={a.image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />}
+                    {a.slug === teaser.featured?.slug && <span className="absolute top-1.5 left-1.5 rounded bg-brand px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-brand-ink uppercase">Da semana</span>}
+                  </span>
+                  <span className="line-clamp-1 text-[0.82rem] font-semibold">{a.name}</span>
+                  <span className="-mt-1 text-[0.7rem] text-ink-soft">{a.total} figurinhas</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="absolute top-0 right-2 h-[170px] w-[124px] rotate-6 overflow-hidden rounded-[14px] border-[5px] border-[#f2c14e] bg-[conic-gradient(from_210deg,#ff0080,#ffd600,#00ffaa,#008cff,#be00ff,#ff0080)] opacity-90 shadow-[0_20px_40px_rgba(0,0,0,.55),0_0_30px_rgba(242,193,78,.45)]">
-          {teaser.legendary && <img src={teaser.legendary} alt="" className="size-full object-cover" />}
-          <span className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0)_30%,rgba(255,255,255,.3)_45%,rgba(255,255,255,0)_60%)]" />
-        </div>
-        <div className="absolute right-10 bottom-0 h-[150px] w-[110px] -rotate-3 overflow-hidden rounded-[14px] border-[5px] border-[#b197fc] bg-[linear-gradient(160deg,#3b2a6b,#141414)] shadow-[0_20px_40px_rgba(0,0,0,.55),0_0_26px_rgba(177,151,252,.35)]">
-          {teaser.epic && <img src={teaser.epic} alt="" className="size-full object-cover" />}
-        </div>
-      </div>
+      )}
     </section>
   );
 }
@@ -446,8 +487,9 @@ function OtakuTvPanel({ videos }: { videos: Awaited<ReturnType<typeof latestTvVi
         </Link>
       </div>
       <div className="grid gap-5 lg:grid-cols-12">
-        <article className="group relative overflow-hidden rounded-2xl border border-line bg-night text-white lg:col-span-7">
-          <img src={ytThumb(main.id)} alt="" loading="lazy" className="aspect-video w-full object-cover opacity-90" />
+        {/* No desktop o cartão estica até a altura da lista ao lado: a imagem cobre o cartão inteiro (sem faixa preta embaixo). */}
+        <article className="group relative aspect-video overflow-hidden rounded-2xl border border-line bg-night text-white lg:col-span-7 lg:aspect-auto lg:min-h-[300px]">
+          <img src={ytThumb(main.id)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-90" />
           <span className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,0)_55%)]" aria-hidden />
           <span className="absolute top-[45%] left-1/2 grid size-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-night transition-transform group-hover:scale-105">
             <Play className="ml-1 size-7 fill-current" aria-hidden />

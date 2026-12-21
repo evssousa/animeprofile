@@ -62,7 +62,7 @@ export function PostCard({ post, priority = false, hover = true }: { post: Card;
           ) : (
             post.category?.name
           )}</span>
-        <h3 className="line-clamp-2 min-h-[2.75rem] font-display text-base leading-snug font-bold transition-colors group-hover:text-link">
+        <h3 className="line-clamp-2 min-h-[2.75rem] font-display text-base leading-snug font-bold">
           <Link to={post.url} className="after:absolute after:inset-0">
             {post.title}
           </Link>
@@ -129,7 +129,7 @@ export function PostHorizontal({ post }: { post: Card }) {
           {post.patrocinador ? <SeloPublicidade /> : post.category && <span className="text-brand dark:text-glow">{post.category.name}</span>}
           <span>{formatDate(post.publishedAt)}</span>
         </div>
-        <h3 className="mt-1.5 line-clamp-3 font-display text-[15px] leading-tight font-bold transition-colors group-hover:text-link sm:mt-1.5 sm:line-clamp-2 sm:text-base md:text-lg">
+        <h3 className="mt-1.5 line-clamp-3 font-display text-[15px] leading-tight font-bold sm:mt-1.5 sm:line-clamp-2 sm:text-base md:text-lg">
           <Link to={post.url} className="after:absolute after:inset-0">
             {post.title}
           </Link>

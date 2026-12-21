@@ -144,7 +144,6 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
             <div className="space-y-6 lg:col-span-2">
               <AnimesFavoritos animes={p.animes} nome={p.nome} dono={dono} gerenciar={sistema("animes-listas").visivel} />
               <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />
-              {temFig && <VitrineFigurinhas itens={p.vitrine} verTudo={() => setAba("album")} />}
             </div>
             {(temFig || temBlog || temQuarto) && (
               <div className="space-y-6">

@@ -101,7 +101,7 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
                     <Sparkles className="size-3" aria-hidden /> Matéria de capa
                   </span>
                 )}
-                <h2 className="font-display text-2xl leading-tight font-bold transition-colors group-hover:text-link sm:text-3xl md:text-4xl">
+                <h2 className="font-display text-2xl leading-tight font-bold sm:text-3xl md:text-4xl">
                   <Link to={lead.url} className="after:absolute after:inset-0">
                     {lead.title}
                   </Link>

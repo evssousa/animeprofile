@@ -155,29 +155,33 @@ export async function albumForAnime(anilistId: number) {
   return { slug: a.slug, name: a.name, image: a.coverUrl, total: a.total };
 }
 
-/** Vitrine da home: contagens, álbum da semana e uma lendária e uma épica com imagem (escolhidas pelo dia). */
+/** Vitrine da home: contagens, álbum da semana, uma figurinha de cada raridade (escolhida pelo dia) e os álbuns. */
 export async function collectionTeaser(now = new Date()) {
-  const empty = { albums: 0, stickers: 0, featured: null as { slug: string; name: string; image: string | null } | null, legendary: null as string | null, epic: null as string | null };
+  type Vitrine = { name: string; image: string; rarity: Rarity };
+  type AlbumMini = { slug: string; name: string; image: string | null; total: number };
+  const empty = { albums: 0, stickers: 0, featured: null as { slug: string; name: string; image: string | null } | null, vitrine: [] as Vitrine[], albuns: [] as AlbumMini[] };
   if (!hasDatabase()) return empty;
-  const [[counts], weekly] = await Promise.all([
+  const [[counts], weekly, lista] = await Promise.all([
     query<{ albums: number; stickers: number }>("SELECT (SELECT COUNT(*) FROM sticker_albums) AS albums, (SELECT COUNT(*) FROM sticker_catalog) AS stickers"),
     weeklyFeaturedAlbum(now),
+    listAlbums(),
   ]);
   if (!Number(counts?.stickers)) return empty;
   const day = now.toISOString().slice(0, 10);
-  const showcase = async (rarity: Rarity) => {
-    const rows = await query<{ image: string }>(
-      "SELECT COALESCE(thumb_url, image_url) AS image FROM sticker_catalog WHERE rarity = ? AND (thumb_url IS NOT NULL OR image_url IS NOT NULL) ORDER BY id",
+  const vitrine: Vitrine[] = [];
+  for (const rarity of RARITIES) {
+    const rows = await query<{ name: string | null; image: string }>(
+      "SELECT name, COALESCE(thumb_url, image_url) AS image FROM sticker_catalog WHERE rarity = ? AND active = 1 AND (thumb_url IS NOT NULL OR image_url IS NOT NULL) ORDER BY id",
       [rarity],
     );
-    return rows.length ? rows[hashString(`${day}:${rarity}`) % rows.length].image : null;
-  };
-  let featured = weekly ? { slug: weekly.album.slug, name: weekly.album.name, image: weekly.album.coverUrl } : null;
-  if (!featured) {
-    const [first] = await listAlbums();
-    featured = first ? { slug: first.slug, name: first.name, image: first.coverUrl } : null;
+    const r = rows.length ? rows[hashString(`${day}:${rarity}`) % rows.length] : null;
+    if (r) vitrine.push({ name: r.name ?? "", image: r.image, rarity });
   }
-  return { albums: Number(counts.albums), stickers: Number(counts.stickers), featured, legendary: await showcase("lendario"), epic: await showcase("epico") };
+  let featured = weekly ? { slug: weekly.album.slug, name: weekly.album.name, image: weekly.album.coverUrl } : null;
+  if (!featured && lista[0]) featured = { slug: lista[0].slug, name: lista[0].name, image: lista[0].coverUrl };
+  // Álbum da semana primeiro; depois os outros na ordem do painel.
+  const albuns = [...lista].sort((a, b) => Number(b.slug === featured?.slug) - Number(a.slug === featured?.slug)).slice(0, 6).map((a) => ({ slug: a.slug, name: a.name, image: a.coverUrl, total: a.total }));
+  return { albums: Number(counts.albums), stickers: Number(counts.stickers), featured, vitrine, albuns };
 }
 
 export async function albumsForSitemap() {
