@@ -376,10 +376,10 @@ function Podio({ itens }: { itens: PodioItem[] }) {
 /** Painel escuro da coleção de figurinhas (o álbum de verdade chega com as contas). */
 /** Leque da vitrine: posição e giro de cada figurinha (a lendária fica na frente, maior). */
 const LEQUE: Record<string, string> = {
-  comum: "left-[4%] top-[18%] w-[34%] -rotate-[14deg] z-[1]",
-  raro: "left-[22%] top-[8%] w-[36%] -rotate-[6deg] z-[2]",
-  epico: "right-[4%] top-[12%] w-[36%] rotate-[10deg] z-[2]",
-  lendario: "left-1/2 top-[22%] w-[42%] -translate-x-1/2 rotate-[2deg] z-[3]",
+  comum: "left-0 top-[24%] w-[29%] -rotate-[16deg] z-[1]",
+  raro: "left-[17%] top-[6%] w-[31%] -rotate-[7deg] z-[2]",
+  epico: "right-0 top-[16%] w-[31%] rotate-[12deg] z-[2]",
+  lendario: "left-[54%] top-[20%] w-[36%] -translate-x-1/2 rotate-[3deg] z-[3]",
 };
 const ROTULO_FIGURINHA: Record<string, string> = { comum: "Comum", raro: "Rara", epico: "Épica", lendario: "Lendária" };
 const CHIP_RARIDADE: Record<string, string> = {
@@ -434,7 +434,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
           </div>
         </div>
         {teaser.vitrine.length > 0 && (
-          <div className="relative mx-auto aspect-[5/4] w-full max-w-[440px]" aria-hidden>
+          <div className="relative mx-auto aspect-[3/2] w-full max-w-[520px]" aria-hidden>
             <span className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(242,193,78,.28),transparent)] blur-2xl" />
             {teaser.vitrine.map((f) => (
               <div key={f.rarity} className={`absolute drop-shadow-[0_18px_30px_rgba(0,0,0,.55)] ${LEQUE[f.rarity]}`}>
@@ -454,7 +454,11 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
               <li key={a.slug}>
                 <Link to={`/figurinhas/${a.slug}`} className="group flex flex-col gap-1.5">
                   <span className="relative block aspect-[3/4] overflow-hidden rounded-xl border border-line bg-sunken">
-                    {a.image && <img src={a.image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />}
+                    {a.image ? (
+                      <img src={a.image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+                    ) : (
+                      <span className="grid size-full place-items-center bg-[linear-gradient(150deg,#5c1f1a,#141414_70%)] font-display text-4xl font-bold text-white/60">{a.name.trim()[0]?.toUpperCase()}</span>
+                    )}
                     {a.slug === teaser.featured?.slug && <span className="absolute top-1.5 left-1.5 rounded bg-brand px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-brand-ink uppercase">Da semana</span>}
                   </span>
                   <span className="line-clamp-1 text-[0.82rem] font-semibold">{a.name}</span>
@@ -487,9 +491,10 @@ function OtakuTvPanel({ videos }: { videos: Awaited<ReturnType<typeof latestTvVi
         </Link>
       </div>
       <div className="grid gap-5 lg:grid-cols-12">
-        {/* No desktop o cartão estica até a altura da lista ao lado: a imagem cobre o cartão inteiro (sem faixa preta embaixo). */}
+        {/* No desktop o cartão estica até a altura da lista ao lado: a imagem cobre o cartão inteiro. A miniatura do YouTube é 4:3 com faixas
+            pretas embutidas em cima e embaixo; o scale de 1,34 corta essas faixas. */}
         <article className="group relative aspect-video overflow-hidden rounded-2xl border border-line bg-night text-white lg:col-span-7 lg:aspect-auto lg:min-h-[300px]">
-          <img src={ytThumb(main.id)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-90" />
+          <img src={ytThumb(main.id)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-90 lg:scale-[1.34]" />
           <span className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,0)_55%)]" aria-hidden />
           <span className="absolute top-[45%] left-1/2 grid size-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-night transition-transform group-hover:scale-105">
             <Play className="ml-1 size-7 fill-current" aria-hidden />
