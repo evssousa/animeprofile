@@ -1,6 +1,6 @@
 // Editor de matéria do painel (/admin/posts/novo e /admin/posts/:id). A tela é a mesma do autor no site (EditorMateria).
 import { data, Form, useNavigation } from "react-router";
-import { Clapperboard } from "lucide-react";
+import { Clapperboard, GalleryHorizontalEnd } from "lucide-react";
 import type { Route } from "./+types/posts-editar";
 import { EditorMateria } from "~/components/admin/EditorMateria";
 import { Botao } from "~/components/admin/ui";
@@ -27,15 +27,27 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function EditarPost({ loaderData }: Route.ComponentProps) {
   const { post } = loaderData;
-  const criando = useNavigation().formAction?.startsWith("/admin/videos");
+  const acao = useNavigation().formAction;
+  const criando = acao?.startsWith("/admin/videos");
+  const carrossel = acao?.startsWith("/admin/instagram");
   return (
     <>
       {post?.status === "published" && (
-        <Form method="post" action="/admin/videos" className="mb-4 flex justify-end">
-          <input type="hidden" name="intent" value="criar" />
-          <input type="hidden" name="post" value={post.id} />
-          <Botao type="submit" icone={Clapperboard} ocupado={criando}>Fazer vídeo desta matéria</Botao>
-        </Form>
+        <div className="mb-4 flex flex-wrap justify-end gap-2">
+          {/* Artigo é evergreen: pode virar carrossel a qualquer hora (precisa de 3 subtítulos H2; o painel avisa se faltar). */}
+          {post.tipo === "article" && (
+            <Form method="post" action="/admin/instagram">
+              <input type="hidden" name="intent" value="carrossel" />
+              <input type="hidden" name="post" value={post.id} />
+              <Botao type="submit" icone={GalleryHorizontalEnd} ocupado={carrossel} disabled={!!acao}>Fazer carrossel do Instagram</Botao>
+            </Form>
+          )}
+          <Form method="post" action="/admin/videos">
+            <input type="hidden" name="intent" value="criar" />
+            <input type="hidden" name="post" value={post.id} />
+            <Botao type="submit" icone={Clapperboard} ocupado={criando} disabled={!!acao}>Fazer vídeo desta matéria</Botao>
+          </Form>
+        </div>
       )}
       <EditorMateria post={post} versoes={loaderData.versoes} opcoes={loaderData.opcoes} />
     </>

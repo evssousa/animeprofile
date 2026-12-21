@@ -80,6 +80,11 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
 - **Vídeo horizontal no visual novo (2026-12-20):** `quadros-h.tsx` usa `NomeMarca`, `Selo` (etiqueta vermelha inclinada com sombra
   preta) e `Faixas`; retícula vermelha no fundo, no sting e na tela final; número do item num selo grande; contador em selo; prévia,
   tela final e miniaturas A/B com o título em faixas; cartões do dividido com o rótulo em selo. Prévia: `scripts/video/saida/horizontal-visual.ts`.
+- **Botão "Fazer carrossel do Instagram" (2026-12-20):** no editor de um artigo publicado, ao lado do "Fazer vídeo". Artigo é evergreen,
+  então vira carrossel a qualquer hora (`criarCarrossel` em `app/social/server/fila.server.ts`): reaproveita o item que ainda não foi ao ar
+  ou, se o carrossel já foi publicado, cria uma variante nova (coluna `variante`; o antigo fica no histórico). Precisa de 3 subtítulos H2
+  (cada um vira um slide); sem isso o painel explica. Sempre manual: abre `/admin/instagram` no item, com a arte gerada, para revisar e
+  postar. Itens manuais dos últimos 7 dias aparecem na fila mesmo quando a matéria é antiga.
 - **Legenda e linha fina sem a 1ª frase (corrigido 2026-12-20):** o divisor de frases (`frases` em `app/social/core/texto.ts`) descartava
   a frase que tinha "!" ou "?" no meio ("Girl meets Rock!, nova..."), e a legenda começava em ", nova...". Agora só corta onde a
   pontuação vem antes de espaço. Teste: `tests/texto-frases.test.ts`.

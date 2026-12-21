@@ -16,9 +16,9 @@ import { AlinharImagem } from "~/components/redes/AlinharImagem";
 import { extrairPontos } from "~/social/core/pontos";
 import { montarLegenda } from "~/social/core/legenda";
 import { hashtagsMinusculas } from "~/social/core/texto";
-import { lerEntrada, urlDaMateria } from "~/social/site.server";
+import { lerEntrada, numeroDoPost, urlDaMateria } from "~/social/site.server";
 import type { Modelo } from "~/social/tipos";
-import { enfileirarRecentes, gerarDeNovo, imagensDe, contagemPorSecao, editarOverrides, gerarAgora, listarFila, listarPostados, marcarPostadoAMao, postarAgora, pular, repostar, resumo, tick, tirarDosPostados, zerarFila } from "~/social/server/fila.server";
+import { criarCarrossel, enfileirarRecentes, gerarDeNovo, imagensDe, contagemPorSecao, editarOverrides, gerarAgora, listarFila, listarPostados, marcarPostadoAMao, postarAgora, pular, repostar, resumo, tick, tirarDosPostados, zerarFila } from "~/social/server/fila.server";
 import { cota, perfil } from "~/social/server/instagram.server";
 import { getToken } from "~/social/server/conta.server";
 
@@ -211,6 +211,17 @@ export async function action({ request }: Route.ActionArgs) {
     if (intent === "novo") return (await gerarDeNovo(id), back("ok=novo"));
     if (intent === "tirar") return (await tirarDosPostados(id), back("ok=tirado"));
     if (intent === "repostar") return (await repostar(id), back("ok=repostar"));
+    if (intent === "carrossel") {
+      // Botão "Fazer carrossel do Instagram" do editor (manda o UUID da matéria). Gera a arte na hora (até 25 s) para já abrir com a prévia.
+      const num = await numeroDoPost(String(f.get("post") ?? ""));
+      if (!num) return back(`erro=${encodeURIComponent("Matéria não encontrada.")}`);
+      const r = await criarCarrossel(num);
+      if ("erro" in r) return back(`erro=${encodeURIComponent(r.erro)}`);
+      const arte = gerarAgora(r.id);
+      await Promise.race([arte, new Promise((ok) => setTimeout(ok, 25_000))]);
+      arte.catch(() => undefined);
+      return redirect(`/admin/instagram?ok=carrossel#item-${r.id}`);
+    }
   } catch (e) {
     return back(`erro=${encodeURIComponent(String((e as Error)?.message ?? e).slice(0, 200))}`);
   }
@@ -230,6 +241,7 @@ const MSG: Record<string, string> = {
   aplicado: "Arte gerada de novo com as suas imagens.",
   tirado: "Tirado da lista de postados (continua no Instagram).",
   repostar: "Voltou para a fila (cuidado: vai criar outro post no Instagram).",
+  carrossel: "Carrossel criado. Confira os slides e as fotos abaixo e clique em postar quando estiver bom.",
 };
 
 /** Visualizador em tela cheia: a imagem grande (1080×1350 reduzida à tela), com setas para o carrossel e Esc para fechar. */
@@ -543,7 +555,7 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
         ) : (
           <ul className="flex flex-col divide-y divide-line">
             {d.fila.map((l) => (
-              <li key={l.id} className="flex flex-col gap-3 py-4">
+              <li key={l.id} id={`item-${l.id}`} className="flex scroll-mt-24 flex-col gap-3 py-4">
                 <div className="flex flex-wrap items-start gap-3">
                   {/* Sem arte gerada ainda (na fila): mostra a prévia feita na hora; clicar abre grande. */}
                   <button
