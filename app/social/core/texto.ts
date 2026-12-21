@@ -16,7 +16,8 @@ export function cortar(t: string, max: number): string {
 
 /** Quebra em frases (termina em . ! ?). */
 export function frases(t: string): string[] {
-  return (limparLinks(t).match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) ?? []).map((f) => f.trim()).filter(Boolean);
+  // Corta só onde a pontuação vem antes de espaço: "Girl meets Rock!, nova..." continua uma frase só (antes a 1ª frase sumia).
+  return limparLinks(t).split(/(?<=[.!?])\s+/).map((f) => f.trim()).filter(Boolean);
 }
 
 /** Frases inteiras juntas até `max` caracteres (nunca corta no meio de uma frase; se a 1ª já passa, corta na palavra). */
