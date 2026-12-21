@@ -100,6 +100,7 @@ A capa da home e o topo das matérias ocupam a largura da tela. Imagem pequena e
 - **Medida das capas:** a exportação mede o tamanho real de cada uma (`posts.image_width`).
 - **Carrossel da home:** prefere as matérias recentes com capa de **1280 px ou mais**.
 - **Capa menor numa área grande:** aparece **desfocada como fundo** (efeito proposital), nunca pixelada.
+- **Topo da matéria:** capa de 1280 px ou mais ocupa o topo todo; de 480 a 1279 px fica nítida no lado direito, numa área de no máximo 1,5x a largura dela (`SIDE_MIN_WIDTH` e `SIDE_MAX_ZOOM` em `app/lib/images.ts`); abaixo de 480 px vira fundo desfocado.
 - **Situação em 2026-11-13:** das 60 capas mais recentes, 45 tinham 1280 px ou mais e 15 tinham de 800 a 1279 px.
 
 ## Acessibilidade (piso, não enfeite)
