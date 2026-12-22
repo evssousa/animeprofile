@@ -20,6 +20,8 @@ os amigos.
 > não é permitido copiar, redistribuir, publicar outra versão do site nem reaproveitar o código, o
 > visual ou os textos, no todo ou em parte. Veja [LICENSE](LICENSE).
 
+![Página inicial do Anime Profile](docs/screenshots/home.webp)
+
 ## O que é
 
 O Anime Profile é uma comunidade brasileira para quem gosta de anime. Quem só visita encontra
@@ -60,6 +62,18 @@ comunidade faz elas ficarem. A receita vem de anúncios e de matérias patrocina
   antes de abrir ao público.
 - **App instalável** — PWA com página offline, Google Analytics só com consentimento (LGPD) e
   AdSense com Modo de Consentimento v2.
+
+## Telas
+
+| Matéria | Celular |
+|---|---|
+| ![Página de matéria](docs/screenshots/materia.webp) | ![Página inicial no celular](docs/screenshots/celular.webp) |
+
+| Figurinhas | Animes no ar hoje | Otaku TV |
+|---|---|---|
+| ![Sorteio e coleção de figurinhas](docs/screenshots/figurinhas.webp) | ![Animes da temporada e no ar hoje](docs/screenshots/animes.webp) | ![Otaku TV](docs/screenshots/otaku-tv.webp) |
+
+<sub>Capturas do site no ar, sem login, em dezembro de 2026.</sub>
 
 ## Stack
 
