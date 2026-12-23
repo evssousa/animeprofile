@@ -94,8 +94,13 @@ O site renova o token sozinho. Se o painel avisar que ele não vale mais, repeti
 - **Legenda e linha fina sem a 1ª frase (corrigido 2026-12-20):** o divisor de frases (`frases` em `app/social/core/texto.ts`) descartava
   a frase que tinha "!" ou "?" no meio ("Girl meets Rock!, nova..."), e a legenda começava em ", nova...". Agora só corta onde a
   pontuação vem antes de espaço. Teste: `tests/texto-frases.test.ts`.
-- **Legenda do vertical (2026-12-20):** letra de 92 para 76 px (94 na tela dividida), porque a palavra da vez cresce 22% e às vezes
-  quebrava a linha. No painel, o 2º gancho se chama "PARA OS FÃS" (era "PARA QUEM JOGA", herança do respawnou).
+- **Legenda do vertical (2026-12-20, de novo em 2026-12-23):** letra de 92 para 76 e depois 70 px (94 e depois 86 na tela dividida),
+  porque a palavra da vez cresce 22% e às vezes quebrava a linha. No painel, o 2º gancho se chama "PARA OS FÃS" (era "PARA QUEM JOGA", herança do respawnou).
+- **Som do trailer no vertical (2026-12-23):** do jeito do horizontal estilo TV. Enquanto o trailer está na tela (tela dividida: o
+  vídeo todo até o fechamento; tela cheia: os trechos de vídeo), o som dele toca 18 dB abaixo sob a voz e sobe nas pausas do locutor;
+  a música sintetizada sai nesses trechos e volta onde não há trailer. Trailer sem som (abaixo de −45 LUFS) fica de fora e o vídeo
+  segue com a música. A versão sem música do TikTok continua só com voz e efeitos. Código: `scripts/video/som-trailer.ts` (núcleo,
+  igual no respawnou) e `somDoTrailer` em `app/video/gerador.server.ts`; teste `scripts/video/testes/som-trailer.teste.ts`.
 - **Ficou de fora:** TikTok, jogo grátis, lançamentos da semana, review, notícia quente automática e calendário automático do horizontal.
 
 ## Custos e limites
