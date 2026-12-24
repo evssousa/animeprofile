@@ -360,7 +360,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
               placeholder="Título do post"
               className={`${campoCls} text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.035em] placeholder:text-ink-soft/60 sm:text-[2.25rem]`}
             />
-            {titulo.length >= 100 && <span className={`absolute top-0 right-0 text-[0.75rem] tabular-nums ${titulo.length > REGRAS.tituloMax ? "text-brand" : "text-ink-soft"}`}>{titulo.length}/{REGRAS.tituloMax}</span>}
+            {titulo.length >= 100 && <span className={`absolute top-0 right-0 text-[0.75rem] tabular-nums ${titulo.length > REGRAS.tituloMax ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{titulo.length}/{REGRAS.tituloMax}</span>}
           </div>
           <div className="mt-3 mb-6 border-b border-line pb-5">
             <label className="sr-only" htmlFor="blog-resumo">

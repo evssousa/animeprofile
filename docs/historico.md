@@ -2,6 +2,11 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: **conferência final** em 45 telas (31 de visitante no site no ar, 14 com conta de teste), 390 e 1440 px, claro e escuro,
+  com medição de toque, contraste, sobra lateral e erro de JavaScript. Corrigido: Editar perfil cortado no celular; texto por cima de texto
+  em `/quarto` e botão Salvar por cima das poses no Avatar; aba aberta fora da tela em Artigos, Favoritos e Seguindo; erro de hidratação da
+  Loja; vermelho escuro demais no tema escuro (textos e mensagens de erro); selos dourados e raridades fracos no tema claro; links abaixo
+  de 24 px; temporada lançada de uma vez vira um cartão só no calendário; `/quartos` "Em alta" não fica mais vazia.
 - 2026-12-24: documentação reorganizada. O README passou a ter só metas, próximos passos e pendências; o texto anterior está abaixo.
 
 ---

@@ -8,7 +8,7 @@ export function BarraSalvar({ mudou, salvando, salvo, erro, onDescartar }: { mud
       className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border p-2.5 pl-4 ${mudou ? "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-brand/40 bg-surface/95 shadow-card backdrop-blur lg:bottom-4" : "border-line bg-surface"}`}
     >
       <p role="status" className={`min-w-0 flex-1 text-sm ${mudou ? "font-semibold" : "text-ink-soft"}`}>
-        {erro ? <span className="font-semibold text-brand">{erro}</span> : mudou ? "Alterações não salvas" : salvo ? (
+        {erro ? <span className="font-semibold text-brand dark:text-glow">{erro}</span> : mudou ? "Alterações não salvas" : salvo ? (
           <span className="inline-flex items-center gap-1.5 text-ok"><Check className="size-4" aria-hidden /> Salvo. Pode levar até 3 minutos para aparecer para todos.</span>
         ) : "Tudo salvo."}
       </p>

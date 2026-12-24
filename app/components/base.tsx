@@ -47,7 +47,7 @@ export function TituloSecao({ id, eyebrow, icone, titulo, destaque, acao, compac
         </h2>
       </div>
       {acao && (
-        <Link to={acao.to} className="inline-flex items-center gap-1 text-sm font-semibold text-brand transition-all hover:gap-2 dark:text-glow">
+        <Link to={acao.to} className="inline-flex items-center gap-1 py-1 text-sm font-semibold text-brand transition-all hover:gap-2 dark:text-glow">
           {acao.rotulo} <ChevronRight className="size-4" aria-hidden />
         </Link>
       )}

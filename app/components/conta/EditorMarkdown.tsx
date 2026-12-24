@@ -110,7 +110,7 @@ export function EditorMarkdown({ valor, onChange, max, erro }: { valor: string; 
             {previa.state !== "idle" ? (
               <p className="flex items-center gap-2 text-ink-soft"><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> Montando a prévia…</p>
             ) : previa.data?.erro ? (
-              <p className="text-brand">Não deu para montar a prévia. <button type="button" className="font-semibold underline" onClick={() => { pedido.current = null; pedirPrevia(); }}>Tentar de novo</button></p>
+              <p className="text-brand dark:text-glow">Não deu para montar a prévia. <button type="button" className="font-semibold underline" onClick={() => { pedido.current = null; pedirPrevia(); }}>Tentar de novo</button></p>
             ) : previa.data?.html ? (
               <div className="prose-ap [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: previa.data.html }} />
             ) : (
@@ -120,10 +120,10 @@ export function EditorMarkdown({ valor, onChange, max, erro }: { valor: string; 
         )}
         <div className="flex items-center justify-between gap-3 border-t border-line px-3.5 py-2 text-xs text-ink-soft">
           <span><span className="max-sm:hidden">Aceita Markdown · Ctrl+B negrito · Ctrl+I itálico · Ctrl+K link</span><span className="sm:hidden">Aceita Markdown</span></span>
-          <span className={`tabular-nums ${valor.length >= max ? "font-semibold text-brand" : perto ? "font-semibold text-warn" : ""}`}>{valor.length}/{max}</span>
+          <span className={`tabular-nums ${valor.length >= max ? "font-semibold text-brand dark:text-glow" : perto ? "font-semibold text-warn" : ""}`}>{valor.length}/{max}</span>
         </div>
       </div>
-      {erro && <p className="mt-1.5 text-[0.9rem] font-medium text-brand">{erro}</p>}
+      {erro && <p className="mt-1.5 text-[0.9rem] font-medium text-brand dark:text-glow">{erro}</p>}
     </div>
   );
 }

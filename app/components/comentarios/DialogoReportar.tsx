@@ -45,7 +45,7 @@ export function DialogoReportar({ aberto, onFechar, onEnviar }: { aberto: boolea
         <textarea value={nota} onChange={(e) => setNota(e.target.value)} maxLength={300} rows={3} className="mt-1 w-full rounded-[10px] border border-line bg-surface p-3 text-base font-normal focus:border-ink-soft focus:outline-none sm:text-[0.9rem]" />
       </label>
       {erro && (
-        <p role="alert" className="mt-2 text-[0.85rem] text-brand">
+        <p role="alert" className="mt-2 text-[0.85rem] text-brand dark:text-glow">
           {erro}
         </p>
       )}

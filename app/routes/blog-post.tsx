@@ -145,7 +145,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
             </div>
             {post.promotedArticleSlug && (
               <p className="mb-8 flex items-center gap-2 rounded-xl bg-brand-soft px-4 py-3 text-[0.92rem] font-semibold">
-                <Sparkles className="size-4 text-brand" aria-hidden />
+                <Sparkles className="size-4 text-brand dark:text-glow" aria-hidden />
                 Este post foi promovido a artigo oficial do site.{" "}
                 <Link to={`/artigos/${post.promotedArticleSlug}`} className="text-link underline">
                   Ler o artigo
@@ -173,7 +173,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
             <aside className="mt-8 flex flex-wrap items-center gap-4 rounded-[18px] border border-line bg-surface p-5">
               <BlogAvatar src={post.author.avatarUrl} name={post.author.name} size="size-14" />
               <div className="min-w-0 flex-1">
-                <p className="text-[0.8rem] font-bold text-brand">Escrito por</p>
+                <p className="text-[0.8rem] font-bold text-brand dark:text-glow">Escrito por</p>
                 <p className="text-[1.05rem] font-extrabold">{post.author.name}</p>
               </div>
               <Link to={post.author.url} className="rounded-[9px] border border-line px-4 py-2.5 text-[0.9rem] font-semibold hover:bg-sunken">

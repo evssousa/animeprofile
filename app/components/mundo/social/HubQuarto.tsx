@@ -72,11 +72,11 @@ function MeuQuartoDestaque({ d }: { d: DadosHub }) {
   return (
     <section aria-label="Meu quarto" className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div className="relative overflow-hidden rounded-3xl border border-line shadow-card" style={{ background: CEU }}>
-        <div className="aspect-[16/10]">
+        <div className={d.foto ? "aspect-[16/10]" : "aspect-[4/3] sm:aspect-[16/10]"}>
           {d.foto ? (
             <img src={d.foto} alt="Foto do meu quarto" className="size-full object-contain" />
           ) : (
-            <div className="grid size-full place-items-center p-6 text-center text-white/80">
+            <div className="grid size-full place-items-center p-6 pb-20 text-center text-white/80">
               <div>
                 <Sofa className="mx-auto size-10 text-[#ffd166]" aria-hidden />
                 <p className="mt-2 font-display text-lg font-bold">Seu quarto ainda não tem foto</p>
@@ -356,7 +356,7 @@ function EmAlta({ quartos }: { quartos: Cartao[] }) {
             Quartos em alta
           </h2>
         </div>
-        <Link to="/quartos" className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
+        <Link to="/quartos" className="inline-flex items-center gap-1 py-1.5 text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
           Ver todos <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>

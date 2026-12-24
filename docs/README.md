@@ -5,7 +5,7 @@ Site principal, com contas. **Leia só este arquivo ao começar:** ele diz o que
 
 ## Status
 
-**Versão 1: 5 de 8 metas prontas.** Previsão: 10/01/2027.
+**Versão 1: 6 de 8 metas prontas.** As 2 que faltam dependem só do "ok" do dono. Previsão: 10/01/2027.
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -16,7 +16,7 @@ Site principal, com contas. **Leia só este arquivo ao começar:** ele diz o que
 | Anuncie com pagamento, Instagram e vídeos | ✅ |
 | Visual igual ao do site antigo, nas páginas do site | 🔄 tudo no ar; falta o "ok" do dono |
 | Visual igual ao do site antigo, no painel | 🔄 tudo no ar; falta o "ok" do dono |
-| Conferência final no celular e no computador | ⏳ |
+| Conferência final no celular e no computador | ✅ |
 
 Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
@@ -31,7 +31,6 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar.
 3. Visual, fatia 13 (institucionais, contas e 404): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
 4. Visual, fatia 14 (painel: estrutura e componentes): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
 5. Visual, fatia 15 (painel: telas): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
-6. Conferência final: páginas principais em 390 e 1440 px, claro e escuro, e os links pequenos demais para o dedo listados no [design.md](design.md) (P)
 
 ## Pendências suas
 

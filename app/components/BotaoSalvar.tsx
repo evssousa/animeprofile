@@ -43,7 +43,7 @@ export function BotaoSalvar({ postId }: { postId: string }) {
       <button type="button" aria-pressed={salvo} onClick={alternar} className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[0.85rem] font-semibold ${salvo ? "border-brand/30 bg-brand-soft text-brand dark:text-glow" : "border-line bg-surface hover:bg-sunken"}`}>
         <Bookmark className={`size-4 ${salvo ? "fill-current" : ""}`} aria-hidden /> {salvo ? "Salvo" : "Salvar"}
       </button>
-      {erro && <span role="alert" className="text-[0.8rem] text-brand">{erro}</span>}
+      {erro && <span role="alert" className="text-[0.8rem] text-brand dark:text-glow">{erro}</span>}
     </span>
   );
 }

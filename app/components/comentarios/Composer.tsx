@@ -85,7 +85,7 @@ export function Composer({
             className="max-h-60 min-h-12 w-full resize-none bg-transparent text-[0.95rem] leading-relaxed outline-none placeholder:text-ink-soft"
           />
           <div className="mt-2 flex items-center justify-between gap-3">
-            <span className={`text-[0.75rem] tabular-nums ${n > 900 ? "text-brand" : "text-ink-soft"}`}>
+            <span className={`text-[0.75rem] tabular-nums ${n > 900 ? "text-brand dark:text-glow" : "text-ink-soft"}`}>
               {n}/{REGRAS_COMENTARIO.max}
               <span className="ml-3 hidden sm:inline">Seja gentil. Links aparecem como texto.</span>
             </span>
@@ -103,7 +103,7 @@ export function Composer({
           </div>
         </div>
         {erro && (
-          <p role="alert" className="mt-2 text-[0.85rem] text-brand">
+          <p role="alert" className="mt-2 text-[0.85rem] text-brand dark:text-glow">
             {erro}
           </p>
         )}

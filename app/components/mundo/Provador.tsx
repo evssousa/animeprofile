@@ -209,8 +209,8 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
                 ))}
               </Sobreposicao>
               {usuario && (
-                <Sobreposicao className="bottom-14 left-1/2 -translate-x-1/2 sm:bottom-3 sm:left-auto sm:right-14 sm:translate-x-0">
-                  {sujo && <span className="px-1 text-[0.78rem] whitespace-nowrap">Mudanças não salvas</span>}
+                <Sobreposicao className="top-3 left-3 sm:top-auto sm:right-14 sm:bottom-3 sm:left-auto">
+                  {sujo && <span className="px-1 text-[0.78rem] whitespace-nowrap max-sm:sr-only">Mudanças não salvas</span>}
                   {salvouAgora && !sujo ? (
                     <span className="inline-flex h-8 items-center gap-1 px-3 text-[0.8rem] font-bold text-[#8ff0bf]"><Check className="size-4" aria-hidden /> Salvo</span>
                   ) : (
@@ -313,7 +313,7 @@ function Linha({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-function Bolinha({ cor, ativa, rotulo, onClick, tam = 22 }: { cor: string; ativa: boolean; rotulo: string; onClick: () => void; tam?: number }) {
+function Bolinha({ cor, ativa, rotulo, onClick, tam = 24 }: { cor: string; ativa: boolean; rotulo: string; onClick: () => void; tam?: number }) {
   return (
     <button type="button" title={rotulo} aria-label={rotulo} aria-pressed={ativa} onClick={onClick} className={`shrink-0 rounded-full border-2 ${ativa ? "border-ink ring-2 ring-brand/50" : "border-line"}`} style={{ width: tam, height: tam, background: cor }} />
   );
@@ -329,7 +329,7 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
 
 function CorLivre({ valor, onChange, rotulo }: { valor: string; onChange: (c: string) => void; rotulo: string }) {
   return (
-    <label className="flex h-[22px] items-center gap-1 rounded-full border border-line pr-2 pl-0.5 text-[0.7rem] font-semibold text-ink-soft" title={rotulo}>
+    <label className="flex h-6 items-center gap-1 rounded-full border border-line pr-2 pl-0.5 text-[0.7rem] font-semibold text-ink-soft" title={rotulo}>
       <input type="color" value={valor} onChange={(e) => onChange(e.target.value)} aria-label={rotulo} className="size-[18px] cursor-pointer rounded-full border-0 bg-transparent p-0" />
       Livre
     </label>

@@ -102,7 +102,7 @@ export function PostOverlay({ post, className = "", titleClass = "text-[1.6rem]"
 export function PostRow({ post, index, meta }: { post: Card; index?: number; meta?: string }) {
   return (
     <article className="group relative flex min-h-[4.5rem] items-center gap-3.5">
-      {index !== undefined && <span className="w-7 shrink-0 font-display text-[1.6rem] leading-none font-bold text-brand/30">{index}</span>}
+      {index !== undefined && <span className="w-7 shrink-0 font-display text-[1.6rem] leading-none font-bold text-brand/70 dark:text-glow/60">{index}</span>}
       <Img src={post.image} className="aspect-[4/3] w-24 shrink-0 rounded-lg" />
       <div className="min-w-0">
         {post.patrocinador ? <SeloPublicidade /> : post.category && <span className="text-[11px] font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category.name}</span>}

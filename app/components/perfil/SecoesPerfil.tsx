@@ -20,7 +20,7 @@ export function Cartao({ id, titulo, icone: Icone, verTudo, extra, children }: {
         </h3>
         {extra}
         {verTudo && (
-          <button type="button" onClick={verTudo} className="inline-flex items-center gap-0.5 text-[0.8rem] font-semibold whitespace-nowrap text-brand transition-all hover:gap-1.5 dark:text-glow">
+          <button type="button" onClick={verTudo} className="inline-flex items-center gap-0.5 py-1.5 text-[0.8rem] font-semibold whitespace-nowrap text-brand transition-all hover:gap-1.5 dark:text-glow">
             Ver tudo <ChevronRight className="size-3.5" aria-hidden />
           </button>
         )}
@@ -110,7 +110,7 @@ export function AnimesFavoritos({ animes, nome, dono = false, gerenciar = false 
   const top = animes.filter((a) => a.posicao != null).slice(0, 5);
   const outros = animes.filter((a) => !top.includes(a));
   const visiveis = todos ? outros : outros.slice(0, FAVS_PREVIA);
-  const link = "text-[0.8rem] font-semibold whitespace-nowrap text-brand hover:underline dark:text-glow";
+  const link = "py-1.5 text-[0.8rem] font-semibold whitespace-nowrap text-brand hover:underline dark:text-glow";
   const titulo = top.length > 0 ? (dono ? "Meu Top 5" : `Top 5 de ${nome}`) : dono ? "Meus animes favoritos" : `Animes favoritos de ${nome}`;
   const extra = (
     <div className="flex items-center gap-3">

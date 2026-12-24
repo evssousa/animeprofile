@@ -132,7 +132,7 @@ export function CartaoCompartilhar({ aberto, onFechar, p, visual }: { aberto: bo
         <canvas ref={tela} role="img" aria-label={`Prévia do cartão de @${p.username}`} className={`max-h-[46dvh] w-auto max-w-full rounded-lg shadow-md ${pronto ? "" : "opacity-40"}`} />
       </div>
       {aviso && (
-        <p role="alert" className="mt-2 text-[0.85rem] text-brand">
+        <p role="alert" className="mt-2 text-[0.85rem] text-brand dark:text-glow">
           {aviso}
         </p>
       )}

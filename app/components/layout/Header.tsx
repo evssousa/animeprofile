@@ -114,7 +114,7 @@ function MobileMenu() {
             <input
               type="search"
               name="q"
-              placeholder="Buscar notícias, animes, quizzes..."
+              placeholder="Buscar notícias, animes, pessoas..."
               aria-label="Buscar no site"
               className="h-11 w-full rounded-xl border border-transparent bg-sunken pr-4 pl-10 placeholder:text-ink-soft focus:border-line focus:bg-surface focus:outline-none"
             />

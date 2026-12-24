@@ -46,13 +46,13 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
           {c.image && <img src={c.image} alt={`Imagem de ${c.name}`} className="w-[150px] shrink-0 rounded-2xl border border-line shadow-card sm:w-[190px]" />}
           <div className="min-w-0 flex-[1_1_300px]">
             <nav aria-label="Você está em" className="flex flex-wrap gap-2 text-sm text-ink-soft">
-              <Link to="/animes" className="hover:text-ink">
+              <Link to="/animes" className="-my-0.5 py-0.5 hover:text-ink">
                 Animes
               </Link>
               {c.appearances[0] && (
                 <>
                   <span aria-hidden>/</span>
-                  <Link to={c.appearances[0].url} className="hover:text-ink">
+                  <Link to={c.appearances[0].url} className="-my-0.5 py-0.5 hover:text-ink">
                     {c.appearances[0].title}
                   </Link>
                 </>
@@ -77,7 +77,7 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
                 {c.about.map((s, i) =>
                   s.spoiler ? (
                     <details key={i} className="rounded-xl border border-line bg-surface px-4 py-2">
-                      <summary className="cursor-pointer font-semibold text-brand">Mostrar spoiler</summary>
+                      <summary className="cursor-pointer font-semibold text-brand dark:text-glow">Mostrar spoiler</summary>
                       <p className="mt-2 whitespace-pre-line">{s.text}</p>
                     </details>
                   ) : (
@@ -150,7 +150,7 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
               </ul>
             </section>
           )}
-          <a href={`https://anilist.co/character/${c.id}`} target="_blank" rel="noreferrer" className="text-[0.85rem] font-semibold text-link underline">
+          <a href={`https://anilist.co/character/${c.id}`} target="_blank" rel="noreferrer" className="self-start py-1 text-[0.85rem] font-semibold text-link underline">
             Ver no AniList
           </a>
           <AdSlot slot="sidebar" className="hidden lg:block" />

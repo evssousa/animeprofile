@@ -54,14 +54,14 @@ const GENRES_PT: Record<string, string> = {
 };
 export const genrePt = (g: string) => GENRES_PT[g] ?? g;
 
-/** Streamings mostrados para o público brasileiro (mesma lista do site antigo). */
+/** Streamings mostrados para o público brasileiro (mesma lista do site antigo). `texto`: cor que lê bem sobre a cor da marca. */
 export type StreamerKey = "netflix" | "crunchyroll" | "disney" | "prime" | "hbo";
-export const STREAMERS: Record<StreamerKey, { label: string; color: string }> = {
-  netflix: { label: "Netflix", color: "#e50914" },
-  crunchyroll: { label: "Crunchyroll", color: "#f47521" },
-  disney: { label: "Disney+", color: "#113ccf" },
-  prime: { label: "Prime Video", color: "#00a8e1" },
-  hbo: { label: "HBO Max", color: "#5822b4" },
+export const STREAMERS: Record<StreamerKey, { label: string; color: string; texto: string }> = {
+  netflix: { label: "Netflix", color: "#e50914", texto: "#fff" },
+  crunchyroll: { label: "Crunchyroll", color: "#f47521", texto: "#1c1414" },
+  disney: { label: "Disney+", color: "#113ccf", texto: "#fff" },
+  prime: { label: "Prime Video", color: "#00a8e1", texto: "#1c1414" },
+  hbo: { label: "HBO Max", color: "#5822b4", texto: "#fff" },
 };
 const STREAMER_NEEDLES: [StreamerKey, string[]][] = [
   ["netflix", ["netflix"]],
@@ -109,6 +109,21 @@ export const airTime = (iso: string) => timeFmt.format(new Date(iso));
 export const brDay = (d: Date | string) => dayKeyFmt.format(new Date(d));
 /** "sexta-feira, 14 de novembro". */
 export const brDayLabel = (d: Date | string) => dayLabelFmt.format(new Date(d));
+
+/** Vários episódios do mesmo anime no mesmo horário (temporada lançada de uma vez) viram um cartão só, "Ep. 1 a 12". */
+export function juntarEpisodios<T extends { anime: { id: number | string }; episode: number; airingAt: string; ate?: number }>(itens: T[]): T[] {
+  const porLancamento = new Map<string, T>();
+  for (const it of itens) {
+    const k = `${it.anime.id}|${it.airingAt}`;
+    const ja = porLancamento.get(k);
+    if (!ja) porLancamento.set(k, { ...it });
+    else {
+      ja.ate = Math.max(ja.ate ?? ja.episode, it.episode);
+      ja.episode = Math.min(ja.episode, it.episode);
+    }
+  }
+  return [...porLancamento.values()];
+}
 
 /** Teto de animes favoritos por conta (botão Favoritar e editor do perfil, docs/plano-animes-favoritos-seguir.md). */
 export const MAX_FAVORITOS = 100;

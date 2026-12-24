@@ -107,7 +107,7 @@ export function Comentarios({ lista, postId, url, pago = false }: { lista: Lista
   } else if (!logado) {
     entrada = (
       <Faixa
-        icone={<span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><MessageCircle className="size-5" aria-hidden /></span>}
+        icone={<span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand dark:text-glow"><MessageCircle className="size-5" aria-hidden /></span>}
         titulo="Entre para comentar"
         texto="Use sua conta do Anime Profile para participar da conversa."
         acao={
@@ -141,7 +141,7 @@ export function Comentarios({ lista, postId, url, pago = false }: { lista: Lista
   return (
     <section id="comentarios" aria-labelledby="comentarios-titulo" className="mt-14 scroll-mt-24">
       <h2 id="comentarios-titulo" className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold">
-        <MessageCircle className="size-6 text-brand" aria-hidden />
+        <MessageCircle className="size-6 text-brand dark:text-glow" aria-hidden />
         {c.total === 0 ? "Comentários" : c.total === 1 ? "1 comentário" : `${c.total} comentários`}
         {sistema.previa && (
           <span title="Só você vê (Sistemas)" className="rounded-full bg-info-soft px-2 py-0.5 text-[0.7rem] font-bold tracking-[0.06em] text-info uppercase">

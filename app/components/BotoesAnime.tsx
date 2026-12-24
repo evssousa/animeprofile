@@ -79,7 +79,7 @@ export function BotoesAnime({ animeId, noAr }: { animeId: number; noAr: boolean 
           {estado.seguindo ? "Seguindo lançamentos" : "Seguir lançamentos"}
         </button>
       </div>
-      <p aria-live="polite" className={`mt-2 min-h-5 text-[0.85rem] ${msg?.erro ? "text-brand" : "text-ink-soft"}`}>
+      <p aria-live="polite" className={`mt-2 min-h-5 text-[0.85rem] ${msg?.erro ? "text-brand dark:text-glow" : "text-ink-soft"}`}>
         {msg?.texto}
       </p>
     </div>

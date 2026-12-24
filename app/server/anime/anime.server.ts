@@ -166,7 +166,8 @@ export async function trendingAnimes(limit = 10) {
   return [...cards.filter((c) => c.streamers.length), ...cards.filter((c) => !c.streamers.length)].slice(0, limit);
 }
 
-export type AiringItem = { anime: AnimeCard; episode: number; airingAt: string };
+/** `ate`: último episódio quando vários do mesmo anime saem no mesmo horário (só no calendário, ver juntarEpisodios). */
+export type AiringItem = { anime: AnimeCard; episode: number; airingAt: string; ate?: number };
 
 /**
  * Episódios entre duas datas (calendário e "No ar hoje"), na ordem do horário.

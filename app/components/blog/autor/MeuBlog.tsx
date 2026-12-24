@@ -96,7 +96,7 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
               aria-current={a.id === aba ? "page" : undefined}
               className={`rounded-full px-4 py-2 text-[0.85rem] font-semibold ${a.id === aba ? "bg-ink text-paper" : "border border-line bg-surface hover:bg-sunken"}`}
             >
-              {a.rotulo} <span className={a.id === "escondidos" && a.id !== aba ? "font-bold text-brand" : "opacity-60"}>{a.total}</span>
+              {a.rotulo} <span className={a.id === "escondidos" && a.id !== aba ? "font-bold text-brand dark:text-glow" : "opacity-60"}>{a.total}</span>
             </Link>
           ))}
         </nav>

@@ -1,6 +1,7 @@
 // Abas do hub de Animes (como no site antigo): Temporada, Calendário, Favoritos e Seguindo.
 // Favoritos e Seguindo só aparecem para quem está logado e com o sistema "Favoritar e seguir animes" aberto.
-import { NavLink } from "react-router";
+import { useEffect, useRef } from "react";
+import { NavLink, useLocation } from "react-router";
 import { Bell, Calendar, Heart, Sparkles, type LucideIcon } from "lucide-react";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { useMarcador } from "~/lib/use-marcador";
@@ -17,9 +18,17 @@ export function AnimeTabs() {
   const { logado } = useMarcador();
   const listas = useSistemas()("animes-listas").visivel && logado;
   const abas = TABS.filter((t) => !t.conta || listas);
+  // Celular: as 4 abas não cabem na largura; a aberta rola para dentro da tela.
+  const lista = useRef<HTMLUListElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const ul = lista.current;
+    const ativa = ul?.querySelector<HTMLElement>("[aria-current=page]");
+    if (ul && ativa) ul.scrollLeft += Math.max(0, ativa.getBoundingClientRect().right - ul.getBoundingClientRect().right + 16);
+  }, [pathname, listas]);
   return (
     <nav aria-label="Seções de animes" className="border-b border-line">
-      <ul className="mx-auto flex max-w-[1328px] gap-2 overflow-x-auto px-4 py-3 sm:px-8 lg:px-14 [scrollbar-width:none]">
+      <ul ref={lista} className="mx-auto flex max-w-[1328px] gap-2 overflow-x-auto px-4 py-3 sm:px-8 lg:px-14 [scrollbar-width:none]">
         {abas.map(({ to, label, icon: Icon, end, soon }) => (
           <li key={to} className="shrink-0">
             <NavLink

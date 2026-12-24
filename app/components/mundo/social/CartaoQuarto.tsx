@@ -23,7 +23,7 @@ export function CartaoQuarto({ q, posicao }: { q: Cartao; posicao?: number }) {
           )}
           <div className="absolute top-2 left-2 flex gap-1.5">
             {posicao !== undefined && posicao < 3 && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-coin px-2 py-0.5 text-[10px] font-bold text-black">
+              <span className="inline-flex items-center gap-1 rounded-md bg-coin px-2 py-0.5 text-[10px] font-bold text-white dark:text-black">
                 <Crown className="size-3" aria-hidden /> #{posicao + 1}
               </span>
             )}

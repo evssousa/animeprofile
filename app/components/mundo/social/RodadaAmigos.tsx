@@ -55,7 +55,7 @@ function Bau({ r }: { r: Rodada }) {
             {r.meta - r.amigos.length === 1 ? "Falta 1 amigo" : `Faltam ${r.meta - r.amigos.length} amigos`} para abrir o baú de {r.ap} AP.
           </p>
         )}
-        {aviso && <p role="alert" className="mt-2 text-[0.82rem] font-semibold text-brand">{aviso}</p>}
+        {aviso && <p role="alert" className="mt-2 text-[0.82rem] font-semibold text-brand dark:text-glow">{aviso}</p>}
       </div>
     </div>
   );

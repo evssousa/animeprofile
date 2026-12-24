@@ -13,7 +13,7 @@ export function Logo({ lateral = false, recolhivel = true, semFrase = false, cla
           <span className="block font-display text-lg font-bold tracking-tight">
             Anime <span className="text-gradient-brand">Profile</span>
           </span>
-          {!semFrase && <span className="mt-1 block text-[10px] font-medium tracking-[0.2em] text-ink-soft uppercase">Sua comunidade otaku!</span>}
+          {!semFrase && <span className="mt-1 block text-[10px] font-medium tracking-[0.12em] whitespace-nowrap text-ink-soft uppercase">Sua comunidade otaku!</span>}
         </span>
       </Link>
     );

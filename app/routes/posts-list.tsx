@@ -117,17 +117,17 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
             </article>
           )}
 
-          <div className="flex items-center justify-between gap-3">
-            <nav aria-label="Tipo de matéria" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <nav aria-label="Tipo de matéria" className="flex gap-1.5 overflow-x-auto pb-1 sm:gap-2 [scrollbar-width:none]">
               {tabs.map((t) => (
-                <Link key={t.to} to={t.to} aria-current={t.to === path ? "page" : undefined} className={`shrink-0 rounded-full px-6 py-2 text-sm font-bold transition-all ${t.to === path ? "bg-gradient-brand shadow-glow" : "border border-line bg-surface text-ink-soft hover:border-brand/40"}`}>
+                <Link key={t.to} to={t.to} aria-current={t.to === path ? "page" : undefined} className={`shrink-0 rounded-full px-3 py-2 text-[0.8rem] sm:px-6 sm:text-sm font-bold transition-all ${t.to === path ? "bg-gradient-brand shadow-glow" : "border border-line bg-surface text-ink-soft hover:border-brand/40"}`}>
                   {t.label}
                 </Link>
               ))}
             </nav>
             {categories.length > 0 && (
               <details className="group/cat relative shrink-0">
-                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-bold text-ink-soft hover:border-brand/40 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[0.8rem] font-bold text-ink-soft sm:px-4 sm:text-sm hover:border-brand/40 [&::-webkit-details-marker]:hidden">
                   Categorias <ChevronDown className="size-4 transition-transform group-open/cat:rotate-180" aria-hidden />
                 </summary>
                 <div className="absolute right-0 z-20 mt-2 max-h-80 w-72 overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-card">

@@ -56,7 +56,7 @@ export function Turnstile({ siteKey, tentativa }: { siteKey: string | null; tent
   return (
     <div>
       <div ref={ref} />
-      {falhou && <p className="text-[0.82rem] text-brand">Não conseguimos carregar a verificação. Recarregue a página.</p>}
+      {falhou && <p className="text-[0.82rem] text-brand dark:text-glow">Não conseguimos carregar a verificação. Recarregue a página.</p>}
     </div>
   );
 }

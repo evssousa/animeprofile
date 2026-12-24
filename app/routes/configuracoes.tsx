@@ -213,7 +213,7 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
   const figurinhasAbertas = sistemas("figurinhas").visivel;
   const lojaAberta = sistemas("loja").visivel;
   return (
-    <Form method="post" className="grid gap-6 lg:grid-cols-3">
+    <Form method="post" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <input type="hidden" name="intent" value="perfil" />
       <div className="lg:sticky lg:top-24 lg:order-2 lg:self-start">
         <PreviaPerfil d={{ nome: v.nome, username: norm.username(v.username) || (p.username ?? ""), bio: v.bio, local: v.local, aniversario: v.mostrar && v.aniversario ? diaEMes(v.aniversario) : null, genero: rotuloGenero(v.genero), nivel: p.nivel, avatar: p.avatar, capa: p.capa }} />
@@ -235,8 +235,8 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
           <div>
             <label htmlFor="bio" className="mb-1.5 block font-semibold">Bio curta</label>
             <textarea id="bio" name="bio" rows={3} maxLength={LIMITES.bio} value={v.bio} onChange={(e) => set("bio")(e.target.value)} aria-invalid={erroDe("bio") ? true : undefined} className={`${inputCls} resize-y`} />
-            <p className={`mt-1 text-right text-[0.75rem] tabular-nums ${contBio >= LIMITES.bio ? "font-semibold text-brand" : contBio >= LIMITES.bio * 0.9 ? "font-semibold text-warn" : "text-ink-soft"}`}>{contBio}/{LIMITES.bio}</p>
-            {erroDe("bio") && <p className="text-[0.9rem] font-medium text-brand">{erroDe("bio")}</p>}
+            <p className={`mt-1 text-right text-[0.75rem] tabular-nums ${contBio >= LIMITES.bio ? "font-semibold text-brand dark:text-glow" : contBio >= LIMITES.bio * 0.9 ? "font-semibold text-warn" : "text-ink-soft"}`}>{contBio}/{LIMITES.bio}</p>
+            {erroDe("bio") && <p className="text-[0.9rem] font-medium text-brand dark:text-glow">{erroDe("bio")}</p>}
           </div>
         </Secao>
         <Secao id="sobre-mim" titulo="Sobre mim" descricao="Um texto maior para a página do seu perfil. Use a barra para formatar." icone={Sparkles}>
@@ -247,7 +247,7 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
             <div>
               <label htmlFor="aniversario" className="mb-1.5 block font-semibold">Aniversário</label>
               <input id="aniversario" name="aniversario" type="date" min="1900-01-01" max={hoje} value={v.aniversario} onChange={(e) => set("aniversario")(e.target.value)} aria-invalid={erroDe("aniversario") ? true : undefined} className={inputCls} />
-              {erroDe("aniversario") && <p className="mt-1.5 text-[0.9rem] font-medium text-brand">{erroDe("aniversario")}</p>}
+              {erroDe("aniversario") && <p className="mt-1.5 text-[0.9rem] font-medium text-brand dark:text-glow">{erroDe("aniversario")}</p>}
             </div>
             <div>
               <label htmlFor="genero" className="mb-1.5 block font-semibold">Gênero</label>
@@ -261,7 +261,7 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
                 <MapPin className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-soft" aria-hidden />
                 <input id="local" name="local" value={v.local} onChange={(e) => set("local")(e.target.value)} maxLength={LIMITES.local} placeholder="Ex.: Recife, PE" aria-invalid={erroDe("local") ? true : undefined} className={`${inputCls} pl-10`} />
               </div>
-              <p className={`mt-1.5 text-[0.9rem] ${erroDe("local") ? "font-medium text-brand" : "text-ink-soft"}`}>{erroDe("local") ?? "Cidade e estado. Não coloque endereço."}</p>
+              <p className={`mt-1.5 text-[0.9rem] ${erroDe("local") ? "font-medium text-brand dark:text-glow" : "text-ink-soft"}`}>{erroDe("local") ?? "Cidade e estado. Não coloque endereço."}</p>
             </div>
           </div>
           <input type="hidden" name="mostrarAniversario" value={v.mostrar && v.aniversario ? "1" : "0"} />
@@ -270,14 +270,14 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
         <Secao id="top-animes" titulo="Top animes" descricao="Os 5 primeiros formam o Top 5 do seu perfil. Os outros aparecem em “Outros favoritos”." icone={Crown}>
           <input type="hidden" name="animes" value={JSON.stringify(v.animes.map((a) => a.id))} />
           <TopAnimes lista={v.animes} onChange={set("animes")} />
-          {erroDe("animes") && <p className="text-[0.9rem] font-medium text-brand">{erroDe("animes")}</p>}
+          {erroDe("animes") && <p className="text-[0.9rem] font-medium text-brand dark:text-glow">{erroDe("animes")}</p>}
         </Secao>
         <Secao id="redes" titulo="Redes e links" descricao={`Até 5. Digite só o usuário; nós montamos o link.`} icone={Link2}>
           <input type="hidden" name="redes" value={JSON.stringify(v.redes)} />
           <RedesLinks lista={v.redes} onChange={set("redes")} erro={erroDe("redes")} />
         </Secao>
         {figurinhasAbertas && (
-          <Secao id="vitrine" titulo="Vitrine de figurinhas" descricao="As figurinhas que você fixou aparecem no seu perfil (até 6)." icone={Sparkles} aside={<Link to="/figurinhas" className="text-sm font-semibold text-link hover:underline">Escolher no álbum</Link>}>
+          <Secao id="vitrine" titulo="Vitrine de figurinhas" descricao="As figurinhas que você fixou aparecem no seu perfil (até 6)." icone={Sparkles} aside={<Link to="/figurinhas" className="py-1.5 text-sm font-semibold text-link hover:underline">Escolher no álbum</Link>}>
             {p.vitrine.length === 0 ? (
               <p className="rounded-xl border border-dashed border-line p-4 text-center text-sm text-ink-soft">Fixe até 6 figurinhas no diálogo da figurinha.</p>
             ) : (
@@ -288,7 +288,7 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
           </Secao>
         )}
         {lojaAberta && (
-          <Secao id="visual" titulo="Visual" descricao="Moldura da foto, cor do nome e emblemas ao lado do nome." icone={Crown} aside={<Link to="/loja?ver=meus" className="text-sm font-semibold text-link hover:underline">Personalizar na Loja</Link>}>
+          <Secao id="visual" titulo="Visual" descricao="Moldura da foto, cor do nome e emblemas ao lado do nome." icone={Crown} aside={<Link to="/loja?ver=meus" className="py-1.5 text-sm font-semibold text-link hover:underline">Personalizar na Loja</Link>}>
             <p className="text-sm text-ink-soft">Compre com AP Coins e use na Loja. O visual aparece no seu perfil e nos seus comentários.</p>
           </Secao>
         )}
@@ -305,7 +305,7 @@ function AbaConta({ p, aparelhos, r }: { p: Perfil; aparelhos: Aparelho[]; r?: R
   const campo = "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[1rem] focus:ring-2 focus:ring-link/40 focus:outline-none";
   const outros = aparelhos.filter((a) => !a.atual).length;
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         <Secao id="email" titulo="E-mail" descricao="O endereço que você usa para entrar e que recebe nossos avisos." icone={Mail}>
           <p className="[overflow-wrap:anywhere] font-semibold">{p.email}</p>
@@ -505,7 +505,7 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
           <h2 id="excluir-titulo" className="font-display text-lg font-bold">Excluir minha conta</h2>
           <ul className="space-y-2 text-sm">
             {["Seu perfil sai do ar na hora.", "Em 7 dias seus dados pessoais são apagados e não dá para voltar atrás.", "Seus posts do blog são apagados. Seus comentários ficam como “Conta excluída”.", "AP Coins, Rubis, figurinhas e itens se perdem.", "Registros que a lei manda guardar (compras e consentimentos) ficam pelo prazo legal, sem seus dados pessoais."].map((t) => (
-              <li key={t} className="flex gap-2"><XCircle className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {t}</li>
+              <li key={t} className="flex gap-2"><XCircle className="mt-0.5 size-4 shrink-0 text-brand dark:text-glow" aria-hidden /> {t}</li>
             ))}
           </ul>
           <p className="text-sm text-ink-soft">Quer guardar uma cópia? Baixe seus dados antes, no cartão “Seus dados”.</p>
@@ -527,7 +527,7 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
 
 function AbaPrivacidade({ p, d, exclusao, social, avisosEmail, r }: { p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; social: { interacao: Privacidade; bloqueados: Bloqueado[] } | null; avisosEmail: boolean | null; r?: Resp }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         <Secao id="cookies" titulo="Cookies neste aparelho" descricao="A escolha vale só para este navegador." icone={Cookie}>
           <CookiesAparelho />

@@ -254,7 +254,7 @@ export function UpNext({ items, variant, hrefFor, onPick }: { items: TvItem[]; v
     <div className="flex items-baseline justify-between">
       <h2 className="font-display text-lg font-bold">A seguir</h2>
       {variant === "below" && (
-        <a href="#lista" className="text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
+        <a href="#lista" className="py-1.5 text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
           Ver todos
         </a>
       )}
@@ -373,7 +373,7 @@ export function Shelf({
           <p className="text-[0.85rem] text-ink-soft">{tagline}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Link to={moreHref} className="text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
+          <Link to={moreHref} className="py-1.5 text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
             {moreLabel}
           </Link>
           <button type="button" onClick={() => scroll(-1)} className={arrow} aria-label="Anterior">

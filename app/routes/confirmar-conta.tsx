@@ -60,7 +60,7 @@ export default function ConfirmarConta({ loaderData, actionData }: Route.Compone
         )
       ) : (
         <div className="flex flex-col items-center text-center">
-          <XCircle className="size-12 text-brand" aria-hidden />
+          <XCircle className="size-12 text-brand dark:text-glow" aria-hidden />
           <p className="mt-3 font-semibold">{PROBLEMAS[estado].texto}</p>
           <Link to={PROBLEMAS[estado].para} className={botaoLink}>
             {PROBLEMAS[estado].botao}

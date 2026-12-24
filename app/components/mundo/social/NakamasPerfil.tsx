@@ -57,7 +57,7 @@ function Escolher({ onSalvo, onFechar }: { onSalvo: (n: Nakama[]) => void; onFec
             })}
           </ul>
         )}
-        {aviso && <p role="alert" className="text-sm font-semibold text-brand">{aviso}</p>}
+        {aviso && <p role="alert" className="text-sm font-semibold text-brand dark:text-glow">{aviso}</p>}
         {todos && todos.length > 0 && (
           <button type="button" onClick={salvar} disabled={salvando} className="h-11 rounded-full bg-gradient-brand font-bold text-white shadow-glow disabled:opacity-60">
             {salvando ? "Salvando…" : "Salvar"}

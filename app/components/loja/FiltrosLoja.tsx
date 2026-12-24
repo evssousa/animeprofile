@@ -22,7 +22,7 @@ export function FiltrosLoja({ aba, ver, grupo, grupos, resumo, logado }: {
               className={`inline-flex min-h-10 items-center gap-1.5 ${grupo === g.valor ? "text-ink underline underline-offset-4" : "text-ink-soft hover:text-ink"}`}
             >
               {g.rotulo}
-              <span className="text-xs font-medium tabular-nums opacity-70">{g.n}</span>
+              <span className="text-xs font-medium tabular-nums">{g.n}</span>
             </Link>
           </span>
         ))}

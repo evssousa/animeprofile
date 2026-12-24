@@ -131,8 +131,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   <ol className="mt-4 flex flex-1 flex-col justify-between gap-4">
                     {topArticles.map((p, i) => (
                       <li key={p.id} className="flex gap-3">
-                        <span className="w-6 shrink-0 font-display text-[1.4rem] leading-none font-bold text-brand/30">{i + 1}</span>
-                        <Link to={p.url} className="line-clamp-2 text-[0.9rem] leading-snug font-semibold hover:underline">
+                        <span className="w-6 shrink-0 font-display text-[1.4rem] leading-none font-bold text-brand/70 dark:text-glow/60">{i + 1}</span>
+                        <Link to={p.url} className="line-clamp-2 min-h-6 text-[0.9rem] leading-snug font-semibold hover:underline">
                           {p.title}
                         </Link>
                       </li>
@@ -283,7 +283,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
 const FEATURES = [
   { icon: Sparkles, title: "Figurinhas colecionáveis", text: "Abra pacotes, troque repetidas e complete os álbuns de cada temporada." },
-  { icon: Award, title: "Ranking e missões", text: "Ganhe XP lendo, jogando quizzes e completando missões diárias." },
+  { icon: Award, title: "Ranking e missões", text: "Ganhe XP lendo, comentando e completando missões diárias." },
   { icon: MessagesSquare, title: "Comunidade de verdade", text: "Feed, blog, mensagens e comentários com quem gosta do mesmo que você." },
   { icon: Sofa, title: "Quarto otaku", text: "Monte seu quarto, cuide do seu pet e mostre sua coleção no perfil." },
 ];
@@ -307,7 +307,7 @@ function HeroGrid({ posts }: { posts: Card[] }) {
           </span>
         )}
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 sm:p-8">
-          {pago ? <p className="text-xs text-ink-soft">Conteúdo pago por {pago}</p> : <Eyebrow icone={Flame}>Destaque do dia</Eyebrow>}
+          {pago ? <p className="text-xs text-ink-soft">Conteúdo pago por {pago}</p> : <Selo className="gap-1.5 self-start bg-gradient-brand"><Flame className="size-3" aria-hidden /> Destaque do dia</Selo>}
           <Titulo className={`font-display text-2xl leading-tight font-bold text-balance sm:text-3xl md:text-4xl ${pago ? "line-clamp-3" : ""}`}>
             <Link to={grande.url} className="after:absolute after:inset-0">
               {grande.title}
@@ -427,7 +427,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
               Conhecer as figurinhas
             </Link>
             {teaser.featured && (
-              <Link to={`/figurinhas/${teaser.featured.slug}`} className="text-sm font-semibold text-link hover:underline">
+              <Link to={`/figurinhas/${teaser.featured.slug}`} className="py-1.5 text-sm font-semibold text-link hover:underline">
                 Álbum da semana: {teaser.featured.name}
               </Link>
             )}
@@ -486,7 +486,7 @@ function OtakuTvPanel({ videos }: { videos: Awaited<ReturnType<typeof latestTvVi
             Trailers e vídeos fresquinhos
           </h2>
         </div>
-        <Link to="/otaku-tv" className="text-sm font-semibold whitespace-nowrap text-link hover:underline">
+        <Link to="/otaku-tv" className="py-1.5 text-sm font-semibold whitespace-nowrap text-link hover:underline">
           Abrir a Otaku TV
         </Link>
       </div>

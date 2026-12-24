@@ -120,7 +120,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
               aria-label="Você está em"
               className="flex gap-2 text-sm text-ink-soft"
             >
-              <Link to="/animes" className="hover:text-ink">
+              <Link to="/animes" className="-my-0.5 py-0.5 hover:text-ink">
                 Animes
               </Link>
               <span aria-hidden>/</span>
@@ -239,8 +239,8 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
                   {a.streamers.map((s) => (
                     <li
                       key={s}
-                      className="rounded-full px-3 py-1.5 text-[0.85rem] font-bold text-white"
-                      style={{ backgroundColor: STREAMERS[s].color }}
+                      className="rounded-full px-3 py-1.5 text-[0.85rem] font-bold"
+                      style={{ backgroundColor: STREAMERS[s].color, color: STREAMERS[s].texto }}
                     >
                       {STREAMERS[s].label}
                     </li>
@@ -271,7 +271,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
                 href={`https://anilist.co/anime/${a.id}`}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-block text-[0.85rem] font-semibold text-link underline"
+                className="mt-3 inline-block py-1 text-[0.85rem] font-semibold text-link underline"
               >
                 Ver no AniList
               </a>

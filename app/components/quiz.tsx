@@ -196,7 +196,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
                     {o.image && <SafeImg src={o.image} label={o.text} className="aspect-square w-full rounded-xl" />}
                     <span className="flex-1">{o.text}</span>
                     {state === "certa" && <Check className="size-5 text-[#2e9e5b]" aria-label="Resposta certa" />}
-                    {state === "errada" && <X className="size-5 text-brand" aria-label="Resposta errada" />}
+                    {state === "errada" && <X className="size-5 text-brand dark:text-glow" aria-label="Resposta errada" />}
                   </button>
                 </li>
               );
@@ -295,7 +295,7 @@ export function QuizPlayer({ quiz, challenge, next }: { quiz: PublicQuiz; challe
                             <p className="font-bold">
                               {i + 1}. {q.text}
                             </p>
-                            <p className={`mt-2 text-[0.9rem] ${ok ? "text-[#2e7d4f]" : "text-brand"}`}>Sua resposta: {label(r.escolhida)}</p>
+                            <p className={`mt-2 text-[0.9rem] ${ok ? "text-[#2e7d4f]" : "text-brand dark:text-glow"}`}>Sua resposta: {label(r.escolhida)}</p>
                             {!ok && <p className="text-[0.9rem] text-[#2e7d4f]">Certa: {label(r.correta)}</p>}
                             {r.explicacao && <p className="mt-1 text-[0.85rem] text-ink-soft">{r.explicacao}</p>}
                           </li>
@@ -339,7 +339,7 @@ function ShareRow({ quiz, finish, url }: { quiz: PublicQuiz; finish: QuizFinish;
           })
         }
       >
-        {copied ? <Check className="size-4 text-brand" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+        {copied ? <Check className="size-4 text-brand dark:text-glow" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
         {copied ? "Link copiado" : "Copiar link"}
       </button>
       {canShare && (

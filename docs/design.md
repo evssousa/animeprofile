@@ -92,10 +92,11 @@ As medidas são maiores que as de fábrica do Tailwind (estão no `@theme` do `a
 - Cartão clicável: um link só, com `after:absolute after:inset-0`, para o cartão inteiro responder ao toque.
 - Campo no celular com letra de 16 px ou mais; menor que isso, o iPhone dá zoom sozinho.
 
-**Medido em 2026-12-24** em 14 páginas a 390 px, com conta de teste. Ainda abaixo do piso de 24 px, para
-acertar na conferência final: "Ver tudo" (`/noticias`), "Ver todos" (`/quarto`), "Como funciona" (`/check-in`), "Como funcionam as
-chances" e "Ver coleção completa" (`/figurinhas`), "Ver como visitante", "Foto de perfil" e "Capa" (perfil), "Ver perfil completo" e
-"Escolher no álbum" (`/configuracoes`).
+**Medido em 2026-12-24** (conferência final, 45 telas em 390 e 1440 px): nada abaixo do piso de 24 px, fora o quadradinho de cor livre do
+Avatar, que tem o rótulo inteiro como área de toque.
+
+**Contraste:** selo dourado (`bg-coin`) leva `text-white dark:text-black`; marca de streaming usa `STREAMERS[x].texto`. Em grade que vira uma
+coluna no celular e tem campo ou barra que rola dentro, escreva `grid-cols-1` (sem isso a coluna estica e a tela corta à direita).
 
 ## Estrutura
 

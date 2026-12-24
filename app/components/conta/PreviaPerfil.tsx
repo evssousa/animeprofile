@@ -45,11 +45,11 @@ export function PreviaPerfil({ d }: { d: DadosPrevia }) {
             {d.genero && <span className={chip}>{d.genero}</span>}
           </div>
         )}
-        {(foto.erro || capa.erro) && <p role="alert" className="mt-2 text-[0.85rem] font-medium text-brand">{foto.erro ?? capa.erro}</p>}
+        {(foto.erro || capa.erro) && <p role="alert" className="mt-2 text-[0.85rem] font-medium text-brand dark:text-glow">{foto.erro ?? capa.erro}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.85rem] font-semibold">
-          {foto.url ? <button type="button" onClick={() => foto.enviar(null, true)} className="text-ink-soft underline">Remover foto</button> : null}
-          {capa.url ? <button type="button" onClick={() => capa.enviar(null, true)} className="text-ink-soft underline">Remover capa</button> : null}
-          {d.username && <Link to={`/u/${d.username}`} className="text-link hover:underline">Ver perfil completo</Link>}
+          {foto.url ? <button type="button" onClick={() => foto.enviar(null, true)} className="py-1.5 text-ink-soft underline">Remover foto</button> : null}
+          {capa.url ? <button type="button" onClick={() => capa.enviar(null, true)} className="py-1.5 text-ink-soft underline">Remover capa</button> : null}
+          {d.username && <Link to={`/u/${d.username}`} className="py-1.5 text-link hover:underline">Ver perfil completo</Link>}
         </div>
       </div>
     </aside>

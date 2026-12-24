@@ -51,7 +51,7 @@ export function BotaoSeguir({ v, username, nome, compacto = false, noite = false
         )}
       </button>
       {v.aviso && (
-        <span role="status" className={`absolute top-full right-0 z-30 mt-1.5 w-max max-w-[16rem] rounded-xl border border-line bg-surface px-3 py-1.5 text-left text-[0.78rem] font-semibold shadow-card ${v.aviso.tom === "erro" ? "text-brand" : "text-ok"}`}>
+        <span role="status" className={`absolute top-full right-0 z-30 mt-1.5 w-max max-w-[16rem] rounded-xl border border-line bg-surface px-3 py-1.5 text-left text-[0.78rem] font-semibold shadow-card ${v.aviso.tom === "erro" ? "text-brand dark:text-glow" : "text-ok"}`}>
           {v.aviso.texto}
         </span>
       )}

@@ -161,7 +161,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
               {estado.desconto > 0 && <Pilula tom="coin">Premium {estado.plano ? estado.plano[0].toUpperCase() + estado.plano.slice(1) : ""} · {estado.desconto}% de desconto</Pilula>}
             </>
           ) : (
-            <p className="text-sm text-ink-soft">
+            <div className="text-sm text-ink-soft">
               {loginAberto ? (
                 <>
                   Para comprar e usar, entre na sua conta. <BotoesConta redirect="/loja" className="font-semibold text-link" />
@@ -169,7 +169,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
               ) : (
                 "As contas abrem em breve."
               )}
-            </p>
+            </div>
           )}
         </div>
       </PageHeader>
@@ -190,7 +190,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
               </p>
             )}
             {resp && !resp.ok && resp.intent !== "comprar" && resp.erro && !comprando && (
-              <p role="alert" className="mt-4 text-sm text-brand">
+              <p role="alert" className="mt-4 text-sm text-brand dark:text-glow">
                 Não foi possível salvar. Tente de novo.
               </p>
             )}

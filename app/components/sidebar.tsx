@@ -16,7 +16,7 @@ export function SideCard({ title, more, children }: { title: string; more?: Side
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-display text-lg font-bold">{title}</h2>
         {more && (
-          <Link to={more.to} className="shrink-0 text-[0.85rem] font-bold text-link hover:underline">
+          <Link to={more.to} className="shrink-0 py-1.5 text-[0.85rem] font-bold text-link hover:underline">
             {more.text}
           </Link>
         )}
@@ -38,7 +38,7 @@ function SideAnime({ block }: { block: Extract<SideBlockData, { kind: "anime" }>
   const { anime, guide, guideTitle } = block;
   const guideList = guide.length > 0 && (
     <div className={anime ? "border-t border-line px-5 py-4" : ""}>
-      {anime && <h3 className="text-[0.82rem] font-bold text-brand">{guideTitle}</h3>}
+      {anime && <h3 className="text-[0.82rem] font-bold text-brand dark:text-glow">{guideTitle}</h3>}
       <ul className={`flex flex-col gap-2.5 ${anime ? "mt-3" : ""}`}>
         {guide.map((g) => (
           <li key={g.url} className="flex items-start gap-2">
@@ -57,7 +57,7 @@ function SideAnime({ block }: { block: Extract<SideBlockData, { kind: "anime" }>
       <div className="flex gap-4 p-5">
         {anime.cover && <img src={anime.cover} alt="" className="w-[86px] shrink-0 rounded-xl object-cover shadow-md" />}
         <div className="min-w-0">
-          <p className="text-[0.78rem] font-bold text-brand">O anime desta matéria</p>
+          <p className="text-[0.78rem] font-bold text-brand dark:text-glow">O anime desta matéria</p>
           <h2 className="mt-1 font-display text-lg leading-snug font-bold">{anime.title}</h2>
           {anime.status && <p className="mt-1 text-[0.82rem] text-ink-soft">{STATUS_PT[anime.status] ?? anime.status}</p>}
           {anime.nextAiringAt && anime.nextEpisode && (
@@ -70,7 +70,7 @@ function SideAnime({ block }: { block: Extract<SideBlockData, { kind: "anime" }>
       {anime.streamers.length > 0 && (
         <ul className="flex flex-wrap gap-2 px-5 pb-4">
           {anime.streamers.map((s) => (
-            <li key={s} className="rounded-full px-2.5 py-1 text-[0.78rem] font-bold text-white" style={{ backgroundColor: STREAMERS[s].color }}>
+            <li key={s} className="rounded-full px-2.5 py-1 text-[0.78rem] font-bold" style={{ backgroundColor: STREAMERS[s].color, color: STREAMERS[s].texto }}>
               {STREAMERS[s].label}
             </li>
           ))}
@@ -97,7 +97,7 @@ function SideComments({ items }: { items: Labeled<CommentItem>[] }) {
               </p>
               <p className="mt-0.5 line-clamp-2 text-ink-soft">{c.content}</p>
               {c.post && (
-                <Link to={`${c.post.url}#comentarios`} className="mt-1 line-clamp-1 font-semibold text-link hover:underline">
+                <Link to={`${c.post.url}#comentarios`} className="mt-0.5 line-clamp-1 leading-6 font-semibold text-link hover:underline">
                   em {c.post.title}
                 </Link>
               )}
@@ -112,7 +112,7 @@ function SideComments({ items }: { items: Labeled<CommentItem>[] }) {
 function BlogItem({ post, index, meta }: { post: BlogCardData; index?: number; meta?: string }) {
   return (
     <li className="group relative flex min-h-[4.5rem] items-center gap-3">
-      {index !== undefined && <span className="w-6 shrink-0 text-[1.4rem] leading-none font-display font-bold text-brand/30">{index}</span>}
+      {index !== undefined && <span className="w-6 shrink-0 text-[1.4rem] leading-none font-display font-bold text-brand/70 dark:text-glow/60">{index}</span>}
       {post.coverUrl ? (
         <img src={post.coverUrl} alt="" loading="lazy" className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover" />
       ) : (
@@ -222,9 +222,9 @@ function Block({ b }: { b: SideBlockData }) {
     case "cta":
       return (
         <section className="rounded-2xl border border-line bg-brand-soft p-5">
-          <p className="text-[0.82rem] font-bold text-brand">{b.label}</p>
+          <p className="text-[0.82rem] font-bold text-brand dark:text-glow">{b.label}</p>
           <p className="mt-1 text-[0.92rem] text-ink-soft">{b.text}</p>
-          <Link to={b.link.to} className="mt-3 inline-flex items-center gap-1 font-bold text-link hover:underline">
+          <Link to={b.link.to} className="mt-2 inline-flex items-center gap-1 py-1 font-bold text-link hover:underline">
             {b.link.text} <ArrowRight className="size-4" aria-hidden />
           </Link>
         </section>

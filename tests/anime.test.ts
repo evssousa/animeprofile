@@ -3,7 +3,7 @@ import { createDB } from "mysql-memory-server";
 import type mysql from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { migrate } from "../db/migrate.mjs";
-import { brDay, cleanDescription, currentSeason, streamersFrom } from "~/lib/anime";
+import { brDay, cleanDescription, currentSeason, juntarEpisodios, streamersFrom } from "~/lib/anime";
 import { createPool, query, setPool } from "~/server/db.server";
 import { mediaToRow, type AniMedia } from "~/server/anime/anilist.server";
 import { getCharacter, splitAbout } from "~/server/anime/characters.server";
@@ -190,5 +190,13 @@ describe("personagens e proteção contra robôs", () => {
 
   it("sem cota, anime só com a sinopse antiga responde 503 (não 404)", async () => {
     await expect(getAnime(500, { remote: false })).rejects.toThrow(RemoteUnavailable);
+  });
+});
+
+describe("juntarEpisodios", () => {
+  const ep = (id: number, episode: number, airingAt = "2026-12-27T03:00:00Z") => ({ anime: { id }, episode, airingAt });
+  it("temporada lançada de uma vez vira um cartão só; horários diferentes ficam separados", () => {
+    const r = juntarEpisodios([ep(1, 2), ep(2, 5), ep(1, 1), ep(1, 3), ep(2, 6, "2026-12-27T04:00:00Z")]);
+    expect(r).toEqual([{ ...ep(1, 1), ate: 3 }, ep(2, 5), ep(2, 6, "2026-12-27T04:00:00Z")]);
   });
 });

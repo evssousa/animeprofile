@@ -142,7 +142,7 @@ export function MissoesTela({ estado, previa }: { estado: EstadoMissoes | null; 
       ) : (
         <CartaoDestaque icone={Award}>
           <h2 className="font-display text-xl font-bold">Entre para fazer missões</h2>
-          <p className="mt-2 max-w-[52ch] text-ink-soft">Ganhe AP Coins e XP lendo, jogando quizzes e completando o perfil.</p>
+          <p className="mt-2 max-w-[52ch] text-ink-soft">Ganhe AP Coins e XP lendo, comentando e completando o perfil.</p>
           {loginAberto && (
             <div className="mt-5">
               <BotoesConta redirect="/missoes" className={BOTAO_MARCA} />

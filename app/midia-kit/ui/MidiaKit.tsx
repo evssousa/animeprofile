@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { PacotesPatrocinado } from "~/components/PacotesPatrocinado";
-import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO, Eyebrow } from "~/components/base";
+import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO } from "~/components/base";
 import { PAGINA } from "~/lib/layout";
 import { SITE } from "~/lib/site";
 import { MARCA_FATURA, REDE, RESPOSTA_DIAS_UTEIS } from "~/patrocinado/config";
@@ -92,7 +92,7 @@ export function MidiaKit({ dados, precos, pdf, pedirPeloSite }: { dados: DadosKi
                 <span className="font-display text-xl font-bold">{SITE.name}</span>
               </span>
               <div className="text-right text-xs font-bold">
-                <Eyebrow>Mídia kit · {mesAnoBR(dados.hoje)}</Eyebrow>
+                <p className="mk-acc tracking-[0.2em] text-glow uppercase">Mídia kit · {mesAnoBR(dados.hoje)}</p>
                 <p className="opacity-70">{url.replace("https://", "")}</p>
               </div>
             </div>
@@ -263,7 +263,7 @@ export function MidiaKit({ dados, precos, pdf, pedirPeloSite }: { dados: DadosKi
                     {este ? (
                       <span className={`text-xs [overflow-wrap:anywhere] ${ACC}`}>{s.dominio}</span>
                     ) : (
-                      <a href={`https://${s.dominio}`} rel="noopener" className={`text-xs [overflow-wrap:anywhere] hover:underline ${ACC}`}>
+                      <a href={`https://${s.dominio}`} rel="noopener" className={`py-1 text-xs [overflow-wrap:anywhere] hover:underline ${ACC}`}>
                         {s.dominio}
                       </a>
                     )}

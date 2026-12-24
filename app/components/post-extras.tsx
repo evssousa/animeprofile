@@ -36,7 +36,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
           });
         }}
       >
-        {copied ? <Check className="size-4 text-brand" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+        {copied ? <Check className="size-4 text-brand dark:text-glow" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
         {copied ? "Link copiado" : "Copiar link"}
       </button>
     </div>
@@ -49,7 +49,7 @@ export function Comments({ items }: { items: (Labeled<CommentItem> & { replies: 
   return (
     <section id="comentarios" aria-labelledby="comentarios-titulo" className="mt-14 scroll-mt-24">
       <h2 id="comentarios-titulo" className="flex items-center gap-2 font-display text-2xl font-bold">
-        <MessageCircle className="size-6 text-brand" aria-hidden />
+        <MessageCircle className="size-6 text-brand dark:text-glow" aria-hidden />
         {total === 0 ? "Comentários" : total === 1 ? "1 comentário" : `${total} comentários`}
       </h2>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">

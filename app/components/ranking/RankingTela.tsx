@@ -144,7 +144,7 @@ export function RankingTela({ f, linhas, eu, total, visuais, logado, seguirAbert
               <section aria-labelledby="h-lista">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <h2 id="h-lista" className="font-display text-xl font-bold">
-                    Do 4º ao {linhas.length < TOP ? linhas.length : TOP}º lugar
+                    {linhas.length === 4 ? "4º lugar" : `Do 4º ao ${Math.min(linhas.length, TOP)}º lugar`}
                   </h2>
                   <label className="relative w-full sm:w-64">
                     <span className="sr-only">Buscar no ranking</span>
@@ -202,7 +202,7 @@ export function RankingTela({ f, linhas, eu, total, visuais, logado, seguirAbert
               <li key={to} className={`${CARTAO} flex flex-col p-5`}>
                 <p className="font-display font-bold">{titulo}</p>
                 <p className="mt-1 flex-1 text-[0.88rem] text-ink-soft">{texto}</p>
-                <Link to={to} className="mt-3 text-[0.88rem] font-semibold text-brand hover:underline dark:text-glow">
+                <Link to={to} className="mt-2 py-1 text-[0.88rem] font-semibold text-brand hover:underline dark:text-glow">
                   {rotulo}
                 </Link>
               </li>

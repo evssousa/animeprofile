@@ -317,7 +317,7 @@ export function BuscaTopo() {
         aria-autocomplete="list"
         aria-activedescendant={b.ativa >= 0 ? `${ids}-${b.ativa}` : undefined}
         autoComplete="off"
-        placeholder="Buscar notícias, animes, quizzes..."
+        placeholder="Buscar notícias, animes, pessoas..."
         aria-label="Buscar no site"
         maxLength={60}
         className="h-10 w-full rounded-full border border-line bg-sunken pr-12 pl-10 text-ink placeholder:text-ink-soft focus:border-brand/40 focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&::-webkit-search-cancel-button]:hidden"
@@ -441,7 +441,7 @@ export function BuscaCelular() {
               aria-autocomplete="list"
               aria-activedescendant={b.ativa >= 0 ? `${ids}-${b.ativa}` : undefined}
               autoComplete="off"
-              placeholder="Buscar notícias, animes, quizzes..."
+              placeholder="Buscar notícias, animes, pessoas..."
               aria-label="Buscar no site"
               maxLength={60}
               className="h-11 w-full rounded-full border border-line bg-sunken pr-4 pl-10 text-ink placeholder:text-ink-soft focus:border-brand/40 focus:bg-surface focus:outline-none [&::-webkit-search-cancel-button]:hidden"

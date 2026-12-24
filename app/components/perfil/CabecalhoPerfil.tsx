@@ -98,7 +98,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
           </div>
           {emComum}
           {p.bio && <p className="mx-auto mt-3 max-w-2xl lg:mx-0 text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-2">{p.bio}</p>}
-          <dl className="mt-3 flex flex-wrap justify-center gap-x-5 lg:justify-start gap-y-1 text-[0.9rem] lg:mt-4">
+          <dl className="mt-3 flex flex-wrap items-center justify-center gap-x-5 lg:justify-start gap-y-1 text-[0.9rem] lg:mt-4">
             {numeros.map((n) => {
               const c = (
                 <>

@@ -30,7 +30,7 @@ export default function BoasVindas({ loaderData }: Route.ComponentProps) {
   return (
     <AuthMoldura titulo="Boas-vindas">
       <div className="flex flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-brand-soft font-display text-2xl font-bold text-brand dark:text-link" aria-hidden>
+        <span className="grid size-16 place-items-center rounded-full bg-brand-soft font-display text-2xl font-bold text-brand dark:text-glow dark:text-link" aria-hidden>
           {loaderData.username.slice(0, 1).toUpperCase()}
         </span>
         <h2 className="mt-3 font-display text-[1.4rem] font-bold break-words">Boas-vindas, @{loaderData.username}!</h2>
@@ -47,7 +47,7 @@ export default function BoasVindas({ loaderData }: Route.ComponentProps) {
         {ATALHOS.filter((a) => sistema(a.sid).visivel).map(({ sid, para, icone: Icone, titulo, texto }, i) => (
           <li key={sid}>
             <Link to={para} className={`flex items-center gap-3 rounded-2xl border bg-surface p-3 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-link ${i === 0 ? "border-brand/40" : "border-line"}`}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand dark:text-link">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand dark:text-glow dark:text-link">
                 <Icone className="size-5" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">

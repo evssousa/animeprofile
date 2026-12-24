@@ -154,7 +154,7 @@ export function ItemComentario({ c, acoes, destaque = false }: { c: ItemTela; ac
               disabled={acoes.meu}
               title={acoes.meu ? "Você não pode curtir o seu comentário" : undefined}
               onClick={async () => setErro(await acoes.onCurtir())}
-              className={`${acaoBtn} tabular-nums disabled:hover:bg-transparent disabled:hover:text-ink-soft ${acoes.curtido ? "text-brand" : ""}`}
+              className={`${acaoBtn} tabular-nums disabled:hover:bg-transparent disabled:hover:text-ink-soft ${acoes.curtido ? "text-brand dark:text-glow" : ""}`}
             >
               <Heart className={`size-4 ${acoes.curtido ? "fill-current" : ""}`} aria-hidden /> {c.curtidas > 0 ? c.curtidas : <span className="sr-only">Curtir</span>}
             </button>
@@ -169,7 +169,7 @@ export function ItemComentario({ c, acoes, destaque = false }: { c: ItemTela; ac
             Apagar este comentário?
             <button
               type="button"
-              className="font-bold text-brand"
+              className="font-bold text-brand dark:text-glow"
               onClick={async () => {
                 setConfirmando(false);
                 setErro(await acoes.onApagar());
@@ -202,7 +202,7 @@ export function ItemComentario({ c, acoes, destaque = false }: { c: ItemTela; ac
           />
         )}
         {erro && (
-          <p role="alert" className="mt-1 text-[0.8rem] text-brand">
+          <p role="alert" className="mt-1 text-[0.8rem] text-brand dark:text-glow">
             {erro}
           </p>
         )}

@@ -249,7 +249,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
         {RARITIES.map((r) => (
           <div key={r} className={`rounded-md py-1 ${RARITY_TEXTO[r]}`}>
             <p className="font-bold">{c[r]}%</p>
-            <p className="text-[9px] tracking-wider uppercase opacity-80">{RARITY_LABEL[r]}</p>
+            <p className="text-[9px] tracking-wider uppercase">{RARITY_LABEL[r]}</p>
           </div>
         ))}
       </div>
@@ -349,7 +349,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
               </span>
             </button>
             <button type="button" disabled={!livre || saldo.ap < p3} onClick={() => pull(t3)} className={`relative flex flex-col items-center gap-1 rounded-xl py-3 text-sm font-bold transition disabled:cursor-not-allowed ${livre && saldo.ap >= p3 ? "bg-gradient-brand shadow-glow hover:opacity-90" : "bg-sunken text-ink-soft"}`}>
-              {economia > 0 && <span className="absolute -top-2 -right-2 rounded bg-coin px-1.5 py-0.5 text-[9px] font-bold text-black uppercase">-{economia}%</span>}
+              {economia > 0 && <span className="absolute -top-2 -right-2 rounded bg-coin px-1.5 py-0.5 text-[9px] font-bold text-white uppercase dark:text-black">-{economia}%</span>}
               <span>{doAlbum ? "3x" : "Pull x10"}</span>
               <span className="inline-flex items-center gap-1 text-xs font-bold">
                 <Coins className="size-3" aria-hidden /> {doAlbum && d > 0 && <span className="mr-0.5 line-through opacity-50">{nf.format(oferta.base.album3)}</span>}
@@ -415,7 +415,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
         </div>
       )}
       {rodape}
-      <button type="button" onClick={() => setChances(true)} className="mt-3 w-full text-center text-[0.8rem] font-semibold text-link hover:underline">
+      <button type="button" onClick={() => setChances(true)} className="mt-2 w-full py-1.5 text-center text-[0.8rem] font-semibold text-link hover:underline">
         Como funcionam as chances
       </button>
       {a.ocupado && n3 > 0 && <p className="mt-2 animate-pulse text-center text-xs font-semibold text-brand motion-reduce:animate-none dark:text-glow">Sorteando…</p>}
@@ -452,7 +452,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
   );
 }
 
-const RARITY_TEXTO: Record<Rarity, string> = { comum: "text-ink-soft", raro: "text-[#2fb68f] dark:text-[#63e6be]", epico: "text-[#8e6cf0] dark:text-[#b197fc]", lendario: "text-coin" };
+const RARITY_TEXTO: Record<Rarity, string> = { comum: "text-ink-soft", raro: "text-[#0b7a58] dark:text-[#63e6be]", epico: "text-[#6d4fd6] dark:text-[#b197fc]", lendario: "text-coin" };
 
 /** "12/50 coletadas · 24%" do álbum escolhido (só no navegador de quem está logado). */
 function col_texto(album: AlbumCard) {
@@ -500,7 +500,7 @@ export function BarraAlbum({ albumId }: { albumId: string }) {
         </div>
       )}
       {a.erro && (
-        <p role="alert" className="mt-2 text-[0.9rem] text-brand">
+        <p role="alert" className="mt-2 text-[0.9rem] text-brand dark:text-glow">
           {a.erro}
         </p>
       )}

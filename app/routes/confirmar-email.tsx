@@ -45,11 +45,11 @@ export default function ConfirmarEmail({ loaderData, actionData }: Route.Compone
               <Link to="/configuracoes?aba=conta" className="inline-flex h-11 items-center rounded-full border border-line px-4 font-bold hover:bg-sunken">Voltar para Editar perfil</Link>
             </>
           ) : loaderData.estado !== "ok" ? (
-            <p className="flex items-center gap-2 font-semibold text-brand"><XCircle className="size-5" aria-hidden /> {TEXTO[loaderData.estado]}</p>
+            <p className="flex items-center gap-2 font-semibold text-brand dark:text-glow"><XCircle className="size-5" aria-hidden /> {TEXTO[loaderData.estado]}</p>
           ) : (
             <Form method="post" className="space-y-4">
               <p>Confirmar <strong>{loaderData.para}</strong> como o e-mail da sua conta?</p>
-              {actionData && !actionData.ok && <p role="alert" className="font-medium text-brand">{actionData.erro}</p>}
+              {actionData && !actionData.ok && <p role="alert" className="font-medium text-brand dark:text-glow">{actionData.erro}</p>}
               <BotaoMarca type="submit" carregando={busy}><MailCheck className="size-4" aria-hidden /> Confirmar troca</BotaoMarca>
             </Form>
           )}

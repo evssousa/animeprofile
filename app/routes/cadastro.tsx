@@ -194,7 +194,7 @@ function Formulario({ loaderData, actionData, busy, redirecionar, codigo }: Pick
       <p className="mt-1 text-[0.92rem] text-ink-soft">Grátis. Só e-mail, @usuário e senha.</p>
       <ul className="mt-4 flex flex-wrap gap-2">
         {pilulas.map(({ icone: Icone, texto }) => (
-          <li key={texto} className="inline-flex h-7 items-center gap-1.5 rounded-full bg-brand-soft px-2.5 text-[0.78rem] font-semibold text-brand dark:text-link">
+          <li key={texto} className="inline-flex h-7 items-center gap-1.5 rounded-full bg-brand-soft px-2.5 text-[0.78rem] font-semibold text-brand dark:text-glow dark:text-link">
             <Icone className="size-3.5" aria-hidden /> {texto}
           </li>
         ))}
@@ -278,7 +278,7 @@ function Formulario({ loaderData, actionData, busy, redirecionar, codigo }: Pick
               .
             </span>
           </label>
-          {erros.idade && <p className="text-[0.82rem] font-medium text-brand">{erros.idade}</p>}
+          {erros.idade && <p className="text-[0.82rem] font-medium text-brand dark:text-glow">{erros.idade}</p>}
           <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.88rem]">
             <input type="checkbox" name="novidades" className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]" />
             <span>Quero receber novidades do Anime Profile por e-mail.</span>
@@ -306,7 +306,7 @@ function Enviado({ email, falhou, reenviado, busy, quando, onErrei }: { email: s
   const webmail = WEBMAIL[dominioDe(email)];
   return (
     <div className="flex flex-col items-center text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand dark:text-link">
+      <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand dark:text-glow dark:text-link">
         <MailCheck className="size-7" aria-hidden />
       </span>
       <h2 className="mt-4 font-display text-[1.3rem] font-bold">Confira seu e-mail</h2>

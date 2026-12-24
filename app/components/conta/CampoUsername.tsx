@@ -51,10 +51,10 @@ export function CampoUsername({ valor, original, onChange, travado, hint, erro }
         <span role="status" className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1 text-[0.8rem] font-semibold">
           {estado.fase === "conferindo" && <Loader2 className="size-4 animate-spin text-ink-soft motion-reduce:animate-none" aria-label="Conferindo" />}
           {estado.fase === "ok" && <span className="inline-flex items-center gap-1 text-ok"><Check className="size-4" aria-hidden /> Disponível</span>}
-          {estado.fase === "ruim" && <span className="inline-flex items-center gap-1 text-brand"><X className="size-4" aria-hidden /> Indisponível</span>}
+          {estado.fase === "ruim" && <span className="inline-flex items-center gap-1 text-brand dark:text-glow"><X className="size-4" aria-hidden /> Indisponível</span>}
         </span>
       </div>
-      <p id={`${id}-info`} className={`mt-1.5 text-[0.9rem] ${msg ? "font-medium text-brand" : "text-ink-soft"}`}>{msg ?? hint}</p>
+      <p id={`${id}-info`} className={`mt-1.5 text-[0.9rem] ${msg ? "font-medium text-brand dark:text-glow" : "text-ink-soft"}`}>{msg ?? hint}</p>
     </div>
   );
 }

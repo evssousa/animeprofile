@@ -47,7 +47,7 @@ export function TopAnimes({ lista, onChange }: { lista: AnimeFav[]; onChange: (l
         <ol className="space-y-2">
           {lista.map((a, i) => (
             <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line p-2">
-              <span className={`w-6 text-center font-display font-bold ${i < 5 ? "text-brand" : "text-ink-soft"}`}>{i + 1}</span>
+              <span className={`w-6 text-center font-display font-bold ${i < 5 ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{i + 1}</span>
               {a.capa ? <img src={a.capa} alt="" className="aspect-[3/4] w-10 rounded-md object-cover" /> : <span aria-hidden className="aspect-[3/4] w-10 rounded-md bg-sunken" />}
               <span className="min-w-0 flex-1 truncate font-semibold">{a.titulo}</span>
               <button type="button" className={botao} disabled={i === 0} onClick={() => mover(i, -1)} aria-label={`Subir ${a.titulo}`}><ArrowUp className="size-4" aria-hidden /></button>
@@ -73,7 +73,7 @@ export function TopAnimes({ lista, onChange }: { lista: AnimeFav[]; onChange: (l
                   <button type="button" onClick={() => { onChange([...lista, { id: s.id, titulo: s.titulo, capa: s.capa }]); setQ(""); }} className="flex min-h-14 w-full items-center gap-3 p-2 text-left hover:bg-sunken">
                     {s.capa ? <img src={s.capa} alt="" className="aspect-[3/4] w-9 rounded object-cover" /> : <span aria-hidden className="aspect-[3/4] w-9 rounded bg-sunken" />}
                     <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{s.titulo}</span>{s.info && <span className="text-xs text-ink-soft">{s.info}</span>}</span>
-                    <Plus className="size-4 shrink-0 text-brand" aria-label="Adicionar" />
+                    <Plus className="size-4 shrink-0 text-brand dark:text-glow" aria-label="Adicionar" />
                   </button>
                 </li>
               ))}

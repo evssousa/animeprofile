@@ -20,7 +20,7 @@ export function animeCardHtml(a: AnimeFull): string {
   const banner = https(a.banner);
   const capa = https(a.cover);
   const generos = a.genres.slice(0, 3).map((g) => `<span class="anc-tag">${esc(genrePt(g))}</span>`).join("");
-  const streams = a.streamers.map((k) => `<span class="anc-stream" style="background:${STREAMERS[k].color}">${esc(STREAMERS[k].label)}</span>`).join("");
+  const streams = a.streamers.map((k) => `<span class="anc-stream" style="background:${STREAMERS[k].color};color:${STREAMERS[k].texto}">${esc(STREAMERS[k].label)}</span>`).join("");
   return (
     `<a href="/animes/${a.id}" class="anime-news-card" data-anime-card-render="${a.id}">` +
     `<span class="anc-banner">${banner ? `<img src="${banner}" alt="" loading="lazy">` : ""}<span class="anc-shade"></span>` +

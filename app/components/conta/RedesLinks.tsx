@@ -23,13 +23,13 @@ export function RedesLinks({ lista, onChange, erro }: { lista: LinkRede[]; onCha
                 {rede.prefixo && <span className="pl-3.5 text-sm text-ink-soft max-sm:hidden">{rede.prefixo}</span>}
                 <input aria-label={`Usuário no ${rede.nome}`} value={l.usuario} onChange={(e) => mudar(i, { usuario: e.target.value })} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="usuário" className="min-w-0 flex-1 bg-transparent px-3.5 py-2.5 text-[1rem] focus:outline-none" />
               </div>
-              {ruim && <p className="mt-1 text-[0.85rem] font-medium text-brand">Use {rede.dica}.</p>}
+              {ruim && <p className="mt-1 text-[0.85rem] font-medium text-brand dark:text-glow">Use {rede.dica}.</p>}
             </div>
             <button type="button" onClick={() => onChange(lista.filter((_, j) => j !== i))} aria-label={`Tirar ${rede.nome}`} className="grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-sunken hover:text-ink"><X className="size-4" aria-hidden /></button>
           </div>
         );
       })}
-      {erro && <p className="text-[0.9rem] font-medium text-brand">{erro}</p>}
+      {erro && <p className="text-[0.9rem] font-medium text-brand dark:text-glow">{erro}</p>}
       {lista.length < MAX_REDES && livres.length > 0 && (
         <button type="button" onClick={() => onChange([...lista, { rede: livres[0].id, usuario: "" }])} className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-bold hover:bg-sunken">
           <Plus className="size-4" aria-hidden /> Adicionar rede

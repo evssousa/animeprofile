@@ -259,7 +259,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
                 <span className="grid size-14 place-items-center rounded-full bg-gradient-brand text-xl font-bold">{post.author.name[0]}</span>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-[0.8rem] font-bold text-brand">Escrito por</p>
+                <p className="text-[0.8rem] font-bold text-brand dark:text-glow">Escrito por</p>
                 <p className="font-display text-lg font-bold">{post.author.name}</p>
                 {post.authorBio && <p className="mt-1 text-[0.9rem] text-ink-soft">{post.authorBio}</p>}
               </div>

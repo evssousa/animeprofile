@@ -4,8 +4,8 @@ import { Flame, Star } from "lucide-react";
 import { MARCOS_SEQUENCIA, NIVEL_MAX_SEM_AMIZADE, type LacoVisto } from "~/lib/mundo/lacos";
 
 /** Cor de cada nível (Conhecidos → Nakama). */
-const COR = ["bg-white/15 text-white/80", "bg-info-soft text-info", "bg-ok-soft text-ok", "bg-brand-soft text-brand", "bg-coin-soft text-coin"] as const;
-const COR_CLARA = ["bg-sunken text-ink-soft", "bg-info-soft text-info", "bg-ok-soft text-ok", "bg-brand-soft text-brand", "bg-coin-soft text-coin"] as const;
+const COR = ["bg-white/15 text-white/80", "bg-info-soft text-info", "bg-ok-soft text-ok", "bg-brand-soft text-brand dark:text-glow", "bg-coin-soft text-coin"] as const;
+const COR_CLARA = ["bg-sunken text-ink-soft", "bg-info-soft text-info", "bg-ok-soft text-ok", "bg-brand-soft text-brand dark:text-glow", "bg-coin-soft text-coin"] as const;
 
 export function SeloLaco({ laco, claro = false }: { laco: LacoVisto; claro?: boolean }) {
   return (

@@ -96,7 +96,7 @@ export function JanelaSeguidores({ username, nome, abaInicial, logado, onFechar 
               <Link to={`/login?redirect=${encodeURIComponent(`/u/${username}`)}`} className="font-semibold text-link hover:underline">Entre</Link> para ver quem segue quem.
             </p>
           ) : erro ? (
-            <p role="alert" className="py-10 text-center text-sm text-brand">Não deu para carregar. Feche e tente de novo.</p>
+            <p role="alert" className="py-10 text-center text-sm text-brand dark:text-glow">Não deu para carregar. Feche e tente de novo.</p>
           ) : !daAba ? (
             <div className="space-y-3 py-1">
               {Array.from({ length: 6 }, (_, i) => <Esqueleto key={i} className="h-11" />)}

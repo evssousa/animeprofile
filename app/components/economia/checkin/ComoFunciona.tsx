@@ -10,7 +10,7 @@ export function ComoFunciona({ estado, previa }: { estado: EstadoCheckin | null;
   const bau = estado?.bau ?? previa?.bau ?? [];
   return (
     <details className="group px-1">
-      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-1.5 text-sm font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
         Como funciona e chances do baú
         <span className="text-xs group-open:hidden">Abrir</span>
         <span className="hidden text-xs group-open:inline">Fechar</span>

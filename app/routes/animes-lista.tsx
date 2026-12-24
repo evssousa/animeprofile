@@ -70,7 +70,7 @@ export default function AnimesLista({ loaderData: d }: Route.ComponentProps) {
     <>
       <PageHeader label="Animes" title={t.titulo} destaque={t.destaque} intro={t.intro} />
       <AnimeTabs />
-      <div className={PAGINA_SEM_TOPO}>
+      <div className={`${PAGINA_SEM_TOPO} pt-6 sm:pt-8`}>
         {itens.length === 0 ? (
           <div className="rounded-2xl border border-line bg-surface p-6 text-center">
             <p className="font-semibold">{t.vazio}</p>

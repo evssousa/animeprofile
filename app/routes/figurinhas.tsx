@@ -158,7 +158,7 @@ function CartaoSemana({ semana, onSortear }: { semana: NonNullable<Semana>; onSo
       <Img src={album.coverUrl} name={album.name} className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/55 to-black/10" />
       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-        <span className="rounded-md bg-coin px-2 py-0.5 text-[10px] font-bold tracking-widest text-black uppercase">Destaque da semana</span>
+        <span className="rounded-md bg-coin px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase dark:text-black">Destaque da semana</span>
         {desconto > 0 && <span className="rounded-md bg-gradient-brand px-2 py-0.5 text-[10px] font-bold tracking-wider">−{desconto}% no AP</span>}
       </div>
       <h3 className="line-clamp-2 font-display text-xl leading-tight font-bold">{album.name}</h3>
@@ -226,7 +226,7 @@ function PainelColecao({ albums, semana, dia, onSortearAlbum }: { albums: AlbumC
           <h2 className="mt-1 font-display text-xl font-bold">Destaques de hoje</h2>
         </div>
         {col.logado && eu && (
-          <Link to={`/u/${eu}`} className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline dark:text-glow">
+          <Link to={`/u/${eu}`} className="inline-flex shrink-0 items-center gap-1 py-1.5 text-xs font-semibold text-brand hover:underline dark:text-glow">
             Ver coleção completa <ChevronRight className="size-3.5" aria-hidden />
           </Link>
         )}
@@ -309,7 +309,7 @@ function AlbumDestaque({ album }: { album: AlbumCard }) {
         </span>
       </div>
       {complete && (
-        <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded bg-coin px-2 py-0.5 text-[10px] font-bold tracking-wider text-black uppercase shadow">
+        <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded bg-coin px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow dark:text-black">
           <Crown className="size-3" aria-hidden /> 100%
         </span>
       )}

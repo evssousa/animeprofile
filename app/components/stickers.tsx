@@ -41,7 +41,7 @@ export function AlbumTile({ album, featured = false }: { album: AlbumCard; featu
       <div className="relative aspect-square overflow-hidden bg-sunken">
         <Img src={album.coverUrl} name={album.name} className="absolute inset-0 size-full transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
         {complete ? (
-          <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded bg-coin px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-black uppercase">
+          <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded bg-coin px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-white uppercase dark:text-black">
             <Crown className="size-2.5" aria-hidden /> 100%
           </span>
         ) : almost ? (

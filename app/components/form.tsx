@@ -23,7 +23,7 @@ function Wrapper({ id, label, error, hint, optional, children }: BaseProps & { i
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-[0.9rem] font-medium text-brand">
+        <p id={`${id}-error`} className="mt-1.5 text-[0.9rem] font-medium text-brand dark:text-glow">
           {error}
         </p>
       )}

@@ -41,7 +41,7 @@ export function FaixaDono({ p, comoVisitante, onAlternar, visual }: { p: PerfilP
     return (
       <div className="mt-5 mb-6 flex h-11 items-center justify-between rounded-full bg-sunken px-4 text-[0.85rem]">
         <span>Você está vendo seu perfil como um visitante</span>
-        <button type="button" onClick={onAlternar} aria-pressed className="font-semibold text-link hover:underline">Voltar</button>
+        <button type="button" onClick={onAlternar} aria-pressed className="py-1.5 font-semibold text-link hover:underline">Voltar</button>
       </div>
     );
   const e = v.economia;
@@ -71,7 +71,7 @@ export function FaixaDono({ p, comoVisitante, onAlternar, visual }: { p: PerfilP
             <Link to="/missoes" className={pill}>
               <Award className="size-4 text-coin" aria-hidden /> Missões
               {e.missoesProntas > 0 && (
-                <span className="ml-0.5 grid size-5 place-items-center rounded-full bg-coin text-[0.7rem] font-bold text-black" aria-label={`${e.missoesProntas} para resgatar`}>
+                <span className="ml-0.5 grid size-5 place-items-center rounded-full bg-coin text-[0.7rem] font-bold text-white dark:text-black" aria-label={`${e.missoesProntas} para resgatar`}>
                   {e.missoesProntas}
                 </span>
               )}
@@ -107,15 +107,15 @@ export function FaixaDono({ p, comoVisitante, onAlternar, visual }: { p: PerfilP
           </li>
         )}
         <li className="ml-auto">
-          <button type="button" onClick={onAlternar} aria-pressed={false} className="text-[0.8rem] font-semibold text-link hover:underline">Ver como visitante</button>
+          <button type="button" onClick={onAlternar} aria-pressed={false} className="py-1.5 text-[0.8rem] font-semibold text-link hover:underline">Ver como visitante</button>
         </li>
       </ul>
       {sistema("loja").visivel && sistema("p-cartao").visivel && <CartaoCompartilhar aberto={cartao} onFechar={() => setCartao(false)} p={p} visual={visual} />}
       {faltam.length > 0 && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.85rem] text-ink-soft">
+        <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[0.85rem] text-ink-soft">
           <span className="font-semibold text-ink">Complete seu perfil ({feitos}/{itens.length}):</span>
           {faltam.map((i) => (
-            <Link key={i.chave} to={i.to} className="inline-flex items-center gap-1 font-semibold text-link hover:underline">
+            <Link key={i.chave} to={i.to} className="inline-flex items-center gap-1 py-1.5 font-semibold text-link hover:underline">
               <Plus className="size-3.5" aria-hidden /> {i.label}
             </Link>
           ))}

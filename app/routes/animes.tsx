@@ -68,7 +68,7 @@ export default function Animes({ loaderData: d }: Route.ComponentProps) {
       </PageHeader>
       <AnimeTabs />
 
-      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-16`}>
+      <div className={`${PAGINA_SEM_TOPO} flex pt-6 sm:pt-8 flex-col gap-16`}>
         {d.mode === "busca" ? (
           <section aria-labelledby="resultados" className="flex flex-col gap-6">
             <SectionHead id="resultados" label="Busca" title={`Resultados para “${d.q}”`} more={{ to: "/animes", text: "Voltar para animes" }} />
