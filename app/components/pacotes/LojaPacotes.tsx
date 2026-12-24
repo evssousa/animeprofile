@@ -6,6 +6,7 @@ import { CheckCircle2, Coins, Gem, Gift, Repeat, Search, Sparkles, Wand2, X } fr
 import { BOTAO_MARCA, BotaoMarca, Esqueleto } from "~/components/base";
 import { RARITIES, RARITY_LABEL, type AlbumCard, type Rarity } from "~/lib/stickers";
 import { Img } from "~/components/stickers";
+import { mini } from "~/lib/images";
 import { useColecao } from "~/lib/use-colecao";
 import { abrirPacoteApi, usePacotes, type Oferta } from "~/lib/use-pacotes";
 import type { ResultadoPacote, TipoPacote } from "~/server/stickers/pacotes.server";
@@ -18,6 +19,9 @@ const nf = new Intl.NumberFormat("pt-BR");
 const noBody = (n: ReactNode) => (typeof document === "undefined" ? null : createPortal(n, document.body));
 
 type Escolha = { tipo: TipoPacote; albumId?: string | null; precoVisto: { ap?: number; rubis?: number } };
+
+/** Pacote de um álbum sai com o nome e a capa dele no pacotinho; o geral, com a marca do site. */
+const albumDoPacote = (r: ResultadoPacote, a: Pick<AlbumCard, "name" | "coverUrl"> | null) => (a && r.tipo.includes("album") ? { nome: a.name, capa: a.coverUrl && mini(a.coverUrl, 640) } : null);
 
 /** Cuida de abrir (com `pedido` novo a cada tentativa), do erro e da revelação. `abrirVarios` faz vários pacotes em fila e junta tudo numa revelação só. */
 function useAbrir(recarregar: () => void, setOferta: (o: Oferta) => void) {
@@ -447,7 +451,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
           }}
         />,
         )}
-      {a.resultado && <RevelacaoPacote r={a.resultado} onFechar={a.fechar} onOutro={a.outro} />}
+      {a.resultado && <RevelacaoPacote r={a.resultado} album={albumDoPacote(a.resultado, album)} onFechar={a.fechar} onOutro={a.outro} />}
     </section>
   );
 }
@@ -460,7 +464,8 @@ function col_texto(album: AlbumCard) {
 }
 
 /** Na página do álbum: "Sortear deste álbum" (1 ou 3 com AP, 1 rara+ com Rubi, ou com AP sem o Premium), com o desconto do destaque riscado. */
-export function BarraAlbum({ albumId }: { albumId: string }) {
+export function BarraAlbum({ album }: { album: Pick<AlbumCard, "id" | "name" | "coverUrl"> }) {
+  const albumId = album.id;
   const { oferta, fase, carregar, setOferta } = usePacotes(albumId);
   const a = useAbrir(carregar, setOferta);
   if (fase !== "pronto" || !oferta) return null;
@@ -504,7 +509,7 @@ export function BarraAlbum({ albumId }: { albumId: string }) {
           {a.erro}
         </p>
       )}
-      {a.resultado && <RevelacaoPacote r={a.resultado} onFechar={a.fechar} onOutro={a.outro} />}
+      {a.resultado && <RevelacaoPacote r={a.resultado} album={albumDoPacote(a.resultado, album)} onFechar={a.fechar} onOutro={a.outro} />}
     </section>
   );
 }

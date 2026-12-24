@@ -143,7 +143,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
           )}
 
           <div className="mt-4">
-            <BarraAlbum albumId={album.id} />
+            <BarraAlbum album={album} />
           </div>
 
           {album.total === 0 ? (

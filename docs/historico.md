@@ -2,6 +2,9 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: **figurinha na mão e pacotinho para rasgar** (pedido do dono): a figurinha de cima da revelação e a ampliada no álbum giram com o
+  mouse ou o dedo (`useInclinar`, classes `inclina` e `foil-vivo` no `app.css`) e o foil acompanha; antes das figurinhas, a pessoa rasga o
+  pacote arrastando (toque ou Enter também rasgam). "Pular tudo" continua. Quem pede menos movimento no aparelho não vê giro nem voo.
 - 2026-12-24: **capas menores no celular**: o servidor cria versões de 320, 640 e 960 px no primeiro pedido (`miniaturas.mjs`, pasta
   `/media/_mini`, pode ser apagada que se refaz), para as capas do robô e as antigas. Usadas em home, listas, matéria, busca, "Agora" e Salvos.
 - 2026-12-24: **verificação do celular** (42 telas de visitante no ar, 24 com conta e 38 do painel, em 320, 360 e 412 px, mais visitante deitado em 844×390).

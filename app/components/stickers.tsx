@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Crown, Loader2, Pin, Sparkles, Star, X } from "lucide-react";
 import { evoluirApi, fixarApi } from "~/lib/use-pacotes";
 import { useColecao } from "~/lib/use-colecao";
+import { useInclinar } from "~/lib/use-inclinar";
 import { MOSTRAR_ABERTAS, RARITIES, RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard, type Rarity, type StickerData } from "~/lib/stickers";
 
 const RARITY_BAR: Record<Rarity, string> = { comum: "bg-white/40", raro: "bg-[#63e6be]", epico: "bg-[#b197fc]", lendario: "bg-[#f2c14e]" };
@@ -151,6 +152,23 @@ export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen:
   );
 }
 
+/** Figurinha ampliada: gira com o mouse ou o dedo e o foil acompanha. */
+function FigurinhaNaMao({ sticker }: { sticker: StickerData }) {
+  const ref = useInclinar<HTMLDivElement>();
+  const r = sticker.rarity;
+  return (
+    <div ref={ref} className="relative mx-auto aspect-[3/4] w-full max-w-[min(24rem,calc((100dvh-16rem)*0.75))] touch-none">
+      <div className={`inclina ${moldura(r)} foil-vivo h-full w-full`}>
+        <Img src={sticker.imageUrl ?? sticker.thumbUrl} name={sticker.name ?? "?"} className="pointer-events-none absolute inset-0 size-full" />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+        <span aria-hidden className="foil-reflexo" />
+        <span className="absolute top-2 left-2 z-[4] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[11px] font-bold tracking-wider uppercase">{RARITY_LABEL[r][0]}</span>
+        <span className="absolute top-2 right-2 z-[4] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[11px] font-bold tracking-wider">#{String(sticker.number).padStart(2, "0")}</span>
+      </div>
+    </div>
+  );
+}
+
 export function StickerDialog({ sticker, onClose }: { sticker: StickerData | null; onClose: () => void }) {
   const col = useColecao();
   const [msg, setMsg] = useState<string | null>(null);
@@ -183,12 +201,7 @@ export function StickerDialog({ sticker, onClose }: { sticker: StickerData | nul
         <button type="button" onClick={onClose} autoFocus aria-label="Fechar" className="fixed top-4 right-4 grid size-10 place-items-center rounded-full bg-white/10 hover:bg-white/20">
           <X className="size-5" aria-hidden />
         </button>
-        <div className={`sticker-frame sticker-frame--${r} ${r === "comum" ? "" : `sticker-foil--${r}`} relative mx-auto aspect-[3/4] w-full max-w-[min(24rem,calc((100dvh-16rem)*0.75))]`}>
-          <Img src={sticker.imageUrl ?? sticker.thumbUrl} name={sticker.name ?? "?"} className="absolute inset-0 size-full" />
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-          <span className="absolute top-2 left-2 z-[3] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[11px] font-bold tracking-wider uppercase">{RARITY_LABEL[r][0]}</span>
-          <span className="absolute top-2 right-2 z-[3] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[11px] font-bold tracking-wider">#{String(sticker.number).padStart(2, "0")}</span>
-        </div>
+        <FigurinhaNaMao key={sticker.id} sticker={sticker} />
         <div className="mt-4 space-y-1 text-center">
           <p className="font-display text-xl font-bold">{sticker.name ?? `Figurinha ${sticker.number}`}</p>
           <p className={`text-xs font-bold tracking-widest uppercase ${RARITY_STYLE[r].text}`}>{RARITY_LABEL[r]}</p>

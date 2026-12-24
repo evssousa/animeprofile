@@ -689,6 +689,64 @@ body { padding-bottom: 0 !important; }
   .sticker-foil--raro::before, .sticker-foil--epico::before, .sticker-foil--epico::after, .sticker-foil--lendario::before, .sticker-foil--lendario::after { animation: none; opacity: 0.6; }
 }
 
+/* Carta que segue o ponteiro (use-inclinar.ts define --px, --py e --pf no elemento de fora). */
+.inclina { transform: perspective(900px) rotateX(calc((0.5 - var(--py, 0.5)) * var(--giro, 30) * 1deg)) rotateY(calc((var(--px, 0.5) - 0.5) * var(--giro, 30) * 1deg)) scale(calc(1 + var(--pf, 0) * 0.025)); will-change: transform; }
+.foil-parado::before, .foil-parado::after, .foil-vivo::before, .foil-vivo::after { animation: none !important; }
+/* Reflexo de luz sobre o papel, embaixo do ponteiro (todas as raridades). */
+.foil-reflexo { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: radial-gradient(farthest-corner circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%), rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.15) 38%, rgb(0 0 0 / 0.35) 110%); mix-blend-mode: overlay; opacity: calc(0.2 + var(--pf, 0) * 0.45); }
+/* Rara: uma faixa de luz fria que corre pela carta. */
+.sticker-foil--raro.foil-vivo::before { background: linear-gradient(115deg, transparent 30%, rgb(120 240 220 / 0.45) 42%, rgb(255 255 255 / 0.7) 50%, rgb(130 190 255 / 0.5) 58%, transparent 70%); background-size: 260% 260%; background-position: calc(22% + var(--px, 0.5) * 56%) calc(22% + var(--py, 0.5) * 56%); mix-blend-mode: screen; opacity: calc(0.35 + var(--pf, 0) * 0.55); }
+/* Épica e lendária: arco-íris em listras que muda de cor com o ângulo, mais forte perto do ponteiro. */
+.sticker-foil--epico.foil-vivo::before, .sticker-foil--lendario.foil-vivo::before { transform: none; filter: brightness(0.8); mix-blend-mode: color-dodge; background-size: 260% 260%; background-position: calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%); mask-image: radial-gradient(farthest-corner circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%), #000 12%, rgb(0 0 0 / 0.7) 45%, rgb(0 0 0 / 0.3) 95%); }
+.sticker-foil--epico.foil-vivo::before { background-image: repeating-linear-gradient(112deg, rgb(120 60 220) 0%, rgb(230 90 220) 2.5%, rgb(90 150 255) 5%, rgb(110 230 240) 7%, rgb(120 60 220) 10%); opacity: calc(0.24 + var(--pf, 0) * 0.46); }
+.sticker-foil--lendario.foil-vivo::before { background-image: repeating-linear-gradient(112deg, rgb(255 190 60) 0%, rgb(255 90 120) 2%, rgb(190 90 255) 4%, rgb(70 170 255) 6%, rgb(80 240 170) 8%, rgb(250 240 90) 10%, rgb(255 190 60) 12%); opacity: calc(0.28 + var(--pf, 0) * 0.5); }
+/* Purpurina: camadas de pontos que andam em sentidos opostos, então piscam quando a carta gira. Só aparece perto do ponteiro. */
+.sticker-foil--epico.foil-vivo::after, .sticker-foil--lendario.foil-vivo::after { background-image: radial-gradient(circle at 20% 25%, #fff 0 1px, transparent 2px), radial-gradient(circle at 70% 60%, rgb(255 230 170) 0 1.2px, transparent 2.4px), radial-gradient(circle at 45% 85%, rgb(190 225 255) 0 1px, transparent 2px), radial-gradient(circle at 85% 15%, #fff 0 0.8px, transparent 1.8px); background-size: 37px 41px, 53px 47px, 43px 59px, 61px 53px; background-position: calc(var(--px, 0.5) * 70px) calc(var(--py, 0.5) * 50px), calc(var(--px, 0.5) * -60px) calc(var(--py, 0.5) * -80px), calc(var(--px, 0.5) * -40px) calc(var(--py, 0.5) * 60px), calc(var(--px, 0.5) * 90px) calc(var(--py, 0.5) * -40px); mask-image: radial-gradient(circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%), #000 5%, transparent 60%); mix-blend-mode: screen; opacity: var(--pf, 0); }
+
+/* Pacotinho de figurinhas (Pacotinho.tsx). --p: quanto já rasgou (0 a 1); --luz: cor da melhor raridade; data-lado: de onde começou. */
+.pacotinho { --p: 0; --giro: 22; position: relative; display: block; width: min(66vw, 280px, calc((100dvh - 15rem) * 0.68)); aspect-ratio: 68 / 100; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; color: #fff; outline-offset: 14px; animation: pacotinhoChega 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.pacotinho:active { cursor: grabbing; }
+.pacotinho-corpo { position: absolute; inset: 0; display: block; filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.55)); }
+.pacotinho-pele { --c1: #ff6a55; --c2: #c2281f; --c3: #6d0f16; position: absolute; inset: 0; display: block; overflow: hidden; background: radial-gradient(120% 60% at 50% 38%, var(--c1), var(--c2) 55%, var(--c3)); }
+.pacotinho--ouro { --c1: #ffe58a; --c2: #d99a1c; --c3: #7a4b05; }
+.pacotinho--rubi { --c1: #d58bff; --c2: #7a35d6; --c3: #2c0f63; }
+.pacotinho--presente { --c1: #6ff0c4; --c2: #119a78; --c3: #064a3f; }
+/* Papel metalizado: vincos fixos e um brilho que corre com a inclinação. */
+.pacotinho-pele::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.38), transparent 9%, rgb(255 255 255 / 0.22) 15%, transparent 24%, transparent 74%, rgb(255 255 255 / 0.16) 84%, transparent 91%, rgb(0 0 0 / 0.42)), repeating-linear-gradient(128deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 13px); }
+.pacotinho-brilho { position: absolute; inset: 0; background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.3) 45%, rgb(255 255 255 / 0.75) 50%, rgb(160 220 255 / 0.35) 54%, transparent 62%); background-size: 280% 280%; background-position: calc(22% + var(--px, 0.5) * 56%) calc(22% + var(--py, 0.5) * 56%); mix-blend-mode: soft-light; }
+.pacotinho-solda { position: absolute; inset-inline: 0; height: 6%; background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 2px, rgb(255 255 255 / 0.22) 2px 5px); }
+.pacotinho-tira, .pacotinho-tira-inteira, .pacotinho-tira-solta { position: absolute; inset: 0; display: block; }
+.pacotinho-tira { z-index: 4; }
+.pacotinho-tira-inteira { clip-path: inset(-5% 0 0 calc(var(--p) * 100%)); }
+.pacotinho-tira-solta { clip-path: inset(-5% calc((1 - var(--p)) * 100%) 0 0); transform-origin: calc(var(--p) * 100%) var(--rasgo); transform: rotate(calc(var(--p) * 26deg)); filter: brightness(calc(1 + var(--p) * 0.25)); }
+.pacotinho[data-lado="d"] .pacotinho-tira-inteira { clip-path: inset(-5% calc(var(--p) * 100%) 0 0); }
+.pacotinho[data-lado="d"] .pacotinho-tira-solta { clip-path: inset(-5% 0 0 calc((1 - var(--p)) * 100%)); transform-origin: calc((1 - var(--p)) * 100%) var(--rasgo); transform: rotate(calc(var(--p) * -26deg)); }
+/* A luz que vaza pelo rasgo. */
+.pacotinho-luz { position: absolute; top: var(--rasgo); left: 0; z-index: 3; width: calc(var(--p) * 100%); height: calc(10px + var(--p) * 46px); transform: translateY(-62%); border-radius: 50%; background: radial-gradient(closest-side, #fff, rgb(var(--luz) / 0.95) 45%, transparent); filter: blur(5px); opacity: min(1, calc(var(--p) * 5)); }
+.pacotinho[data-lado="d"] .pacotinho-luz { left: auto; right: 0; }
+/* Pontilhado e a bolinha que mostra o gesto; somem quando a pessoa começa. */
+.pacotinho-guia { position: absolute; top: var(--rasgo); inset-inline: 4%; z-index: 5; display: block; border-top: 2px dashed rgb(255 255 255 / 0.85); transition: opacity 0.2s; }
+.pacotinho-dedo { position: absolute; top: -13px; left: 0; width: 24px; height: 24px; border-radius: 50%; background: rgb(255 255 255 / 0.9); box-shadow: 0 0 0 7px rgb(255 255 255 / 0.28), 0 4px 14px rgb(0 0 0 / 0.4); animation: pacotinhoDedo 2.2s ease-in-out infinite; }
+.pacotinho[data-rasgando] .pacotinho-guia { opacity: 0; }
+/* Rasgou: a tira voa, um clarão, e o corpo desce deixando as figurinhas. */
+.pacotinho--rasgado .pacotinho-tira { transform: translate(38%, -75%) rotate(38deg); opacity: 0; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.4, 1), opacity 0.6s ease-in; }
+.pacotinho--rasgado[data-lado="d"] .pacotinho-tira { transform: translate(-38%, -75%) rotate(-38deg); }
+.pacotinho--rasgado .pacotinho-luz { height: 190px; opacity: 0; transform: translateY(-60%) scaleX(1.5); transition: all 0.7s ease-out; }
+.pacotinho--rasgado .pacotinho-corpo { animation: pacotinhoCai 0.75s 0.2s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+.sai-do-pacote { animation: saiDoPacote 0.85s 0.1s cubic-bezier(0.2, 1.15, 0.4, 1) both; }
+.papel-picado { position: absolute; width: 9px; height: 13px; border-radius: 2px; animation: papelPicado var(--t) cubic-bezier(0.15, 0.7, 0.5, 1) forwards; }
+@keyframes pacotinhoChega { from { opacity: 0; transform: translateY(60px) scale(0.7) rotate(-6deg); } to { opacity: 1; transform: none; } }
+@keyframes pacotinhoDedo { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 75% { left: calc(100% - 24px); opacity: 1; } 95%, 100% { left: calc(100% - 24px); opacity: 0; } }
+@keyframes pacotinhoCai { to { transform: translateY(120vh) rotate(5deg); } }
+@keyframes saiDoPacote { from { opacity: 0; transform: translateY(70px) scale(0.62); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes papelPicado { 0% { transform: rotate(0deg); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(var(--x), calc(var(--y) + 130px)) rotate(var(--g)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .inclina { transform: none; }
+  .pacotinho, .sai-do-pacote, .pacotinho-dedo { animation: none; }
+  .pacotinho--rasgado .pacotinho-corpo { animation: none; opacity: 0; transition: opacity 0.3s; }
+  .pacotinho--rasgado .pacotinho-tira { transform: none; }
+}
+
 /* Imagens das matérias patrocinadas (o cliente escolhe no editor). No celular, todas ocupam a largura. */
 .prose-ap { display: flow-root; }
 .prose-ap h2, .prose-ap h3 { clear: both; }
