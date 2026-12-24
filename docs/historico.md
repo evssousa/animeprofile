@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: **versão 1 concluída** (8 de 8 metas); o dono deu o "ok" no visual do site e do painel (fatias 10 a 15).
 - 2026-12-24: menu e rodapé de visitante com Figurinhas, Quarto Otaku, Missões e Ranking (quando abertos em Sistemas); Sobre, mídia kit, home,
   manifesto e llms.txt sem quiz, blog, feed, mensagens, trocas e pets. **Ao abrir Quiz ou Blog, recolocar nesses textos.**
 - 2026-12-24: **conferência final** em 45 telas (31 de visitante no site no ar, 14 com conta de teste), 390 e 1440 px, claro e escuro,

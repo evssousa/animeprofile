@@ -5,7 +5,7 @@ Site principal, com contas. **Leia só este arquivo ao começar:** ele diz o que
 
 ## Status
 
-**Versão 1: 6 de 8 metas prontas.** As 2 que faltam dependem só do "ok" do dono. Previsão: 10/01/2027.
+**Versão 1 concluída em 2026-12-24: 8 de 8 metas prontas.**
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -14,8 +14,8 @@ Site principal, com contas. **Leia só este arquivo ao começar:** ele diz o que
 | Economia: check-in, figurinhas, loja, missões e ranking | ✅ |
 | Quarto Otaku, amigos e comentários | ✅ |
 | Anuncie com pagamento, Instagram e vídeos | ✅ |
-| Visual igual ao do site antigo, nas páginas do site | 🔄 tudo no ar; falta o "ok" do dono |
-| Visual igual ao do site antigo, no painel | 🔄 tudo no ar; falta o "ok" do dono |
+| Visual igual ao do site antigo, nas páginas do site | ✅ |
+| Visual igual ao do site antigo, no painel | ✅ |
 | Conferência final no celular e no computador | ✅ |
 
 Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
@@ -26,18 +26,11 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar.
 
 ## Próximos passos
 
-1. Visual, fatia 10 (perfil e notificações; `/salvos` pronto, mas fechado): no ar em 2026-12-24 (d924b76); ajustar pelo retorno do dono ([plano](plano-paridade-lovable.md)) (P)
-2. Visual, fatia 11 (check-in): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
-3. Visual, fatia 13 (institucionais, contas e 404): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
-4. Visual, fatia 14 (painel: estrutura e componentes): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
-5. Visual, fatia 15 (painel: telas): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
+Nenhum: a versão 1 fechou. O próximo passo é o dono escolher o que entra de "Depois da versão 1".
 
 ## Pendências suas
 
-- **Fatia 10 do visual:** no ar desde 2026-12-24; olhar o seu perfil e `/notificacoes` no celular e no computador e dizer "ok" ou o que ajustar.
-- **Fatia 11 do visual:** olhar `/check-in` no celular e no computador e dizer "ok" ou o que ajustar.
-- **Fatia 13 do visual:** olhar `/contato`, `/como-instalar`, `/sobre`, `/login` e um endereço que não existe, e dizer "ok" ou o que ajustar.
-- **Fatias 14 e 15 do visual (painel):** olhar o `/admin` e as telas que você mais usa, no celular e no computador, e dizer "ok" ou o que ajustar.
+- **Escolher o que vem agora** na lista "Depois da versão 1".
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
 
 ## Depois da versão 1
