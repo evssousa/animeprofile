@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: **capas menores no celular**: o servidor cria versões de 320, 640 e 960 px no primeiro pedido (`miniaturas.mjs`, pasta
+  `/media/_mini`, pode ser apagada que se refaz), para as capas do robô e as antigas. Usadas em home, listas, matéria, busca, "Agora" e Salvos.
 - 2026-12-24: **verificação do celular** (42 telas de visitante no ar, 24 com conta e 38 do painel, em 320, 360 e 412 px, mais visitante deitado em 844×390).
   Corrigido: aviso de cookies menor, barras menores com o celular deitado, letra mínima de 11 px, campos sem zoom no iPhone, cortes a 320 px
   em Notícias/Artigos, Instagram, Vídeos e Missões do painel, textos sobrepostos no Quarto, nomes do pódio, tela cheia do Quarto no iPhone,

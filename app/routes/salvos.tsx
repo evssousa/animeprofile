@@ -6,6 +6,7 @@ import { ArrowDownWideNarrow, ArrowUpWideNarrow, Bookmark, BookmarkX, BookOpen, 
 import type { Route } from "./+types/salvos";
 import { BOTAO_MARCA, Vazio } from "~/components/base";
 import { PageHeader } from "~/components/PageHeader";
+import { mini } from "~/lib/images";
 import { timeAgo } from "~/lib/format";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
 import { agruparSalvos, filtrarSalvos, periodoDe, ROTULO_SALVO, type AbaSalvos, type OrdemSalvos, type SalvoNaTela, type TipoSalvo } from "~/lib/salvos";
@@ -185,7 +186,7 @@ function CartaoSalvo({ i, comTipo, aoTirar }: { i: SalvoNaTela; comTipo: boolean
       <Link to={i.url} className="flex h-full gap-3 p-2.5 sm:gap-4 sm:p-3">
         <span className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-sunken sm:h-[6.5rem] sm:w-40">
           {i.imagem ? (
-            <img src={i.imagem} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+            <img src={mini(i.imagem, 640)} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
           ) : (
             <span className="grid size-full place-items-center bg-gradient-to-br from-brand/15 to-transparent">
               <Icone className="size-8 text-ink-soft/60" aria-hidden />

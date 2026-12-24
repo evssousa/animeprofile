@@ -100,6 +100,8 @@ As medidas são maiores que as de fábrica do Tailwind (estão no `@theme` do `a
 - Celular deitado: use `deitado:` para encolher o que é fixo; barras e avisos somados até uns 40% da tela.
 - Tela cheia: o iPhone não oferece; o `Palco` cobre a janela no lugar.
 - Folha de estilo antes dos scripts e ícones num arquivo só (`vite.config.ts`).
+- Capa de matéria: `mini(src, 320 | 640 | 960)` de `app/lib/images.ts` (320 em linha com miniatura, 640 em cartão) e `CapaGrande` na área grande
+  (960 no celular, original no computador). O servidor cria o arquivo no primeiro pedido (`miniaturas.mjs`) e guarda em `/media/_mini`.
 
 **Medido em 2026-12-24** (conferência final, 45 telas em 390 e 1440 px): nada abaixo do piso de 24 px, fora o quadradinho de cor livre do
 Avatar, que tem o rótulo inteiro como área de toque.

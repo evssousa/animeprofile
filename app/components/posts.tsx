@@ -2,6 +2,7 @@
 import { Link } from "react-router";
 import { Selo } from "~/components/base";
 import { formatDate, readingLabel } from "~/lib/format";
+import { mini } from "~/lib/images";
 import type { PostCard as Card } from "~/server/content/posts.server";
 
 /** Rótulo vermelho + título + link "ver mais", como nas seções da página inicial. */
@@ -23,9 +24,9 @@ export function SectionHead({ label, title, more, id }: { label?: string; title:
   );
 }
 
-function Img({ src, className }: { src: string | null; className: string }) {
+function Img({ src, className, largura }: { src: string | null; className: string; largura: 320 | 640 | 960 }) {
   return src ? (
-    <img src={src} alt="" loading="lazy" decoding="async" className={`${className} object-cover`} />
+    <img src={mini(src, largura)} alt="" loading="lazy" decoding="async" className={`${className} object-cover`} />
   ) : (
     <div className={`${className} bg-[linear-gradient(135deg,#2b2b2b,#0d0d0d)]`} aria-hidden />
   );
@@ -43,14 +44,14 @@ export function PostCard({ post, priority = false, hover = true }: { post: Card;
       <div className="overflow-hidden">
         {post.image ? (
           <img
-            src={post.image}
+            src={mini(post.image, 640)}
             alt=""
             loading={priority ? "eager" : "lazy"}
             decoding="async"
             className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <Img src={null} className="aspect-video w-full" />
+          <Img src={null} largura={640} className="aspect-video w-full" />
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -77,7 +78,7 @@ export function PostCard({ post, priority = false, hover = true }: { post: Card;
 export function PostOverlay({ post, className = "", titleClass = "text-[1.6rem]", publi = false }: { post: Card; className?: string; titleClass?: string; /** Destaque pago: selo Publicidade e o nome de quem pagou. */ publi?: boolean }) {
   return (
     <article className={`group relative flex items-end overflow-hidden rounded-3xl border border-line bg-sunken shadow-card ${className}`}>
-      <Img src={post.image} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.03]" />
+      <Img src={post.image} largura={960} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.03]" />
       <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent" aria-hidden />
       <div className="relative flex flex-col gap-2 p-6">
         {publi ? (
@@ -103,7 +104,7 @@ export function PostRow({ post, index, meta }: { post: Card; index?: number; met
   return (
     <article className="group relative flex min-h-[4.5rem] items-center gap-3.5">
       {index !== undefined && <span className="w-7 shrink-0 font-display text-[1.6rem] leading-none font-bold text-brand/70 dark:text-glow/60">{index}</span>}
-      <Img src={post.image} className="aspect-[4/3] w-24 shrink-0 rounded-lg" />
+      <Img src={post.image} largura={320} className="aspect-[4/3] w-24 shrink-0 rounded-lg" />
       <div className="min-w-0">
         {post.patrocinador ? <SeloPublicidade /> : post.category && <span className="text-[11px] font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category.name}</span>}
         <h3 className="mt-0.5 line-clamp-2 text-[0.92rem] leading-snug font-semibold">
@@ -122,7 +123,7 @@ export function PostHorizontal({ post }: { post: Card }) {
   return (
     <article className="group relative flex overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="relative w-28 shrink-0 overflow-hidden sm:w-40 md:w-52">
-        <Img src={post.image} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-105" />
+        <Img src={post.image} largura={640} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-105" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:px-5 sm:py-3.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold tracking-wider text-ink-soft uppercase">

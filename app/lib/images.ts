@@ -1,5 +1,12 @@
 // Regras de imagem que valem no servidor e no navegador.
 
+/**
+ * Endereço da versão menor (WebP) de uma imagem nossa (/media/...); o servidor cria no primeiro pedido (miniaturas.mjs).
+ * 320: linhas com miniatura; 640: cartões; 960: capa grande no celular. Imagem de fora do site volta como veio.
+ */
+export const mini = (src: string, largura: 320 | 640 | 960) =>
+  /^\/media\/[^_?#][^?#]*\.(?:webp|png|jpe?g|avif)$/i.test(src) ? `/media/_mini/${largura}/${src.slice("/media/".length)}.webp` : src;
+
 /** Largura mínima para uma capa ocupar a largura da tela (capa da home, topo da matéria). */
 export const HERO_MIN_WIDTH = 1280;
 

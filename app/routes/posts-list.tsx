@@ -2,6 +2,7 @@
 // O endereço antigo /news redireciona para /noticias (redirects.mjs). As matérias ficam em /noticias/<slug>.
 import { data } from "react-router";
 import type { Route } from "./+types/posts-list";
+import { CapaGrande } from "~/components/CapaGrande";
 import { PageHeader } from "~/components/PageHeader";
 import { Link } from "react-router";
 import { ChevronDown, Clock, Sparkles } from "lucide-react";
@@ -88,7 +89,7 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
         <div className="flex min-w-0 flex-col gap-8">
           {first && lead && (
             <article className="group relative h-[360px] overflow-hidden rounded-3xl border border-line shadow-card sm:h-[460px]">
-              {lead.image && <img src={lead.image} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isCardImage(lead) ? "" : "scale-110 blur-2xl"}`} />}
+              {lead.image && <CapaGrande src={lead.image} borrada={!isCardImage(lead)} className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isCardImage(lead) ? "" : "scale-110 blur-2xl"}`} />}
               <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent" aria-hidden />
               <div className="absolute inset-x-0 bottom-0 flex max-w-2xl flex-col items-start gap-3 p-5 sm:p-8">
                 {lead.patrocinador ? (

@@ -4,6 +4,7 @@ import express from "express";
 import { createRequestHandler } from "@react-router/express";
 import { dbConfigFromEnv, migrate } from "./db/migrate.mjs";
 import { painelMidiaKest } from "./painel-midiakest.mjs";
+import { miniaturas } from "./miniaturas.mjs";
 import { mediaDir } from "./server-paths.mjs";
 import { redirectInfo } from "./redirects.mjs";
 
@@ -72,6 +73,8 @@ async function main() {
   app.use("/media/_pedidos", (_req, res) => res.status(404).end());
   // Arquivos enviados (fora da pasta do app, sobrevivem aos deploys). Nome nunca é reaproveitado.
   app.use("/media", express.static(mediaDir(), { immutable: true, maxAge: "1y", index: false }));
+  // Versão menor que ainda não existe: cria, guarda e entrega (da próxima vez sai pela linha de cima).
+  app.use("/media/_mini", miniaturas(mediaDir()));
 
   // Quem traz o cookie do admin nunca recebe nem gera cópia em cache: o portão dos sistemas (docs/plano-sistemas-interruptores.md)
   // lê a sessão só nesses pedidos. Fica depois dos estáticos (/assets, /fonts, /media) e antes do cache público abaixo.

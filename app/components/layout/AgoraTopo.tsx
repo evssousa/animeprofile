@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { timeAgo } from "~/lib/format";
+import { mini } from "~/lib/images";
 import { aguardarAgora, useAgora } from "~/lib/use-agora";
 
 const KEY_VISTO = "ap-agora-visto";
@@ -125,7 +126,7 @@ export function AgoraTopo() {
                     <p className={`${rotulo} text-brand dark:text-glow`}>Última hora</p>
                     {estado.dados.noticias.map((n) => (
                       <Link key={n.url} to={n.url} className={linha}>
-                        {n.imagem ? <img src={n.imagem} alt="" width={72} height={48} loading="lazy" className="h-12 w-[72px] shrink-0 rounded-md object-cover" /> : <span className="h-12 w-[72px] shrink-0 rounded-md bg-sunken" />}
+                        {n.imagem ? <img src={mini(n.imagem, 320)} alt="" width={72} height={48} loading="lazy" className="h-12 w-[72px] shrink-0 rounded-md object-cover" /> : <span className="h-12 w-[72px] shrink-0 rounded-md bg-sunken" />}
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-2 text-[0.88rem] leading-snug font-semibold">{n.titulo}</span>
                           {n.publicadoEm && <span className="block text-[0.75rem] text-ink-soft">{timeAgo(n.publicadoEm)}</span>}

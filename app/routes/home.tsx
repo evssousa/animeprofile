@@ -13,11 +13,12 @@ import { SEASON_PT, brDay } from "~/lib/anime";
 import { readingLabel } from "~/lib/format";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
-import { isCardImage, isWideImage } from "~/lib/images";
+import { isCardImage, isWideImage, mini } from "~/lib/images";
 import type { SistemaId } from "~/lib/sistemas";
 import { ytThumb } from "~/components/otaku-tv";
 import { QuizCard } from "~/components/quiz";
 import { BlogTile } from "~/components/blog";
+import { CapaGrande } from "~/components/CapaGrande";
 import { MobileRow, MobileRowItem } from "~/components/MobileRow";
 import { airingBetween, seasonAnimes } from "~/server/anime/anime.server";
 import { latestTvVideos } from "~/server/tv/tv.server";
@@ -299,7 +300,7 @@ function HeroGrid({ posts }: { posts: Card[] }) {
     {pago && <h1 className="sr-only">{SITE.homeTitle}</h1>}
     <section aria-label="Destaques" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
       <article className="group relative h-[360px] overflow-hidden rounded-3xl border border-line shadow-card sm:h-[460px] lg:col-span-2">
-        <img src={grande.image!} alt="" fetchPriority="high" decoding="async" className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isCardImage(grande) ? "" : "scale-110 blur-2xl"}`} />
+        <CapaGrande src={grande.image!} borrada={!isCardImage(grande)} className={`absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${isCardImage(grande) ? "" : "scale-110 blur-2xl"}`} />
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-transparent" aria-hidden />
         {pago && (
           <span className="absolute top-4 left-4 sm:top-6 sm:left-6">
@@ -324,7 +325,7 @@ function HeroGrid({ posts }: { posts: Card[] }) {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
           {lado.map((p) => (
             <article key={p.id} className="group relative flex min-h-[160px] items-end overflow-hidden rounded-3xl border border-line shadow-card sm:min-h-[220px]">
-              <img src={p.image!} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+              <img src={mini(p.image!, 640)} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
               <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/60 to-transparent" aria-hidden />
               <div className="relative flex flex-col items-start gap-2 p-4 sm:p-5">
                 {p.category && <Selo>{p.category.name}</Selo>}

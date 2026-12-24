@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Form, Link, useLocation, useNavigate } from "react-router";
 import { Clock, Puzzle, Search, Tv, X } from "lucide-react";
 import { guardarBusca, lerBuscas, limparBuscas, removerBusca } from "~/lib/buscas-recentes";
+import { mini } from "~/lib/images";
 import { timeAgo } from "~/lib/format";
 import type { Sugestoes } from "~/server/topo.server";
 
@@ -113,7 +114,7 @@ function montar(estado: Estado, q: string, recentes: string[], emAlta: Sugestoes
         termo,
         node: (
           <>
-            {p.imagem ? <img src={p.imagem} alt="" width={64} height={40} loading="lazy" className="h-10 w-16 shrink-0 rounded-md object-cover" /> : <span className="h-10 w-16 shrink-0 rounded-md bg-sunken" />}
+            {p.imagem ? <img src={mini(p.imagem, 320)} alt="" width={64} height={40} loading="lazy" className="h-10 w-16 shrink-0 rounded-md object-cover" /> : <span className="h-10 w-16 shrink-0 rounded-md bg-sunken" />}
             <span className="min-w-0 flex-1">
               <span className="line-clamp-2 text-[0.9rem] leading-snug font-semibold">{p.titulo}</span>
               <span className="block text-[0.78rem] text-ink-soft">

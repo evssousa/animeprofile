@@ -1,6 +1,7 @@
 // Barras laterais (docs/plano-sidebars.md): cartões brancos com borda fina, título curto, listas de matérias.
 // Tudo renderizado no servidor, com dados prontos do loader. Bloco sem itens nem chega aqui (loadSidebar tira).
 import { AdSlot } from "~/components/ads/AdSlot";
+import { mini } from "~/lib/images";
 import { Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BookOpen, Newspaper } from "lucide-react";
@@ -114,7 +115,7 @@ function BlogItem({ post, index, meta }: { post: BlogCardData; index?: number; m
     <li className="group relative flex min-h-[4.5rem] items-center gap-3">
       {index !== undefined && <span className="w-6 shrink-0 text-[1.4rem] leading-none font-display font-bold text-brand/70 dark:text-glow/60">{index}</span>}
       {post.coverUrl ? (
-        <img src={post.coverUrl} alt="" loading="lazy" className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover" />
+        <img src={mini(post.coverUrl, 320)} alt="" loading="lazy" className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover" />
       ) : (
         <span className="aspect-[4/3] w-20 shrink-0 rounded-lg bg-[linear-gradient(135deg,#2b2b2b,#0d0d0d)]" aria-hidden />
       )}
