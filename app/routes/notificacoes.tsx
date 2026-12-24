@@ -1,9 +1,10 @@
 // Notificações (/notificacoes): todos os avisos da conta, agrupados por dia, com "Carregar mais" e "Marcar todas como lidas".
 import { BotoesConta } from "~/components/conta/BotoesConta";
 import { useState } from "react";
-import { Link, useRevalidator } from "react-router";
-import { Smartphone } from "lucide-react";
+import { useRevalidator } from "react-router";
+import { BellOff, CheckCheck, Smartphone } from "lucide-react";
 import type { Route } from "./+types/notificacoes";
+import { Abas, BOTAO_MARCA, BOTAO_SECUNDARIO, CARTAO, Vazio } from "~/components/base";
 import { PageHeader } from "~/components/PageHeader";
 import { LinhaAviso, marcarNoServidor } from "~/components/notificacoes/avisos";
 import { recarregarViewer, useSistemas } from "~/components/layout/UserMenu";
@@ -35,12 +36,12 @@ export default function Notificacoes({ loaderData }: Route.ComponentProps) {
   if (!loaderData.sessao) {
     return (
       <div>
-        <PageHeader label="Sua conta" title="Notificações" />
+        <PageHeader label="Sua conta" title="Suas" destaque="notificações" intro="Recompensas, comentários e novidades da sua conta." />
         <div className={`${PAGINA_SEM_TOPO} text-center`}>
           <p className="font-bold">Entre para ver suas notificações</p>
           {loginAberto && (
             <div className="mt-4 flex justify-center">
-              <BotoesConta redirect="/notificacoes" className="inline-flex h-12 items-center rounded-full bg-brand px-8 font-bold text-brand-ink" />
+              <BotoesConta redirect="/notificacoes" className={BOTAO_MARCA} />
             </div>
           )}
         </div>
@@ -73,34 +74,28 @@ export default function Notificacoes({ loaderData }: Route.ComponentProps) {
     }
   }
   const grupos = ["Hoje", "Ontem", "Esta semana", "Antes"].map((g) => ({ g, itens: avisos.filter((a) => grupoDe(a.quando) === g) })).filter((x) => x.itens.length > 0);
-  const aba = "inline-flex h-10 items-center rounded-full px-4 text-[0.9rem] font-semibold";
 
   return (
     <div>
-      <PageHeader label="Sua conta" title="Notificações" />
+      <PageHeader label="Sua conta" title="Suas" destaque="notificações" intro="Recompensas, comentários e novidades da sua conta." />
       <div className={PAGINA_SEM_TOPO}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Filtro" className="flex gap-2">
-            <Link to="/notificacoes" className={`${aba} ${!naoLidas ? "bg-brand-soft text-brand dark:text-glow" : "hover:bg-sunken"}`} aria-current={!naoLidas ? "page" : undefined}>
-              Todas
-            </Link>
-            <Link to="/notificacoes?aba=nao-lidas" className={`${aba} ${naoLidas ? "bg-brand-soft text-brand dark:text-glow" : "hover:bg-sunken"}`} aria-current={naoLidas ? "page" : undefined}>
-              Não lidas ({total})
-            </Link>
-          </nav>
+          <Abas rotulo="Filtro" ativo={naoLidas ? "/notificacoes?aba=nao-lidas" : "/notificacoes"} itens={[{ to: "/notificacoes", rotulo: "Todas" }, { to: "/notificacoes?aba=nao-lidas", rotulo: `Não lidas (${total})` }]} />
           {total > 0 && (
-            <button type="button" onClick={todas} className="text-[0.9rem] font-semibold text-link hover:underline">
-              Marcar todas como lidas
+            <button type="button" onClick={todas} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline dark:text-glow">
+              <CheckCheck className="size-4" aria-hidden /> Marcar todas como lidas
             </button>
           )}
         </div>
         {grupos.length === 0 ? (
-          <p className="mt-10 text-center text-ink-soft">{naoLidas ? "Nada novo por aqui." : "Nenhuma notificação ainda."}</p>
+          <div className="mt-6">
+            <Vazio icone={BellOff}>{naoLidas ? "Nada novo por aqui." : "Nenhuma notificação ainda."}</Vazio>
+          </div>
         ) : (
           grupos.map(({ g, itens }) => (
             <section key={g} className="mt-6" aria-label={g}>
-              <h2 className="text-[0.75rem] font-bold tracking-[0.12em] text-ink-soft uppercase">{g}</h2>
-              <ul className="mt-2 divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-surface">
+              <h2 className="font-sans text-[0.72rem] font-bold tracking-[0.12em] text-ink-soft uppercase">{g}</h2>
+              <ul className={`mt-2 divide-y divide-line overflow-hidden ${CARTAO}`}>
                 {itens.map((a) => (
                   <li key={a.id}>
                     <LinhaAviso a={a} onAbrir={abrir} lg />
@@ -111,11 +106,11 @@ export default function Notificacoes({ loaderData }: Route.ComponentProps) {
           ))
         )}
         {mais && (
-          <button type="button" onClick={carregarMais} className="mt-6 h-11 w-full rounded-full border border-line font-semibold hover:bg-sunken">
+          <button type="button" onClick={carregarMais} className={`mt-6 w-full ${BOTAO_SECUNDARIO}`}>
             Carregar mais
           </button>
         )}
-        <div className="mt-8 flex items-center gap-3 rounded-[14px] border border-line bg-surface p-4 text-[0.9rem] text-ink-soft">
+        <div className={`mt-8 flex items-center gap-3 p-4 text-[0.9rem] text-ink-soft ${CARTAO}`}>
           <Smartphone className="size-5 shrink-0" aria-hidden /> Avisos no celular voltam em breve.
         </div>
       </div>

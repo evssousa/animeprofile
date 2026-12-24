@@ -13,7 +13,7 @@ const dataCurta = (s: string | null) => (s ? new Intl.DateTimeFormat("pt-BR", { 
 export function Cartao({ id, titulo, icone: Icone, verTudo, extra, children }: { id?: string; titulo: string; icone?: LucideIcon; verTudo?: () => void; extra?: ReactNode; children: ReactNode }) {
   const tid = `${id ?? titulo.replace(/\s+/g, "-")}-t`;
   return (
-    <section id={id} aria-labelledby={tid} className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+    <section id={id} aria-labelledby={tid} className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h3 id={tid} className="inline-flex items-center gap-2 text-[1.1rem] font-bold">
           {Icone && <Icone className="size-5 text-brand dark:text-glow" aria-hidden />} {titulo}
@@ -37,7 +37,7 @@ export function Colecao({ figurinhas, dono = false, resumo = false, verTudo }: {
       {figurinhas.total === 0 ? (
         <>
           <p className="flex items-center gap-2 text-ink-soft"><Album className="size-7 text-ink-soft/60" aria-hidden /> Ainda sem figurinhas por aqui.</p>
-          {dono && <Link to="/figurinhas" className="mt-3 inline-flex h-11 items-center rounded-full bg-brand px-5 text-[0.9rem] font-bold text-brand-ink">Abrir meu primeiro pacote</Link>}
+          {dono && <Link to="/figurinhas" className="mt-3 inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 text-[0.9rem] font-bold shadow-glow">Abrir meu primeiro pacote</Link>}
         </>
       ) : (
         <ul className={resumo ? "space-y-1" : "grid gap-3 sm:grid-cols-2"}>
@@ -56,7 +56,7 @@ export function Colecao({ figurinhas, dono = false, resumo = false, verTudo }: {
                       </span>
                     </span>
                     <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-sunken">
-                      <span className={`block h-full rounded-full ${completo ? "bg-ok" : "bg-brand"}`} style={{ width: `${a.total ? Math.min(100, Math.round((a.tem / a.total) * 100)) : 0}%` }} />
+                      <span className={`block h-full rounded-full ${completo ? "bg-ok" : "bg-gradient-brand"}`} style={{ width: `${a.total ? Math.min(100, Math.round((a.tem / a.total) * 100)) : 0}%` }} />
                     </span>
                   </span>
                 </Link>
@@ -189,7 +189,7 @@ export function AlbunsResumo({ figurinhas, vitrine, dono, verTudo }: { figurinha
       {figurinhas.total === 0 ? (
         <>
           <p className="text-ink-soft">Ainda sem figurinhas por aqui.</p>
-          {dono && <Link to="/figurinhas" className="mt-3 inline-flex h-11 items-center rounded-full bg-brand px-5 text-[0.9rem] font-bold text-brand-ink">Abrir meu primeiro pacote</Link>}
+          {dono && <Link to="/figurinhas" className="mt-3 inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 text-[0.9rem] font-bold shadow-glow">Abrir meu primeiro pacote</Link>}
         </>
       ) : (
         <>
@@ -198,7 +198,7 @@ export function AlbunsResumo({ figurinhas, vitrine, dono, verTudo }: { figurinha
             <span className="font-bold text-brand tabular-nums dark:text-glow">{pct}%</span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label="Álbum completo" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-            <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-gradient-brand" style={{ width: `${pct}%` }} />
           </div>
           {vitrine.length > 0 && (
             <>

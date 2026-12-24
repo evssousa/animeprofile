@@ -129,7 +129,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
         barraXp={dono ? <BarraXp username={p.username} /> : null}
         sobreCapa={
           dono && !p.capa ? (
-            <Link to="/configuracoes" className="absolute right-3 bottom-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-[0.8rem] font-bold text-white backdrop-blur hover:bg-black/70">
+            <Link to="/configuracoes" className="absolute top-3 right-3 inline-flex h-9 lg:top-auto lg:bottom-3 items-center gap-1.5 rounded-full bg-black/55 px-3 text-[0.8rem] font-bold text-white backdrop-blur hover:bg-black/70">
               <ImagePlus className="size-4" aria-hidden /> Adicionar capa
             </Link>
           ) : null

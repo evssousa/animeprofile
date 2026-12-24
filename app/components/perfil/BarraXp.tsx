@@ -13,7 +13,7 @@ export function BarraXp({ username }: { username: string }) {
   return (
     <div className="mt-4 max-w-md">
       <div className="flex items-baseline justify-between gap-3 text-[0.85rem]">
-        <span className="inline-flex items-center gap-1.5 font-extrabold">
+        <span className="inline-flex items-center gap-1.5 font-display font-bold">
           <Sparkles className="size-4 text-brand dark:text-glow" aria-hidden /> Nível {nivel}
         </span>
         <span className="text-ink-soft tabular-nums">
@@ -28,7 +28,7 @@ export function BarraXp({ username }: { username: string }) {
         aria-valuemax={xpProximo}
         aria-valuenow={xp}
       >
-        <div className="h-full rounded-full bg-gradient-to-r from-brand to-[#f2a14e] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(pct, xp > 0 ? 4 : 0)}%` }} />
+        <div className="h-full rounded-full bg-gradient-brand transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(pct, xp > 0 ? 4 : 0)}%` }} />
       </div>
       <p className="mt-1 text-[0.75rem] text-ink-soft">{fmt.format(Math.max(0, xpProximo - xp))} XP para o nível {nivel + 1}</p>
     </div>

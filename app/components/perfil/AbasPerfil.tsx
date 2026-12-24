@@ -29,7 +29,7 @@ export function AbasPerfil<T extends string>({ abas, ativa, onMudar, rotulo = "S
             className={`relative inline-flex h-12 items-center gap-2 px-4 text-[0.9rem] font-medium whitespace-nowrap ${on ? "text-ink" : "text-ink-soft hover:text-ink"}`}
           >
             <a.icone className="size-4" aria-hidden /> {a.rotulo}
-            {on && <span aria-hidden className="absolute inset-x-3 -bottom-px h-[3px] rounded-full bg-brand" />}
+            {on && <span aria-hidden className="absolute inset-x-3 -bottom-px h-[3px] rounded-full bg-gradient-brand" />}
           </button>
         );
       })}

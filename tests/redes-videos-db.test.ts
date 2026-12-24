@@ -52,7 +52,7 @@ beforeAll(async () => {
   media = await mkdtemp(join(tmpdir(), "redes-"));
   Object.assign(process.env, { DB_NAME: server.dbName, DB_USER: server.username, MEDIA_DIR: media });
   await mkdir(join(media, "robo"), { recursive: true });
-  await sharp({ create: { width: 1200, height: 675, channels: 3, background: "#356" } }).webp().toFile(join(media, "robo/capa.webp"));
+  await sharp({ create: { width: 1600, height: 900, channels: 3, background: "#356" } }).webp().toFile(join(media, "robo/capa.webp"));
   await exec("INSERT INTO anime_catalog (anilist_id, title, title_english, trailer_youtube, popularity) VALUES (1, 'Sousou no Frieren', 'Frieren', 'abcdefghijk', 9), (2, 'Dandadan', NULL, 'lmnopqrstuv', 5), (3, 'Sem Trailer', NULL, NULL, 1)");
 });
 

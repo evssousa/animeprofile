@@ -91,7 +91,8 @@ describe("leitura", () => {
     expect(w!.discountPct).toBeGreaterThanOrEqual(10);
     expect((await weeklyFeaturedAlbum(new Date("2026-11-15T12:00:00Z")))!.discountPct).toBe(w!.discountPct);
     const teaser = await collectionTeaser(new Date("2026-11-15T12:00:00Z"));
-    expect(teaser).toMatchObject({ albums: 3, stickers: 4, legendary: "/media/figurinhas/n2-w400.webp" });
+    expect(teaser).toMatchObject({ albums: 3, stickers: 4 });
+    expect(teaser.vitrine).toContainEqual(expect.objectContaining({ rarity: "lendario", image: "/media/figurinhas/n2-w400.webp" }));
   });
   it("sitemap sem o álbum vazio", async () => {
     const xml = await sitemapFigurinhas();

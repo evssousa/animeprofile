@@ -28,7 +28,7 @@ export function haQuanto(iso: string, agora = Date.now()) {
 export function LinhaAviso({ a, onAbrir, lg = false }: { a: Aviso; onAbrir: (a: Aviso) => void; lg?: boolean }) {
   const corpo = (
     <>
-      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-sunken text-ink-soft">
+      <span className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-full ${a.lida ? "bg-sunken text-ink-soft" : "bg-gradient-brand"}`}>
         <IconeAviso tipo={a.tipo} />
       </span>
       <span className="min-w-0 flex-1">

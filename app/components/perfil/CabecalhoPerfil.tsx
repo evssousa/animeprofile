@@ -23,9 +23,9 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
     ...(blog ? [{ rotulo: "posts", valor: totalPosts, href: totalPosts > 0 ? `/blog/u/${p.username}` : undefined }] : []),
   ];
   // O selo de nível fica preso à foto (dentro do AvatarMoldura quando há moldura), senão a folga da moldura o empurrava para baixo.
-  const selo = <span className="absolute -right-1 -bottom-1 z-20 rounded-full bg-brand px-2.5 py-1 text-[0.75rem] font-bold text-brand-ink shadow-md ring-2 ring-surface">Nv. {p.nivel}</span>;
+  const selo = <span className="absolute -right-1 -bottom-1 z-20 rounded-full bg-gradient-brand px-2.5 py-1 text-[0.75rem] font-bold shadow-md ring-2 ring-surface">Nv. {p.nivel}</span>;
   return (
-    <header className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+    <header className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
       <div className={`relative h-40 overflow-hidden sm:h-48 ${p.capa ? "bg-sunken" : "bg-night bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklab,var(--brand)_35%,transparent),transparent)]"}`}>
         {p.capa && <img src={p.capa} alt="" className="size-full object-cover" />}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/30 to-transparent" aria-hidden />
@@ -43,7 +43,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
               </span>
             </>
           ) : (
-          <div className="size-[104px] overflow-hidden rounded-full bg-brand shadow-lg ring-4 ring-surface sm:size-32">
+          <div className="size-[104px] overflow-hidden rounded-full bg-gradient-brand shadow-lg ring-4 ring-surface sm:size-32">
             {p.avatar ? <img src={p.avatar} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-[2.6rem] font-extrabold text-brand-ink">{p.nome[0]?.toUpperCase()}</span>}
           </div>
           )}
@@ -52,7 +52,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
         <div className="contents lg:block lg:min-w-0 lg:flex-1">
           <div className="min-w-0 max-w-full lg:pt-5">
           <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start lg:drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
-            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">
+            <h1 className="text-[1.75rem] leading-tight font-bold [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">
               {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={22} /> : p.nome}
             </h1>
             {visual?.titulo && (
@@ -102,7 +102,7 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
             {numeros.map((n) => {
               const c = (
                 <>
-                  <dd className="inline font-bold tabular-nums">{fmt.format(n.valor)}</dd> <dt className="inline text-ink-soft">{n.rotulo}</dt>
+                  <dd className="inline font-display font-bold tabular-nums">{fmt.format(n.valor)}</dd> <dt className="inline text-ink-soft">{n.rotulo}</dt>
                 </>
               );
               return (
