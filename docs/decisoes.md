@@ -2,6 +2,10 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-24 — Metas da versão 1; Salvos, Quiz e Blog continuam fechados
+O dono aprovou as metas da versão 1 do [README.md](README.md) e decidiu não abrir Salvos, Quiz e Blog agora. O visual do Blog (fatia 12) fica
+para quando ele abrir. **Por quê:** terminar a parte principal antes de abrir mais coisas.
+
 ## 2026-12-19 — Instagram e vídeos copiados do respawnou
 Pedido do dono: postar notícias e artigos no Instagram como o respawnou e criar vídeos verticais e horizontais para o YouTube. Guia em
 [redes-e-videos.md](redes-e-videos.md).

@@ -5,7 +5,7 @@ Site principal, com contas. **Leia só este arquivo ao começar:** ele diz o que
 
 ## Status
 
-**Versão 1: 5 de 9 metas prontas.** Previsão: 10/01/2027.
+**Versão 1: 5 de 8 metas prontas.** Previsão: 10/01/2027.
 
 | Meta da versão 1 | Status |
 |---|---|
@@ -16,39 +16,36 @@ Site principal, com contas. **Leia só este arquivo ao começar:** ele diz o que
 | Anuncie com pagamento, Instagram e vídeos | ✅ |
 | Visual igual ao do site antigo, nas páginas do site | 🔄 falta fechar perfil, check-in e institucionais |
 | Visual igual ao do site antigo, no painel | ⏳ |
-| Salvos, Quiz e Blog: abrir ou deixar para depois | ❓ decisão do dono |
 | Conferência final no celular e no computador | ⏳ |
 
-Legenda: ✅ feito · 🔄 em andamento · ⏳ falta · ❓ decisão do dono
+Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 **Abertos para todos (conferido em 2026-12-24):** Figurinhas, Quarto Otaku, Missões, Ranking, Seguir e amigos, Check-in, Meu Perfil,
 Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar.
-**Fechados:** Salvos, Quiz, Blog, Feed, Mensagens, Premium, Indicações.
+**Fechados:** Salvos, Quiz, Blog, Feed, Mensagens, Premium, Indicações. Salvos, Quiz e Blog não abrem agora (decisão do dono, 2026-12-24).
 
 ## Próximos passos
 
-1. Visual, fatia 10 (perfil, salvos, notificações): publicar e ajustar pelo retorno do dono ([plano](plano-paridade-lovable.md)) (P)
+1. Visual, fatia 10 (perfil e notificações; `/salvos` fica pronto, mas fechado): publicar e ajustar pelo retorno do dono ([plano](plano-paridade-lovable.md)) (P)
 2. Visual, fatia 11 (check-in): conferir a tela atual contra a do site antigo (P)
 3. Visual, fatia 13 (institucionais, contas e 404) (M)
 4. Visual, fatia 14 (painel: estrutura e componentes) (M)
 5. Visual, fatia 15 (painel: telas) (G)
-6. Abrir Salvos, Quiz e Blog conforme a decisão do dono; o visual do Blog (fatia 12) só se ele voltar agora (M)
-7. Visual, fatia 16: atualizar o [design.md](design.md), com alturas e alvos de toque no celular (P)
-8. Conferência final: páginas principais em 390 e 1440 px, claro e escuro (P)
+6. Visual, fatia 16: atualizar o [design.md](design.md), com alturas e alvos de toque no celular (P)
+7. Conferência final: páginas principais em 390 e 1440 px, claro e escuro (P)
 
 ## Pendências suas
 
-- **Fatia 10 do visual:** quando estiver no ar, olhar o seu perfil, `/salvos` e `/notificacoes` no celular e no computador e dizer "ok" ou o que ajustar.
-- **Salvos, Quiz e Blog:** dizer quais abrem agora. Sugestão: Salvos e Quiz agora, Blog depois da versão 1.
+- **Fatia 10 do visual:** quando estiver no ar, olhar o seu perfil e `/notificacoes` no celular e no computador e dizer "ok" ou o que ajustar.
 - **Textos legais:** dizer se Termos, Privacidade e Sobre deixam de citar Rubis enquanto o Premium está desligado. Sugestão: sim.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
-- **Imagens quebradas no blog:** só se o Blog voltar. São 3, em posts da comunidade.
 
 ## Depois da versão 1
 
-Congelado: só entra em Próximos passos quando as 9 metas estiverem prontas, ou se o dono trocar por algo da lista acima.
+Congelado: só entra em Próximos passos quando as 8 metas estiverem prontas, ou se o dono trocar por algo da lista acima.
 
-- Sistemas fechados: Feed, Mensagens, Premium com Rubis, Indicações.
+- Abrir Salvos, Quiz e Blog. Antes do Blog: visual dele (fatia 12) e as 3 imagens quebradas em posts da comunidade.
+- Outros sistemas fechados: Feed, Mensagens, Premium com Rubis, Indicações.
 - Loja de personalização: capas, efeito do nome, aura, fundo e outros ([plano](plano-loja-personalizacao.md), a partir da fatia 10).
 - Entrar com Google e Turnstile no cadastro.
 - Quarto Otaku: mural de recados e roupas do boneco na loja.
