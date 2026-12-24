@@ -149,6 +149,17 @@ export function imageSizeFromBytes(buf: Uint8Array): { w: number; h: number } | 
   return null;
 }
 
+/** Endereço da imagem original quando a URL é uma miniatura do WordPress (`foto-1024x576.png` → `foto.png`); senão, null. */
+export function wordpressOriginalUrl(url: string): string | null {
+  const m = /^([^?#]+)-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp|avif))([?#].*)?$/i.exec(url);
+  return m ? m[1] + m[2] : null;
+}
+
+/** A original só substitui a miniatura se for maior e tiver a mesma proporção (senão pode ser outra imagem ou outro recorte). */
+export function isLargerSameImage(thumb: { w: number; h: number }, original: { w: number; h: number }): boolean {
+  return original.w > thumb.w && Math.abs(original.w / original.h / (thumb.w / thumb.h) - 1) < 0.02;
+}
+
 /** Capa: a primeira com ≥ 1200 px de largura; senão a primeira que passou. */
 export function pickCover<T extends { w: number }>(probed: T[]): T | undefined {
   return probed.find((p) => p.w >= COVER_MIN_W) ?? probed[0];

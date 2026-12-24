@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { saveRobotMedia } from "../content/media-import.server";
-import { COVER_MIN_W, MIN_IMG_H, MIN_IMG_W, extractMedia, imageSizeFromBytes, pickCover } from "./media";
+import { COVER_MIN_W, MIN_IMG_H, MIN_IMG_W, extractMedia, imageSizeFromBytes, isLargerSameImage, pickCover, wordpressOriginalUrl } from "./media";
 import { botFetch, readLimited } from "./net.server";
 
 const MAIN_WIDTH = 1280;
@@ -54,14 +54,23 @@ export async function collectAndValidateMedia(opts: {
   if (opts.ogImage) urls.add(opts.ogImage);
   for (const img of media.images) urls.add(img);
 
+  // A imagem de destaque (RSS e og:image) às vezes vem como miniatura do WordPress: usa a original, se existir.
+  const destaque = new Set([opts.candidateImageUrl, opts.ogImage]);
+  const trocadas = new Map<string, string>();
   const probed: { url: string; w: number; h: number }[] = [];
   for (const url of urls) {
     const d = await probeImageSize(url);
-    if (d && d.w >= MIN_IMG_W && d.h >= MIN_IMG_H) probed.push({ url, ...d });
+    if (!d || d.w < MIN_IMG_W || d.h < MIN_IMG_H) continue;
+    const original = destaque.has(url) ? wordpressOriginalUrl(url) : null;
+    const o = original ? await probeImageSize(original) : null;
+    if (original && o && isLargerSameImage(d, o)) {
+      trocadas.set(url, original);
+      if (!probed.some((p) => p.url === original)) probed.push({ url: original, ...o });
+    } else if (!probed.some((p) => p.url === url)) probed.push({ url, ...d });
   }
   const cover = pickCover(probed);
   if (!cover) return { ok: false, reason: "sem imagem utilizável na fonte" };
-  const body = new Set(media.images);
+  const body = new Set(media.images.map((u) => trocadas.get(u) ?? u));
   let bodyImages = probed.filter((p) => body.has(p.url)).slice(0, opts.bodyImageLimit).map((p) => p.url);
   if (!bodyImages.length) bodyImages = [cover.url];
   return { ok: true, cover: cover.url, coverW: cover.w, coverH: cover.h, bodyImages, trailer: media.trailer, videos: media.videos };

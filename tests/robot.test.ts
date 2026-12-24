@@ -15,7 +15,7 @@ import { GeminiError, generateWithGemini } from "~/server/robot/gemini.server";
 import { ModelChain } from "~/server/robot/model-chain";
 import { isPrivateIp, isSafeUrlShape } from "~/server/robot/net.server";
 import { parseFeed } from "~/server/robot/rss.server";
-import { extractMedia, imageSizeFromBytes, pickCover, stripJunkBlocks } from "~/server/robot/media";
+import { extractMedia, imageSizeFromBytes, isLargerSameImage, pickCover, stripJunkBlocks, wordpressOriginalUrl } from "~/server/robot/media";
 import { isConfidentMatch, guessAnimeQuery } from "~/server/robot/anilist-context.server";
 
 const words = (n: number, seed = 0) => Array.from({ length: n }, (_, i) => `termo${seed}n${i}`).join(" ");
@@ -190,6 +190,16 @@ describe("mídia", () => {
     expect(imageSizeFromBytes(png)).toEqual({ w: 640, h: 480 });
     expect(pickCover([{ w: 800 }, { w: 1600 }, { w: 1300 }])).toEqual({ w: 1600 });
     expect(pickCover([{ w: 800 }])).toEqual({ w: 800 });
+  });
+
+  it("acha a original de uma miniatura do WordPress e só aceita a mesma imagem maior", () => {
+    expect(wordpressOriginalUrl("https://static.x.me/2026/12/abc-1024x576.png")).toBe("https://static.x.me/2026/12/abc.png");
+    expect(wordpressOriginalUrl("https://x.me/abc-1024x576.jpg?w=1024")).toBe("https://x.me/abc.jpg");
+    expect(wordpressOriginalUrl("https://x.me/abc.webp")).toBeNull();
+    expect(wordpressOriginalUrl("https://x.me/abc-555x555-1.webp")).toBeNull();
+    expect(isLargerSameImage({ w: 1024, h: 536 }, { w: 1920, h: 1005 })).toBe(true);
+    expect(isLargerSameImage({ w: 1024, h: 576 }, { w: 1024, h: 576 })).toBe(false);
+    expect(isLargerSameImage({ w: 600, h: 600 }, { w: 1920, h: 1080 })).toBe(false);
   });
   it("AniList: aceita só nome que bate", () => {
     const t = (romaji: string) => ({ title: { romaji, english: null, native: null, userPreferred: null } });
