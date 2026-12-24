@@ -40,7 +40,7 @@ Congelado: só entra em Próximos passos quando as 8 metas estiverem prontas, ou
 - Abrir Salvos, Quiz e Blog (e recolocá-los em Sobre, mídia kit, home, manifesto e llms.txt). Antes do Blog: visual dele (fatia 12) e as 3 imagens quebradas em posts da comunidade.
 - Outros sistemas fechados: Feed, Mensagens, Premium com Rubis, Indicações.
 - Loja de personalização: capas, efeito do nome, aura, fundo e outros ([plano](plano-loja-personalizacao.md), a partir da fatia 10).
-- Entrar com Google e Turnstile no cadastro.
+- Turnstile no cadastro (barra robôs). Entrar com Google: não vamos fazer (decisão do dono, 2026-12-24).
 - Quarto Otaku: mural de recados e roupas do boneco na loja.
 - Ranking com setas de subiu e desceu e prêmio semanal. Meta semanal no check-in.
 - Avisos no celular (push). Imagem do personagem na página do anime.

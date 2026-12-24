@@ -2,6 +2,10 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-24: sem entrar com Google
+
+O dono decidiu não fazer o login com Google. Quem usava no site antigo cria senha em "Esqueceu sua senha?".
+
 ## 2026-12-24: menu do visitante mostra Coleção e Recompensas
 
 Troca a decisão de 2026-11-17 (só logados viam). Motivo: o cadastro abriu e essas páginas já funcionam para visitante, com convite para criar
