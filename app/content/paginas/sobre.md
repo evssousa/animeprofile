@@ -22,7 +22,7 @@ Oferecemos **blog aberto**, **feed**, **quizzes**, **rankings**, **missões** e 
 
 ### Tecnologia e gamificação
 
-Combinamos jornalismo com um sistema de gamificação exclusivo — **Rubi**, **figurinhas colecionáveis**, **missões diárias** — para transformar a leitura em experiência.
+Combinamos jornalismo com um sistema de gamificação exclusivo — **AP Coins**, **figurinhas colecionáveis**, **missões diárias** — para transformar a leitura em experiência.
 
 ### Transparência editorial
 
@@ -30,7 +30,7 @@ Publicamos nossos padrões, marcamos claramente conteúdos com **auxílio de IA*
 
 ## Como nos financiamos
 
-O acesso ao conteúdo é **gratuito**. Nos mantemos com assinaturas do plano [Otaku Premium (Rubi)](/rubi) e eventuais parcerias — sempre *claramente marcadas* quando ocorrerem. Para anunciar, veja [Anuncie](/anuncie).
+O acesso ao conteúdo é **gratuito**. Nos mantemos com anúncios e parcerias — as matérias pagas são sempre *claramente marcadas*. Para anunciar, veja [Anuncie](/anuncie).
 
 ## Padrões editoriais
 

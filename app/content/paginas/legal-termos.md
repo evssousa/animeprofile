@@ -1,8 +1,8 @@
 ---
 title: Termos de Uso
-description: Termos de Uso do Anime Profile: regras da plataforma, da comunidade, da economia de AP Coins e Rubis, do Rubi Premium e da troca de figurinhas.
-intro: As regras para usar o Anime Profile: a comunidade, a economia de AP Coins e Rubis, as compras e a troca de figurinhas.
-updated: 2026-12-14
+description: Termos de Uso do Anime Profile: regras da plataforma, da comunidade, da economia de AP Coins e das figurinhas.
+intro: As regras para usar o Anime Profile: a comunidade, a economia de AP Coins e as figurinhas.
+updated: 2026-12-24
 toc: true
 ---
 
@@ -16,7 +16,7 @@ Ao criar uma conta, acessar ou usar o Anime Profile (a *“Plataforma”*), voc�
 
 O Anime Profile é um **projeto comunitário** de notícias, artigos, gamificação e colecionismo digital ligado à cultura otaku, operado por **Anime Profile**.
 
-A Plataforma é oferecida *“como está”*, sem garantia de disponibilidade contínua. A Plataforma **oferece itens digitais pagos** (Rubi Premium) — nessa parte, configura-se **relação de consumo** sujeita ao **Código de Defesa do Consumidor (Lei 8.078/1990)**.
+A Plataforma é oferecida *“como está”*, sem garantia de disponibilidade contínua. **No momento não vendemos itens digitais nem planos.** Nas compras de Rubi Premium já feitas, e se a venda for reaberta, configura-se **relação de consumo** sujeita ao **Código de Defesa do Consumidor (Lei 8.078/1990)**.
 
 ## 3. Cadastro e elegibilidade
 
@@ -48,11 +48,13 @@ Os **valores de ganho e custo** dentro do jogo (leitura, pulls, trocas, missões
 
 Recompensas e Rubi obtidos por **fraude**, **automação**, *exploração de bugs* ou estorno indevido de pagamento (*chargeback*) **poderão ser revertidos**, com possível *suspensão da conta*.
 
-### 6.1 Compras de Rubi Premium (avulsa e ativação de planos)
+### 6.1 Compras de Rubi Premium (venda suspensa)
+
+**A venda de Rubis e os planos Otaku Bronze, Prata e Ouro estão suspensos.** Esta seção continua valendo para as compras feitas antes da suspensão e volta a valer por inteiro se a venda for reaberta. O saldo de Rubis de cada conta fica guardado. Enquanto durar a suspensão, o que antes custava Rubis no jogo é cobrado em AP Coins.
 
 **Quem processa.** Os pagamentos são processados pelo **Mercado Pago**. O Anime Profile *não armazena* dados de cartão, chaves PIX ou senhas bancárias: esses dados são tratados diretamente pelo provedor de pagamento.
 
-**Meio de pagamento atual.** As compras avulsas de Rubi são feitas exclusivamente por **PIX (QR Code ou copia e cola)**, gerados pelo Mercado Pago. Não há renovação automática nesse modelo: cada compra é única e os Rubis ficam na conta após a confirmação do pagamento.
+**Meio de pagamento.** As compras avulsas de Rubi são feitas exclusivamente por **PIX (QR Code ou copia e cola)**, gerados pelo Mercado Pago. Não há renovação automática nesse modelo: cada compra é única e os Rubis ficam na conta após a confirmação do pagamento.
 
 **Preço e tributos.** Os preços são exibidos em reais (R$) e **incluem tributos aplicáveis**, quando devidos. Eventuais reajustes em preços de Rubi ou custos de planos serão comunicados com pelo menos **30 dias** de antecedência.
 
@@ -60,7 +62,7 @@ Recompensas e Rubi obtidos por **fraude**, **automação**, *exploração de bug
 
 **Direito de arrependimento (art. 49 do CDC).** Por se tratar de contratação fora do estabelecimento físico, você pode **desistir da compra em até 7 (sete) dias corridos** a contar do pagamento, com **reembolso integral** pelo mesmo meio de pagamento, desde que o Rubi adquirido *não tenha sido utilizado* (parcial ou integralmente). Caso parte do Rubi já tenha sido gasta, o reembolso poderá ser *proporcional* ao saldo não utilizado, ou negado se houver indício de uso de má-fé.
 
-**Como pedir reembolso.** Você pode solicitar diretamente em [Pagamentos → Histórico de compras](/pagamentos), clicando em **“Reembolso CDC”** nas compras elegíveis (até 7 dias e com saldo remanescente). Para compras via PIX, o estorno será processado de volta pela mesma chave/transação PIX utilizada, conforme regras do Mercado Pago. Se o botão não estiver disponível, envie e-mail para contato@animeprofile.com.br com o assunto *“Arrependimento — Rubi Premium”*, informando o **e-mail da conta** e o **identificador da compra**.
+**Como pedir reembolso.** Envie e-mail para contato@animeprofile.com.br com o assunto *“Arrependimento — Rubi Premium”*, informando o **e-mail da conta** e o **identificador da compra**. Para compras via PIX, o estorno volta pela mesma chave/transação PIX utilizada, conforme regras do Mercado Pago.
 
 **Não são reembolsáveis**, em qualquer hipótese: *Rubi já gasto*, *pulls de figurinhas já abertos*, *figurinhas já trocadas com outro usuário*, *planos ativados com Rubi já consumidos* e *benefícios já utilizados*.
 

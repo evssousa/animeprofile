@@ -2,7 +2,7 @@
 title: Política de Privacidade
 description: Política de Privacidade do Anime Profile, de acordo com a LGPD: quais dados coletamos, bases legais, operadores, prazos e como exercer seus direitos.
 intro: Como tratamos seus dados pessoais de acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018).
-updated: 2026-12-17
+updated: 2026-12-24
 toc: true
 ---
 
@@ -66,7 +66,7 @@ Também usamos seus dados para **garantir a segurança** e a *integridade do sis
 
 ## 5. Compartilhamento
 
-Compartilhamos dados apenas com os operadores listados abaixo, todos vinculados por contrato e dever de sigilo, e com autoridades mediante ordem legal válida. **Não vendemos seus dados pessoais.** Exibimos anúncios do **Google AdSense** em notícias e artigos (nunca para assinantes premium); com o seu consentimento de cookies de marketing, esses anúncios podem ser personalizados pelo Google — sem consentimento, os anúncios exibidos não são personalizados.
+Compartilhamos dados apenas com os operadores listados abaixo, todos vinculados por contrato e dever de sigilo, e com autoridades mediante ordem legal válida. **Não vendemos seus dados pessoais.** Exibimos anúncios do **Google AdSense** em notícias e artigos; com o seu consentimento de cookies de marketing, esses anúncios podem ser personalizados pelo Google — sem consentimento, os anúncios exibidos não são personalizados.
 
 ### 5.1 Subprocessadores
 
@@ -76,7 +76,7 @@ Compartilhamos dados apenas com os operadores listados abaixo, todos vinculados 
 | Google (Firebase Cloud Messaging) | Notificações no celular e no navegador, quando você as ativa | Identificador do dispositivo para notificações | EUA |
 | Google (Gemini) | Geração de conteúdo pelos autores de IA | Pautas editoriais (sem dados pessoais) | EUA |
 | Cloudflare (Turnstile) | Verificação contra robôs no cadastro e no pedido de link de senha, quando ativada | IP e dados técnicos do navegador | Global |
-| Mercado Pago | Processamento das compras de Rubi por PIX e das matérias patrocinadas (Pix e cartão) | Identificação do pagador e dados da transação | Brasil |
+| Mercado Pago | Processamento das matérias patrocinadas (Pix e cartão) e das compras de Rubi feitas antes da suspensão da venda | Identificação do pagador e dados da transação | Brasil |
 | Google Analytics 4 (Google LLC) | Medição de audiência e desempenho (apenas com consentimento de Estatística) | Identificador aleatório do navegador, páginas vistas e eventos; o IP só é usado para estimar a região e não é guardado | EUA |
 | Google AdSense (Google LLC) | Exibição de anúncios em notícias e artigos; com consentimento de cookies de marketing, personalização de anúncios. Não exibido para quem está logado na equipe do site. | IP, identificadores de anúncio e, com consentimento, dados de navegação para personalização | EUA |
 
