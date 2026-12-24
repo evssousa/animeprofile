@@ -185,7 +185,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
 ## Próximos passos
 
 - **Home e perfil (2026-12-20):** Destaque do dia = as 3 últimas matérias publicadas (sem preferir imagem larga); Coleção nova (números, leque com uma figurinha de cada raridade com foil, faixa de álbuns); Otaku TV sem faixa preta; "Mais lidos do mês" com 6 itens espalhados; cards de notícias/artigos sem título vermelho no hover; perfil sem "Figurinhas em destaque" na visão geral (o cartão Álbuns ganhou moldura e foil).
-- **Capa em alta para o Instagram (2026-12-20):** robô e painel guardam cópia até 2400 px só para as artes; notícia com capa pequena (ampliação > 1,5× no post 4:5) não vai sozinha para o Instagram. Conferir nos próximos dias quantas notícias do robô ficam de fora (log `[social] matéria … fora do Instagram`).
+- **Capa em alta para o Instagram (2026-12-20):** robô e painel guardam cópia até 2400 px só para as artes; notícia com capa pequena (ampliação > 1,5× no post 4:5) não vai sozinha para o Instagram. **Conferido em 2026-12-24** (matérias 1174 a 1188, 21 a 23/12): 8 de 15 entraram e 7 ficaram de fora: 4 do O Vício (a fonte só tem 1200×675), 2 do Anime Corner (o robô pega a miniatura `-1024x576`, mas o original de 1920 px existe no mesmo endereço sem o sufixo) e a agenda da semana (banner 1900×400).
+- **A decidir: capa original do WordPress no robô.** Tentar o endereço sem o sufixo `-LARGURAxALTURA` em `collectAndValidateMedia` e usar o maior; no período, subiria de 8 para 10 de 15. O Vício continuaria de fora.
 - **Botão "Fazer carrossel do Instagram" (2026-12-20):** no editor de artigo publicado; cria o carrossel na hora (ou uma variante nova, se já foi postado) e abre o item em `/admin/instagram` para revisar e postar. Detalhes em [redes-e-videos.md](redes-e-videos.md).
 - **INSTAGRAM E VÍDEOS: no ar em 2026-12-20 (commit eb59fae), desligado** ([guia](redes-e-videos.md)). Copiado do respawnou: `/admin/instagram` (feed,
   carrossel, stories), `/admin/videos` (verticais para Reels e Shorts), `/admin/videos/youtube` (Resumo da semana e Lista, 16:9) e `/links`
@@ -638,8 +639,8 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ próximo · 💤 depois · ❓ es
   1. ✅ Chaves no Coolify (2026-12-20).
   2. ✅ Conectado em 2026-12-20 (token do login do Instagram, renova sozinho; vence em 2027-02-18 se não renovar). Era: deixar @animeprofilebr como conta profissional, gerar o token na Meta e colar em `/admin/instagram`. Usar o app que o dono já tem
      na Meta, **"Anime Profile Auto Publisher"** (o site aceita token do login do Instagram, `IG…`, ou do Facebook, `EAA…`).
-  3. Pôr `animeprofile.com.br/links` no link da bio.
-  4. Ligar em modo de teste, conferir as artes e depois desmarcar o modo de teste.
+  3. ✅ `animeprofile.com.br/links` no link da bio (2026-12-24).
+  4. ✅ Modo de teste e 1º post conferidos pelo dono; os posts automáticos já saem (visto em 2026-12-24).
   5. Em `/admin/videos`, escolher a voz e aprovar o primeiro vídeo vertical (editor da matéria → "Fazer vídeo desta matéria"); em "YouTube", o
      primeiro horizontal. Para ter trailer, baixar no computador e enviar pelo painel.
 - **Criar publicação (2026-12-18):** dar o papel a quem escreve (`/admin/users` → a pessoa → Acesso → "Tornar autor") e conferir
