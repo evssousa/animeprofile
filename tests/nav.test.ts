@@ -25,12 +25,13 @@ describe("nav", () => {
 describe("menus só para quem está logado", () => {
   const publicos = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.auth) })).filter((g) => g.items.length > 0);
 
-  it("para visitante sobram Descobrir e o Blog (o /blog é público; Feed, Missões, Ranking, Figurinhas, Quarto e Administração são de logado)", () => {
-    expect(publicos.map((g) => g.label)).toEqual(["Descobrir", "Comunidade"]);
+  it("visitante também vê Coleção e Recompensas (decisão de 2026-12-24); Feed e Equipe são de logado", () => {
+    expect(publicos.map((g) => g.label)).toEqual(["Descobrir", "Comunidade", "Coleção", "Recompensas"]);
     expect(publicos[1].items.map((i) => i.label)).toEqual(["Blog"]);
     const logado = NAV.flatMap((g) => g.items).filter((i) => i.auth);
-    for (const esperado of ["Feed", "Missões", "Ranking", "Figurinhas", "Quarto Otaku", "Administração"]) expect(logado.map((i) => i.label)).toContain(esperado);
+    for (const esperado of ["Feed", "Administração"]) expect(logado.map((i) => i.label)).toContain(esperado);
     expect(logado.map((i) => i.label)).not.toContain("Blog");
+    for (const aberto of ["Missões", "Ranking", "Figurinhas", "Quarto Otaku"]) expect(logado.map((i) => i.label)).not.toContain(aberto);
   });
 
   it("o grupo Equipe é o último e só para admin ou moderador", () => {

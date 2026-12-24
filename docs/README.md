@@ -44,7 +44,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar.
 
 Congelado: só entra em Próximos passos quando as 8 metas estiverem prontas, ou se o dono trocar por algo da lista acima.
 
-- Abrir Salvos, Quiz e Blog. Antes do Blog: visual dele (fatia 12) e as 3 imagens quebradas em posts da comunidade.
+- Abrir Salvos, Quiz e Blog (e recolocá-los em Sobre, mídia kit, home, manifesto e llms.txt). Antes do Blog: visual dele (fatia 12) e as 3 imagens quebradas em posts da comunidade.
 - Outros sistemas fechados: Feed, Mensagens, Premium com Rubis, Indicações.
 - Loja de personalização: capas, efeito do nome, aura, fundo e outros ([plano](plano-loja-personalizacao.md), a partir da fatia 10).
 - Entrar com Google e Turnstile no cadastro.

@@ -66,7 +66,7 @@ export const MARCA = {
       rodape: "Anime, mangá e cultura pop todo dia",
       /** CTA da legenda (sempre "link na bio": no Instagram o link da legenda não é clicável). */
       legenda: "Matéria completa no link da bio. Siga @animeprofilebr pra não perder nenhuma.",
-      ctaFinal: "Notícias, artigos, calendário de animes e quizzes.",
+      ctaFinal: "Notícias, artigos, calendário de animes e figurinhas.",
       botaoFinal: "MATÉRIA COMPLETA: LINK NA BIO",
       /** Convite no rodapé das artes de revista (feed e capa do carrossel). */
       linkBio: "MATÉRIA COMPLETA NO LINK DA BIO",

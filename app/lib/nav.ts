@@ -61,15 +61,15 @@ export const NAV: NavGroup[] = [
   {
     label: "Coleção",
     items: [
-      { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true, sistema: "figurinhas" },
-      { label: "Quarto Otaku", to: "/quarto", icon: Sofa, auth: true, sistema: "quarto" },
+      { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, sistema: "figurinhas" },
+      { label: "Quarto Otaku", to: "/quarto", icon: Sofa, sistema: "quarto" },
     ],
   },
   {
     label: "Recompensas",
     items: [
-      { label: "Missões", to: "/missoes", icon: Award, auth: true, sistema: "missoes" },
-      { label: "Ranking", to: "/ranking", icon: Trophy, auth: true, sistema: "ranking" },
+      { label: "Missões", to: "/missoes", icon: Award, sistema: "missoes" },
+      { label: "Ranking", to: "/ranking", icon: Trophy, sistema: "ranking" },
     ],
   },
   {
@@ -94,7 +94,7 @@ export const MENU_ATALHOS: { label: string; to: string; icon: LucideIcon; auth?:
   { label: "Otaku TV", to: "/otaku-tv", icon: MonitorPlay, sistema: "otaku-tv" },
   { label: "Blog", to: "/blog", icon: PenSquare, sistema: "blog" },
   { label: "Calendário", to: "/animes/calendario", icon: CalendarDays },
-  { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true, sistema: "figurinhas" },
+  { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, sistema: "figurinhas" },
 ];
 
 /** Menus extras do topo (ao lado do logo, a partir de `lg`). O menu principal fica na lateral esquerda. */
@@ -161,8 +161,8 @@ export const FOOTER_LINKS: NavGroup[] = [
     items: [
       { label: "Feed", to: "/feed", icon: MessagesSquare, auth: true, sistema: "feed" },
       { label: "Blog", to: "/blog", icon: PenSquare, sistema: "blog" },
-      { label: "Ranking", to: "/ranking", icon: Trophy, auth: true, sistema: "ranking" },
-      { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, auth: true, sistema: "figurinhas" },
+      { label: "Ranking", to: "/ranking", icon: Trophy, sistema: "ranking" },
+      { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, sistema: "figurinhas" },
     ],
   },
 ];

@@ -22,14 +22,14 @@ export const NUNCA = [
 
 export const KIT = {
   titulo: { antes: "Fale com quem", destaque: "vive anime", depois: "em português" },
-  lead: "O Anime Profile é um site brasileiro de anime e mangá: notícias todo dia, temporada, calendário, Otaku TV, quiz e uma comunidade com figurinhas e quarto otaku. Publicidade aqui é sempre marcada e nunca muda a cobertura.",
+  lead: "O Anime Profile é um site brasileiro de anime e mangá: notícias todo dia, temporada, calendário, Otaku TV e uma comunidade com figurinhas e quarto otaku. Publicidade aqui é sempre marcada e nunca muda a cobertura.",
   publico: {
     intro: "Quem lê o Anime Profile acompanha anime e mangá e quer saber, em português, o que estreia, onde assistir legalmente e o que vale a pena.",
     procura: [
       "o que estreia na temporada e onde assistir",
       "notícias de anime e mangá traduzidas e com fonte",
       "guias de ordem para maratonar e listas",
-      "quiz, figurinhas e comunidade",
+      "figurinhas, ranking e comunidade",
     ],
     nota: "Perfil descrito pelo que o site publica e pela contagem de visitas. Não é uma pesquisa com leitores.",
   },
@@ -41,8 +41,8 @@ export const KIT = {
     { nome: "Artigos", texto: "Guias, listas, ordem para assistir e análises.", conta: "article", aceita: true },
     { nome: "Animes", texto: "Catálogo com temporada, calendário e ficha de cada anime.", conta: "animes", aceita: false },
     { nome: "Otaku TV", texto: "Trailers, aberturas e vídeos oficiais.", conta: "", aceita: false },
-    { nome: "Quiz", texto: "Testes sobre animes e personagens.", conta: "", aceita: false },
-    { nome: "Comunidade", texto: "Perfis, blog dos usuários, figurinhas e quarto otaku.", conta: "", aceita: false },
+    { nome: "Figurinhas", texto: "Álbuns de anime para sortear e colecionar.", conta: "", aceita: false },
+    { nome: "Comunidade", texto: "Perfis, comentários, missões, ranking e quarto otaku.", conta: "", aceita: false },
   ],
   parcerias: [] as { titulo: string; texto: string }[],
   bannerNota:

@@ -18,7 +18,7 @@ Cobertura diária de **lançamentos**, **temporadas**, **indústria**, **adapta�
 
 ### Comunidade em primeiro lugar
 
-Oferecemos **blog aberto**, **feed**, **quizzes**, **rankings**, **missões** e **trocas**. Cada leitor pode virar autor e cada fã pode virar referência dentro da nossa plataforma.
+Oferecemos **perfis**, **comentários**, **amigos**, **rankings**, **missões** e o **Quarto Otaku**, um espaço para decorar e receber visitas. Cada fã pode virar referência dentro da nossa plataforma.
 
 ### Tecnologia e gamificação
 

@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: menu e rodapé de visitante com Figurinhas, Quarto Otaku, Missões e Ranking (quando abertos em Sistemas); Sobre, mídia kit, home,
+  manifesto e llms.txt sem quiz, blog, feed, mensagens, trocas e pets. **Ao abrir Quiz ou Blog, recolocar nesses textos.**
 - 2026-12-24: **conferência final** em 45 telas (31 de visitante no site no ar, 14 com conta de teste), 390 e 1440 px, claro e escuro,
   com medição de toque, contraste, sobra lateral e erro de JavaScript. Corrigido: Editar perfil cortado no celular; texto por cima de texto
   em `/quarto` e botão Salvar por cima das poses no Avatar; aba aberta fora da tela em Artigos, Favoritos e Seguindo; erro de hidratação da

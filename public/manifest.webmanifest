@@ -1,7 +1,7 @@
 {
   "name": "Anime Profile",
   "short_name": "AnimeProfile",
-  "description": "Notícias de anime, Otaku TV, quizzes e figurinhas em português.",
+  "description": "Notícias de anime, Otaku TV e figurinhas em português.",
   "start_url": "/",
   "scope": "/",
   "id": "/",
@@ -21,6 +21,6 @@
     { "name": "Notícias", "short_name": "Notícias", "url": "/noticias", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "No ar hoje", "short_name": "No ar", "url": "/animes/calendario", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Otaku TV", "short_name": "Otaku TV", "url": "/otaku-tv", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Quiz", "short_name": "Quiz", "url": "/quiz", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Figurinhas", "short_name": "Figurinhas", "url": "/figurinhas", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

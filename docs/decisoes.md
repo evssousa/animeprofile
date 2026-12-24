@@ -2,6 +2,11 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-24: menu do visitante mostra Coleção e Recompensas
+
+Troca a decisão de 2026-11-17 (só logados viam). Motivo: o cadastro abriu e essas páginas já funcionam para visitante, com convite para criar
+conta. Continua valendo o interruptor de cada sistema; o HTML segue igual para todos.
+
 ## 2026-12-24 — Metas da versão 1; Salvos, Quiz e Blog continuam fechados
 O dono aprovou as metas da versão 1 do [README.md](README.md) e decidiu não abrir Salvos, Quiz e Blog agora. O visual do Blog (fatia 12) fica
 para quando ele abrir. **Por quê:** terminar a parte principal antes de abrir mais coisas.

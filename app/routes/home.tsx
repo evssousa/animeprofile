@@ -70,7 +70,7 @@ export async function loader() {
 export function meta() {
   return seo({
     title: SITE.homeTitle,
-    description: "Notícias de anime, artigos, coleção de figurinhas, quizzes e comunidade otaku em português.",
+    description: "Notícias de anime, artigos, coleção de figurinhas e comunidade otaku em português.",
     path: "/",
   });
 }
@@ -282,10 +282,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 }
 
 const FEATURES = [
-  { icon: Sparkles, title: "Figurinhas colecionáveis", text: "Abra pacotes, troque repetidas e complete os álbuns de cada temporada." },
+  { icon: Sparkles, title: "Figurinhas colecionáveis", text: "Abra pacotes, junte as raras e complete os álbuns dos seus animes." },
   { icon: Award, title: "Ranking e missões", text: "Ganhe XP lendo, comentando e completando missões diárias." },
-  { icon: MessagesSquare, title: "Comunidade de verdade", text: "Feed, blog, mensagens e comentários com quem gosta do mesmo que você." },
-  { icon: Sofa, title: "Quarto otaku", text: "Monte seu quarto, cuide do seu pet e mostre sua coleção no perfil." },
+  { icon: MessagesSquare, title: "Comunidade de verdade", text: "Comente nas matérias, siga amigos e converse com quem gosta do mesmo que você." },
+  { icon: Sofa, title: "Quarto otaku", text: "Decore seu quarto, vista seu boneco e receba visitas." },
 ];
 
 /** Destaque: um cartão grande e dois menores (a regra de escolha fica no loader). A imagem do grande é o LCP da página. */
@@ -406,7 +406,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
           <h2 id="colecao" className="font-display text-3xl leading-tight font-bold md:text-4xl">
             Colete figurinhas <span className="text-gradient-brand">raras</span> dos seus animes favoritos
           </h2>
-          <p className="max-w-[520px] leading-relaxed text-ink-soft">Abra pacotes de 1 ou de 10, troque repetidas com a comunidade, mostre as favoritas no perfil e ganhe XP a cada pacote aberto.</p>
+          <p className="max-w-[520px] leading-relaxed text-ink-soft">Abra pacotes de 1 ou de 10, complete os álbuns, mostre as favoritas no perfil e ganhe XP a cada pacote aberto.</p>
           {teaser.stickers > 0 && (
             <dl className="flex flex-wrap gap-x-8 gap-y-3">
               {numeros.map((n) => (

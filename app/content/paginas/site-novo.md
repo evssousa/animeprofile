@@ -15,8 +15,7 @@ ficou mais rápido e passou para uma hospedagem própria.
 - **Notícias e artigos**, com busca, categorias, tags e RSS.
 - **Animes**: catálogo, fichas, personagens e calendário de episódios.
 - **Otaku TV**: vídeos das matérias, trailers da temporada e aberturas e encerramentos.
-- **Quiz**: descubra qual personagem você seria e teste o seu conhecimento.
-- **Contas**: perfil, AP Coins, check-in, figurinhas, blog da comunidade e Quarto Otaku.
+- **Contas**: perfil, AP Coins, check-in, missões, ranking, figurinhas e Quarto Otaku.
 
 ## Como entrar
 
