@@ -20,6 +20,7 @@ import {
   type PostCard,
   type PostType,
 } from "./content/posts.server";
+import { sistemasPublicos } from "./sistemas/sistemas.server";
 
 const FIVE = 5 * 60_000;
 const TEN = 10 * 60_000;
@@ -103,6 +104,7 @@ async function build(spec: SideBlockSpec, ctx: SidebarContext): Promise<SideBloc
         : { ...common, kind: "posts", title: "Últimas notícias", items, more: { to: "/noticias?tipo=noticias", text: "Ver tudo" } };
     }
     case "doBlog": {
+      if (!(await sistemasPublicos()).includes("blog")) return null; // Blog fechado: os links dariam 404
       const items = await cached("do-blog", FIVE, async () => (await listBlogPosts({ order: "recentes" }, 1, limit)).items);
       return items.length ? { ...common, kind: "blog", title: "Do blog", items, more: { to: "/blog", text: "Ver tudo" }, meta: items.map((p) => `@${p.author.slug}`) } : null;
     }

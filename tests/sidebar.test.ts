@@ -8,6 +8,7 @@ import { cached, clearCache } from "~/server/cache.server";
 import { applySnapshot, type OldSnapshot } from "~/server/content/import-old.server";
 import { categoriesOfTag, mostCommentedSince, relatedTags } from "~/server/content/posts.server";
 import { loadSidebar } from "~/server/sidebar.server";
+import { gravarSistema } from "~/server/sistemas/sistemas.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 
@@ -115,6 +116,18 @@ describe("blocos", () => {
     expect(keys).toContain("maisLidasMes");
     expect(keys).not.toContain("doBlog");
     expect(blocks.every((b) => (b.kind === "posts" ? b.items.length > 0 : true))).toBe(true);
+  });
+});
+
+describe("sistema desligado", () => {
+  it("o bloco Do blog segue o interruptor do Blog", async () => {
+    const chaves = async (aberto: boolean) => {
+      await gravarSistema("blog", "todos", aberto); // também limpa o cache
+      await cached("do-blog", 60_000, async () => [{ id: "b1", author: { slug: "ana" } }]);
+      return (await loadSidebar("central", { now: new Date() })).map((x) => x.key);
+    };
+    expect(await chaves(true)).toContain("doBlog");
+    expect(await chaves(false)).not.toContain("doBlog");
   });
 });
 
