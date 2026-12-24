@@ -16,7 +16,7 @@ export function PrimeiraVisita({ opcoes }: { opcoes: OpcaoInicial[] }) {
       <Sparkles className="mx-auto size-8 text-[#ffd166]" aria-hidden />
       <h2 className="mt-2 text-[1.5rem] font-extrabold">Seu quarto otaku está te esperando</h2>
       <p className="text-white/75">Escolha um começo. Depois você muda tudo do seu jeito.</p>
-      <div className={`mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 ${escolhido !== null ? "pointer-events-none" : ""}`}>
+      <div className={`mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 ${escolhido !== null ? "pointer-events-none" : ""}`}>
         {opcoes.map((o) => (
           <button key={o.id} type="button" onClick={() => escolher(o.id)} className={`${card} border-white/15 bg-white/10 hover:bg-white/15 ${escolhido !== null && escolhido !== String(o.id) ? "opacity-50" : ""}`}>
             <div className="relative grid aspect-[16/10] place-items-center overflow-hidden rounded-xl bg-black/10">

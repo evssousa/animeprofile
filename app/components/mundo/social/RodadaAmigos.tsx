@@ -64,7 +64,7 @@ function Bau({ r }: { r: Rodada }) {
 export function SeuDiaNoQuarto({ r, lacos, onInteragir }: { r: Rodada; lacos: MeuLaco[]; onInteragir: (l: MeuLaco) => void }) {
   const risco = lacos.filter((l) => l.laco.estado === "risco");
   return (
-    <section aria-labelledby="h-dia" className={`${CARTAO} grid gap-5 p-4 sm:p-5 lg:grid-cols-[1.2fr_1fr]`}>
+    <section aria-labelledby="h-dia" className={`${CARTAO} grid grid-cols-1 gap-5 p-4 sm:p-5 lg:grid-cols-[1.2fr_1fr]`}>
       <div>
         <h2 id="h-dia" className="mb-3 font-display text-lg font-bold">Seu dia no quarto</h2>
         <Bau r={r} />

@@ -51,7 +51,8 @@ export function Palco({ children, className = "h-[520px]", sobre, noite = false 
 
   const alternar = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
-    else void caixa.current?.requestFullscreen?.();
+    else if (caixa.current?.requestFullscreen) void caixa.current.requestFullscreen();
+    else setCheia((c) => !c); // iPhone: o Safari não tem tela cheia, então o palco cobre a janela
   };
 
   const carregando = (
@@ -61,7 +62,7 @@ export function Palco({ children, className = "h-[520px]", sobre, noite = false 
   );
 
   return (
-    <div ref={caixa} className={`relative overflow-hidden rounded-[14px] border border-line ${cheia ? "!h-screen rounded-none" : className}`} style={{ background: noite ? CEU_NOITE : CEU_CLARO }}>
+    <div ref={caixa} className={`${cheia ? "" : "relative"} overflow-hidden rounded-[14px] border border-line ${cheia ? "fixed inset-0 z-50 !h-dvh rounded-none" : className}`} style={{ background: noite ? CEU_NOITE : CEU_CLARO }}>
       {gl === null && carregando}
       {gl === false && (
         <div className="grid h-full place-items-center p-6 text-center text-white/85">

@@ -65,7 +65,7 @@ const nf = new Intl.NumberFormat("pt-BR");
 
 /** Busca, filtros e ordem dos álbuns (a barra lateral do antigo; no celular fica logo abaixo do título "Álbuns"). */
 function Filtros({ q, setQ, status, setStatus, sort, setSort, counts, logado }: { q: string; setQ: (v: string) => void; status: Status; setStatus: (v: Status) => void; sort: Sort; setSort: (v: Sort) => void; counts: Record<Status, number>; logado: boolean }) {
-  const rotulo = "mb-2 text-[10px] font-bold tracking-widest text-ink-soft uppercase";
+  const rotulo = "mb-2 text-[11px] font-bold tracking-widest text-ink-soft uppercase";
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-line bg-surface p-4">
@@ -77,7 +77,7 @@ function Filtros({ q, setQ, status, setStatus, sort, setSort, counts, logado }: 
         </label>
       </div>
       <div className="space-y-3 rounded-2xl border border-line bg-surface p-4">
-        <p className="text-[10px] font-bold tracking-widest text-ink-soft uppercase">Filtros</p>
+        <p className="text-[11px] font-bold tracking-widest text-ink-soft uppercase">Filtros</p>
         {logado && (
           <div className="grid grid-cols-2 gap-1.5">
             {STATUS.map((t) => {
@@ -86,7 +86,7 @@ function Filtros({ q, setQ, status, setStatus, sort, setSort, counts, logado }: 
                 <button key={t.id} type="button" onClick={() => setStatus(t.id)} aria-pressed={on} className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-semibold transition ${on ? "border-transparent bg-gradient-brand shadow-glow" : "border-line bg-paper/40 text-ink-soft hover:border-brand/40 hover:text-ink"}`}>
                   <t.icone className="size-3" aria-hidden />
                   <span className="truncate">{t.label}</span>
-                  <span className={`ml-auto rounded px-1 text-[9px] ${on ? "bg-black/20" : "bg-sunken"}`}>{counts[t.id]}</span>
+                  <span className={`ml-auto rounded px-1 text-[11px] ${on ? "bg-black/20" : "bg-sunken"}`}>{counts[t.id]}</span>
                 </button>
               );
             })}
@@ -111,7 +111,7 @@ function Filtros({ q, setQ, status, setStatus, sort, setSort, counts, logado }: 
 function ComoFunciona() {
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">
-      <p className="mb-2 flex items-center gap-2 text-[10px] font-bold tracking-widest text-ink-soft uppercase">
+      <p className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-widest text-ink-soft uppercase">
         <Zap className="size-4 text-brand dark:text-glow" aria-hidden /> Poder da coleção
       </p>
       <p className="mb-2 text-xs leading-relaxed text-ink-soft">
@@ -158,8 +158,8 @@ function CartaoSemana({ semana, onSortear }: { semana: NonNullable<Semana>; onSo
       <Img src={album.coverUrl} name={album.name} className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/55 to-black/10" />
       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-        <span className="rounded-md bg-coin px-2 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase dark:text-black">Destaque da semana</span>
-        {desconto > 0 && <span className="rounded-md bg-gradient-brand px-2 py-0.5 text-[10px] font-bold tracking-wider">−{desconto}% no AP</span>}
+        <span className="rounded-md bg-coin px-2 py-0.5 text-[11px] font-bold tracking-widest text-white uppercase dark:text-black">Destaque da semana</span>
+        {desconto > 0 && <span className="rounded-md bg-gradient-brand px-2 py-0.5 text-[11px] font-bold tracking-wider">−{desconto}% no AP</span>}
       </div>
       <h3 className="line-clamp-2 font-display text-xl leading-tight font-bold">{album.name}</h3>
       <p className="mt-0.5 text-xs text-white/70">{col.logado ? `${owned}/${album.total} figurinhas · ${pct}%` : `${album.total} figurinhas`}</p>
@@ -191,9 +191,9 @@ function CartaoDia({ dia }: { dia: NonNullable<Dia> }) {
         <Img src={dia.thumb} name={dia.nome ?? "?"} className="absolute inset-0 size-full" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-bold tracking-widest text-coin uppercase">Figurinha do dia</p>
+        <p className="text-[11px] font-bold tracking-widest text-coin uppercase">Figurinha do dia</p>
         <p className="mt-1 line-clamp-2 font-display text-lg leading-tight font-bold">{dia.nome ?? "Figurinha"}</p>
-        <p className={`mt-0.5 text-[10px] font-bold tracking-widest uppercase ${r === "lendario" ? "text-coin" : "text-[#8e6cf0] dark:text-[#c8b6ff]"}`}>{RARITY_LABEL[r]}</p>
+        <p className={`mt-0.5 text-[11px] font-bold tracking-widest uppercase ${r === "lendario" ? "text-coin" : "text-[#8e6cf0] dark:text-[#c8b6ff]"}`}>{RARITY_LABEL[r]}</p>
         <p className="mt-2 text-xs leading-snug text-ink-soft">
           Se sair uma {r === "lendario" ? "lendária" : "épica"} no sorteio geral, {dia.pct}% de chance de ser ela hoje.
         </p>
@@ -233,7 +233,7 @@ function PainelColecao({ albums, semana, dia, onSortearAlbum }: { albums: AlbumC
       </div>
 
       {(semana || dia) && (
-        <div className={`grid gap-4 ${semana && dia ? "sm:grid-cols-2" : ""}`}>
+        <div className={`grid grid-cols-1 gap-4 ${semana && dia ? "sm:grid-cols-2" : ""}`}>
           {semana && <CartaoSemana semana={semana} onSortear={() => onSortearAlbum(semana.album.id)} />}
           {dia && <CartaoDia dia={dia} />}
         </div>
@@ -258,7 +258,7 @@ function PainelColecao({ albums, semana, dia, onSortearAlbum }: { albums: AlbumC
 
       {col.logado && col.recentes.length > 0 && (
         <div className="border-t border-line pt-4">
-          <p className="mb-2 text-[10px] font-bold tracking-widest text-ink-soft uppercase">Últimas figurinhas sorteadas</p>
+          <p className="mb-2 text-[11px] font-bold tracking-widest text-ink-soft uppercase">Últimas figurinhas sorteadas</p>
           <ul className="flex flex-wrap gap-2">
             {col.recentes.map((r) => (
               <li key={r.id} title={`${r.name ?? "Figurinha"} · ${RARITY_LABEL[r.rarity]}`} className={`size-14 shrink-0 overflow-hidden rounded-lg border-2 bg-sunken ${RARITY_STYLE[r.rarity].border}`}>
@@ -292,7 +292,7 @@ function AlbumDestaque({ album }: { album: AlbumCard }) {
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-paper/80 via-paper/30 to-transparent" />
       <div className="relative flex min-h-[200px] max-w-[60%] flex-col justify-between p-6 sm:min-h-[220px] sm:max-w-[55%] sm:p-8 lg:p-10">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-gradient-brand px-2.5 py-1 text-[10px] font-bold tracking-widest uppercase">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-gradient-brand px-2.5 py-1 text-[11px] font-bold tracking-widest uppercase">
             {almost ? <Flame className="size-3" aria-hidden /> : <Sparkles className="size-3" aria-hidden />}
             {almost ? "Quase lá!" : "Novo álbum"}
           </span>
@@ -309,7 +309,7 @@ function AlbumDestaque({ album }: { album: AlbumCard }) {
         </span>
       </div>
       {complete && (
-        <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded bg-coin px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow dark:text-black">
+        <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded bg-coin px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase shadow dark:text-black">
           <Crown className="size-3" aria-hidden /> 100%
         </span>
       )}
@@ -334,7 +334,7 @@ function RankingPoder({ linhas }: { linhas: LinhaRanking[] }) {
                 {i === 0 && <Crown className="absolute -top-2 -right-1 size-4 text-coin drop-shadow" aria-hidden />}
               </span>
               <span className="mt-2 w-full truncate text-xs font-semibold">{l.nome}</span>
-              <span className="text-[10px] text-ink-soft">#{i + 1}</span>
+              <span className="text-[11px] text-ink-soft">#{i + 1}</span>
               <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-coin">
                 <Zap className="size-3" aria-hidden /> {nf.format(l.poder)}
               </span>
@@ -369,7 +369,7 @@ function ProximoPasso({ albums }: { albums: AlbumCard[] }) {
     <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-brand/30 bg-gradient-to-r from-brand/10 via-surface to-surface p-5">
       <Sparkles className="size-7 shrink-0 text-brand dark:text-glow" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold tracking-[0.22em] text-brand uppercase dark:text-glow">Próximo passo</p>
+        <p className="text-[11px] font-bold tracking-[0.22em] text-brand uppercase dark:text-glow">Próximo passo</p>
         <p className="font-display text-lg font-bold">{titulo}</p>
         <p className="text-xs text-ink-soft">{texto}</p>
       </div>
@@ -424,7 +424,7 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
           </h1>
           <p className="mt-2 max-w-2xl text-ink-soft">Cada sorteio entrega uma figurinha aleatória e te recompensa com XP. Complete álbuns por anime para destravar recompensas exclusivas.</p>
         </header>
-        <section aria-label="Sorteio e coleção" className="grid gap-6 lg:grid-cols-[360px_1fr]">
+        <section aria-label="Sorteio e coleção" className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
           <LojaPacotes chances={chances} albums={albums} albumId={albumSorteio} onAlbum={setAlbumSorteio} />
           <PainelColecao
             albums={albums}
@@ -440,7 +440,7 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
         <RankingPoder linhas={ranking} />
 
         <section aria-labelledby="albuns">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div className="order-1 min-w-0 space-y-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>

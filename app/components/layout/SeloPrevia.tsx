@@ -5,7 +5,7 @@ import { RAIL_TEXTO } from "./nav-estilo";
 export function SeloPrevia({ rail = false }: { rail?: boolean }) {
   return (
     <>
-      <span title="Só você vê (Sistemas)" className={`ml-auto shrink-0 rounded-full bg-info-soft px-1.5 py-0.5 text-[0.65rem] font-bold tracking-[0.06em] text-info uppercase ${rail ? RAIL_TEXTO : ""}`}>
+      <span title="Só você vê (Sistemas)" className={`ml-auto shrink-0 rounded-full bg-info-soft px-1.5 py-0.5 text-[0.7rem] font-bold tracking-[0.06em] text-info uppercase ${rail ? RAIL_TEXTO : ""}`}>
         Prévia
       </span>
       {rail && <span aria-hidden className="absolute top-2 right-2 hidden size-2 rounded-full bg-info ring-2 ring-sidebar lg:block xl:hidden xl:mini:block" />}

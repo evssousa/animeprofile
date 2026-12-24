@@ -286,7 +286,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
   return (
     <div>
       {barra}
-      <div className={`${PAGINA} grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]`}>
+      <div className={`${PAGINA} grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px]`}>
         <div className="mx-auto w-full min-w-0 max-w-[720px]">
           {aviso && (
             <div className="mb-5">

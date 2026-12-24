@@ -91,7 +91,7 @@ function Sino() {
       <button ref={gatilho} type="button" aria-label={total > 0 ? `Notificações (${total} não lidas)` : "Notificações"} aria-haspopup="dialog" aria-expanded={aberto} aria-controls="painel-notificacoes" onClick={() => setAberto((a) => !a)} className={`${botao} relative`}>
         <Bell className="size-5" aria-hidden />
         {total > 0 && (
-          <span aria-hidden className="absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[0.65rem] font-bold text-white ring-2 ring-paper">
+          <span aria-hidden className="absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[0.7rem] font-bold text-white ring-2 ring-paper">
             {total > 9 ? "9+" : total}
           </span>
         )}

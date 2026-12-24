@@ -541,7 +541,7 @@ function Prorrogar({ d, erros }: { d: D; erros: string[] }) {
           {e}
         </p>
       ))}
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {opcoes.map(([k, nome]) => (
           <Form key={k} method="post">
             <input type="hidden" name="intent" value="prorrogar" />
@@ -638,7 +638,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
   }
 
   return (
-    <Form method="post" encType="multipart/form-data" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <Form method="post" encType="multipart/form-data" className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex min-w-0 flex-col gap-6">
         {d.status === "ajuste" && (
           <Faixa tom="aviso" titulo="Precisamos de um ajuste">
@@ -681,7 +681,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
         </Grupo>
 
         <Grupo n={2} titulo="O pacote">
-          <div role="radiogroup" aria-label="Pacote" className="grid gap-3 sm:grid-cols-2">
+          <div role="radiogroup" aria-label="Pacote" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {PACOTES_A_VENDA.map((k) => (
               <Opcao key={k} name="pacote" value={k} checked={pacote === k} onChange={() => setPacote(k)}>
                 <span className="text-sm font-semibold">{PACOTES[k].nome}</span>
@@ -706,7 +706,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
             ))}
           </div>
           <span className={rotulo}>Editoria (onde a matéria aparece)</span>
-          <div role="radiogroup" aria-label="Editoria" className="grid gap-2 sm:grid-cols-2">
+          <div role="radiogroup" aria-label="Editoria" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {EDITORIAS.map((e) => (
               <Opcao key={e.slug} name="secao" value={e.slug} checked={secao === e.slug} onChange={() => setSecao(e.slug)}>
                 <span className="text-sm font-semibold">{e.nome}</span>
@@ -722,7 +722,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
           </p>
           <input type="hidden" name="capa" value={capaAtual ?? ""} />
           {imagens.length > 0 && (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {imagens.map((img, i) => (
                 <li key={img.file} className={`flex min-w-0 flex-col gap-2 rounded-2xl border-2 p-2 ${img.file === capaAtual ? "border-brand" : "border-line"}`}>
                   <div className="relative">
@@ -807,7 +807,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
         </Grupo>
 
         <Grupo n={5} titulo="Comentários">
-          <div role="radiogroup" aria-label="Comentários" className="grid gap-3 sm:grid-cols-2">
+          <div role="radiogroup" aria-label="Comentários" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Opcao name="comentarios" value="fechados" checked={comentarios === "fechados"} onChange={() => setComentarios("fechados")}>
               <span className="text-sm font-semibold">Fechados</span>
               <span className="text-xs text-ink-soft">Ninguém comenta na sua matéria.</span>

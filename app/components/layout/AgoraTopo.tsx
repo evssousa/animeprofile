@@ -95,7 +95,7 @@ export function AgoraTopo() {
             {estado.fase === "ok" && estado.dados.hoje > 0 && <span className="text-[0.78rem] text-ink-soft tabular-nums">{estado.dados.hoje === 1 ? "1 notícia hoje" : `${estado.dados.hoje} notícias hoje`}</span>}
           </div>
           {estado.fase === "carregando" && (
-            <div className="grid gap-1 p-1.5 sm:grid-cols-2" aria-busy="true">
+            <div className="grid grid-cols-1 gap-1 p-1.5 sm:grid-cols-2" aria-busy="true">
               {[0, 1].map((c) => (
                 <div key={c} className="flex flex-col gap-1.5 p-1">
                   {[0, 1, 2].map((k) => (
@@ -119,7 +119,7 @@ export function AgoraTopo() {
           )}
           {estado.fase === "ok" && (
             <>
-              <div className="grid gap-1 p-1.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-1 p-1.5 sm:grid-cols-2">
                 {estado.dados.noticias.length > 0 && (
                   <div>
                     <p className={`${rotulo} text-brand dark:text-glow`}>Última hora</p>

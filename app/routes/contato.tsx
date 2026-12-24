@@ -42,13 +42,13 @@ export default function Contato() {
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-brand/30 bg-brand/5 p-6 text-center sm:flex-row sm:justify-between sm:text-left">
           <div className="min-w-0">
             <h2 className="font-display text-xl font-bold">Envie um e-mail</h2>
-            <p className="mt-1 text-lg font-semibold break-all text-link">{SITE.email}</p>
+            <p className="mt-1 text-[1.05rem] font-semibold break-words text-link sm:text-lg max-[359px]:text-[0.9rem]">{SITE.email}</p>
           </div>
           <a href={mailto("Contato")} className={`${BOTAO_MARCA_QUADRADO} w-full shrink-0 sm:w-auto`}>
             <Mail className="size-4" aria-hidden /> Escrever agora
           </a>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {CHANNELS.map((c) => (
             <li key={c.title} className={`${CARTAO} flex flex-col gap-3 p-5 sm:p-6`}>
               <h2 className="font-display text-lg font-bold">{c.title}</h2>

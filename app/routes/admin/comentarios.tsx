@@ -67,7 +67,7 @@ function Linha({ c, onAcao }: { c: LinhaModeracao; onAcao: (tipo: "ocultar" | "a
         <b>{c.autor.nome}</b>
         {c.autor.username && <span className="text-ink-soft">@{c.autor.username}</span>}
         {c.autor.id && (
-          <Link to={`/admin/users/${c.autor.id}`} className="font-semibold underline">
+          <Link to={`/admin/users/${c.autor.id}`} className="py-1.5 font-semibold underline">
             Ver conta
           </Link>
         )}

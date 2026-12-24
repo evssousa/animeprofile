@@ -122,7 +122,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         {leadArticle && (
           <section aria-labelledby="artigos" className="flex flex-col gap-6">
             <SectionHead id="artigos" label="Artigos" title="Guias, listas e indicações para o verdadeiro otaku" more={{ to: "/artigos", text: "Todos os artigos" }} />
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               <PostOverlay post={leadArticle} className="min-h-[320px] sm:min-h-[420px]" titleClass="text-[1.5rem] sm:text-[1.9rem]" />
               {topArticles.length > 0 && (
                 <aside className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-card">
@@ -223,7 +223,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </section>
 
         {(tags.length > 0 || topAll.length > 0) && (
-          <div className="grid gap-10 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             {tags.length > 0 && (
               <section aria-labelledby="em-alta" className="flex flex-col gap-5 lg:col-span-5">
                 <SectionHead id="em-alta" label="Em alta" title="Os assuntos que a comunidade ama" />
@@ -241,7 +241,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             {topAll.length > 0 && (
               <section aria-labelledby="mais-lidos" className="flex flex-col gap-5 lg:col-span-7">
                 <SectionHead id="mais-lidos" label="Mais lidos" title="Os mais lidos do mês" />
-                <ol className="grid gap-4 sm:grid-cols-2">
+                <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {topAll.map((p, i) => (
                     <li key={p.id}>
                       <PostRow post={p} index={i + 1} />
@@ -400,7 +400,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
       aria-labelledby="colecao"
       className="relative flex flex-col gap-8 overflow-hidden rounded-3xl border border-line bg-surface bg-[radial-gradient(560px_380px_at_80%_40%,rgba(201,74,64,.24),transparent_70%),radial-gradient(420px_260px_at_8%_100%,rgba(177,151,252,.12),transparent_70%)] p-6 shadow-card sm:p-10"
     >
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <Eyebrow icone={Sparkles}>Coleção</Eyebrow>
           <h2 id="colecao" className="font-display text-3xl leading-tight font-bold md:text-4xl">
@@ -459,7 +459,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
                     ) : (
                       <span className="grid size-full place-items-center bg-[linear-gradient(150deg,#5c1f1a,#141414_70%)] font-display text-4xl font-bold text-white/60">{a.name.trim()[0]?.toUpperCase()}</span>
                     )}
-                    {a.slug === teaser.featured?.slug && <span className="absolute top-1.5 left-1.5 rounded bg-brand px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-brand-ink uppercase">Da semana</span>}
+                    {a.slug === teaser.featured?.slug && <span className="absolute top-1.5 left-1.5 rounded bg-brand px-1.5 py-0.5 text-[11px] font-bold tracking-wider text-brand-ink uppercase">Da semana</span>}
                   </span>
                   <span className="line-clamp-1 text-[0.82rem] font-semibold">{a.name}</span>
                   <span className="-mt-1 text-[0.7rem] text-ink-soft">{a.total} figurinhas</span>
@@ -490,7 +490,7 @@ function OtakuTvPanel({ videos }: { videos: Awaited<ReturnType<typeof latestTvVi
           Abrir a Otaku TV
         </Link>
       </div>
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* No desktop o cartão estica até a altura da lista ao lado: a imagem cobre o cartão inteiro. A miniatura do YouTube é 4:3 com faixas
             pretas embutidas em cima e embaixo; o scale de 1,34 corta essas faixas. */}
         <article className="group relative aspect-video overflow-hidden rounded-2xl border border-line bg-night text-white lg:col-span-7 lg:aspect-auto lg:min-h-[300px]">

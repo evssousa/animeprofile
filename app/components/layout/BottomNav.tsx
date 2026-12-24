@@ -9,10 +9,10 @@ export function BottomNav() {
   const navigate = useNavigate();
   const sistema = useSistemas();
   const itens = BOTTOM_NAV.filter((i) => sistema(i.sistema).visivel);
-  const item = "relative flex h-full flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold";
+  const item = "relative flex h-full flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold deitado:flex-row deitado:gap-2";
   return (
     <nav aria-label="Navegação rápida" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-      <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${itens.length + 1}, minmax(0, 1fr))` }}>
+      <ul className="grid h-16 deitado:h-11" style={{ gridTemplateColumns: `repeat(${itens.length + 1}, minmax(0, 1fr))` }}>
         {itens.map(({ label, to, icon: Icon, also }) => {
           const active = isActive(pathname, to, also);
           return (

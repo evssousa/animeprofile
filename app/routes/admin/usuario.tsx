@@ -104,7 +104,7 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
   const premiumAtivo = !!f.economia?.premium_until && new Date(`${f.economia.premium_until.replace(" ", "T")}Z`).getTime() > Date.now();
   return (
     <div className="space-y-5">
-      <Link to={`/admin/users${voltar ? `?${voltar}` : ""}`} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
+      <Link to={`/admin/users${voltar ? `?${voltar}` : ""}`} className="inline-flex min-h-8 items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> Voltar aos usuários
       </Link>
 
@@ -147,7 +147,7 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="space-y-5">
           {acesso && <CartaoAcesso acesso={acesso} />}
           <Cartao titulo="Conta" icone={UserRound}>

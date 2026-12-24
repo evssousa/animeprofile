@@ -85,7 +85,7 @@ const APARELHOS = [
 /** Passo a passo por aparelho, em três cartões (como no antigo). */
 function PassosInstalar() {
   return (
-    <ul className="mb-8 grid gap-4 lg:grid-cols-3">
+    <ul className="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
       {APARELHOS.map(({ nome, icone: Icone, passos }) => (
         <li key={nome} className={`${CARTAO} p-5 sm:p-6`}>
           <h2 className="flex items-center gap-2 font-display text-lg font-bold">

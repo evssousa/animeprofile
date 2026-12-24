@@ -89,16 +89,16 @@ const IconeImagens = () => (
 export function Selo({ tipo }: { tipo: "trailer" | "materia" | "imagens" }) {
   if (tipo === "materia")
     return (
-      <span title="O vídeo incorporado na própria matéria entra como trailer (o canal vai nos créditos da descrição)" className="inline-flex shrink-0 items-center gap-1 border rounded-full border-brand/60 px-1.5 py-0.5 text-[10px] font-bold text-brand dark:text-glow">
+      <span title="O vídeo incorporado na própria matéria entra como trailer (o canal vai nos créditos da descrição)" className="inline-flex shrink-0 items-center gap-1 border rounded-full border-brand/60 px-1.5 py-0.5 text-[11px] font-bold text-brand dark:text-glow">
         <IconePlay /> Vídeo da matéria
       </span>
     );
   return tipo === "trailer" ? (
-    <span title="Tem trailer oficial do anime" className="inline-flex shrink-0 items-center gap-1 border rounded-full border-brand px-1.5 py-0.5 text-[10px] font-bold text-brand dark:text-glow">
+    <span title="Tem trailer oficial do anime" className="inline-flex shrink-0 items-center gap-1 border rounded-full border-brand px-1.5 py-0.5 text-[11px] font-bold text-brand dark:text-glow">
       <IconePlay /> Trailer
     </span>
   ) : (
-    <span title="Sem trailer: o item usa as imagens da matéria" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warn-soft px-1.5 py-0.5 text-[10px] font-bold text-warn">
+    <span title="Sem trailer: o item usa as imagens da matéria" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warn-soft px-1.5 py-0.5 text-[11px] font-bold text-warn">
       <IconeImagens /> Só imagens
     </span>
   );
@@ -253,7 +253,7 @@ export function ListaProblemas({ problemas, id = "falta-corrigir" }: { problemas
 /** Barra fixa com o próximo passo: secundário à esquerda, resumo no meio, botão principal à direita. */
 export function BarraPe({ esquerda, meio, direita }: { esquerda?: ReactNode; meio?: ReactNode; direita: ReactNode }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+    <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 lg:bottom-0 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
         {meio && <div className="order-first text-xs text-ink-soft sm:order-none sm:flex-1 sm:text-center">{meio}</div>}
         <div className="flex gap-2 sm:contents">

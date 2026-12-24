@@ -197,7 +197,7 @@ export default function Molduras({ loaderData: d }: Route.ComponentProps) {
         {!q && aba === "nivel" && " Molduras de nível são entregues sozinhas quando a pessoa chega ao nível."}
       </p>
       {lista.length ? (
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {lista.map((m, i) => (
             <CartaoMoldura key={m.id} m={m} mover={naOrdemDaLoja ? { sobe: i > 0, desce: i < lista.length - 1 } : null} onEditar={() => setJanela({ criar: false, moldura: m })} onDuplicar={() => duplicar(m)} onDonos={() => setDonos(m)} />
           ))}

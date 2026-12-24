@@ -6,12 +6,12 @@ import { GlifoEmblema } from "./GlifoEmblema";
 
 export type VisualNome = Pick<VisualConta, "cor" | "emblema" | "especiais">;
 
-export function NomeVisual({ nome, visual, className = "", tamanhoEmblema = 18 }: { nome: string; visual?: Partial<VisualNome> | null; className?: string; tamanhoEmblema?: number }) {
+export function NomeVisual({ nome, visual, className = "", tamanhoEmblema = 18, empilhar = false }: { nome: string; visual?: Partial<VisualNome> | null; className?: string; tamanhoEmblema?: number; /** No celular, os emblemas descem para baixo do nome (lugar estreito). */ empilhar?: boolean }) {
   const cor = visual?.cor ? estiloCor(visual.cor.cor, visual.cor.corClara) : null;
   const especiais = visual?.especiais ?? [];
   return (
-    <span className="inline-flex min-w-0 items-center gap-1.5">
-      <span className={`truncate ${className} ${cor?.className ?? ""}`} style={cor?.style}>
+    <span className={`inline-flex min-w-0 items-center gap-1.5 ${empilhar ? "max-sm:w-full max-sm:flex-wrap max-sm:justify-center max-sm:gap-y-1" : ""}`}>
+      <span className={`truncate ${empilhar ? "max-sm:w-full" : ""} ${className} ${cor?.className ?? ""}`} style={cor?.style}>
         {nome}
       </span>
       {visual?.emblema && <EmblemaNick {...visual.emblema} tamanho={tamanhoEmblema} />}

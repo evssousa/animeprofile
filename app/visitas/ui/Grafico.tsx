@@ -98,7 +98,7 @@ export function Grafico({ serie, hoje }: { serie: PontoDia[]; hoje: string }) {
       </div>
 
       <details className="mt-3">
-        <summary className="cursor-pointer text-[0.8rem] font-semibold text-[var(--vp-accent)]">Ver os números em tabela</summary>
+        <summary className="cursor-pointer py-1.5 text-[0.8rem] font-semibold text-[var(--vp-accent)]">Ver os números em tabela</summary>
         <div className="mt-2 max-h-80 overflow-auto rounded-[10px] border border-[var(--vp-line)]">
           <table className="w-full text-[0.8rem] tabular-nums">
             <thead className="sticky top-0 bg-[var(--vp-sunken)] text-left text-[var(--vp-soft)]">

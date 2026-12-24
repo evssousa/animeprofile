@@ -93,7 +93,7 @@ export function PainelInteragir({ dono, rapido = false, titulo = true }: { dono:
                 <span className={`grid size-11 place-items-center rounded-2xl transition group-hover:scale-110 motion-reduce:group-hover:scale-100 ${i.cor}`}>
                   <Icone className="size-5" aria-hidden />
                 </span>
-                <span className="text-[0.68rem] leading-tight font-semibold">{i.rotulo}</span>
+                <span className="text-[0.7rem] leading-tight font-semibold">{i.rotulo}</span>
               </button>
             </li>
           );
@@ -104,7 +104,7 @@ export function PainelInteragir({ dono, rapido = false, titulo = true }: { dono:
               <span className="grid size-11 place-items-center rounded-2xl bg-sunken text-ink-soft transition group-hover:scale-110 motion-reduce:group-hover:scale-100">
                 <MoreHorizontal className="size-5" aria-hidden />
               </span>
-              <span className="text-[0.68rem] leading-tight font-semibold">Mais</span>
+              <span className="text-[0.7rem] leading-tight font-semibold">Mais</span>
             </button>
           </li>
         )}

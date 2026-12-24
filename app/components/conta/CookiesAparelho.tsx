@@ -34,7 +34,7 @@ export function CookiesAparelho() {
   const de = (ativo: boolean | undefined) => (escolha === undefined || escolha === null ? "indefinido" : ativo ? "ativo" : "desligado");
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Bloco nome="Necessários" estado="sempre" aviso="Login e segurança." />
         <Bloco nome="Estatística" estado={de(escolha?.analytics)} aviso={TEM_GA ? undefined : "Não usamos."} />
         <Bloco nome="Anúncios" estado={de(escolha?.ads)} aviso={ADS_ENABLED ? undefined : "Não usamos."} />

@@ -275,7 +275,7 @@ export function EditorMateria({ post, versoes, opcoes, base = "/admin/posts", au
     <BasePosts.Provider value={base}>
     <div className={autor ? "" : "pb-24"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to={base} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
+        <Link to={base} className="inline-flex min-h-8 items-center gap-1.5 text-[0.9rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> {autor ? "Minhas publicações" : "Posts"}
         </Link>
         <p className="text-[0.8rem] text-ink-soft">{post ? (f.tipo === "article" ? "Editar artigo" : "Editar notícia") : f.tipo === "article" ? "Novo artigo" : "Nova notícia"} · Ctrl+S salva</p>
@@ -289,7 +289,7 @@ export function EditorMateria({ post, versoes, opcoes, base = "/admin/posts", au
         ))}
       </div>
 
-      <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ───────── coluna do texto ───────── */}
         <div className={`flex min-w-0 flex-col gap-4 ${aba === "texto" ? "" : "max-lg:hidden"}`}>
           <textarea data-grande ref={titulo} rows={1} value={f.titulo} onChange={(e) => setF((x) => ({ ...x, titulo: e.target.value }))} placeholder="Título da matéria" aria-label="Título" maxLength={300} className="w-full resize-none bg-transparent text-[1.9rem] leading-tight font-display font-bold tracking-[-0.02em] placeholder:text-ink-soft/50 focus:outline-none" />
@@ -303,7 +303,7 @@ export function EditorMateria({ post, versoes, opcoes, base = "/admin/posts", au
               <input value={f.slug} onChange={(e) => (setSlugMexido(true), setF((x) => ({ ...x, slug: slugify(e.target.value) })))} aria-label="Endereço da matéria" className="min-w-[10rem] flex-1 rounded-md border border-line bg-surface px-2 py-1 text-ink" />
             )}
             {post && status === "published" && (
-              <a href={post.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-link hover:underline">
+              <a href={post.url} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center gap-1 font-semibold text-link hover:underline">
                 Ver no site <ExternalLink className="size-3.5" aria-hidden />
               </a>
             )}

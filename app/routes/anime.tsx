@@ -161,7 +161,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
       </header>
 
       <div className={`${PAGINA} flex flex-col gap-12`}>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-w-0 flex-col gap-12">
             {album && (
               <Link
@@ -217,7 +217,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
                 >
                   Notícias sobre {a.title}
                 </h2>
-                <div className="mt-5 grid gap-x-5 gap-y-8 sm:grid-cols-2">
+                <div className="mt-5 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2">
                   {news.map((p) => (
                     <PostCard key={p.id} post={p} />
                   ))}
@@ -325,7 +325,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
                         <p className="truncate text-[0.8rem] leading-tight font-semibold">
                           {c.voice.name}
                         </p>
-                        <p className="text-[0.68rem] leading-tight text-ink-soft">
+                        <p className="text-[0.7rem] leading-tight text-ink-soft">
                           Dublagem japonesa
                         </p>
                       </div>

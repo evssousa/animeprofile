@@ -18,7 +18,7 @@ export function TopSequencias({ linhas }: { linhas: TopSequencia[] }) {
           Ver ranking
         </Link>
       </div>
-      <ol className="mt-3 grid gap-1 lg:grid-cols-5 lg:gap-2">
+      <ol className="mt-3 grid grid-cols-1 gap-1 lg:grid-cols-5 lg:gap-2">
         {linhas.map((l) => (
           <li key={l.username} className="min-w-0">
             <Link to={`/u/${l.username}`} className={`flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 transition-colors ${l.voce ? "bg-brand-soft" : "bg-sunken/70 hover:bg-sunken"}`}>

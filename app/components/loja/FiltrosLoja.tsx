@@ -10,10 +10,10 @@ export function FiltrosLoja({ aba, ver, grupo, grupos, resumo, logado }: {
 }) {
   return (
     <div className="space-y-3">
-      <nav aria-label="Grupo" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
+      <nav aria-label="Grupo" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:gap-x-2 font-semibold">
         {grupos.map((g, i) => (
           <span key={g.valor} className="inline-flex items-center gap-2">
-            {i > 0 && <span aria-hidden className="text-ink-soft">·</span>}
+            {i > 0 && <span aria-hidden className="hidden text-ink-soft sm:inline">·</span>}
             <Link
               to={`?tipo=${aba}&ver=${ver}&grupo=${g.valor}`}
               preventScrollReset

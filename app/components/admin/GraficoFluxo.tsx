@@ -39,7 +39,7 @@ export function GraficoFluxo({ pontos, unica }: { pontos: Ponto[]; unica?: (v: n
         </span>
       </p>
       <details className="mt-2 text-[0.85rem]">
-        <summary className="cursor-pointer font-semibold text-ink-soft">Ver em tabela</summary>
+        <summary className="cursor-pointer py-1.5 font-semibold text-ink-soft">Ver em tabela</summary>
         <ul className="mt-2 max-h-60 overflow-y-auto tabular-nums">
           {pontos.filter((p) => p.entrou || p.saiu).map((p) => (
             <li key={p.dia}>{frase(p)}</li>

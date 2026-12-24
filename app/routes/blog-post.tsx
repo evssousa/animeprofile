@@ -138,7 +138,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
       )}
 
       <div className={PAGINA}>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0">
             <div className="mb-8">
               <ShareBar url={absoluteUrl(post.url)} title={post.title} />
@@ -199,7 +199,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
             <h2 id="relacionados" className="text-[1.6rem] font-extrabold tracking-[-0.02em]">
               Posts relacionados
             </h2>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((p) => (
                 <BlogTile key={p.id} post={p} />
               ))}

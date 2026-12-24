@@ -9,6 +9,8 @@
 @custom-variant mini (&:where([data-sidebar="mini"], [data-sidebar="mini"] *));
 @custom-variant logado (&:where([data-logado], [data-logado] *));
 @custom-variant app (@media (display-mode: standalone));
+/* Celular deitado: pouca altura, então as barras encolhem. */
+@custom-variant deitado (@media (max-height: 480px) and (orientation: landscape) and (max-width: 63.99rem));
 @custom-variant topo-oculto (&:where([data-topo="oculto"], [data-topo="oculto"] *));
 @custom-variant papel-admin (&:where([data-papeis~="admin"], [data-papeis~="admin"] *));
 @custom-variant equipe (&:where([data-papeis~="admin"], [data-papeis~="admin"] *, [data-papeis~="moderator"], [data-papeis~="moderator"] *));
@@ -601,6 +603,11 @@ a.anime-news-card:hover,
 }
 .ProseMirror figure img {
   cursor: pointer;
+}
+
+/* No iPhone, campo com letra menor que 16 px dá zoom sozinho ao tocar. Campo de título (maior) leva `data-grande`. */
+@media (max-width: 63.99rem) {
+  input:not([data-grande], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea:not([data-grande]) { font-size: 16px; }
 }
 
 /* Altura do topo fixo, para o que gruda logo abaixo dele (barra dos editores). O painel troca por 56 px no AdminShell. */

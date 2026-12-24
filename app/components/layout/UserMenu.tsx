@@ -124,11 +124,11 @@ function Itens({ papeis, onNavigate, refPrimeiro }: { papeis: string[]; onNaviga
         const equipe = bloco.itens.every((i) => i.papeis);
         return (
           <div key={bi} role="group" aria-label={bloco.titulo}>
-            {bloco.titulo && <p aria-hidden className="px-3 pt-2.5 pb-1 text-[0.68rem] font-bold tracking-[0.12em] text-ink-soft uppercase">{bloco.titulo}</p>}
+            {bloco.titulo && <p aria-hidden className="px-3 pt-2.5 pb-1 text-[0.7rem] font-bold tracking-[0.12em] text-ink-soft uppercase">{bloco.titulo}</p>}
             {bloco.itens.map(({ label, to, icon: Icon, sistema: sid }, i) => (
               <Link key={label} to={to} role="menuitem" onClick={onNavigate} className={item} ref={bi === 0 && i === 0 ? refPrimeiro : undefined}>
                 <Icon className={`size-[18px] shrink-0 ${equipe ? "text-brand dark:text-glow" : "text-ink-soft"}`} aria-hidden /> <span className="min-w-0 flex-1 truncate">{label}</span>
-                {equipe && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[0.68rem] font-bold text-brand dark:text-glow">Equipe</span>}
+                {equipe && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[0.7rem] font-bold text-brand dark:text-glow">Equipe</span>}
                 {sistema(sid).previa && <SeloPrevia />}
               </Link>
             ))}
@@ -201,7 +201,7 @@ export function UserMenu() {
             <span className="hidden min-w-0 flex-col items-start xl:flex">
               <span className="max-w-[10rem] truncate text-[0.9rem] leading-tight font-semibold">{v.nome}</span>
               {v.economia && (
-                <span className="mt-0.5 flex items-center gap-1.5 text-[0.68rem] leading-none whitespace-nowrap text-ink-soft tabular-nums" title={`Nível ${v.economia.nivel}: ${v.economia.xp}/${v.economia.xpProximo} XP`}>
+                <span className="mt-0.5 flex items-center gap-1.5 text-[0.7rem] leading-none whitespace-nowrap text-ink-soft tabular-nums" title={`Nível ${v.economia.nivel}: ${v.economia.xp}/${v.economia.xpProximo} XP`}>
                   Nv. {v.economia.nivel}
                   <span className="h-1 w-14 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin={0} aria-valuemax={v.economia.xpProximo} aria-valuenow={v.economia.xp}>
                     <span className="block h-full rounded-full bg-glow" style={{ width: `${Math.min(100, Math.round((v.economia.xp / Math.max(1, v.economia.xpProximo)) * 100))}%` }} />

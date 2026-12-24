@@ -65,7 +65,7 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      <div className={`${PAGINA} grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]`}>
+      <div className={`${PAGINA} grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px]`}>
         <div className="flex min-w-0 flex-col gap-12">
           {c.about.length > 0 && (
             <section aria-labelledby="sobre">

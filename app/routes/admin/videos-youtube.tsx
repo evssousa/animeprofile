@@ -128,7 +128,7 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
   const feitos = verTodos ? d.feitos : d.feitos.slice(0, 10);
   return (
     <div className="flex flex-col gap-5">
-      <PageTitle aside={<Link to="/admin/videos" className="font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">← Vídeos curtos (verticais)</Link>}>Vídeos do YouTube</PageTitle>
+      <PageTitle aside={<Link to="/admin/videos" className="inline-block py-2 font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">← Vídeos curtos (verticais)</Link>}>Vídeos do YouTube</PageTitle>
       <p className="text-sm text-ink-soft">Você escolhe as notícias, confere o roteiro, o servidor monta e você publica.{d.agenda && " O Resumo da semana também aparece sozinho todo sábado."}</p>
       {d.msg && MSG[d.msg] && <Notice>{MSG[d.msg]}</Notice>}
       {d.erro && <Notice tone="warn">{d.erro}</Notice>}
@@ -166,7 +166,7 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
 
       <section aria-labelledby="criar" className="flex flex-col gap-3">
         <h2 id="criar" className="font-display text-[1.1rem] font-bold">Criar um vídeo</h2>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-2 border rounded-xl border-line bg-surface p-4">
             <h3 className="font-display text-2xl font-bold text-ink">Resumo da semana</h3>
             <p className="text-sm text-ink-soft">As notícias mais lidas dos últimos 7 dias, contando até a nº 1.</p>

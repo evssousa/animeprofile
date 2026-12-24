@@ -84,7 +84,7 @@ export default function PostsList({ loaderData }: Route.ComponentProps) {
     <>
       <PageHeader label={cfg.label} title={cfg.title} destaque={cfg.destaque} intro={cfg.intro} />
 
-      <div className={`${PAGINA_SEM_TOPO} grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10`}>
+      <div className={`${PAGINA_SEM_TOPO} grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10`}>
         <div className="flex min-w-0 flex-col gap-8">
           {first && lead && (
             <article className="group relative h-[360px] overflow-hidden rounded-3xl border border-line shadow-card sm:h-[460px]">

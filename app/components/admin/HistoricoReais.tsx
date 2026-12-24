@@ -45,7 +45,7 @@ export function HistoricoReais({ h, filtros }: { h: Awaited<ReturnType<typeof hi
           <Cartao titulo="Receita por mês">
             {h.meses.length ? <GraficoFluxo pontos={h.meses} unica={reais} /> : <Vazio titulo="Nenhuma venda no período." />}
           </Cartao>
-          <div className="grid gap-3 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
             <Cartao titulo="Pacotes">{h.pacotes.length ? <ListaFluxo linhas={h.pacotes} cor="bg-brand" formatar={reais} /> : <Vazio titulo="Nada no período." />}</Cartao>
             <Cartao titulo="Quem mais comprou">
               {h.maiores.length ? (

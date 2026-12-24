@@ -132,7 +132,7 @@ export function MidiaKit({ dados, precos, pdf, pedirPeloSite }: { dados: DadosKi
 
           <section id="publico" className={sec}>
             <Cabeca n="02">Quem lê</Cabeca>
-            <div className="grid gap-6 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               <div className="flex flex-col gap-3">
                 <p className="text-[1.05rem]">{KIT.publico.intro}</p>
                 <Sub>O que procura</Sub>
@@ -181,7 +181,7 @@ export function MidiaKit({ dados, precos, pdf, pedirPeloSite }: { dados: DadosKi
 
           <section id="editorias" className={sec}>
             <Cabeca n="03">Editorias</Cabeca>
-            <ul className="grid gap-3 sm:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {KIT.editorias.map((e) => (
                 <li key={e.nome} className={`${CARD} flex flex-col gap-2`}>
                   <span className="font-display text-xl font-bold">{e.nome}</span>
@@ -217,7 +217,7 @@ export function MidiaKit({ dados, precos, pdf, pedirPeloSite }: { dados: DadosKi
 
           <section id="regras" className={sec}>
             <Cabeca n="05">Regras</Cabeca>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {(
                 [
                   ["Sempre", SEMPRE, "✓", "mk-ok text-ok"],
@@ -258,7 +258,7 @@ export function MidiaKit({ dados, precos, pdf, pedirPeloSite }: { dados: DadosKi
                 const este = s.id === ESTE_SITE;
                 return (
                   <li key={s.id} className={`mk-card flex min-w-0 flex-col gap-1 rounded-xl border p-4 ${este ? "border-brand bg-brand-soft" : "border-line"}`}>
-                    {este && <span className={`text-[0.65rem] font-bold uppercase ${ACC}`}>Este site</span>}
+                    {este && <span className={`text-[0.7rem] font-bold uppercase ${ACC}`}>Este site</span>}
                     <span className="font-display text-lg font-bold">{s.nome}</span>
                     {este ? (
                       <span className={`text-xs [overflow-wrap:anywhere] ${ACC}`}>{s.dominio}</span>
@@ -268,7 +268,7 @@ export function MidiaKit({ dados, precos, pdf, pedirPeloSite }: { dados: DadosKi
                       </a>
                     )}
                     <span className={`text-xs ${APOIO}`}>{s.assunto}</span>
-                    <span className={`text-[0.65rem] font-bold uppercase ${s.patrocinado ? ACC : APOIO}`}>
+                    <span className={`text-[0.7rem] font-bold uppercase ${s.patrocinado ? ACC : APOIO}`}>
                       {s.patrocinado ? "Patrocinado disponível" : "Em breve"}
                     </span>
                   </li>
@@ -279,7 +279,7 @@ export function MidiaKit({ dados, precos, pdf, pedirPeloSite }: { dados: DadosKi
 
           <section id="contato" className="mk-sec flex flex-col gap-5 p-6 sm:p-10">
             <Cabeca n="07">Contato</Cabeca>
-            <div className="mk-contact grid gap-6 rounded-2xl bg-gradient-brand p-6 text-white sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-8">
+            <div className="mk-contact grid grid-cols-1 gap-6 rounded-2xl bg-gradient-brand p-6 text-white sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-8">
               <div className="flex min-w-0 flex-col gap-2">
                 <p className="font-display text-3xl font-bold sm:text-4xl">Vamos conversar</p>
                 <p className="text-base font-bold [overflow-wrap:anywhere] sm:text-lg">{SITE.email}</p>

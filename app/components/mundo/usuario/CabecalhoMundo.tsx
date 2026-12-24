@@ -34,7 +34,7 @@ export function CabecalhoMundo({ aba, linkQuarto, linkAvatar, linkInicio, emPain
             key={id}
             to={href}
             aria-current={aba === id ? "page" : undefined}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[0.85rem] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none ${aba === id ? "bg-gradient-brand text-white shadow-glow" : "text-ink-soft hover:bg-sunken"}`}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[0.85rem] font-semibold max-[359px]:px-2.5 transition-colors focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none ${aba === id ? "bg-gradient-brand text-white shadow-glow" : "text-ink-soft hover:bg-sunken"}`}
           >
             <Icone className="size-4" aria-hidden /> {rotulo}
           </Link>

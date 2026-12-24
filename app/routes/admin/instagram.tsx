@@ -314,7 +314,7 @@ function BlocoImagens({ l, busy, ver }: { l: LinhaPainel; busy: boolean; ver: (i
                   </button>
                   <p className="font-semibold text-[11px] leading-tight text-ink-soft">{s.rotulo}</p>
                   {s.slide === 1 && l.capaPequena && <p className="text-[11px] leading-tight text-warn">{`Imagem pequena (${l.capaPequena} px): a arte pode sair borrada. Troque por uma maior.`}</p>}
-                  <span className={`self-start rounded-full px-2 py-0.5 text-[10px] font-bold ${troca ? "bg-gradient-brand" : "border border-line text-ink-soft"}`}>{troca ? "Sua imagem" : "Original"}</span>
+                  <span className={`self-start rounded-full px-2 py-0.5 text-[11px] font-bold ${troca ? "bg-gradient-brand" : "border border-line text-ink-soft"}`}>{troca ? "Sua imagem" : "Original"}</span>
                   <Form method="post" encType="multipart/form-data" className="flex flex-col gap-2">
                     <input type="hidden" name="intent" value="img_trocar" /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="slide" value={s.slide} />
                     <label className="inline-flex min-h-10 cursor-pointer items-center justify-center border rounded-full border-line px-3 text-xs font-bold text-ink hover:border-brand">
@@ -359,7 +359,7 @@ function BlocoImagens({ l, busy, ver }: { l: LinhaPainel; busy: boolean; ver: (i
                 <Form method="post" className="flex flex-col gap-1">
                   <input type="hidden" name="intent" value="img_extra_legenda" /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="idx" value={k} />
                   <input name="legenda" defaultValue={x.legenda ?? ""} maxLength={MAX_LEGENDA} placeholder="Legenda (opcional)" onBlur={(e) => e.currentTarget.form?.requestSubmit()} className="min-h-9 border rounded-xl border-line bg-surface px-2 text-xs text-ink" />
-                  <span className="font-semibold text-[10px] text-ink-soft">até {MAX_LEGENDA} caracteres</span>
+                  <span className="font-semibold text-[11px] text-ink-soft">até {MAX_LEGENDA} caracteres</span>
                 </Form>
                 <Form method="post">
                   <input type="hidden" name="intent" value="img_extra_foco" /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="idx" value={k} />
@@ -443,11 +443,11 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Hoje (feed)" value={`${d.resumo.hoje}/${conta.daily_limit}`} />
         <Stat label="Stories hoje" value={`${d.resumo.storiesHoje}/${conta.story_daily_limit}`} />
-        <Stat label="Na fila" value={`${d.resumo.naFila} + ${d.resumo.storiesNaFila} stories`} />
+        <Stat label="Fila: feed + stories" value={`${d.resumo.naFila} + ${d.resumo.storiesNaFila}`} />
         <Stat label="Token" value={d.dias == null ? "—" : `${d.dias} dias`} tone={d.dias != null && d.dias < 10 ? "warn" : undefined} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Conta">
           {!d.chave && <Notice tone="warn">Falta a variável SOCIAL_KEY no Coolify (64 caracteres hexadecimais). Sem ela o token não pode ser guardado.</Notice>}
           <p className="mt-2 text-sm text-ink-soft">{conta.username ? `Conectada: @${conta.username}` : `Nenhuma conta conectada (a conta do site é @${SOCIAL.handle}).`}</p>
@@ -566,7 +566,7 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
                     onClick={() => void abrir(l)}
                   >
                     <img src={l.imagens[0] ?? `/admin/instagram/previa/${l.post_id}?s=1${d.aba === "stories" ? "&formato=story" : ""}&v=${l.ovHash}`} alt="" width={d.aba === "stories" ? 108 : 120} height={d.aba === "stories" ? 192 : 150} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                    {carregando === l.id && <span className="block bg-brand px-1 text-[10px] font-bold text-brand-ink">Carregando…</span>}
+                    {carregando === l.id && <span className="block bg-brand px-1 text-[11px] font-bold text-brand-ink">Carregando…</span>}
                   </button>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 font-bold text-ink">{l.title}</p>
@@ -645,7 +645,7 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
                 {l.permalink && <a href={l.permalink} target="_blank" rel="noopener" className="text-xs font-bold text-brand dark:text-glow underline">Abrir</a>}
                 <Form method="post" onSubmit={(e) => { if (!confirm("Tirar da lista? O post continua no Instagram; a matéria poderá entrar na fila de novo.")) e.preventDefault(); }}><input type="hidden" name="aba" value={d.aba} />
                   <input type="hidden" name="intent" value="tirar" /><input type="hidden" name="id" value={l.id} />
-                  <button type="submit" disabled={busy} className="font-semibold text-xs text-ink-soft underline hover:text-warn">Tirar da lista</button>
+                  <button type="submit" disabled={busy} className="py-2 font-semibold text-xs text-ink-soft underline hover:text-warn">Tirar da lista</button>
                 </Form>
               </li>
             ))}

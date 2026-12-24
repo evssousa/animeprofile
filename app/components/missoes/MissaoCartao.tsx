@@ -48,7 +48,7 @@ export function MissaoCartao({ m, acao }: { m: MissaoVista; acao?: AcaoMissao })
   return (
     <li className={`${CARTAO} relative flex flex-col p-5 transition ${estilo}`}>
       {m.estado === "pronta" && (
-        <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 rounded-md bg-gradient-brand px-2 py-0.5 text-[0.65rem] font-bold tracking-wider text-brand-ink uppercase shadow-glow motion-safe:animate-pulse">
+        <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 rounded-md bg-gradient-brand px-2 py-0.5 text-[0.7rem] font-bold tracking-wider text-brand-ink uppercase shadow-glow motion-safe:animate-pulse">
           <Gift className="size-3" aria-hidden /> Pronta
         </span>
       )}
@@ -60,7 +60,7 @@ export function MissaoCartao({ m, acao }: { m: MissaoVista; acao?: AcaoMissao })
           {m.estado === "resgatada" ? <CheckCircle2 className="size-6" /> : m.estado === "bloqueada" ? <Lock className="size-6" /> : <Icone className="size-6" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className={`text-[0.65rem] font-bold tracking-wider uppercase ${per.texto}`}>{per.rotulo}</p>
+          <p className={`text-[0.7rem] font-bold tracking-wider uppercase ${per.texto}`}>{per.rotulo}</p>
           <h3 className="mt-0.5 font-display text-[1.02rem] leading-snug font-bold">{m.titulo}</h3>
           {m.descricao && <p className="mt-1 line-clamp-2 text-[0.82rem] text-ink-soft">{m.descricao}</p>}
         </div>

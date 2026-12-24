@@ -190,13 +190,13 @@ function EscolherAlbum({ albums, ativo, destaqueId, onEscolher, onFechar }: { al
                 <Img src={a.coverUrl} name={a.name} className="absolute inset-0 size-full transition group-hover:scale-105 motion-reduce:transition-none" />
                 <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
                 {a.id === destaqueId && (
-                  <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-0.5 rounded bg-gradient-brand px-1.5 py-0.5 text-[8px] font-bold tracking-wider uppercase">
+                  <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-0.5 rounded bg-gradient-brand px-1.5 py-0.5 text-[11px] font-bold tracking-wider uppercase">
                     <Sparkles className="size-2.5" aria-hidden /> Promoção
                   </span>
                 )}
                 <span className="absolute inset-x-0 bottom-0 p-1.5 text-left">
                   <span className="line-clamp-1 block text-[11px] leading-tight font-bold text-white">{a.name}</span>
-                  {pct !== null && <span className="block text-[9px] text-white/70">{pct}%</span>}
+                  {pct !== null && <span className="block text-[11px] text-white/70">{pct}%</span>}
                 </span>
                 {ativo === a.id && <CheckCircle2 className="absolute top-1.5 right-1.5 size-4 text-white drop-shadow" aria-hidden />}
               </button>
@@ -238,24 +238,24 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
     </div>
   );
   const botaoTrocar = albums.length > 0 && fase === "pronto" && (
-    <button type="button" onClick={() => setTrocar(true)} className="absolute top-4 right-4 inline-flex min-h-8 items-center gap-1 rounded-full border border-line bg-paper/70 px-2.5 py-1.5 text-[10px] font-bold tracking-wider uppercase backdrop-blur transition hover:border-brand/40 hover:text-brand">
+    <button type="button" onClick={() => setTrocar(true)} className="absolute top-4 right-4 inline-flex min-h-8 items-center gap-1 rounded-full border border-line bg-paper/70 px-2.5 py-1.5 text-[11px] font-bold tracking-wider uppercase backdrop-blur transition hover:border-brand/40 hover:text-brand">
       <Repeat className="size-3" aria-hidden /> Trocar
     </button>
   );
   const c = oferta?.chances ?? (chancesPagina ? { comum: chancesPagina.comum, raro: chancesPagina.raro, epico: chancesPagina.epico, lendario: chancesPagina.lendario, douradoPct: chancesPagina.dourado } : null);
   const rodape = c && (
     <>
-      <div className="mt-4 grid grid-cols-4 gap-1 text-center text-[10px]">
+      <div className="mt-4 grid grid-cols-4 gap-1 text-center text-[11px]">
         {RARITIES.map((r) => (
           <div key={r} className={`rounded-md py-1 ${RARITY_TEXTO[r]}`}>
             <p className="font-bold">{c[r]}%</p>
-            <p className="text-[9px] tracking-wider uppercase">{RARITY_LABEL[r]}</p>
+            <p className="text-[11px] tracking-wider uppercase">{RARITY_LABEL[r]}</p>
           </div>
         ))}
       </div>
       <div className="mt-2 rounded-md border border-coin/40 bg-coin-soft px-2 py-1.5 text-center">
-        <p className="text-[10px] font-bold tracking-widest text-coin uppercase">Gold Pull · {String(c.douradoPct).replace(".", ",")}%</p>
-        <p className="text-[9px] leading-tight text-ink-soft">Chance de todas as figurinhas do pull virem Lendárias</p>
+        <p className="text-[11px] font-bold tracking-widest text-coin uppercase">Gold Pull · {String(c.douradoPct).replace(".", ",")}%</p>
+        <p className="text-[11px] leading-tight text-ink-soft">Chance de todas as figurinhas do pull virem Lendárias</p>
       </div>
     </>
   );
@@ -336,7 +336,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
       {aba === "ap" && (
         <div className="mt-3 space-y-2">
           {d > 0 && (
-            <p className="flex items-center justify-center gap-1 text-center text-[10px] font-bold tracking-wider text-coin uppercase">
+            <p className="flex items-center justify-center gap-1 text-center text-[11px] font-bold tracking-wider text-coin uppercase">
               <Sparkles className="size-3" aria-hidden /> Destaque da semana · -{d}% no AP
             </p>
           )}
@@ -349,7 +349,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
               </span>
             </button>
             <button type="button" disabled={!livre || saldo.ap < p3} onClick={() => pull(t3)} className={`relative flex flex-col items-center gap-1 rounded-xl py-3 text-sm font-bold transition disabled:cursor-not-allowed ${livre && saldo.ap >= p3 ? "bg-gradient-brand shadow-glow hover:opacity-90" : "bg-sunken text-ink-soft"}`}>
-              {economia > 0 && <span className="absolute -top-2 -right-2 rounded bg-coin px-1.5 py-0.5 text-[9px] font-bold text-white uppercase dark:text-black">-{economia}%</span>}
+              {economia > 0 && <span className="absolute -top-2 -right-2 rounded bg-coin px-1.5 py-0.5 text-[11px] font-bold text-white uppercase dark:text-black">-{economia}%</span>}
               <span>{doAlbum ? "3x" : "Pull x10"}</span>
               <span className="inline-flex items-center gap-1 text-xs font-bold">
                 <Coins className="size-3" aria-hidden /> {doAlbum && d > 0 && <span className="mr-0.5 line-through opacity-50">{nf.format(oferta.base.album3)}</span>}
@@ -358,10 +358,10 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
             </button>
             <button type="button" disabled={!livre || max === 0} onClick={() => setQuantidade(true)} className={`flex flex-col items-center gap-1 rounded-xl border-2 py-3 text-sm font-bold transition disabled:cursor-not-allowed ${livre && max > 0 ? "border-coin/60 bg-coin-soft text-coin hover:bg-coin/20" : "border-line bg-sunken text-ink-soft"}`}>
               <span>Escolher</span>
-              <span className="text-[10px] font-semibold">{max > 0 ? `até ${nf.format(max)}` : "—"}</span>
+              <span className="text-[11px] font-semibold">{max > 0 ? `até ${nf.format(max)}` : "—"}</span>
             </button>
           </div>
-          <p className="pt-1 text-center text-[10px] text-ink-soft">
+          <p className="pt-1 text-center text-[11px] text-ink-soft">
             Saldo: <span className="font-bold text-coin">{nf.format(saldo.ap)} AP</span>
           </p>
           {saldo.ap < p3 && (
@@ -379,7 +379,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
           {doAlbum ? (
             <button type="button" disabled={!livre || saldoEsp < precoEsp("rubi_album1")} onClick={() => abrirEsp("rubi_album1")} className={`flex w-full flex-col items-center gap-1 rounded-xl border-2 py-3 text-sm font-bold transition disabled:cursor-not-allowed ${livre && saldoEsp >= precoEsp("rubi_album1") ? (emAp ? "border-coin/60 bg-coin-soft text-coin hover:bg-coin/20" : "border-ruby/50 bg-ruby-soft text-ruby hover:bg-ruby/20") : "border-line bg-sunken text-ink-soft"}`}>
               <span>1x deste álbum</span>
-              <span className="text-[10px] font-semibold opacity-80">Garantia: Raro ou melhor</span>
+              <span className="text-[11px] font-semibold opacity-80">Garantia: Raro ou melhor</span>
               <span className="inline-flex items-center gap-1 text-xs font-bold">
                 {emAp ? <Coins className="size-3" aria-hidden /> : <Gem className="size-3" aria-hidden />} {nf.format(precoEsp("rubi_album1"))} {unidadeEsp(precoEsp("rubi_album1"))}
               </span>
@@ -390,7 +390,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
               <CartaoPreco titulo="5 figurinhas" sub="1 épica garantida" preco={precoEsp("rubi5_epico")} moeda={emAp ? "ap" : "rubis"} saldo={saldoEsp} ocupado={a.ocupado} onClick={() => abrirEsp("rubi5_epico")} />
             </div>
           )}
-          <p className="pt-1 text-center text-[10px] text-ink-soft">
+          <p className="pt-1 text-center text-[11px] text-ink-soft">
             Saldo: <span className={`font-bold ${emAp ? "text-coin" : "text-ruby"}`}>{nf.format(saldoEsp)} {emAp ? "AP" : "Rubis"}</span>
           </p>
         </div>
@@ -409,7 +409,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
             <div className="space-y-2 rounded-xl border border-dashed border-line bg-sunken/40 p-4 text-center">
               <Gift className="mx-auto size-6 text-ink-soft" aria-hidden />
               <p className="text-xs font-semibold">Pacote grátis já aberto</p>
-              <p className="text-[10px] leading-relaxed text-ink-soft">O primeiro pacote de 10 é por nossa conta. Para sortear mais, ganhe AP no check-in e nas missões.</p>
+              <p className="text-[11px] leading-relaxed text-ink-soft">O primeiro pacote de 10 é por nossa conta. Para sortear mais, ganhe AP no check-in e nas missões.</p>
             </div>
           )}
         </div>

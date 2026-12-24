@@ -50,7 +50,7 @@ export function EditorCosmetico({ item: m, onFechar }: { item: EmblemaNickAdmin;
           ))}
         </div>
         <Bloco titulo="Emblema">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Campo rotulo="Nome" erro={erros.label}>
               <input name="label" value={nome} onChange={(e) => setNome(e.target.value)} required className={CAMPO} />
             </Campo>
@@ -98,7 +98,7 @@ export function EditorCosmetico({ item: m, onFechar }: { item: EmblemaNickAdmin;
           </div>
         </Bloco>
         <Bloco titulo="Período e promoção (horário de Brasília)">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Campo rotulo="À venda a partir de" erro={erros.available_from}>
               <input name="available_from" type="datetime-local" defaultValue={paraCampo(m.de)} className={CAMPO} />
             </Campo>

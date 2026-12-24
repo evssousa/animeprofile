@@ -22,7 +22,7 @@ function Anel({ feitas, total }: { feitas: number; total: number }) {
         <span className="font-display text-xl leading-none font-bold tabular-nums">
           {feitas}/{total}
         </span>
-        <span className="mt-0.5 text-[0.62rem] font-semibold tracking-wide text-ink-soft uppercase">diárias</span>
+        <span className="mt-0.5 text-[0.7rem] font-semibold tracking-wide text-ink-soft uppercase">diárias</span>
       </div>
     </div>
   );

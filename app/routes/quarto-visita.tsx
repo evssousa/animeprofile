@@ -37,7 +37,7 @@ export default function QuartoVisita({ loaderData: { v, logado, mais } }: Route.
   return (
     <div className={`${PAGINA} flex flex-col gap-8`}>
       <div>
-        <Link to={`/u/${v.dono.username}`} className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+        <Link to={`/u/${v.dono.username}`} className="inline-flex min-h-8 items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
           <ChevronLeft className="size-4" aria-hidden /> Perfil de {v.dono.nome}
         </Link>
         <div className="mt-2 flex items-center gap-3">
@@ -58,7 +58,7 @@ export default function QuartoVisita({ loaderData: { v, logado, mais } }: Route.
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <PalcoVisita v={v} />
         <aside className={`${CARTAO} flex flex-col gap-4 p-5 lg:sticky lg:top-20`}>
           <div className="grid grid-cols-2 gap-2 text-center">

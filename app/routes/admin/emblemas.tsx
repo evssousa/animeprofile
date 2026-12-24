@@ -210,7 +210,7 @@ export default function Emblemas({ loaderData: d }: Route.ComponentProps) {
       </div>
       {loja ? (
         daLoja.length ? (
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {daLoja.map((m) => (
               <DaLoja key={m.id} m={m} onEditar={() => setEditando({ tipo: "loja", m })} onDonos={() => setDonos({ tipo: "emblema", id: m.id, nome: m.nome })} />
             ))}
@@ -219,7 +219,7 @@ export default function Emblemas({ loaderData: d }: Route.ComponentProps) {
           <Vazio titulo="Nenhum emblema aqui." />
         )
       ) : personalizados.length ? (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {personalizados.map((m, i) => (
             <Personalizado key={m.id} m={m} ordenavel={!q} sobe={i > 0} desce={i < personalizados.length - 1} onEditar={() => setEditando({ tipo: "personalizado", m })} onDonos={() => setDonos({ tipo: "especial", id: m.id, nome: m.nome })} />
           ))}

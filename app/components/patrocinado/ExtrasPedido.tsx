@@ -129,7 +129,7 @@ function Lista({ catalogo, vagas, agora, pacote, capaLargura, modo, jaTemBotao, 
 
             {atual && c.codigo !== "botao" && (
               <>
-                <div role="radiogroup" aria-label={`Período: ${c.nome}`} className="grid gap-2 sm:grid-cols-3">
+                <div role="radiogroup" aria-label={`Período: ${c.nome}`} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {c.opcoes.map((o) => (
                     <Opcao key={o.id} name={`extra_${c.codigo}`} value={o.id} checked={atual.opcao === o.id} onChange={() => mudar(c.codigo, { opcao: o.id })}>
                       <span className="text-xs font-semibold">{o.rotulo}</span>
@@ -148,7 +148,7 @@ function Lista({ catalogo, vagas, agora, pacote, capaLargura, modo, jaTemBotao, 
             )}
 
             {atual && c.codigo === "botao" && (
-              <div className="grid gap-2 sm:grid-cols-[1fr_220px]">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_220px]">
                 <input name="botao_url" type="url" required placeholder="https://..." value={atual.url ?? ""} onChange={(e) => mudar("botao", { url: e.target.value })} className={inputCls} aria-label="Endereço do botão" />
                 <input name="botao_label" required minLength={2} maxLength={30} placeholder="Comprar agora" value={atual.label ?? ""} onChange={(e) => mudar("botao", { label: e.target.value })} className={inputCls} aria-label="Texto do botão (até 30 caracteres)" />
               </div>

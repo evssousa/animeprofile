@@ -29,8 +29,8 @@ export function Cartao({ titulo, icone: Icone, dica, acao, className = "", child
   return (
     <section className={`${CARTAO} p-4 sm:p-6 ${className}`}>
       {(titulo || acao) && (
-        <header className="mb-3 flex items-start justify-between gap-3">
-          <div className="min-w-0">
+        <header className="mb-3 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-40">
             {titulo && (
               <h2 className="flex items-center gap-2 font-display text-[1.1rem] font-bold">
                 {Icone && <Icone className="size-5 shrink-0 text-brand dark:text-glow" aria-hidden />}
@@ -57,15 +57,15 @@ const TONS: Record<Tom, string> = {
 };
 
 export function Selo({ tom = "neutro", children }: { tom?: Tom; children: ReactNode }) {
-  return <span className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[0.7rem] whitespace-nowrap font-bold tracking-[0.06em] uppercase ${TONS[tom]}`}>{children}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[0.7rem] whitespace-nowrap max-sm:h-auto max-sm:min-h-6 max-sm:max-w-full max-sm:shrink max-sm:py-0.5 max-sm:whitespace-normal font-bold tracking-[0.06em] uppercase ${TONS[tom]}`}>{children}</span>;
 }
 
 /** Cartão de número. `escuro` (nome antigo; hoje é o cartão de destaque, com borda e brilho vermelhos) = o número que mais importa da tela (no máximo um por tela). */
 export function Numero({ rotulo, valor, sub, escuro, href, children }: { rotulo: string; valor: ReactNode; sub?: ReactNode; escuro?: boolean; href?: string; children?: ReactNode }) {
   const corpo = (
     <>
-      <p className={`text-[0.7rem] font-bold tracking-[0.08em] uppercase max-sm:text-[0.65rem] max-sm:tracking-[0.02em] ${escuro ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{rotulo}</p>
-      <p className={`mt-1 font-display font-bold tracking-tight tabular-nums ${escuro ? "w-fit max-w-full text-[2.75rem] leading-none text-gradient-brand" : "text-[2rem] leading-tight"}`}>{valor}</p>
+      <p className={`text-[0.7rem] font-bold tracking-[0.08em] uppercase hyphens-auto max-sm:tracking-normal ${escuro ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{rotulo}</p>
+      <p className={`mt-1 font-display font-bold tracking-tight tabular-nums ${escuro ? "w-fit max-w-full text-[2.75rem] leading-none text-gradient-brand" : "text-[2rem] leading-tight max-[389px]:text-[1.6rem]"}`}>{valor}</p>
       {sub && <p className={`mt-1 text-[0.8rem] text-ink-soft`}>{sub}</p>}
       {children}
     </>

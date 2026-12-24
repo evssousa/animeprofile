@@ -48,7 +48,7 @@ export function EditorMoldura({ moldura: m, criar = false, onFechar }: { moldura
         </>
       }
     >
-      <div className="grid gap-5 md:grid-cols-[1fr_14rem]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[1fr_14rem]">
         <f.Form id="editor-moldura" method="post" className="space-y-5">
           <input type="hidden" name="intent" value={criar ? "criar" : "salvar"} />
           <input type="hidden" name="image_url" value={imagem} />
@@ -64,7 +64,7 @@ export function EditorMoldura({ moldura: m, criar = false, onFechar }: { moldura
                 <input name="id" defaultValue={m.id} required pattern="[a-z0-9\-]{3,60}" placeholder="ex.: sakura-dourada" className={campo} />
               </Campo>
             )}
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Campo rotulo="Nome" erro={erros.label}>
                 <input name="label" defaultValue={m.nome} required className={campo} />
               </Campo>
@@ -111,7 +111,7 @@ export function EditorMoldura({ moldura: m, criar = false, onFechar }: { moldura
             </div>
           </Bloco>
           <Bloco titulo="Período e promoção (horário de Brasília)">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Campo rotulo="À venda a partir de" erro={erros.available_from}>
                 <input name="available_from" type="datetime-local" defaultValue={paraCampo(m.de)} className={campo} />
               </Campo>

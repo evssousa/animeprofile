@@ -64,7 +64,7 @@ export default function BlogList({ loaderData }: Route.ComponentProps) {
           </a>
         </div>
       </PageHeader>
-      <div className={`${PAGINA_SEM_TOPO} grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]`}>
+      <div className={`${PAGINA_SEM_TOPO} grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px]`}>
         <section aria-label="Posts" className="flex min-w-0 flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Ordem" className="flex flex-wrap gap-2">

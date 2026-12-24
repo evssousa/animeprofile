@@ -196,7 +196,7 @@ export default function EditarQuiz({ loaderData: d }: Route.ComponentProps) {
   return (
     <div className="flex flex-col gap-5 pb-24">
       <div className="flex flex-wrap items-center gap-3">
-        <Link to="/admin/quizzes" className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+        <Link to="/admin/quizzes" className="inline-flex min-h-8 items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Quizzes
         </Link>
         <h1 className="text-[1.5rem] font-display font-bold">{q ? "Editar quiz" : "Novo quiz"}</h1>
@@ -226,7 +226,7 @@ export default function EditarQuiz({ loaderData: d }: Route.ComponentProps) {
       {/* No celular, "Para publicar" vira uma faixa recolhível logo abaixo do título. */}
       {falta.length > 0 && (
         <details className="rounded-xl border border-warn/40 bg-warn-soft p-3 text-[0.85rem] lg:hidden">
-          <summary className="cursor-pointer font-semibold text-warn">
+          <summary className="-m-3 cursor-pointer p-3 font-semibold text-warn">
             {falta.length} {falta.length === 1 ? "coisa faltando" : "coisas faltando"} para publicar
           </summary>
           <ul className="mt-2 list-disc pl-5">
@@ -237,7 +237,7 @@ export default function EditarQuiz({ loaderData: d }: Route.ComponentProps) {
         </details>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-5">
           {/* ───────── Dados ───────── */}
           <Cartao titulo="Dados">
@@ -270,7 +270,7 @@ export default function EditarQuiz({ loaderData: d }: Route.ComponentProps) {
                 </div>
                 <p className="mt-1 text-[0.78rem] text-ink-soft">{QUIZ_KIND_INFO[f.tipo].hint}</p>
               </fieldset>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <span className={rot}>Capa</span>
                   <div className="mt-1">

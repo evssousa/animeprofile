@@ -33,7 +33,7 @@ export function PreviaPerfil({ d }: { d: DadosPrevia }) {
           <button type="button" disabled={foto.enviando} onClick={foto.escolher} aria-label="Trocar foto de perfil" className={`${botao} absolute -right-1 -bottom-1 size-9 bg-gradient-brand ring-4 ring-surface disabled:opacity-60`}>
             <Camera className="size-4" aria-hidden />
           </button>
-          <span className="absolute -bottom-1 -left-2 rounded-full bg-brand px-2 py-0.5 text-[0.65rem] font-bold text-brand-ink ring-2 ring-surface">Nv. {d.nivel}</span>
+          <span className="absolute -bottom-1 -left-2 rounded-full bg-brand px-2 py-0.5 text-[0.7rem] font-bold text-brand-ink ring-2 ring-surface">Nv. {d.nivel}</span>
         </div>
         <p className={`mt-2 font-display text-lg font-bold [overflow-wrap:anywhere] ${d.nome.trim() ? "" : "text-ink-soft"}`}>{d.nome.trim() || "Seu nome aparece aqui"}</p>
         <p className="text-sm text-ink-soft">@{d.username || "usuario"}</p>

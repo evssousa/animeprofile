@@ -173,7 +173,7 @@ function VideoPage({ data }: { data: Route.ComponentProps["loaderData"] }) {
       <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-6`}>
         <AbasTv atual={tab} />
         {current ? (
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0">
               <Player item={current} playing={playId === current.key} onPlay={() => setPlayId(current.key)} />
               <Info item={current} shareUrl={absoluteUrl(cardHref({ tab }, current.src))} />
@@ -266,7 +266,7 @@ function MusicPage() {
             </button>
           </div>
         ) : current ? (
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0">
               <Player item={current} playing={playId === current.key} onPlay={() => setPlayId(current.key)} />
               <Info item={current} shareUrl={null} />

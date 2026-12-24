@@ -400,14 +400,14 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
         </Aviso>
       )}
 
-      <div className={`grid gap-4 ${modo === "decorar" && gaveta ? "lg:grid-cols-[minmax(0,1fr)_340px] min-[1440px]:grid-cols-[minmax(0,1fr)_420px]" : ""}`}>
+      <div className={`grid grid-cols-1 gap-4 ${modo === "decorar" && gaveta ? "lg:grid-cols-[minmax(0,1fr)_340px] min-[1440px]:grid-cols-[minmax(0,1fr)_420px]" : ""}`}>
         <div className="flex min-w-0 flex-col gap-2">
           <Palco
             noite={luz === "noite"}
             className={usuario ? "h-[64dvh] min-h-[380px] lg:h-[calc(100dvh-260px)] lg:min-h-[560px]" : "h-[60dvh] min-h-[360px] lg:h-[calc(100dvh-240px)] lg:min-h-[520px]"}
             sobre={
               <>
-                <Sobreposicao className="top-3 left-3 !px-3 text-[0.78rem] font-semibold">
+                <Sobreposicao className="top-3 left-3 max-w-[calc(100%-9.5rem)] overflow-hidden !px-3 text-[0.78rem] font-semibold whitespace-nowrap">
                   {estado.meta?.name ?? pilula} · {estado.pecas.length} {estado.pecas.length === 1 ? "peça" : "peças"}
                   {sujo && <span className="ml-1 rounded-full bg-[#ff9a90]/25 px-2 py-0.5 text-[0.7rem] text-[#ffd0cb]">não salvo</span>}
                 </Sobreposicao>
@@ -428,9 +428,12 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                 <Sobreposicao className="bottom-3 left-3">
                   <BotaoPalco rotulo="Girar para a esquerda (Q)" onClick={() => controle.current?.girar(-30)}><RotateCcw className="size-4" /></BotaoPalco>
                   <BotaoPalco rotulo="Girar para a direita (E)" onClick={() => controle.current?.girar(30)}><RotateCw className="size-4" /></BotaoPalco>
+                  {/* no celular o zoom é com dois dedos */}
+                  <span className="hidden items-center gap-1 sm:flex">
                   <BotaoPalco rotulo="Aproximar (+)" onClick={() => controle.current?.zoom(1.2)}><ZoomIn className="size-4" /></BotaoPalco>
                   <BotaoPalco rotulo="Afastar (−)" onClick={() => controle.current?.zoom(1 / 1.2)}><ZoomOut className="size-4" /></BotaoPalco>
-                  <BotaoPalco rotulo="Centralizar (0)" onClick={() => controle.current?.centralizar()}><Crosshair className="size-4" /></BotaoPalco>
+                  </span>
+                  <span className="max-[359px]:hidden"><BotaoPalco rotulo="Centralizar (0)" onClick={() => controle.current?.centralizar()}><Crosshair className="size-4" /></BotaoPalco></span>
                   <BotaoPalco rotulo="Visão de cima (T)" onClick={() => controle.current?.deCima()}><Eye className="size-4" /></BotaoPalco>
                   <BotaoPalco rotulo="Seguir o boneco (F)" ativo={seguir} onClick={() => setSeguir((s) => !s)}><Footprints className="size-4" /></BotaoPalco>
                   {modo === "passear" && <BotaoPalco rotulo="Acenar" onClick={() => setAcenar((n) => n + 1)}><Hand className="size-4" /></BotaoPalco>}
@@ -697,8 +700,8 @@ function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar, loja, saldo
                 <button type="button" title={`${m.name} · ${preco} AP Coins`} aria-pressed={ativo} onClick={() => setEscolhaLoja(ativo ? null : m.id)} className={`flex w-full flex-col overflow-hidden rounded-xl border-2 bg-surface text-left ${ativo ? "border-coin" : "border-line hover:border-coin/50"}`}>
                   <span className="relative grid aspect-square w-full place-items-center bg-sunken" style={FUNDO_ITEM}>
                     {m.thumbUrl ? <img src={m.thumbUrl} alt="" loading="lazy" className="size-full object-contain p-1.5" /> : <span className="px-1 text-center text-[0.7rem] font-semibold">{m.name}</span>}
-                    {daSemana.has(m.id) && <span className="absolute top-1 left-1 rounded-full bg-warn-soft px-1.5 text-[0.65rem] font-bold text-warn">Semana</span>}
-                    {tenho ? <span className="absolute top-1 right-1 rounded-full bg-ok px-1.5 text-[0.68rem] font-bold text-white tabular-nums">tem ×{tenho}</span> : null}
+                    {daSemana.has(m.id) && <span className="absolute top-1 left-1 rounded-full bg-warn-soft px-1.5 text-[0.7rem] font-bold text-warn">Semana</span>}
+                    {tenho ? <span className="absolute top-1 right-1 rounded-full bg-ok px-1.5 text-[0.7rem] font-bold text-white tabular-nums">tem ×{tenho}</span> : null}
                   </span>
                   <span className="flex flex-col gap-0.5 border-t border-line px-2 py-1.5">
                     <span className="truncate text-[0.75rem] font-semibold text-ink-soft">{m.name}</span>
@@ -717,8 +720,8 @@ function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar, loja, saldo
           return (
             <li key={m.id} className="min-w-0">
               <button type="button" title={esgotado ? "Todas as suas cópias já estão no quarto. Guarde uma para mover." : `${m.name} · ${rotuloCategoria(m.category)}`} aria-pressed={ativo} aria-disabled={esgotado || undefined} onClick={() => !esgotado && onEscolher(m.id)} className={`relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl border-2 bg-sunken ${ativo ? "border-brand" : "border-line hover:border-brand/40"} ${esgotado ? "cursor-not-allowed opacity-45" : ""}`} style={FUNDO_ITEM}>
-                {m.thumbUrl ? <img src={m.thumbUrl} alt={m.name} loading="lazy" className="size-full object-contain p-1" /> : <span className="px-1 text-center text-[0.65rem] font-semibold">{m.name}</span>}
-                {Number.isFinite(n) && <span className="absolute top-1 right-1 rounded-full bg-ink/75 px-1.5 text-[0.65rem] font-bold text-surface tabular-nums">{n > 0 ? `×${n}` : "no quarto"}</span>}
+                {m.thumbUrl ? <img src={m.thumbUrl} alt={m.name} loading="lazy" className="size-full object-contain p-1" /> : <span className="px-1 text-center text-[0.7rem] font-semibold">{m.name}</span>}
+                {Number.isFinite(n) && <span className="absolute top-1 right-1 rounded-full bg-ink/75 px-1.5 text-[0.7rem] font-bold text-surface tabular-nums">{n > 0 ? `×${n}` : "no quarto"}</span>}
               </button>
             </li>
           );
@@ -768,7 +771,7 @@ function CamposModelo({ meta, onChange }: { meta: MetaEditor; onChange: (m: Part
   return (
     <div className="flex w-full flex-col gap-2 border-b border-line pb-3">
       <span className="text-[0.75rem] font-semibold text-ink-soft">Modelo</span>
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
         <input value={meta.name} maxLength={60} onChange={(e) => onChange({ name: e.target.value })} aria-label="Nome do quarto-modelo" placeholder="Nome" className="h-9 min-w-0 rounded-lg border border-line bg-surface px-2.5 text-[0.85rem] outline-none focus:border-ink-soft" />
         <input value={meta.description ?? ""} maxLength={200} onChange={(e) => onChange({ description: e.target.value || null })} aria-label="Descrição" placeholder="Ex.: quarto de estudante com kotatsu" className="h-9 min-w-0 rounded-lg border border-line bg-surface px-2.5 text-[0.85rem] outline-none focus:border-ink-soft" />
         <div className="inline-flex rounded-full border border-line p-0.5" role="group" aria-label="Status">

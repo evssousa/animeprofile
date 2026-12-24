@@ -86,7 +86,7 @@ export default function Metricas({ loaderData }: Route.ComponentProps) {
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <Cartao titulo="Matérias que mais trouxeram entradas" icone={Newspaper} dica="Últimos 30 dias: quem chegou ao site por cada matéria." className="lg:col-span-7">
           {dados.maisEntradas.length === 0 ? (
             <Vazio titulo="Ainda sem dados" texto="Quando o contador acumular entradas, as matérias que mais trazem gente aparecem aqui." />
@@ -120,7 +120,7 @@ export default function Metricas({ loaderData }: Route.ComponentProps) {
               </div>
             ))}
           </div>
-          <div className="mt-1 flex gap-2 text-[0.65rem] text-ink-soft">
+          <div className="mt-1 flex gap-2 text-[0.7rem] text-ink-soft">
             {dados.semanas.map((s) => (
               <span key={s.semana} className="min-w-0 flex-1 text-center tabular-nums">
                 {s.rotulo}
@@ -135,7 +135,7 @@ export default function Metricas({ loaderData }: Route.ComponentProps) {
             ))}
           </ul>
           <details className="mt-3 text-[0.8rem]">
-            <summary className="cursor-pointer font-semibold text-ink-soft">Ver em tabela</summary>
+            <summary className="cursor-pointer py-1.5 font-semibold text-ink-soft">Ver em tabela</summary>
             <div className="mt-2 overflow-x-auto">
               <table className="w-full min-w-[22rem] text-left tabular-nums">
                 <thead>
@@ -210,7 +210,7 @@ export default function Metricas({ loaderData }: Route.ComponentProps) {
           Ativação — · Volta na 2ª semana — · Ativos na semana — · NPS — · Pagam —
         </p>
         <details className="mt-2 text-[0.85rem]">
-          <summary className="cursor-pointer font-semibold">O que a fase das contas precisa gravar</summary>
+          <summary className="cursor-pointer py-1.5 font-semibold">O que a fase das contas precisa gravar</summary>
           <p className="mt-2">Cadastro iniciado, concluído e com erro; primeiro login; ação de valor (ler, comentar, abrir figurinha); check-in; resposta de NPS; compra. Com isso gravado desde o primeiro cadastro, o funil nasce com histórico.</p>
         </details>
       </section>

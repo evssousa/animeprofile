@@ -252,7 +252,7 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
   return (
     <div className="flex flex-col gap-4 pb-24">
       <div className="flex flex-wrap items-center gap-3">
-        <Link to={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"} className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+        <Link to={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"} className="inline-flex min-h-8 items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Catálogo
         </Link>
         <h1 className="text-[1.5rem] leading-tight font-display font-bold tracking-[-0.02em]">{dados.name || (roupa ? "Nova roupa" : "Novo móvel")}</h1>

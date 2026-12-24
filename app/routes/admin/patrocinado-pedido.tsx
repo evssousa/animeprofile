@@ -143,7 +143,7 @@ export default function Pedido({ loaderData: d, actionData }: Route.ComponentPro
       {d.feito && FEITO[d.feito] && <Aviso tom="ok">{FEITO[d.feito]}</Aviso>}
       {actionData?.erro && <Aviso tom="erro">{actionData.erro}</Aviso>}
       {actionData?.info && <Aviso tom="info">{actionData.info}</Aviso>}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="order-last flex min-w-0 flex-col gap-4 lg:order-none">
           <Conteudo d={d} />
         </div>

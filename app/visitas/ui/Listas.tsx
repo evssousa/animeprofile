@@ -64,7 +64,7 @@ export function Paginas({ itens, filtro, periodo, mais, total }: { itens: Pagina
         </ol>
       )}
       {(itens.length >= 10 || mais) && (
-        <Link to={href({ mais: mais ? "" : "1" })} preventScrollReset className="mt-3 inline-block text-[0.82rem] font-semibold text-[var(--vp-accent)]">
+        <Link to={href({ mais: mais ? "" : "1" })} preventScrollReset className="mt-2 inline-block py-1.5 text-[0.82rem] font-semibold text-[var(--vp-accent)]">
           {mais ? "Mostrar 10" : "Mostrar 25"}
         </Link>
       )}

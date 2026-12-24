@@ -95,7 +95,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
           <h1 className="mt-1 flex flex-wrap items-center gap-3 font-display text-2xl font-bold md:text-3xl">
             {album.name}
             {completo && (
-              <span className="inline-flex items-center gap-1 rounded border border-coin/40 bg-coin-soft px-2 py-0.5 text-[10px] font-bold tracking-wider text-coin uppercase">
+              <span className="inline-flex items-center gap-1 rounded border border-coin/40 bg-coin-soft px-2 py-0.5 text-[11px] font-bold tracking-wider text-coin uppercase">
                 <Crown className="size-3" aria-hidden /> Completo
               </span>
             )}

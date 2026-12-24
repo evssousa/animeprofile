@@ -114,7 +114,7 @@ export function Abas({ itens, ativo, rotulo = "Seções" }: { itens: { to: strin
 
 /** Selo (categoria, raridade). */
 export function Selo({ children, className = "bg-gradient-brand" }: { children: ReactNode; className?: string }) {
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase ${className}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase ${className}`}>{children}</span>;
 }
 
 /** Estado vazio. */

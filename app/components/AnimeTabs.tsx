@@ -43,7 +43,7 @@ export function AnimeTabs() {
             >
               <Icon className="size-4" aria-hidden />
               {label}
-              {soon && <span className="rounded-full bg-sunken px-1.5 py-0.5 text-[0.65rem] font-bold text-ink-soft">em breve</span>}
+              {soon && <span className="rounded-full bg-sunken px-1.5 py-0.5 text-[0.7rem] font-bold text-ink-soft">em breve</span>}
             </NavLink>
           </li>
         ))}

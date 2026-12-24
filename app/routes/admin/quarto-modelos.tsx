@@ -144,7 +144,7 @@ export default function QuartoModelos({ loaderData: d }: Route.ComponentProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/admin/quarto" className="inline-flex items-center gap-1 self-start text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+      <Link to="/admin/quarto" className="inline-flex min-h-8 items-center gap-1 self-start text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> Catálogo
       </Link>
       <Cabecalho
@@ -200,7 +200,7 @@ export default function QuartoModelos({ loaderData: d }: Route.ComponentProps) {
       ) : lista.length === 0 && !d.erro ? (
         <Vazio icone={LayoutGrid} titulo="Nenhum modelo com esse estado." acao={<Botao href="/admin/quarto/modelos">Ver todos</Botao>} />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((m) => (
             <CartaoModelo key={m.id} m={m} />
           ))}

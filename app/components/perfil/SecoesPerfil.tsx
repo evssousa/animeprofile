@@ -40,7 +40,7 @@ export function Colecao({ figurinhas, dono = false, resumo = false, verTudo }: {
           {dono && <Link to="/figurinhas" className="mt-3 inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 text-[0.9rem] font-bold shadow-glow">Abrir meu primeiro pacote</Link>}
         </>
       ) : (
-        <ul className={resumo ? "space-y-1" : "grid gap-3 sm:grid-cols-2"}>
+        <ul className={resumo ? "space-y-1" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}>
           {albuns.map((a) => {
             const completo = a.total > 0 && a.tem >= a.total;
             return (
@@ -170,7 +170,7 @@ export function AnimesFavoritos({ animes, nome, dono = false, gerenciar = false 
                 <Link to={a.link} title={a.titulo} className="group relative block aspect-[3/4] overflow-hidden rounded-lg border border-line bg-sunken hover:border-brand/40">
                   {a.capa && <img src={a.capa} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />}
                   <span className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" aria-hidden />
-                  <span className="absolute right-1.5 bottom-1 left-1.5 line-clamp-2 text-[0.65rem] leading-tight font-bold text-white">{a.titulo}</span>
+                  <span className="absolute right-1.5 bottom-1 left-1.5 line-clamp-2 text-[0.7rem] leading-tight font-bold text-white">{a.titulo}</span>
                 </Link>
               </li>
             ))}

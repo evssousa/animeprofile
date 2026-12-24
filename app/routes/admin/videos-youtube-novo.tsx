@@ -93,13 +93,13 @@ export default function VideosYoutubeNovo({ loaderData: d }: Route.ComponentProp
   const sub = d.substitui ? `&substitui=${d.substitui.id}` : "";
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/admin/videos/youtube" className="font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">← Vídeos do YouTube</Link>
+      <Link to="/admin/videos/youtube" className="inline-block py-2 font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">← Vídeos do YouTube</Link>
       <PageTitle>Novo vídeo</PageTitle>
       <Passos atual={1} />
       {d.substitui && <Notice>Você está refazendo o {d.substitui.nome}: ao criar, o rascunho antigo é excluído.</Notice>}
       {ad?.erro && <Notice tone="warn">{ad.erro}</Notice>}
 
-      <div role="radiogroup" aria-label="Tipo de vídeo" className="grid gap-3 sm:grid-cols-2">
+      <div role="radiogroup" aria-label="Tipo de vídeo" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {(
           [
             ["resumo", "Resumo da semana", "As notícias mais lidas dos últimos 7 dias, contando até a nº 1."],

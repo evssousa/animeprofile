@@ -210,7 +210,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
             <CopiarFormatado html={criado.email.html} textoSimples={criado.email.simples} rotulo="Copiar texto do e-mail" />
           </div>
         )}
-        <Form key={criado?.id ?? "novo"} method="post" className="grid gap-3 sm:grid-cols-2">
+        <Form key={criado?.id ?? "novo"} method="post" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input type="hidden" name="intent" value="criar" />
           <label className={rotulo}>
             E-mail de quem pediu
@@ -300,7 +300,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
           <summary className="min-h-10 cursor-pointer py-2 text-[0.9rem] font-semibold">
             {PACOTES_A_VENDA.map((k) => `${PACOTES[k].nome}: ${formatarReais(d.precos.pacotes[k])}`).join(" · ")} · Mudar
           </summary>
-          <Form key={JSON.stringify(d.precos)} method="post" className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Form key={JSON.stringify(d.precos)} method="post" className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {campos.map(([nome, texto, valor]) => (
               <label key={nome} className={rotulo}>
                 {texto}
@@ -316,7 +316,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
                     Oferecer: {EXTRAS[c].nome}
                   </label>
                   <p className="text-[0.75rem] text-ink-soft">{EXTRAS[c].descricao}</p>
-                  <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {Object.entries(EXTRAS[c].opcoes).map(([o, cfg]) => (
                       <label key={o} className={rotulo}>
                         {cfg.rotulo} (padrão {formatarReais(cfg.centavos)})
@@ -341,7 +341,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
       </Cartao>
 
       <Cartao titulo="Agenda dos destaques" dica="Ativos e agendados nas próximas 2 semanas.">
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {CODIGOS_EXTRA.filter((c) => EXTRAS[c].capacidade != null).map((c) => {
             const itens = d.agenda.filter((b) => b.kind === c);
             const prox = d.vagas[c];
@@ -406,7 +406,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
             {d.kit.ativo ? "Abrir" : "Ver antes de ligar"}
           </Botao>
         </Form>
-        <Form key={JSON.stringify(d.kit.manual)} method="post" className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Form key={JSON.stringify(d.kit.manual)} method="post" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input type="hidden" name="intent" value="midia-kit" />
           {(
             [

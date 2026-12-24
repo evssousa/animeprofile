@@ -80,7 +80,7 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
         destaque={SITE.name}
         intro="Matéria patrocinada com preço fechado para falar com quem acompanha anime e mangá em português. Sempre marcada como publicidade e revisada pela redação antes de ir ao ar."
       />
-      <div className={`${PAGINA_SEM_TOPO} grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12`}>
+      <div className={`${PAGINA_SEM_TOPO} grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12`}>
         <div className="flex min-w-0 flex-col gap-12">
           <section id="patrocinado" aria-labelledby="patrocinado-t" className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
@@ -131,7 +131,7 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
                   Períodos curtos, sempre com o selo Publicidade. Começam quando a matéria entra no ar ou, se o lugar estiver ocupado, na próxima vaga livre.
                 </p>
               </div>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {destaques.map((c) => {
                   const vagas = EXTRAS[c].capacidade;
                   return (
@@ -154,14 +154,14 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
             </section>
           )}
 
-          <section aria-label="O que vale em toda matéria paga" className="grid gap-4 sm:grid-cols-2">
+          <section aria-label="O que vale em toda matéria paga" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Regras titulo="Sempre" itens={SEMPRE} marca="✓" cor="text-ok" />
             <Regras titulo="Nunca" itens={NUNCA} marca="✕" cor="text-brand dark:text-glow" />
           </section>
 
           {kit && (
             <section id="midia-kit" aria-labelledby="midia-kit-t">
-              <Cartao className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-center">
+              <Cartao className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-center">
                 <div className="flex flex-col gap-2">
                   <Eyebrow>Mídia kit · {kit}</Eyebrow>
                   <h2 id="midia-kit-t" className="font-display text-xl font-bold md:text-2xl">

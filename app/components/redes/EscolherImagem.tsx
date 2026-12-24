@@ -16,7 +16,7 @@ const ehLegado = (s: string) => s.startsWith("yt:");
 function Miniatura({ op, className }: { op: OpcaoImagem; className: string }) {
   if (ehVideo(op.src) && op.trechos?.[0]) return <img src={op.trechos[Math.min(1, op.trechos.length - 1)].thumb} alt="" loading="lazy" className={className} />;
   if (ehVideo(op.src)) return <video src={`${op.src}#t=1`} muted playsInline preload="metadata" className={className} />;
-  if (op.src.startsWith("arte:") || ehLegado(op.src)) return <div className={`${className} flex items-center justify-center bg-surface text-[10px] text-ink-soft`}>ARTE</div>;
+  if (op.src.startsWith("arte:") || ehLegado(op.src)) return <div className={`${className} flex items-center justify-center bg-surface text-[11px] text-ink-soft`}>ARTE</div>;
   return <img src={op.src} alt="" loading="lazy" className={className} />;
 }
 
@@ -48,7 +48,7 @@ export function EscolherImagem({
   return (
     <>
       <button type="button" onClick={() => setAberto(true)} aria-label={rotulo} className="flex min-h-10 items-center gap-2 border rounded-xl border-line bg-surface px-2 py-1 text-left text-xs text-ink hover:border-brand">
-        {atual ? <Miniatura op={atual} className="h-12 w-16 border rounded-xl border-line object-cover" /> : <span className="flex h-12 w-16 items-center justify-center border rounded-xl border-line text-[10px] text-ink-soft">AUTO</span>}
+        {atual ? <Miniatura op={atual} className="h-12 w-16 border rounded-xl border-line object-cover" /> : <span className="flex h-12 w-16 items-center justify-center border rounded-xl border-line text-[11px] text-ink-soft">AUTO</span>}
         <span className="flex flex-col">
           <span className="font-semibold font-bold">{atual ? `Imagem ${Number(valor) + 1}` : "Automática"}</span>
           <span className="max-w-[180px] truncate text-ink-soft">{atual ? atual.alt : (permitirAutomatica ?? "")}</span>

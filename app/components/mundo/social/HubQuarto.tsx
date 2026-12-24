@@ -70,13 +70,13 @@ function MeuQuartoDestaque({ d }: { d: DadosHub }) {
   const link = d.eu.username ? `/u/${d.eu.username}/quarto` : null;
   const novas = d.recebidas.filter((r) => r.nova).length;
   return (
-    <section aria-label="Meu quarto" className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+    <section aria-label="Meu quarto" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div className="relative overflow-hidden rounded-3xl border border-line shadow-card" style={{ background: CEU }}>
-        <div className={d.foto ? "aspect-[16/10]" : "aspect-[4/3] sm:aspect-[16/10]"}>
+        <div className={d.foto ? "aspect-[16/10]" : "min-h-72 sm:aspect-[16/10] sm:min-h-0"}>
           {d.foto ? (
             <img src={d.foto} alt="Foto do meu quarto" className="size-full object-contain" />
           ) : (
-            <div className="grid size-full place-items-center p-6 pb-20 text-center text-white/80">
+            <div className="grid size-full min-h-72 place-items-center p-6 pb-24 sm:min-h-0 sm:pb-20 text-center text-white/80">
               <div>
                 <Sofa className="mx-auto size-10 text-[#ffd166]" aria-hidden />
                 <p className="mt-2 font-display text-lg font-bold">Seu quarto ainda não tem foto</p>
@@ -325,7 +325,7 @@ const PASSOS = [
 function ComoFunciona() {
   const social = useSistemas()("amigos").visivel;
   return (
-    <section aria-labelledby="h-como" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-labelledby="h-como" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <h2 id="h-como" className="sr-only">
         Como funciona
       </h2>
@@ -435,7 +435,7 @@ export function HubQuarto({ d }: { d: DadosHub }) {
       <MeuQuartoDestaque d={d} />
       {d.rodada && <SeuDiaNoQuarto r={d.rodada} lacos={d.amigos} onInteragir={setCom} />}
       {d.convidarEmail && <ConviteEmail />}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <Recebidas d={d} onVer={setVer} />
         <div className="flex flex-col gap-4">
           {d.social && <Visibilidade v={d.social.visibility} />}
@@ -475,7 +475,7 @@ export function HubQuarto({ d }: { d: DadosHub }) {
 export function HubVisitante({ emAlta, loginAberto }: { emAlta: Cartao[]; loginAberto: boolean }) {
   return (
     <div className="flex flex-col gap-8">
-      <section className={`${CARTAO} grid gap-4 overflow-hidden p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8`}>
+      <section className={`${CARTAO} grid grid-cols-1 gap-4 overflow-hidden p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8`}>
         <div>
           <h2 className="font-display text-2xl font-bold">Monte o seu quarto otaku</h2>
           <p className="mt-2 max-w-[56ch] text-ink-soft">Decore com móveis e itens de anime, vista o seu boneco e interaja com a comunidade direto no perfil de cada um.</p>

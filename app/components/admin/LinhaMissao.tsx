@@ -21,7 +21,7 @@ export function LinhaMissao({ m }: { m: MissaoAdmin }) {
   return (
     <li className={`rounded-xl border border-line p-3 ${m.is_active ? "bg-surface" : "bg-sunken/50"}`}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-40">
           <p className="font-semibold">{m.title}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[0.75rem] text-ink-soft">
             <span className="font-mono">{m.code}</span>
@@ -54,7 +54,7 @@ export function LinhaMissao({ m }: { m: MissaoAdmin }) {
         </div>
       </div>
       {textos && (
-        <div className="mt-3 grid gap-3 border-t border-line pt-3 md:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 border-t border-line pt-3 md:grid-cols-3">
           <label className="grid gap-1 text-[0.75rem] font-semibold text-ink-soft">
             Título
             <input value={v.title} maxLength={80} onChange={(e) => setV((x) => ({ ...x, title: e.target.value }))} className={campoTxt} />

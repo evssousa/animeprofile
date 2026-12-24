@@ -182,7 +182,7 @@ export default function NoticiasIA({ loaderData: d }: Route.ComponentProps) {
   return (
     <div className="flex flex-col gap-5">
       <Cabecalho titulo="Notícias IA" desc={atual.desc} />
-      <div className="grid gap-5 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <nav aria-label="Seções do robô" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:sticky lg:top-20 lg:flex-col lg:gap-4 lg:self-start lg:overflow-visible [&::-webkit-scrollbar]:hidden">
           {grupos.map((g) => (
             <div key={g} className="flex shrink-0 gap-2 lg:flex-col lg:gap-0.5">
@@ -581,7 +581,7 @@ function Horarios({ h }: { h: { grade: { hora: number; posts: number }[]; limite
         <p className="mt-3 text-[0.82rem] text-ink-soft">{total} por dia pelos horários.</p>
       </Cartao>
       <Cartao titulo="Limites">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className={rot}>Teto do dia (1 a 15)<input name="limiteDia" type="number" min={1} max={15} defaultValue={h.limiteDia} className={`${campo} h-10`} /></label>
           <label className={rot}>Matérias fora de anime, no máximo (%)<input name="foraDeAnimePct" type="number" min={0} max={100} defaultValue={h.foraDeAnimePct} className={`${campo} h-10`} /></label>
         </div>
@@ -608,7 +608,7 @@ function Autores({ a }: { a: { autores: { id: string; nome: string; slug: string
             <p className="font-bold">{x.nome} <span className="text-[0.8rem] font-normal text-ink-soft">/autores/{x.slug}</span></p>
             <Botao type="submit" variante="secundario" ocupado={f.state !== "idle" && f.formData?.get("id") === x.id}>Salvar</Botao>
           </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className={rot}>Categoria
               <select name="categoria" defaultValue={x.categoria} className={`${campo} h-10`}>
                 {[...new Set([x.categoria, ...a.categorias])].map((c) => <option key={c}>{c}</option>)}
@@ -639,7 +639,7 @@ function Configuracoes({ c }: { c: { cfg: { modelo: string; imagensCorpo: number
       <Cartao titulo="Gemini" dica="A chave fica só no servidor; aqui aparece apenas se está configurada.">
         <p className="mb-3 flex items-center gap-2 text-[0.88rem]">{c.chave ? <><CheckCircle2 className="size-4 text-ok" aria-hidden /> Chave configurada</> : <Selo tom="aviso">falta a chave (GEMINI_API_KEY)</Selo>}</p>
         {aviso(a.data)}
-        <a.Form method="post" className="mt-2 grid gap-3 sm:grid-cols-3">
+        <a.Form method="post" className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <input type="hidden" name="intent" value="salvar-config" />
           <label className={rot}>Modelo<select name="modelo" defaultValue={c.cfg.modelo} className={`${campo} h-10`}>{c.modelos.map((m) => <option key={m}>{m}</option>)}</select></label>
           <label className={rot}>Imagens no texto (1 a 10)<input name="imagensCorpo" type="number" min={1} max={10} defaultValue={c.cfg.imagensCorpo} className={`${campo} h-10`} /></label>

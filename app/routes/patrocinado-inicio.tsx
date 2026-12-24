@@ -86,7 +86,7 @@ export default function PedirMateria({ loaderData: d, actionData }: Route.Compon
         destaque={SITE_NOME}
         intro="Informe seu nome e e-mail. Mandamos na hora um link pessoal para você montar a matéria, escolher o pacote e ver o preço. Você só paga depois da aprovação."
       />
-      <div className={`${PAGINA_SEM_TOPO} grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10`}>
+      <div className={`${PAGINA_SEM_TOPO} grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10`}>
         <div className="flex min-w-0 flex-col gap-5">
           {!d.aberto ? (
             <Faixa tom="aviso" titulo="Pedidos por e-mail">
@@ -141,7 +141,7 @@ export default function PedirMateria({ loaderData: d, actionData }: Route.Compon
                       <span className={rotulo} id="rotulo-tipo">
                         O que você quer divulgar?
                       </span>
-                      <div role="radiogroup" aria-labelledby="rotulo-tipo" className="grid gap-2 sm:grid-cols-2">
+                      <div role="radiogroup" aria-labelledby="rotulo-tipo" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {TIPOS.map((t) => (
                           <Opcao key={t.id} name="tipo" value={t.id} checked={tipo === t.id} onChange={() => setTipo(t.id)}>
                             <span className="text-sm font-semibold">{t.nome}</span>

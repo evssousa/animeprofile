@@ -5,7 +5,7 @@ import type { RedeId } from "~/lib/perfil/redes";
 
 const traco = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
-const Texto = ({ t }: { t: string }) => <span className="text-[0.62rem] leading-none font-extrabold tracking-tight">{t}</span>;
+const Texto = ({ t }: { t: string }) => <span className="text-[0.7rem] leading-none font-extrabold tracking-tight">{t}</span>;
 
 const ICONES: Record<RedeId, (c: string) => ReactNode> = {
   instagram: (c) => (

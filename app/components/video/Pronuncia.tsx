@@ -19,7 +19,7 @@ export function CartaoPronuncia({ dono, base, nova, busy, aberto }: { dono: Item
       <Form method="post" className="mt-3 flex flex-col gap-2">
         <input type="hidden" name="intent" value="salvar_pronuncia" />
         {linhas.map((x, i) => (
-          <div key={i} className="grid gap-2 border rounded-xl border-line p-2 sm:grid-cols-[1fr_1.5fr_auto] sm:border-0 sm:p-0">
+          <div key={i} className="grid grid-cols-1 gap-2 border rounded-xl border-line p-2 sm:grid-cols-[1fr_1.5fr_auto] sm:border-0 sm:p-0">
             <input name="p_de" value={x.de} onChange={(e) => mudar(i, "de", e.target.value)} maxLength={40} placeholder="Como está escrito" aria-label="Como está escrito" className={inputCls} />
             <input name="p_para" value={x.para} onChange={(e) => mudar(i, "para", e.target.value)} maxLength={80} placeholder="Como a voz deve falar" aria-label="Como a voz deve falar" className={inputCls} />
             <button type="button" onClick={() => setLinhas((l) => l.filter((_, k) => k !== i))} className="min-h-9 border rounded-xl border-line px-3 font-semibold text-xs text-ink hover:border-warn hover:text-warn">Remover</button>
@@ -32,7 +32,7 @@ export function CartaoPronuncia({ dono, base, nova, busy, aberto }: { dono: Item
       </Form>
       <details className="mt-3">
         <summary className="cursor-pointer font-semibold text-xs text-ink-soft">Já vem pronto ({base.length})</summary>
-        <ul className="mt-2 grid gap-1 font-semibold text-xs text-ink-soft sm:grid-cols-2">
+        <ul className="mt-2 grid grid-cols-1 gap-1 font-semibold text-xs text-ink-soft sm:grid-cols-2">
           {base.map((x) => (
             <li key={x.de} className="flex items-center justify-between gap-2">
               <span>{x.de} → {x.para}</span>

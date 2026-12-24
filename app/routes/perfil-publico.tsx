@@ -140,7 +140,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
       {abas.length > 1 && <AbasPerfil abas={abas} ativa={aba} onMudar={setAba} />}
       <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={0} className={`focus-visible:outline-none ${abas.length <= 1 && !souDono ? "mt-6" : ""}`}>
         {aba === "visao" && (
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
               <AnimesFavoritos animes={p.animes} nome={p.nome} dono={dono} gerenciar={sistema("animes-listas").visivel} />
               <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />

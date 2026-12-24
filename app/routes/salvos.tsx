@@ -149,7 +149,7 @@ export default function Salvos({ loaderData }: Route.ComponentProps) {
                 <h2 className="mb-2 font-sans text-[0.72rem] font-bold tracking-[0.12em] text-ink-soft uppercase">
                   {g.periodo} <span className="font-semibold tracking-normal">· {g.itens.length}</span>
                 </h2>
-                <ul className="grid gap-3 lg:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                   {g.itens.map((i) => (
                     <CartaoSalvo key={`${i.tipo}-${i.id}`} i={i} comTipo={aba === "tudo"} aoTirar={() => enviar("remover", i)} />
                   ))}
@@ -192,7 +192,7 @@ function CartaoSalvo({ i, comTipo, aoTirar }: { i: SalvoNaTela; comTipo: boolean
             </span>
           )}
           {comTipo && (
-            <span className={`absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-md border border-line bg-surface/90 px-1.5 py-0.5 text-[0.65rem] font-bold ${COR[i.tipo]}`}>
+            <span className={`absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-md border border-line bg-surface/90 px-1.5 py-0.5 text-[0.7rem] font-bold ${COR[i.tipo]}`}>
               <Icone className="size-3" aria-hidden /> <span className="sr-only sm:not-sr-only">{ROTULO_SALVO[i.tipo]}</span>
             </span>
           )}

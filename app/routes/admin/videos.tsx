@@ -635,10 +635,10 @@ function CenaLinha({ i, c, fala, onFala, images, focus, max, jobId, fatos, usado
   const realBaixo = srcBaixo && !srcBaixo.startsWith("arte:") && !srcBaixo.startsWith("yt:") && !ehVideoSrc(srcBaixo) ? srcBaixo : null;
   const focoBaixoMostrado = baixo !== "" ? focoB : (focus[`b:${padrao}`] ?? "auto");
   return (
-    <div className="grid gap-2 border rounded-xl border-line p-2 sm:grid-cols-[64px_1fr]">
+    <div className="grid grid-cols-1 gap-2 border rounded-xl border-line p-2 sm:grid-cols-[64px_1fr]">
       {dividido ? (
         <button type="button" className="flex h-[114px] w-16 flex-col border rounded-xl border-line hover:opacity-90" aria-label="Miniatura da tela dividida desta cena" onClick={() => baixo !== "" && realBaixo && setAlinhandoB(true)}>
-          {trechoAtual ? <img src={trechoAtual.thumb} alt="" width={64} height={57} className="h-[57px] w-full object-cover" /> : <span className="flex h-[57px] w-full items-center justify-center bg-surface text-[9px] text-ink-soft">VÍDEO</span>}
+          {trechoAtual ? <img src={trechoAtual.thumb} alt="" width={64} height={57} className="h-[57px] w-full object-cover" /> : <span className="flex h-[57px] w-full items-center justify-center bg-surface text-[11px] text-ink-soft">VÍDEO</span>}
           <span className="h-[2px] w-full bg-brand" />
           {realBaixo ? <img src={realBaixo} alt="" width={64} height={55} loading="lazy" className="h-[55px] w-full object-cover" style={ehFocoManual(focoBaixoMostrado) ? { objectPosition: focoBaixoMostrado.replace(",", "% ") + "%" } : undefined} /> : <span className="h-[55px] w-full bg-surface" />}
         </button>
@@ -649,7 +649,7 @@ function CenaLinha({ i, c, fala, onFala, images, focus, max, jobId, fatos, usado
       ) : ehVid ? (
         trechoAtual ? <img src={trechoAtual.thumb} alt="Quadro do trecho escolhido" width={64} height={114} className="h-[114px] w-16 border rounded-xl border-line object-cover" /> : <video src={`${src}#t=1`} muted playsInline preload="metadata" className="h-[114px] w-16 border rounded-xl border-line object-cover" />
       ) : (
-        <div className="flex h-[114px] w-16 items-center justify-center border rounded-xl border-line text-[10px] text-ink-soft">ARTE</div>
+        <div className="flex h-[114px] w-16 items-center justify-center border rounded-xl border-line text-[11px] text-ink-soft">ARTE</div>
       )}
       <div className="flex flex-col gap-2">
         <textarea name={`fala_${i}`} value={fala} onChange={(e) => onFala(e.target.value)} rows={2} maxLength={max} aria-label={`Fala da cena ${i + 1}`} className={inputCls} />
@@ -677,7 +677,7 @@ function CenaLinha({ i, c, fala, onFala, images, focus, max, jobId, fatos, usado
                 {trechos.map((t) => (
                   <button key={t.ss} type="button" onClick={() => setSs(String(t.ss))} aria-label={`Começar em ${mmss(t.ss)}`} className={`shrink-0 border rounded-xl p-0.5 ${ss !== "" && Number(ss) === t.ss ? "border-brand" : "border-line hover:border-brand"}`}>
                     <img src={t.thumb} alt="" width={96} height={54} loading="lazy" className="h-[54px] w-24 object-cover" />
-                    <span className="block text-center font-semibold text-[10px] text-ink-soft">{mmss(t.ss)}</span>
+                    <span className="block text-center font-semibold text-[11px] text-ink-soft">{mmss(t.ss)}</span>
                   </button>
                 ))}
               </div>
@@ -770,7 +770,7 @@ function CartaoJob({ j, cfg, busy, dicionario, previa }: { j: Job; cfg: VideoCon
           </Form>
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-[270px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[270px_1fr]">
         <div className="w-[270px] max-w-full">
           {j.status === "pronto" && j.video ? (
             <video controls playsInline preload="metadata" poster={j.cover ?? undefined} className="aspect-[9/16] w-[270px] bg-surface">
@@ -1025,7 +1025,7 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
               <option value="eleven_flash_v2_5">eleven_flash_v2_5 (mais barato, 0,5 crédito por caractere)</option>
             </select>
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Estilo do vídeo do YouTube">
               <select name="estiloYoutube" defaultValue={cfg.estiloYoutube} className={inputCls}>
                 <option value="classico">Clássico (música de fundo, animado)</option>
@@ -1043,7 +1043,7 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
           <p className="-mt-2 text-[11px] text-ink-soft">Vale só para o vídeo longo do YouTube. O estilo vale para os roteiros novos (um rascunho já escrito mantém o estilo dele). “Som do trailer” só no estilo TV: o volume da música acima vale para os vídeos curtos.</p>
           <LocutorYoutube atual={cfg.voiceYoutube} vozes={d.vozes} />
           <p className="text-xs font-bold text-ink-soft">Voz por editoria (o código da voz, “voice_id”, copiado da ElevenLabs)</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Voz padrão (usada onde não houver uma da editoria)"><input name="voiceDefault" defaultValue={cfg.voiceDefault} maxLength={40} className={inputCls} /></Field>
             {SECOES_VOZ.map((s) => (
               <Field key={s.id} label={`Voz de ${s.rotulo}`}><input name={`voz_${s.id}`} defaultValue={cfg.voices[s.id] ?? ""} maxLength={40} className={inputCls} /></Field>

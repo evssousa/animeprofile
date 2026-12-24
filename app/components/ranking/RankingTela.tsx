@@ -39,7 +39,7 @@ function Numero({ rotulo, valor }: { rotulo: string; valor: React.ReactNode }) {
   return (
     <div className={`${CARTAO} min-w-0 px-4 py-3`}>
       <p className={ROTULO}>{rotulo}</p>
-      <p className="mt-1 truncate font-display text-lg leading-tight font-bold">{valor}</p>
+      <p className="mt-1 line-clamp-2 font-display text-base leading-tight font-bold break-words sm:truncate sm:text-lg">{valor}</p>
     </div>
   );
 }
@@ -58,12 +58,12 @@ function Podio({ linhas, visuais, un }: { linhas: Linha[]; visuais: Props["visua
             <Link to={`/u/${l.username}`} className="flex flex-col items-center">
               <AvatarMoldura src={l.avatar} nome={l.nome} tamanho={primeiro ? 80 : 60} moldura={v?.moldura} fotoClassName={primeiro ? "ring-4 ring-coin/70" : "ring-2 ring-line"} />
               <span className={`mt-2 flex w-full justify-center font-display font-bold ${primeiro ? "text-base sm:text-lg" : "text-[0.85rem] sm:text-base"}`}>
-                <NomeVisual nome={l.nome} visual={v} tamanhoEmblema={16} />
+                <NomeVisual nome={l.nome} visual={v} tamanhoEmblema={16} empilhar />
               </span>
               <span className="w-full truncate text-[0.7rem] text-ink-soft">@{l.username} · Nv. {l.nivel}</span>
             </Link>
             <p className={`mt-2 font-display font-bold tabular-nums ${primeiro ? "text-xl sm:text-2xl" : "text-lg"}`}>{nf.format(l.valor)}</p>
-            <p className="text-[0.65rem] tracking-wider text-ink-soft uppercase">{un}</p>
+            <p className="text-[0.7rem] tracking-wider text-ink-soft uppercase">{un}</p>
           </li>
         );
       })}
@@ -81,7 +81,7 @@ function LinhaTabela({ l, visuais }: { l: Linha; visuais: Props["visuais"] }) {
         <span className="min-w-0">
           <span className="flex min-w-0 items-center gap-2 text-[0.9rem] font-semibold group-hover:underline">
             <NomeVisual nome={l.nome} visual={v} tamanhoEmblema={15} />
-            {l.voce && <span className="shrink-0 rounded-full bg-brand px-2 py-0.5 text-[0.62rem] font-bold text-brand-ink">Você</span>}
+            {l.voce && <span className="shrink-0 rounded-full bg-brand px-2 py-0.5 text-[0.7rem] font-bold text-brand-ink">Você</span>}
           </span>
           <span className="block truncate text-[0.72rem] text-ink-soft">@{l.username} · Nv. {l.nivel}</span>
         </span>
@@ -197,7 +197,7 @@ export function RankingTela({ f, linhas, eu, total, visuais, logado, seguirAbert
           <h2 id="h-subir" className="mb-4 font-display text-xl font-bold">
             Como subir
           </h2>
-          <ul className="grid gap-3 md:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {ATALHOS.map(({ titulo, texto, to, rotulo }) => (
               <li key={to} className={`${CARTAO} flex flex-col p-5`}>
                 <p className="font-display font-bold">{titulo}</p>

@@ -33,7 +33,7 @@ function Img({ src, className }: { src: string | null; className: string }) {
 
 /** Rótulo de matéria paga, no lugar da categoria: invertido, para não parecer conteúdo da redação. */
 export const SeloPublicidade = ({ tamanho = "sm" }: { tamanho?: "sm" | "md" }) => (
-  <span className={`inline-flex items-center rounded-full bg-ink font-bold tracking-[0.18em] text-paper uppercase ${tamanho === "md" ? "px-3 py-1 text-[11px] leading-4" : "px-2.5 text-[10px] leading-4 align-top"}`}>Publicidade</span>
+  <span className={`inline-flex items-center rounded-full bg-ink font-bold tracking-[0.18em] text-paper uppercase ${tamanho === "md" ? "px-3 py-1 text-[11px] leading-4" : "px-2.5 text-[11px] leading-4 align-top"}`}>Publicidade</span>
 );
 
 /** Cartão padrão: imagem em cima, categoria, título e data. */
@@ -125,7 +125,7 @@ export function PostHorizontal({ post }: { post: Card }) {
         <Img src={post.image} className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-105" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:px-5 sm:py-3.5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold tracking-wider text-ink-soft uppercase">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold tracking-wider text-ink-soft uppercase">
           {post.patrocinador ? <SeloPublicidade /> : post.category && <span className="text-brand dark:text-glow">{post.category.name}</span>}
           <span>{formatDate(post.publishedAt)}</span>
         </div>
@@ -135,7 +135,7 @@ export function PostHorizontal({ post }: { post: Card }) {
           </Link>
         </h3>
         {post.excerpt && <p className="mt-1 line-clamp-1 hidden text-sm text-ink-soft sm:block">{post.excerpt}</p>}
-        <p className="mt-1.5 text-[10px] font-bold tracking-wider text-ink-soft uppercase">{readingLabel(post.readingMinutes)}</p>
+        <p className="mt-1.5 text-[11px] font-bold tracking-wider text-ink-soft uppercase">{readingLabel(post.readingMinutes)}</p>
       </div>
     </article>
   );
@@ -143,7 +143,7 @@ export function PostHorizontal({ post }: { post: Card }) {
 
 export function PostGrid({ posts, cols = 4 }: { posts: Card[]; cols?: 3 | 4 }) {
   return (
-    <div className={`grid gap-x-5 gap-y-6 sm:gap-y-8 sm:grid-cols-2 ${cols === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+    <div className={`grid grid-cols-1 gap-x-5 gap-y-6 sm:gap-y-8 sm:grid-cols-2 ${cols === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
       {posts.map((p, i) => (
         <PostCard key={p.id} post={p} priority={i < 4} />
       ))}

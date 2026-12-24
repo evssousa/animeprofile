@@ -41,7 +41,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 export default function TestarQuiz({ loaderData: { quiz } }: Route.ComponentProps) {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      <Link to={`/admin/quizzes/${quiz.id}`} className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
+      <Link to={`/admin/quizzes/${quiz.id}`} className="inline-flex min-h-8 items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> Voltar ao editor
       </Link>
       <p role="status" className="flex items-center gap-2 rounded-xl border border-warn/40 bg-warn-soft px-4 py-3 text-[0.9rem] font-semibold text-warn">

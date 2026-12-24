@@ -37,7 +37,7 @@ export function CartaoAbertura({ resumo }: { resumo: Resumo }) {
               aria-checked={resumo.modo === m}
               disabled={ocupado}
               onClick={() => resumo.modo !== m && escolher(m)}
-              className={`h-11 rounded-full px-2 text-[0.9rem] font-bold transition-colors disabled:opacity-60 ${corOpcao(resumo.modo === m)}`}
+              className={`h-11 rounded-full px-2 text-[0.9rem] font-bold max-[359px]:px-0.5 max-[359px]:text-[0.78rem] transition-colors disabled:opacity-60 ${corOpcao(resumo.modo === m)}`}
             >
               {ROTULOS[m]}
             </button>

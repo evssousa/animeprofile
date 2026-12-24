@@ -224,7 +224,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
       </header>
 
       <div className={PAGINA}>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <div className="mb-8">
             <div className="flex flex-wrap items-center gap-3">

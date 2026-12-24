@@ -41,7 +41,7 @@ export default function AlbumAdmin({ loaderData: d }: Route.ComponentProps) {
     <div className="space-y-5">
       <Cabecalho titulo={d.album.name} desc={<Link to="/admin/figurinhas" className="underline">Voltar para Figurinhas</Link>} />
       <Cartao>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {d.figurinhas.map((s) => (
             <li key={s.id} className="flex gap-3 rounded-xl border border-line p-3">
               <div className="h-20 w-[60px] shrink-0 overflow-hidden rounded-lg bg-sunken">{s.thumb && <img src={s.thumb} alt="" loading="lazy" className="size-full object-cover" />}</div>

@@ -111,7 +111,7 @@ export function AdSlot({ slot, className = "" }: { slot: AdSlotName; className?:
   const atual = tentativas[tentativa];
   return (
     <div ref={caixa} className={`ap-ad-slot w-full overflow-hidden text-center ${preenchido ? "my-6" : "my-0"} ${className}`} data-ad-slot-name={slot} data-ad-filled={preenchido ? "true" : undefined}>
-      {preenchido && <p className="mb-1.5 text-center text-[0.62rem] font-semibold tracking-[0.16em] text-ink-soft/70 uppercase">Publicidade</p>}
+      {preenchido && <p className="mb-1.5 text-center text-[0.7rem] font-semibold tracking-[0.16em] text-ink-soft/70 uppercase">Publicidade</p>}
       {perto && atual && (
         <Unidade
           key={tentativa}

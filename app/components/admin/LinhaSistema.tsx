@@ -51,7 +51,7 @@ export function LinhaSistema({ sistema: s, estado, mudou, avisos, login }: { sis
   );
 
   return (
-    <div className="grid gap-3 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+    <div className="grid grid-cols-1 gap-3 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
       <div className="flex min-w-0 gap-3">
         <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${cor}`}>
           <Icone className="size-5" aria-hidden />

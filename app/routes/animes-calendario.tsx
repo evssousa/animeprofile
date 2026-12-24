@@ -42,7 +42,7 @@ export default function Calendario({ loaderData }: Route.ComponentProps) {
     <>
       <PageHeader label="Animes" title="Calendário da semana" intro="Os episódios dos próximos 7 dias, no horário de Brasília. O horário é o da exibição no Japão; no streaming pode chegar algumas horas depois." />
       <AnimeTabs />
-      <nav aria-label="Dia da semana" className="sticky top-[60px] z-20 border-b border-line bg-paper/95 backdrop-blur topo-oculto:top-0 lg:hidden motion-safe:transition-[top]">
+      <nav aria-label="Dia da semana" className="sticky top-[60px] deitado:top-0 z-20 border-b border-line bg-paper/95 backdrop-blur topo-oculto:top-0 lg:hidden motion-safe:transition-[top]">
         <ul className="flex gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {loaderData.days.map((d) => (
             <li key={d.key} className="shrink-0">

@@ -10,7 +10,7 @@ toc: true
 
 ## 1. Controlador
 
-**Controlador:** Anime Profile. *{LEGAL.controller.note}*
+**Controlador:** Anime Profile, plataforma comunitária operada no Brasil.
 
 ## 2. Quais dados coletamos
 

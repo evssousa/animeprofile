@@ -263,7 +263,7 @@ export function JanelaInteracao({
                       {enviadas.has(i.id) && <Check className="absolute -top-1 -right-1 size-4 rounded-full bg-ok p-0.5 text-white" aria-label="enviada" />}
                     </span>
                     <span className="text-[0.72rem] leading-tight font-semibold text-white/90">{i.rotulo}</span>
-                    {presa && <span className="text-[0.62rem] leading-tight text-white/50">{trava(i.id)}</span>}
+                    {presa && <span className="text-[0.7rem] leading-tight text-white/50">{trava(i.id)}</span>}
                   </button>
                 </li>
               );

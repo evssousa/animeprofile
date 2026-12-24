@@ -23,11 +23,11 @@ export function CartaoQuarto({ q, posicao }: { q: Cartao; posicao?: number }) {
           )}
           <div className="absolute top-2 left-2 flex gap-1.5">
             {posicao !== undefined && posicao < 3 && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-coin px-2 py-0.5 text-[10px] font-bold text-white dark:text-black">
+              <span className="inline-flex items-center gap-1 rounded-md bg-coin px-2 py-0.5 text-[11px] font-bold text-white dark:text-black">
                 <Crown className="size-3" aria-hidden /> #{posicao + 1}
               </span>
             )}
-            {q.destaque && <span className="rounded-md bg-gradient-brand px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">Escolha da equipe</span>}
+            {q.destaque && <span className="rounded-md bg-gradient-brand px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase">Escolha da equipe</span>}
           </div>
           <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[0.72rem] font-bold text-white backdrop-blur">
             <Heart className="size-3.5 fill-current text-[#ff5c8a]" aria-hidden /> {q.curtidas}

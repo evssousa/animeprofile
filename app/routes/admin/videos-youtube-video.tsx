@@ -247,11 +247,11 @@ export default function VideoYoutube({ loaderData: d }: Route.ComponentProps) {
   const feitos = publicado ? [1, 2, 3, 4] : Array.from({ length: passo - 1 }, (_, i) => i + 1);
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/admin/videos/youtube" className="font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">← Vídeos do YouTube</Link>
+      <Link to="/admin/videos/youtube" className="inline-block py-2 font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">← Vídeos do YouTube</Link>
       <div className="flex flex-wrap items-center gap-3">
         <span className="rounded-full bg-gradient-brand px-2.5 py-0.5 text-[11px] font-bold">{l.tipo === "resumo" ? "Resumo" : "Lista"}</span>
         <h1 className="min-w-0 font-display text-xl font-bold leading-tight text-ink sm:text-2xl">{nomeDoLongo(l, 80)}</h1>
-        {l.origin === "auto" && <span className="font-semibold text-[10px] text-ink-soft">Criado sozinho</span>}
+        {l.origin === "auto" && <span className="font-semibold text-[11px] text-ink-soft">Criado sozinho</span>}
       </div>
       <Passos atual={passo as 2 | 3 | 4} feitos={[1, ...feitos].filter((x, i, a) => a.indexOf(x) === i)} />
       <FaixaSituacao s={editando && l.status === "falhou" && sit.passo === 3 ? { ...sit, selo: "VOLTOU AO ROTEIRO", tom: "neutro", frase: "Ajuste o roteiro e tente montar de novo; as partes prontas continuam guardadas." } : sit} />
@@ -434,7 +434,7 @@ function Editor({ l, r, artes, previa, problemas: inicial, credito, busy }: { l:
   const retomar = l.status === "falhou" && !!l.partes?.feitas.length;
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <Form method="post" id="roteiro" ref={formRef} preventScrollReset onChange={recalcular} className="flex min-w-0 flex-col gap-6">
           {ad && "aviso" in ad && <Notice tone="warn">{ad.aviso}</Notice>}
           <ListaProblemas problemas={problemas} />
@@ -616,7 +616,7 @@ function VozDoVideo({ previa, busy }: { previa: Previa; busy: boolean }) {
           )}
         </div>
         {tocando != null && <p aria-live="polite" className="text-sm text-ink">{prontas[tocando]?.texto}</p>}
-        <fieldset className="grid gap-2 border-t border-line pt-3 sm:grid-cols-[1fr_1fr_auto]">
+        <fieldset className="grid grid-cols-1 gap-2 border-t border-line pt-3 sm:grid-cols-[1fr_1fr_auto]">
           <legend className="text-[0.8rem] font-bold text-ink-soft">Corrigir pronúncia</legend>
           <input name="pron_de" placeholder="Como está escrito (ex.: Thelecia)" aria-label="Palavra como está escrita" className={cx(inputCls, "min-h-11")} />
           <input name="pron_para" placeholder="Como falar (ex.: Telécia)" aria-label="Como a voz deve falar" className={cx(inputCls, "min-h-11")} />
@@ -745,7 +745,7 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false 
             <div className="flex flex-col gap-3">
               <span className="text-[0.8rem] font-bold text-ink-soft">O que aparece em cada trecho</span>
               {b.cenas.map((c, k) => (
-                <div key={k} className="grid gap-2 sm:grid-cols-2">
+                <div key={k} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <label className="flex flex-col gap-1 text-xs text-ink-soft">
                     Trecho {k + 2}: imagem
                     <select name={`${p}c${k}_visual`} defaultValue={c.visual ?? ""} className={cx(inputCls, "min-h-11")}>
@@ -871,18 +871,18 @@ function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) 
             {artes.map((o) => (
               <button key={o.valor} type="button" onClick={() => setArte(o.valor)} aria-pressed={escolhida.valor === o.valor} aria-label={`Imagem de ${o.rotulo}`} className={cx("relative aspect-video overflow-hidden border-2", escolhida.valor === o.valor ? "border-brand" : "border-transparent opacity-70 hover:opacity-100")}>
                 <img src={o.src} alt="" loading="lazy" className="h-full w-full object-cover" />
-                <span className="absolute inset-x-0 bottom-0 truncate bg-surface/80 px-1 font-semibold text-[9px] text-ink">{o.rotulo}</span>
-                {escolhida.valor === o.valor && <span className="absolute left-1 top-1 rounded-full bg-gradient-brand px-2 text-[10px] font-bold">Escolhida</span>}
+                <span className="absolute inset-x-0 bottom-0 truncate bg-surface/80 px-1 font-semibold text-[11px] text-ink">{o.rotulo}</span>
+                {escolhida.valor === o.valor && <span className="absolute left-1 top-1 rounded-full bg-gradient-brand px-2 text-[11px] font-bold">Escolhida</span>}
               </button>
             ))}
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {[ajusteA, ajusteB].map(({ linhas, tam }, m) => (
               <figure key={m} className="flex flex-col gap-1">
                 <div className="relative aspect-video w-full overflow-hidden border rounded-xl border-line bg-surface [container-type:inline-size]">
                   <img src={escolhida.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-r from-[rgba(6,8,7,0.92)] via-[rgba(6,8,7,0.5)] to-transparent" />
-                  <div className="absolute left-2 top-2 flex items-center bg-surface/80 px-1.5 py-0.5 font-display text-[10px] font-bold leading-none text-ink">Anime Profile</div>
+                  <div className="absolute left-2 top-2 flex items-center bg-surface/80 px-1.5 py-0.5 font-display text-[11px] font-bold leading-none text-ink">Anime Profile</div>
                   {/* Tamanho proporcional ao da imagem real (1280 px de largura). */}
                   <div className="absolute inset-y-0 left-3 flex flex-col justify-center font-display font-bold uppercase leading-[0.98]" style={{ fontSize: `${(tam / 1280) * 100}cqw` }}>
                     {linhas.map((linha, k) => (
@@ -894,7 +894,7 @@ function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) 
                   {m === 1 && <span className="absolute right-2 top-1/4 font-display text-6xl font-bold leading-none text-brand dark:text-glow">#1</span>}
                   <span className="absolute inset-x-0 bottom-0 h-1 bg-brand" />
                 </div>
-                <figcaption className="font-semibold text-[10px] text-ink-soft">Miniatura {m === 0 ? "A" : "B"} (prévia aproximada)</figcaption>
+                <figcaption className="font-semibold text-[11px] text-ink-soft">Miniatura {m === 0 ? "A" : "B"} (prévia aproximada)</figcaption>
               </figure>
             ))}
           </div>
@@ -1069,7 +1069,7 @@ function Publicar({ l, cortes, artes, agendar, busy }: { l: Longo; cortes: Corte
   const total = [1, 2, 3, 4, 5, 6].filter(tem).length + (publicado ? 1 : 0);
   const sit1 = proximo === 1;
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px]">
       <div className="flex min-w-0 flex-col gap-6">
         {l.video && (
           <video controls playsInline preload="metadata" poster={l.covers[0]} className="aspect-video w-full bg-surface">

@@ -167,7 +167,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
         }
       />
       <div className="flex flex-wrap items-center gap-2 text-[0.8rem] text-ink-soft">
-        <Link to="/admin/quarto?tipo=vestivel" className="font-semibold hover:text-ink">← Catálogo de roupas</Link>
+        <Link to="/admin/quarto?tipo=vestivel" className="py-1.5 font-semibold hover:text-ink">← Catálogo de roupas</Link>
         <span aria-hidden>·</span>
         {sujo ? <Selo tom="aviso">Alterações não salvas</Selo> : salvoEm ? <span>Salvo às {salvoEm}</span> : <span>Ctrl+S salva</span>}
       </div>
@@ -189,7 +189,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
         </Aviso>
       )}
 
-      <div className={`grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]`}>
+      <div className={`grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]`}>
         <Palco
           className={usuario ? "h-[55dvh] min-h-[340px] lg:h-[calc(100dvh-260px)] lg:min-h-[560px]" : "h-[55dvh] min-h-[340px] lg:h-[calc(100dvh-220px)] lg:min-h-[520px]"}
           sobre={
@@ -269,7 +269,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
                       <button type="button" aria-pressed={ativo} title={r.name} onClick={() => vestirPeca(aba, { item: r.id, variante: 0 })} className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border-2 bg-sunken ${ativo ? "border-brand" : "border-line hover:border-brand/40"}`} style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }}>
                         {r.thumbUrl ? <img src={r.thumbUrl} alt={r.name} loading="lazy" className="size-full object-contain" /> : <span className="px-1 text-center text-[0.7rem] font-semibold">{r.name}</span>}
                         {ativo && <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-brand text-white"><Check className="size-3.5" aria-hidden /></span>}
-                        {!usuario && r.status === "draft" && <span className="absolute bottom-1 left-1 rounded-full bg-ink/70 px-1.5 text-[0.6rem] font-semibold text-surface">Rascunho</span>}
+                        {!usuario && r.status === "draft" && <span className="absolute bottom-1 left-1 rounded-full bg-ink/70 px-1.5 text-[0.7rem] font-semibold text-surface">Rascunho</span>}
                       </button>
                     </li>
                   );
@@ -329,8 +329,8 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
 
 function CorLivre({ valor, onChange, rotulo }: { valor: string; onChange: (c: string) => void; rotulo: string }) {
   return (
-    <label className="flex h-6 items-center gap-1 rounded-full border border-line pr-2 pl-0.5 text-[0.7rem] font-semibold text-ink-soft" title={rotulo}>
-      <input type="color" value={valor} onChange={(e) => onChange(e.target.value)} aria-label={rotulo} className="size-[18px] cursor-pointer rounded-full border-0 bg-transparent p-0" />
+    <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line pr-2.5 pl-1 text-[0.7rem] font-semibold text-ink-soft" title={rotulo}>
+      <input type="color" value={valor} onChange={(e) => onChange(e.target.value)} aria-label={rotulo} className="size-6 cursor-pointer rounded-full border-0 bg-transparent p-0" />
       Livre
     </label>
   );

@@ -29,7 +29,7 @@ export function BlocoGancho({ r }: { r: Roteiro }) {
       <input type="hidden" name="ganchos_json" value={JSON.stringify(lista)} />
       {lista.map((g, i) => (
         <label key={i} className={`flex cursor-pointer flex-col gap-1 p-2 transition-colors duration-150 focus-within:outline focus-within:outline-2 focus-within:outline-brand ${sel === i ? "border-2 border-brand bg-brand/10" : "border rounded-xl border-line"}`}>
-          <span className="font-semibold text-[10px] uppercase text-ink-soft">{ROTULOS[i] ?? `OPÇÃO ${i + 1}`}</span>
+          <span className="font-semibold text-[11px] uppercase text-ink-soft">{ROTULOS[i] ?? `OPÇÃO ${i + 1}`}</span>
           <span className="flex items-center gap-3">
             <input type="radio" name="gancho_sel" checked={sel === i} onChange={() => setSel(i)} className="h-5 w-5 accent-[var(--color-acc)]" aria-label={`Escolher o gancho ${i + 1}`} />
             <input value={g} maxLength={max} onChange={(e) => setLista((l) => l.map((x, k) => (k === i ? e.target.value : x)))} onFocus={() => setSel(i)} aria-label={`Texto do gancho ${i + 1}`} className={inputCls} />

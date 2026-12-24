@@ -221,7 +221,7 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
       <div className="space-y-6 lg:order-1 lg:col-span-2">
         {r?.intent === "perfil" && !r.ok && r.erro && !r.campo?.match(/^(nome|username|bio|sobre|local|genero|aniversario)$/) && <Notice tone="erro">{r.erro}</Notice>}
         <Secao id="identidade" titulo="Identidade" descricao="Como você aparece nos comentários, no blog e no seu perfil." icone={Smile}>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <TextField label="Nome" name="nome" value={v.nome} onChange={(e) => set("nome")(e.target.value)} maxLength={LIMITES.nome} error={erroDe("nome")} />
             <CampoUsername
               valor={v.username}
@@ -243,7 +243,7 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
           <EditorMarkdown valor={v.sobre} onChange={set("sobre")} max={LIMITES.sobre} erro={erroDe("sobre")} />
         </Secao>
         <Secao id="detalhes" titulo="Detalhes" descricao="Tudo opcional. O ano do aniversário nunca aparece para ninguém." icone={CalendarDays}>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="aniversario" className="mb-1.5 block font-semibold">Aniversário</label>
               <input id="aniversario" name="aniversario" type="date" min="1900-01-01" max={hoje} value={v.aniversario} onChange={(e) => set("aniversario")(e.target.value)} aria-invalid={erroDe("aniversario") ? true : undefined} className={inputCls} />
@@ -588,7 +588,7 @@ function AbaPrivacidade({ p, d, exclusao, social, avisosEmail, r }: { p: Perfil;
                     <p className="text-sm font-semibold">{nomeProposito(c.purpose)}</p>
                     <p className="text-xs text-ink-soft">{c.granted ? "Concedido" : "Recusado"} · {dataHoraBr(c.em)}</p>
                   </div>
-                  <span className="font-mono text-[10px] text-ink-soft">{c.version}</span>
+                  <span className="font-mono text-[11px] text-ink-soft">{c.version}</span>
                 </li>
               ))}
             </ul>

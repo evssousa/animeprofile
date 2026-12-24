@@ -22,7 +22,7 @@ function Previa({ item, avatar, nome }: { item: ItemLoja; avatar?: string | null
     return (
       <span className={`flex h-24 w-[4.5rem] flex-col items-center justify-end gap-1 rounded-md p-1.5 ${miolo}`} aria-hidden>
         <span className="size-7 rounded-full bg-current opacity-70" />
-        <span className="text-[0.6rem] font-extrabold">{MODELOS_CARTAO[k].nome}</span>
+        <span className="text-[0.7rem] font-extrabold">{MODELOS_CARTAO[k].nome}</span>
       </span>
     );
   }
@@ -74,7 +74,7 @@ export function CartaoItem({ linha, avatar, nome, provando, desconto, comprado, 
   return (
     <li className={`${CARTAO} flex flex-col p-3 transition-colors duration-150 motion-reduce:transition-none sm:p-4 ${estado === "em_uso" ? "ring-2 ring-ok/60" : ""}`}>
       <button type="button" onClick={aoProvar} aria-pressed={provando} aria-label={`Provar ${item.nome}`} className={`relative grid h-28 place-items-center rounded-xl bg-sunken hover:bg-line/40 sm:h-32 ${provando ? "ring-2 ring-brand/50" : ""}`}>
-        {provando && <span className="absolute top-2 left-2 text-[10px] font-bold tracking-wide text-brand uppercase dark:text-glow">Provando</span>}
+        {provando && <span className="absolute top-2 left-2 text-[11px] font-bold tracking-wide text-brand uppercase dark:text-glow">Provando</span>}
         <Previa item={item} avatar={avatar} nome={nome} />
       </button>
       <div className="mt-3">
@@ -86,7 +86,7 @@ export function CartaoItem({ linha, avatar, nome, provando, desconto, comprado, 
         {estado === "cabe" || estado === "falta" || estado === "entrar" ? (
           <div className="min-w-0">
             {cheio && <p className="text-xs text-ink-soft line-through">{nf.format(cheio)}</p>}
-            <p className="font-display text-base font-bold text-coin tabular-nums">
+            <p className="font-display text-base font-bold whitespace-nowrap text-coin tabular-nums max-[359px]:text-[0.85rem]">
               {nf.format(preco)} <span className="text-xs">AP</span>
             </p>
             {desconto > 0 && <p className="text-[11px] text-ink-soft">com Premium −{desconto}%</p>}

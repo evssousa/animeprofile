@@ -49,7 +49,7 @@ export function FormatoTela({ valor, onChange, videos, topo, onTopo, enquadramen
       <input type="hidden" name="layout" value={valor} />
       <input type="hidden" name="topo" value={valor === "dividido" ? topo : ""} />
       <input type="hidden" name="focot" value={valor === "dividido" ? enquadramento : ""} />
-      <div role="radiogroup" aria-label="Formato da tela" className="grid gap-2 sm:grid-cols-2">
+      <div role="radiogroup" aria-label="Formato da tela" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {OPCOES.map((o, k) => {
           const sel = valor === o.id;
           return (
@@ -71,7 +71,7 @@ export function FormatoTela({ valor, onChange, videos, topo, onTopo, enquadramen
                 <span className="text-[0.8rem] font-bold text-ink">{o.titulo}</span>
                 <span className="text-[11px] text-ink-soft">{o.texto}</span>
               </span>
-              {sel && <span className="ml-auto shrink-0 self-start text-[10px] font-bold text-brand dark:text-glow">✓ ESCOLHIDO</span>}
+              {sel && <span className="ml-auto shrink-0 self-start text-[11px] font-bold text-brand dark:text-glow">✓ ESCOLHIDO</span>}
             </button>
           );
         })}

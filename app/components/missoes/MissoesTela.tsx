@@ -29,7 +29,7 @@ function Bloco({ id, titulo, direita, vazio, children, vazioTexto }: { id: strin
           </span>
         )}
       </div>
-      {vazio ? <Vazio>{vazioTexto}</Vazio> : <ul className="grid gap-4 sm:grid-cols-2">{children}</ul>}
+      {vazio ? <Vazio>{vazioTexto}</Vazio> : <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</ul>}
     </section>
   );
 }
@@ -168,7 +168,7 @@ export function MissoesTela({ estado, previa }: { estado: EstadoMissoes | null; 
                     className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-[0.85rem] font-semibold transition ${ativa ? "border-transparent bg-gradient-brand text-brand-ink shadow-glow" : "border-line bg-surface text-ink-soft hover:border-brand/40 hover:text-ink"}`}
                   >
                     {a.rotulo}
-                    <span className={`rounded-md px-1.5 py-0.5 text-[0.65rem] tabular-nums ${ativa ? "bg-black/20" : "bg-sunken"}`} title="Prontas / total">
+                    <span className={`rounded-md px-1.5 py-0.5 text-[0.7rem] tabular-nums ${ativa ? "bg-black/20" : "bg-sunken"}`} title="Prontas / total">
                       {prontasAba}/{lista.length}
                     </span>
                   </button>
@@ -182,7 +182,7 @@ export function MissoesTela({ estado, previa }: { estado: EstadoMissoes | null; 
             )}
           </div>
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
         <div className="flex min-w-0 flex-col gap-8">
           {(aba === "todas" || aba === "diarias") && (
             <Bloco id="m-diarias" titulo="Diárias" direita={regDia && `Novas em ${regDia}`} vazio={dados.diarias.length === 0} vazioTexto="Nenhuma missão diária agora. Novas missões chegam com as próximas novidades do site.">

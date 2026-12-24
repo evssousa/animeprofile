@@ -21,7 +21,7 @@ export function HeroHoje({ estado, previa, agora, fetcher, pedido, resultado, er
   const feito = Boolean(estado && (resultado || estado.jaFeito));
   return (
     <section aria-label="Check-in de hoje" className={`${CARTAO} p-5 sm:p-6`}>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8">
         <div className="flex flex-col justify-center">{!estado ? <SemSessao previa={previa} /> : resultado ? <ResgatadoAgora estado={estado} r={resultado} /> : estado.jaFeito ? <JaFeito estado={estado} /> : <Disponivel estado={estado} fetcher={fetcher} pedido={pedido} erro={erro} />}</div>
         <div className="flex flex-col border-t border-line pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
           {!estado || estado.inicio === "nova" ? (

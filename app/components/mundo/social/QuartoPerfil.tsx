@@ -18,10 +18,10 @@ function Foto({ q, nome, grande = false }: { q: QuartoNoPerfil; nome: string; gr
       {q.foto ? (
         <img src={q.foto} alt={`Quarto de ${nome}`} loading="lazy" className="size-full object-contain" />
       ) : (
-        <div className="grid size-full place-items-center">
+        <div className={`grid size-full place-items-center ${grande ? "" : "pb-14"}`}>
           <div className="text-center text-white/75">
-            <Rosto url={q.retrato} nome={nome} tamanho={grande ? "size-24" : "size-16"} className="mx-auto ring-4 ring-white/20" />
-            <p className="mt-2 text-[0.8rem]">{q.visitavel ? "Quarto ainda sem foto" : "Quarto fechado para visitas"}</p>
+            <Rosto url={q.retrato} nome={nome} tamanho={grande ? "size-24" : "size-12"} className="mx-auto ring-4 ring-white/20" />
+            <p className="mt-1.5 text-[0.8rem]">{q.visitavel ? "Quarto ainda sem foto" : "Quarto fechado para visitas"}</p>
           </div>
         </div>
       )}
@@ -43,7 +43,7 @@ export function CartaoQuartoNoPerfil({ q, nome, username, dono }: Props) {
         <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/75 to-transparent px-4 pt-10 pb-3 text-white">
           {q.foto && <Rosto url={q.retrato} nome={nome} tamanho="size-9" />}
           <div className="min-w-0">
-            <p className="text-[10px] font-bold tracking-[0.2em] text-glow uppercase">Quarto Otaku</p>
+            <p className="text-[11px] font-bold tracking-[0.2em] text-glow uppercase">Quarto Otaku</p>
             <h2 id="h-quarto-perfil" className="truncate font-display font-bold">
               Quarto de {nome}
             </h2>
@@ -78,7 +78,7 @@ export function AbaQuarto({ q, nome, username, dono, mais }: Props & { mais: Car
   const eu = useMeuQuarto(dono ? null : username);
   return (
     <div className="flex flex-col gap-8">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="relative">
           <Foto q={q} nome={nome} grande />
           {q.visitavel && (

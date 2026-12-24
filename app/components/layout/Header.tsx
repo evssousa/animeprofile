@@ -30,7 +30,7 @@ export function Header() {
   const loginAberto = useSistemas()("perfil").visivel;
   useEffect(registrarApp, []);
   return (
-    <header className={`sticky top-0 z-30 border-b border-line bg-paper/95 text-ink backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 ${oculto ? "max-lg:-translate-y-full" : ""}`}>
+    <header className={`sticky deitado:static top-0 z-30 border-b border-line bg-paper/95 text-ink backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 ${oculto ? "max-lg:-translate-y-full" : ""}`}>
       <div className="flex h-[60px] items-center gap-3 lg:h-[72px] px-4 sm:gap-5 sm:px-6 lg:px-5">
         {pathname !== "/" && (
           <button type="button" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} className="-ml-2 hidden size-11 place-items-center rounded-full hover-soft app:grid lg:app:hidden">
@@ -52,7 +52,7 @@ export function Header() {
                   className={`border-b-2 py-2 text-[0.95rem] font-semibold ${active ? "border-brand text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
                 >
                   {item.label}
-                  {item.badge && <span className="ml-1.5 rounded-full bg-brand px-1.5 text-[0.65rem] font-bold text-brand-ink">{item.badge}</span>}
+                  {item.badge && <span className="ml-1.5 rounded-full bg-brand px-1.5 text-[0.7rem] font-bold text-brand-ink">{item.badge}</span>}
                 </NavLink>
               );
             })}

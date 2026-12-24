@@ -39,7 +39,7 @@ export function Pill({ status }: { status: string }) {
 /** Botão de formulário: aqui o padrão é enviar (as telas do módulo contam com isso). */
 export function Button({ tone = "default", type = "submit", children, ...resto }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: "primary" | "default" | "danger" }) {
   return (
-    <Botao {...resto} type={type} variante={tone === "primary" ? "primario" : tone === "danger" ? "perigo" : "secundario"}>
+    <Botao {...resto} className="max-w-full max-sm:h-auto max-sm:min-h-11 max-sm:py-1.5 max-sm:!whitespace-normal" type={type} variante={tone === "primary" ? "primario" : tone === "danger" ? "perigo" : "secundario"}>
       {children}
     </Botao>
   );

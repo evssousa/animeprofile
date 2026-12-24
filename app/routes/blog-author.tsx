@@ -110,7 +110,7 @@ export default function BlogAuthor({ loaderData }: Route.ComponentProps) {
           </span>
         </div>
       </PageHeader>
-      <div className={`${PAGINA_SEM_TOPO} grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]`}>
+      <div className={`${PAGINA_SEM_TOPO} grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px]`}>
         <section aria-label="Posts do autor" className="min-w-0">
           {(author.categories.length > 0 || author.tags.length > 0) && (
             <div className="mb-6 flex flex-col gap-4 lg:hidden" aria-label="Filtros">

@@ -86,19 +86,12 @@ export function CookieConsent() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookies-titulo"
-      className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-h-[calc(100dvh-6rem)] max-w-3xl animate-[cookies-in_180ms_ease-out] flex-col gap-3 overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-ink sm:gap-4 sm:p-5 shadow-card motion-reduce:animate-none sm:inset-x-6 lg:bottom-6"
+      className={`${personalizar ? "" : "deitado:flex-row deitado:items-center"} fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-h-[calc(100dvh-6rem)] max-w-3xl animate-[cookies-in_180ms_ease-out] flex-col gap-2.5 overflow-y-auto rounded-2xl border border-line bg-surface p-3 text-ink deitado:bottom-[calc(3.25rem+env(safe-area-inset-bottom))] deitado:max-h-[calc(100dvh-4rem)] sm:gap-4 sm:p-5 deitado:gap-2.5 deitado:p-3 shadow-card motion-reduce:animate-none sm:inset-x-6 lg:bottom-6`}
     >
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center">
-          <h2 id="cookies-titulo" ref={titulo} tabIndex={-1} className="text-[0.95rem] font-extrabold outline-none">
-            {personalizar ? "Preferências de cookies" : "Cookies"}
-          </h2>
-          {!personalizar && (
-            <button type="button" onClick={c.abrirPersonalizar} className="ml-auto inline-flex min-h-11 items-center px-2 text-[0.85rem] font-bold text-ink-soft underline underline-offset-4 hover:text-ink sm:hidden">
-              Personalizar
-            </button>
-          )}
-        </div>
+        <h2 id="cookies-titulo" ref={titulo} tabIndex={-1} className={`text-[0.95rem] font-extrabold outline-none ${personalizar ? "" : "max-sm:sr-only deitado:sr-only"}`}>
+          {personalizar ? "Preferências de cookies" : "Cookies"}
+        </h2>
         {personalizar ? (
           <ul className="divide-y divide-line">
             <Linha nome="Essenciais" texto="Login da equipe, tema claro ou escuro e esta escolha. Sem eles o site não funciona.">
@@ -116,15 +109,19 @@ export function CookieConsent() {
             )}
           </ul>
         ) : (
-          <p className="text-[0.85rem] leading-relaxed text-ink-soft sm:text-[0.88rem]">
-            <span className="sm:hidden">
+          <p className="text-[0.85rem] leading-snug text-ink-soft sm:text-[0.88rem] sm:leading-relaxed">
+            <span className="sm:hidden deitado:inline">
               Usamos cookies para o site funcionar e, se você deixar, para estatísticas e anúncios.{" "}
               <Link to="/legal/cookies" className="font-semibold text-link underline">
                 Saiba mais
-              </Link>
+              </Link>{" "}
+              ou{" "}
+              <button type="button" onClick={c.abrirPersonalizar} className="-my-2 py-2 font-semibold text-link underline">
+                personalize
+              </button>
               .
             </span>
-            <span className="hidden sm:inline">
+            <span className="hidden sm:inline deitado:hidden">
               {textoResumo(TEM_GA, ADS_ENABLED)} Você muda de ideia quando quiser em “Preferências de cookies”, no rodapé. Saiba mais na{" "}
               <Link to="/legal/cookies" className="font-semibold text-link underline">
                 política de cookies
@@ -134,7 +131,7 @@ export function CookieConsent() {
           </p>
         )}
       </div>
-      <div className={`${personalizar ? "flex flex-col" : "grid grid-cols-2"} gap-2 sm:flex sm:flex-row sm:items-center sm:justify-end`}>
+      <div className={`${personalizar ? "flex flex-col" : "grid grid-cols-2 deitado:shrink-0"} gap-2 sm:flex sm:flex-row sm:items-center sm:justify-end`}>
         {personalizar ? (
           <>
             {c.podeVoltar && (
@@ -148,7 +145,7 @@ export function CookieConsent() {
           </>
         ) : (
           <>
-            <button type="button" onClick={c.abrirPersonalizar} className={`${BTN_TEXTO} max-sm:hidden`}>
+            <button type="button" onClick={c.abrirPersonalizar} className={`${BTN_TEXTO} max-sm:hidden deitado:hidden`}>
               Personalizar
             </button>
             <button type="button" onClick={c.soEssenciais} className={`${BTN_CONTORNO} max-sm:px-3`}>

@@ -30,11 +30,11 @@ function Arte({ f, mostrarNome = true }: { f: Sorteada; mostrarNome?: boolean })
     <span className={`sticker-frame sticker-frame--${r} ${r === "comum" ? "" : `sticker-foil--${r}`} absolute inset-0 block`}>
       {f.thumb ? <img src={f.thumb} alt="" className="absolute inset-0 size-full object-cover" /> : <span className="absolute inset-0 grid place-items-center bg-[#181818] text-5xl font-extrabold text-white/50">?</span>}
       <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-      <span className="absolute top-1.5 left-1.5 z-[3] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-white uppercase">{RARITY_LABEL[r][0]}</span>
+      <span className="absolute top-1.5 left-1.5 z-[3] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase">{RARITY_LABEL[r][0]}</span>
       {mostrarNome && (
         <span className="absolute inset-x-0 bottom-0 z-[4] p-2 text-left">
           <span className="line-clamp-2 block text-xs leading-tight font-semibold text-white drop-shadow-sm">{f.name ?? "Figurinha"}</span>
-          <span className="block text-[9px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}</span>
+          <span className="block text-[11px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}</span>
         </span>
       )}
     </span>
@@ -45,12 +45,12 @@ function Novo({ grande = false }: { grande?: boolean }) {
   return grande ? (
     <span className="absolute top-2 left-2 z-20 inline-flex">
       <span aria-hidden className="absolute inset-0 -m-1 animate-pulse rounded-md bg-emerald-400/70 blur-md motion-reduce:animate-none" />
-      <span className="relative inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-500 px-2 py-0.5 text-[10px] font-extrabold tracking-widest text-emerald-950 uppercase shadow-[0_0_18px_rgba(16,185,129,0.85)] ring-1 ring-white/60">
+      <span className="relative inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-500 px-2 py-0.5 text-[11px] font-extrabold tracking-widest text-emerald-950 uppercase shadow-[0_0_18px_rgba(16,185,129,0.85)] ring-1 ring-white/60">
         <Sparkles className="size-3" aria-hidden /> Novo
       </span>
     </span>
   ) : (
-    <span className="absolute top-1 left-1 z-10 rounded-md bg-gradient-to-r from-emerald-400 to-teal-500 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider text-emerald-950 uppercase shadow ring-1 ring-white/40">Novo</span>
+    <span className="absolute top-1 left-1 z-10 rounded-md bg-gradient-to-r from-emerald-400 to-teal-500 px-1.5 py-0.5 text-[11px] font-extrabold tracking-wider text-emerald-950 uppercase shadow ring-1 ring-white/40">Novo</span>
   );
 }
 
@@ -145,7 +145,7 @@ export function RevelacaoPacote({ r, onFechar, onOutro }: { r: ResultadoPacote; 
               <button key={`${f.id}-${indice + i}`} type="button" onClick={topoDaPilha ? proxima : undefined} disabled={!topoDaPilha} aria-label={topoDaPilha ? `Próxima figurinha (${f.name ?? "figurinha"})` : undefined} className={`absolute inset-0 rounded-[14px] transition-all duration-[420ms] ease-out motion-reduce:transition-none ${topoDaPilha ? `cursor-pointer ${BRILHO[f.rarity as Rarity]}` : "pointer-events-none"}`} style={{ transform, opacity: saindo ? 0 : 1, zIndex: 50 - i }}>
                 <Arte f={f} />
                 {topoDaPilha && f.rarity === "lendario" && (
-                  <span className="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-yellow-400 px-3 py-1 text-[10px] font-extrabold tracking-widest text-yellow-950 uppercase shadow-lg">
+                  <span className="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-yellow-400 px-3 py-1 text-[11px] font-extrabold tracking-widest text-yellow-950 uppercase shadow-lg">
                     <Sparkles className="size-3" aria-hidden /> Lendária!
                   </span>
                 )}
@@ -179,7 +179,7 @@ export function RevelacaoPacote({ r, onFechar, onOutro }: { r: ResultadoPacote; 
               <li key={`${it.f.id}-${k}`} className="relative aspect-[3/4]" title={`${it.f.name ?? "Figurinha"} · ${RARITY_LABEL[it.f.rarity as Rarity]}`}>
                 <Arte f={it.f} mostrarNome={false} />
                 {it.novo && <Novo />}
-                {it.n > 1 && <span className="absolute top-1 right-1 z-10 rounded-md bg-black/80 px-1.5 py-0.5 text-[10px] font-extrabold text-white">×{it.n}</span>}
+                {it.n > 1 && <span className="absolute top-1 right-1 z-10 rounded-md bg-black/80 px-1.5 py-0.5 text-[11px] font-extrabold text-white">×{it.n}</span>}
               </li>
             ))}
           </ul>

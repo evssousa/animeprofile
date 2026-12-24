@@ -9,7 +9,7 @@ const faixa = (min: number, max: number) => `${min.toLocaleString("pt-BR")} a ${
 export function PacotesPatrocinado({ precos, variante = "tela" }: { precos: TabelaPrecos; variante?: "tela" | "kit" }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {PACOTES_A_VENDA.map((codigo) => {
           const p = PACOTES[codigo];
           const [inteiro, centavos] = formatarReais(precos.pacotes[codigo]).replace("R$ ", "").split(",");

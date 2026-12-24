@@ -10,7 +10,7 @@ export function PreviaMateria({ p, base = "/admin/posts" }: { p: DadosPrevia; ba
         <p className="font-semibold">
           Prévia{p.daVersao ? " de uma versão antiga" : ""}: {p.status === "published" && !p.daVersao ? "esta matéria está no site" : "isto não está no site"}.
         </p>
-        <Link to={`${base}/${p.id}`} className="inline-flex items-center gap-1.5 font-bold underline">
+        <Link to={`${base}/${p.id}`} className="inline-flex min-h-8 items-center gap-1.5 font-bold underline">
           <ArrowLeft className="size-4" aria-hidden /> Voltar ao editor
         </Link>
       </div>

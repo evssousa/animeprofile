@@ -125,7 +125,7 @@ export function Painel({ d }: { d: DadosPainel }) {
         </div>
 
         <div aria-busy={ocupado} className={`mt-4 flex flex-col gap-4 transition-opacity duration-150 ${ocupado ? "opacity-60" : ""}`}>
-          <div className="grid gap-4 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <Paginas itens={d.paginas.itens} total={d.paginas.total} filtro={d.filtro} periodo={d.periodo} mais={d.mais} />
             </div>
@@ -133,7 +133,7 @@ export function Painel({ d }: { d: DadosPainel }) {
               <Origem dims={d.dims} resumo={d.resumo} />
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Dimensao titulo="Aparelho" itens={d.dims.aparelho ?? []} icones preenchimento="var(--vp-accent)" />
             <Dimensao titulo="Navegador" itens={d.dims.navegador ?? []} preenchimento="var(--vp-soft)" />
             <Dimensao titulo="Sistema" itens={d.dims.sistema ?? []} preenchimento="var(--vp-soft)" />

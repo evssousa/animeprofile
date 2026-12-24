@@ -11,7 +11,7 @@ import {
 
 import { Ghost } from "lucide-react";
 import type { Route } from "./+types/root";
-import "./app.css";
+import folha from "./app.css?url";
 import { Footer } from "./components/layout/Footer";
 import { CookieConsent } from "./components/layout/CookieConsent";
 import { BottomNav } from "./components/layout/BottomNav";
@@ -45,6 +45,8 @@ export const links: Route.LinksFunction = () => [
     title: "Anime Profile: notícias e artigos",
     href: "/rss.xml",
   },
+  // a folha de estilo antes dos scripts: no 4G ela esperava dezenas de arquivos para a tela aparecer
+  { rel: "stylesheet", href: folha },
   { rel: "preload", href: "/fonts/inter-latin-var.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
   { rel: "preload", href: "/fonts/outfit-latin-var.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
 ];

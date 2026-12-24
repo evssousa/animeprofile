@@ -64,11 +64,11 @@ export default function Receita({ loaderData: d }: Route.ComponentProps) {
       <Cartao titulo={d.periodo === "tudo" ? "AP por mês" : "AP por dia"}>
         {d.serie.length ? <GraficoFluxo pontos={d.serie} /> : <Vazio titulo="Ainda não há movimento de AP." />}
       </Cartao>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Lado titulo="De onde vieram" ap={d.fluxo.ap.entrou} rubi={d.fluxo.rubi.entrou} cor="bg-ok" />
         <Lado titulo="Para onde foram" ap={d.fluxo.ap.saiu} rubi={d.fluxo.rubi.saiu} cor="bg-brand" />
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Cartao titulo="Mais vendidos com AP" dica="Loja de perfil, no período.">
           <Tabela
             colunas={[{ rotulo: "Item" }, { rotulo: "Tipo" }, { rotulo: "Vendas", alinhar: "dir" }, { rotulo: "AP", alinhar: "dir" }]}

@@ -43,7 +43,7 @@ function SideAnime({ block }: { block: Extract<SideBlockData, { kind: "anime" }>
         {guide.map((g) => (
           <li key={g.url} className="flex items-start gap-2">
             {g.type === "article" ? <BookOpen className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-hidden /> : <Newspaper className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-hidden />}
-            <Link to={g.url} className="line-clamp-2 text-[0.88rem] leading-snug font-semibold hover:underline">
+            <Link to={g.url} className="-my-1 line-clamp-2 py-1 text-[0.88rem] leading-snug font-semibold hover:underline">
               {g.title}
             </Link>
           </li>

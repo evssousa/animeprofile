@@ -47,7 +47,7 @@ function NovaMissao({ tipos }: { tipos: { tipo: string; rotulo: string; modo: st
   const ocupado = f.state !== "idle";
   return (
     <Cartao titulo="Nova missão" dica="De um tipo de evento que já existe no site. Um tipo novo precisa de código (chamar registrarEvento) antes de aparecer aqui.">
-      <f.Form method="post" className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+      <f.Form method="post" className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
         <input type="hidden" name="intent" value="criar" />
         <label className="grid gap-1 text-[0.75rem] font-semibold text-ink-soft">
           Evento
@@ -131,7 +131,7 @@ export default function Missoes({ loaderData: d }: Route.ComponentProps) {
           </ul>
         </Aviso>
       )}
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <Cartao titulo="Orçamento diário">
           <p className={`text-[0.9rem] tabular-nums ${passou ? "text-brand" : ""}`}>
             {nf.format(o.diariaAp)} + {nf.format(o.bonusAp)} (bônus) = <b>{nf.format(totalAp)}</b> de {nf.format(o.tetoApDia)} AP
@@ -162,7 +162,7 @@ export default function Missoes({ loaderData: d }: Route.ComponentProps) {
         const lista = d.missoes.filter((m) => m.period === p.id);
         return (
           <Cartao key={p.id} titulo={p.titulo} dica={`${lista.filter((m) => m.is_active).length} ligadas de ${lista.length}`}>
-            <ul className="grid gap-3">{lista.map((m) => <LinhaMissao key={m.code} m={m} />)}</ul>
+            <ul className="grid grid-cols-1 gap-3">{lista.map((m) => <LinhaMissao key={m.code} m={m} />)}</ul>
           </Cartao>
         );
       })}

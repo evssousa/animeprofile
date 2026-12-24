@@ -45,7 +45,7 @@ export function ContasEmBreveConteudo({ label, invite = false, recurso = false }
           <h2 id="guardado" className="font-display text-2xl font-bold">
             O que é seu está guardado
           </h2>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-3">
+          <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {KEPT.map(({ icon: Icon, title, text }) => (
               <li key={title} className={`${CARTAO} p-5`}>
                 <span className="grid size-10 place-items-center rounded-full bg-brand-soft text-brand dark:text-glow">

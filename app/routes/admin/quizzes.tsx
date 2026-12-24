@@ -201,7 +201,7 @@ function IdeiasQuiz({ ideias, lote }: { ideias: IdeiaQuiz[]; lote: number }) {
       {ordenadas.length === 0 ? (
         <p className="text-[0.9rem] text-ink-soft">Sem ideias novas agora. Tente “Outras ideias” ou volte amanhã.</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {ordenadas.map((i) => (
             <CartaoIdeia key={`${i.animeId ?? "tema"}-${i.assunto}`} i={i} />
           ))}
@@ -283,7 +283,7 @@ function PedirIA({ pedidos, aberto, chave }: { pedidos: PedidoQuiz[]; aberto: bo
       </summary>
       <div className="flex flex-col gap-4 border-t border-line p-4 sm:p-5">
         {!chave && <Aviso>Falta a chave do Gemini no servidor (GEMINI_API_KEY): os pedidos ficam na fila até ela existir.</Aviso>}
-        <f.Form ref={formRef} method="post" className="grid gap-4 lg:grid-cols-2">
+        <f.Form ref={formRef} method="post" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <input type="hidden" name="intent" value="pedir" />
           <input type="hidden" name="tipo" value={tipo} />
           <input type="hidden" name="animeId" value={anime?.id ?? ""} />
