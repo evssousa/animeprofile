@@ -222,9 +222,9 @@ const MSG: Record<string, string> = {
 };
 
 const ROTULO_CARTAO: Record<string, string> = { preco: "Preço", lancamento: "Estreia", nota: "Nota", requisitos: "Requisitos", gratis: "Grátis", plataformas: "Plataformas", status: "Confirmado ou rumor", citacao: "Citação" };
-const botao = "inline-flex min-h-11 items-center justify-center gap-2 px-4 font-semibold text-xs font-bold uppercase";
-const botaoNormal = `${botao} border rounded-xl border-line text-ink hover:border-brand hover:text-brand dark:text-glow`;
-const botaoPrimario = `${botao} bg-brand text-brand-ink hover:brightness-110`;
+const botao = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-[0.85rem] font-bold";
+const botaoNormal = `${botao} border border-line bg-surface text-ink hover:bg-sunken`;
+const botaoPrimario = `${botao} bg-gradient-brand shadow-glow hover:opacity-90`;
 const altoAuto = { fieldSizing: "content" } as CSSProperties;
 
 export default function VideoYoutube({ loaderData: d }: Route.ComponentProps) {
@@ -247,11 +247,11 @@ export default function VideoYoutube({ loaderData: d }: Route.ComponentProps) {
   const feitos = publicado ? [1, 2, 3, 4] : Array.from({ length: passo - 1 }, (_, i) => i + 1);
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/admin/videos/youtube" className="font-semibold text-xs text-ink-soft hover:text-brand dark:text-glow">← Vídeos do YouTube</Link>
+      <Link to="/admin/videos/youtube" className="font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">← Vídeos do YouTube</Link>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="bg-brand px-2 py-0.5 font-semibold text-[11px] font-bold text-brand-ink">{l.tipo === "resumo" ? "RESUMO" : "LISTA"}</span>
-        <h1 className="min-w-0 font-display text-xl font-extrabold leading-tight text-ink sm:text-2xl">{nomeDoLongo(l, 80)}</h1>
-        {l.origin === "auto" && <span className="font-semibold text-[10px] text-ink-soft">CRIADO SOZINHO</span>}
+        <span className="rounded-full bg-gradient-brand px-2.5 py-0.5 text-[11px] font-bold">{l.tipo === "resumo" ? "Resumo" : "Lista"}</span>
+        <h1 className="min-w-0 font-display text-xl font-bold leading-tight text-ink sm:text-2xl">{nomeDoLongo(l, 80)}</h1>
+        {l.origin === "auto" && <span className="font-semibold text-[10px] text-ink-soft">Criado sozinho</span>}
       </div>
       <Passos atual={passo as 2 | 3 | 4} feitos={[1, ...feitos].filter((x, i, a) => a.indexOf(x) === i)} />
       <FaixaSituacao s={editando && l.status === "falhou" && sit.passo === 3 ? { ...sit, selo: "VOLTOU AO ROTEIRO", tom: "neutro", frase: "Ajuste o roteiro e tente montar de novo; as partes prontas continuam guardadas." } : sit} />
@@ -322,7 +322,7 @@ function EnviarVideos({ l, r, enviados, busy }: { l: Longo; r: RoteiroLongo; env
   const travado = busy || enviando || l.status === "gerando";
   return (
     <section ref={secao} aria-labelledby="enviar-videos" className="mt-6 flex max-w-[720px] flex-col gap-3 border rounded-xl border-line bg-surface p-3 sm:p-4">
-      <h2 id="enviar-videos" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">&gt; SEUS VÍDEOS (OPCIONAL)</h2>
+      <h2 id="enviar-videos" className="font-display text-[1.1rem] font-bold">Seus vídeos (opcional)</h2>
       <p className="text-sm text-ink-soft">Baixou o trailer de algum item? Envie aqui (MP4, WebM ou MOV, até 300 MB; o vídeo usa os primeiros 90 segundos). Ele entra no lugar do trailer automático. Envie antes de montar.</p>
       <div className="flex flex-col gap-2 border rounded-xl border-line p-3">
         <label className="flex flex-col gap-1 text-xs text-ink-soft">
@@ -340,7 +340,7 @@ function EnviarVideos({ l, r, enviados, busy }: { l: Longo; r: RoteiroLongo; env
             <li key={item} className="flex flex-col gap-2 py-3">
               <span className="text-sm text-ink">
                 #{b.posicao} {b.jogo ?? b.titulo_curto}
-                {tem && <span className="ml-2 font-semibold text-[11px] font-bold uppercase text-brand dark:text-glow">VÍDEO ENVIADO{enviados[item] ? ` · ${enviados[item]}` : ""}</span>}
+                {tem && <span className="ml-2 text-[11px] font-bold text-brand dark:text-glow">Vídeo enviado{enviados[item] ? ` · ${enviados[item]}` : ""}</span>}
               </span>
               <Form method="post" encType="multipart/form-data" className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="item" value={item} />
@@ -364,7 +364,7 @@ function Escrevendo({ l }: { l: Longo }) {
     <div className="flex flex-col gap-4">
       <Card title="O Gemini está escrevendo o roteiro">
         <p className="text-sm text-ink-soft">Leva até 3 min; a tela atualiza sozinha. Pode sair da página.</p>
-        <div aria-hidden className="mt-3 h-1 w-full bg-sunken"><div className="h-1 w-1/3 bg-brand motion-safe:animate-pulse" /></div>
+        <div aria-hidden className="mt-3 h-1 w-full overflow-hidden rounded-full bg-sunken"><div className="h-1 w-1/3 bg-brand motion-safe:animate-pulse" /></div>
       </Card>
       <ul className="flex flex-col divide-y divide-line border rounded-xl border-line opacity-60">
         {l.itens.map((it, k) => (
@@ -441,7 +441,7 @@ function Editor({ l, r, artes, previa, problemas: inicial, credito, busy }: { l:
 
           <section aria-labelledby="ordem" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="ordem" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">&gt; ORDEM DO VÍDEO</h2>
+              <h2 id="ordem" className="font-display text-[1.1rem] font-bold">Ordem do vídeo</h2>
               <MedidorTrailer comTrailer={comTrailer} total={r.blocos.length} semAviso />
             </div>
             <ul className="flex flex-col divide-y divide-line border rounded-xl border-line">
@@ -455,9 +455,9 @@ function Editor({ l, r, artes, previa, problemas: inicial, credito, busy }: { l:
                   apoio={`≈ ${segundosDaFala(palavrasDoBloco(b))} s${b.jogo ? ` · ${b.jogo}` : ""}`}
                   acoes={
                     <>
-                      <button type="submit" name="intent" value={`mover_${i}_cima`} disabled={busy || i === 0} aria-label={`Subir o ${pos(b, i)}`} className="h-11 w-11 border rounded-xl border-line font-semibold text-sm text-ink hover:border-brand hover:text-brand dark:text-glow disabled:opacity-30">↑</button>
-                      <button type="submit" name="intent" value={`mover_${i}_baixo`} disabled={busy || i === r.blocos.length - 1} aria-label={`Descer o ${pos(b, i)}`} className="h-11 w-11 border rounded-xl border-line font-semibold text-sm text-ink hover:border-brand hover:text-brand dark:text-glow disabled:opacity-30">↓</button>
-                      <a href={`#item-${i}`} className="inline-flex min-h-11 items-center px-2 font-semibold text-[11px] font-bold text-brand dark:text-glow">Ler →</a>
+                      <button type="submit" name="intent" value={`mover_${i}_cima`} disabled={busy || i === 0} aria-label={`Subir o ${pos(b, i)}`} className="h-11 w-11 border rounded-xl border-line font-semibold text-sm text-ink hover:border-brand hover:text-brand dark:hover:text-glow disabled:opacity-30">↑</button>
+                      <button type="submit" name="intent" value={`mover_${i}_baixo`} disabled={busy || i === r.blocos.length - 1} aria-label={`Descer o ${pos(b, i)}`} className="h-11 w-11 border rounded-xl border-line font-semibold text-sm text-ink hover:border-brand hover:text-brand dark:hover:text-glow disabled:opacity-30">↓</button>
+                      <a href={`#item-${i}`} className="inline-flex min-h-11 items-center px-2 text-[11px] font-bold text-brand dark:text-glow">Ler →</a>
                     </>
                   }
                 />
@@ -467,9 +467,9 @@ function Editor({ l, r, artes, previa, problemas: inicial, credito, busy }: { l:
               Subir ou descer troca a posição na contagem. {r.tipo === "resumo" || r.lista?.ordem === "decrescente" ? "O último da lista é o #1." : "O primeiro da lista é o #1."}
             </p>
             {comTrailer < r.blocos.length && (
-              <p className="text-xs text-ink-soft">Itens SÓ IMAGENS usam as fotos da matéria. Para ter trailer, ligue o anime na matéria (Posts → editar → Anime) ou troque as notícias.</p>
+              <p className="text-xs text-ink-soft">Itens "Só imagens" usam as fotos da matéria. Para ter trailer, ligue o anime na matéria (Posts → editar → Anime) ou troque as notícias.</p>
             )}
-            {r.blocos.some(videoMateria) && <p className="text-xs text-ink-soft">Itens VÍDEO DA MATÉRIA usam como trailer o vídeo do YouTube que a própria matéria tem; se o download falhar na montagem, o item segue só com as imagens.</p>}
+            {r.blocos.some(videoMateria) && <p className="text-xs text-ink-soft">Itens "Vídeo da matéria" usam como trailer o vídeo do YouTube que a própria matéria tem; se o download falhar na montagem, o item segue só com as imagens.</p>}
           </section>
 
           {r.blocos.map((b, i) => (
@@ -577,7 +577,7 @@ function VozTrecho({ grupo, previa, busy }: { grupo: string; previa: Previa; bus
         <div key={f.id} className="flex flex-col gap-1 text-xs text-ink-soft">
           <span className="truncate">{f.texto}</span>
           <audio controls preload="none" src={f.url!} aria-label={f.texto} className="h-10 w-full" />
-          <button type="submit" name="intent" value={`regravar_${f.id}`} disabled={busy || !!previa?.gravando} className="min-h-11 self-start font-semibold text-[11px] text-ink-soft underline hover:text-brand dark:text-glow disabled:opacity-40">↻ Saiu engasgada? Gravar de novo</button>
+          <button type="submit" name="intent" value={`regravar_${f.id}`} disabled={busy || !!previa?.gravando} className="min-h-11 self-start font-semibold text-[11px] text-ink-soft underline hover:text-brand dark:hover:text-glow disabled:opacity-40">↻ Saiu engasgada? Gravar de novo</button>
         </div>
       ))}
     </div>
@@ -617,7 +617,7 @@ function VozDoVideo({ previa, busy }: { previa: Previa; busy: boolean }) {
         </div>
         {tocando != null && <p aria-live="polite" className="text-sm text-ink">{prontas[tocando]?.texto}</p>}
         <fieldset className="grid gap-2 border-t border-line pt-3 sm:grid-cols-[1fr_1fr_auto]">
-          <legend className="font-semibold text-xs font-bold uppercase text-ink-soft">Corrigir pronúncia</legend>
+          <legend className="text-[0.8rem] font-bold text-ink-soft">Corrigir pronúncia</legend>
           <input name="pron_de" placeholder="Como está escrito (ex.: Thelecia)" aria-label="Palavra como está escrita" className={cx(inputCls, "min-h-11")} />
           <input name="pron_para" placeholder="Como falar (ex.: Telécia)" aria-label="Como a voz deve falar" className={cx(inputCls, "min-h-11")} />
           <Button name="intent" value="pronuncia" disabled={busy} className="min-h-11">Salvar pronúncia</Button>
@@ -654,7 +654,7 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false 
         </Field>
 
         <fieldset>
-          <legend className="mb-1.5 font-semibold text-xs font-bold uppercase text-ink-soft">É fato ou rumor?</legend>
+          <legend className="mb-1.5 text-[0.8rem] font-bold text-ink-soft">É fato ou rumor?</legend>
           <div className="grid grid-cols-3 gap-2" role="radiogroup">
             {(
               [
@@ -665,7 +665,7 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false 
             ).map(([v, rotulo]) => (
               <label key={rotulo} className="cursor-pointer">
                 <input type="radio" name={`${p}status`} value={v} defaultChecked={(b.status ?? "") === v} className="peer sr-only" />
-                <span className="flex min-h-11 items-center justify-center border rounded-xl border-line px-2 text-center font-semibold text-[11px] font-bold uppercase text-ink-soft transition-colors duration-150 peer-checked:bg-brand peer-checked:text-brand-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-brand">{rotulo}</span>
+                <span className="flex min-h-11 items-center justify-center border rounded-xl border-line px-2 text-center text-[11px] font-bold uppercase text-ink-soft transition-colors duration-150 peer-checked:bg-brand peer-checked:text-brand-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-brand">{rotulo}</span>
               </label>
             ))}
           </div>
@@ -674,7 +674,7 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false 
 
         <div>
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-xs font-bold uppercase text-ink-soft">O que a voz fala</span>
+            <span className="text-[0.8rem] font-bold text-ink-soft">O que a voz fala</span>
             <MedidorFala palavras={palavras} tipo={tipo} />
           </div>
           <div className="flex flex-col gap-1">
@@ -708,11 +708,11 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false 
         <VozTrecho grupo={`b${i}`} previa={previa} busy={busy} />
 
         <details id={`${p}avancado`} className="border rounded-xl border-line">
-          <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold text-xs text-ink-soft hover:text-brand dark:text-glow">{tv ? "Ajustes avançados deste item (pausas do locutor, som do trailer)" : "Ajustes avançados deste item (música, o que aparece, palavras gigantes)"}</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">{tv ? "Ajustes avançados deste item (pausas do locutor, som do trailer)" : "Ajustes avançados deste item (música, o que aparece, palavras gigantes)"}</summary>
           {tv ? (
             <div className="flex flex-col gap-4 border-t border-line p-3">
               <div className="flex flex-col gap-3">
-                <span className="font-semibold text-xs font-bold uppercase text-ink-soft">Pausa do locutor depois de cada trecho (só o trailer, com o som dele)</span>
+                <span className="text-[0.8rem] font-bold text-ink-soft">Pausa do locutor depois de cada trecho (só o trailer, com o som dele)</span>
                 {b.cenas.map((c, k) => (
                   <label key={k} className="flex flex-col gap-1 text-xs text-ink-soft">
                     Depois do trecho {k + 1}{k === b.cenas.length - 1 ? " (o fim do item já tem pausa)" : ""}
@@ -743,7 +743,7 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false 
               </select>
             </Field>
             <div className="flex flex-col gap-3">
-              <span className="font-semibold text-xs font-bold uppercase text-ink-soft">O que aparece em cada trecho</span>
+              <span className="text-[0.8rem] font-bold text-ink-soft">O que aparece em cada trecho</span>
               {b.cenas.map((c, k) => (
                 <div key={k} className="grid gap-2 sm:grid-cols-2">
                   <label className="flex flex-col gap-1 text-xs text-ink-soft">
@@ -783,7 +783,7 @@ function AberturaEFinal({ r, previa, busy }: { r: RoteiroLongo; previa: Previa; 
       <div className="flex flex-col gap-4">
         <div>
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="gancho" className="font-semibold text-xs font-bold uppercase text-ink-soft">Primeira frase do vídeo</label>
+            <label htmlFor="gancho" className="text-[0.8rem] font-bold text-ink-soft">Primeira frase do vídeo</label>
             <MedidorFala palavras={contarPalavras(gancho)} tipo={r.tipo} gancho />
           </div>
           <textarea id="gancho" name="gancho" defaultValue={r.gancho.fala} rows={2} style={altoAuto} onChange={(e) => setGancho(e.target.value)} className={inputCls} />
@@ -805,7 +805,7 @@ function AberturaEFinal({ r, previa, busy }: { r: RoteiroLongo; previa: Previa; 
         </Field>
         <VozTrecho grupo="fim" previa={previa} busy={busy} />
         <details className="border rounded-xl border-line">
-          <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold text-xs text-ink-soft hover:text-brand dark:text-glow">Ajustes avançados (chamadas "Ainda vem", item mais forte, despedida)</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">Ajustes avançados (chamadas "Ainda vem", item mais forte, despedida)</summary>
           <div className="flex flex-col gap-4 border-t border-line p-3">
             {r.lista && !r.lista.ranking && (
               <Field label="Item mais forte" hint="A chamada 'Ainda vem' mostra o nome dele.">
@@ -865,14 +865,14 @@ function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) 
     <div className="flex flex-col gap-4">
       {escolhida && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 font-semibold text-xs font-bold uppercase text-ink-soft">Imagem de fundo ({artes.length} opções)</legend>
+          <legend className="mb-1 text-[0.8rem] font-bold text-ink-soft">Imagem de fundo ({artes.length} opções)</legend>
           <input type="hidden" name="mini_arte" value={escolhida.valor} />
           <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-4">
             {artes.map((o) => (
               <button key={o.valor} type="button" onClick={() => setArte(o.valor)} aria-pressed={escolhida.valor === o.valor} aria-label={`Imagem de ${o.rotulo}`} className={cx("relative aspect-video overflow-hidden border-2", escolhida.valor === o.valor ? "border-brand" : "border-transparent opacity-70 hover:opacity-100")}>
                 <img src={o.src} alt="" loading="lazy" className="h-full w-full object-cover" />
                 <span className="absolute inset-x-0 bottom-0 truncate bg-surface/80 px-1 font-semibold text-[9px] text-ink">{o.rotulo}</span>
-                {escolhida.valor === o.valor && <span className="absolute left-1 top-1 bg-brand px-1.5 font-semibold text-[10px] font-bold text-brand-ink">ESCOLHIDA</span>}
+                {escolhida.valor === o.valor && <span className="absolute left-1 top-1 rounded-full bg-gradient-brand px-2 text-[10px] font-bold">Escolhida</span>}
               </button>
             ))}
           </div>
@@ -882,16 +882,16 @@ function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) 
                 <div className="relative aspect-video w-full overflow-hidden border rounded-xl border-line bg-surface [container-type:inline-size]">
                   <img src={escolhida.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-r from-[rgba(6,8,7,0.92)] via-[rgba(6,8,7,0.5)] to-transparent" />
-                  <div className="absolute left-2 top-2 flex items-center bg-surface/80 px-1.5 py-0.5 font-display text-[10px] font-extrabold leading-none text-ink">Anime Profile</div>
+                  <div className="absolute left-2 top-2 flex items-center bg-surface/80 px-1.5 py-0.5 font-display text-[10px] font-bold leading-none text-ink">Anime Profile</div>
                   {/* Tamanho proporcional ao da imagem real (1280 px de largura). */}
-                  <div className="absolute inset-y-0 left-3 flex flex-col justify-center font-display font-extrabold uppercase leading-[0.98]" style={{ fontSize: `${(tam / 1280) * 100}cqw` }}>
+                  <div className="absolute inset-y-0 left-3 flex flex-col justify-center font-display font-bold uppercase leading-[0.98]" style={{ fontSize: `${(tam / 1280) * 100}cqw` }}>
                     {linhas.map((linha, k) => (
                       <span key={k} className="flex gap-1.5">
                         {linha.map((w) => <span key={w.indice} className={m === 0 && w.indice === destaque ? "text-brand dark:text-glow" : "text-ink"}>{w.texto}</span>)}
                       </span>
                     ))}
                   </div>
-                  {m === 1 && <span className="absolute right-2 top-1/4 font-display text-6xl font-extrabold leading-none text-brand dark:text-glow">#1</span>}
+                  {m === 1 && <span className="absolute right-2 top-1/4 font-display text-6xl font-bold leading-none text-brand dark:text-glow">#1</span>}
                   <span className="absolute inset-x-0 bottom-0 h-1 bg-brand" />
                 </div>
                 <figcaption className="font-semibold text-[10px] text-ink-soft">Miniatura {m === 0 ? "A" : "B"} (prévia aproximada)</figcaption>
@@ -910,7 +910,7 @@ function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) 
             {sugestoes.data.chamadas.map((c) => (
               <li key={`${c.a}|${c.b}`}>
                 <button type="button" onClick={() => usar(c)} aria-pressed={a === c.a && b === c.b} className={cx("flex min-h-11 w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-sunken", a === c.a && b === c.b && "bg-sunken")}>
-                  <span className="font-display text-lg font-extrabold leading-tight text-ink">{c.a.split(" ").map((w, k) => <span key={k} className={k === c.destaque ? "text-brand dark:text-glow" : ""}>{w} </span>)}</span>
+                  <span className="font-display text-lg font-bold leading-tight text-ink">{c.a.split(" ").map((w, k) => <span key={k} className={k === c.destaque ? "text-brand dark:text-glow" : ""}>{w} </span>)}</span>
                   <span className="font-semibold text-[11px] text-ink-soft">Miniatura B: {c.b}</span>
                 </button>
               </li>
@@ -923,10 +923,10 @@ function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) 
       </Field>
       {palavrasA.length > 1 && (
         <div>
-          <p className="mb-1.5 font-semibold text-xs font-bold uppercase text-ink-soft">Toque na palavra que fica em vermelho</p>
+          <p className="mb-1.5 text-[0.8rem] font-bold text-ink-soft">Toque na palavra que fica em vermelho</p>
           <div className="flex flex-wrap gap-2">
             {palavrasA.map((w, k) => (
-              <button key={`${w}-${k}`} type="button" aria-pressed={k === destaque} onClick={() => setDA(k)} className={cx("min-h-11 px-4 font-semibold text-xs font-bold", k === destaque ? "bg-brand text-brand-ink" : "border rounded-xl border-line text-ink hover:border-brand")}>{w}</button>
+              <button key={`${w}-${k}`} type="button" aria-pressed={k === destaque} onClick={() => setDA(k)} className={cx("min-h-11 rounded-full px-4 text-xs font-bold", k === destaque ? "bg-gradient-brand" : "border border-line text-ink hover:bg-sunken")}>{w}</button>
             ))}
           </div>
         </div>
@@ -949,11 +949,11 @@ function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) 
 }
 
 function TamanhoDaLetra({ rotulo, campo, valor, mudar }: { rotulo: string; campo: string; valor: number; mudar: (v: number) => void }) {
-  const b = "h-11 w-11 border rounded-xl border-line font-semibold text-lg text-ink hover:border-brand hover:text-brand dark:text-glow disabled:opacity-30";
+  const b = "h-11 w-11 border rounded-xl border-line font-semibold text-lg text-ink hover:border-brand hover:text-brand dark:hover:text-glow disabled:opacity-30";
   return (
     <div className="flex flex-wrap items-center gap-2">
       <input type="hidden" name={campo} value={valor} />
-      <span className="font-semibold text-xs font-bold uppercase text-ink-soft">{rotulo}</span>
+      <span className="text-[0.8rem] font-bold text-ink-soft">{rotulo}</span>
       <button type="button" aria-label={`Diminuir: ${rotulo}`} disabled={valor <= ESCALA.min} onClick={() => mudar(limitarEscala(valor - ESCALA.passo))} className={b}>−</button>
       <span aria-live="polite" className="w-14 text-center font-semibold text-xs text-ink">{Math.round(valor * 100)}%</span>
       <button type="button" aria-label={`Aumentar: ${rotulo}`} disabled={valor >= ESCALA.max} onClick={() => mudar(limitarEscala(valor + ESCALA.passo))} className={b}>+</button>
@@ -1087,7 +1087,7 @@ function Publicar({ l, cortes, artes, agendar, busy }: { l: Longo; cortes: Corte
         <Cortes l={l} cortes={cortes} busy={busy} />
         {l.script && (
           <details className="border rounded-xl border-line bg-surface">
-            <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold text-xs font-bold uppercase text-ink-soft hover:text-brand dark:text-glow">Refazer as miniaturas</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center px-4 text-[0.8rem] font-bold text-ink-soft hover:text-brand dark:hover:text-glow">Refazer as miniaturas</summary>
             <Form method="post" className="flex flex-col gap-4 border-t border-line p-4">
               <CamposMiniatura r={l.script} artes={artes} />
               <div>
@@ -1104,7 +1104,7 @@ function Publicar({ l, cortes, artes, agendar, busy }: { l: Longo; cortes: Corte
 
       <section aria-labelledby="publicar" className="border rounded-xl border-line bg-surface p-4 lg:sticky lg:top-4 lg:self-start">
         <div className="flex items-center justify-between">
-          <h2 id="publicar" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">&gt; PUBLICAR NO YOUTUBE</h2>
+          <h2 id="publicar" className="font-display text-[1.1rem] font-bold">Publicar no YouTube</h2>
           <span className="font-semibold text-xs text-ink-soft">{total} DE 7</span>
         </div>
         <ol className="mt-2 divide-y divide-line">
@@ -1136,7 +1136,7 @@ function Publicar({ l, cortes, artes, agendar, busy }: { l: Longo; cortes: Corte
               <pre className={cx("overflow-auto whitespace-pre-wrap border rounded-xl border-line bg-surface p-2 font-sans text-xs text-ink-soft", !verTudo && "max-h-40")}>{c?.descricao ?? ""}</pre>
               <div className="flex flex-wrap gap-2">
                 <Copiar texto={c?.descricao ?? ""} rotulo="Copiar" aoCopiar={() => marcar(4)} />
-                <button type="button" onClick={() => setVerTudo((v) => !v)} className="min-h-11 font-semibold text-xs text-ink-soft hover:text-brand dark:text-glow">{verTudo ? "ver menos" : "ver tudo"}</button>
+                <button type="button" onClick={() => setVerTudo((v) => !v)} className="min-h-11 font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">{verTudo ? "ver menos" : "ver tudo"}</button>
               </div>
             </div>
           </ItemChecklist>
@@ -1154,7 +1154,7 @@ function Publicar({ l, cortes, artes, agendar, busy }: { l: Longo; cortes: Corte
           </ItemChecklist>
           <li className="flex flex-col gap-2 py-3">
             <div className="flex items-start gap-3">
-              <span className={cx("flex h-7 w-7 shrink-0 items-center justify-center font-semibold text-xs font-bold", publicado ? "bg-brand text-brand-ink" : "border rounded-xl border-line text-ink-soft")}>{publicado ? "✓" : 7}</span>
+              <span className={cx("flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold", publicado ? "bg-gradient-brand" : "border border-line text-ink-soft")}>{publicado ? "✓" : 7}</span>
               <div className="min-w-0 flex-1">
                 <p className={cx("text-sm", publicado ? "text-ink-soft line-through" : "text-ink")}>Marcar como publicado</p>
                 {publicado && (
@@ -1166,7 +1166,7 @@ function Publicar({ l, cortes, artes, agendar, busy }: { l: Longo; cortes: Corte
             </div>
             {publicado ? (
               <Form method="post" className="pl-10">
-                <button name="intent" value="despublicado" className="min-h-11 font-semibold text-xs text-ink-soft underline hover:text-brand dark:text-glow">desfazer</button>
+                <button name="intent" value="despublicado" className="min-h-11 font-semibold text-xs text-ink-soft underline hover:text-brand dark:hover:text-glow">desfazer</button>
               </Form>
             ) : (
               <Form method="post" className="flex flex-col gap-2 pl-10">
@@ -1194,7 +1194,7 @@ function Cortes({ l, cortes, busy }: { l: Longo; cortes: CorteResumo[]; busy: bo
   };
   return (
     <section aria-labelledby="curtos" className="flex flex-col gap-3">
-      <h2 id="curtos" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">Vídeos curtos (Reels e Shorts)</h2>
+      <h2 id="curtos" className="font-display text-[1.1rem] font-bold">Vídeos curtos (Reels e Shorts)</h2>
       <p className="text-sm text-ink-soft">
         {cortes.length ? `${cortes.length} vídeos verticais feitos deste, com a mesma voz (não gastam crédito). ` : ""}O Reels você publica no painel dos vídeos curtos; o Shorts, baixando o MP4.
       </p>

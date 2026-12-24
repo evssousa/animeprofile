@@ -7,7 +7,7 @@ import type { Route } from "./+types/emblemas";
 import { EditorCosmetico } from "~/components/admin/EditorCosmetico";
 import { EditorEmblemaPersonalizado } from "~/components/admin/EditorEmblemaPersonalizado";
 import { JanelaDonos } from "~/components/admin/JanelaDonos";
-import { Botao, Cabecalho, Confirmar, Numero, Selo, Vazio } from "~/components/admin/ui";
+import { Botao, Cabecalho, Confirmar, corFiltro, Numero, Selo, Vazio } from "~/components/admin/ui";
 import { Interruptor } from "~/components/Interruptor";
 import { EmblemaNick } from "~/components/visual/EmblemaNick";
 import { GlifoEmblema } from "~/components/visual/GlifoEmblema";
@@ -70,7 +70,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 const nf = new Intl.NumberFormat("pt-BR");
 const botaoIcone = "grid size-9 place-items-center rounded-full text-ink-soft hover:bg-sunken hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
-const cartao = "flex flex-wrap items-start gap-3 rounded-[14px] border border-line bg-surface p-4 hover:border-ink/20";
+const cartao = "flex flex-wrap items-start gap-3 rounded-2xl border border-line bg-surface shadow-card p-4 hover:border-brand/40";
 
 function Donos({ n, mostrando, onClick }: { n: number; mostrando: number; onClick: () => void }) {
   return (
@@ -146,7 +146,7 @@ function DaLoja({ m, onEditar, onDonos }: { m: EmblemaNickAdmin; onEditar: () =>
         {f.data && !f.data.ok && <p role="alert" className="mt-1 text-[0.8rem] text-brand dark:text-glow">{f.data.erro}</p>}
       </div>
       <div className="flex w-full items-center justify-end gap-1 sm:w-auto sm:flex-col sm:items-end">
-        {vendavel && <Interruptor ligado={ativo} rotulo={`${m.nome} à venda`} ocupado={f.state !== "idle"} onMudar={(v) => f.submit({ intent: "ativo", id: m.id, valor: v ? "1" : "0" }, { method: "post" })} />}
+        {vendavel && <Interruptor ligado={ativo} rotulo={`${m.nome} à venda`} visivel="À venda" ocupado={f.state !== "idle"} onMudar={(v) => f.submit({ intent: "ativo", id: m.id, valor: v ? "1" : "0" }, { method: "post" })} />}
         <button type="button" className={botaoIcone} onClick={onEditar} aria-label={`Editar ${m.nome}`}>
           <Pencil className="size-4" aria-hidden />
         </button>
@@ -171,7 +171,7 @@ export default function Emblemas({ loaderData: d }: Route.ComponentProps) {
   return (
     <div className="space-y-5">
       <Cabecalho titulo="Emblemas" desc="Ao lado do nome: os personalizados (dados pelo painel) e os vendidos na Loja." acoes={!loja && <Botao variante="primario" icone={Plus} onClick={() => setEditando({ tipo: "personalizado", m: null })}>Novo emblema</Botao>} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         {loja ? (
           <>
             <Numero escuro rotulo="Na Loja agora" valor={nf.format(naLoja)} />
@@ -189,7 +189,7 @@ export default function Emblemas({ loaderData: d }: Route.ComponentProps) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <nav aria-label="Tipos de emblema" className="flex gap-1.5">
           {[{ id: "", rotulo: "Personalizados", n: d.personalizados.length }, { id: "loja", rotulo: "Da Loja", n: d.daLoja.length }].map((a) => (
-            <Link key={a.id} to={a.id ? "?aba=loja" : "/admin/emblemas"} preventScrollReset aria-current={loja === !!a.id ? "page" : undefined} className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.85rem] font-bold ${loja === !!a.id ? "bg-ink text-surface" : "border border-line bg-surface text-ink-soft hover:bg-sunken"}`}>
+            <Link key={a.id} to={a.id ? "?aba=loja" : "/admin/emblemas"} preventScrollReset aria-current={loja === !!a.id ? "page" : undefined} className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.85rem] font-bold ${corFiltro(loja === !!a.id)}`}>
               {a.rotulo} <span className="tabular-nums opacity-70">{a.n}</span>
             </Link>
           ))}

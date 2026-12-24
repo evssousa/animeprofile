@@ -56,7 +56,7 @@ export function JanelaDonos({ tipo, id, nome, onFechar }: { tipo: TipoItem; id: 
       <ul className="mt-4 divide-y divide-line">
         {donos.map((d, i) => (
           <li key={d.username ?? i} className="flex items-center gap-3 py-2">
-            {d.foto ? <img src={d.foto} alt="" loading="lazy" className="size-9 rounded-full object-cover" /> : <span aria-hidden className="grid size-9 place-items-center rounded-full bg-brand font-extrabold text-brand-ink">{d.nome.charAt(0).toUpperCase()}</span>}
+            {d.foto ? <img src={d.foto} alt="" loading="lazy" className="size-9 rounded-full object-cover" /> : <span aria-hidden className="grid size-9 place-items-center rounded-full bg-brand font-display font-bold text-brand-ink">{d.nome.charAt(0).toUpperCase()}</span>}
             <div className="min-w-0 flex-1">
               <p className="truncate text-[0.9rem] font-semibold">
                 {d.nome} {d.usando && <Selo tom="ok">usando</Selo>}

@@ -6,7 +6,7 @@ import { Link, useBlocker, useFetcher, useNavigate } from "react-router";
 import { AlertTriangle, ArrowLeft, Check, ExternalLink, Eye, Images, Loader2, Lock, Plus, Save, Send, Trash2, Upload, Undo2 } from "lucide-react";
 import { BasePosts } from "~/components/admin/base-posts";
 import { BibliotecaMidias } from "~/components/admin/BibliotecaMidias";
-import { BarraAcoes, Aviso, Botao, Cartao, Confirmar, Selo } from "~/components/admin/ui";
+import { BarraAcoes, Aviso, Botao, Cartao, Confirmar, corOpcao, Selo } from "~/components/admin/ui";
 import { autoExcerpt, checagensSeo, checklistPublicar, contarMarcacoes, htmlToPlain, removerMarcacoes, slugify, wordCount, type SaveAction } from "~/lib/post-editor";
 import type { RespostaEditor } from "~/server/admin/posts-acoes.server";
 import type { OpcoesEditor, PostEditavel, Versao } from "~/server/admin/posts-edit.server";
@@ -283,7 +283,7 @@ export function EditorMateria({ post, versoes, opcoes, base = "/admin/posts", au
 
       <div role="tablist" aria-label="Partes do editor" className="mt-4 grid grid-cols-2 rounded-full border border-line bg-surface p-1 lg:hidden">
         {(["texto", "detalhes"] as const).map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={aba === t} onClick={() => setAba(t)} className={`relative h-10 rounded-full text-[0.9rem] font-bold ${aba === t ? "bg-ink text-paper" : "text-ink-soft"}`}>
+          <button key={t} type="button" role="tab" aria-selected={aba === t} onClick={() => setAba(t)} className={`relative h-10 rounded-full text-[0.9rem] font-bold ${corOpcao(aba === t)}`}>
             {t === "texto" ? "Texto" : "Detalhes"}
           </button>
         ))}
@@ -292,7 +292,7 @@ export function EditorMateria({ post, versoes, opcoes, base = "/admin/posts", au
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ───────── coluna do texto ───────── */}
         <div className={`flex min-w-0 flex-col gap-4 ${aba === "texto" ? "" : "max-lg:hidden"}`}>
-          <textarea data-grande ref={titulo} rows={1} value={f.titulo} onChange={(e) => setF((x) => ({ ...x, titulo: e.target.value }))} placeholder="Título da matéria" aria-label="Título" maxLength={300} className="w-full resize-none bg-transparent text-[1.9rem] leading-tight font-extrabold tracking-[-0.02em] placeholder:text-ink-soft/50 focus:outline-none" />
+          <textarea data-grande ref={titulo} rows={1} value={f.titulo} onChange={(e) => setF((x) => ({ ...x, titulo: e.target.value }))} placeholder="Título da matéria" aria-label="Título" maxLength={300} className="w-full resize-none bg-transparent text-[1.9rem] leading-tight font-display font-bold tracking-[-0.02em] placeholder:text-ink-soft/50 focus:outline-none" />
           <div className="flex flex-wrap items-center gap-2 text-[0.82rem] text-ink-soft">
             <span>{f.tipo === "article" ? "/artigos/" : "/noticias/"}</span>
             {travarSlug ? (
@@ -352,7 +352,7 @@ export function EditorMateria({ post, versoes, opcoes, base = "/admin/posts", au
         </div>
 
         {/* ───────── lateral ───────── */}
-        <aside aria-label="Opções da matéria" className={`flex min-w-0 flex-col gap-4 ${aba === "detalhes" ? "" : "max-lg:hidden"} lg:sticky lg:top-20 lg:max-h-[calc(100dvh-10.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:rounded-[14px] lg:p-1 lg:-m-1 lg:[scrollbar-width:thin]`}>
+        <aside aria-label="Opções da matéria" className={`flex min-w-0 flex-col gap-4 ${aba === "detalhes" ? "" : "max-lg:hidden"} lg:sticky lg:top-20 lg:max-h-[calc(100dvh-10.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:rounded-2xl lg:p-1 lg:-m-1 lg:[scrollbar-width:thin]`}>
           <Cartao titulo="Publicação" acao={<Selo tom={status === "published" ? "ok" : status === "scheduled" ? "aviso" : "neutro"}>{status === "published" ? "Publicado" : status === "scheduled" ? "Agendado" : "Rascunho"}</Selo>}>
             <div className="flex flex-col gap-3">
               {autor ? (

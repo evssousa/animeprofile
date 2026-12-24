@@ -14,7 +14,7 @@ export function CartaoPronuncia({ dono, base, nova, busy, aberto }: { dono: Item
   const mudar = (i: number, campo: "de" | "para", v: string) => setLinhas((l) => l.map((x, k) => (k === i ? { ...x, [campo]: v } : x)));
   return (
     <details id="pronuncia" className="mt-2 border rounded-xl border-line p-3" open={aberto || Boolean(nova)}>
-      <summary className="cursor-pointer font-semibold text-xs font-bold text-ink-soft">PRONÚNCIA DA VOZ ({dono.length} sua{dono.length === 1 ? "" : "s"} · {base.length} da base)</summary>
+      <summary className="cursor-pointer text-xs font-bold text-ink-soft">PRONÚNCIA DA VOZ ({dono.length} sua{dono.length === 1 ? "" : "s"} · {base.length} da base)</summary>
       <p className="mt-3 text-xs text-ink-soft">Como a voz deve falar nomes e siglas. Vale para os próximos vídeos e não muda a legenda. Sua linha vence a da base quando o texto é igual.</p>
       <Form method="post" className="mt-3 flex flex-col gap-2">
         <input type="hidden" name="intent" value="salvar_pronuncia" />
@@ -26,7 +26,7 @@ export function CartaoPronuncia({ dono, base, nova, busy, aberto }: { dono: Item
           </div>
         ))}
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setLinhas((l) => [...l, { de: "", para: "" }])} className="min-h-10 border rounded-xl border-line px-4 font-semibold text-xs font-bold text-ink hover:border-brand">+ Acrescentar</button>
+          <button type="button" onClick={() => setLinhas((l) => [...l, { de: "", para: "" }])} className="min-h-10 border rounded-xl border-line px-4 text-xs font-bold text-ink hover:border-brand">+ Acrescentar</button>
           <Button tone="primary" disabled={busy}>Salvar pronúncias</Button>
         </div>
       </Form>

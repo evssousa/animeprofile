@@ -36,7 +36,7 @@ export function Grafico({ serie, hoje }: { serie: PontoDia[]; hoje: string }) {
   const hover = i == null ? null : serie[i];
   const passo = 7; // uma data a cada 7 dias (igual no servidor e no navegador)
   return (
-    <section aria-labelledby="vp-grafico" className="rounded-[14px] border border-[var(--vp-line)] bg-[var(--vp-card)] p-4 sm:p-5">
+    <section aria-labelledby="vp-grafico" className="rounded-[var(--vp-raio)] border border-[var(--vp-line)] bg-[var(--vp-card)] p-4 shadow-[var(--vp-sombra)] sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="vp-grafico" className="text-base font-bold">
           Últimos 30 dias
@@ -89,7 +89,7 @@ export function Grafico({ serie, hoje }: { serie: PontoDia[]; hoje: string }) {
           </div>
           <div className="relative mt-1 h-5 text-[0.75rem] text-[var(--vp-soft)]" aria-hidden>
             {serie.map((p, k) => (k % passo === 0 || k === n - 1) && (n - 1 - k >= 3 || k === n - 1) ? (
-              <span key={p.dia} className="absolute -translate-x-1/2 tabular-nums" style={{ left: `${(x(k) / W) * 100}%` }}>
+              <span key={p.dia} className={`absolute whitespace-nowrap tabular-nums ${k === n - 1 ? "-translate-x-full" : k === 0 ? "" : "-translate-x-1/2"}`} style={{ left: `${(x(k) / W) * 100}%` }}>
                 {p.dia === hoje ? "hoje" : ddmm(p.dia)}
               </span>
             ) : null)}

@@ -255,14 +255,14 @@ export default function QuartoEditar({ loaderData }: Route.ComponentProps) {
         <Link to={roupa ? "/admin/quarto?tipo=vestivel" : "/admin/quarto"} className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Catálogo
         </Link>
-        <h1 className="text-[1.5rem] leading-tight font-extrabold tracking-[-0.02em]">{dados.name || (roupa ? "Nova roupa" : "Novo móvel")}</h1>
+        <h1 className="text-[1.5rem] leading-tight font-display font-bold tracking-[-0.02em]">{dados.name || (roupa ? "Nova roupa" : "Novo móvel")}</h1>
         <Selo tom={dados.status === "active" ? "ok" : dados.status === "hidden" ? "aviso" : "neutro"}>{ROTULO_STATUS[dados.status]}</Selo>
       </div>
       <p className="text-[0.8rem] text-ink-soft min-[1100px]:hidden">Fica melhor no computador.</p>
       {salvar.data && !salvar.data.ok && <Aviso tom="erro">{salvar.data.msg}</Aviso>}
       {erroFoto && <Aviso tom="aviso">Salvo, mas a miniatura não foi enviada. Salve de novo para tentar outra vez.</Aviso>}
 
-      <div className="grid gap-4 min-[1100px]:grid-cols-[260px_minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[1100px]:grid-cols-[260px_minmax(0,1fr)_300px]">
         {/* Palco */}
         <div className="flex flex-col gap-2 min-[1100px]:order-2">
           <Palco
@@ -554,7 +554,7 @@ function corVisivel(c: string, v: Modelo["variantes"][number]) {
 
 function Bloco({ titulo, acao, children }: { titulo: string; acao?: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2.5 rounded-[14px] border border-line bg-surface p-3.5">
+    <section className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface shadow-card p-3.5">
       <header className="flex items-center justify-between gap-2">
         <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">{titulo}</h2>
         {acao}

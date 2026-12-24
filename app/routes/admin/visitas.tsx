@@ -32,8 +32,8 @@ export default function Visitas({ loaderData }: Route.ComponentProps) {
   if (loaderData.erro)
     return (
       <div className="vp" role="alert">
-        <h1 className="text-[1.75rem] font-extrabold tracking-[-0.02em]">Visitas</h1>
-        <div className="mt-4 rounded-[14px] border border-[var(--vp-accent)]/40 bg-[var(--vp-accent-soft)] p-4">
+        <h1 className="text-[1.75rem] font-bold tracking-[-0.02em]">Visitas</h1>
+        <div className="mt-4 rounded-[var(--vp-raio)] border border-[var(--vp-accent)]/40 bg-[var(--vp-accent-soft)] p-4">
           <p>Não deu para ler as visitas agora. Tente de novo em instantes.</p>
           <Link to="/admin" reloadDocument className="mt-2 inline-block font-bold text-[var(--vp-accent)]">
             Tentar de novo

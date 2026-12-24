@@ -26,7 +26,7 @@ export function HistoricoReais({ h, filtros }: { h: Awaited<ReturnType<typeof hi
   );
   return (
     <section aria-labelledby="site-antigo" className="space-y-5 pt-5">
-      <h2 id="site-antigo" className="flex flex-wrap items-center gap-2 text-[1.25rem] font-extrabold">
+      <h2 id="site-antigo" className="flex flex-wrap items-center gap-2 text-[1.25rem] font-display font-bold">
         Site antigo (até 15/11) <Selo>Histórico</Selo>
       </h2>
       {!h.existe ? (

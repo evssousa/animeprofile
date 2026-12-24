@@ -13,7 +13,7 @@ export function CadastrosPainel({ d, busca, erro, data }: { d: Dados; busca: str
   const cancelar = useRef<HTMLFormElement>(null);
   return (
     <>
-      <h2 className="pt-2 text-[1.1rem] font-extrabold">Contas novas</h2>
+      <h2 className="pt-2 text-[1.1rem] font-display font-bold">Contas novas</h2>
       {d.tetoDia && (
         <Aviso tom="erro">
           O teto de contas novas de hoje foi atingido. Ajuste em <Link to="/admin/configuracoes?grupo=Cadastro" className="underline">Custos → Cadastro</Link> ou feche em{" "}

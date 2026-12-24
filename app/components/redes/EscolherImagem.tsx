@@ -58,7 +58,7 @@ export function EscolherImagem({
       {aberto && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-auto bg-black/90 p-4" role="dialog" aria-modal="true" aria-label={rotulo} onClick={() => setAberto(false)}>
           <div className="flex max-h-full w-full max-w-[860px] flex-col gap-3 border rounded-xl border-line bg-surface p-4" onClick={(e) => e.stopPropagation()}>
-            <p className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">{rotulo}</p>
+            <p className="text-[0.8rem] font-bold text-brand dark:text-glow">{rotulo}</p>
             <div className="grid max-h-[70vh] grid-cols-2 gap-2 overflow-auto sm:grid-cols-3 md:grid-cols-4">
               {permitirAutomatica != null && (
                 <button type="button" onClick={() => { onChange(""); setAberto(false); }} className={`flex min-h-[120px] flex-col items-center justify-center gap-1 border rounded-xl p-2 text-xs ${valor === "" ? "border-brand text-brand dark:text-glow" : "border-line text-ink hover:border-brand"}`}>

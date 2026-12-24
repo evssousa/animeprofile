@@ -9,6 +9,7 @@ import { requireAdmin } from "~/server/auth/viewer.server";
 import { hasDatabase } from "~/server/db.server";
 import { MARCA } from "~/marca";
 import { cartoesDisponiveis, rotuloOpcaoCartao, type FatosVideo } from "~/video/cartoes";
+import { corOpcao, Selo } from "~/components/admin/ui";
 import { AlinharImagem } from "~/components/redes/AlinharImagem";
 import { EscolherImagem } from "~/components/redes/EscolherImagem";
 import { BlocoFechamento, BlocoGancho } from "~/components/video/Ganchos";
@@ -306,9 +307,9 @@ function Copiavel({ titulo, texto }: { titulo: string; texto: string }) {
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="font-semibold text-xs font-bold uppercase text-ink-soft">{titulo}</span>
-        <button type="button" className="min-h-9 border rounded-xl border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand" onClick={() => { void navigator.clipboard?.writeText(texto); setOk(true); setTimeout(() => setOk(false), 2000); }}>
-          {ok ? "COPIADO" : "Copiar"}
+        <span className="text-[0.8rem] font-bold text-ink-soft">{titulo}</span>
+        <button type="button" className="min-h-9 border rounded-xl border-line px-3 text-xs font-bold text-ink hover:border-brand" onClick={() => { void navigator.clipboard?.writeText(texto); setOk(true); setTimeout(() => setOk(false), 2000); }}>
+          {ok ? "Copiado" : "Copiar"}
         </button>
       </div>
       <pre className="whitespace-pre-wrap border rounded-xl border-line bg-surface p-3 text-xs text-ink-soft">{texto}</pre>
@@ -361,7 +362,7 @@ function CaixaPrevia({ prev, alt, rotulo }: { prev: Previa; alt: string; rotulo:
   );
 }
 
-const btnCls = "min-h-9 border rounded-xl border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand";
+const btnCls = "min-h-9 border rounded-xl border-line px-3 text-xs font-bold text-ink hover:border-brand";
 
 function SelectFoco({ valor, onChange, rotulo, comAuto = true }: { valor: string; onChange: (v: string) => void; rotulo: string; comAuto?: boolean }) {
   return (
@@ -409,12 +410,12 @@ function CapaEscolha({ j, dividido, topo, enqTopo, ssCena1 }: { j: Job; dividido
           {dividido ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="w-24 font-semibold text-[11px] font-bold uppercase text-ink-soft">Capa</span>
+                <span className="w-24 text-[11px] font-bold uppercase text-ink-soft">Capa</span>
                 <SelectFoco valor={foco} onChange={setFoco} rotulo="Enquadramento da capa" />
                 {imagemReal && <button type="button" className={btnCls} onClick={() => setAlinhando("capa")}>Alinhar capa</button>}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="w-24 font-semibold text-[11px] font-bold uppercase text-ink-soft">Embaixo</span>
+                <span className="w-24 text-[11px] font-bold uppercase text-ink-soft">Embaixo</span>
                 <SelectFoco valor={focoB} onChange={setFocoB} rotulo="Enquadramento da imagem de baixo" />
                 {imagemReal && <button type="button" className={btnCls} onClick={() => setAlinhando("baixo")}>Alinhar embaixo</button>}
               </div>
@@ -451,14 +452,14 @@ function PreviaSemana({ s }: { s: { ini: string; fim: string; itens: { postId: n
   const br = (d: string) => d.split("-").reverse().slice(0, 2).join("/");
   return (
     <details className="mt-2 border rounded-xl border-line p-3">
-      <summary className="cursor-pointer font-semibold text-xs font-bold text-brand dark:text-glow">RESUMO DA SEMANA · PRÉVIA DA SELEÇÃO ({br(s.ini)} a {br(s.fim)})</summary>
+      <summary className="cursor-pointer text-xs font-bold text-brand dark:text-glow">Resumo da semana · prévia da seleção ({br(s.ini)} a {br(s.fim)})</summary>
       <p className="mt-2 text-xs text-ink-soft">As notícias mais lidas do período, no máximo 1 por anime; sem trailer, a matéria vale 70% das visitas e precisa de 2 imagens. O nº 1 aparece por último no vídeo. Ainda não gera nada: é só para conferir a escolha.</p>
       {s.erro && <Notice tone="warn">{s.erro}</Notice>}
       {!s.erro && !s.itens.length && <p className="mt-2 text-sm text-ink-soft">Nenhuma notícia elegível no período.</p>}
       <ol className="mt-2 flex flex-col gap-1 text-sm">
         {s.itens.map((x, i) => (
           <li key={x.postId} className="flex flex-wrap items-baseline gap-2">
-            <span className="font-semibold text-xs font-bold text-brand dark:text-glow">#{i + 1}</span>
+            <span className="text-xs font-bold text-brand dark:text-glow">#{i + 1}</span>
             <span className="text-ink">{x.titulo}</span>
             <span className="font-semibold text-[11px] text-ink-soft">{x.views} visitas · {x.appid ? `com trailer (${x.jogo ?? x.appid})` : `sem trailer · ${x.imagens} imagens`}</span>
           </li>
@@ -477,7 +478,7 @@ function TrailerSteam({ j, busy }: { j: Job; busy: boolean }) {
     <div className="flex flex-wrap items-center gap-2 border rounded-xl border-line p-2 text-xs text-ink-soft">
       {item?.steam ? (
         <>
-          <span className="border rounded-xl border-brand px-2 py-0.5 font-semibold text-[11px] font-bold text-brand dark:text-glow">TRAILER AUTOMÁTICO</span>
+          <span className="border rounded-xl border-brand px-2 py-0.5 text-[11px] font-bold text-brand dark:text-glow">Trailer automático</span>
           <span>{item.alt.replace(/^Vídeo:\s*/, "")} · trailer {item.steam.filme + 1} de {item.steam.total}</span>
           {item.steam.total > 1 && <Button name="intent" value="trailer_steam" disabled={busy || j.progress === "trailer"}>Outro trailer (salva o roteiro)</Button>}
           <span className="w-full">Para tirar o trailer, escolha “Tela cheia” em Formato da tela.</span>
@@ -499,12 +500,12 @@ function ProgressoGeracao({ progress }: { progress?: string | null }) {
   const rotulo = m?.[2] || "Preparando";
   return (
     <div className="absolute inset-x-0 top-0 bg-surface/90 p-2" role="progressbar" aria-label="Andamento da geração do vídeo" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct ?? undefined}>
-      <div className="flex items-center justify-between gap-2 font-semibold text-xs font-bold text-brand dark:text-glow">
+      <div className="flex items-center justify-between gap-2 text-xs font-bold text-brand dark:text-glow">
         <span className="truncate">{rotulo}</span>
         <span>{pct != null ? `${pct}%` : "…"}</span>
       </div>
-      <div className="mt-1 h-2 w-full bg-sunken">
-        <div className="h-2 bg-brand transition-all duration-700" style={{ width: `${pct ?? 3}%` }} />
+      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-sunken">
+        <div className="h-2 bg-gradient-brand transition-all duration-700" style={{ width: `${pct ?? 3}%` }} />
       </div>
     </div>
   );
@@ -564,10 +565,10 @@ function CenasEditor({ j, r, max, previa, busy, dividido, topo }: { j: Job; r: N
             <Button name="intent" value="ouvir" disabled={busy || gerandoVoz}>{previa ? "Atualizar o áudio (só o que mudou)" : "Gerar o áudio das cenas"}</Button>
           ) : null}
           {previa && (
-            <button type="button" onClick={() => (tocando === "tudo" ? parar() : tocar("tudo", previa.partes.map((x) => x.url)))} disabled={!todasOk} className={`min-h-9 border rounded-xl px-3 font-semibold text-xs font-bold disabled:opacity-40 ${tocando === "tudo" ? "border-brand text-brand dark:text-glow" : "border-line text-ink hover:border-brand"}`}>{tocando === "tudo" ? "■ Parar" : "▶ Ouvir tudo"}</button>
+            <button type="button" onClick={() => (tocando === "tudo" ? parar() : tocar("tudo", previa.partes.map((x) => x.url)))} disabled={!todasOk} className={`min-h-9 border rounded-xl px-3 text-xs font-bold disabled:opacity-40 ${tocando === "tudo" ? "border-brand text-brand dark:text-glow" : "border-line text-ink hover:border-brand"}`}>{tocando === "tudo" ? "■ Parar" : "▶ Ouvir tudo"}</button>
           )}
           {previa && parteOk(n + 1) && (
-            <button type="button" onClick={() => (tocando === "fecho" ? parar() : tocar("fecho", [previa.partes[n + 1].url]))} className={`min-h-9 border rounded-xl px-3 font-semibold text-xs font-bold ${tocando === "fecho" ? "border-brand text-brand dark:text-glow" : "border-line text-ink hover:border-brand"}`}>{tocando === "fecho" ? "■ Parar" : "▶ Ouvir o fechamento"}</button>
+            <button type="button" onClick={() => (tocando === "fecho" ? parar() : tocar("fecho", [previa.partes[n + 1].url]))} className={`min-h-9 border rounded-xl px-3 text-xs font-bold ${tocando === "fecho" ? "border-brand text-brand dark:text-glow" : "border-line text-ink hover:border-brand"}`}>{tocando === "fecho" ? "■ Parar" : "▶ Ouvir o fechamento"}</button>
           )}
         </div>
         <p className="text-[11px] text-ink-soft">
@@ -579,7 +580,7 @@ function CenasEditor({ j, r, max, previa, busy, dividido, topo }: { j: Job; r: N
                 ? "Todas as cenas estão com o áudio em dia. Mudou uma fala? Ela fica marcada e você gera só a voz dela (poucos créditos)."
                 : `${faltam.length} parte${faltam.length === 1 ? "" : "s"} com texto novo ou sem áudio: "Atualizar o áudio" gera só ${faltam.length === 1 ? "essa" : "essas"} (cerca de ${creditosFaltam.toLocaleString("pt-BR")} créditos); o resto vem guardado, sem custo.`}
         </p>
-        {gerandoVoz && <p className="animate-pulse font-semibold text-xs font-bold text-brand dark:text-glow">GERANDO A VOZ…</p>}
+        {gerandoVoz && <p className="animate-pulse text-xs font-bold text-brand dark:text-glow">Gerando a voz…</p>}
       </div>
       {r.cenas.map((c, i) => (
         <CenaLinha
@@ -653,7 +654,7 @@ function CenaLinha({ i, c, fala, onFala, images, focus, max, jobId, fatos, usado
       <div className="flex flex-col gap-2">
         <textarea name={`fala_${i}`} value={fala} onChange={(e) => onFala(e.target.value)} rows={2} maxLength={max} aria-label={`Fala da cena ${i + 1}`} className={inputCls} />
         {audio && (audio.pronto ? (
-          <button type="button" onClick={audio.ouvir} className={`min-h-9 self-start border rounded-xl px-3 font-semibold text-xs font-bold ${tocando ? "border-brand text-brand dark:text-glow" : "border-line text-ink hover:border-brand"}`}>{tocando ? "■ Parar" : "▶ Ouvir esta cena"}</button>
+          <button type="button" onClick={audio.ouvir} className={`min-h-9 self-start border rounded-xl px-3 text-xs font-bold ${tocando ? "border-brand text-brand dark:text-glow" : "border-line text-ink hover:border-brand"}`}>{tocando ? "■ Parar" : "▶ Ouvir esta cena"}</button>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             <Button name="intent" value="ouvir" disabled={busy}>{`Gerar o áudio desta cena (~${audio.creditos.toLocaleString("pt-BR")} créditos)`}</Button>
@@ -672,7 +673,7 @@ function CenaLinha({ i, c, fala, onFala, images, focus, max, jobId, fatos, usado
             <span className="text-[11px] text-ink-soft">{`${dividido ? "Em cima: vídeo. " : "Vídeo: "}de onde o trecho desta cena começa${ss === "" ? " (automático, o servidor escolhe)" : ` (a partir de ${mmss(Number(ss))})`}. Clique num quadro para escolher.`}</span>
             {trechos.length ? (
               <div className="flex gap-1 overflow-x-auto pb-1">
-                <button type="button" onClick={() => setSs("")} className={`min-h-[54px] shrink-0 border rounded-xl px-2 font-semibold text-[11px] font-bold ${ss === "" ? "border-brand text-brand dark:text-glow" : "border-line text-ink hover:border-brand"}`}>AUTO</button>
+                <button type="button" onClick={() => setSs("")} className={`min-h-[54px] shrink-0 border rounded-xl px-2 text-[11px] font-bold ${ss === "" ? "border-brand text-brand dark:text-glow" : "border-line text-ink hover:border-brand"}`}>AUTO</button>
                 {trechos.map((t) => (
                   <button key={t.ss} type="button" onClick={() => setSs(String(t.ss))} aria-label={`Começar em ${mmss(t.ss)}`} className={`shrink-0 border rounded-xl p-0.5 ${ss !== "" && Number(ss) === t.ss ? "border-brand" : "border-line hover:border-brand"}`}>
                     <img src={t.thumb} alt="" width={96} height={54} loading="lazy" className="h-[54px] w-24 object-cover" />
@@ -682,7 +683,7 @@ function CenaLinha({ i, c, fala, onFala, images, focus, max, jobId, fatos, usado
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-2">
-                <button type="submit" name="analisar" value={String(idxVideo)} formNoValidate className="min-h-9 border rounded-xl border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand">Mostrar os trechos do vídeo</button>
+                <button type="submit" name="analisar" value={String(idxVideo)} formNoValidate className="min-h-9 border rounded-xl border-line px-3 text-xs font-bold text-ink hover:border-brand">Mostrar os trechos do vídeo</button>
                 <span className="text-[11px] text-ink-soft">Os quadros aparecem em até 1 minuto depois do envio (a tela atualiza sozinha; se não aparecerem, clique aqui).</span>
               </div>
             )}
@@ -701,7 +702,7 @@ function CenaLinha({ i, c, fala, onFala, images, focus, max, jobId, fatos, usado
                     <option value="auto">Automático</option>
                     {FOCOS.map((x) => <option key={x} value={x}>{`Recorte: ${ROTULO_FOCO[x]}`}</option>)}
                   </select>
-                  {realBaixo && <button type="button" className="min-h-9 border rounded-xl border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand" onClick={() => setAlinhandoB(true)}>Alinhar embaixo</button>}
+                  {realBaixo && <button type="button" className="min-h-9 border rounded-xl border-line px-3 text-xs font-bold text-ink hover:border-brand" onClick={() => setAlinhandoB(true)}>Alinhar embaixo</button>}
                 </>
               )}
             </div>
@@ -717,7 +718,7 @@ function CenaLinha({ i, c, fala, onFala, images, focus, max, jobId, fatos, usado
                 <option value="inteira">Imagem inteira (fundo desfocado)</option>
                 {FOCOS.map((x) => <option key={x} value={x}>{`Recorte: ${ROTULO_FOCO[x]}`}</option>)}
               </select>
-              {real && <button type="button" className="min-h-9 border rounded-xl border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand" onClick={() => setAlinhando(true)}>Ver maior e alinhar</button>}
+              {real && <button type="button" className="min-h-9 border rounded-xl border-line px-3 text-xs font-bold text-ink hover:border-brand" onClick={() => setAlinhando(true)}>Ver maior e alinhar</button>}
             </>
           )}
           {fatos && (
@@ -759,10 +760,10 @@ function CartaoJob({ j, cfg, busy, dicionario, previa }: { j: Job; cfg: VideoCon
   const [enqTopo, setEnqTopo] = useState<string>(j.focus[`t:${topo}`] ?? "centre");
   const dividido = formato === "dividido" && videos.length > 0;
   return (
-    <Card title={`${j.serie ? `${MARCA.video.series[j.serie]?.rotulo ?? (j.serie.startsWith("corte-") ? "CORTE DO LONGO" : "")} · ` : ""}${(j.section ?? "").toUpperCase()} · ${j.title ?? ""}`}>
+    <Card title={`${j.serie ? `${MARCA.video.series[j.serie]?.rotulo ?? (j.serie.startsWith("corte-") ? "Corte do longo" : "")} · ` : ""}${(j.section ?? "").toUpperCase()} · ${j.title ?? ""}`}>
       {j.serie === "quente" && j.status !== "descartado" && (
         <div className="mb-3 flex flex-wrap items-center gap-2 border rounded-xl border-warn/40 bg-warn/10 px-3 py-2">
-          <span className="font-semibold text-[11px] font-bold text-warn">{j.status === "falhou" ? "NOTÍCIA QUENTE: NÃO SAIU SOZINHA (VEJA O MOTIVO)" : "SAIU SEM REVISÃO (NOTÍCIA QUENTE)"}</span>
+          <span className="text-[11px] font-bold text-warn">{j.status === "falhou" ? "Notícia quente: não saiu sozinha (veja o motivo)" : "Saiu sem revisão (notícia quente)"}</span>
           <Form method="post" className="ml-auto" onSubmit={(e) => { if (!confirm("Tirar do ar: excluir este vídeo?")) e.preventDefault(); }}>
             <input type="hidden" name="id" value={j.id} />
             <Button name="intent" value="tirar_quente" disabled={busy}>Tirar do ar</Button>
@@ -782,8 +783,8 @@ function CartaoJob({ j, cfg, busy, dicionario, previa }: { j: Job; cfg: VideoCon
               {capa && <img src={capa} alt="" className="h-full w-full object-cover" loading="lazy" />}
               <div className="absolute inset-x-0 bottom-0 bg-surface/80 p-2 text-xs font-bold text-ink">{j.title}</div>
               {j.status === "gerando" && <ProgressoGeracao progress={j.progress} />}
-              {j.progress === "trailer" && <div className="absolute inset-x-0 top-0 animate-pulse bg-brand px-2 py-1 font-semibold text-xs font-bold text-brand-ink">BAIXANDO O TRAILER…</div>}
-              {j.progress === "roteiro" && <div className="absolute inset-x-0 top-0 animate-pulse bg-brand px-2 py-1 font-semibold text-xs font-bold text-brand-ink">GERANDO O ROTEIRO… ATÉ 2 MIN</div>}
+              {j.progress === "trailer" && <div className="absolute inset-x-0 top-0 animate-pulse bg-brand px-2 py-1 text-xs font-bold text-brand-ink">Baixando o trailer…</div>}
+              {j.progress === "roteiro" && <div className="absolute inset-x-0 top-0 animate-pulse bg-brand px-2 py-1 text-xs font-bold text-brand-ink">Gerando o roteiro… até 2 min</div>}
             </div>
           )}
         </div>
@@ -855,20 +856,20 @@ function CartaoJob({ j, cfg, busy, dicionario, previa }: { j: Job; cfg: VideoCon
           {j.status === "pronto" && (
             <>
               <div className="flex flex-wrap gap-2">
-                {j.video && <a href={j.video} download className="inline-flex min-h-10 items-center bg-brand px-4 font-semibold text-xs font-bold text-brand-ink">Baixar MP4</a>}
+                {j.video && <a href={j.video} download className="inline-flex min-h-10 items-center rounded-full bg-gradient-brand px-4 text-xs font-bold">Baixar MP4</a>}
                 {j.ig_status === "publicado" ? (
-                  <span className="inline-flex min-h-10 items-center gap-2 border rounded-full border-brand px-4 font-semibold text-xs font-bold text-brand dark:text-glow">
+                  <span className="inline-flex min-h-10 items-center gap-2 border rounded-full border-brand px-4 text-xs font-bold text-brand dark:text-glow">
                     Publicado no Instagram{j.ig_published_at ? ` · ${when(j.ig_published_at)}` : ""}
                     {j.ig_permalink && <a href={j.ig_permalink} target="_blank" rel="noreferrer" className="underline">ver</a>}
                   </span>
                 ) : j.ig_status === "enviando" ? (
-                  <span className="inline-flex min-h-10 animate-pulse items-center border rounded-full border-line px-4 font-semibold text-xs font-bold text-ink">Enviando ao Instagram… (até 6 min)</span>
+                  <span className="inline-flex min-h-10 animate-pulse items-center border rounded-full border-line px-4 text-xs font-bold text-ink">Enviando ao Instagram… (até 6 min)</span>
                 ) : (
                   <Form method="post" onSubmit={(e) => { if (!confirm(`Publicar este vídeo AGORA como Reels no Instagram do ${MARCA.site} (valendo, fora do modo de teste)?`)) e.preventDefault(); }}>
                     <input type="hidden" name="id" value={j.id} /><Button tone="primary" name="intent" value="publicar_reel" disabled={busy}>Publicar no Instagram (Reels)</Button>
                   </Form>
                 )}
-                {j.cover && <a href={j.cover} download className="inline-flex min-h-10 items-center border rounded-full border-line px-4 font-semibold text-xs font-bold text-ink hover:border-brand">Baixar capa</a>}
+                {j.cover && <a href={j.cover} download className="inline-flex min-h-10 items-center border rounded-full border-line px-4 text-xs font-bold text-ink hover:border-brand">Baixar capa</a>}
                 <Form method="post">
                   <input type="hidden" name="id" value={j.id} /><Button name="intent" value="reabrir" disabled={busy}>Editar e refazer (não gera ainda)</Button>
                 </Form>
@@ -909,25 +910,25 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
   const msg = d.msg ? MSG[d.msg] : null;
   return (
     <div className="flex flex-col gap-5">
-      <PageTitle aside={<span className={`border rounded-full border-line px-3 py-1 font-semibold text-xs font-bold ${estado === "AGUARDANDO VOCÊ" ? "text-warn" : estado === "LIGADO" ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{estado}</span>}>Vídeos</PageTitle>
+      <PageTitle aside={<Selo tom={estado === "AGUARDANDO VOCÊ" ? "aviso" : estado === "LIGADO" ? "ok" : "neutro"}>{estado}</Selo>}>Vídeos</PageTitle>
       {msg && <Notice>{msg}</Notice>}
       {d.aviso && <Notice tone="warn">{decodeURIComponent(d.aviso)}</Notice>}
       {d.erro && <Notice tone="warn">{decodeURIComponent(d.erro)}</Notice>}
       {!d.chaveVoz && <Notice tone="warn">Falta cadastrar ELEVENLABS_API_KEY nas variáveis de ambiente do Coolify: sem ela o servidor não consegue gerar a voz.</Notice>}
 
-      <nav aria-label="Menus de Vídeos" className="mb-4 flex flex-wrap gap-x-5 gap-y-1 border-b border-line font-semibold text-xs font-bold">
+      <nav aria-label="Menus de Vídeos" className="mb-4 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 text-[0.9rem] font-semibold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {ABAS.map((a) => (
-          <Link key={a.id} to={a.id === "fila" ? "/admin/videos" : `/admin/videos?aba=${a.id}`} aria-current={d.aba === a.id ? "page" : undefined} className={`-mb-px border-b-2 px-1 py-2 ${d.aba === a.id ? "border-brand text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}>
+          <Link key={a.id} to={a.id === "fila" ? "/admin/videos" : `/admin/videos?aba=${a.id}`} aria-current={d.aba === a.id ? "page" : undefined} className={`inline-flex h-10 shrink-0 items-center rounded-full px-4 whitespace-nowrap ${corOpcao(d.aba === a.id)}`}>
             {a.rotulo}
             {a.id === "publicados" ? ` (${d.publicados.total})` : ""}
           </Link>
         ))}
-        <Link to="/admin/videos/youtube" className="-mb-px border-b-2 border-transparent px-1 py-2 text-ink-soft hover:text-ink">YouTube</Link>
+        <Link to="/admin/videos/youtube" className={`inline-flex h-10 shrink-0 items-center rounded-full px-4 ${corOpcao(false)}`}>YouTube</Link>
       </nav>
 
       {d.aba === "fila" && (
         <>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         <Stat label="Prontos este mês" value={d.resumo.prontos} />
         <Stat label="Créditos usados" value={`${d.resumo.creditos.toLocaleString("pt-BR")}/${cfg.creditsMonth.toLocaleString("pt-BR")}`} tone={pct >= 80 ? "warn" : undefined} />
         <Stat label="Aguardando aprovação" value={d.resumo.aguardando} />
@@ -946,7 +947,7 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
 
       {d.aba === "publicados" && (
       <details className="mt-2 border rounded-xl border-line p-3" open>
-        <summary className="cursor-pointer font-semibold text-xs font-bold text-ink-soft">JÁ PUBLICADOS ({d.publicados.total}) — para baixar ou postar em outro lugar</summary>
+        <summary className="cursor-pointer text-xs font-bold text-ink-soft">Já publicados ({d.publicados.total}) — para baixar ou postar em outro lugar</summary>
         <Form method="get" className="mt-3 flex flex-wrap items-center gap-2">
           <input type="hidden" name="aba" value="publicados" />
           <input name="q" defaultValue={d.busca} placeholder="Buscar pelo título da matéria" className={`${inputCls} max-w-[320px]`} />
@@ -965,9 +966,9 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
                 </summary>
                 <div className="flex flex-col gap-3 border-t border-line p-2">
                   <div className="flex flex-wrap gap-2">
-                    {j.video && <a href={j.video} download className="inline-flex min-h-9 items-center bg-brand px-3 font-semibold text-xs font-bold text-brand-ink">Baixar MP4</a>}
-                    {j.cover && <a href={j.cover} download className="inline-flex min-h-9 items-center border rounded-full border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand">Baixar capa</a>}
-                    {j.ig_permalink && <a href={j.ig_permalink} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center border rounded-full border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand">Ver no Instagram</a>}
+                    {j.video && <a href={j.video} download className="inline-flex min-h-9 items-center rounded-full bg-gradient-brand px-3 text-xs font-bold">Baixar MP4</a>}
+                    {j.cover && <a href={j.cover} download className="inline-flex min-h-9 items-center border rounded-full border-line px-3 text-xs font-bold text-ink hover:border-brand">Baixar capa</a>}
+                    {j.ig_permalink && <a href={j.ig_permalink} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center border rounded-full border-line px-3 text-xs font-bold text-ink hover:border-brand">Ver no Instagram</a>}
                     <Form method="post" onSubmit={(e) => { if (!confirm("Editar e refazer? O registro de publicação deste vídeo é limpo e ele volta para a lista principal.")) e.preventDefault(); }}>
                       <input type="hidden" name="id" value={j.id} /><Button name="intent" value="reabrir" disabled={busy}>Editar e refazer</Button>
                     </Form>
@@ -991,7 +992,7 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
 
       {d.aba === "config" && (
       <details className="mt-2 border rounded-xl border-line p-3" open>
-        <summary className="cursor-pointer font-semibold text-xs font-bold text-brand dark:text-glow">CONFIGURAÇÃO</summary>
+        <summary className="cursor-pointer text-xs font-bold text-brand dark:text-glow">Configuração</summary>
         <Form method="post" className="mt-3 flex flex-col gap-3">
           <input type="hidden" name="intent" value="salvar_config" />
           <label className="flex items-center gap-3 text-ink"><input type="checkbox" name="enabled" defaultChecked={cfg.enabled} className="h-5 w-5 accent-[var(--color-brand)]" />Ligado (escolhe 1 matéria por dia e prepara o roteiro)</label>
@@ -1003,7 +1004,7 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
             <span className="text-xs text-ink-soft">vale para os próximos vídeos; a música abaixa sozinha quando a voz fala</span>
           </label>
           <fieldset className="flex flex-col gap-2 border rounded-xl border-line p-3">
-            <legend className="px-1 font-semibold text-xs text-ink-soft">SÉRIES</legend>
+            <legend className="px-1 font-semibold text-xs text-ink-soft">Séries</legend>
             <label className="flex items-center gap-3 text-ink"><input type="checkbox" name="formato_top5" defaultChecked={cfg.formatos.top5} className="h-5 w-5 accent-[var(--color-brand)]" />Listas com 5 itens viram “Top 5”</label>
           </fieldset>
           <label className="flex items-center gap-3 text-ink"><input type="checkbox" name="autoApprove" defaultChecked={cfg.autoApprove} className="h-5 w-5 accent-[var(--color-brand)]" />Aprovar sozinho (sem você ler o roteiro — não recomendado)</label>
@@ -1041,7 +1042,7 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
           </div>
           <p className="-mt-2 text-[11px] text-ink-soft">Vale só para o vídeo longo do YouTube. O estilo vale para os roteiros novos (um rascunho já escrito mantém o estilo dele). “Som do trailer” só no estilo TV: o volume da música acima vale para os vídeos curtos.</p>
           <LocutorYoutube atual={cfg.voiceYoutube} vozes={d.vozes} />
-          <p className="font-semibold text-xs font-bold text-ink-soft">VOZ POR EDITORIA (o código da voz, “voice_id”, copiado da ElevenLabs)</p>
+          <p className="text-xs font-bold text-ink-soft">Voz por editoria (o código da voz, “voice_id”, copiado da ElevenLabs)</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Voz padrão (usada onde não houver uma da editoria)"><input name="voiceDefault" defaultValue={cfg.voiceDefault} maxLength={40} className={inputCls} /></Field>
             {SECOES_VOZ.map((s) => (

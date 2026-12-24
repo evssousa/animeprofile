@@ -11,9 +11,9 @@ import { limitesDoBloco } from "~/video/longo/roteiro-longo";
 // ---------------------------------------------------------------- 1. Passos
 
 const PASSOS = ["Escolher", "Conferir", "Montar", "Publicar"];
-const PASSOS_LONGOS = ["ESCOLHER", "CONFERIR O ROTEIRO", "MONTAR", "PUBLICAR"];
+const PASSOS_LONGOS = ["Escolher", "Conferir o roteiro", "Montar", "Publicar"];
 
-/** Faixa dos 4 passos. No celular vira "PASSO 2 DE 4 · CONFERIR O ROTEIRO" com 4 segmentos. Não é navegação. */
+/** Faixa dos 4 passos. No celular vira "Passo 2 de 4 · Conferir o roteiro" com 4 segmentos. Não é navegação. */
 export function Passos({ atual, feitos = [] }: { atual: 1 | 2 | 3 | 4; feitos?: number[] }) {
   const feito = (n: number) => feitos.includes(n);
   return (
@@ -27,15 +27,15 @@ export function Passos({ atual, feitos = [] }: { atual: 1 | 2 | 3 | 4; feitos?: 
               {i > 0 && <span aria-hidden className={cx("mx-2 h-0.5 w-8 lg:w-14", feito(n - 1) ? "bg-brand" : "bg-sunken")} />}
               <span
                 className={cx(
-                  "inline-flex h-7 w-7 items-center justify-center font-semibold text-xs font-bold",
-                  estado === "feito" && "bg-brand text-brand-ink",
+                  "inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold",
+                  estado === "feito" && "bg-gradient-brand",
                   estado === "atual" && "border-2 border-brand text-brand dark:text-glow",
-                  estado === "futuro" && "border rounded-xl border-line text-ink-soft",
+                  estado === "futuro" && "border border-line text-ink-soft",
                 )}
               >
                 {estado === "feito" ? "✓" : n}
               </span>
-              <span className={cx("ml-2 font-semibold text-[11px] uppercase", estado === "atual" ? "font-bold text-ink" : estado === "feito" ? "text-ink" : "text-ink-soft")}>
+              <span className={cx("ml-2 text-[0.85rem]", estado === "atual" ? "font-bold text-ink" : estado === "feito" ? "text-ink" : "text-ink-soft")}>
                 {nome}
               </span>
             </li>
@@ -43,12 +43,12 @@ export function Passos({ atual, feitos = [] }: { atual: 1 | 2 | 3 | 4; feitos?: 
         })}
       </ol>
       <div className="sm:hidden" aria-label={`Passo ${atual} de 4`} role="group">
-        <p className="font-semibold text-[11px] uppercase text-ink">
-          PASSO <span className="text-brand dark:text-glow">{atual} DE 4</span> · {PASSOS_LONGOS[atual - 1]}
+        <p className="text-[0.85rem] font-semibold text-ink">
+          Passo <span className="text-brand dark:text-glow">{atual} de 4</span> · {PASSOS_LONGOS[atual - 1]}
         </p>
         <div aria-hidden className="mt-1.5 flex gap-1">
           {PASSOS.map((nome, i) => (
-            <span key={nome} className={cx("h-1 flex-1", feito(i + 1) || i + 1 === atual ? "bg-brand" : "bg-sunken")} />
+            <span key={nome} className={cx("h-1 flex-1 rounded-full", feito(i + 1) || i + 1 === atual ? "bg-brand" : "bg-sunken")} />
           ))}
         </div>
       </div>
@@ -58,14 +58,14 @@ export function Passos({ atual, feitos = [] }: { atual: 1 | 2 | 3 | 4; feitos?: 
 
 // ---------------------------------------------------------------- 2. Situação
 
-const TOM_SELO: Record<Situacao["tom"], string> = { acc: "bg-brand text-brand-ink", warn: "bg-warn text-brand-ink", neutro: "bg-sunken text-ink" };
-const TOM_BORDA: Record<Situacao["tom"], string> = { acc: "border-brand", warn: "border-warn", neutro: "border-line" };
+const TOM_SELO: Record<Situacao["tom"], string> = { acc: "bg-gradient-brand", warn: "bg-warn-soft text-warn", neutro: "bg-sunken text-ink" };
+const TOM_BORDA: Record<Situacao["tom"], string> = { acc: "border-brand/40", warn: "border-warn/40", neutro: "border-line" };
 
 /** O selo e a frase que contam onde o vídeo está. `compacta` (no Início) tira o fundo. */
 export function FaixaSituacao({ s, compacta = false }: { s: Pick<Situacao, "selo" | "tom" | "frase" | "prazo">; compacta?: boolean }) {
   return (
-    <div role="status" className={cx("flex flex-wrap items-start gap-x-3 gap-y-1 border-l-4 py-2 pl-3", TOM_BORDA[s.tom], !compacta && "bg-surface pr-3")}>
-      <span className={cx("shrink-0 px-2 py-0.5 font-semibold text-[11px] font-bold uppercase", TOM_SELO[s.tom])}>{s.selo}</span>
+    <div role="status" className={cx("flex flex-wrap items-start gap-x-3 gap-y-1", !compacta && cx("rounded-2xl border bg-surface p-3", TOM_BORDA[s.tom]))}>
+      <span className={cx("shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase", TOM_SELO[s.tom])}>{s.selo}</span>
       <p className="min-w-0 flex-1 basis-56 text-sm text-ink-soft">{s.frase}</p>
       {s.prazo && <span className={cx("font-semibold text-xs", s.prazo.faltaH < 12 ? "text-warn" : "text-ink-soft")}>{s.prazo.contagem}</span>}
     </div>
@@ -89,17 +89,17 @@ const IconeImagens = () => (
 export function Selo({ tipo }: { tipo: "trailer" | "materia" | "imagens" }) {
   if (tipo === "materia")
     return (
-      <span title="O vídeo incorporado na própria matéria entra como trailer (o canal vai nos créditos da descrição)" className="inline-flex shrink-0 items-center gap-1 border rounded-full border-brand/60 px-1.5 py-0.5 font-semibold text-[10px] font-bold text-brand dark:text-glow">
-        <IconePlay /> VÍDEO DA MATÉRIA
+      <span title="O vídeo incorporado na própria matéria entra como trailer (o canal vai nos créditos da descrição)" className="inline-flex shrink-0 items-center gap-1 border rounded-full border-brand/60 px-1.5 py-0.5 text-[10px] font-bold text-brand dark:text-glow">
+        <IconePlay /> Vídeo da matéria
       </span>
     );
   return tipo === "trailer" ? (
-    <span title="Tem trailer oficial do anime" className="inline-flex shrink-0 items-center gap-1 border rounded-full border-brand px-1.5 py-0.5 font-semibold text-[10px] font-bold text-brand dark:text-glow">
-      <IconePlay /> TRAILER
+    <span title="Tem trailer oficial do anime" className="inline-flex shrink-0 items-center gap-1 border rounded-full border-brand px-1.5 py-0.5 text-[10px] font-bold text-brand dark:text-glow">
+      <IconePlay /> Trailer
     </span>
   ) : (
-    <span title="Sem trailer: o item usa as imagens da matéria" className="inline-flex shrink-0 items-center gap-1 bg-warn/15 px-1.5 py-0.5 font-semibold text-[10px] font-bold text-warn">
-      <IconeImagens /> SÓ IMAGENS
+    <span title="Sem trailer: o item usa as imagens da matéria" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warn-soft px-1.5 py-0.5 text-[10px] font-bold text-warn">
+      <IconeImagens /> Só imagens
     </span>
   );
 }
@@ -128,7 +128,7 @@ export function MedidorTrailer({ comTrailer, total, semAviso = false }: { comTra
       <div className="flex flex-wrap items-center gap-2">
         <span aria-hidden className="flex gap-[3px]">
           {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={cx("h-2.5 w-2.5", i < comTrailer ? "bg-brand" : "border rounded-xl border-warn")} />
+            <span key={i} className={cx("h-2.5 w-2.5 rounded-full", i < comTrailer ? "bg-brand" : "border border-warn")} />
           ))}
         </span>
         <span className="font-semibold text-[11px] text-ink-soft">
@@ -164,7 +164,7 @@ export function LinhaItem({
   className?: string;
 }) {
   return (
-    <li className={cx("flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-2 py-2 hover:bg-sunken sm:flex-nowrap", className)}>
+    <li className={cx("flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-2 py-2 rounded-xl hover:bg-sunken sm:flex-nowrap", className)}>
       {marcar && (
         <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
           <input
@@ -207,10 +207,10 @@ export function MedidorFala({ palavras, tipo, gancho = false }: { palavras: numb
   const dica = gancho ? "máx. 26 palavras" : dentro ? `ideal ${alvoIni}–${alvoFim} s` : aceitoOk ? `dá, mas o ideal é ${alvoIni}–${alvoFim} s` : "precisa ajustar";
   return (
     <span className="flex flex-col items-end gap-1" aria-live="off">
-      <span className={cx("font-semibold text-xs font-bold", cor)}>
+      <span className={cx("text-xs font-bold", cor)}>
         ≈ {seg} s <span className="font-normal text-ink-soft">· {dica}</span>
       </span>
-      <span aria-hidden className="relative block h-1 w-28 bg-sunken">
+      <span aria-hidden className="relative block h-1 w-28 overflow-hidden rounded-full bg-sunken">
         <span className="absolute inset-y-0 bg-brand/30" style={{ left: `${pctIdeal[0]}%`, width: `${pctIdeal[1]}%` }} />
         <span className={cx("absolute inset-y-0 left-0", dentro ? "bg-brand" : aceitoOk ? "bg-ink-soft" : "bg-warn")} style={{ width: `${Math.min(100, (seg / teto) * 100)}%` }} />
       </span>
@@ -232,13 +232,13 @@ export function irAteOCampo(nome: string) {
 export function ListaProblemas({ problemas, id = "falta-corrigir" }: { problemas: Problema[]; id?: string }) {
   if (!problemas.length) return <div id={id} aria-live="polite" />;
   return (
-    <section id={id} tabIndex={-1} aria-live="polite" className="border border-line border-l-4 border-l-warn bg-surface p-3 sm:p-4">
-      <h2 className="mb-2 font-semibold text-xs font-bold uppercase text-warn">&gt; FALTA CORRIGIR ({problemas.length})</h2>
+    <section id={id} tabIndex={-1} aria-live="polite" className="rounded-2xl border border-warn/40 bg-surface p-3 sm:p-4">
+      <h2 className="mb-2 font-display text-[1.1rem] font-bold text-warn">Falta corrigir ({problemas.length})</h2>
       <ul className="flex flex-col divide-y divide-line">
         {problemas.map((p, i) => (
           <li key={`${p.campo}-${i}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
             <span className="min-w-0 flex-1 basis-60 text-sm text-ink">{p.texto}</span>
-            <button type="button" onClick={() => irAteOCampo(p.campo)} className="min-h-11 font-semibold text-[11px] font-bold uppercase text-brand dark:text-glow hover:text-ink">
+            <button type="button" onClick={() => irAteOCampo(p.campo)} className="min-h-11 font-semibold text-[0.8rem] font-bold text-brand hover:text-ink dark:text-glow dark:hover:text-ink">
               Ir até lá →
             </button>
           </li>
@@ -293,13 +293,12 @@ export function ItemChecklist({
           onClick={() => onFeito(!feito)}
           className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center"
         >
-          <span className={cx("flex h-7 w-7 items-center justify-center font-semibold text-xs font-bold transition-colors duration-150", feito ? "bg-brand text-brand-ink" : "border rounded-xl border-line text-ink-soft")}>
+          <span className={cx("flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors duration-150", feito ? "bg-gradient-brand" : "border border-line text-ink-soft")}>
             {feito ? "✓" : n}
           </span>
         </button>
         <div className="min-w-0 flex-1">
           <p className={cx("text-sm", feito ? "text-ink-soft line-through" : "text-ink")}>
-            <span className="mr-1 font-semibold text-[11px] text-ink-soft">{n}</span>
             {titulo}
           </p>
           {dica && <p className="mt-0.5 text-xs text-ink-soft">{dica}</p>}
@@ -312,7 +311,7 @@ export function ItemChecklist({
 
 // ---------------------------------------------------------------- 11. Copiar
 
-/** Copia o texto; vira "COPIADO ✓" por 2 s. Se a área de transferência falhar, avisa para copiar à mão. */
+/** Copia o texto; vira "Copiado ✓" por 2 s. Se a área de transferência falhar, avisa para copiar à mão. */
 export function Copiar({ texto, rotulo = "Copiar", aoCopiar, className }: { texto: string; rotulo?: string; aoCopiar?: () => void; className?: string }) {
   const [estado, setEstado] = useState<"" | "ok" | "falhou">("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -335,7 +334,7 @@ export function Copiar({ texto, rotulo = "Copiar", aoCopiar, className }: { text
           });
       }}
     >
-      {estado === "ok" ? "COPIADO ✓" : estado === "falhou" ? "Selecione e Ctrl+C" : rotulo}
+      {estado === "ok" ? "Copiado ✓" : estado === "falhou" ? "Selecione e Ctrl+C" : rotulo}
     </Button>
   );
 }
@@ -346,7 +345,7 @@ export function Copiar({ texto, rotulo = "Copiar", aoCopiar, className }: { text
 export function MenuOutrasAcoes({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <details id="outras-acoes" className={cx("border rounded-xl border-line bg-surface", className)}>
-      <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold text-xs font-bold uppercase text-ink-soft hover:text-brand dark:text-glow">Outras ações</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center px-4 text-[0.8rem] font-bold text-ink-soft hover:text-brand dark:hover:text-glow">Outras ações</summary>
       <div className="flex flex-col gap-3 border-t border-line p-4">{children}</div>
     </details>
   );

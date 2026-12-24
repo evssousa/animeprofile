@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useFetcher } from "react-router";
 import { LogOut, ShieldCheck } from "lucide-react";
-import { Aviso, Botao, Confirmar } from "~/components/admin/ui";
+import { Aviso, Botao, CARTAO_DESTAQUE, Confirmar, corOpcao } from "~/components/admin/ui";
 import { MODOS, type ModoAbertura } from "~/lib/abertura";
 import type { Resumo } from "~/server/admin/contas-admin.server";
 
@@ -22,13 +22,13 @@ export function CartaoAbertura({ resumo }: { resumo: Resumo }) {
   const escolher = (m: ModoAbertura) => (m === "todos" && resumo.modo !== "todos" ? setPedido("todos") : enviar({ intent: "abertura", modo: m }));
   return (
     <div className="space-y-5">
-            {f.data && <Aviso tom={f.data.ok ? "ok" : "erro"}>{f.data.msg}</Aviso>}
+      {f.data && <Aviso tom={f.data.ok ? "ok" : "erro"}>{f.data.msg}</Aviso>}
 
-      <section className="rounded-[14px] bg-night p-5 text-night-ink">
-        <h2 className="flex items-center gap-2 text-[1.05rem] font-bold">
-          <ShieldCheck className="size-5" aria-hidden /> Login dos usuários
+      <section className={`${CARTAO_DESTAQUE} p-5 sm:p-6`}>
+        <h2 className="flex items-center gap-2 font-display text-[1.1rem] font-bold">
+          <ShieldCheck className="size-5 text-brand dark:text-glow" aria-hidden /> Login dos usuários
         </h2>
-        <div role="radiogroup" aria-label="Quem pode entrar" className="mt-4 grid grid-cols-3 gap-1 rounded-full bg-white/10 p-1">
+        <div role="radiogroup" aria-label="Quem pode entrar" className="mt-4 grid max-w-xl grid-cols-3 gap-1 rounded-full border border-line bg-surface p-1">
           {MODOS.map((m) => (
             <button
               key={m}
@@ -37,21 +37,20 @@ export function CartaoAbertura({ resumo }: { resumo: Resumo }) {
               aria-checked={resumo.modo === m}
               disabled={ocupado}
               onClick={() => resumo.modo !== m && escolher(m)}
-              className={`h-11 rounded-full px-2 text-[0.9rem] font-bold transition-colors disabled:opacity-60 ${resumo.modo === m ? "bg-brand text-brand-ink" : "hover:bg-white/10"}`}
+              className={`h-11 rounded-full px-2 text-[0.9rem] font-bold transition-colors disabled:opacity-60 ${corOpcao(resumo.modo === m)}`}
             >
               {ROTULOS[m]}
             </button>
           ))}
         </div>
-        <p className="mt-3 text-[0.9rem] text-night-ink/80">{EXPLICA[resumo.modo]}</p>
-        <p className="mt-3 text-[0.85rem] text-night-ink/70 tabular-nums">
+        <p className="mt-3 text-[0.9rem] text-ink-soft">{EXPLICA[resumo.modo]}</p>
+        <p className="mt-3 text-[0.85rem] text-ink-soft tabular-nums">
           Liberados: {resumo.liberados} de {resumo.total} · Sessões ativas agora: {resumo.sessoes}
         </p>
-        <button type="button" disabled={ocupado} onClick={() => setPedido("encerrar")} className="mt-3 inline-flex h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-[0.9rem] font-bold hover:bg-white/10 disabled:opacity-60">
-          <LogOut className="size-4" aria-hidden /> Encerrar todas as sessões
-        </button>
+        <Botao icone={LogOut} disabled={ocupado} onClick={() => setPedido("encerrar")} className="mt-3">
+          Encerrar todas as sessões
+        </Botao>
       </section>
-
 
       <Confirmar
         aberto={pedido === "todos"}

@@ -218,7 +218,7 @@ export default function Usuarios({ loaderData }: Route.ComponentProps) {
               type="button"
               disabled={!quantas}
               onClick={() => dialogo.current?.showModal()}
-              className="inline-flex h-9 items-center rounded-[10px] bg-red-600 px-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center rounded-full bg-gradient-brand px-4 font-semibold disabled:cursor-not-allowed disabled:opacity-40"
             >
               Excluir…
             </button>
@@ -238,10 +238,10 @@ export default function Usuarios({ loaderData }: Route.ComponentProps) {
           <input name="confirmacao" autoComplete="off" placeholder="Digite EXCLUIR para confirmar" aria-label="Confirmação" className={`${sel} w-full`} />
           {excluir.data && !excluir.data.ok && <Aviso tom="erro">{excluir.data.msg}</Aviso>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => dialogo.current?.close()} className="h-10 rounded-[10px] border border-line px-4 font-semibold">
+            <button type="button" onClick={() => dialogo.current?.close()} className="h-10 rounded-full border border-line px-4 font-semibold hover:bg-sunken">
               Cancelar
             </button>
-            <button type="submit" disabled={excluir.state !== "idle"} className="h-10 rounded-[10px] bg-red-600 px-4 font-semibold text-white disabled:opacity-50">
+            <button type="submit" disabled={excluir.state !== "idle"} className="h-10 rounded-full bg-gradient-brand px-4 font-semibold disabled:opacity-50">
               {excluir.state !== "idle" ? "Excluindo…" : "Excluir"}
             </button>
           </div>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Form, Link, redirect, useNavigation, useSubmit } from "react-router";
 import type { Route } from "./+types/instagram";
 import { adminMeta, Button, Card, Field, inputCls, Notice, PageTitle, Pill, Stat, when } from "~/components/redes/admin-ui";
+import { corFiltro, corOpcao, Selo } from "~/components/admin/ui";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { hasDatabase } from "~/server/db.server";
 import { SOCIAL } from "~/social/config";
@@ -259,12 +260,12 @@ function Visualizador({ imgs, inicio, onFechar }: { imgs: string[]; inicio: numb
   return (
     <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-3 bg-black/90 p-4" role="dialog" aria-modal="true" onClick={onFechar}>
       <img src={imgs[i]} alt={`Slide ${i + 1} de ${imgs.length}`} className="max-h-[88vh] max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
-      <div className="flex items-center gap-3 font-semibold text-xs font-bold text-ink" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="min-h-10 border rounded-xl border-line px-4 hover:border-brand disabled:opacity-40" disabled={i === 0} onClick={() => setI(i - 1)}>‹ ANTERIOR</button>
+      <div className="flex items-center gap-3 text-xs font-bold text-white" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="min-h-10 border rounded-xl border-line px-4 hover:border-brand disabled:opacity-40" disabled={i === 0} onClick={() => setI(i - 1)}>‹ Anterior</button>
         <span>{i + 1} / {imgs.length}</span>
-        <button type="button" className="min-h-10 border rounded-xl border-line px-4 hover:border-brand disabled:opacity-40" disabled={i === imgs.length - 1} onClick={() => setI(i + 1)}>PRÓXIMO ›</button>
-        <a href={imgs[i]} target="_blank" rel="noopener" className="min-h-10 border rounded-xl border-line px-4 py-2.5 hover:border-brand">ABRIR EM TAMANHO REAL</a>
-        <button type="button" className="min-h-10 bg-brand px-4 text-brand-ink" onClick={onFechar}>FECHAR (ESC)</button>
+        <button type="button" className="min-h-10 border rounded-xl border-line px-4 hover:border-brand disabled:opacity-40" disabled={i === imgs.length - 1} onClick={() => setI(i + 1)}>Próximo ›</button>
+        <a href={imgs[i]} target="_blank" rel="noopener" className="min-h-10 border rounded-xl border-line px-4 py-2.5 hover:border-brand">Abrir em tamanho real</a>
+        <button type="button" className="min-h-10 rounded-full bg-gradient-brand px-4" onClick={onFechar}>Fechar (Esc)</button>
       </div>
     </div>
   );
@@ -296,7 +297,7 @@ function BlocoImagens({ l, busy, ver }: { l: LinhaPainel; busy: boolean; ver: (i
   );
   return (
     <details className="border rounded-xl border-line p-3">
-      <summary className="cursor-pointer font-semibold text-xs font-bold text-brand dark:text-glow">
+      <summary className="cursor-pointer text-xs font-bold text-brand dark:text-glow">
         IMAGENS DOS SLIDES{l.resumoOv ? ` · ${l.resumoOv.toUpperCase()}` : ""}
       </summary>
       <div className="mt-3 flex flex-col gap-4">
@@ -313,10 +314,10 @@ function BlocoImagens({ l, busy, ver }: { l: LinhaPainel; busy: boolean; ver: (i
                   </button>
                   <p className="font-semibold text-[11px] leading-tight text-ink-soft">{s.rotulo}</p>
                   {s.slide === 1 && l.capaPequena && <p className="text-[11px] leading-tight text-warn">{`Imagem pequena (${l.capaPequena} px): a arte pode sair borrada. Troque por uma maior.`}</p>}
-                  <span className={`self-start px-2 py-0.5 font-semibold text-[10px] font-bold ${troca ? "bg-brand text-brand-ink" : "border rounded-xl border-line text-ink-soft"}`}>{troca ? "SUA IMAGEM" : "ORIGINAL"}</span>
+                  <span className={`self-start rounded-full px-2 py-0.5 text-[10px] font-bold ${troca ? "bg-gradient-brand" : "border border-line text-ink-soft"}`}>{troca ? "Sua imagem" : "Original"}</span>
                   <Form method="post" encType="multipart/form-data" className="flex flex-col gap-2">
                     <input type="hidden" name="intent" value="img_trocar" /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="slide" value={s.slide} />
-                    <label className="inline-flex min-h-10 cursor-pointer items-center justify-center border rounded-full border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand">
+                    <label className="inline-flex min-h-10 cursor-pointer items-center justify-center border rounded-full border-line px-3 text-xs font-bold text-ink hover:border-brand">
                       {busy ? "Enviando…" : troca ? "Trocar de novo" : "Trocar imagem"}
                       <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={busy} onChange={auto} />
                     </label>
@@ -326,7 +327,7 @@ function BlocoImagens({ l, busy, ver }: { l: LinhaPainel; busy: boolean; ver: (i
                     <button
                       type="button"
                       disabled={busy}
-                      className="min-h-10 border rounded-xl border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand"
+                      className="min-h-10 border rounded-xl border-line px-3 text-xs font-bold text-ink hover:border-brand"
                       onClick={() => setAlinhando({ intent: "img_alinhar", slide: s.slide, src: troca?.src ?? s.origem!, aspecto: s.aspecto, foco: s.foco, titulo: s.rotulo })}
                     >
                       Ver maior e alinhar{s.foco && ehFocoManual(s.foco) ? ` (${s.foco.replace(",", "% / ")}%)` : ""}
@@ -350,7 +351,7 @@ function BlocoImagens({ l, busy, ver }: { l: LinhaPainel; busy: boolean; ver: (i
           </div>
         )}
         <div>
-          <p className="mb-2 font-semibold text-xs font-bold text-ink-soft">SLIDES EXTRAS ({extras.length}/{l.maxExtras})</p>
+          <p className="mb-2 text-xs font-bold text-ink-soft">Slides extras ({extras.length}/{l.maxExtras})</p>
           <div className="flex flex-wrap gap-3">
             {extras.map((x, k) => (
               <div key={x.src} className="flex w-[216px] flex-col gap-2 border rounded-xl border-line p-2">
@@ -364,7 +365,7 @@ function BlocoImagens({ l, busy, ver }: { l: LinhaPainel; busy: boolean; ver: (i
                   <input type="hidden" name="intent" value="img_extra_foco" /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="idx" value={k} />
                   <Foco valor={x.foco} />
                 </Form>
-                <button type="button" disabled={busy} className="min-h-9 border rounded-xl border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand" onClick={() => setAlinhando({ intent: "img_extra_foco", idx: k, src: x.src, aspecto: 1080 / 1350, foco: x.foco, titulo: `EXTRA ${k + 1}` })}>
+                <button type="button" disabled={busy} className="min-h-9 border rounded-xl border-line px-3 text-xs font-bold text-ink hover:border-brand" onClick={() => setAlinhando({ intent: "img_extra_foco", idx: k, src: x.src, aspecto: 1080 / 1350, foco: x.foco, titulo: `EXTRA ${k + 1}` })}>
                   Ver maior e alinhar
                 </button>
                 <Form method="post">
@@ -377,7 +378,7 @@ function BlocoImagens({ l, busy, ver }: { l: LinhaPainel; busy: boolean; ver: (i
               <input type="hidden" name="intent" value="img_extra" /><input type="hidden" name="id" value={l.id} />
               <label
                 title={extras.length >= l.maxExtras ? "Este post já está no máximo de 10 slides." : "Acrescentar um slide de foto"}
-                className={`inline-flex min-h-10 items-center border rounded-full border-line px-3 font-semibold text-xs font-bold ${extras.length >= l.maxExtras ? "cursor-not-allowed opacity-40" : "cursor-pointer text-ink hover:border-brand"}`}
+                className={`inline-flex min-h-10 items-center border rounded-full border-line px-3 text-xs font-bold ${extras.length >= l.maxExtras ? "cursor-not-allowed opacity-40" : "cursor-pointer text-ink hover:border-brand"}`}
               >
                 + Acrescentar imagem
                 <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={busy || extras.length >= l.maxExtras} onChange={auto} />
@@ -431,7 +432,7 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
     : null;
   return (
     <div className="flex flex-col gap-5">
-      <PageTitle aside={<span className="border rounded-full border-line px-3 py-1 font-semibold text-xs font-bold text-brand dark:text-glow">{estado}</span>}>Instagram</PageTitle>
+      <PageTitle aside={<Selo tom={estado === "TOKEN INVÁLIDO" ? "erro" : estado === "LIGADO" ? "ok" : estado === "MODO DE TESTE" ? "aviso" : "neutro"}>{estado}</Selo>}>Instagram</PageTitle>
       {msg && <Notice>{msg}</Notice>}
       {d.erro && <Notice tone="warn">{decodeURIComponent(d.erro)}</Notice>}
       {d.aviso && <Notice tone="warn">{decodeURIComponent(d.aviso)}</Notice>}
@@ -457,7 +458,7 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
             </Field>
             <div className="flex flex-wrap gap-2">
               <Button tone="primary" disabled={busy || !d.chave}>Conectar</Button>
-              <a href="/admin/instagram?testar=1" className="inline-flex min-h-10 items-center border rounded-full border-line px-4 font-semibold text-xs font-bold uppercase hover:border-brand">Testar conexão</a>
+              <a href="/admin/instagram?testar=1" className="inline-flex min-h-10 items-center border rounded-full border-line px-4 text-[0.8rem] font-bold hover:border-brand">Testar conexão</a>
             </div>
           </Form>
           {conta.hasToken && (
@@ -501,7 +502,7 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
               <Field label="Termina às (h)"><input name="end_hour" type="number" min={1} max={24} defaultValue={conta.end_hour} className={inputCls} /></Field>
             </div>
             <fieldset className="flex flex-wrap gap-4">
-              <legend className="mb-1 font-semibold text-xs font-bold uppercase text-ink-soft">Modelos ligados</legend>
+              <legend className="mb-1 text-[0.8rem] font-bold text-ink-soft">Modelos ligados</legend>
               {([["N", "Notícia (1 imagem)"], ["C", "Carrossel (entra na fila para você revisar e postar; nunca sai sozinho)"]] as const).map(([k, rot]) => (
                 <label key={k} className="flex items-center gap-2 text-sm">
                   <input type="checkbox" name={`m_${k}`} defaultChecked={conta.models[k] !== false} className="accent-[var(--color-brand)]" />
@@ -531,20 +532,20 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
         </Card>
       </div>
 
-      <nav className="mt-2 flex gap-5 border-b border-line font-semibold text-xs font-bold uppercase" aria-label="Formato">
-        <Link to="/admin/instagram" className={`-mb-px border-b-2 px-1 py-2 ${d.aba === "feed" ? "border-brand text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}>Feed ({d.resumo.naFila})</Link>
-        <Link to="/admin/instagram?aba=stories" className={`-mb-px border-b-2 px-1 py-2 ${d.aba === "stories" ? "border-brand text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}>Stories ({d.resumo.storiesNaFila})</Link>
+      <nav className="mt-2 flex w-fit max-w-full gap-1 rounded-full border border-line bg-surface p-1 text-[0.9rem] font-semibold" aria-label="Formato">
+        <Link to="/admin/instagram" className={`inline-flex h-10 items-center rounded-full px-4 ${corOpcao(d.aba === "feed")}`}>Feed ({d.resumo.naFila})</Link>
+        <Link to="/admin/instagram?aba=stories" className={`inline-flex h-10 items-center rounded-full px-4 ${corOpcao(d.aba === "stories")}`}>Stories ({d.resumo.storiesNaFila})</Link>
       </nav>
 
-      <nav className="mb-3 mt-3 flex flex-wrap gap-2 font-semibold text-xs font-bold" aria-label="Categoria">
+      <nav className="mb-3 mt-3 flex flex-wrap gap-2 text-xs font-bold" aria-label="Categoria">
         {[{ id: "", rotulo: "Todas" }, ...CATEGORIAS].map((c) => {
           const n = c.id ? (d.porSecao[c.id] ?? 0) : Object.values(d.porSecao).reduce((a, b) => a + b, 0);
           const href = `/admin/instagram?${[d.aba === "stories" ? "aba=stories" : "", c.id ? `cat=${c.id}` : ""].filter(Boolean).join("&")}`.replace(/\?$/, "");
           const ativo = d.cat === c.id;
           return (
-            <Link key={c.id || "todas"} to={href} className={`inline-flex min-h-9 items-center gap-2 border rounded-full px-3 ${ativo ? "border-brand bg-brand text-brand-ink" : "border-line text-ink-soft hover:border-brand hover:text-ink"}`}>
+            <Link key={c.id || "todas"} to={href} className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3 ${corFiltro(ativo)}`}>
               {c.rotulo}
-              <span className={ativo ? "text-brand-ink" : "text-brand dark:text-glow"}>{n}</span>
+              <span className={ativo ? "" : "text-brand dark:text-glow"}>{n}</span>
             </Link>
           );
         })}
@@ -565,7 +566,7 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
                     onClick={() => void abrir(l)}
                   >
                     <img src={l.imagens[0] ?? `/admin/instagram/previa/${l.post_id}?s=1${d.aba === "stories" ? "&formato=story" : ""}&v=${l.ovHash}`} alt="" width={d.aba === "stories" ? 108 : 120} height={d.aba === "stories" ? 192 : 150} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                    {carregando === l.id && <span className="block bg-brand px-1 font-semibold text-[10px] font-bold text-brand-ink">CARREGANDO…</span>}
+                    {carregando === l.id && <span className="block bg-brand px-1 text-[10px] font-bold text-brand-ink">Carregando…</span>}
                   </button>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 font-bold text-ink">{l.title}</p>
@@ -577,8 +578,8 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
                       <span>· {when(l.published_at ?? l.created_at)}</span>
                       {l.attempts > 0 && <span>· {l.attempts} tentativa(s)</span>}
                     </p>
-                    <p className="mt-1 font-semibold text-xs font-bold text-brand dark:text-glow">
-                      {d.aba === "stories" ? (l.expires_at && l.status !== "published" ? `STORY 9:16 · EXPIRA ${when(l.expires_at)}` : "STORY 9:16") : l.slides > 1 ? `CARROSSEL · ${l.slides} SLIDES (ARRASTE PARA O LADO)` : "IMAGEM ÚNICA"}
+                    <p className="mt-1 text-xs font-bold text-brand dark:text-glow">
+                      {d.aba === "stories" ? (l.expires_at && l.status !== "published" ? `Story 9:16 · expira ${when(l.expires_at)}` : "Story 9:16") : l.slides > 1 ? `Carrossel · ${l.slides} slides (arraste para o lado)` : "IMAGEM ÚNICA"}
                     </p>
                     {l.error && <p className="mt-1 line-clamp-1 text-xs text-warn" title={l.error}>{l.error}</p>}
                   </div>
@@ -597,12 +598,12 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
                         <input type="hidden" name="intent" value="repostar" /><input type="hidden" name="id" value={l.id} /><Button disabled={busy}>Repostar</Button>
                       </Form>
                     )}
-                    {l.permalink && <a href={l.permalink} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center px-2 font-semibold text-xs font-bold text-brand dark:text-glow underline">Abrir no Instagram</a>}
+                    {l.permalink && <a href={l.permalink} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center px-2 text-xs font-bold text-brand dark:text-glow underline">Abrir no Instagram</a>}
                     {d.aba === "stories" && l.status !== "published" && (
                       <>
-                        <a href={l.imagens[0] ?? `/admin/instagram/previa/${l.post_id}?s=1&formato=story`} download={`story-${l.id}.jpg`} className="inline-flex min-h-10 items-center border rounded-full border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand">Baixar JPEG</a>
-                        <button type="button" className="inline-flex min-h-10 items-center border rounded-full border-line px-3 font-semibold text-xs font-bold text-ink hover:border-brand" onClick={() => { void navigator.clipboard?.writeText(l.link); setCopiado(l.id); setTimeout(() => setCopiado(null), 2000); }}>
-                          {copiado === l.id ? "COPIADO" : "Copiar link da matéria"}
+                        <a href={l.imagens[0] ?? `/admin/instagram/previa/${l.post_id}?s=1&formato=story`} download={`story-${l.id}.jpg`} className="inline-flex min-h-10 items-center border rounded-full border-line px-3 text-xs font-bold text-ink hover:border-brand">Baixar JPEG</a>
+                        <button type="button" className="inline-flex min-h-10 items-center border rounded-full border-line px-3 text-xs font-bold text-ink hover:border-brand" onClick={() => { void navigator.clipboard?.writeText(l.link); setCopiado(l.id); setTimeout(() => setCopiado(null), 2000); }}>
+                          {copiado === l.id ? "Copiado" : "Copiar link da matéria"}
                         </button>
                         <Form method="post" onSubmit={(e) => { if (!confirm("Você postou este Story pelo app? O robô não vai postá-lo.")) e.preventDefault(); }}>
                           <input type="hidden" name="intent" value="manual" /><input type="hidden" name="id" value={l.id} /><Button disabled={busy}>Marcar como postado à mão</Button>
@@ -629,7 +630,7 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
       </Card>
       {d.postados.length > 0 && (
         <section className="mt-6 opacity-70 transition hover:opacity-100">
-          <h2 className="mb-2 font-semibold text-xs font-bold uppercase tracking-wide text-ink-soft">{d.aba === "stories" ? "Stories já postados" : "Já postados no Instagram"} ({d.postados.length})</h2>
+          <h2 className="mb-2 text-[0.8rem] font-bold tracking-wide text-ink-soft">{d.aba === "stories" ? "Stories já postados" : "Já postados no Instagram"} ({d.postados.length})</h2>
           <ul className="flex flex-col divide-y divide-line border rounded-xl border-line">
             {d.postados.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
@@ -637,11 +638,11 @@ export default function AdminInstagram({ loaderData: d }: Route.ComponentProps) 
                 <span className="min-w-0 flex-1 truncate text-ink-soft" title={l.title}>{l.title}</span>
                 <span className="font-semibold text-xs text-ink-soft">{l.model} · {when(l.published_at)}</span>
                 {d.aba === "stories" && l.published_at && (
-                  <span className="font-semibold text-xs font-bold text-brand dark:text-glow">
-                    {Date.now() - new Date(`${l.published_at.replace(" ", "T")}Z`).getTime() < 86_400_000 ? `NO AR ATÉ ${when(new Date(new Date(`${l.published_at.replace(" ", "T")}Z`).getTime() + 86_400_000).toISOString())}` : <span className="text-ink-soft">SAIU DO AR</span>}
+                  <span className="text-xs font-bold text-brand dark:text-glow">
+                    {Date.now() - new Date(`${l.published_at.replace(" ", "T")}Z`).getTime() < 86_400_000 ? `No ar até ${when(new Date(new Date(`${l.published_at.replace(" ", "T")}Z`).getTime() + 86_400_000).toISOString())}` : <span className="text-ink-soft">SAIU DO AR</span>}
                   </span>
                 )}
-                {l.permalink && <a href={l.permalink} target="_blank" rel="noopener" className="font-semibold text-xs font-bold text-brand dark:text-glow underline">Abrir</a>}
+                {l.permalink && <a href={l.permalink} target="_blank" rel="noopener" className="text-xs font-bold text-brand dark:text-glow underline">Abrir</a>}
                 <Form method="post" onSubmit={(e) => { if (!confirm("Tirar da lista? O post continua no Instagram; a matéria poderá entrar na fila de novo.")) e.preventDefault(); }}><input type="hidden" name="aba" value={d.aba} />
                   <input type="hidden" name="intent" value="tirar" /><input type="hidden" name="id" value={l.id} />
                   <button type="submit" disabled={busy} className="font-semibold text-xs text-ink-soft underline hover:text-warn">Tirar da lista</button>

@@ -6,14 +6,21 @@ import { Link } from "react-router";
 import { AlertTriangle, Loader2, MoreHorizontal, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
 import { Barra, CARTAO } from "~/components/base";
 
+/** Cartão de destaque da tela (borda e brilho vermelhos): o resumo ou o controle principal. No máximo um por tela. */
+export const CARTAO_DESTAQUE = "rounded-2xl border-2 border-brand/40 bg-gradient-to-br from-brand/15 via-surface to-surface shadow-glow";
+/** Cor de um filtro em pílula, ligado ou não (com contorno próprio). Tamanho e respiro ficam com quem usa. */
+export const corFiltro = (ativo: boolean) => (ativo ? "border border-brand bg-brand-soft text-brand dark:text-glow" : "border border-line bg-surface text-ink-soft hover:bg-sunken hover:text-ink");
+/** O mesmo para opções dentro de uma faixa que já tem contorno (como as abas). */
+export const corOpcao = (ativo: boolean) => (ativo ? "bg-gradient-brand" : "text-ink-soft hover:text-ink");
+
 export function Cabecalho({ titulo, desc, acoes }: { titulo: string; desc?: ReactNode; acoes?: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-      <div>
+      <div className="min-w-0">
         <h1 className="font-display text-[1.75rem] leading-tight font-bold tracking-tight">{titulo}</h1>
         {desc && <p className="mt-1 max-w-3xl text-[0.9rem] text-ink-soft">{desc}</p>}
       </div>
-      {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
+      {acoes && <div className="flex flex-wrap gap-2 sm:justify-end lg:shrink-0">{acoes}</div>}
     </div>
   );
 }
@@ -57,13 +64,13 @@ export function Selo({ tom = "neutro", children }: { tom?: Tom; children: ReactN
 export function Numero({ rotulo, valor, sub, escuro, href, children }: { rotulo: string; valor: ReactNode; sub?: ReactNode; escuro?: boolean; href?: string; children?: ReactNode }) {
   const corpo = (
     <>
-      <p className={`text-[0.7rem] font-bold tracking-[0.08em] uppercase ${escuro ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{rotulo}</p>
+      <p className={`text-[0.7rem] font-bold tracking-[0.08em] uppercase max-sm:text-[0.65rem] max-sm:tracking-[0.02em] ${escuro ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{rotulo}</p>
       <p className={`mt-1 font-display font-bold tracking-tight tabular-nums ${escuro ? "w-fit max-w-full text-[2.75rem] leading-none text-gradient-brand" : "text-[2rem] leading-tight"}`}>{valor}</p>
       {sub && <p className={`mt-1 text-[0.8rem] text-ink-soft`}>{sub}</p>}
       {children}
     </>
   );
-  const base = `block h-full p-4 ${escuro ? "rounded-2xl border-2 border-brand/40 bg-gradient-to-br from-brand/15 via-surface to-surface shadow-glow" : CARTAO}`;
+  const base = `block h-full p-4 max-sm:px-3 ${escuro ? CARTAO_DESTAQUE : CARTAO}`;
   return href ? (
     <Link to={href} className={`${base} transition-colors hover:border-brand/40 motion-reduce:transition-none`}>
       {corpo}

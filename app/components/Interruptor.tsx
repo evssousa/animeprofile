@@ -1,11 +1,11 @@
 import { Loader2 } from "lucide-react";
 
-/** Interruptor liga/desliga com rótulo visível (área de toque de 44 px). `tom` escolhe a cor de "ligado": ok (verde) ou info (azul). */
-export function Interruptor({ ligado, rotulo, tom = "ok", ocupado, disabled, dica, onMudar }: { ligado: boolean; rotulo: string; tom?: "ok" | "info"; ocupado?: boolean; disabled?: boolean; dica?: string; onMudar: (v: boolean) => void }) {
+/** Interruptor liga/desliga com rótulo visível (área de toque de 44 px). `visivel` encurta o texto na tela quando o `rotulo` (lido em voz alta) repete o nome do item. `tom` escolhe a cor de "ligado": ok (verde) ou info (azul). */
+export function Interruptor({ ligado, rotulo, visivel, tom = "ok", ocupado, disabled, dica, onMudar }: { ligado: boolean; rotulo: string; visivel?: string; tom?: "ok" | "info"; ocupado?: boolean; disabled?: boolean; dica?: string; onMudar: (v: boolean) => void }) {
   const travado = disabled || ocupado;
   return (
     <label title={dica} className={`inline-flex min-h-11 items-center gap-2 text-[0.85rem] font-semibold ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}>
-      {rotulo}
+      {visivel ?? rotulo}
       <button
         type="button"
         role="switch"

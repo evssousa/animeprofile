@@ -23,7 +23,7 @@ export type DadosPainel = {
   resumo: { robos: number; paginas: number; entradas: number; paginasPorVisita: number | null };
 };
 
-const card = "rounded-[14px] border border-[var(--vp-line)] bg-[var(--vp-card)] p-4 sm:p-5 shadow-[0_1px_2px_rgba(28,20,20,.06)] dark:shadow-none";
+const card = "rounded-[var(--vp-raio)] border border-[var(--vp-line)] bg-[var(--vp-card)] p-4 shadow-[var(--vp-sombra)] sm:p-5";
 
 function Variacao({ v, base }: { v: number | null; base: string }) {
   if (v == null) return <span className="text-[0.8rem] text-[var(--vp-soft)]">—</span>;
@@ -39,7 +39,7 @@ function CartaoNumero({ rotulo, c, base, visitantes }: { rotulo: string; c: Cart
   return (
     <div className={card}>
       <p className="text-[0.7rem] font-bold tracking-[0.08em] text-[var(--vp-soft)] uppercase">{rotulo}</p>
-      <p className="mt-1 text-[2rem] leading-tight font-extrabold tabular-nums">{fmt.format(c.pageviews)}</p>
+      <p className="mt-1 text-[2rem] leading-tight font-[family-name:var(--vp-fonte)] font-bold tabular-nums">{fmt.format(c.pageviews)}</p>
       <p className="mt-1 text-[0.8rem] text-[var(--vp-soft)] tabular-nums">{visitantes}</p>
       <div className="mt-1">
         <Variacao v={c.variacao} base={base} />
@@ -64,7 +64,7 @@ export function Painel({ d }: { d: DadosPainel }) {
     <div className="vp flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">Visitas</h1>
+          <h1 className="text-[1.75rem] leading-tight font-[family-name:var(--vp-fonte)] font-bold tracking-[-0.02em]">Visitas</h1>
           <p className="mt-1 text-[0.88rem] text-[var(--vp-soft)]">Contagem própria, sem cookies · horário de Brasília · atualizado às {d.hora}</p>
         </div>
         <p className="inline-flex items-center gap-2 rounded-full border border-[var(--vp-line)] bg-[var(--vp-card)] px-3 py-1.5 text-[0.8rem] font-semibold" title="Pessoas diferentes nos últimos 5 minutos (aproximado)">
@@ -74,9 +74,9 @@ export function Painel({ d }: { d: DadosPainel }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-6 lg:grid-cols-5">
-        <div className="col-span-2 rounded-[14px] bg-[var(--vp-hero)] p-4 text-[var(--vp-hero-ink)] sm:col-span-6 sm:p-5 lg:col-span-1">
+        <div className="col-span-2 rounded-[var(--vp-raio)] border-2 border-[var(--vp-hero-linha)] [background:var(--vp-hero)] p-4 text-[var(--vp-hero-ink)] shadow-[var(--vp-hero-sombra)] sm:col-span-6 sm:p-5 lg:col-span-1">
           <p className="text-[0.7rem] font-bold tracking-[0.08em] text-[var(--vp-hero-label)] uppercase">Hoje</p>
-          <p className="mt-1 text-[2.75rem] leading-none font-extrabold tabular-nums">{fmt.format(c.hoje.pageviews)}</p>
+          <p className="mt-1 text-[2.75rem] leading-none font-[family-name:var(--vp-fonte)] font-bold tabular-nums">{fmt.format(c.hoje.pageviews)}</p>
           <p className="mt-2 text-[0.8rem] opacity-70 tabular-nums">
             {fmt.format(c.hoje.visitantes)} visitantes · até {d.hora}
           </p>
@@ -90,9 +90,9 @@ export function Painel({ d }: { d: DadosPainel }) {
         <div className="sm:col-span-2 lg:col-span-1">
           <CartaoNumero rotulo="30 dias" c={c.d30} base="os 30 dias anteriores" visitantes={`≈ ${fmt.format(c.d30.mediaVisitantes ?? 0)} visitantes por dia`} />
         </div>
-        <div className={`${card} col-span-2 sm:col-span-6 lg:col-span-1`}>
+        <div className={`${card} sm:col-span-6 lg:col-span-1`}>
           <p className="text-[0.7rem] font-bold tracking-[0.08em] text-[var(--vp-soft)] uppercase">Total</p>
-          <p className="mt-1 text-[2rem] leading-tight font-extrabold tabular-nums">{fmt.format(c.total.pageviews)}</p>
+          <p className="mt-1 text-[2rem] leading-tight font-[family-name:var(--vp-fonte)] font-bold tabular-nums">{fmt.format(c.total.pageviews)}</p>
           <p className="mt-1 text-[0.8rem] text-[var(--vp-soft)]">{desde ? `desde ${desde}` : "—"}</p>
         </div>
       </div>

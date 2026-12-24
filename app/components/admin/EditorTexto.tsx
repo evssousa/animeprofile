@@ -161,7 +161,7 @@ const CardAnime = Node.create({
       rotulo.className = "text-[0.65rem] font-bold tracking-[0.16em] text-brand uppercase";
       rotulo.textContent = "Card do anime";
       const nome = document.createElement("p");
-      nome.className = "truncate font-extrabold";
+      nome.className = "truncate font-display font-bold";
       nome.textContent = (node.attrs.title as string) || "Anime";
       const dica = document.createElement("p");
       dica.className = "text-[0.78rem] text-ink-soft";
@@ -234,7 +234,7 @@ function DialogoAnime({ aberto, onFechar, onEscolher }: { aberto: boolean; onFec
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="titulo-dialogo-anime" className="text-[1.1rem] font-extrabold">
+          <h2 id="titulo-dialogo-anime" className="text-[1.1rem] font-display font-bold">
             Inserir card de anime
           </h2>
           <p className="mt-1 text-[0.82rem] text-ink-soft">O card leva o leitor para a página do anime. Em artigos de lista, coloque um em cada item.</p>

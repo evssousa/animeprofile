@@ -272,7 +272,7 @@ function PedirIA({ pedidos, aberto, chave }: { pedidos: PedidoQuiz[]; aberto: bo
   const naFila = pedidos.filter((p) => p.status === "pending").length;
   const escrevendo = pedidos.some((p) => p.status === "generating" && !p.travado);
   return (
-    <details open={aberto} className="group rounded-[14px] border border-line bg-surface shadow-[0_1px_2px_rgba(28,20,20,.06)] dark:shadow-none">
+    <details open={aberto} className="group rounded-2xl border border-line bg-surface shadow-card">
       <summary className="flex cursor-pointer list-none items-center gap-2 p-4 font-bold sm:p-5 [&::-webkit-details-marker]:hidden">
         <span className="grid size-7 place-items-center rounded-lg bg-brand-soft text-brand dark:text-glow">
           <Sparkles className="size-4" aria-hidden />

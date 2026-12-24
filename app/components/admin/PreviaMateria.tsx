@@ -16,7 +16,7 @@ export function PreviaMateria({ p, base = "/admin/posts" }: { p: DadosPrevia; ba
       </div>
       <article className="mx-auto mt-6 max-w-[760px]">
         <p className="text-[0.75rem] font-bold tracking-[0.14em] text-brand uppercase dark:text-glow">{p.tipo === "article" ? "Artigo" : "Notícia"}</p>
-        <h1 className="mt-2 text-[2.1rem] leading-tight font-extrabold tracking-[-0.02em]">{p.titulo || "Sem título"}</h1>
+        <h1 className="mt-2 text-[2.1rem] leading-tight font-display font-bold tracking-[-0.02em]">{p.titulo || "Sem título"}</h1>
         {p.capa && <img src={p.capa} alt="" className="mt-5 aspect-video w-full rounded-2xl object-cover" />}
         {/* o HTML passa por sanitizePostHtml na gravação e de novo aqui */}
         <div className="prose-ap mt-6" dangerouslySetInnerHTML={{ __html: p.html }} />

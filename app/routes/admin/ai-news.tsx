@@ -6,7 +6,8 @@ import { data, Link, useFetcher, useRevalidator } from "react-router";
 import { Bot, CheckCircle2, ExternalLink, Eye, FlaskConical, Pencil, Play, Plus, Power, RefreshCw, Trash2, Zap } from "lucide-react";
 import type { Route } from "./+types/ai-news";
 import { Pagination } from "~/components/posts";
-import { Abas, Aviso, Botao, Cabecalho, Cartao, Confirmar, Selo, Vazio } from "~/components/admin/ui";
+import { Barra } from "~/components/base";
+import { Abas, Aviso, Botao, Cabecalho, CARTAO_DESTAQUE, Cartao, corFiltro, Confirmar, Selo, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { STATUS_CANDIDATO, type StatusCandidato } from "~/lib/robo-painel";
 import { requireAdmin } from "~/server/auth/viewer.server";
@@ -253,31 +254,31 @@ function Geral({ g }: { g: NonNullable<Extract<Awaited<ReturnType<typeof loader>
       {aviso(modo.data)}
       {aviso(rodar.data)}
       {!g.chave && <Aviso>Falta a chave do Gemini no servidor (GEMINI_API_KEY). Sem ela o robô não gera matérias.</Aviso>}
-      <section className="rounded-[14px] bg-night p-5 text-night-ink">
+      <section className={`${CARTAO_DESTAQUE} p-5 sm:p-6`}>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Modo do robô">
           {MODOS.map((m) => (
-            <button key={m.id} type="button" aria-pressed={g.modo === m.id} onClick={() => g.modo !== m.id && trocar(m.id)} className={`h-11 rounded-full px-4 text-[0.9rem] font-bold sm:h-10 ${g.modo === m.id ? "bg-brand text-brand-ink" : "bg-white/10 hover:bg-white/15"}`}>
+            <button key={m.id} type="button" aria-pressed={g.modo === m.id} onClick={() => g.modo !== m.id && trocar(m.id)} className={`h-11 rounded-full px-4 text-[0.9rem] font-bold sm:h-10 ${g.modo === m.id ? "border border-transparent bg-gradient-brand" : corFiltro(false)}`}>
               {m.rotulo}
             </button>
           ))}
-          <span className="ml-auto flex items-center gap-1.5 text-[0.8rem] text-night-ink/70">
+          <span className="ml-auto flex items-center gap-1.5 text-[0.8rem] text-ink-soft">
             {g.chave ? <><CheckCircle2 className="size-4 text-ok" aria-hidden /> chave do Gemini ok</> : "sem chave do Gemini"}
           </span>
         </div>
-        <p className="mt-4 text-[0.8rem] font-bold tracking-[0.08em] text-glow uppercase">Hoje</p>
-        <p className="text-[2.2rem] leading-tight font-extrabold tabular-nums">{g.hoje} <span className="text-[1rem] font-semibold text-night-ink/70">de {g.teto} publicadas</span></p>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={g.teto} aria-valuenow={g.hoje} aria-label="Matérias de hoje">
-          <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+        <p className="mt-4 text-[0.8rem] font-bold tracking-[0.08em] text-brand uppercase dark:text-glow">Hoje</p>
+        <p className="font-display text-[2.2rem] leading-tight font-bold tabular-nums">{g.hoje} <span className="text-[1rem] font-semibold text-ink-soft">de {g.teto} publicadas</span></p>
+        <div className="mt-2">
+          <Barra valor={pct} rotulo="Matérias de hoje" />
         </div>
-        <p className="mt-2 text-[0.82rem] text-night-ink/70">{proximo !== undefined ? `Próxima rodada: ${String(proximo).padStart(2, "0")}h` : "Sem mais rodadas hoje."}</p>
+        <p className="mt-2 text-[0.82rem] text-ink-soft">{proximo !== undefined ? `Próxima rodada: ${String(proximo).padStart(2, "0")}h` : "Sem mais rodadas hoje."}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Botao variante="secundario" icone={FlaskConical} ocupado={rodar.state !== "idle"} disabled={g.rodando || iniciou} onClick={() => rodar.submit({ intent: "ensaio" }, { method: "post" })} className="!border-white/20 !bg-white/10 !text-night-ink hover:!bg-white/15">
+          <Botao variante="secundario" icone={FlaskConical} ocupado={rodar.state !== "idle"} disabled={g.rodando || iniciou} onClick={() => rodar.submit({ intent: "ensaio" }, { method: "post" })}>
             Ensaio agora
           </Botao>
           <Botao variante="primario" icone={Play} ocupado={rodar.state !== "idle"} disabled={g.rodando || iniciou} onClick={() => rodar.submit({ intent: "rodada" }, { method: "post" })}>
             Rodada agora
           </Botao>
-          {(g.rodando || iniciou) && <span className="self-center text-[0.82rem] text-night-ink/70">Rodada em andamento…</span>}
+          {(g.rodando || iniciou) && <span className="self-center text-[0.82rem] text-ink-soft">Rodada em andamento…</span>}
         </div>
       </section>
 
@@ -494,7 +495,7 @@ function FonteDialogo({ fonte, onFechar, f }: { fonte: FonteT | null; onFechar: 
   return (
     <div role="dialog" aria-modal="true" aria-label={fonte ? "Editar fonte" : "Nova fonte"} className="fixed inset-0 z-50 grid place-items-start overflow-y-auto bg-black/60 p-4 sm:place-items-center" onClick={(e) => e.target === e.currentTarget && onFechar()}>
       <f.Form method="post" className="my-4 w-[min(30rem,100%)] rounded-2xl border border-line bg-surface p-5 text-ink">
-        <h2 className="text-[1.1rem] font-extrabold">{fonte ? "Editar fonte" : "Nova fonte"}</h2>
+        <h2 className="text-[1.1rem] font-display font-bold">{fonte ? "Editar fonte" : "Nova fonte"}</h2>
         <input type="hidden" name="intent" value="salvar-fonte" />
         <input type="hidden" name="id" value={fonte?.id ?? ""} />
         <div className="mt-3 flex flex-col gap-3">
@@ -600,7 +601,7 @@ function Autores({ a }: { a: { autores: { id: string; nome: string; slug: string
       <p className="text-[0.82rem] text-ink-soft">O nome e o endereço do autor não mudam aqui (mudar quebraria a página <code>/autores/…</code>).</p>
       {a.autores.length === 0 && <Vazio titulo="Nenhum autor de IA." />}
       {a.autores.map((x) => (
-        <f.Form key={x.id} method="post" className="rounded-[14px] border border-line bg-surface p-4">
+        <f.Form key={x.id} method="post" className="rounded-2xl border border-line bg-surface shadow-card p-4">
           <input type="hidden" name="intent" value="salvar-autor" />
           <input type="hidden" name="id" value={x.id} />
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -5,7 +5,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { Form, Link, useFetcher, useRevalidator, useSearchParams } from "react-router";
 import { Camera, Coins, LayoutGrid, Copy, Download, EyeOff, Gem, Home, Loader2, MoreVertical, Pencil, Plus, RefreshCw, Search, Shirt, ShoppingBag, Sofa, Trash2 } from "lucide-react";
 import type { Route } from "./+types/quarto";
-import { Abas, Aviso, Botao, Cabecalho, Confirmar, Selo, Vazio } from "~/components/admin/ui";
+import { Abas, Aviso, Botao, Cabecalho, Confirmar, corOpcao, Selo, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { CATEGORIAS_MOVEL, COLECOES, ROTULO_STATUS, SLOTS, rotuloCategoria, rotuloColecao, rotuloSlot, type StatusItem } from "~/lib/mundo/categorias";
 import { requireAdmin } from "~/server/auth/viewer.server";
@@ -265,9 +265,9 @@ export default function Quarto({ loaderData: d }: Route.ComponentProps) {
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <nav aria-label="Status" className="inline-flex rounded-full border border-line bg-surface p-1">
+          <nav aria-label="Status" className="inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {STATUS.map((s) => (
-              <Link key={s} to={href(sp, { status: s === "todos" ? null : s })} preventScrollReset aria-current={d.status === s ? "page" : undefined} className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[0.8rem] font-semibold ${d.status === s ? "bg-ink text-surface" : "text-ink-soft hover:text-ink"}`}>
+              <Link key={s} to={href(sp, { status: s === "todos" ? null : s })} preventScrollReset aria-current={d.status === s ? "page" : undefined} className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.8rem] font-semibold whitespace-nowrap ${corOpcao(d.status === s)}`}>
                 {s === "todos" ? "Todos" : ROTULO_STATUS[s]}
                 <span className="tabular-nums opacity-70">{fmt.format(d.contagem[s])}</span>
               </Link>
@@ -391,8 +391,8 @@ function CartaoItem({ i }: { i: ItemMundo }) {
   const Moeda = i.currency === "rubis" ? Gem : Coins;
   const ocupado = f.state !== "idle";
   return (
-    <li ref={caixa} className="group relative flex flex-col rounded-[14px] border border-line bg-surface transition-[border-color,box-shadow] duration-150 hover:border-brand/40 hover:shadow-[0_6px_18px_rgba(28,20,20,.10)]">
-      <Link to={`/admin/quarto/${i.id}`} className="block rounded-t-[14px] bg-sunken" style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }} aria-label={`Editar ${i.name}`}>
+    <li ref={caixa} className="group relative flex flex-col rounded-2xl border border-line bg-surface shadow-card transition-[border-color,box-shadow] duration-150 hover:border-brand/40">
+      <Link to={`/admin/quarto/${i.id}`} className="block rounded-t-2xl bg-sunken" style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }} aria-label={`Editar ${i.name}`}>
         <div className="aspect-square transition-transform duration-150 group-hover:-translate-y-0.5">
           {i.thumbUrl ? <img src={i.thumbUrl} alt="" loading="lazy" className="size-full object-contain p-3" /> : <div className="grid size-full place-items-center text-ink-soft/50"><Sofa className="size-10" aria-hidden /></div>}
         </div>

@@ -81,7 +81,7 @@ export default function Receita({ loaderData: d }: Route.ComponentProps) {
             {[["AP Coins", nf.format(c.ap)], ["Rubis", nf.format(c.rubis)], ["Contas com saldo", nf.format(c.contas)], ["Premium ativo", c.premium.length ? c.premium.map((p) => `${p.plano} ${p.n}`).join(" · ") : "nenhum"]].map(([r, v]) => (
               <div key={r}>
                 <dt className="text-[0.7rem] font-bold tracking-[0.08em] text-ink-soft uppercase">{r}</dt>
-                <dd className="text-[1.25rem] font-extrabold tabular-nums">{v}</dd>
+                <dd className="text-[1.25rem] font-display font-bold tabular-nums">{v}</dd>
               </div>
             ))}
           </dl>

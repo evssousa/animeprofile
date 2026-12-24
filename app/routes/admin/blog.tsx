@@ -77,12 +77,12 @@ function Linha({ p, onAcao }: { p: PostAdmin; onAcao: (tipo: "esconder" | "rascu
   const enviar = (intent: string, extra: Record<string, string> = {}) => f.submit({ intent, id: p.id, ...extra }, { method: "post" });
   const cor = p.qualidade >= 70 ? "text-ok" : p.qualidade >= 40 ? "text-warn" : "text-ink-soft";
   return (
-    <li className="rounded-[14px] border border-line bg-surface p-3 sm:p-4">
+    <li className="rounded-2xl border border-line bg-surface shadow-card p-3 sm:p-4">
       <div className="flex gap-4">
-        {p.capaUrl ? <img src={p.capaUrl} alt="" loading="lazy" className="h-16 w-24 shrink-0 rounded-lg object-cover" /> : <span className="grid h-16 w-24 shrink-0 place-items-center rounded-lg bg-sunken text-xl font-extrabold text-ink-soft/60" aria-hidden>{p.titulo.trim()[0]?.toUpperCase() ?? "B"}</span>}
+        {p.capaUrl ? <img src={p.capaUrl} alt="" loading="lazy" className="h-16 w-24 shrink-0 rounded-lg object-cover" /> : <span className="grid h-16 w-24 shrink-0 place-items-center rounded-lg bg-sunken text-xl font-display font-bold text-ink-soft/60" aria-hidden>{p.titulo.trim()[0]?.toUpperCase() ?? "B"}</span>}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="min-w-0 text-[1rem] leading-snug font-extrabold [overflow-wrap:anywhere]">{p.titulo}</h3>
+            <h3 className="min-w-0 text-[1rem] leading-snug font-display font-bold [overflow-wrap:anywhere]">{p.titulo}</h3>
             {p.status === "draft" && <Selo>Rascunho</Selo>}
             {p.hiddenAt && <Selo tom="aviso">Escondido</Selo>}
             {p.promovidoPara && <Selo tom="ok">Artigo</Selo>}
@@ -155,7 +155,7 @@ export default function AdminBlog({ loaderData: d }: Route.ComponentProps) {
   return (
     <div className="flex flex-col gap-6">
       <Cabecalho titulo="Blog dos usuários" desc="Posts que a comunidade escreve. Os melhores viram artigo; os problemáticos são moderados aqui." />
-      <section aria-label="Números" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <section aria-label="Números" className="grid grid-cols-2 gap-3 lg:grid-cols-5 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         <Numero rotulo="Publicados" valor={n(d.numeros.publicados)} />
         <Numero rotulo="Autores" valor={n(d.numeros.autores)} />
         <Numero rotulo="Leituras" valor={n(d.numeros.leituras)} />
@@ -193,7 +193,7 @@ export default function AdminBlog({ loaderData: d }: Route.ComponentProps) {
       {d.aba === "podem" && <Aviso tom="info">Aqui ficam os posts publicados com nota de qualidade 60 ou mais que ainda não viraram artigo. "Tornar artigo" cria um rascunho em Posts para você revisar e publicar.</Aviso>}
       {f.data && !f.data.ok && <Aviso tom="erro">{f.data.msg}</Aviso>}
       {d.posts.length === 0 ? (
-        <div className="rounded-[14px] border border-line bg-surface">
+        <div className="rounded-2xl border border-line bg-surface shadow-card">
           <Vazio titulo="Nada aqui" texto={d.q ? `Nenhum post para “${d.q}” nesta aba.` : "Ainda não há posts nesta aba."} />
         </div>
       ) : (

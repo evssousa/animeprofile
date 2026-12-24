@@ -5,7 +5,7 @@ import { Link, useFetcher, useRevalidator } from "react-router";
 import { Check, CheckCircle2, Download, FlaskConical, Loader2, PackageOpen, Wand2 } from "lucide-react";
 import { z } from "zod";
 import type { Route } from "./+types/importacao";
-import { Abas, Aviso, Botao, Cabecalho, Cartao, Confirmar, Numero, Progresso, Selo, Tabela, Vazio } from "~/components/admin/ui";
+import { Abas, Aviso, Botao, Cabecalho, Cartao, Confirmar, corFiltro, Numero, Progresso, Selo, Tabela, Vazio } from "~/components/admin/ui";
 import { adminMeta } from "~/lib/admin-meta";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { aceitarSugestoes, contarConflitos, listarConflitos, resolver, ResolucaoInvalida, type Conflito } from "~/server/importacao/conflitos.server";
@@ -202,7 +202,7 @@ function EtapaCartao({ etapa, n, ultima, pacote, resumo, resultado, motivos, rod
   return (
     <li className="relative flex gap-3 sm:gap-4">
       {!ultima && <span aria-hidden className="absolute top-8 bottom-[-1rem] left-[13px] w-0.5 bg-line sm:left-[15px]" />}
-      <span className={`relative grid size-7 shrink-0 place-items-center rounded-full text-[0.9rem] font-extrabold sm:size-8 ${circulo}`}>
+      <span className={`relative grid size-7 shrink-0 place-items-center rounded-full text-[0.9rem] font-display font-bold sm:size-8 ${circulo}`}>
         {aqui ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-label="rodando" /> : importada ? <Check className="size-4" aria-label="importada" /> : n}
       </span>
       <Cartao className="min-w-0 flex-1">
@@ -460,7 +460,7 @@ export default function Importacao({ loaderData }: Route.ComponentProps) {
                 key={f}
                 to={`/admin/importacao?aba=conflitos&filtro=${f}`}
                 aria-current={f === filtro ? "page" : undefined}
-                className={`inline-flex h-9 items-center rounded-full px-3 text-[0.85rem] font-semibold ${f === filtro ? "bg-ink text-paper" : "border border-line text-ink-soft hover:text-ink"}`}
+                className={`inline-flex h-9 items-center rounded-full px-3 text-[0.85rem] font-semibold ${corFiltro(f === filtro)}`}
               >
                 {{ pendentes: `Pendentes ${fmt.format(nConflitos.pendentes)}`, resolvidos: `Resolvidos ${fmt.format(nConflitos.resolvidos)}`, todos: "Todos" }[f]}
               </Link>

@@ -289,7 +289,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
           ).map(([t, v]) => (
             <div key={t} className="rounded-xl border border-line p-3">
               <dt className="text-[0.7rem] font-bold text-ink-soft uppercase">{t}</dt>
-              <dd className="text-xl font-extrabold tabular-nums">{v}</dd>
+              <dd className="text-xl font-display font-bold tabular-nums">{v}</dd>
             </div>
           ))}
         </dl>

@@ -455,7 +455,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                   </Sobreposicao>
                 )}
                 {usuario?.avisoBoneco && !semAvisoBoneco && (
-                  <Sobreposicao className="top-24 left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2 !px-3 text-[0.78rem] sm:top-14">
+                  <Sobreposicao className="top-24 left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 !px-3 text-[0.78rem] sm:top-14">
                     <span>Seu boneco está com o visual padrão.</span>
                     <Link to={usuario.avisoBoneco} className="font-semibold whitespace-nowrap underline">Montar meu avatar</Link>
                     <button type="button" aria-label="Fechar" onClick={() => setSemAvisoBoneco(true)} className="grid size-7 place-items-center rounded-full hover:bg-white/10"><X className="size-3.5" /></button>

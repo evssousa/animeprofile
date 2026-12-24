@@ -9,7 +9,7 @@ export function LocutorYoutube({ atual, vozes }: { atual: string; vozes: Voz[] }
   const escolhida = vozes.find((v) => v.id === id);
   return (
     <div className="flex flex-col gap-2 border rounded-xl border-line p-3">
-      <p className="font-semibold text-xs font-bold text-ink-soft">LOCUTOR DOS VÍDEOS DO YOUTUBE</p>
+      <p className="text-xs font-bold text-ink-soft">LOCUTOR DOS VÍDEOS DO YOUTUBE</p>
       <Field label="Voz usada só no Resumo, na Lista e nos vídeos curtos deles">
         {vozes.length ? (
           <select name="voiceYoutube" value={id} onChange={(e) => setId(e.target.value)} className={`${inputCls} min-h-11`}>

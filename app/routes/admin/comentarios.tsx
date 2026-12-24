@@ -62,7 +62,7 @@ function Linha({ c, onAcao }: { c: LinhaModeracao; onAcao: (tipo: "ocultar" | "a
   const ocupado = f.state !== "idle";
   const enviar = (intent: string) => f.submit({ intent, id: c.id }, { method: "post" });
   return (
-    <li className="rounded-[14px] border border-line bg-surface p-3 sm:p-4">
+    <li className="rounded-2xl border border-line bg-surface shadow-card p-3 sm:p-4">
       <div className="flex flex-wrap items-center gap-2 text-[0.85rem]">
         <b>{c.autor.nome}</b>
         {c.autor.username && <span className="text-ink-soft">@{c.autor.username}</span>}
@@ -180,7 +180,7 @@ export default function AdminComentarios({ loaderData: d }: Route.ComponentProps
       </Form>
       {f.data && !f.data.ok && <Aviso tom="erro">{f.data.msg}</Aviso>}
       {d.linhas.length === 0 ? (
-        <div className="rounded-[14px] border border-line bg-surface">
+        <div className="rounded-2xl border border-line bg-surface shadow-card">
           <Vazio titulo="Nada por aqui" texto={d.q ? `Nenhum comentário para “${d.q}” nesta aba.` : "Nenhum comentário nesta aba."} />
         </div>
       ) : (

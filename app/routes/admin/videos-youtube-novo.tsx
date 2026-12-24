@@ -93,7 +93,7 @@ export default function VideosYoutubeNovo({ loaderData: d }: Route.ComponentProp
   const sub = d.substitui ? `&substitui=${d.substitui.id}` : "";
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/admin/videos/youtube" className="font-semibold text-xs text-ink-soft hover:text-brand dark:text-glow">← Vídeos do YouTube</Link>
+      <Link to="/admin/videos/youtube" className="font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">← Vídeos do YouTube</Link>
       <PageTitle>Novo vídeo</PageTitle>
       <Passos atual={1} />
       {d.substitui && <Notice>Você está refazendo o {d.substitui.nome}: ao criar, o rascunho antigo é excluído.</Notice>}
@@ -112,10 +112,9 @@ export default function VideosYoutubeNovo({ loaderData: d }: Route.ComponentProp
             role="radio"
             aria-checked={d.tipo === t}
             replace
-            className={cx("flex min-h-14 flex-col gap-1 p-3", d.tipo === t ? "border-2 border-brand bg-sunken" : "border rounded-xl border-line hover:border-brand")}
+            className={cx("flex min-h-14 flex-col gap-1 rounded-2xl border p-4", d.tipo === t ? "border-brand bg-brand-soft" : "border-line bg-surface hover:border-brand/40")}
           >
-            <span className="font-display text-xl font-extrabold text-ink">
-              <span aria-hidden className="mr-2 font-semibold text-sm text-brand dark:text-glow">{d.tipo === t ? "(●)" : "( )"}</span>
+            <span className="font-display text-xl font-bold text-ink">
               {nome}
             </span>
             <span className="text-sm text-ink-soft">{explica}</span>
@@ -163,14 +162,14 @@ function EscolherResumo({ d, enviando, substituiId }: { d: ResumoData; enviando:
       )}
       <section aria-labelledby="entrar" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="entrar" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">&gt; O QUE VAI ENTRAR</h2>
+          <h2 id="entrar" className="font-display text-[1.1rem] font-bold">O que vai entrar</h2>
           <MedidorTrailer comTrailer={comTrailer} total={n} semAviso />
         </div>
         <p className="text-sm text-ink-soft">As notícias mais lidas de {periodo}. Marque de 3 a 7. No vídeo a contagem vai do último ao #1: a mais lida fecha o vídeo.</p>
         {d.erroBusca ? (
           <>
             <Notice tone="warn">Não deu para buscar as notícias agora: {d.erroBusca}</Notice>
-            <Link to="/admin/videos/youtube/novo?tipo=resumo" reloadDocument className="min-h-11 self-start font-semibold text-xs font-bold text-brand dark:text-glow">Tentar de novo →</Link>
+            <Link to="/admin/videos/youtube/novo?tipo=resumo" reloadDocument className="min-h-11 self-start text-xs font-bold text-brand dark:text-glow">Tentar de novo →</Link>
           </>
         ) : d.noticias.length < 3 ? (
           <Notice tone="warn">Só {d.noticias.length} notícias valem para esta semana ({periodo}). Precisa de 3 com trailer ou com 2 imagens. Tente de novo amanhã ou faça uma Lista.</Notice>
@@ -199,7 +198,7 @@ function EscolherResumo({ d, enviando, substituiId }: { d: ResumoData; enviando:
         )}
       </section>
       <BarraPe
-        esquerda={<Link to="/admin/videos/youtube" className="inline-flex min-h-11 items-center justify-center border rounded-full border-line px-4 font-semibold text-xs font-bold uppercase text-ink hover:border-brand hover:text-brand dark:text-glow">Cancelar</Link>}
+        esquerda={<Link to="/admin/videos/youtube" className="inline-flex min-h-11 items-center justify-center border rounded-full border-line px-4 text-[0.85rem] font-bold text-ink hover:bg-sunken">Cancelar</Link>}
         meio={`${n} notícias · ≈ ${mmss(est.segundos)} · ~${est.creditos.toLocaleString("pt-BR")} créditos de voz (gastos só ao montar)`}
         direita={
           <Button tone="primary" form="criar" disabled={enviando || n < 3 || n > MAX || d.noticias.length < 3} className="min-h-11">
@@ -224,7 +223,7 @@ function EscolherLista({ d, nav, enviando, substituiId, sub }: { d: ListaData; n
   return (
     <>
       <section aria-labelledby="artigo" className="flex flex-col gap-3">
-        <h2 id="artigo" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">&gt; ESCOLHA O ARTIGO</h2>
+        <h2 id="artigo" className="font-display text-[1.1rem] font-bold">Escolha o artigo</h2>
         <div role="radiogroup" aria-label="Artigo" className="flex flex-col divide-y divide-line border rounded-xl border-line">
           {d.artigos.map((a) => (
             <Link
@@ -239,7 +238,7 @@ function EscolherLista({ d, nav, enviando, substituiId, sub }: { d: ListaData; n
               <span className="text-sm text-ink">{a.title}</span>
               <span className="font-semibold text-[11px] text-ink-soft">
                 {a.views.toLocaleString("pt-BR")} visitas · {a.trailers} de {a.itens} itens com trailer{a.trailers < 3 ? " · envie seus vídeos depois" : ""}
-                {a.id === d.sugestaoId && <span className="ml-2 font-bold text-brand dark:text-glow">★ SUGESTÃO</span>}
+                {a.id === d.sugestaoId && <span className="ml-2 font-bold text-brand dark:text-glow">Sugestão</span>}
               </span>
             </Link>
           ))}
@@ -248,7 +247,7 @@ function EscolherLista({ d, nav, enviando, substituiId, sub }: { d: ListaData; n
 
       <section aria-labelledby="entrar" aria-busy={trocando} className={cx("flex flex-col gap-3", trocando && "opacity-50")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="entrar" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">&gt; O QUE VAI ENTRAR</h2>
+          <h2 id="entrar" className="font-display text-[1.1rem] font-bold">O que vai entrar</h2>
           {d.previa && <MedidorTrailer comTrailer={comTrailer} total={itens.length} semAviso />}
         </div>
         {trocando && <p className="font-semibold text-[11px] text-ink-soft">Conferindo os trailers…</p>}
@@ -272,7 +271,7 @@ function EscolherLista({ d, nav, enviando, substituiId, sub }: { d: ListaData; n
         {substituiId && <input type="hidden" name="substitui" value={substituiId} />}
       </Form>
       <BarraPe
-        esquerda={<Link to="/admin/videos/youtube" className="inline-flex min-h-11 items-center justify-center border rounded-full border-line px-4 font-semibold text-xs font-bold uppercase text-ink hover:border-brand hover:text-brand dark:text-glow">Cancelar</Link>}
+        esquerda={<Link to="/admin/videos/youtube" className="inline-flex min-h-11 items-center justify-center border rounded-full border-line px-4 text-[0.85rem] font-bold text-ink hover:bg-sunken">Cancelar</Link>}
         meio={`${itens.length} itens · ≈ ${mmss(est.segundos)} · ~${est.creditos.toLocaleString("pt-BR")} créditos de voz (gastos só ao montar)`}
         direita={
           <Button tone="primary" form="criar" disabled={enviando || trocando || !d.previa || itens.length < 3} className="min-h-11">

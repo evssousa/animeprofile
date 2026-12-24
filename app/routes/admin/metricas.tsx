@@ -202,7 +202,7 @@ export default function Metricas({ loaderData }: Route.ComponentProps) {
         )}
       </Cartao>
 
-      <section className="rounded-[14px] border border-dashed border-line p-4 text-ink-soft sm:p-5" aria-labelledby="contas-metricas">
+      <section className="rounded-2xl border border-dashed border-line p-4 text-ink-soft sm:p-5" aria-labelledby="contas-metricas">
         <h2 id="contas-metricas" className="flex items-center gap-2 text-[1rem] font-bold text-ink">
           <Lock className="size-4" aria-hidden /> Contas: começa quando o cadastro abrir
         </h2>

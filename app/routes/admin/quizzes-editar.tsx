@@ -199,7 +199,7 @@ export default function EditarQuiz({ loaderData: d }: Route.ComponentProps) {
         <Link to="/admin/quizzes" className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Quizzes
         </Link>
-        <h1 className="text-[1.5rem] font-extrabold">{q ? "Editar quiz" : "Novo quiz"}</h1>
+        <h1 className="text-[1.5rem] font-display font-bold">{q ? "Editar quiz" : "Novo quiz"}</h1>
         <Selo tom={status === "published" ? "ok" : "neutro"}>{status === "published" ? "Publicado" : "Rascunho"}</Selo>
         {sujo && <span className="text-[0.8rem] font-semibold text-warn">Alterações não salvas</span>}
         {status === "published" && q && (

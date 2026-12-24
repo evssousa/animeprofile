@@ -45,7 +45,7 @@ export function FormatoTela({ valor, onChange, videos, topo, onTopo, enquadramen
   };
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 font-semibold text-xs font-bold uppercase text-ink-soft">Formato da tela</legend>
+      <legend className="mb-1 text-[0.8rem] font-bold text-ink-soft">Formato da tela</legend>
       <input type="hidden" name="layout" value={valor} />
       <input type="hidden" name="topo" value={valor === "dividido" ? topo : ""} />
       <input type="hidden" name="focot" value={valor === "dividido" ? enquadramento : ""} />
@@ -68,10 +68,10 @@ export function FormatoTela({ valor, onChange, videos, topo, onTopo, enquadramen
             >
               <Diagrama tipo={o.id} />
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="font-semibold text-xs font-bold uppercase text-ink">{o.titulo}</span>
+                <span className="text-[0.8rem] font-bold text-ink">{o.titulo}</span>
                 <span className="text-[11px] text-ink-soft">{o.texto}</span>
               </span>
-              {sel && <span className="ml-auto shrink-0 self-start font-semibold text-[10px] font-bold text-brand dark:text-glow">✓ ESCOLHIDO</span>}
+              {sel && <span className="ml-auto shrink-0 self-start text-[10px] font-bold text-brand dark:text-glow">✓ ESCOLHIDO</span>}
             </button>
           );
         })}

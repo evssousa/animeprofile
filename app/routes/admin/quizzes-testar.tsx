@@ -47,7 +47,7 @@ export default function TestarQuiz({ loaderData: { quiz } }: Route.ComponentProp
       <p role="status" className="flex items-center gap-2 rounded-xl border border-warn/40 bg-warn-soft px-4 py-3 text-[0.9rem] font-semibold text-warn">
         <FlaskConical className="size-4 shrink-0" aria-hidden /> Teste: as partidas não contam. Esta é a versão salva do quiz.
       </p>
-      <h1 className="text-[1.9rem] leading-tight font-extrabold tracking-[-0.03em]">{quiz.title}</h1>
+      <h1 className="text-[1.9rem] leading-tight font-display font-bold tracking-[-0.03em]">{quiz.title}</h1>
       {quiz.questions.length === 0 ? <p className="text-ink-soft">Este quiz ainda não tem perguntas.</p> : <QuizPlayer key={quiz.id} quiz={quiz} challenge={null} next={null} />}
     </div>
   );

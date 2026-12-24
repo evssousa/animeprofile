@@ -6,7 +6,7 @@ import type { Dimensoes, PaginaVista } from "../server/consultas.server";
 
 const fmt = new Intl.NumberFormat("pt-BR");
 const pct = (n: number, de: number) => (de > 0 ? Math.round((n / de) * 100) : 0);
-const card = "rounded-[14px] border border-[var(--vp-line)] bg-[var(--vp-card)] p-4 sm:p-5";
+const card = "rounded-[var(--vp-raio)] border border-[var(--vp-line)] bg-[var(--vp-card)] p-4 shadow-[var(--vp-sombra)] sm:p-5";
 
 /* ---------- páginas mais vistas ---------- */
 
@@ -43,7 +43,7 @@ export function Paginas({ itens, filtro, periodo, mais, total }: { itens: Pagina
             <li key={p.path} className="group relative">
               <span aria-hidden className="absolute inset-y-0 left-0 rounded-[10px] bg-[var(--vp-accent-soft)]" style={{ width: `${(p.views / maior) * 100}%` }} />
               <a href={p.path} target="_blank" rel="noreferrer" className="relative grid min-h-[52px] grid-cols-[28px_1fr_auto] items-center gap-2 rounded-[10px] px-3 py-1.5 hover:bg-[var(--vp-sunken)]/60">
-                <span className="text-[0.8rem] font-extrabold text-[var(--vp-soft)] tabular-nums">{k + 1}</span>
+                <span className="text-[0.8rem] font-bold text-[var(--vp-soft)] tabular-nums">{k + 1}</span>
                 <span className="min-w-0">
                   <span className="block truncate text-[0.88rem] font-semibold">{p.titulo ?? p.path} {!p.titulo && <span className="font-normal text-[var(--vp-soft)]">(sem título)</span>}</span>
                   <span className="block truncate text-[0.75rem] text-[var(--vp-soft)]">

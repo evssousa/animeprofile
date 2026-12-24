@@ -30,7 +30,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar.
 2. Visual, fatia 11 (check-in): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
 3. Visual, fatia 13 (institucionais, contas e 404): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
 4. Visual, fatia 14 (painel: estrutura e componentes): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
-5. Visual, fatia 15 (painel: telas) (G)
+5. Visual, fatia 15 (painel: telas): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
 6. Visual, fatia 16: atualizar o [design.md](design.md), com alturas e alvos de toque no celular (P)
 7. Conferência final: páginas principais em 390 e 1440 px, claro e escuro (P)
 
@@ -39,7 +39,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar.
 - **Fatia 10 do visual:** no ar desde 2026-12-24; olhar o seu perfil e `/notificacoes` no celular e no computador e dizer "ok" ou o que ajustar.
 - **Fatia 11 do visual:** olhar `/check-in` no celular e no computador e dizer "ok" ou o que ajustar.
 - **Fatia 13 do visual:** olhar `/contato`, `/como-instalar`, `/sobre`, `/login` e um endereço que não existe, e dizer "ok" ou o que ajustar.
-- **Fatia 14 do visual:** olhar o `/admin` no celular e no computador e dizer "ok" ou o que ajustar (os cartões pretos saem na fatia 15).
+- **Fatias 14 e 15 do visual (painel):** olhar o `/admin` e as telas que você mais usa, no celular e no computador, e dizer "ok" ou o que ajustar.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
 
 ## Depois da versão 1

@@ -19,7 +19,7 @@ export default function EmConstrucao() {
   const Icon = item.icon;
   return (
     <div>
-      <h1 className="text-[1.75rem] font-extrabold tracking-[-0.02em]">{item.label}</h1>
+      <h1 className="text-[1.75rem] font-display font-bold tracking-[-0.02em]">{item.label}</h1>
       <p className="mt-1 text-ink-soft">{item.desc}</p>
       <div className="mt-6 flex items-start gap-4 rounded-2xl border border-line bg-surface p-5">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand dark:text-glow">

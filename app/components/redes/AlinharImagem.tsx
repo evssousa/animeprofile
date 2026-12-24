@@ -48,7 +48,7 @@ export function AlinharImagem({ src, aspecto, inicial, titulo, onSalvar, onFecha
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-auto bg-black/90 p-4" role="dialog" aria-modal="true" aria-label={titulo} onClick={onFechar}>
       <div className="flex max-h-full w-full max-w-[640px] flex-col gap-3 border rounded-xl border-line bg-surface p-4" onClick={(e) => e.stopPropagation()}>
-        <p className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">{titulo}</p>
+        <p className="text-[0.8rem] font-bold text-brand dark:text-glow">{titulo}</p>
         <p className="text-xs text-ink-soft">Arraste a imagem para escolher o que aparece. O quadro tem a proporção em que ela entra na arte.</p>
         <div className="flex justify-center">
           <div
@@ -81,9 +81,9 @@ export function AlinharImagem({ src, aspecto, inicial, titulo, onSalvar, onFecha
           <img src={src} alt="" className="mt-2 max-h-[50vh] w-full border rounded-xl border-line object-contain" />
         </details>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="min-h-10 bg-brand px-4 font-semibold text-xs font-bold text-brand-ink" onClick={() => onSalvar(`${Math.round(x)},${Math.round(y)}`)}>Salvar alinhamento</button>
-          <button type="button" className="min-h-10 border rounded-xl border-line px-4 font-semibold text-xs font-bold text-ink hover:border-brand" onClick={() => { setX(50); setY(50); }}>Centralizar</button>
-          <button type="button" className="min-h-10 border rounded-xl border-line px-4 font-semibold text-xs font-bold text-ink hover:border-brand" onClick={() => onSalvar("auto")}>Voltar ao automático</button>
+          <button type="button" className="min-h-10 rounded-full bg-gradient-brand px-4 text-xs font-bold" onClick={() => onSalvar(`${Math.round(x)},${Math.round(y)}`)}>Salvar alinhamento</button>
+          <button type="button" className="min-h-10 border rounded-xl border-line px-4 text-xs font-bold text-ink hover:border-brand" onClick={() => { setX(50); setY(50); }}>Centralizar</button>
+          <button type="button" className="min-h-10 border rounded-xl border-line px-4 text-xs font-bold text-ink hover:border-brand" onClick={() => onSalvar("auto")}>Voltar ao automático</button>
           <button type="button" className="min-h-10 px-4 font-semibold text-xs text-ink-soft underline" onClick={onFechar}>Fechar (Esc)</button>
         </div>
       </div>

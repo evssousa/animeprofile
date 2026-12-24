@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import type { Route } from "./+types/molduras";
 import { EditorMoldura, molduraVazia, NOME_CATEGORIA, NOME_RARIDADE } from "~/components/admin/EditorMoldura";
 import { JanelaDonos } from "~/components/admin/JanelaDonos";
-import { Botao, Cabecalho, Confirmar, Numero, Selo, Vazio } from "~/components/admin/ui";
+import { Botao, Cabecalho, Confirmar, corFiltro, Numero, Selo, Vazio } from "~/components/admin/ui";
 import { Interruptor } from "~/components/Interruptor";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { adminMeta } from "~/lib/admin-meta";
@@ -74,7 +74,7 @@ function CartaoMoldura({ m, mover, onEditar, onDuplicar, onDonos }: { m: Moldura
   const enviar = (intent: string, valor: string) => f.submit({ intent, id: m.id, valor }, { method: "post" });
   const moeda = m.moeda === "rubis" ? "Rubis" : "AP";
   return (
-    <li className={`flex flex-wrap gap-4 rounded-[14px] border border-line bg-surface p-4 hover:border-ink/20 ${fora ? "opacity-60" : ""}`}>
+    <li className={`flex flex-wrap gap-4 rounded-2xl border border-line bg-surface shadow-card p-4 hover:border-brand/40 ${fora ? "opacity-60" : ""}`}>
       <span className="grid place-items-center self-start rounded-xl bg-sunken p-3">
         <AvatarMoldura src="/logo-192.png" nome={m.nome} tamanho={72} moldura={{ imagem: m.imagem, encaixe: m.encaixe }} />
       </span>
@@ -101,7 +101,7 @@ function CartaoMoldura({ m, mover, onEditar, onDuplicar, onDonos }: { m: Moldura
         {f.data && !f.data.ok && <p role="alert" className="mt-1 text-[0.8rem] text-brand dark:text-glow">{f.data.erro}</p>}
       </div>
       <div className="flex w-full items-center justify-end gap-1 sm:w-auto sm:flex-col sm:items-end">
-        {vendavel(aba) && <Interruptor ligado={ativa} rotulo={`${m.nome} à venda`} ocupado={f.state !== "idle"} onMudar={(v) => enviar("ativo", v ? "1" : "0")} />}
+        {vendavel(aba) && <Interruptor ligado={ativa} rotulo={`${m.nome} à venda`} visivel="À venda" ocupado={f.state !== "idle"} onMudar={(v) => enviar("ativo", v ? "1" : "0")} />}
         <div className="flex sm:mt-auto">
           {mover && (
             <>
@@ -175,7 +175,7 @@ export default function Molduras({ loaderData: d }: Route.ComponentProps) {
               to={a.id === "comum" ? "/admin/molduras" : `?aba=${a.id}`}
               preventScrollReset
               aria-current={!q && a.id === aba ? "page" : undefined}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.85rem] font-bold ${!q && a.id === aba ? "bg-ink text-surface" : "border border-line bg-surface text-ink-soft hover:bg-sunken"}`}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.85rem] font-bold ${corFiltro(!q && a.id === aba)}`}
             >
               {a.rotulo}
               <span className="tabular-nums opacity-70">{d.molduras.filter((m) => abaDaMoldura(m) === a.id).length}</span>

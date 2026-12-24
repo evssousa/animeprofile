@@ -1,10 +1,10 @@
 // Sistemas (/admin/sistemas): cada parte do site tem 2 interruptores, "Para mim" (só o admin vê, com selo Prévia) e
 // "Para todos". A chave do login (Fechado · Só a lista · Todos) segue em Usuários. docs/plano-sistemas-interruptores.md.
-import { Link, useActionData } from "react-router";
+import { useActionData } from "react-router";
 import { History, Users } from "lucide-react";
 import { z } from "zod";
 import type { Route } from "./+types/sistemas";
-import { Aviso, Cabecalho, Cartao, Tabela, Vazio } from "~/components/admin/ui";
+import { Aviso, Botao, Cabecalho, CARTAO_DESTAQUE, Cartao, Tabela, Vazio } from "~/components/admin/ui";
 import { LinhaSistema } from "~/components/admin/LinhaSistema";
 import { adminMeta } from "~/lib/admin-meta";
 import { GRUPOS_SISTEMA, SISTEMAS, SISTEMA_IDS, avisosDependencia, sistemaPorId } from "~/lib/sistemas";
@@ -58,7 +58,7 @@ export default function Sistemas({ loaderData: d }: Route.ComponentProps) {
       <Cabecalho titulo="Sistemas" desc="Ligue cada parte do site primeiro só para você, para ver enquanto desenvolve, e depois para todos." />
       {acao && !acao.ok && <Aviso tom="erro">{acao.msg}</Aviso>}
 
-      <section className="rounded-[14px] bg-night p-5 text-night-ink">
+      <section className={`${CARTAO_DESTAQUE} p-5 sm:p-6`}>
         <div className="grid grid-cols-3 gap-3">
           {[
             ["No ar", n.ar],
@@ -66,18 +66,18 @@ export default function Sistemas({ loaderData: d }: Route.ComponentProps) {
             ["Desligados", n.off],
           ].map(([r, v]) => (
             <div key={r}>
-              <div className="text-[2rem] leading-none font-extrabold tabular-nums">{v}</div>
-              <div className="mt-1 text-[0.7rem] tracking-[0.08em] text-night-ink/70 uppercase">{r}</div>
+              <div className="font-display text-[2rem] leading-none font-bold tabular-nums">{v}</div>
+              <div className="mt-1 text-[0.7rem] font-bold tracking-[0.08em] text-ink-soft uppercase">{r}</div>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-[0.9rem] text-night-ink/80">
+        <p className="mt-4 text-[0.9rem] text-ink-soft">
           Login dos usuários: <strong>{MODO[d.login] ?? d.login}</strong> · {d.liberados} liberado{d.liberados === 1 ? "" : "s"}
         </p>
-        <Link to="/admin/users" className="mt-3 inline-flex h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-[0.9rem] font-bold hover:bg-white/10">
-          <Users className="size-4" aria-hidden /> Mudar em Usuários
-        </Link>
-        <p className="mt-3 text-[0.8rem] text-night-ink/70">Para mim: só você vê, com o selo Prévia. Para todos: visitantes e contas. A mudança chega aos visitantes em até 3 minutos (cache).</p>
+        <Botao icone={Users} href="/admin/users" className="mt-3">
+          Mudar em Usuários
+        </Botao>
+        <p className="mt-3 text-[0.8rem] text-ink-soft">Para mim: só você vê, com o selo Prévia. Para todos: visitantes e contas. A mudança chega aos visitantes em até 3 minutos (cache).</p>
       </section>
 
       {GRUPOS_SISTEMA.map((g) => {

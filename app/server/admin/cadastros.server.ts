@@ -46,7 +46,7 @@ export async function cadastrosResumo(busca = "") {
 }
 
 export async function cancelarPendentes() {
-  const { affected } = await exec("UPDATE signup_requests SET expires_at = UTC_TIMESTAMP(3) WHERE used_at IS NULL AND expires_at > UTC_TIMESTAMP(3)");
+  const { affected } = await exec("UPDATE signup_requests SET expires_at = UTC_TIMESTAMP(3) - INTERVAL 1 SECOND WHERE used_at IS NULL AND expires_at > UTC_TIMESTAMP(3)");
   await log(null, "cadastro_cancelar_pendentes", { pedidos: affected });
   return affected;
 }

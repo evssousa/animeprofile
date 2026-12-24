@@ -8,9 +8,14 @@
   --vp-line: var(--line);
   --vp-accent: var(--brand);
   --vp-accent-soft: var(--brand-soft);
-  --vp-hero: var(--night);
-  --vp-hero-ink: var(--night-ink);
-  --vp-hero-label: var(--glow);
+  --vp-raio: 16px;
+  --vp-sombra: var(--shadow-card);
+  --vp-fonte: var(--font-display);
+  --vp-hero: linear-gradient(to bottom right, color-mix(in srgb, var(--brand) 15%, var(--surface)), var(--surface) 50%);
+  --vp-hero-ink: var(--ink);
+  --vp-hero-label: var(--brand);
+  --vp-hero-linha: color-mix(in srgb, var(--brand) 40%, transparent);
+  --vp-hero-sombra: var(--shadow-glow);
   --vp-up: #1f7a4d;
   --vp-down: #b42318;
   --vp-o-direto: #6e5f5f;
@@ -20,6 +25,7 @@
   --vp-o-campanha: #2e8b62;
 }
 [data-theme="dark"] .vp {
+  --vp-hero-label: var(--glow);
   --vp-up: #4cc98f;
   --vp-down: #ff8a80;
   --vp-o-direto: #ab9d9f;

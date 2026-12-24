@@ -113,9 +113,9 @@ export default function Custos({ loaderData: d, actionData }: Route.ComponentPro
         <Form method="post" className="space-y-4">
           <Cartao titulo={grupo}>
             {grupo === "Baú do dia" && (
-              <p className="mb-3 rounded-xl bg-night px-4 py-3 text-[0.9rem] text-night-ink">
+              <p className="mb-3 rounded-xl border border-line bg-sunken px-4 py-3 text-[0.9rem]">
                 Chances somadas: <b>{(somaBau / 100).toLocaleString("pt-BR")}%</b> nos quatro primeiros; o <b>lendário fica com {(Math.max(0, 10000 - somaBau) / 100).toLocaleString("pt-BR")}%</b>.
-                {somaBau > 10000 && <span className="ml-1 text-glow">Passou de 100%: não dá para salvar.</span>}
+                {somaBau > 10000 && <span className="ml-1 font-semibold text-brand dark:text-glow">Passou de 100%: não dá para salvar.</span>}
               </p>
             )}
             {grupo === "Sorteio" && somaRar !== 100 && <Aviso tom="erro">As chances de raridade somam {somaRar}%: precisam fechar em 100% para salvar.</Aviso>}

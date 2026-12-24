@@ -69,7 +69,7 @@ export function BibliotecaMidias({ aberto, titulo, onFechar, onEscolher }: { abe
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="titulo-biblioteca" className="text-[1.1rem] font-extrabold">
+          <h2 id="titulo-biblioteca" className="text-[1.1rem] font-display font-bold">
             {titulo}
           </h2>
           <p className="mt-1 text-[0.82rem] text-ink-soft">Imagens já usadas nas notícias e artigos do site, das mais novas para as mais antigas.</p>

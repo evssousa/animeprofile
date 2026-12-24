@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link, redirect, useFetcher, useSearchParams } from "react-router";
 import { ArrowLeft, Camera, CheckCircle2, CircleDashed, Copy, CopyPlus, Home, LayoutGrid, Loader2, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import type { Route } from "./+types/quarto-modelos";
-import { Aviso, Botao, Cabecalho, Confirmar, Selo, Vazio } from "~/components/admin/ui";
+import { Aviso, Botao, Cabecalho, Confirmar, corOpcao, Selo, Vazio } from "~/components/admin/ui";
 import { CEU } from "~/components/mundo/Palco";
 import { adminMeta } from "~/lib/admin-meta";
 import { requireAdmin } from "~/server/auth/viewer.server";
@@ -185,9 +185,9 @@ export default function QuartoModelos({ loaderData: d }: Route.ComponentProps) {
       {[novo.data, doTeste.data].map((r, i) => r && !r.ok && <Aviso key={i} tom="erro">{r.msg}</Aviso>)}
 
       {d.modelos.length > 0 && (
-        <nav aria-label="Estado" className="inline-flex self-start rounded-full border border-line bg-surface p-1">
+        <nav aria-label="Estado" className="inline-flex self-start max-w-full overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {FILTROS.map((f) => (
-            <Link key={f.id} to={f.id === "todos" ? "/admin/quarto/modelos" : `/admin/quarto/modelos?status=${f.id}`} preventScrollReset aria-current={filtro === f.id ? "page" : undefined} className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[0.8rem] font-semibold ${filtro === f.id ? "bg-ink text-surface" : "text-ink-soft hover:text-ink"}`}>
+            <Link key={f.id} to={f.id === "todos" ? "/admin/quarto/modelos" : `/admin/quarto/modelos?status=${f.id}`} preventScrollReset aria-current={filtro === f.id ? "page" : undefined} className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.8rem] font-semibold whitespace-nowrap ${corOpcao(filtro === f.id)}`}>
               {f.rotulo}
               <span className="tabular-nums opacity-70">{conta[f.id]}</span>
             </Link>
@@ -235,8 +235,8 @@ function CartaoModelo({ m }: { m: ModeloResumo }) {
   const editado = data(m.updatedAt);
   const item = "flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[0.85rem] hover:bg-sunken";
   return (
-    <li ref={caixa} className="group relative flex flex-col rounded-[14px] border border-line bg-surface transition-[border-color,box-shadow] duration-150 hover:border-brand/40 hover:shadow-[0_6px_18px_rgba(28,20,20,.10)]">
-      <Link to={href} aria-label={`Editar ${m.name}`} className="relative block aspect-[16/10] overflow-hidden rounded-t-[14px] focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none" style={{ background: CEU }}>
+    <li ref={caixa} className="group relative flex flex-col rounded-2xl border border-line bg-surface shadow-card transition-[border-color,box-shadow] duration-150 hover:border-brand/40">
+      <Link to={href} aria-label={`Editar ${m.name}`} className="relative block aspect-[16/10] overflow-hidden rounded-t-2xl focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:outline-none" style={{ background: CEU }}>
         <div className="size-full transition-transform duration-150 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
           {m.thumbUrl ? (
             <img src={m.thumbUrl} alt="" loading="lazy" className="size-full object-contain p-2" />

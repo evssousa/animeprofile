@@ -6,7 +6,7 @@ import { Eye, UserRound } from "lucide-react";
 export function FaixaPrevia({ usuario, atual }: { usuario: { id: string; nome: string; username: string | null; avatarUrl: string | null }; atual: "quarto" | "avatar" | "blog" }) {
   const base = `/admin/users/${usuario.id}`;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-warn/40 bg-warn/10 px-4 py-3 text-[0.9rem]">
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-warn/40 bg-warn/10 px-4 py-3 text-[0.9rem]">
       <Eye className="size-5 shrink-0 text-warn" aria-hidden />
       {usuario.avatarUrl ? (
         <img src={usuario.avatarUrl} alt="" className="size-7 shrink-0 rounded-full object-cover" />

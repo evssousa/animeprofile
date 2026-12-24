@@ -109,9 +109,9 @@ const MSG: Record<string, string> = {
   publicado: "Marcado como publicado. Ele sai de 'Para você agora'.",
 };
 
-const botao = "inline-flex min-h-11 items-center justify-center gap-2 px-4 font-semibold text-xs font-bold uppercase";
-const botaoPrimario = `${botao} bg-brand text-brand-ink hover:brightness-110`;
-const botaoNormal = `${botao} border rounded-xl border-line text-ink hover:border-brand hover:text-brand dark:text-glow`;
+const botao = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-[0.85rem] font-bold";
+const botaoPrimario = `${botao} bg-gradient-brand shadow-glow hover:opacity-90`;
+const botaoNormal = `${botao} border border-line bg-surface text-ink hover:bg-sunken`;
 
 export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
   const revalidador = useRevalidator();
@@ -128,13 +128,13 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
   const feitos = verTodos ? d.feitos : d.feitos.slice(0, 10);
   return (
     <div className="flex flex-col gap-5">
-      <PageTitle aside={<Link to="/admin/videos" className="font-semibold text-xs text-ink-soft hover:text-brand dark:text-glow">← Vídeos curtos (verticais)</Link>}>Vídeos do YouTube</PageTitle>
+      <PageTitle aside={<Link to="/admin/videos" className="font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">← Vídeos curtos (verticais)</Link>}>Vídeos do YouTube</PageTitle>
       <p className="text-sm text-ink-soft">Você escolhe as notícias, confere o roteiro, o servidor monta e você publica.{d.agenda && " O Resumo da semana também aparece sozinho todo sábado."}</p>
       {d.msg && MSG[d.msg] && <Notice>{MSG[d.msg]}</Notice>}
       {d.erro && <Notice tone="warn">{d.erro}</Notice>}
 
       <section aria-labelledby="para-voce" className="flex flex-col gap-3">
-        <h2 id="para-voce" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">&gt; PARA VOCÊ AGORA ({d.paraVoce.length})</h2>
+        <h2 id="para-voce" className="font-display text-[1.1rem] font-bold">Para você agora ({d.paraVoce.length})</h2>
         {d.paraVoce.length === 0 ? (
           <div className="border rounded-xl border-dashed border-line p-6">
             <p className="text-sm text-ink">Nada esperando por você.</p>
@@ -145,8 +145,8 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
             {d.paraVoce.map((c, i) => (
               <li key={c.id} className="flex flex-col gap-3 border rounded-xl border-line bg-surface p-3 sm:p-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="bg-brand px-2 py-0.5 font-semibold text-[11px] font-bold text-brand-ink">{c.tipo === "resumo" ? "RESUMO" : "LISTA"}</span>
-                  <h3 className="min-w-0 flex-1 font-display text-xl font-extrabold leading-tight text-ink">{c.nome}</h3>
+                  <span className="rounded-full bg-gradient-brand px-2.5 py-0.5 text-[11px] font-bold">{c.tipo === "resumo" ? "Resumo" : "Lista"}</span>
+                  <h3 className="min-w-0 flex-1 font-display text-xl font-bold leading-tight text-ink">{c.nome}</h3>
                 </div>
                 <FaixaSituacao s={c.sit} compacta />
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -165,10 +165,10 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
       </section>
 
       <section aria-labelledby="criar" className="flex flex-col gap-3">
-        <h2 id="criar" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">&gt; CRIAR UM VÍDEO</h2>
+        <h2 id="criar" className="font-display text-[1.1rem] font-bold">Criar um vídeo</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-2 border rounded-xl border-line bg-surface p-4">
-            <h3 className="font-display text-2xl font-extrabold text-ink">Resumo da semana</h3>
+            <h3 className="font-display text-2xl font-bold text-ink">Resumo da semana</h3>
             <p className="text-sm text-ink-soft">As notícias mais lidas dos últimos 7 dias, contando até a nº 1.</p>
             <p className="font-semibold text-[11px] uppercase text-ink-soft">~5 min · 3 a 7 notícias</p>
             <Link to="/admin/videos/youtube/novo?tipo=resumo" aria-disabled={indo === "resumo"} className={cx(botaoNormal, "mt-1 w-full", indo === "resumo" && "pointer-events-none opacity-60")}>
@@ -176,7 +176,7 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
             </Link>
           </div>
           <div className="flex flex-col gap-2 border rounded-xl border-line bg-surface p-4">
-            <h3 className="font-display text-2xl font-extrabold text-ink">Lista de um artigo</h3>
+            <h3 className="font-display text-2xl font-bold text-ink">Lista de um artigo</h3>
             <p className="text-sm text-ink-soft">Um artigo-lista do site vira vídeo, item por item.</p>
             <p className="font-semibold text-[11px] uppercase text-ink-soft">~4 min · 3 a 7 itens</p>
             <Link to="/admin/videos/youtube/novo?tipo=lista" aria-disabled={indo === "lista"} className={cx(botaoNormal, "mt-1 w-full", indo === "lista" && "pointer-events-none opacity-60")}>
@@ -207,7 +207,7 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
       )}
 
       <section aria-labelledby="feitos" className="flex flex-col gap-3">
-        <h2 id="feitos" className="font-semibold text-xs font-bold uppercase text-brand dark:text-glow">&gt; JÁ FEITOS</h2>
+        <h2 id="feitos" className="font-display text-[1.1rem] font-bold">Já feitos</h2>
         {d.feitos.length === 0 ? (
           <p className="text-sm text-ink-soft">Nenhum vídeo publicado ainda.</p>
         ) : (
@@ -215,12 +215,12 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
             <ul className="flex flex-col divide-y divide-line border rounded-xl border-line">
               {feitos.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
-                  <span className="bg-brand px-2 py-0.5 font-semibold text-[11px] font-bold text-brand-ink">{c.tipo === "resumo" ? "RESUMO" : "LISTA"}</span>
+                  <span className="rounded-full bg-gradient-brand px-2.5 py-0.5 text-[11px] font-bold">{c.tipo === "resumo" ? "Resumo" : "Lista"}</span>
                   <span className="min-w-0 flex-1 basis-48 text-sm text-ink">{c.nome}</span>
-                  {c.publicado && <span className="font-semibold text-[11px] text-brand dark:text-glow">PUBLICADO ✓</span>}
+                  {c.publicado && <span className="font-semibold text-[11px] text-brand dark:text-glow">Publicado ✓</span>}
                   {c.duracao && <span className="font-semibold text-[11px] text-ink-soft">{c.duracao}</span>}
                   {c.youtubeId && (
-                    <a href={`https://youtu.be/${c.youtubeId}`} target="_blank" rel="noreferrer" className="font-semibold text-[11px] text-ink-soft hover:text-brand dark:text-glow">
+                    <a href={`https://youtu.be/${c.youtubeId}`} target="_blank" rel="noreferrer" className="font-semibold text-[11px] text-ink-soft hover:text-brand dark:hover:text-glow">
                       Ver no YouTube ↗
                     </a>
                   )}
@@ -229,7 +229,7 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
               ))}
             </ul>
             {d.feitos.length > 10 && !verTodos && (
-              <button type="button" onClick={() => setVerTodos(true)} className="self-start font-semibold text-xs text-ink-soft hover:text-brand dark:text-glow">
+              <button type="button" onClick={() => setVerTodos(true)} className="self-start font-semibold text-xs text-ink-soft hover:text-brand dark:hover:text-glow">
                 Ver todos ({d.feitos.length})
               </button>
             )}

@@ -112,7 +112,7 @@ export default function Usuario({ loaderData }: Route.ComponentProps) {
         <div className="flex items-start gap-4">
           <Avatar url={perfil?.avatar_url ?? null} nome={nome} tamanho={64} />
           <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-2 text-[1.4rem] leading-tight font-extrabold">
+            <h1 className="flex flex-wrap items-center gap-2 text-[1.4rem] leading-tight font-display font-bold">
               <span className="[overflow-wrap:anywhere]">{nome}</span>
               {conta.papeis.map((p) => (
                 <Selo key={p} tom="info">{PAPEL[p] ?? p}</Selo>
