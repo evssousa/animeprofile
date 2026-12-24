@@ -8,7 +8,7 @@
   --vp-line: var(--line);
   --vp-accent: var(--brand);
   --vp-accent-soft: var(--brand-soft);
-  --vp-raio: 16px;
+  --vp-raio: 1.375rem;
   --vp-sombra: var(--shadow-card);
   --vp-fonte: var(--font-display);
   --vp-hero: linear-gradient(to bottom right, color-mix(in srgb, var(--brand) 15%, var(--surface)), var(--surface) 50%);

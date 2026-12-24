@@ -1,144 +1,186 @@
 # Design
 
-A identidade visual do site novo, escolhida pelo dono em 2026-11-13 depois de 4 rodadas de opções. O quadro com todas
-as opções e a página inicial completa está em https://claude.ai/artifact/1hMjNhfbgpyySNhVXQoBg1 (privado, do dono).
+Guia do visual do Anime Profile (site e painel). Reescrito em 2026-12-24, no fim da paridade com o site antigo
+([plano](plano-paridade-lovable.md)). **Regra de ouro:** antes de escrever classes novas, use a peça pronta de `app/components/base.tsx`
+(site) ou `app/components/admin/ui.tsx` (painel).
 
-## Ideia central: "Top 10 claro"
+## Ideia central: "Antigo escuro"
 
-Uma evolução do site atual com cara de app de streaming de anime:
+O visual do site antigo, com o que o novo faz melhor (servidor, cache, acessibilidade):
 
-- **Topo:** faixa escura cinematográfica com o menu.
-- **Cabeçalho das páginas:** continua a mesma faixa escura e termina com cantos arredondados.
-- **Corpo:** página clara, com o papel levemente rosado do site atual.
-- **Painéis escuros de destaque:** no meio da página clara, para as figurinhas e a Otaku TV.
+- **Escuro é o padrão**, em preto e cinza neutros; o claro é opção de quem quiser (botão de tema).
+- **Vermelho da marca em gradiente** só no que é ação principal ou está ativo. Ouro para AP Coins, vermelho rubi para Rubis.
+- **Cartões** cinza com borda fina, cantos bem arredondados e sombra.
+- **Sem faixa escura no topo:** topo e cabeçalhos ficam na cor do fundo.
 
-A página inicial segue a divisão de seções do site atual (lista abaixo).
+Pedidos do dono que valem mais que copiar o antigo (2026-12-08): poucos cartões, sem espaço sobrando, título de página sem ícone, sem
+emojis nem enfeites "com cara de IA".
 
 ## Cores
 
-Definidas em `app/app.css`, com tema claro e escuro. O tema escolhido fica salvo em `ap-theme`, a mesma chave do site
-antigo.
+Definidas em `app/app.css` e usadas como classes (`bg-paper`, `text-ink-soft`...). Nunca escreva a cor direto na tela.
 
 | Nome | Claro | Escuro | Uso |
 |---|---|---|---|
-| `paper` | `#faf7f7` | `#121014` | Fundo da página |
-| `surface` | `#ffffff` | `#1b171a` | Cartões, campos, rodapé |
-| `sunken` | `#f4eded` | `#231e21` | Hover, cabeçalho de tabela |
-| `ink` | `#1c1414` | `#f4eff0` | Texto |
-| `ink-soft` | `#6e5f5f` | `#ab9d9f` | Texto secundário |
-| `line` | `#efe6e6` | `#2f282b` | Bordas |
-| `brand` | `#c2352b` | `#c2352b` | Botões e destaques (texto branco com contraste AA) |
-| `brand-soft` | `#fbedec` | `#3a1b19` | Fundo de item ativo e de botões secundários |
-| `link` | `#c2352b` | `#ff9a90` | Links |
-| `night` | `#0d0d10` | `#0b0b0e` | Faixa escura do topo e dos cabeçalhos |
-| `glow` | `#ff9a90` | `#ff9a90` | Rótulos vermelhos sobre fundo escuro |
+| `paper` | `#fcfafa` | `#0d0d0d` | Fundo da página e do topo |
+| `surface` | `#ffffff` | `#181818` | Cartões, campos, janelas |
+| `sunken` | `#f3f0f0` | `#262626` | Hover, trilho de barra, cabeçalho de tabela |
+| `ink` | `#1a1314` | `#f5f5f5` | Texto |
+| `ink-soft` | `#5f5354` | `#a4a4a4` | Texto secundário |
+| `line` | `#e5dede` | `#2e2e2e` a 60% | Bordas |
+| `sidebar` / `sidebar-line` | `#faf8f8` / `#e5dede` | `#070707` / `#222222` a 50% | Menu lateral, gaveta e rodapé |
+| `brand` / `brand-ink` | `#c2352b` / `#ffffff` | `#c94a40` / `#ffffff` | Fundo de destaque e o texto sobre ele |
+| `brand-soft` | `#fbedec` | `#2c1917` | Fundo de filtro ligado e de aviso vermelho |
+| `link` | `#c2352b` | `#ef7d73` | Links |
+| `glow` | `#ff9a90` | `#ef7d73` | Vermelho de texto no escuro |
+| `coin` / `coin-soft` | `#946200` / `#fdf3dc` | `#ffb330` / o mesmo a 10% | AP Coins |
+| `ruby` / `ruby-soft` | `#b4232c` / `#fbe9ea` | `#ea5a62` / o mesmo a 10% | Rubis |
+| `ok`, `warn`, `info` (e `-soft`) | `#1f7a4d`, `#8a5a00`, `#2558b8` | `#4cc98f`, `#f0b04a`, `#6f9cf0` | Sucesso, atenção, informação |
+| `night` / `night-ink` | `#111111` / `#f5f5f5` | `#070707` / `#f5f5f5` | Escuro nos dois temas |
+
+- **Vermelho como texto é sempre `text-brand dark:text-glow`.** Sozinho, `brand` reprova no escuro (3,8:1) e `glow` reprova no claro (2:1).
+  No hover: `hover:text-brand dark:hover:text-glow`.
+- **`night` é exceção:** só sob vídeo, capa ou figurinha, em peça pequena sobre imagem (nota, emblema, título de perfil), na janela de
+  interação do quarto, no kit de mídia e no cabeçalho do post do Blog (fechado; muda na fatia 12). Nunca em cartão comum.
+- **Gradiente e brilho:** `bg-gradient-brand` já define a cor do texto. `text-gradient-brand` é para um trecho do título ou um número.
+  `shadow-card` e `shadow-glow` trocam o `box-shadow` inteiro: não combine com `ring-*` no mesmo elemento.
+- **Hover neutro:** `hover-soft`, nunca `hover:bg-white/5` nem `text-white` fora de fundo escuro fixo (some no tema claro).
 
 ## Tipografia
 
-- **Sora** em tudo, de 400 a 800.
-- **Títulos:** em 800, com espaçamento negativo entre letras.
-- **Rótulo:** cada seção tem um rótulo vermelho curto acima do título ("Top 3 do mês", "Ao vivo"), como no site atual.
-- **Texto longo** (`.prose-ap`): até 70 caracteres por linha, entrelinha 1,75.
+- **Outfit** (`font-display`) em títulos e números grandes, sempre `font-bold`; **Inter** no resto. As duas ficam em `public/fonts`: nada de
+  Google Fonts.
+- `h1` a `h4` já saem em Outfit com espaçamento negativo. Número em lista ou cartão leva `tabular-nums`.
+- **Rótulo (`Eyebrow`):** 11 px, negrito, caixa alta, vermelho, acima do título. Caixa alta só em rótulo pequeno e selo; botão, aba e
+  título usam frase normal.
+- **Título de página:** `text-3xl md:text-4xl`. **De seção:** `text-2xl md:text-3xl`. **De cartão:** `text-xl`; no painel, 1,1rem.
+- **Texto longo** (`.prose-ap`): até 70 caracteres por linha, 17 px, entrelinha 1,75.
+
+## Formas
+
+| Raio | Medida | Uso |
+|---|---|---|
+| `rounded-md` | 12 px | Peças pequenas |
+| `rounded-lg` | 14 px | Item de menu |
+| `rounded-xl` | 18 px | Campos, avisos, botão quadrado |
+| `rounded-2xl` | 22 px | Cartões e janelas |
+| `rounded-3xl` | 24 px | Destaques grandes da home |
+| `rounded-full` | | Botões, abas, filtros, selos |
+
+As medidas são maiores que as de fábrica do Tailwind (estão no `@theme` do `app.css`).
+
+## Alturas e toque no celular
+
+| Peça | Altura |
+|---|---|
+| Topo | 60 px no celular, 72 px no computador (`--altura-topo`; use a variável em tudo que gruda no topo) |
+| Topo do painel | 56 px |
+| Barra de baixo (celular) | 64 px, mais a área segura do aparelho |
+| Menu lateral | 260 px aberto, 72 px recolhido |
+| Item de menu | 40 px na lateral, 44 px na gaveta |
+| Botão principal e campos | 44 px (`min-h-11`) |
+| Botão do painel | 44 px no celular, 40 px a partir de 640 px |
+| Abas em pílula | 40 px |
+| Filtros em pílula | 32 a 40 px |
+
+**Alvos de toque:**
+
+- **44 px:** ação principal, item da gaveta e da barra de baixo, fechar janela, campos.
+- **40 px:** abas e botões secundários lado a lado.
+- **32 px:** filtros, links do rodapé, ícones de editor.
+- **Piso de 24 px** para todo o resto, menos link no meio de uma frase. Texto pequeno que é link ganha `py-1.5`.
+- Cartão clicável: um link só, com `after:absolute after:inset-0`, para o cartão inteiro responder ao toque.
+- Campo no celular com letra de 16 px ou mais; menor que isso, o iPhone dá zoom sozinho.
+
+**Medido em 2026-12-24** em 14 páginas a 390 px, com conta de teste. Ainda abaixo do piso de 24 px, para
+acertar na conferência final: "Ver tudo" (`/noticias`), "Ver todos" (`/quarto`), "Como funciona" (`/check-in`), "Como funcionam as
+chances" e "Ver coleção completa" (`/figurinhas`), "Ver como visitante", "Foto de perfil" e "Capa" (perfil), "Ver perfil completo" e
+"Escolher no álbum" (`/configuracoes`).
 
 ## Estrutura
 
-- **Computador:** topo com logo, menu na linha (Início, Notícias, Animes, Otaku TV, Quiz, Figurinhas, Comunidade),
-  busca, tema, Entrar e Criar conta.
-- **Celular:** o topo mostra só o logo, a busca, o tema e o Criar conta. O menu abre por cima da tela (`<dialog>`
-  nativo), com os grupos completos: Descobrir, Comunidade, Recompensas e Coleção.
-- **Páginas de texto:** índice lateral fixo. No celular, o índice vira uma caixa que abre e fecha.
-- **Rodapé:** branco, com colunas de links.
+- **Contêiner** (`app/lib/layout.ts`): no máximo 1328 px, margens `px-4 sm:px-8 lg:px-14`. `PAGINA` já tem o espaço de cima; `PAGINA_SEM_TOPO`
+  vem depois de um `PageHeader` ou de uma capa. Nunca escreva `max-w-[1328px]` solto (um teste confere). Fora dele: telas de conta, capa de
+  largura total, rodapé, coluna do editor do blog e o painel.
+- **Computador (1280 px ou mais):** menu lateral de altura total com o logo, topo com busca e conta. De 1024 a 1279 px o menu fica
+  recolhido em 72 px. A pessoa também pode recolher.
+- **Celular:** topo com logo, busca e conta, que some ao rolar para baixo; barra de baixo com "Menu", que abre a gaveta (`<dialog>` nativo).
+- **Cabeçalho de página:** `PageHeader` (rótulo, título com trecho em gradiente, introdução) direto no fundo, com o `BrilhoTopo` atrás.
+- **Rodapé:** cor do menu lateral, links em colunas.
+- **Listas no celular:** `MobileRow` (faixa que rola para o lado, com o próximo item aparecendo pela metade).
+- **Bloco que aponta para um sistema fechado não aparece:** consultar os interruptores antes de mostrar o link.
 
-## Menus (2026-12-06)
+## Peças do site
 
-Painel e site usam o mesmo estilo de item (`app/components/layout/nav-estilo.ts`): rótulo de grupo pequeno em caixa alta,
-item de 40 px (44 px na gaveta), ícone de 20 px, ativo em `brand-soft` com barrinha de 3 px, hover `sunken`. Só o ativo tem cor.
-- **Painel:** 5 grupos (Visão geral, Conteúdo, Comunidade, Economia, Sistema); o que está "em construção" fica numa seção
-  recolhida no fim. Contadores vindos de `contadores-menu.server.ts` (cache de 30 s): número vermelho em Denúncias, cinza em
-  Notícias IA, ponto de alerta em fonte/tarefa/e-mail com falha; vira ponto na lateral recolhida e na barra de baixo.
-- **Site:** Coleção antes de Recompensas. Menu do usuário em blocos (Seu espaço, Conta, Loja; Administração com selo "Equipe"
-  no alto); na gaveta do celular a conta é um cartão recolhível no alto.
+| Peça | Quando usar |
+|---|---|
+| `Cartao` / `CARTAO` | Qualquer bloco. `clicavel` acende a borda no hover |
+| `CartaoDestaque` | O bloco mais importante da tela, no máximo um |
+| `BotaoMarca` / `BOTAO_MARCA` | Ação principal, uma por bloco. `quadrado` em formulários e cartões |
+| `BOTAO_SECUNDARIO` | As outras ações |
+| `BOTAO_PUBLI` | Conteúdo pago: neutro, para não parecer chamada da redação |
+| `TituloSecao`, `TituloComIcone`, `Eyebrow` | Títulos de seção e de cartão |
+| `Abas` | Troca de tela com endereço próprio (links de verdade) |
+| `Pilula`, `Selo`, `Barra` | Saldo ou nível, categoria, progresso |
+| `Vazio`, `Esqueleto` | Lista sem nada, carregamento no navegador |
+| `form.tsx` | Campos com rótulo visível e erro embaixo; `SubmitButton` |
+| `Interruptor` | Liga e desliga; `visivel` encurta o texto na tela |
 
-## Economia na tela (2026-12-06)
+Menu do site e do painel usam o mesmo estilo (`app/components/layout/nav-estilo.ts`): ativo em gradiente com brilho, ícone de 18 px.
 
-- **Check-in:** `/check-in` no padrão das outras páginas (`PageHeader`, cartões `CARTAO`, só texto: sem ícones decorativos, gradientes nem ilustrações). Cartão "Hoje" em duas colunas (prêmio e botão; "Amanhã" ou os 3 passos), cartão único com "Rumo a" (metas) e o calendário de 30 dias, "Como funciona" recolhido. Estados: primeira vez, sequência guardada, em risco, resgatado e já resgatado. Só o número do prêmio conta até o valor no resgate. Código em `app/components/economia/checkin/`.
-- **Otaku TV (2026-12-17):** `/otaku-tv` saiu do "palco escuro" e entrou no padrão: `PageHeader` com a busca, `Abas` (Das matérias, Trailers, Aberturas e encerramentos), fundo claro, fileiras sem ícone; só o player continua preto.
-- **Ranking:** `/ranking` no mesmo padrão (`PageHeader`, `Abas` para Ranking / Período / Quem, cartões só com texto, sem ícones decorativos nem gradientes; só o 1º lugar leva a cor `coin`).
-- **Pacotes:** loja no alto de `/figurinhas`; a revelação mostra carta por carta, e as chances vêm da configuração (Custos).
-- **Sino:** painel de avisos no topo (consulta a cada 60 s com a aba visível) e a página `/notificacoes`.
-- **Painéis:** Custos, Figurinhas e Níveis no grupo Economia do `/admin`.
+## Painel (`/admin`)
 
-## Perfil (2026-12-06)
+Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 
-- **Uma página só**, `/u/:username`, com HTML igual para todos (cache da CDN). `/perfil` só redireciona. O que é do dono nasce no navegador (`useViewer`).
-- **Parecido com o site antigo:** capa com a figurinha em destaque no canto, foto com o selo "Nv. N", bio logo abaixo do @, números públicos (seguidores, seguindo, figurinhas, posts) e "Top animes" numerado.
-- **Vitrine** de até 6 figurinhas em painel escuro (as fixadas pelo dono primeiro, depois as mais raras); fixar é no diálogo da figurinha.
-- **Faixa do dono** ("Só você vê esta parte"): check-in do dia, AP e Rubis, barra de nível, atalhos e "Complete seu perfil"; botão "Ver como visitante".
-- **Fica de fora:** molduras, emblemas, conquistas, Seguir, mensagens e ranking (dependem de outras etapas).
+- **Tela:** `Cabecalho`, depois números (`Numero`), abas e cartões (`Cartao`).
+- **Destaque:** `CARTAO_DESTAQUE` ou `Numero escuro` (o nome é antigo; hoje é borda e brilho vermelhos). No máximo um por tela.
+- **Abas e opções numa faixa:** `Abas` ou `corOpcao` (gradiente). **Filtros soltos:** `corFiltro` (contorno vermelho, fundo suave).
+- **`Tabela`** vira lista de cartões no celular. **`Confirmar`** no lugar do `window.confirm`. **`Aviso`** e **`Selo`** com `tom`.
+- **Visitas** (`app/visitas`) é um módulo copiado para outros sites: cor, raio, sombra e fonte só em `ui/visitas.css`.
+- **Menu:** grupos Visão geral, Conteúdo, Redes sociais, Comunidade, Economia e Sistema, com contadores do que pede atenção.
 
-## Página inicial (seções, na ordem do site atual)
+## Telas com regra própria
 
-1. Destaques em carrossel, na capa escura, com miniaturas e barra de progresso.
-2. Top 3 do mês, em pódio, e Animes no ar hoje.
-3. Top 10 da semana: números gigantes vazados atrás dos pôsteres.
-4. Temporada atual.
-5. Artigos: filtros por categoria, um artigo grande, quatro menores e "Mais lidos do mês".
-6. Notícias.
-7. Otaku TV, num painel escuro.
-8. Quiz.
-9. Coleção de figurinhas, num painel escuro, com o pacote desenhado e a lendária holográfica.
-10. Blog da comunidade.
-11. Últimos comentários e "No feed agora".
-12. O diferencial ("Muito mais que notícias").
-13. Em alta e os mais lidos do mês.
-14. Chamada "Faça parte da comunidade".
+- **Home** (`app/routes/home.tsx`), na ordem: destaque do dia (as 3 últimas matérias); pódio do mês e animes no ar; temporada; artigos com "Mais
+  lidos do mês"; notícias; Otaku TV; quiz; figurinhas; blog; o diferencial; em alta e mais lidos; convite para criar conta. Seção sem
+  conteúdo ou de sistema fechado some. O diferencial e o convite só aparecem a partir de 640 px.
+- **Check-in e Ranking:** só texto, sem ícone decorativo. Só o número do prêmio conta até o valor no resgate.
+- **Pacotes:** a loja fica no alto de `/figurinhas`; a revelação mostra carta por carta; as chances vêm de Custos.
+- **Perfil** (`/u/:username`): HTML igual para todos, por causa do cache; o que é do dono nasce no navegador (`useViewer`).
+- **Editar perfil** (`/configuracoes`): formulários em 2/3 e prévia ao vivo em 1/3; a barra de salvar só aparece quando há mudança.
+- **Telas de conta** (login, cadastro, confirmação, boas-vindas): `AuthMoldura`, sem topo nem rodapé. Convite ao visitante em tela que pede
+  conta: `BotoesConta`.
+- **Quarto Otaku:** o palco 3D tem cores próprias e não segue o tema; só a moldura da página segue este guia.
 
 ## Imagens grandes
 
-A capa da home e o topo das matérias ocupam a largura da tela. Imagem pequena esticada fica borrada, então:
+Imagem pequena esticada fica borrada. As medidas estão em `app/lib/images.ts`:
 
-- **Medida das capas:** a exportação mede o tamanho real de cada uma (`posts.image_width`).
-- **Carrossel da home:** prefere as matérias recentes com capa de **1280 px ou mais**.
-- **Capa menor numa área grande:** aparece **desfocada como fundo** (efeito proposital), nunca pixelada.
-- **Topo da matéria:** capa de 1280 px ou mais ocupa o topo todo; de 480 a 1279 px fica nítida no lado direito, numa área de no máximo 1,5x a largura dela (`SIDE_MIN_WIDTH` e `SIDE_MAX_ZOOM` em `app/lib/images.ts`); abaixo de 480 px vira fundo desfocado.
-- **Situação em 2026-11-13:** das 60 capas mais recentes, 45 tinham 1280 px ou mais e 15 tinham de 800 a 1279 px.
+- **1280 px ou mais:** pode ocupar o topo inteiro da matéria.
+- **De 480 a 1279 px:** nítida ao lado do título, ampliada no máximo 1,5 vez.
+- **Menos de 480 px:** vira fundo desfocado, nunca pixelada.
+- **Destaque da home:** nítida a partir de 720 px; abaixo disso, desfocada.
+
+Texto sobre imagem precisa do degradê `from-paper` por baixo.
 
 ## Acessibilidade (piso, não enfeite)
 
-- Link "Pular para o conteúdo".
-- Foco visível em azul (`#2b5bd7`), legível sobre o claro e o escuro.
-- Contraste AA nos dois temas.
-- Respeito a "reduzir movimento".
-- Alvos de toque de pelo menos 44 px.
-- Nenhuma rolagem horizontal em 390 px (conferido com print).
+- Contraste AA (4,5:1) nos dois temas. Os pares texto e fundo da tabela de cores foram calculados em 2026-12-24 e passam, com a regra do vermelho acima. O
+  menor é texto branco no botão do escuro (4,6:1): não clarear o `brand`.
+- Foco sempre visível: anel azul `#2b5bd7` no claro e `#6f9cf0` no escuro.
+- "Pular para o conteúdo", respeito a "reduzir movimento" (`motion-reduce:`) e cor nunca como única pista.
+- Botão só com ícone leva `aria-label`.
 
-## Componentes
+## Como conferir uma tela
 
-| Arquivo | O que é |
-|---|---|
-| `app/components/layout/Header.tsx` | Topo escuro, menu e menu do celular |
-| `app/components/layout/Footer.tsx` | Rodapé |
-| `app/components/layout/Logo.tsx` | Logo e nome |
-| `app/components/layout/ThemeToggle.tsx` | Tema claro e escuro, sem piscar ao carregar |
-| `app/components/PageHeader.tsx` | Cabeçalho escuro das páginas internas, com rótulo, título e introdução |
-| `app/components/form.tsx` | Campos, botão, avisos e campo-isca contra robôs |
-
-## Contêiner das páginas e Editar perfil
-
-- **Contêiner** (`app/lib/layout.ts`): largura máxima 1328 px, margens `px-4 sm:px-8 lg:px-14`. `PAGINA` = com topo (`pt-8 sm:pt-10`, base `pb-12`); `PAGINA_SEM_TOPO`
-  = logo depois de um `PageHeader` ou de uma faixa de capa (que já dão o espaço de cima). Exceções: tela de entrada (`AuthMoldura`), faixa de capa de largura total, rodapé,
-  abas do anime, coluna de leitura do editor do blog e o painel `/admin`.
-- **Editar perfil** (`/configuracoes`): `PageHeader` + abas Perfil, Conta e Privacidade; cada aba em `grid gap-6 lg:grid-cols-3` (formulários em 2/3, lateral em 1/3, sticky). Na aba Perfil a lateral
-  é a **prévia ao vivo** (foto e capa trocadas ali); a barra de salvar gruda embaixo só quando há mudança. Cada cartão é uma `Secao` (`app/components/conta/Secao.tsx`).
-
-## Telas de conta (2026-12-17)
-
-- `/cadastro`, `/confirmar-conta` e `/boas-vindas` usam a moldura do login (`AuthMoldura`), sem topo nem rodapé.
-- Senha com medidor (`components/conta/ForcaSenha.tsx`) e @ conferido enquanto se digita.
-- Convite ao visitante: `components/conta/BotoesConta.tsx` ("Criar conta" + "Já tenho conta" com o cadastro aberto; só "Entrar"
-  com ele fechado). Usar este componente em toda tela nova que pede conta.
+1. Em 390, 1100 e 1440 px, no escuro e no claro, como visitante e com conta.
+2. Sem rolagem lateral, sem palavra quebrada no meio, sem cartão sozinho deixando buraco na grade.
+3. Títulos em Outfit e texto em Inter.
+4. HTML igual para todos: nome, saldo e avatar só entram no navegador.
 
 ## Histórico
 
-O primeiro layout do código ("página de mangá carimbada", com Dela Gothic One e M PLUS 2) foi reprovado pelo dono
-em 2026-11-13 por estar diferente demais do site atual.
+- **"Página de mangá carimbada"** (2026-11-13): reprovada pelo dono por ser diferente demais do site.
+- **"Top 10 claro"** (2026-11-13 a 2026-12-06): fundo claro, fonte Sora e faixas escuras no topo e nos cabeçalhos. Trocada porque o dono
+  achou pior que o antigo. A versão completa está no git, antes de 2026-12-24.
+- **"Antigo escuro"** (desde 2026-12-06): a atual.

@@ -1,4 +1,4 @@
-// Peças base do visual do antigo (docs/plano-paridade-lovable.md). Classes por extenso: o Tailwind precisa enxergar cada uma.
+// Peças base do visual do antigo (docs/design.md). Classes por extenso: o Tailwind precisa enxergar cada uma.
 // Cada peça exporta também a string de classe, para usar em <Link> sem embrulhar.
 import type { ReactNode } from "react";
 import { ChevronRight, Loader2, type LucideIcon } from "lucide-react";

@@ -76,8 +76,8 @@ export function Footer() {
           <p>© {new Date().getFullYear()} Anime Profile. Imagens de animes pertencem aos seus detentores.</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>{SITE.name} faz parte da Rede Kest</span>
-            <CookiePrefsButton className="hover:text-ink hover:underline" />
-            <a href={`mailto:${SITE.email}`} className="hover:text-ink hover:underline">
+            <CookiePrefsButton className="py-1.5 hover:text-ink hover:underline" />
+            <a href={`mailto:${SITE.email}`} className="py-1.5 hover:text-ink hover:underline">
               {SITE.email}
             </a>
           </p>

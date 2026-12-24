@@ -1,5 +1,5 @@
 // Estilo único dos itens de menu (lateral do site e painel /admin). Classes por extenso: o Tailwind precisa enxergar cada uma.
-export const ROTULO_GRUPO = "px-3 pb-2 text-[11px] font-semibold tracking-[0.18em] text-ink-soft/70 uppercase";
+export const ROTULO_GRUPO = "px-3 pb-2 text-[11px] font-semibold tracking-[0.18em] text-ink-soft uppercase";
 export const RAIL_TEXTO = "lg:sr-only xl:not-sr-only xl:mini:sr-only";
 export const RAIL_ITEM = "lg:justify-center lg:px-0 xl:justify-start xl:px-3 xl:mini:justify-center xl:mini:px-0";
 

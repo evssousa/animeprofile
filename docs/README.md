@@ -14,8 +14,8 @@ Site principal, com contas. **Leia só este arquivo ao começar:** ele diz o que
 | Economia: check-in, figurinhas, loja, missões e ranking | ✅ |
 | Quarto Otaku, amigos e comentários | ✅ |
 | Anuncie com pagamento, Instagram e vídeos | ✅ |
-| Visual igual ao do site antigo, nas páginas do site | 🔄 falta fechar perfil, check-in e institucionais |
-| Visual igual ao do site antigo, no painel | ⏳ |
+| Visual igual ao do site antigo, nas páginas do site | 🔄 tudo no ar; falta o "ok" do dono |
+| Visual igual ao do site antigo, no painel | 🔄 tudo no ar; falta o "ok" do dono |
 | Conferência final no celular e no computador | ⏳ |
 
 Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
@@ -31,8 +31,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar.
 3. Visual, fatia 13 (institucionais, contas e 404): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
 4. Visual, fatia 14 (painel: estrutura e componentes): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
 5. Visual, fatia 15 (painel: telas): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
-6. Visual, fatia 16: atualizar o [design.md](design.md), com alturas e alvos de toque no celular (P)
-7. Conferência final: páginas principais em 390 e 1440 px, claro e escuro (P)
+6. Conferência final: páginas principais em 390 e 1440 px, claro e escuro, e os links pequenos demais para o dedo listados no [design.md](design.md) (P)
 
 ## Pendências suas
 
@@ -65,8 +64,6 @@ Recurso novo pede missão nova ([plano-missoes.md](plano-missoes.md)): uma linha
 **Uso no dia a dia:** [arquitetura](arquitetura.md) · [banco de dados](banco-de-dados.md) · [design](design.md) · [deploy na VPS](deploy-vps.md) ·
 [endereços](enderecos.md) · [Instagram e vídeos](redes-e-videos.md) · [AdSense](adsense.md)
 
-**Ligados ao que falta:** [visual do site antigo](plano-paridade-lovable.md)
-
 **Planos já executados (consulta), por assunto:**
 
 - Contas e perfil: [login](plano-contas-login.md) · [importação](plano-contas-fase2.md) · [abertura](plano-fechar-menus-e-abrir-usuarios.md) ·
@@ -79,7 +76,7 @@ Recurso novo pede missão nova ([plano-missoes.md](plano-missoes.md)): uma linha
 - Conteúdo: [quiz, blog e figurinhas](plano-quiz-blog-figurinhas.md) · [blog dos usuários](plano-blog-usuarios.md) ·
   [comentários](plano-comentarios-materias.md) · [robô de notícias](plano-robo-noticias.md) · [Otaku TV](plano-otaku-tv.md) ·
   [favoritar animes](plano-animes-favoritos-seguir.md)
-- Menus e navegação: [menu lateral](plano-sidebar-esquerda.md) · [barras laterais](plano-sidebars.md) · [topo](plano-navbar.md) ·
+- Menus e navegação: [visual do site antigo](plano-paridade-lovable.md) · [menu lateral](plano-sidebar-esquerda.md) · [barras laterais](plano-sidebars.md) · [topo](plano-navbar.md) ·
   [menus de quem entrou](plano-menus-logado.md) · [design dos menus](plano-design-menus.md) · [celular](plano-navegacao-celular.md)
 - Painel: [telas](plano-telas-painel.md) · [visitas](plano-painel-visitas.md) · [sistemas](plano-sistemas-interruptores.md) ·
   [molduras, emblemas e receita](plano-painel-molduras-emblemas-receita.md)

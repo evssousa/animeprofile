@@ -3,7 +3,7 @@ import { Moon, Sun } from "lucide-react";
 const KEY = "ap-theme";
 
 /**
- * Roda no <head> antes da página aparecer: aplica o tema salvo (ou o do sistema) sem piscar.
+ * Roda no <head> antes da página aparecer: aplica o tema salvo (sem escolha salva, o escuro) sem piscar.
  * Mesma chave do site antigo (ap-theme), então a escolha de quem já usava o site continua valendo.
  */
 export const themeBootstrap = `(function(){try{var t=localStorage.getItem("${KEY}");if(t!=="light"&&t!=="dark"){t="dark"}document.documentElement.dataset.theme=t}catch(e){}})();`;
