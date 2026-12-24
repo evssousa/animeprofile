@@ -164,7 +164,7 @@ export default function Loja({ loaderData }: Route.ComponentProps) {
             <div className="text-sm text-ink-soft">
               {loginAberto ? (
                 <>
-                  Para comprar e usar, entre na sua conta. <BotoesConta redirect="/loja" className="font-semibold text-link" />
+                  Para comprar e usar, entre na sua conta. <BotoesConta redirect="/loja" className="py-1.5 font-semibold text-link" />
                 </>
               ) : (
                 "As contas abrem em breve."
