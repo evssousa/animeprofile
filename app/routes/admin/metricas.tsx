@@ -78,7 +78,7 @@ export default function Metricas({ loaderData }: Route.ComponentProps) {
           <div key={c.id} className={i === 4 ? "col-span-2 sm:col-span-1" : ""}>
             <Numero rotulo={c.rotulo} valor={valorDe(c)} sub={c.sub} escuro={i === 0}>
               <Variacao c={c} />
-              <p className={`mt-2 line-clamp-2 text-[0.75rem] ${i === 0 ? "text-night-ink/60" : "text-ink-soft"}`} title={`Se piorar: ${c.piorar}`}>
+              <p className={`mt-2 line-clamp-2 text-[0.75rem] text-ink-soft`} title={`Se piorar: ${c.piorar}`}>
                 Se piorar: {c.piorar}
               </p>
             </Numero>

@@ -12,20 +12,20 @@ export function AdminBottomNav({ grupos, contadores = {}, onMenu }: { grupos: Ad
   const avisoNoMenu = Object.keys(contadores).some((h) => !naBarra.has(h));
   const cel = "relative flex h-full flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold";
   return (
-    <nav aria-label="Navegação rápida do painel" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+    <nav aria-label="Navegação rápida do painel" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
       <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${itens.length + 1}, minmax(0, 1fr))` }}>
         {itens.map((i) => {
           const ativo = adminAtivo(pathname, i);
           return (
             <li key={i.href}>
-              <Link to={i.href} aria-current={ativo ? "page" : undefined} className={`${cel} ${ativo ? "text-brand dark:text-glow" : "text-ink-soft"}`}>
-                {ativo && <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-brand" />}
-                <i.icon className="size-[22px]" aria-hidden />
+              <Link to={i.href} aria-current={ativo ? "page" : undefined} className={`${cel} ${ativo ? "text-ink" : "text-ink-soft"}`}>
+                {ativo && <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-gradient-brand" />}
+                <i.icon className={`size-[22px] ${ativo ? "text-link" : ""}`} aria-hidden />
                 {i.label}
                 {contadores[i.href] && (
                   <>
                     <span className="sr-only">, {contadores[i.href]!.texto}</span>
-                    <span aria-hidden className={`absolute top-2 left-[calc(50%+6px)] size-2 rounded-full ring-2 ring-surface ${contadores[i.href]!.tipo === "alerta" ? "bg-warn" : "bg-brand"}`} />
+                    <span aria-hidden className={`absolute top-2 left-[calc(50%+6px)] size-2 rounded-full ring-2 ring-paper ${contadores[i.href]!.tipo === "alerta" ? "bg-warn" : "bg-brand"}`} />
                   </>
                 )}
               </Link>
@@ -39,7 +39,7 @@ export function AdminBottomNav({ grupos, contadores = {}, onMenu }: { grupos: Ad
             {avisoNoMenu && (
               <>
                 <span className="sr-only"> (há avisos)</span>
-                <span aria-hidden className="absolute top-2 left-[calc(50%+6px)] size-2 rounded-full bg-brand ring-2 ring-surface" />
+                <span aria-hidden className="absolute top-2 left-[calc(50%+6px)] size-2 rounded-full bg-brand ring-2 ring-paper" />
               </>
             )}
           </button>

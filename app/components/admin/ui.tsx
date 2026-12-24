@@ -1,15 +1,16 @@
 // Kit visual do painel /admin (docs/plano-telas-painel.md, "Base visual"): o mesmo jeito do painel de Visitas em todas as telas.
-// Cartões brancos com borda fina, vermelho só no que é ação ou ativo, números com tabular-nums. Entram aqui só os componentes
+// Mesmas peças do site (~/components/base): cartão com borda e sombra, gradiente da marca só no que é ação ou ativo, números com tabular-nums. Entram aqui só os componentes
 // que as telas feitas já usam; os demais entram junto com a primeira tela que precisar deles.
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { AlertTriangle, Loader2, MoreHorizontal, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
+import { Barra, CARTAO } from "~/components/base";
 
 export function Cabecalho({ titulo, desc, acoes }: { titulo: string; desc?: ReactNode; acoes?: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
       <div>
-        <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">{titulo}</h1>
+        <h1 className="font-display text-[1.75rem] leading-tight font-bold tracking-tight">{titulo}</h1>
         {desc && <p className="mt-1 max-w-3xl text-[0.9rem] text-ink-soft">{desc}</p>}
       </div>
       {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
@@ -19,17 +20,13 @@ export function Cabecalho({ titulo, desc, acoes }: { titulo: string; desc?: Reac
 
 export function Cartao({ titulo, icone: Icone, dica, acao, className = "", children }: { titulo?: string; icone?: LucideIcon; dica?: ReactNode; acao?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={`rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(28,20,20,.06)] sm:p-5 dark:shadow-none ${className}`}>
+    <section className={`${CARTAO} p-4 sm:p-6 ${className}`}>
       {(titulo || acao) && (
         <header className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
             {titulo && (
-              <h2 className="flex items-center gap-2 text-[1rem] font-bold">
-                {Icone && (
-                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand dark:text-glow">
-                    <Icone className="size-4" aria-hidden />
-                  </span>
-                )}
+              <h2 className="flex items-center gap-2 font-display text-[1.1rem] font-bold">
+                {Icone && <Icone className="size-5 shrink-0 text-brand dark:text-glow" aria-hidden />}
                 {titulo}
               </h2>
             )}
@@ -53,22 +50,22 @@ const TONS: Record<Tom, string> = {
 };
 
 export function Selo({ tom = "neutro", children }: { tom?: Tom; children: ReactNode }) {
-  return <span className={`inline-flex h-6 items-center gap-1 rounded-full px-2 text-[0.7rem] font-bold tracking-[0.06em] uppercase ${TONS[tom]}`}>{children}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[0.7rem] whitespace-nowrap font-bold tracking-[0.06em] uppercase ${TONS[tom]}`}>{children}</span>;
 }
 
-/** Cartão de número. `escuro` = o número que mais importa da tela (no máximo um por tela). */
+/** Cartão de número. `escuro` (nome antigo; hoje é o cartão de destaque, com borda e brilho vermelhos) = o número que mais importa da tela (no máximo um por tela). */
 export function Numero({ rotulo, valor, sub, escuro, href, children }: { rotulo: string; valor: ReactNode; sub?: ReactNode; escuro?: boolean; href?: string; children?: ReactNode }) {
   const corpo = (
     <>
-      <p className={`text-[0.7rem] font-bold tracking-[0.08em] uppercase ${escuro ? "text-glow" : "text-ink-soft"}`}>{rotulo}</p>
-      <p className={`mt-1 font-extrabold tracking-[-0.02em] tabular-nums ${escuro ? "text-[2.75rem] leading-none" : "text-[2rem] leading-tight"}`}>{valor}</p>
-      {sub && <p className={`mt-1 text-[0.8rem] ${escuro ? "text-night-ink/70" : "text-ink-soft"}`}>{sub}</p>}
+      <p className={`text-[0.7rem] font-bold tracking-[0.08em] uppercase ${escuro ? "text-brand dark:text-glow" : "text-ink-soft"}`}>{rotulo}</p>
+      <p className={`mt-1 font-display font-bold tracking-tight tabular-nums ${escuro ? "w-fit max-w-full text-[2.75rem] leading-none text-gradient-brand" : "text-[2rem] leading-tight"}`}>{valor}</p>
+      {sub && <p className={`mt-1 text-[0.8rem] text-ink-soft`}>{sub}</p>}
       {children}
     </>
   );
-  const base = `block rounded-[14px] p-4 ${escuro ? "bg-night text-night-ink" : "border border-line bg-surface shadow-[0_1px_2px_rgba(28,20,20,.06)] dark:shadow-none"}`;
+  const base = `block h-full p-4 ${escuro ? "rounded-2xl border-2 border-brand/40 bg-gradient-to-br from-brand/15 via-surface to-surface shadow-glow" : CARTAO}`;
   return href ? (
-    <Link to={href} className={`${base} transition-colors hover:border-ink/20 motion-reduce:transition-none`}>
+    <Link to={href} className={`${base} transition-colors hover:border-brand/40 motion-reduce:transition-none`}>
       {corpo}
     </Link>
   ) : (
@@ -80,7 +77,7 @@ export function Vazio({ icone: Icone, titulo, texto, acao }: { icone?: LucideIco
   return (
     <div className="flex flex-col items-center py-8 text-center">
       {Icone && <Icone className="size-7 text-ink-soft/50" aria-hidden />}
-      <p className="mt-2 text-[0.95rem] font-bold">{titulo}</p>
+      <p className="mt-2 font-display text-[1rem] font-bold">{titulo}</p>
       {texto && <p className="mt-0.5 max-w-sm text-[0.8rem] text-ink-soft">{texto}</p>}
       {acao && <div className="mt-3">{acao}</div>}
     </div>
@@ -88,7 +85,7 @@ export function Vazio({ icone: Icone, titulo, texto, acao }: { icone?: LucideIco
 }
 
 const BOTOES = {
-  primario: "bg-brand text-brand-ink hover:brightness-110",
+  primario: "bg-gradient-brand shadow-glow hover:opacity-90",
   secundario: "border border-line bg-surface text-ink hover:bg-sunken",
   perigo: "border border-brand/40 text-brand hover:bg-brand-soft dark:text-glow",
   fantasma: "text-ink-soft hover:bg-sunken hover:text-ink",
@@ -96,7 +93,7 @@ const BOTOES = {
 
 /** Botão (ou link, se vier `href`). `ocupado` troca o ícone por um círculo girando e trava o clique. */
 export function Botao({ variante = "secundario", icone: Icone, ocupado, href, className = "", children, ...resto }: { variante?: keyof typeof BOTOES; icone?: LucideIcon; ocupado?: boolean; href?: string; className?: string; children?: ReactNode } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className">) {
-  const classes = `inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-[0.9rem] font-bold whitespace-nowrap transition-colors disabled:opacity-50 sm:h-10 motion-reduce:transition-none ${BOTOES[variante]} ${className}`;
+  const classes = `inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-[0.9rem] font-bold whitespace-nowrap transition disabled:opacity-50 sm:h-10 motion-reduce:transition-none ${BOTOES[variante]} ${className}`;
   const icone = ocupado ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : Icone ? <Icone className="size-4" aria-hidden /> : null;
   if (href)
     return (
@@ -145,7 +142,7 @@ export function Confirmar({ aberto, titulo, texto, botao, tom = "perigo", onConf
       aria-labelledby="confirmar-titulo"
       className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-5 text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)] backdrop:bg-black/60"
     >
-      <h2 id="confirmar-titulo" className="text-[1.1rem] font-extrabold">
+      <h2 id="confirmar-titulo" className="font-display text-[1.15rem] font-bold">
         {titulo}
       </h2>
       <div className="mt-2 text-[0.9rem] text-ink-soft">{texto}</div>
@@ -182,7 +179,7 @@ export function Janela({ aberta, titulo, onFechar, rodape, children }: { aberta:
       className="m-auto h-dvh max-h-none w-screen max-w-none flex-col overflow-hidden bg-surface p-0 text-ink backdrop:bg-black/60 open:flex sm:h-auto sm:max-h-[90dvh] sm:w-[min(56rem,calc(100vw-2rem))] sm:rounded-2xl sm:border sm:border-line"
     >
       <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <h2 className="min-w-0 truncate text-[1.1rem] font-extrabold">{titulo}</h2>
+        <h2 className="min-w-0 truncate font-display text-[1.15rem] font-bold">{titulo}</h2>
         <button type="button" onClick={onFechar} aria-label="Fechar" className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-sunken">
           <X className="size-5" aria-hidden />
         </button>
@@ -205,9 +202,7 @@ export function Progresso({ feitos, total, rotulo }: { feitos: number; total: nu
           {fmt.format(feitos)} de {fmt.format(total)} · {pct}%
         </span>
       </div>
-      <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={rotulo} className="h-2 overflow-hidden rounded-full bg-sunken">
-        <div className="h-full rounded-full bg-brand transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
-      </div>
+      <Barra valor={pct} rotulo={rotulo} />
     </div>
   );
 }
@@ -220,9 +215,9 @@ export function Tabela({ colunas, linhas, vazio }: { colunas: { rotulo: string; 
     <>
       <table className="hidden w-full text-[0.9rem] sm:table">
         <thead>
-          <tr>
+          <tr className="bg-sunken">
             {colunas.map((c) => (
-              <th key={c.rotulo} scope="col" className={`pb-2 text-[0.7rem] font-bold tracking-[0.08em] text-ink-soft uppercase ${c.alinhar === "dir" ? "text-right" : "text-left"}`}>
+              <th key={c.rotulo} scope="col" className={`px-3 py-2.5 first:rounded-l-xl last:rounded-r-xl text-[0.7rem] font-bold tracking-[0.08em] text-ink-soft uppercase ${c.alinhar === "dir" ? "text-right" : "text-left"}`}>
                 {c.rotulo}
               </th>
             ))}
@@ -230,9 +225,9 @@ export function Tabela({ colunas, linhas, vazio }: { colunas: { rotulo: string; 
         </thead>
         <tbody>
           {linhas.map((l, i) => (
-            <tr key={i} className="h-11 border-t border-line">
+            <tr key={i} className="h-11 border-b border-line last:border-b-0">
               {l.map((v, j) => (
-                <td key={j} className={`py-1.5 pr-3 last:pr-0 [overflow-wrap:anywhere] ${colunas[j]?.alinhar === "dir" ? "text-right tabular-nums" : ""}`}>
+                <td key={j} className={`px-3 py-1.5 [overflow-wrap:anywhere] ${colunas[j]?.alinhar === "dir" ? "text-right tabular-nums" : ""}`}>
                   {cel(v)}
                 </td>
               ))}
@@ -259,7 +254,7 @@ export function Tabela({ colunas, linhas, vazio }: { colunas: { rotulo: string; 
   );
 }
 
-/** Abas com sublinhado (links). `n` é o contador ao lado do rótulo. */
+/** Abas em pílula (links), como as do site. `n` é o contador ao lado do rótulo. */
 export function Abas({ itens, ativo }: { itens: { id: string; rotulo: string; href: string; n?: number }[]; ativo: string }) {
   const nav = useRef<HTMLElement>(null);
   // no celular a aba ativa sempre aparece (a faixa rola de lado)
@@ -267,13 +262,13 @@ export function Abas({ itens, ativo }: { itens: { id: string; rotulo: string; hr
     nav.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [ativo]);
   return (
-    <nav ref={nav} aria-label="Abas" className="flex overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:[mask-image:linear-gradient(to_right,transparent_0,#000_20px,#000_calc(100%-20px),transparent_100%)]">
+    <nav ref={nav} aria-label="Abas" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {itens.map((i) => (
         <Link
           key={i.id}
           to={i.href}
           aria-current={i.id === ativo ? "page" : undefined}
-          className={`inline-flex h-11 shrink-0 items-center border-b-2 px-3 text-[0.9rem] font-semibold whitespace-nowrap ${i.id === ativo ? "border-brand text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
+          className={`inline-flex h-10 shrink-0 items-center rounded-full px-4 text-[0.9rem] font-semibold whitespace-nowrap ${i.id === ativo ? "bg-gradient-brand" : "text-ink-soft hover:text-ink"}`}
         >
           {i.rotulo}
           {i.n !== undefined && <span className="ml-1.5 text-[0.75rem] font-normal tabular-nums opacity-70">{new Intl.NumberFormat("pt-BR").format(i.n)}</span>}
@@ -305,7 +300,7 @@ export function BarraAcoes({ estado, principal, largura = "max-w-[1200px]", noSi
   }, [aberto]);
   const temMais = Children.toArray(children).length > 0;
   return (
-    <div ref={barra} className={noSite ? "sticky bottom-0 z-20 mt-6 rounded-t-[14px] border border-line bg-surface/95 backdrop-blur max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))]" : "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]"}>
+    <div ref={barra} className={noSite ? "sticky bottom-0 z-20 mt-6 rounded-t-2xl border border-line bg-surface/95 backdrop-blur max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))]" : "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:left-[72px] xl:left-64 xl:mini:left-[72px]"}>
       <div className={`mx-auto flex items-center gap-2 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 ${largura}`}>
         <div className="mr-auto flex min-w-0 items-center gap-2 overflow-hidden text-[0.82rem] whitespace-nowrap text-ink-soft" aria-live="polite">
           {estado}

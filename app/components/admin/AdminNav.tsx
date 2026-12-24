@@ -9,8 +9,8 @@ import { adminAtivo, formatarContador, separarEmConstrucao, type AdminNavGroup, 
 export type AdminConta = { nome: string; inicial: string };
 
 function Contador({ c, ativo, rail }: { c: ContadorMenu; ativo: boolean; rail: boolean }) {
-  const ponto = c.tipo === "alerta" ? "bg-warn" : "bg-brand";
-  const anel = ativo ? "ring-brand-soft" : "ring-surface";
+  const ponto = c.tipo === "alerta" ? "bg-warn" : ativo ? "bg-white" : "bg-brand";
+  const anel = ativo ? "ring-brand" : "ring-sidebar";
   return (
     <>
       <span className="sr-only">, {c.texto}</span>
@@ -20,7 +20,7 @@ function Contador({ c, ativo, rail }: { c: ContadorMenu; ativo: boolean; rail: b
         <span
           aria-hidden
           className={`ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[0.7rem] font-bold tabular-nums ${
-            c.tipo === "acao" ? "bg-brand text-brand-ink" : ativo ? "bg-surface text-brand dark:text-glow" : "bg-sunken text-ink-soft"
+            ativo ? "bg-surface text-brand dark:text-glow" : c.tipo === "acao" ? "bg-gradient-brand" : "bg-sunken text-ink-soft"
           } ${rail ? "lg:hidden xl:inline-flex xl:mini:hidden" : ""}`}
         >
           {formatarContador(c.n)}
@@ -93,7 +93,7 @@ function Grupos({ grupos, rail, contadores, onNavigate }: { grupos: AdminNavGrou
 function Conta({ conta, rail }: { conta: AdminConta; rail: boolean }) {
   return (
     <div className={`flex items-center gap-3 rounded-xl bg-sunken/60 p-2 ${rail ? "lg:justify-center xl:justify-start xl:mini:justify-center" : ""}`}>
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand font-extrabold text-brand-ink" aria-hidden>
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-brand font-display font-bold" aria-hidden>
         {conta.inicial}
       </span>
       <div className={`min-w-0 ${rail ? "lg:hidden xl:block xl:mini:hidden" : ""}`}>
@@ -108,12 +108,12 @@ function Conta({ conta, rail }: { conta: AdminConta; rail: boolean }) {
 export function AdminNav({ grupos, conta, contadores = {} }: { grupos: AdminNavGroup[]; conta: AdminConta; contadores?: ContadoresMenu }) {
   const { mini, toggle } = useSidebarMini();
   return (
-    <aside id="menu-painel" className="hidden shrink-0 border-r border-line bg-surface lg:block lg:w-[72px] xl:w-64 xl:mini:w-[72px] motion-safe:transition-[width] motion-safe:duration-200">
+    <aside id="menu-painel" className="hidden shrink-0 border-r border-sidebar-line bg-sidebar lg:block lg:w-[72px] xl:w-64 xl:mini:w-[72px] motion-safe:transition-[width] motion-safe:duration-200">
       <div className="sticky top-14 z-20 flex h-[calc(100dvh-56px)] flex-col">
         <FadeScroll label="Menu do painel">
           <Grupos grupos={grupos} rail contadores={contadores} />
         </FadeScroll>
-        <div className="flex flex-col gap-1 border-t border-line px-3 py-3">
+        <div className="flex flex-col gap-1 border-t border-sidebar-line px-3 py-3">
           <Conta conta={conta} rail />
           <button
             type="button"
@@ -122,7 +122,7 @@ export function AdminNav({ grupos, conta, contadores = {} }: { grupos: AdminNavG
             aria-expanded={!mini}
             aria-label={mini ? "Expandir menu" : "Recolher menu"}
             title={mini ? "Expandir menu" : "Recolher menu"}
-            className="hidden h-11 items-center gap-3 rounded-xl px-3 text-[0.9rem] font-semibold text-ink-soft hover:bg-sunken hover:text-ink xl:flex xl:mini:justify-center xl:mini:px-0"
+            className="hidden h-11 items-center gap-3 rounded-xl px-3 text-[0.9rem] font-semibold text-ink-soft hover-soft hover:text-ink xl:flex xl:mini:justify-center xl:mini:px-0"
           >
             {mini ? <PanelLeftOpen className="size-5" aria-hidden /> : <PanelLeftClose className="size-5" aria-hidden />}
             <span className="xl:mini:sr-only">{mini ? "Expandir menu" : "Recolher menu"}</span>
@@ -140,9 +140,9 @@ export function AdminNavGaveta({ grupos, conta, contadores = {}, onNavigate }: {
       <FadeScroll label="Menu do painel">
         <Grupos grupos={grupos} rail={false} contadores={contadores} onNavigate={onNavigate} />
       </FadeScroll>
-      <div className="flex flex-col gap-2 border-t border-line px-3 py-3">
+      <div className="flex flex-col gap-2 border-t border-sidebar-line px-3 py-3">
         <Conta conta={conta} rail={false} />
-        <Link to="/" onClick={onNavigate} className="flex h-10 items-center rounded-xl px-3 text-[0.9rem] font-semibold text-ink-soft hover:bg-sunken hover:text-ink">
+        <Link to="/" onClick={onNavigate} className="flex h-10 items-center rounded-xl px-3 text-[0.9rem] font-semibold text-ink-soft hover-soft hover:text-ink">
           Ver o site
         </Link>
       </div>
