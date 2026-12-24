@@ -5,6 +5,9 @@ import { useSistemas } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
 import { nf, plural } from "./util";
 
+// Marcas da barra, como no antigo.
+const MARCAS = [7, 14, 21, 30];
+
 export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: EstadoCheckin | null; previa: PreviaCheckin | null; resgatadoAgora: boolean }) {
   const ciclo = estado?.ciclo ?? previa?.ciclo ?? [];
   const marco30 = estado?.marco.coins30 || previa?.marco30 || 500;
@@ -27,8 +30,20 @@ export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: Es
         </h2>
         <span className="text-sm font-semibold text-ink-soft tabular-nums">{feitos}/30</span>
       </div>
-      <Barra valor={feitos} max={30} rotulo="Progresso do ciclo de 30 dias" fina className="mt-3" />
-      <ol className="mt-4 grid grid-cols-6 gap-1.5 sm:grid-cols-10 sm:gap-2">
+      <div className="relative mt-3">
+        <Barra valor={feitos} max={30} rotulo="Progresso do ciclo de 30 dias" />
+        {MARCAS.slice(0, -1).map((d) => (
+          <span key={d} aria-hidden className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-surface" style={{ left: `${(d / 30) * 100}%` }} />
+        ))}
+      </div>
+      <div aria-hidden className="relative mt-1.5 h-4 text-[11px] font-semibold text-ink-soft tabular-nums">
+        {MARCAS.map((d) => (
+          <span key={d} className={`absolute whitespace-nowrap ${d === 30 ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${(d / 30) * 100}%` }}>
+            Dia {d}
+          </span>
+        ))}
+      </div>
+      <ol className="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-10 sm:gap-2">
         {ciclo.map((r, i) => {
           const d = i + 1;
           const ok = d <= feitos;
@@ -52,7 +67,7 @@ export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: Es
                 className={`relative grid h-11 w-full place-items-center rounded-xl font-display text-sm font-bold tabular-nums transition-colors motion-reduce:transition-none sm:h-12 ${cls} ${escolhido === d ? "outline-2 outline-offset-2 outline-ink/30" : ""}`}
               >
                 {d}
-                                {(marco || bonus) && <span className={`absolute top-1 right-1 size-1.5 rounded-full ${bonus ? "bg-coin" : premium ? "bg-ok" : "bg-ink-soft/40"}`} aria-hidden />}
+                {(marco || bonus) && <span className={`absolute top-1 right-1 size-1.5 rounded-full ${bonus ? "bg-coin" : premium ? "bg-ok" : "bg-ink-soft/40"}`} aria-hidden />}
               </button>
             </li>
           );

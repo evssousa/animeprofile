@@ -35,7 +35,7 @@ export function EconomiaTopo() {
       )}
       {(vCoins || vRubis) && (
         <div className="hidden items-center gap-1.5 xl:logado:flex!" aria-label="Seus saldos">
-          {vCoins && <Link to={destinoAp(visivel)} className={`${chip} inline-flex text-amber-300`} title={`${nf.format(e.apCoins)} AP Coins`} aria-label={`${nf.format(e.apCoins)} AP Coins`}>
+          {vCoins && <Link to={destinoAp(visivel)} className={`${chip} inline-flex text-coin dark:text-amber-300`} title={`${nf.format(e.apCoins)} AP Coins`} aria-label={`${nf.format(e.apCoins)} AP Coins`}>
             <Coins className="size-4" aria-hidden />
             {nf.format(e.apCoins)}
           </Link>}
