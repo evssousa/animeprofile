@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: **Salvos aberto para todos** (o dono confirmou; estava ligado em Sistemas desde 01h37 e os documentos diziam fechado).
+  Fluxo testado com conta: salvar na matéria, ver em `/salvos`, tirar pela lista; as 4 missões de salvar aparecem.
 - 2026-12-24: **versão 1 concluída** (8 de 8 metas); o dono deu o "ok" no visual do site e do painel (fatias 10 a 15).
 - 2026-12-24: menu e rodapé de visitante com Figurinhas, Quarto Otaku, Missões e Ranking (quando abertos em Sistemas); Sobre, mídia kit, home,
   manifesto e llms.txt sem quiz, blog, feed, mensagens, trocas e pets. **Ao abrir Quiz ou Blog, recolocar nesses textos.**
