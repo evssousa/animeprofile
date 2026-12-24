@@ -16,7 +16,7 @@ Site principal, com contas. **Leia só este arquivo ao começar:** ele diz o que
 | Anuncie com pagamento, Instagram e vídeos | ✅ |
 | Visual igual ao do site antigo, nas páginas do site | ✅ |
 | Visual igual ao do site antigo, no painel | ✅ |
-| Conferência final no celular e no computador | ✅ |
+| Conferência final no celular e no computador (celular refeito em 2026-12-24, 320 a 412 px e deitado) | ✅ |
 
 Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 

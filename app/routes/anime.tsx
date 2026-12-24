@@ -97,11 +97,15 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
     <article>
       <header className="relative overflow-hidden border-b border-line">
         {(a.banner || a.cover) && (
-          <img
-            src={a.banner ?? a.cover!}
-            alt=""
-            className={`absolute inset-0 size-full object-cover ${a.banner ? "opacity-30" : "scale-110 opacity-25 blur-2xl"}`}
-          />
+          <picture>
+            {/* no celular, o pôster desfocado (já baixado) no lugar da capa larga, que atrasava a página */}
+            {a.banner && a.cover && <source media="(max-width: 639px)" srcSet={a.cover} />}
+            <img
+              src={a.banner ?? a.cover!}
+              alt=""
+              className={`absolute inset-0 size-full object-cover ${!a.banner ? "scale-110 opacity-25 blur-2xl" : a.cover ? "opacity-30 max-sm:scale-110 max-sm:opacity-25 max-sm:blur-2xl" : "opacity-30"}`}
+            />
+          </picture>
         )}
         <div
           className="absolute inset-0 bg-gradient-to-t from-paper via-paper/60 to-paper/20"
@@ -112,6 +116,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
             <img
               src={a.cover}
               alt={`Pôster de ${a.title}`}
+              fetchPriority="high"
               className="w-[150px] shrink-0 rounded-2xl border border-line shadow-card sm:w-[200px]"
             />
           )}
@@ -343,7 +348,8 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
 }
 
 /** Trailer: mostra a capa do YouTube e só carrega o player ao clicar (página mais leve). */
-function Trailer({ id, title }: { id: string; title: string }) {
+function Trailer({ id: bruto, title }: { id: string; title: string }) {
+  const id = bruto.trim(); // alguns vêm do AniList com um espaço no fim
   const [playing, setPlaying] = useState(false);
   return (
     <section aria-labelledby="trailer">
@@ -369,6 +375,7 @@ function Trailer({ id, title }: { id: string; title: string }) {
             <img
               src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
               alt=""
+              loading="lazy"
               className="size-full object-cover opacity-80"
             />
             <span className="absolute top-1/2 left-1/2 grid size-[72px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-night shadow-lg transition-transform group-hover:scale-105">

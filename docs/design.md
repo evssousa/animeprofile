@@ -92,6 +92,15 @@ As medidas são maiores que as de fábrica do Tailwind (estão no `@theme` do `a
 - Cartão clicável: um link só, com `after:absolute after:inset-0`, para o cartão inteiro responder ao toque.
 - Campo no celular com letra de 16 px ou mais; menor que isso, o iPhone dá zoom sozinho.
 
+**Regras do celular** (verificação de 2026-12-24, telas de 320, 360, 412 e 844×390 px; `tests/celular.test.ts` confere as duas primeiras):
+
+- Letra de 11 px no mínimo.
+- Grade com `sm:`/`md:`/`lg:grid-cols-*` sempre leva `grid-cols-1` (ou outra base).
+- Campo: o `app.css` já força 16 px abaixo de 1024 px. Campo de título maior leva `data-grande`.
+- Celular deitado: use `deitado:` para encolher o que é fixo; barras e avisos somados até uns 40% da tela.
+- Tela cheia: o iPhone não oferece; o `Palco` cobre a janela no lugar.
+- Folha de estilo antes dos scripts e ícones num arquivo só (`vite.config.ts`).
+
 **Medido em 2026-12-24** (conferência final, 45 telas em 390 e 1440 px): nada abaixo do piso de 24 px, fora o quadradinho de cor livre do
 Avatar, que tem o rótulo inteiro como área de toque.
 

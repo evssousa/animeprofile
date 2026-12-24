@@ -485,7 +485,7 @@ a.anime-news-card:hover,
   top: 0.75rem;
   left: 1rem;
   color: var(--glow);
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -546,13 +546,13 @@ a.anime-news-card:hover,
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink-soft);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
 }
 .anime-news-card .anc-stream {
   padding: 0.1rem 0.45rem;
   border-radius: 5px;
   color: #fff;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 .anime-news-card .anc-cta {

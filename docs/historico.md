@@ -2,6 +2,10 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: **verificação do celular** (42 telas de visitante no ar, 24 com conta e 38 do painel, em 320, 360 e 412 px, mais visitante deitado em 844×390).
+  Corrigido: aviso de cookies menor, barras menores com o celular deitado, letra mínima de 11 px, campos sem zoom no iPhone, cortes a 320 px
+  em Notícias/Artigos, Instagram, Vídeos e Missões do painel, textos sobrepostos no Quarto, nomes do pódio, tela cheia do Quarto no iPhone,
+  código cru na Política de Privacidade e carregamento no 4G lento (folha de estilo primeiro, ícones juntos).
 - 2026-12-24: **Salvos aberto para todos** (o dono confirmou; estava ligado em Sistemas desde 01h37 e os documentos diziam fechado).
   Fluxo testado com conta: salvar na matéria, ver em `/salvos`, tirar pela lista; as 4 missões de salvar aparecem.
 - 2026-12-24: **versão 1 concluída** (8 de 8 metas); o dono deu o "ok" no visual do site e do painel (fatias 10 a 15).
