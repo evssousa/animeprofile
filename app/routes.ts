@@ -144,4 +144,5 @@ export default [
   route("api/cron/:job", "routes/api.cron.ts"),
   route("api/importar/:what", "routes/api.importar.ts"),
   route("api/robo/:acao", "routes/api.robo.ts"),
+  route("*", "routes/nao-encontrada.tsx"),
 ] satisfies RouteConfig;

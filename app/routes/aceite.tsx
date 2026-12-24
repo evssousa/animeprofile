@@ -45,7 +45,7 @@ export default function Aceite({ loaderData }: Route.ComponentProps) {
   const titulo = loaderData.importada ? "O Anime Profile mudou de casa" : "Atualizamos nossos termos";
   return (
     <AuthMoldura titulo={titulo}>
-      <h2 className="text-[1.25rem] font-extrabold">{titulo}</h2>
+      <h2 className="font-display text-[1.4rem] font-bold">{titulo}</h2>
       <p className="mt-1 text-[0.92rem] text-ink-soft">Olá, {loaderData.nome}! Antes de continuar:</p>
       <ul className="mt-4 flex flex-col gap-3">
         {(loaderData.importada ? ITENS : []).map((t) => (

@@ -3,6 +3,7 @@
 import { Mail } from "lucide-react";
 import { Link } from "react-router";
 import { useSistemas } from "~/components/layout/UserMenu";
+import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO, CARTAO } from "~/components/base";
 import { PageHeader } from "~/components/PageHeader";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
@@ -37,13 +38,22 @@ export default function Contato() {
         title="Contato"
         intro="Escolha o canal e o e-mail já sai com o assunto certo. A equipe lê todas as mensagens e tenta responder em até 3 dias úteis."
       />
-      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-8`}>
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-4`}>
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-brand/30 bg-brand/5 p-6 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div className="min-w-0">
+            <h2 className="font-display text-xl font-bold">Envie um e-mail</h2>
+            <p className="mt-1 text-lg font-semibold break-all text-link">{SITE.email}</p>
+          </div>
+          <a href={mailto("Contato")} className={`${BOTAO_MARCA_QUADRADO} w-full shrink-0 sm:w-auto`}>
+            <Mail className="size-4" aria-hidden /> Escrever agora
+          </a>
+        </div>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {CHANNELS.map((c) => (
-            <li key={c.title} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-6">
-              <h2 className="text-[1.15rem] font-extrabold">{c.title}</h2>
+            <li key={c.title} className={`${CARTAO} flex flex-col gap-3 p-5 sm:p-6`}>
+              <h2 className="font-display text-lg font-bold">{c.title}</h2>
               <p className="flex-1 text-[0.95rem] text-ink-soft">{c.text}{anuncie && c.anunciar}</p>
-              <a href={mailto(c.subject)} className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110">
+              <a href={mailto(c.subject)} className={BOTAO_SECUNDARIO} aria-label={`Enviar e-mail: ${c.title}`}>
                 <Mail className="size-4" aria-hidden />
                 Enviar e-mail
               </a>
@@ -55,12 +65,8 @@ export default function Contato() {
             </li>
           ))}
         </ul>
-        <p className="text-ink-soft">
-          Ou escreva direto para{" "}
-          <a href={`mailto:${SITE.email}`} className="font-semibold break-all text-link underline underline-offset-2">
-            {SITE.email}
-          </a>
-          . Mensagens de divulgação em massa podem ficar sem resposta.{" "}
+        <p className="mt-4 text-sm text-ink-soft">
+          Mensagens de divulgação em massa podem ficar sem resposta.{" "}
           {anuncie && (
             <>
               Quer anunciar? Veja{" "}

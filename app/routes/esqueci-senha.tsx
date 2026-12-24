@@ -46,7 +46,7 @@ export default function EsqueciSenha({ loaderData, actionData }: Route.Component
         </p>
       }
     >
-      <h2 className="text-[1.25rem] font-extrabold">Esqueceu sua senha?</h2>
+      <h2 className="font-display text-[1.4rem] font-bold">Esqueceu sua senha?</h2>
       <p className="mt-1 text-[0.92rem] text-ink-soft">Entrava com o Google ou não lembra a senha? Informe o e-mail da conta e enviaremos um link para criar ou redefinir a senha.</p>
       {estado === "enviado" ? (
         <div className="mt-5">

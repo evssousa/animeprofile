@@ -3,6 +3,7 @@ import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { MailCheck, XCircle } from "lucide-react";
 import type { Route } from "./+types/confirmar-conta";
 import { AuthMoldura } from "~/components/AuthMoldura";
+import { BOTAO_MARCA_QUADRADO } from "~/components/base";
 import { SubmitButton } from "~/components/form";
 import { safeRedirect } from "~/lib/safe-redirect";
 import { confirmarPedido, estadoPedido } from "~/server/auth/cadastro.server";
@@ -26,7 +27,7 @@ export async function action({ request }: Route.ActionArgs) {
   return redirect(`/boas-vindas?novo=1${r.trocouUsername ? "&u=1" : ""}${depois}`, { headers });
 }
 
-const botaoLink = "mt-5 flex h-12 w-full items-center justify-center rounded-[9px] bg-brand font-bold text-brand-ink hover:brightness-110";
+const botaoLink = `${BOTAO_MARCA_QUADRADO} mt-5 h-12 w-full`;
 const PROBLEMAS = {
   vencido: { texto: "Este link venceu (ele vale 24 horas).", para: "/cadastro", botao: "Criar a conta de novo" },
   usado: { texto: "Este link já foi usado. Sua conta já existe.", para: "/login", botao: "Entrar" },

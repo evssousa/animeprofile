@@ -28,7 +28,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar.
 
 1. Visual, fatia 10 (perfil e notificações; `/salvos` pronto, mas fechado): no ar em 2026-12-24 (d924b76); ajustar pelo retorno do dono ([plano](plano-paridade-lovable.md)) (P)
 2. Visual, fatia 11 (check-in): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
-3. Visual, fatia 13 (institucionais, contas e 404) (M)
+3. Visual, fatia 13 (institucionais, contas e 404): no ar em 2026-12-24; ajustar pelo retorno do dono (P)
 4. Visual, fatia 14 (painel: estrutura e componentes) (M)
 5. Visual, fatia 15 (painel: telas) (G)
 6. Visual, fatia 16: atualizar o [design.md](design.md), com alturas e alvos de toque no celular (P)
@@ -38,6 +38,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar.
 
 - **Fatia 10 do visual:** no ar desde 2026-12-24; olhar o seu perfil e `/notificacoes` no celular e no computador e dizer "ok" ou o que ajustar.
 - **Fatia 11 do visual:** olhar `/check-in` no celular e no computador e dizer "ok" ou o que ajustar.
+- **Fatia 13 do visual:** olhar `/contato`, `/como-instalar`, `/sobre`, `/login` e um endereço que não existe, e dizer "ok" ou o que ajustar.
 - **Textos legais:** dizer se Termos, Privacidade e Sobre deixam de citar Rubis enquanto o Premium está desligado. Sugestão: sim.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
 

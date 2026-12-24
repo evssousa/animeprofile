@@ -3,6 +3,7 @@
 import { Form, useNavigation } from "react-router";
 import type { Route } from "./+types/unsubscribe";
 import { Notice, SubmitButton } from "~/components/form";
+import { CARTAO } from "~/components/base";
 import { PageHeader } from "~/components/PageHeader";
 import { saveInbox } from "~/server/inbox.server";
 import { descadastrarPorToken } from "~/server/perfil/privacidade.server";
@@ -40,7 +41,7 @@ export default function Unsubscribe({ loaderData, actionData }: Route.ComponentP
     <>
       <PageHeader label="E-mails" title={loaderData.social ? "Cancelar avisos por e-mail" : "Cancelar e-mails do Anime Profile"} intro={`Confirme para não receber mais ${oque}.`} />
       <div className={PAGINA_SEM_TOPO}>
-      <div className="max-w-xl">
+      <div className={`${CARTAO} max-w-xl p-5 sm:p-6`}>
         {actionData?.ok ? (
           <Notice tone="ok">Pronto: você não vai receber mais {oque}.</Notice>
         ) : !loaderData.token ? (

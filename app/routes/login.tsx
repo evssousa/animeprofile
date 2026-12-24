@@ -5,6 +5,7 @@ import { data, Form, Link, redirect, useNavigation, useSearchParams } from "reac
 import { Clock, User } from "lucide-react";
 import type { Route } from "./+types/login";
 import { AuthMoldura } from "~/components/AuthMoldura";
+import { BOTAO_SECUNDARIO } from "~/components/base";
 import { Honeypot, Notice, PasswordField, SubmitButton, TextField } from "~/components/form";
 import { safeRedirect } from "~/lib/safe-redirect";
 import { useSistemas } from "~/components/layout/UserMenu";
@@ -139,7 +140,7 @@ export default function Login({ actionData, loaderData }: Route.ComponentProps) 
             <Honeypot />
             <TextField label="E-mail ou usuário" name="usuario" type="text" icon={User} autoComplete="username" placeholder="voce@email.com ou usuário" maxLength={255} defaultValue={actionData?.email} />
             <PasswordField label="Senha" name="senha" autoComplete="current-password" maxLength={200} />
-            <SubmitButton busy={busy} busyLabel="Entrando..." className="h-12 w-full shadow-[0_8px_24px_rgba(194,53,43,.35)]">
+            <SubmitButton busy={busy} busyLabel="Entrando..." className="h-12 w-full">
               Entrar
             </SubmitButton>
           </Form>
@@ -147,13 +148,13 @@ export default function Login({ actionData, loaderData }: Route.ComponentProps) 
             <Form method="post" action="/cadastro" className="mt-3">
               <input type="hidden" name="intent" value="reenviar" />
               <input type="hidden" name="email" value={actionData?.email ?? ""} />
-              <button type="submit" className="flex h-11 w-full items-center justify-center rounded-xl border border-line font-semibold hover:bg-sunken">
+              <button type="submit" className={`${BOTAO_SECUNDARIO} w-full`}>
                 Reenviar o link
               </button>
             </Form>
           )}
           {aberto && (
-            <Link to="/esqueci-senha" className="mt-3 flex h-11 w-full items-center justify-center rounded-xl border border-line font-semibold hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+            <Link to="/esqueci-senha" className={`${BOTAO_SECUNDARIO} mt-3 w-full px-2! text-center`}>
               Esqueceu sua senha? Criar ou redefinir
             </Link>
           )}

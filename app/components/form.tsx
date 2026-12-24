@@ -2,6 +2,7 @@
 // ele por aria-describedby.
 import { useId, useState } from "react";
 import { Eye, EyeOff, Loader2, Lock, type LucideIcon } from "lucide-react";
+import { BOTAO_MARCA_QUADRADO } from "~/components/base";
 
 const control =
   "w-full rounded-xl border bg-surface px-3.5 py-2.5 text-[1rem] placeholder:text-ink-soft/70 focus:outline-none focus:ring-2 focus:ring-link/40 aria-[invalid=true]:border-brand";
@@ -154,7 +155,7 @@ export function SubmitButton({ busy, children, className = "", busyLabel = "Envi
     <button
       type="submit"
       disabled={busy}
-      className={`inline-flex items-center justify-center gap-2 rounded-[9px] bg-brand px-6 py-3 font-bold text-brand-ink hover:brightness-110 disabled:cursor-wait disabled:opacity-70 ${className}`}
+      className={`${BOTAO_MARCA_QUADRADO} disabled:cursor-wait ${className}`}
     >
       {busy && <Loader2 className="size-[18px] animate-spin motion-reduce:animate-none" aria-hidden />}
       {busy ? busyLabel : children}

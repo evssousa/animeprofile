@@ -56,7 +56,7 @@ export default function RedefinirSenha({ loaderData, actionData }: Route.Compone
   const estado = actionData?.erro === "link" ? "invalido" : loaderData.estado;
   return (
     <AuthMoldura titulo="Nova senha">
-      <h2 className="text-[1.25rem] font-extrabold">Crie sua senha</h2>
+      <h2 className="font-display text-[1.4rem] font-bold">Crie sua senha</h2>
       {estado !== "ok" ? (
         <div className="mt-4 flex flex-col gap-4">
           <Notice tone="erro">{TEXTO_LINK[estado]}</Notice>

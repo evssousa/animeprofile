@@ -9,6 +9,7 @@ import {
   useLocation,
 } from "react-router";
 
+import { Ghost } from "lucide-react";
 import type { Route } from "./+types/root";
 import "./app.css";
 import { Footer } from "./components/layout/Footer";
@@ -19,7 +20,7 @@ import { VoltarTopo } from "./components/layout/VoltarTopo";
 import { Header } from "./components/layout/Header";
 import { SideNav, sidebarBootstrap } from "./components/layout/SideNav";
 import { themeBootstrap } from "./components/layout/ThemeToggle";
-import { PageHeader } from "./components/PageHeader";
+import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO } from "./components/base";
 import { ADS_ENABLED } from "./lib/ads";
 import { GA_MEASUREMENT_ID, gaIdValido } from "./analytics/config";
 import { consentBootstrap } from "./analytics/consent";
@@ -60,7 +61,7 @@ export function shouldRevalidate({ formMethod, defaultShouldRevalidate }: { form
 
 export function Layout({ children }: { children: React.ReactNode }) {
   // O painel (/admin), o login (/login) e a criação/recuperação de senha são páginas à parte: sem topo, menu, aviso, rodapé nem barra de baixo do site.
-  const inAdmin = /^\/(admin|login|esqueci-senha|redefinir-senha|cadastro|confirmar-conta|boas-vindas)(\/|$)/.test(useLocation().pathname);
+  const inAdmin = /^\/(admin|login|esqueci-senha|redefinir-senha|cadastro|confirmar-conta|boas-vindas|aceite)(\/|$)/.test(useLocation().pathname);
   return (
     <html lang="pt-BR" data-theme="dark" suppressHydrationWarning>
       <head>
@@ -125,7 +126,7 @@ export default function App() {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   let details = notFound
-    ? "Este endereço não existe ou foi removido. Confira se digitou certo, ou volte para o início."
+    ? "Este endereço não existe ou foi removido. Confira se digitou certo ou volte para o início."
     : "O servidor não conseguiu montar esta página. Tente de novo em alguns instantes.";
   let stack: string | undefined;
   if (!notFound && import.meta.env.DEV && error instanceof Error) {
@@ -135,20 +136,27 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <>
       <title>{`${notFound ? "Página não encontrada" : "Erro"} | ${SITE.name}`}</title>
-      <PageHeader
-        label={notFound ? "Erro 404" : "Erro"}
-        title={notFound ? "Página não encontrada" : "Algo deu errado"}
-        intro={details}
-      />
-      <div className={PAGINA}>
-        <Link
-          to="/"
-          className="inline-block rounded-[9px] bg-brand px-5 py-3 font-bold text-brand-ink hover:brightness-110"
-        >
-          Voltar para o início
-        </Link>
+      <div className={`${PAGINA} flex min-h-[65dvh] flex-col items-center justify-center text-center`}>
+        <div className="relative grid size-28 place-items-center rounded-full bg-sunken" aria-hidden>
+          <Ghost className="size-14 text-brand dark:text-glow" />
+          <span className="absolute -top-2 -right-2 grid h-10 min-w-10 place-items-center rounded-full border border-line bg-surface px-2 font-display text-sm font-bold text-brand dark:text-glow">
+            {notFound ? "404" : "Erro"}
+          </span>
+        </div>
+        <h1 className="mt-6 font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          {notFound ? "Página perdida no multiverso" : "Algo deu errado"}
+        </h1>
+        <p className="mt-3 max-w-sm text-ink-soft text-pretty">{details}</p>
+        <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+          <Link to="/" className={BOTAO_MARCA_QUADRADO}>
+            Voltar para o início
+          </Link>
+          <button type="button" onClick={() => (notFound ? window.history.back() : window.location.reload())} className={BOTAO_SECUNDARIO}>
+            {notFound ? "Voltar atrás" : "Tentar de novo"}
+          </button>
+        </div>
         {stack && (
-          <pre className="mt-8 overflow-x-auto rounded-xl bg-sunken p-4 text-xs">
+          <pre className="mt-8 max-w-full overflow-x-auto text-left rounded-xl bg-sunken p-4 text-xs">
             {stack}
           </pre>
         )}

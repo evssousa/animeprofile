@@ -3,6 +3,7 @@ import { Link, redirect, useSearchParams } from "react-router";
 import { CalendarCheck, ChevronRight, Sofa, Sparkles } from "lucide-react";
 import type { Route } from "./+types/boas-vindas";
 import { AuthMoldura } from "~/components/AuthMoldura";
+import { BOTAO_SECUNDARIO } from "~/components/base";
 import { Notice } from "~/components/form";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { safeRedirect } from "~/lib/safe-redirect";
@@ -29,7 +30,7 @@ export default function BoasVindas({ loaderData }: Route.ComponentProps) {
   return (
     <AuthMoldura titulo="Boas-vindas">
       <div className="flex flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-brand-soft text-[1.6rem] font-extrabold text-brand dark:text-link" aria-hidden>
+        <span className="grid size-16 place-items-center rounded-full bg-brand-soft font-display text-2xl font-bold text-brand dark:text-link" aria-hidden>
           {loaderData.username.slice(0, 1).toUpperCase()}
         </span>
         <h2 className="mt-3 font-display text-[1.4rem] font-bold break-words">Boas-vindas, @{loaderData.username}!</h2>
@@ -63,7 +64,7 @@ export default function BoasVindas({ loaderData }: Route.ComponentProps) {
           Completar meu perfil
         </Link>
       </p>
-      <Link to={safeRedirect(voltar, "/")} className="mt-3 flex h-11 w-full items-center justify-center rounded-xl border border-line font-semibold hover:bg-sunken">
+      <Link to={safeRedirect(voltar, "/")} className={`${BOTAO_SECUNDARIO} mt-3 w-full`}>
         {voltar ? "Continuar de onde parei" : "Ir para a página inicial"}
       </Link>
     </AuthMoldura>

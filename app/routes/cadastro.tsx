@@ -4,6 +4,7 @@ import { data, Form, Link, redirect, useNavigation, useSearchParams } from "reac
 import { AtSign, CalendarCheck, Check, Clock, EyeOff, Loader2, Mail, MailCheck, Sofa, Sparkles, UserPlus } from "lucide-react";
 import type { Route } from "./+types/cadastro";
 import { AuthMoldura } from "~/components/AuthMoldura";
+import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO } from "~/components/base";
 import { ForcaSenha } from "~/components/conta/ForcaSenha";
 import { Honeypot, Notice, PasswordField, SubmitButton, TextField } from "~/components/form";
 import { Turnstile } from "~/components/Turnstile";
@@ -95,8 +96,8 @@ const WEBMAIL: Record<string, [string, string]> = {
   "icloud.com": ["Abrir o iCloud", "https://www.icloud.com/mail/"],
 };
 
-const secundario = "flex h-11 w-full items-center justify-center rounded-xl border border-line font-semibold hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60";
-const principal = "flex h-12 w-full items-center justify-center rounded-[9px] bg-brand font-bold text-brand-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link";
+const secundario = `${BOTAO_SECUNDARIO} w-full disabled:opacity-60`;
+const principal = `${BOTAO_MARCA_QUADRADO} h-12 w-full`;
 
 export default function Cadastro({ loaderData, actionData }: Route.ComponentProps) {
   const [sp] = useSearchParams();
@@ -284,7 +285,7 @@ function Formulario({ loaderData, actionData, busy, redirecionar, codigo }: Pick
           </label>
         </div>
         <Turnstile siteKey={loaderData.turnstile} tentativa={actionData} />
-        <SubmitButton busy={busy} busyLabel="Criando sua conta..." className="h-12 w-full shadow-[0_8px_24px_rgba(194,53,43,.35)]">
+        <SubmitButton busy={busy} busyLabel="Criando sua conta..." className="h-12 w-full">
           Criar conta
         </SubmitButton>
       </Form>

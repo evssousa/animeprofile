@@ -13,11 +13,11 @@ export function AuthMoldura({ titulo, children, rodape }: { titulo: string; chil
               alt=""
               width={72}
               height={72}
-              className="size-16 rounded-2xl shadow-[0_12px_32px_rgba(194,53,43,.25)] ring-2 ring-brand/20 transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:size-[72px]"
+              className="size-16 rounded-2xl shadow-glow transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:size-[72px]"
             />
           </Link>
-          <p className="mt-3 text-[1.6rem] leading-tight font-extrabold tracking-[-0.02em]">
-            Anime <span className="text-brand dark:text-glow">Profile</span>
+          <p className="mt-3 font-display text-3xl leading-tight font-bold tracking-tight">
+            Anime <span className="text-gradient-brand">Profile</span>
           </p>
           <p className="mt-1 text-[0.72rem] font-semibold tracking-[0.2em] text-ink-soft uppercase">Sua comunidade otaku</p>
           <h1 className="sr-only">{titulo}</h1>
