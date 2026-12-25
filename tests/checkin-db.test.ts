@@ -158,7 +158,7 @@ describe("check-in", () => {
     const antes = await estadoCheckin(u, dia(10));
     expect(antes.amanha).toMatchObject({ diaCiclo: 30, coins: 350 });
     expect(antes.metas.marco).toMatchObject({ dia: 30, faltam: 1 });
-    expect(antes.metas.pacote.alvo).toBe(1400);
+    expect(antes.metas.pacote.alvo).toBe(1000);
     expect(antes.hojeBau).toBeNull();
     const meio = await conta({ streak_days: 11, last_check_in: "2026-12-09" });
     expect((await estadoCheckin(meio, dia(10))).metas.marco).toMatchObject({ dia: 30, faltam: 18 });

@@ -45,10 +45,10 @@ describe("pacotes", () => {
     const r = await abrirPacote(u, { tipo: "geral5_comum", pedido: pedido() }, first);
     expect(r.resultado.figurinhas).toHaveLength(5);
     expect(r.resultado.figurinhas[0]).toMatchObject({ id: "a1", novo: true });
-    expect((await w(u)).ap_coins).toBe(10_000 - 1_400);
+    expect((await w(u)).ap_coins).toBe(10_000 - 1_000);
     expect((await w(u)).xp).toBe(50);
     expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM sticker_pulls WHERE user_id = ?", [u]))[0].n)).toBe(1);
-    expect((await ofertaPacotes(u)).saldo.ap).toBe(8_600);
+    expect((await ofertaPacotes(u)).saldo.ap).toBe(9_000);
   });
 
   it("sem saldo: nada muda; repetir o mesmo pedido cobra uma vez só", async () => {
@@ -61,11 +61,11 @@ describe("pacotes", () => {
     await abrirPacote(u, { tipo: "geral5_comum", pedido: ped }, first);
     const outra = await abrirPacote(u, { tipo: "geral5_comum", pedido: ped }, first);
     expect(outra.repetido).toBe(true);
-    expect((await w(u)).ap_coins).toBe(8_600);
+    expect((await w(u)).ap_coins).toBe(9_000);
   });
 
   it("dois pacotes simultâneos com saldo para um: um passa, o outro falha", async () => {
-    const u = await conta(1_450);
+    const u = await conta(1_050);
     const r = await Promise.allSettled([abrirPacote(u, { tipo: "geral5_comum", pedido: pedido() }, first), abrirPacote(u, { tipo: "geral5_comum", pedido: pedido() }, first)]);
     expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
     expect((await w(u)).ap_coins).toBe(50);

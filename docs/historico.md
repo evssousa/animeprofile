@@ -3,7 +3,7 @@
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
 - 2026-12-24: **pacotes novos** (pedido do dono, migration 068): geral de 10 (Clássico, 2.700 AP) ou de 5 com raridade mínima em todas as
-  figurinhas: Comum+ 1.400, Rara+ 3.000, Épica+ 9.000 e Lendária 30.000 AP; álbum só de 5 (2.300 AP). Preços propostos pelo Claude, ajustáveis
+  figurinhas: Comum+ 1.000 (era 1.400; baixado a pedido do dono, migration 069), Rara+ 3.000, Épica+ 9.000 e Lendária 30.000 AP; álbum só de 5 (2.300 AP). Preços propostos pelo Claude, ajustáveis
   em Custos. Saíram os de 1 e 3, o "Escolher quantidade" e os especiais em Rubis (as chaves antigas ficam no banco, sem uso). Loja e "De onde
   sortear?" viraram prateleiras de pacotinhos que rolam para o lado; cada tipo tem o próprio desenho. O alvo "um pacote" do check-in é o Comum+.
 - 2026-12-24: **pacote temático por álbum** (pedido do dono): cores, símbolo, recorte da capa, frase e papel picado próprios para os 9 álbuns
