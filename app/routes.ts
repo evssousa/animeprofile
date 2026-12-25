@@ -132,6 +132,7 @@ export default [
   route("api/eu/notificacoes", "routes/api.eu-notificacoes.ts"),
   route("api/eu/pacotes", "routes/api.eu-pacotes.ts"),
   route("api/eu/missoes", "routes/api.eu-missoes.ts"),
+  route("api/eu/dia", "routes/api.eu-dia.ts"),
   route("api/eu/cartao", "routes/api.eu-cartao.ts"),
   route("api/eu/quarto", "routes/api.eu-quarto.ts"),
   route("api/eu/seguir", "routes/api.eu-seguir.ts"),

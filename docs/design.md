@@ -153,9 +153,11 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 
 ## Telas com regra própria
 
-- **Home** (`app/routes/home.tsx`), na ordem: destaque do dia (as 3 últimas matérias); pódio do mês e animes no ar; temporada; artigos com "Mais
-  lidos do mês"; notícias; Otaku TV; quiz; figurinhas; blog; o diferencial; em alta e mais lidos; convite para criar conta. Seção sem
-  conteúdo ou de sistema fechado some. O diferencial e o convite só aparecem a partir de 640 px.
+- **Home** (`app/routes/home.tsx`, peças em `app/components/home/`), na ordem: destaque do dia (as 3 últimas matérias; no celular ocupa a largura toda);
+  "seu dia" (baú, missões e próximo pacote, de `/api/eu/dia`, só com sessão) ou o convite do pacote grátis (sem sessão); no ar hoje (linha do tempo, com o
+  próximo em destaque); notícias com mais lidos e assuntos; temporada; Otaku TV (sala sempre escura); artigos; quiz; blog; figurinhas e pódio do mês (com 3
+  contas). Seção sem conteúdo ou de sistema fechado some. É a única página sem rótulo e descrição: o destaque faz esse papel. O HTML é igual para todos (cache):
+  nada pessoal sai do loader. Título de seção em uma linha, com o "ver mais" na ponta (`Cabecalho`).
 - **Check-in e Missões** (`app/components/recompensas/`): rótulo, título e descrição no alto, como em Figurinhas (toda página tem os três); depois a `Cena` vermelha com raios e o `Bau` em SVG, desenhado por nós (fechado e pulando, ou aberto com moedas e cristais; ele só mostra o que dá: AP e XP). A cena é igual nos dois temas e o que passa da caixa fica dentro dela, para o foco não rolar o conteúdo.
   **Botão dourado (`BOTAO_OURO`) só para pegar prêmio.** `ProximoPacote` mostra o pacotinho ganhando cor conforme os AP juntam. Check-in: cartela de 30 dias com carimbo da logo. Missões: trilha do dia até o baú, abas Hoje, Semana e Conquistas, uma missão por linha (cor por tipo em `icones.ts`: tipo novo pede uma cor), prontas no topo e concluídas recolhidas.
 - **Ranking:** a mesma `Cena`, com o pódio de três degraus (`Podio.tsx`: ouro, prata e bronze; altura e cor pela posição, lugar sem ninguém é "Vago"). Ao lado, a sua posição com a barra até quem está logo acima e um botão para pontuar.
@@ -181,7 +183,7 @@ Imagem pequena esticada fica borrada. As medidas estão em `app/lib/images.ts`:
 - **Menos de 480 px:** vira fundo desfocado, nunca pixelada.
 - **Destaque da home:** nítida a partir de 720 px; abaixo disso, desfocada.
 
-Texto sobre imagem precisa do degradê `from-paper` por baixo.
+Texto sobre imagem precisa do degradê por baixo: `from-paper`, ou escuro com texto branco nos dois temas (capas da home).
 
 ## Acessibilidade (piso, não enfeite)
 

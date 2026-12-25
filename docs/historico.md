@@ -2,6 +2,9 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **Home refeita** (pedido do dono, protótipo aprovado): destaque na largura toda no celular, "seu dia" para quem está logado (`/api/eu/dia`) e convite do
+  pacote grátis para visitante, linha do tempo "No ar hoje" com o próximo em destaque, notícias em lista, Otaku TV escura e o pódio do ranking. Saíram "O diferencial" e a
+  faixa vermelha do fim. Corrigido junto: "Mais lidos do mês" somava as visitas de sempre; agora são as matérias dos últimos 30 dias.
 - 2026-12-25: **ranking refeito** (pedido do dono) no estilo do check-in e das missões: pódio de três degraus com coroa, sua posição com quanto falta para passar quem está acima, lista em linhas (17 e "Ver todos") e contagem para a semana recomeçar. Saíram os quatro cartões de números e a tabela. Regras e contas não mudaram.
 - 2026-12-25: **check-in e missões refeitos** (pedido do dono, protótipo aprovado): baú do dia que abre ao resgatar, cartela de 30 dias com carimbo, "próximo pacote" enchendo com os AP, missões em linhas com as prontas no topo e a trilha até o baú do dia completo. Valores e regras não mudaram.
   Saíram os quatro números zerados, o "Rumo a" e o cartão "Seu dia" (o teto foi para "Como funciona"). O atalho das missões no check-in diz quanto AP ainda dá para ganhar.
