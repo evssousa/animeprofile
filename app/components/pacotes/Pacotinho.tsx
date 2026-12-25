@@ -4,24 +4,21 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import type { Rarity } from "~/lib/stickers";
 import { menosMovimento, useInclinar } from "~/lib/use-inclinar";
 import type { ResultadoPacote } from "~/server/stickers/pacotes.server";
+import { DENTES_BAIXO, DENTES_CIMA, PelePacote, type AlbumDoPacote } from "./PelePacote";
+import { Simbolo, temaDoAlbum, type TemaPacote } from "./temas";
 
 /** Altura do rasgo, em % do pacote. */
 const RASGO = 17;
 const LUZ: Record<Rarity, string> = { comum: "255 255 255", raro: "120 225 255", epico: "217 120 255", lendario: "255 205 70" };
 
-/** Borda dentada na altura `y` (em %), da esquerda para a direita (ou de volta). */
-const dentes = (n: number, y: number, amp: number, volta = false) => {
-  const p = Array.from({ length: n * 2 + 1 }, (_, i) => `${((i / (n * 2)) * 100).toFixed(2)}% ${(y + (i % 2 ? amp : 0)).toFixed(2)}%`);
-  return (volta ? p.reverse() : p).join(",");
-};
 /** O rasgo é irregular, como papel: a tira e o corpo usam os mesmos pontos, então casam certinho. */
 const ALTOS = [0, 1.1, 0.2, 1.6, 0.5, 1.3, -0.3, 0.9, 0.1, 1.5, 0.4, 1.2, -0.2, 1, 0.3, 1.4, 0];
 const rasgo = (volta = false) => {
   const p = ALTOS.map((a, i) => `${((i / (ALTOS.length - 1)) * 100).toFixed(2)}% ${(RASGO + a).toFixed(2)}%`);
   return (volta ? p.reverse() : p).join(",");
 };
-const CORPO = `polygon(${rasgo()},${dentes(15, 98.6, 1.4, true)})`;
-const TIRA = `polygon(${dentes(15, 1.4, -1.4)},${rasgo(true)})`;
+const CORPO = `polygon(${rasgo()},${DENTES_BAIXO})`;
+const TIRA = `polygon(${DENTES_CIMA},${rasgo(true)})`;
 
 function visual(r: ResultadoPacote): { classe: string; faixa: string } {
   if (r.dourado) return { classe: "pacotinho--ouro", faixa: "Pacote dourado" };
@@ -29,8 +26,6 @@ function visual(r: ResultadoPacote): { classe: string; faixa: string } {
   if (r.tipo.startsWith("rubi")) return { classe: "pacotinho--rubi", faixa: "Especial" };
   return { classe: "", faixa: "Figurinhas" };
 }
-
-export type AlbumDoPacote = { nome: string; capa: string | null };
 
 export function Pacotinho({ r, album, onRasgou }: { r: ResultadoPacote; album?: AlbumDoPacote | null; onRasgou: () => void }) {
   const [rasgado, setRasgado] = useState(false);
@@ -106,20 +101,8 @@ export function Pacotinho({ r, album, onRasgou }: { r: ResultadoPacote; album?: 
     if (teclado || !arrastou) puxar(0.3, 1); // depois de um arraste o navegador também manda um clique: esse não conta
   }
 
-  const pele = (
-    <span className={`pacotinho-pele ${classe}`}>
-      <span className="pacotinho-solda top-0" />
-      <span className="pacotinho-solda bottom-0" />
-      {album?.capa && <img src={album.capa} alt="" draggable={false} className="absolute inset-x-0 top-[17%] h-[54%] w-full object-cover [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_70%,transparent)]" />}
-      <span className="absolute inset-x-0 top-[8.5%] text-center font-display text-[11px] font-extrabold tracking-[0.3em] uppercase">Anime Profile</span>
-      {!album?.capa && <img src="/logo-192.png" alt="" draggable={false} className="absolute top-[28%] left-1/2 w-[46%] -translate-x-1/2 rounded-[26%] shadow-[0_10px_30px_rgb(0_0_0/0.45)]" />}
-      <span className="absolute inset-x-3 bottom-[10%] flex flex-col items-center gap-2 text-center">
-        <span className="line-clamp-2 pr-1 font-display text-2xl leading-none font-extrabold uppercase italic [text-shadow:0_3px_0_rgb(0_0_0/0.35)]">{album?.nome ?? faixa}</span>
-        <span className="rounded-full bg-black/45 px-3 py-1 text-xs font-bold">{quantas}</span>
-      </span>
-      <span className="pacotinho-brilho" />
-    </span>
-  );
+  const doAlbum = album ?? null;
+  const pele = <PelePacote album={doAlbum} classe={classe} faixa={faixa} quantas={quantas} dourado={r.dourado} extra={doAlbum && r.tipo === "rubi_album1" ? "Rara+" : undefined} />;
   const recorte = (forma: string) => (
     <span className="absolute inset-0 block" style={{ clipPath: forma }}>
       {pele}
@@ -152,13 +135,13 @@ export function Pacotinho({ r, album, onRasgou }: { r: ResultadoPacote; album?: 
           <span className="pacotinho-dedo" />
         </span>
       </span>
-      {rasgado && !menosMovimento() && <PapelPicado raridade={melhor} />}
+      {rasgado && !menosMovimento() && <PapelPicado raridade={melhor} tema={doAlbum ? temaDoAlbum(doAlbum.slug) : null} />}
     </button>
   );
 }
 
-/** Papel picado que sai do rasgo: mais pedaços quanto mais rara a melhor figurinha. */
-function PapelPicado({ raridade }: { raridade: Rarity }) {
+/** Papel picado que sai do rasgo: mais pedaços quanto mais rara a melhor figurinha. No pacote de álbum voam os símbolos do tema. */
+function PapelPicado({ raridade, tema }: { raridade: Rarity; tema: TemaPacote | null }) {
   const n = { comum: 14, raro: 20, epico: 28, lendario: 40 }[raridade];
   return (
     <span aria-hidden className="absolute top-[17%] left-1/2 z-30">
@@ -170,9 +153,15 @@ function PapelPicado({ raridade }: { raridade: Rarity }) {
           "--y": `${(Math.sin(giro) * longe).toFixed(0)}px`,
           "--g": `${(i * 97) % 720}deg`,
           "--t": `${800 + ((i * 71) % 500)}ms`,
-          background: i % 3 ? "rgb(var(--luz))" : "#fff",
         } as CSSProperties;
-        return <span key={i} className="papel-picado" style={estilo} />;
+        const cor = i % 3 ? "rgb(var(--luz))" : (tema?.tinta ?? "#fff");
+        return tema ? (
+          <span key={i} className="papel-picado papel-picado--simbolo" style={{ ...estilo, color: cor }}>
+            <Simbolo tema={tema} className="size-full" />
+          </span>
+        ) : (
+          <span key={i} className="papel-picado" style={{ ...estilo, background: cor }} />
+        );
       })}
     </span>
   );

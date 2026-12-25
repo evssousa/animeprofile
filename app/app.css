@@ -735,6 +735,7 @@ body { padding-bottom: 0 !important; }
 .pacotinho--rasgado .pacotinho-corpo { animation: pacotinhoCai 0.75s 0.2s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
 .sai-do-pacote { animation: saiDoPacote 0.85s 0.1s cubic-bezier(0.2, 1.15, 0.4, 1) both; }
 .papel-picado { position: absolute; width: 9px; height: 13px; border-radius: 2px; animation: papelPicado var(--t) cubic-bezier(0.15, 0.7, 0.5, 1) forwards; }
+.papel-picado--simbolo { width: 17px; height: 17px; border-radius: 0; }
 @keyframes pacotinhoChega { from { opacity: 0; transform: translateY(60px) scale(0.7) rotate(-6deg); } to { opacity: 1; transform: none; } }
 @keyframes pacotinhoDedo { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 75% { left: calc(100% - 24px); opacity: 1; } 95%, 100% { left: calc(100% - 24px); opacity: 0; } }
 @keyframes pacotinhoCai { to { transform: translateY(120vh) rotate(5deg); } }

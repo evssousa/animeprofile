@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: **pacote temático por álbum** (pedido do dono): cores, símbolo, recorte da capa, frase e papel picado próprios para os 9 álbuns
+  (`app/components/pacotes/temas.tsx`); álbum novo ganha um tema automático. O pacote aparece também na loja e na página do álbum.
 - 2026-12-24: **ajustes do dono no iPhone:** nome "Anime Profile" no topo do celular, em uma linha, janela de notificações inteira na tela
   e brilho girando junto com a figurinha (ficava um vão escuro atrás).
 - 2026-12-24: **limpeza automática do disco da VPS** (vale para todos os sites): `scripts/vps/limpeza-disco.sh`, instalado em `/usr/local/bin/limpeza-disco`,

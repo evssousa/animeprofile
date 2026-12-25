@@ -7,7 +7,8 @@ import { ChevronRight, Crown, Sparkles, X, Zap } from "lucide-react";
 import { RARITIES, RARITY_LABEL, type Rarity } from "~/lib/stickers";
 import { useInclinar } from "~/lib/use-inclinar";
 import type { ResultadoPacote, Sorteada } from "~/server/stickers/pacotes.server";
-import { Pacotinho, type AlbumDoPacote } from "./Pacotinho";
+import { Pacotinho } from "./Pacotinho";
+import type { AlbumDoPacote } from "./PelePacote";
 
 const nf = new Intl.NumberFormat("pt-BR");
 const GRUPAR_A_PARTIR_DE = 30;
