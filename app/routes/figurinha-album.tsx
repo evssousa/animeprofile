@@ -9,9 +9,10 @@ import { useColecao } from "~/lib/use-colecao";
 import { useLuzDaLista } from "~/lib/use-inclinar";
 import { Barra } from "~/components/base";
 import { ChevronLeft, Crown, Gift, Sparkles } from "lucide-react";
-import { StickerCard, StickerDialog } from "~/components/stickers";
+import { FigurinhaAmpliada } from "~/components/FigurinhaAmpliada";
+import { StickerCard } from "~/components/stickers";
 import { BarraAlbum } from "~/components/pacotes/LojaPacotes";
-import { RARITIES, RARITY_LABEL, albumPath, rarityCount, type Rarity, type StickerData, type AlbumCard } from "~/lib/stickers";
+import { MOSTRAR_ABERTAS, RARITIES, RARITY_LABEL, albumPath, rarityCount, type Rarity, type StickerData, type AlbumCard } from "~/lib/stickers";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { getAlbum } from "~/server/stickers/stickers.server";
@@ -207,7 +208,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
         </div>
         <AdSlot slot="list" />
       </div>
-      <StickerDialog sticker={open} anime={album.name} onClose={() => setOpen(null)} />
+      {open && <FigurinhaAmpliada sticker={open} lista={shown.filter((s) => MOSTRAR_ABERTAS || (col.figurinhas[s.id] ?? 0) > 0)} anime={album.name} onTrocar={setOpen} onClose={() => setOpen(null)} />}
     </>
   );
 }

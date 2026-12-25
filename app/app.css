@@ -790,6 +790,27 @@ body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
 @keyframes pacotinhoDedo { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 75% { left: calc(100% - 24px); opacity: 1; } 95%, 100% { left: calc(100% - 24px); opacity: 0; } }
 @keyframes pacotinhoCai { to { transform: translateY(120vh) rotate(5deg); } }
 @keyframes saiDoPacote { from { opacity: 0; transform: translateY(70px) scale(0.62); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
+/* Figurinha ampliada (FigurinhaAmpliada.tsx): em pé, barra, carta e painel, um embaixo do outro, sem rolar; larga ou deitada, carta ao lado do painel. */
+.ampliada { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; overflow: hidden auto; color: #fff; background: radial-gradient(90% 55% at 50% 40%, color-mix(in srgb, var(--cor) 20%, #0b0b0b), #0b0b0b 75%); padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); overscroll-behavior: contain; }
+.ampliada::backdrop { background: #0b0b0b; }
+.ampliada-barra { position: relative; z-index: 2; display: flex; align-items: center; min-height: 44px; }
+.ampliada-botao { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: rgb(255 255 255 / 0.12); }
+.ampliada-botao:hover { background: rgb(255 255 255 / 0.22); }
+/* O palco mede a sobra de tela e a carta cabe nela, com folga para girar sem encostar na barra. */
+.ampliada-palco { display: grid; place-items: center; min-height: 180px; container-type: size; }
+.ampliada-carta { width: min(86cqw, 67cqh, 30rem); touch-action: none; animation: ap-pop 0.25s ease-out; }
+.ampliada-painel { display: grid; gap: 12px; width: 100%; max-width: 26rem; margin: 0 auto; }
+.ampliada-titulo { display: none; }
+.ampliada-acoes { display: flex; gap: 10px; }
+@media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
+  .ampliada { grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(24px, 5vw, 72px); background: radial-gradient(55% 75% at 34% 52%, color-mix(in srgb, var(--cor) 20%, #0b0b0b), #0b0b0b 75%); }
+  .ampliada-barra { grid-column: 1 / -1; }
+  .ampliada-palco { justify-items: end; }
+  .ampliada-painel { align-self: center; gap: 18px; max-width: 24rem; margin: 0; }
+  .ampliada-titulo { display: block; }
+}
+@media (orientation: landscape) and (max-height: 560px) { .ampliada-painel { gap: 8px; } .ampliada-titulo h2 { font-size: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { .ampliada-carta { animation: none; } }
 /* Pilha da revelação (RevelacaoPacote.tsx): a de cima sai e as de trás avançam juntas; a que chega ao topo salta de leve para a frente. */
 .pilha-carta { position: absolute; inset: 0; border-radius: 14px; transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.4s ease-out; }
 .pilha-chega { animation: pilhaChega 0.55s ease-out; }
