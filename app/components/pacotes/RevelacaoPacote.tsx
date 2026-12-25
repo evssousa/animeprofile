@@ -7,6 +7,7 @@ import { ChevronRight, Crown, Sparkles, X, Zap } from "lucide-react";
 import { RARITIES, RARITY_LABEL, type Rarity } from "~/lib/stickers";
 import { useInclinar } from "~/lib/use-inclinar";
 import type { ResultadoPacote, Sorteada } from "~/server/stickers/pacotes.server";
+import { Carta3d, tem3d } from "~/components/Carta3d";
 import { Pacotinho } from "./Pacotinho";
 import type { AlbumDoPacote } from "./PelePacote";
 
@@ -29,6 +30,17 @@ const BRILHO: Record<Rarity, string> = {
 /** A figurinha em si (moldura de raridade, brilho, nome embaixo). Ocupa o espaço do pai. `foil`: "vivo" segue o ponteiro; "parado" não anima. */
 function Arte({ f, mostrarNome = true, foil }: { f: Sorteada; mostrarNome?: boolean; foil?: "vivo" | "parado" }) {
   const r = f.rarity as Rarity;
+  if (tem3d(r))
+    return (
+      <Carta3d raridade={r} src={f.thumb} leve={foil !== "vivo"}>
+        {mostrarNome && (
+          <span className="rotulo-nome absolute inset-x-0 bottom-0 p-2 text-left">
+            <span className="line-clamp-2 block text-xs leading-tight font-semibold text-white drop-shadow-sm">{f.name ?? "Figurinha"}</span>
+            <span className="block text-[11px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}</span>
+          </span>
+        )}
+      </Carta3d>
+    );
   return (
     <span className={`sticker-frame sticker-frame--${r} ${r === "comum" ? "" : `sticker-foil--${r}`} ${foil ? `foil-${foil}` : ""} absolute inset-0 block`}>
       {f.thumb ? <img src={f.thumb} alt="" draggable={false} className="absolute inset-0 size-full object-cover" /> : <span className="absolute inset-0 grid place-items-center bg-[#181818] text-5xl font-extrabold text-white/50">?</span>}
@@ -59,7 +71,7 @@ function Novo({ grande = false }: { grande?: boolean }) {
 }
 
 /** A figurinha de cima da pilha: gira com o mouse ou o dedo. Arrastar só mexe nela; o toque é que chama a próxima. */
-function Topo({ rotulo, classe, brilho, estilo, onToque, children }: { rotulo: string; classe: string; /** Sombra colorida: vai na parte que gira, senão sobra um vão escuro atrás. */ brilho: string; estilo: CSSProperties; onToque: () => void; children: ReactNode }) {
+function Topo({ rotulo, classe, em3d, brilho, estilo, onToque, children }: { rotulo: string; classe: string; em3d: boolean; /** Sombra colorida: vai na parte que gira, senão sobra um vão escuro atrás. */ brilho: string; estilo: CSSProperties; onToque: () => void; children: ReactNode }) {
   const ref = useInclinar<HTMLButtonElement>();
   const inicio = useRef({ x: 0, y: 0, arrastou: false });
   return (
@@ -81,7 +93,7 @@ function Topo({ rotulo, classe, brilho, estilo, onToque, children }: { rotulo: s
         if (!arrastou) onToque();
       }}
     >
-      <span className={`inclina absolute inset-0 block rounded-[14px] ${brilho}`}>{children}</span>
+      <span className={`inclina absolute inset-0 block ${em3d ? "inclina--3d" : `rounded-[14px] ${brilho}`}`}>{children}</span>
     </button>
   );
 }
@@ -201,14 +213,16 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
                 </div>
               );
             return (
-              <Topo key={`${f.id}-${indice + i}`} rotulo={`Próxima figurinha (${f.name ?? "figurinha"})`} classe={`${base} cursor-pointer touch-none`} brilho={BRILHO[f.rarity as Rarity]} estilo={estilo} onToque={proxima}>
+              <Topo key={`${f.id}-${indice + i}`} rotulo={`Próxima figurinha (${f.name ?? "figurinha"})`} classe={`${base} cursor-pointer touch-none`} em3d={tem3d(f.rarity as Rarity)} brilho={BRILHO[f.rarity as Rarity]} estilo={estilo} onToque={proxima}>
                 <Arte f={f} foil="vivo" />
+                <span className={`absolute inset-0 z-20 block ${tem3d(f.rarity as Rarity) ? "carta3d-frente" : ""}`}>
                 {f.rarity === "lendario" && (
-                  <span className="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-yellow-400 px-3 py-1 text-[11px] font-extrabold tracking-widest text-yellow-950 uppercase shadow-lg">
+                  <span className="absolute -top-7 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-yellow-400 px-3 py-1 text-[11px] font-extrabold tracking-widest text-yellow-950 uppercase shadow-lg">
                     <Sparkles className="size-3" aria-hidden /> Lendária!
                   </span>
                 )}
                 {f.novo && <Novo grande />}
+                </span>
               </Topo>
             );
           })}

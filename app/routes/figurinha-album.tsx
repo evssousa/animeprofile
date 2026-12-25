@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { data, Link } from "react-router";
 import type { Route } from "./+types/figurinha-album";
 import { useColecao } from "~/lib/use-colecao";
+import { useLuzDaLista } from "~/lib/use-inclinar";
 import { Barra } from "~/components/base";
 import { ChevronLeft, Crown, Gift, Sparkles } from "lucide-react";
 import { StickerCard, StickerDialog } from "~/components/stickers";
@@ -75,6 +76,8 @@ export default function Album({ loaderData }: Route.ComponentProps) {
     });
     return list;
   }, [stickers, rarity, posse, sort, asc, col.figurinhas]);
+  // Os cartões abertos mudam com o filtro e quando a coleção de quem está logado chega.
+  const luz = useLuzDaLista<HTMLDivElement>(`${shown.map((x) => x.id).join()}|${Object.keys(col.figurinhas).length}`);
   const chip = (on: boolean) => `shrink-0 min-h-9 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${on ? "border-transparent bg-gradient-brand shadow-glow" : "border-line bg-surface text-ink-soft hover:border-brand/40 hover:text-ink"}`;
   const sel = "h-9 rounded-md border border-line bg-paper/60 px-2 text-xs font-medium";
   const counts = RARITIES.filter((r) => album.byRarity[r] > 0)
@@ -192,7 +195,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
               {shown.length === 0 ? (
                 <p className="mt-4 rounded-2xl border border-dashed border-line py-10 text-center text-sm text-ink-soft">Nenhuma figurinha com esses filtros.</p>
               ) : (
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
+                <div ref={luz} className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
                   {shown.map((s) => (
                     <StickerCard key={s.id} sticker={s} onOpen={setOpen} />
                   ))}

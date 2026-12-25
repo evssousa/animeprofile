@@ -57,3 +57,79 @@ export function useInclinar<T extends HTMLElement>(ativo = true) {
   }, [ativo]);
   return ref;
 }
+
+/**
+ * O mesmo foil numa lista de cartões (`[data-foil]` dentro do `ref`): a luz acompanha a rolagem da página e o mouse. Um só cálculo por quadro,
+ * só nos cartões visíveis e só quando algo mexe: parado, não gasta bateria. O cartão com o mouse em cima também gira (`--giro`).
+ */
+export function useLuzDaLista<T extends HTMLElement>(quando: unknown) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const lista = ref.current;
+    if (!lista) return;
+    const visiveis = new Set<HTMLElement>();
+    const calmo = menosMovimento();
+    let mouse: { x: number; y: number } | null = null;
+    let raf = 0;
+    const pintar = () => {
+      raf = 0;
+      const alto = window.innerHeight;
+      const medidas = [...visiveis].map((el) => [el, el.getBoundingClientRect()] as const);
+      for (const [el, r] of medidas) {
+        const dentro = mouse && mouse.x >= r.left && mouse.x <= r.right && mouse.y >= r.top && mouse.y <= r.bottom;
+        const meio = (r.top + r.height / 2) / alto;
+        const px = dentro ? (mouse!.x - r.left) / r.width : 0.5 + 0.38 * Math.sin(meio * 5 + r.left / 130);
+        const py = dentro ? (mouse!.y - r.top) / r.height : Math.min(1, Math.max(0, meio));
+        // Só nas folhas do foil: pôr a variável na carta faria o navegador redesenhar tudo dentro dela a cada quadro.
+        for (const folha of el.querySelectorAll<HTMLElement>(".foil-lista")) {
+          folha.style.setProperty("--px", px.toFixed(3));
+          folha.style.setProperty("--py", py.toFixed(3));
+          folha.style.setProperty("--pf", dentro ? "1" : "0.6");
+        }
+        // A carta sob o mouse gira e ganha fundura (`data-gira`); as outras ficam planas, que é bem mais leve.
+        const carta = calmo ? null : el.querySelector<HTMLElement>(".inclina--lista");
+        if (carta && dentro) {
+          carta.dataset.gira = "";
+          carta.style.setProperty("--px", px.toFixed(3));
+          carta.style.setProperty("--py", py.toFixed(3));
+        } else if (carta && "gira" in carta.dataset) {
+          delete carta.dataset.gira;
+        }
+      }
+    };
+    const pedir = () => {
+      raf ||= requestAnimationFrame(pintar);
+    };
+    const io = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          if (e.isIntersecting) visiveis.add(e.target as HTMLElement);
+          else visiveis.delete(e.target as HTMLElement);
+        }
+        pedir();
+      },
+      { rootMargin: "80px" },
+    );
+    for (const el of lista.querySelectorAll<HTMLElement>("[data-foil]")) io.observe(el);
+    const mover = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      mouse = { x: e.clientX, y: e.clientY };
+      pedir();
+    };
+    const saiu = () => {
+      mouse = null;
+      pedir();
+    };
+    lista.addEventListener("pointermove", mover);
+    lista.addEventListener("pointerleave", saiu);
+    window.addEventListener("scroll", pedir, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      lista.removeEventListener("pointermove", mover);
+      lista.removeEventListener("pointerleave", saiu);
+      window.removeEventListener("scroll", pedir);
+    };
+  }, [quando]);
+  return ref;
+}

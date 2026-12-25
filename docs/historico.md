@@ -2,6 +2,10 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **moldura 3D nas épicas e lendárias e foil na lista do álbum** (pedido do dono): moldura de cristal (épica) e de ouro (lendária) desenhadas
+  por nós, com o personagem recortado saindo da carta, na lista do álbum, na carta ampliada, na abertura do pacote e no resumo. 51 das 52 artes têm recorte; o Asta
+  `131862387f914a35a0a8d452` fica só com a moldura (o recorte não ficou bom). Na lista, a luz do foil segue a rolagem e o mouse.
+  Primeira versão rolava a 7 a 10 quadros por segundo; com o foil em folhas que só deslizam, 51 a 61 (medido no computador, em 390, 320 e 1366 px).
 - 2026-12-24: **foil da épica separado do da lendária** (pedido do dono): épica é cristal roxo em losangos; a lendária é a mais rica (arco-íris que tinge até o branco, estrelas, pó de ouro e clarão no ponteiro).
 - 2026-12-24: **pacotes novos** (pedido do dono, migration 068): geral de 10 (Clássico, 1.800 AP, era 2.700, migration 070) ou de 5 com raridade mínima em todas as
   figurinhas: Comum+ 1.000 (era 1.400; baixado a pedido do dono, migration 069), Rara+ 3.000, Épica+ 9.000 e Lendária 30.000 AP; álbum só de 5 (2.300 AP). Preços propostos pelo Claude, ajustáveis

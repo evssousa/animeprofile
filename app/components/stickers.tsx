@@ -5,6 +5,7 @@ import { Crown, Loader2, Pin, Sparkles, Star, X } from "lucide-react";
 import { evoluirApi, fixarApi } from "~/lib/use-pacotes";
 import { useColecao } from "~/lib/use-colecao";
 import { useInclinar } from "~/lib/use-inclinar";
+import { Carta3d, FoilLista, tem3d } from "./Carta3d";
 import { MOSTRAR_ABERTAS, RARITIES, RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard, type Rarity, type StickerData } from "~/lib/stickers";
 
 const RARITY_BAR: Record<Rarity, string> = { comum: "bg-white/40", raro: "bg-[#63e6be]", epico: "bg-[#b197fc]", lendario: "bg-[#f2c14e]" };
@@ -85,15 +86,17 @@ export function AlbumTile({ album, featured = false }: { album: AlbumCard; featu
 export const moldura = (r: Rarity, oculta = false) => `sticker-frame sticker-frame--${r} ${oculta || r === "comum" ? "" : `sticker-foil--${r}`}`;
 
 /** Frente da figurinha (selo da raridade, número, estrelas, arte e nome), a mesma no álbum e na vitrine do perfil. Vai dentro de um elemento com `moldura()`. */
-export function FaceFigurinha({ raridade: r, numero, nome, thumb, estrelas = 0, fixada = false, oculta = false, repetidas = 0, fora = false, compacta = false }: {
+export function FaceFigurinha({ raridade: r, numero, nome, thumb, estrelas = 0, fixada = false, oculta = false, repetidas = 0, fora = false, compacta = false, semArte = false }: {
   raridade: Rarity; numero: number; nome: string; thumb: string | null; estrelas?: number; fixada?: boolean; oculta?: boolean; repetidas?: number; fora?: boolean;
   /** Cartão estreito: as estrelas vão deitadas acima do nome, para não cobrir a arte. */
   compacta?: boolean;
+  /** Só os selos e o nome: a arte vem da moldura 3D. */
+  semArte?: boolean;
 }) {
   const comEstrelas = !oculta && estrelas > 0;
   return (
     <>
-      <span className={`absolute top-1.5 left-1.5 z-[3] inline-flex items-center gap-0.5 rounded border bg-paper/80 px-1.5 py-0.5 text-[11px] font-bold tracking-wider uppercase backdrop-blur ${r === "lendario" ? "border-coin/60 text-coin" : r === "epico" ? "border-[#b197fc]/60 text-[#b197fc]" : r === "raro" ? "border-[#63e6be]/60 text-[#2fb68f] dark:text-[#63e6be]" : "border-line text-ink-soft"}`}>
+      <span className={`absolute top-1.5 left-1.5 z-[3] inline-flex items-center gap-0.5 rounded border bg-paper/80 px-1.5 py-0.5 text-[11px] font-bold tracking-wider uppercase ${r === "lendario" ? "border-coin/60 text-coin" : r === "epico" ? "border-[#b197fc]/60 text-[#b197fc]" : r === "raro" ? "border-[#63e6be]/60 text-[#2fb68f] dark:text-[#63e6be]" : "border-line text-ink-soft"}`}>
         {r === "lendario" ? <Crown className="size-2.5" aria-hidden /> : r === "epico" ? <Sparkles className="size-2.5" aria-hidden /> : r === "raro" ? <Star className="size-2.5" aria-hidden /> : null}
         {RARITY_LABEL[r][0]}
       </span>
@@ -105,15 +108,16 @@ export function FaceFigurinha({ raridade: r, numero, nome, thumb, estrelas = 0, 
           ))}
         </span>
       )}
-      {repetidas > 1 && <span className="absolute bottom-1.5 left-1.5 z-[4] rounded border border-line bg-paper/85 px-1.5 py-0.5 text-[11px] font-bold">x{repetidas}</span>}
       {fixada && !oculta && <span className={`absolute right-1.5 z-[5] grid size-5 place-items-center rounded-full bg-brand text-brand-ink shadow ${compacta ? "top-8" : "bottom-1.5"}`} aria-label="Fixada no perfil"><Pin className="size-3" aria-hidden /></span>}
+      {!semArte && (
       <span className="relative block w-full flex-1 overflow-hidden">
         <Img src={thumb} name={nome} className={`absolute inset-0 size-full ${oculta ? "scale-110 blur-md brightness-[.35] grayscale" : ""}`} />
         {oculta && <span className="absolute inset-0 grid place-items-center text-2xl font-bold text-white/80 drop-shadow" aria-hidden>?</span>}
         {!oculta && <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />}
       </span>
+      )}
       {fora && !oculta && <span className="absolute inset-x-1.5 bottom-9 z-[6] rounded bg-black/80 px-1 py-0.5 text-center text-[11px] leading-tight font-bold text-white uppercase">Não sai mais no sorteio</span>}
-      <span className="absolute inset-x-0 bottom-0 z-[4] p-2 text-left">
+      <span className="rotulo-nome absolute inset-x-0 bottom-0 z-[4] p-2 text-left">
         {comEstrelas && compacta && (
           <span className="mb-0.5 flex gap-px" aria-label={`${estrelas} de 5 estrelas`}>
             {Array.from({ length: 5 }, (_, i) => (
@@ -122,7 +126,7 @@ export function FaceFigurinha({ raridade: r, numero, nome, thumb, estrelas = 0, 
           </span>
         )}
         <span className="line-clamp-2 block text-xs leading-tight font-semibold text-white drop-shadow-sm">{oculta ? "—" : nome}</span>
-        {!oculta && <span className="block text-[11px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}</span>}
+        {!oculta && <span className="block text-[11px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}{repetidas > 1 && <span className="ml-1.5 rounded bg-black/60 px-1 tracking-normal text-white normal-case" aria-label={`${repetidas} cópias`}>x{repetidas}</span>}</span>}
       </span>
     </>
   );
@@ -138,16 +142,28 @@ export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen:
   const estrelas = col.detalhes[sticker.id]?.estrelas ?? 0;
   const fixada = col.favoritas.includes(sticker.id);
   const cls = `${moldura(r, hidden)} group relative flex aspect-[3/4] w-full flex-col text-left`;
+  const em3d = !hidden && tem3d(r);
   const inner = (
-    <FaceFigurinha raridade={r} numero={sticker.number} nome={name} thumb={sticker.thumbUrl} estrelas={estrelas} fixada={fixada} oculta={hidden} repetidas={tem} fora={!sticker.active} />
+    <FaceFigurinha raridade={r} numero={sticker.number} nome={name} thumb={sticker.thumbUrl} estrelas={estrelas} fixada={fixada} oculta={hidden} repetidas={tem} fora={!sticker.active} semArte={em3d} compacta={em3d} />
   );
+  if (em3d)
+    return (
+      <button type="button" data-foil="" onClick={() => onOpen(sticker)} className="relative block aspect-[3/4] w-full text-left" aria-label={`Ampliar ${name}`} title={`${name} · ${RARITY_LABEL[r]}`}>
+        <span className="inclina inclina--3d inclina--lista absolute inset-0 block">
+          <Carta3d raridade={r} src={sticker.thumbUrl} leve>
+            {inner}
+          </Carta3d>
+        </span>
+      </button>
+    );
   return hidden ? (
     <div className={`${cls} opacity-90`} title={col.logado ? "Você ainda não tem esta figurinha" : "Entre para colecionar"}>
       {inner}
     </div>
   ) : (
-    <button type="button" onClick={() => onOpen(sticker)} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-glow motion-reduce:transition-none`} aria-label={`Ampliar ${name}`} title={`${name} · ${RARITY_LABEL[r]}`}>
+    <button type="button" data-foil={r === "comum" ? undefined : ""} onClick={() => onOpen(sticker)} className={`${r === "comum" ? cls : `${cls.replace(`sticker-foil--${r}`, "")} isolate`} transition hover:-translate-y-0.5 hover:shadow-glow motion-reduce:transition-none`} aria-label={`Ampliar ${name}`} title={`${name} · ${RARITY_LABEL[r]}`}>
       {inner}
+      {r !== "comum" && <FoilLista raridade={r} />}
     </button>
   );
 }
@@ -156,6 +172,14 @@ export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen:
 function FigurinhaNaMao({ sticker }: { sticker: StickerData }) {
   const ref = useInclinar<HTMLDivElement>();
   const r = sticker.rarity;
+  if (tem3d(r))
+    return (
+      <div ref={ref} className="relative mx-auto aspect-[3/4] w-full max-w-[min(24rem,calc((100dvh-16rem)*0.75))] touch-none">
+        <div className="inclina inclina--3d absolute inset-0">
+          <Carta3d raridade={r} src={sticker.imageUrl ?? sticker.thumbUrl} />
+        </div>
+      </div>
+    );
   return (
     <div ref={ref} className="relative mx-auto aspect-[3/4] w-full max-w-[min(24rem,calc((100dvh-16rem)*0.75))] touch-none">
       <div className={`inclina ${moldura(r)} foil-vivo h-full w-full`}>

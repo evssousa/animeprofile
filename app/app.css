@@ -691,6 +691,64 @@ body { padding-bottom: 0 !important; }
 
 /* Carta que segue o ponteiro (use-inclinar.ts define --px, --py e --pf no elemento de fora). */
 .inclina { transform: perspective(900px) rotateX(calc((0.5 - var(--py, 0.5)) * var(--giro, 30) * 1deg)) rotateY(calc((var(--px, 0.5) - 0.5) * var(--giro, 30) * 1deg)) scale(calc(1 + var(--pf, 0) * 0.025)); will-change: transform; }
+/* Carta com moldura 3D (Carta3d.tsx): a janela com a arte, a moldura (public/molduras) e, na frente, o personagem recortado, que sai por cima e
+   pelos lados. Os recuos (11% 6% 3%) são os mesmos do recortar.py e dos SVGs. Dentro de `.inclina--3d` as camadas ganham profundidade. */
+.inclina--3d { transform-style: preserve-3d; }
+.carta3d { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.carta3d-janela { position: absolute; inset: 11% 6% 3%; display: block; overflow: hidden; border-radius: 7% / 5.4%; isolation: isolate; background: #111; }
+.carta3d-janela > img:first-child { position: absolute; top: -12.79%; left: -6.818%; width: 113.636%; height: 116.279%; max-width: none; object-fit: cover; }
+.carta3d--recortada .carta3d-janela > img:first-child { filter: brightness(0.72) saturate(1.15); }
+.carta3d-fundura { position: absolute; inset: 0; z-index: 4; border-radius: inherit; box-shadow: inset 0 0 26px 8px rgb(0 0 0 / 0.65), inset 0 14px 22px -6px rgb(0 0 0 / 0.7); }
+.carta3d-luz { position: absolute; inset: 11% 6% 3%; display: block; border-radius: 7% / 5.4%; }
+.carta3d--epico .carta3d-luz { box-shadow: 0 0 26px 3px rgb(150 80 255 / 0.6); }
+.carta3d--lendario .carta3d-luz { box-shadow: 0 0 34px 6px rgb(255 195 60 / 0.65); }
+.carta3d-borda { position: absolute; inset: 0; display: block; background: var(--moldura) center / 100% 100% no-repeat; }
+.carta3d-borda::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 36%, rgb(255 255 255 / 0.85) 49%, rgb(255 240 200 / 0.6) 53%, transparent 64%); background-size: 260% 260%; background-position: calc(22% + var(--px, 0.5) * 56%) calc(22% + var(--py, 0.5) * 56%); mix-blend-mode: overlay; mask: var(--moldura) center / 100% 100% no-repeat; }
+.carta3d--epico { --moldura: url("/molduras/epico.svg"); }
+.carta3d--lendario { --moldura: url("/molduras/lendario.svg"); }
+.carta3d-sombra { position: absolute; inset: 0; display: block; pointer-events: none; filter: drop-shadow(0 5px 7px rgb(0 0 0 / 0.6)); }
+/* O scale desfaz o aumento da perspectiva (1 - z/900): em repouso tudo casa. */
+.inclina--3d .carta3d-borda { transform: translateZ(12px) scale(0.9867); }
+.inclina--3d .carta3d-sombra { transform: translateZ(34px) scale(0.9622); }
+.inclina--3d .carta3d-rotulos, .carta3d-frente { transform: translateZ(40px) scale(0.9556); }
+/* Na lista a carta é plana (leve para rolar) e só ganha fundura e giro com o mouse em cima (use-inclinar.ts põe data-gira). */
+.inclina--lista { transform: none; transform-style: flat; will-change: auto; }
+.inclina--lista .carta3d { transform-style: flat; }
+.inclina--lista .carta3d-borda, .inclina--lista .carta3d-sombra, .inclina--lista .carta3d-rotulos { transform: none; }
+.inclina--lista[data-gira] { transform: perspective(900px) rotateX(calc((0.5 - var(--py, 0.5)) * 18deg)) rotateY(calc((var(--px, 0.5) - 0.5) * 18deg)) scale(1.03); }
+.inclina--lista[data-gira], .inclina--lista[data-gira] .carta3d { transform-style: preserve-3d; }
+.inclina--lista[data-gira] .carta3d-borda { transform: translateZ(5px) scale(0.9944); }
+.inclina--lista[data-gira] .carta3d-sombra { transform: translateZ(18px) scale(0.98); }
+.inclina--lista[data-gira] .carta3d-rotulos { transform: translateZ(22px) scale(0.9756); }
+.inclina--lista[data-gira] .carta3d-topo { transform: translateZ(20px) scale(0.9778); }
+.inclina--lista .carta3d-borda::after { background-position: 50% 50%; mix-blend-mode: normal; opacity: 0.45; }
+/* Um pouco maior que na arte de trás: cobre o original e salta mais. */
+.carta3d-recorte { position: absolute; inset: 0; display: block; isolation: isolate; transform: scale(1.05); transform-origin: 50% 95%; }
+.carta3d-recorte--foil { overflow: hidden; mask: var(--recorte) center / 100% 100% no-repeat; }
+.carta3d-recorte > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.carta3d-rotulos { position: absolute; inset: 13.5% 9.5% 5.5%; display: block; pointer-events: none; }
+.carta3d-rotulos::before { content: ""; position: absolute; inset: 62% 0 0; background: linear-gradient(to top, rgb(0 0 0 / 0.8), transparent); }
+.carta3d--lendario .carta3d-rotulos { bottom: 6%; }
+.carta3d--lendario .carta3d-rotulos .rotulo-nome { bottom: 3.5%; }
+/* Foil das listas (FoilLista): folhas maiores que a carta, pintadas uma vez, que só deslizam e mudam de opacidade. Nada aqui usa --px fora do
+   transform: mudar o fundo a cada quadro derrubava a rolagem para 7 quadros por segundo. */
+.foil-lista { position: absolute; inset: 0; pointer-events: none; }
+.foil-lista::before, .foil-lista::after { content: ""; position: absolute; inset: -25%; will-change: transform, opacity; transform: translate3d(calc((var(--px, 0.5) - 0.5) * 32%), calc((var(--py, 0.5) - 0.5) * 32%), 0); }
+.foil-lista::after { transform: translate3d(calc((0.5 - var(--px, 0.5)) * 32%), calc((0.5 - var(--py, 0.5)) * 32%), 0); }
+.foil-lista--raro::before { background: linear-gradient(115deg, transparent 26%, rgb(120 240 220 / 0.4) 38%, rgb(255 255 255 / 0.6) 46%, rgb(130 190 255 / 0.45) 54%, transparent 66%); mix-blend-mode: screen; opacity: calc(0.3 + var(--pf, 0.6) * 0.5); }
+.foil-lista--raro::after { display: none; }
+/* As facetas ficam paradas e a faixa de luz corre por cima: uma folha a menos para misturar. */
+.foil-lista--epico::before { transform: none; will-change: auto; background: repeating-linear-gradient(58deg, rgb(214 130 255) 0 14px, rgb(66 14 150) 14px 28px, rgb(140 60 240) 28px 42px); mix-blend-mode: hard-light; opacity: 0.24; }
+.foil-lista--lendario::before { background: repeating-linear-gradient(112deg, rgb(230 160 40) 0, rgb(230 80 100) 18px, rgb(170 80 230) 36px, rgb(60 150 230) 54px, rgb(70 215 150) 72px, rgb(225 215 80) 90px, rgb(230 160 40) 108px); mix-blend-mode: color-dodge; opacity: calc(0.2 + var(--pf, 0.6) * 0.35); }
+.foil-lista--epico::after, .foil-lista--lendario::after { display: none; }
+/* Folha de cima: passa também sobre o personagem. Só transparências, sem mistura de cores, que é o que pesa. */
+.carta3d-topo { position: absolute; inset: 11% 6% 3%; display: block; overflow: hidden; border-radius: 7% / 5.4%; pointer-events: none; }
+.foil-lista--topo::before { display: none; }
+.foil-lista--topo::after { display: block; opacity: calc(0.25 + var(--pf, 0.6) * 0.6); }
+.foil-lista--epico.foil-lista--topo::after { background: linear-gradient(115deg, transparent 30%, rgb(150 70 255 / 0.4) 41%, rgb(225 160 255 / 0.5) 47%, rgb(255 240 255 / 0.7) 50%, rgb(205 110 255 / 0.5) 53%, rgb(120 50 235 / 0.4) 60%, transparent 70%), repeating-linear-gradient(-58deg, rgb(200 110 255 / 0.16) 0 14px, transparent 14px 28px, rgb(120 50 225 / 0.16) 28px 42px); }
+.foil-lista--lendario.foil-lista--topo::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath fill='%23fff' d='M36 27q1 8 9 9q-8 1-9 9q-1-8-9-9q8-1 9-9z'/%3E%3Cpath fill='%23ffe28a' d='M88 79q1 6 7 7q-6 1-7 7q-1-6-7-7q6-1 7-7z'/%3E%3C/svg%3E") 0 0 / 74px 74px, radial-gradient(circle at 70% 60%, rgb(255 225 130) 0 1.2px, transparent 2.2px) 0 0 / 37px 33px, linear-gradient(115deg, transparent 22%, rgb(255 80 130 / 0.38) 31%, rgb(255 190 50 / 0.48) 40%, rgb(255 250 225 / 0.85) 49%, rgb(120 255 190 / 0.45) 56%, rgb(80 190 255 / 0.42) 64%, rgb(180 100 255 / 0.36) 71%, transparent 80%); }
+/* O que está atrás da carta ampliada não precisa brilhar. */
+body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
 .foil-parado::before, .foil-parado::after, .foil-vivo::before, .foil-vivo::after { animation: none !important; }
 /* Reflexo de luz sobre o papel, embaixo do ponteiro (todas as raridades). */
 .foil-reflexo { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: radial-gradient(farthest-corner circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%), rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.15) 38%, rgb(0 0 0 / 0.35) 110%); mix-blend-mode: overlay; opacity: calc(0.2 + var(--pf, 0) * 0.45); }
