@@ -12,6 +12,8 @@ export const formatDate = (iso: string | null | undefined) => (iso ? dateShort.f
 export const diaMes = (iso: string | null | undefined) => (iso ? diaMesFmt.format(new Date(iso)).replace(" de ", " ") : "");
 /** "12 de novembro de 2026" */
 export const formatDateLong = (iso: string | null | undefined) => (iso ? dateLong.format(new Date(iso)) : "");
+/** "12 de novembro", com o ano só quando não é o atual. */
+export const diaPorExtenso = (iso: string, ano = new Date().getFullYear()) => formatDateLong(iso).replace(` de ${ano}`, "");
 /** "12 de novembro de 2026 às 14:30" */
 export const formatDateTime = (iso: string | null | undefined) => (iso ? dateTime.format(new Date(iso)).replace(", ", " às ") : "");
 

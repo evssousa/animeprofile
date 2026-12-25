@@ -9,7 +9,7 @@ import { applySnapshot, mapPost, validateSnapshot, type OldSnapshot } from "~/se
 import { readingMinutes, sanitizePostHtml } from "~/server/content/sanitize.server";
 import { isCardImage } from "~/lib/images";
 import { timeAgo } from "~/lib/format";
-import { findVideo, listAnimeVideos, listPostVideos, listShelves, youtubeIds } from "~/server/tv/tv.server";
+import { conferirVideos, findVideo, listAnimeVideos, listPostVideos, listShelves, youtubeIds } from "~/server/tv/tv.server";
 import { rssFeed, sitemapArticles, sitemapIndex, sitemapNews, sitemapStatic, sitemapTaxonomy } from "~/server/seo/feeds.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
 import { getPost, getTag, latestPosts, withToc, listCategories, listPosts, mostRead, relatedPosts, trendingTags } from "~/server/content/posts.server";
@@ -287,5 +287,15 @@ describe("Otaku TV: vídeos das matérias", () => {
     for (const s of shelves) expect(new Set(s.items.map((i) => i.id)).size).toBe(s.items.length);
     const naGrade = new Set(anime.items.map((i) => i.id));
     for (const s of shelves) for (const i of s.items) expect(naGrade.has(i.id)).toBe(false);
+  });
+
+  it("vídeo que saiu do YouTube some das listas, volta se voltar ao ar e fica como estava quando não dá para saber", async () => {
+    const ids = async () => (await listPostVideos("", 1, 100)).items.map((v) => v.id);
+    expect(await conferirVideos(async (id) => id === "BBBBBBBBBBB")).toMatchObject({ fora: 1 });
+    expect(await ids()).toEqual(["AAAAAAAAAAA"]);
+    await conferirVideos(async () => null);
+    expect(await ids()).toEqual(["AAAAAAAAAAA"]);
+    await conferirVideos(async () => false);
+    expect(await ids()).toEqual(["AAAAAAAAAAA", "BBBBBBBBBBB"]);
   });
 });

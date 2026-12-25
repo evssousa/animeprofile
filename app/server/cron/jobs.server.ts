@@ -5,7 +5,7 @@ import { rodarInstagram, rodarVideos } from "~/social/rotina.server";
 import { publishWeeklyAgenda } from "../agenda/agenda.server";
 import { syncAnimes } from "../anime/anime.server";
 import { avisarEpisodios } from "../anime/listas.server";
-import { rebuildPostVideos } from "../tv/tv.server";
+import { conferirVideos, rebuildPostVideos } from "../tv/tv.server";
 import { exec } from "../db.server";
 import { limparAntigas } from "../notificacoes/notificacoes.server";
 import { limparVisitas } from "~/visitas/server/limpeza.server";
@@ -94,11 +94,11 @@ export const JOBS: Job[] = [
     },
   },
   {
-    // Vídeos do YouTube dentro das matérias (Otaku TV). A importação também refaz a tabela.
+    // Vídeos do YouTube dentro das matérias (Otaku TV) e quais deles saíram do ar. A importação também refaz a tabela.
     name: "videos-materias",
     schedule: "40 */6 * * *",
     leaseMinutes: 5,
-    run: () => rebuildPostVideos(),
+    run: async () => ({ ...(await rebuildPostVideos()), ...(await conferirVideos()) }),
   },
   {
     // Agenda de animes da semana: toda segunda às 9h (Brasília). A capa gira a cada semana. Se a matéria já existe, atualiza.

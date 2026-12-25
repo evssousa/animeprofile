@@ -4,8 +4,9 @@
 export type ThemeItem = {
   key: string;
   src: string; // .webm
-  title: string;
-  subtitle: string;
+  song: string; // nome da música ("OP1" quando o serviço não tem)
+  anime: string;
+  subtitle: string; // "Abertura 1"
   thumb: string;
   type: "OP" | "ED";
   anilistId: number | null;
@@ -35,7 +36,8 @@ export function themeItems(animes: AtAnime[]): ThemeItem[] {
       out.push({
         key: `th:${a.id}:${t.id}`,
         src: video.link,
-        title: `${a.name}: ${t.song?.title?.trim() || label}`,
+        song: t.song?.title?.trim() || label,
+        anime: a.name,
         subtitle: `${t.type === "OP" ? "Abertura" : "Encerramento"} ${label.replace(/^(OP|ED)/, "")}`.trim(),
         thumb,
         type: t.type,

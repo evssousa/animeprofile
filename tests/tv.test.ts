@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardHref, filterByTitle, interleaveShelves, shelfCopy, upNext } from "~/lib/tv";
+import { cardHref, filterByTitle, NO_TOPO, POR_PAGINA, umPorMateria, upNext } from "~/lib/tv";
 
 const k = (...keys: string[]) => keys.map((key) => ({ key }));
 
@@ -18,21 +18,14 @@ describe("Otaku TV: funções puras", () => {
     expect(upNext(k("a"), "a", 3)).toEqual([]);
   });
 
-  it("intercala uma fileira a cada N itens e põe as que sobram no fim", () => {
-    const items = Array.from({ length: 5 }, (_, i) => i + 1);
-    const blocks = interleaveShelves(items, ["A", "B", "C"], 2);
-    expect(blocks.map((b) => (b.kind === "grid" ? b.items.join("") : `[${b.shelf}]`))).toEqual(["12", "[A]", "34", "[B]", "5", "[C]"]);
+  it("mostra um vídeo por matéria e cada vídeo uma vez; trailers (sem matéria) ficam todos", () => {
+    const v = (id: string, postUrl: string | null) => ({ id, postUrl });
+    const lista = [v("a", "/1"), v("b", "/1"), v("a", "/2"), v("c", "/2"), v("d", null), v("e", null), v("d", null)];
+    expect(umPorMateria(lista).map((x) => x.id)).toEqual(["a", "c", "d", "e"]);
   });
 
-  it("sem fileiras é uma grade só; sem itens só aparecem as fileiras", () => {
-    expect(interleaveShelves([1, 2, 3], [], 2)).toEqual([{ kind: "grid", items: [1, 2, 3] }]);
-    expect(interleaveShelves([], ["A"], 12)).toEqual([{ kind: "shelf", shelf: "A" }]);
-  });
-
-  it("títulos das fileiras: os conhecidos e o genérico", () => {
-    expect(shelfCopy("games", "Games")).toMatchObject({ icon: "games", title: "Pausa pro controle" });
-    expect(shelfCopy("filmes-e-series", "Filmes e Séries").title).toBe("Pega a pipoca");
-    expect(shelfCopy("outro", "Música")).toMatchObject({ icon: "outros", title: "Veja também: Música", tagline: "Vídeos de Música nas nossas matérias" });
+  it("a grade de cada página fecha com 4 e com 2 por linha", () => {
+    expect((POR_PAGINA - NO_TOPO) % 4).toBe(0);
   });
 
   it("o link do cartão mantém aba, busca e página, e troca só o vídeo", () => {

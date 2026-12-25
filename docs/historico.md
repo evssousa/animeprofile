@@ -2,6 +2,9 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **Otaku TV refeita** (pedido do dono, protótipo aprovado): sala sempre escura com o player, "A seguir" ao lado e duas ações; a grade não repete o que está em cima; trailers com
+  gêneros e streaming; músicas em lista. Um vídeo por matéria (também na Home) e fileiras só com 3 matérias ou mais. A tarefa `videos-materias` agora confere no YouTube e tira das
+  listas os vídeos apagados ou privados (tabela `videos_fora`, migration 074; eram 8 de 275).
 - 2026-12-25: **menu Animes refeito** (pedido do dono, protótipo aprovado): capa da temporada, Top 10 em lista, filtro por gênero (`?genero=`, noindex) e 24 por página; calendário com um dia
   por vez, faixa do próximo episódio e filtro "Com streaming no Brasil"; ficha e personagem com arte nítida, contagem até o episódio e visitante vendo Favoritar e Seguir (vão ao login).
   O rótulo "Sobre o anime" do cartão nas matérias ganhou fundo próprio, porque sumia em arte clara.

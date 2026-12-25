@@ -1,5 +1,9 @@
 # Plano: Otaku TV com cara de "YouTube", como no site antigo
 
+> **Atualização de 2026-12-25:** o visual foi refeito (`app/components/otaku-tv.tsx`): cabeçalho com busca ao lado e abas em pílula, `Sala` escura com `Palco` (player, título, duas ações e "A seguir"),
+> grade depois dos 6 primeiros vídeos (`NO_TOPO`), fileiras no fim da primeira página e lista de músicas. Onde este plano descrever o visual antigo (fileiras "Pausa pro controle" no meio da grade, selos
+> nas capas, botão do YouTube), vale o que está aqui. Vídeos fora do ar: `conferirVideos` e a tabela `videos_fora`.
+
 **Status: executado em 2026-11-17** (passos 1 a 7; falta a conferência do dono). Plano de 2026-11-17, para executar **na ordem dos passos**, **depois das tarefas da virada**
 ([plano-virada-parcial.md](plano-virada-parcial.md)). Cada passo é uma entrega pequena: `npm run typecheck`, `npm test`,
 `npm run build`, commit e push. **Nenhuma migration**, nenhuma API paga, nenhum cookie.
