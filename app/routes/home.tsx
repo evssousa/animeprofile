@@ -1,5 +1,6 @@
 // Página inicial, na divisão de seções do site atual (docs/design.md). As seções que dependem de dados
 // ainda não migrados (ranking do mês, Otaku TV, quiz, blog, comentários e feed) entram quando cada área for construída.
+import { PACOTES } from "~/lib/economia/pacotes";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { AdSlot } from "~/components/ads/AdSlot";
 import { Link } from "react-router";
@@ -407,7 +408,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
           <h2 id="colecao" className="font-display text-3xl leading-tight font-bold md:text-4xl">
             Colete figurinhas <span className="text-gradient-brand">raras</span> dos seus animes favoritos
           </h2>
-          <p className="max-w-[520px] leading-relaxed text-ink-soft">Abra pacotes de 5 ou de 10, complete os álbuns, mostre as favoritas no perfil e ganhe XP a cada pacote aberto.</p>
+          <p className="max-w-[520px] leading-relaxed text-ink-soft">Abra pacotes de {PACOTES.album5.quantas} ou de {PACOTES.ap10.quantas}, complete os álbuns, mostre as favoritas no perfil e ganhe XP a cada pacote aberto.</p>
           {teaser.stickers > 0 && (
             <dl className="flex flex-wrap gap-x-8 gap-y-3">
               {numeros.map((n) => (

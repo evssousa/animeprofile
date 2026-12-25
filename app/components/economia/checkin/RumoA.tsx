@@ -1,5 +1,6 @@
 // "Rumo a": para onde o resgate leva (pacote de figurinha, próximo nível, bônus do ciclo).
 import { Link } from "react-router";
+import { PACOTES } from "~/lib/economia/pacotes";
 import { useSistemas } from "~/components/layout/UserMenu";
 import type { EstadoCheckin, PremioNivel } from "~/server/economia/checkin.server";
 import { BarraMeta } from "./BarraMeta";
@@ -38,7 +39,7 @@ export function RumoA({ estado }: { estado: EstadoCheckin }) {
               {pacote.gratis ? (
                 <>
                   <p className="font-semibold">Seu primeiro pacote é grátis</p>
-                  <p className="text-xs text-ink-soft">10 figurinhas para começar o álbum</p>
+                  <p className="text-xs text-ink-soft">{PACOTES.gratis.quantas} figurinhas para começar o álbum</p>
                 </>
               ) : apCoins >= pacote.alvo ? (
                 <>

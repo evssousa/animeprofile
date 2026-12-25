@@ -1,5 +1,5 @@
 // Loja de pacotes em /figurinhas (só no navegador de quem está logado) e a barra de pacotes na página do álbum.
-// Geral: 10 figurinhas (Clássico) ou 5 com raridade mínima. Álbum: só o de 5 (app/lib/economia/pacotes.ts).
+// Geral: 9 figurinhas (Clássico) ou 6 com raridade mínima. Álbum: só o de 6 (app/lib/economia/pacotes.ts).
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
@@ -118,7 +118,7 @@ function EscolherAlbum({ albums, ativo, destaqueId, onEscolher, onFechar }: { al
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          <p className="mt-1 text-sm text-ink-soft">Todos os álbuns, com pacotes por raridade, ou 5 figurinhas de um anime só.</p>
+          <p className="mt-1 text-sm text-ink-soft">Todos os álbuns, com pacotes por raridade, ou {PACOTES.album5.quantas} figurinhas de um anime só.</p>
           <label className="relative mt-3 block">
             <span className="sr-only">Buscar álbum</span>
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
@@ -127,7 +127,7 @@ function EscolherAlbum({ albums, ativo, destaqueId, onEscolher, onFechar }: { al
         </div>
         <Estante rotulo="Pacotes por álbum" escolhido={ativo ?? "todos"} className="mt-2">
           {!q.trim() && (
-            <ItemEstante ativo={ativo === null} largura={LARGURA_ALBUM} nome="Todos os álbuns" detalhe="10 ou 5 figurinhas" onClick={() => onEscolher(null)}>
+            <ItemEstante ativo={ativo === null} largura={LARGURA_ALBUM} nome="Todos os álbuns" detalhe={`${PACOTES.ap10.quantas} ou ${PACOTES.album5.quantas} figurinhas`} onClick={() => onEscolher(null)}>
               <MiniPacote tipo="ap10" largura={LARGURA_ALBUM} />
             </ItemEstante>
           )}
@@ -157,7 +157,7 @@ function EscolherAlbum({ albums, ativo, destaqueId, onEscolher, onFechar }: { al
   );
 }
 
-/** Cartão de sorteio. Geral: prateleira com os tipos de pacote. Álbum (pelo "Por anime"): o pacote dele, só de 5. Embaixo, as chances do escolhido. */
+/** Cartão de sorteio. Geral: prateleira com os tipos de pacote. Álbum (pelo "Por anime"): o pacote dele, só de 6. Embaixo, as chances do escolhido. */
 export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumId: albumControlado, onAlbum }: { chances?: ChancesPagina; albums?: AlbumCard[]; albumId?: string | null; onAlbum?: (id: string | null) => void }) {
   const [albumLocal, setAlbumLocal] = useState<string | null>(null);
   // A página pode controlar o álbum do sorteio (o "Sortear deste álbum" do destaque da semana); sem isso, o cartão cuida sozinho.
@@ -206,7 +206,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
         <h2 id="loja-pacotes" className="mt-4 text-center font-display text-lg font-bold">
           Sortear figurinhas
         </h2>
-        <p className="text-center text-xs text-ink-soft">{fase === "erro" ? "Não deu para carregar os pacotes agora. Recarregue a página." : "Entre na sua conta para sortear. O primeiro pacote de 10 figurinhas é por nossa conta."}</p>
+        <p className="text-center text-xs text-ink-soft">{fase === "erro" ? "Não deu para carregar os pacotes agora. Recarregue a página." : `Entre na sua conta para sortear. O primeiro pacote de ${PACOTES.gratis.quantas} figurinhas é por nossa conta.`}</p>
         {fase !== "erro" && (
           <Link to="/login" className={`${BOTAO_MARCA} mt-4 w-full`}>
             <Sparkles className="size-4" aria-hidden /> Entrar e sortear grátis
@@ -296,7 +296,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
 
 const RARITY_TEXTO: Record<Rarity, string> = { comum: "text-ink-soft", raro: "text-[#0b7a58] dark:text-[#63e6be]", epico: "text-[#6d4fd6] dark:text-[#b197fc]", lendario: "text-coin" };
 
-/** Na página do álbum: o pacote dele, de 5, com o desconto do destaque riscado. */
+/** Na página do álbum: o pacote dele, de 6, com o desconto do destaque riscado. */
 export function BarraAlbum({ album }: { album: AlbumDaLoja }) {
   const { oferta, fase, carregar, setOferta } = usePacotes(album.id);
   const a = useAbrir(carregar, setOferta);

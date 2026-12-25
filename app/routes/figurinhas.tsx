@@ -1,4 +1,5 @@
 // Catálogo de figurinhas (/figurinhas): álbuns e raridades. Só ver; abrir pacotes chega com as contas.
+import { PACOTES } from "~/lib/economia/pacotes";
 import { BrilhoTopo } from "~/components/BrilhoTopo";
 import { BotoesConta } from "~/components/conta/BotoesConta";
 import { useSistemas } from "~/components/layout/UserMenu";
@@ -251,7 +252,7 @@ function PainelColecao({ albums, semana, dia, onSortearAlbum }: { albums: AlbumC
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-line p-4">
           <Gift className="size-6 shrink-0 text-brand dark:text-glow" aria-hidden />
           <p className="min-w-0 flex-1 text-sm text-ink-soft">
-            <b className="text-ink">Comece a sua coleção:</b> o primeiro pacote de 10 figurinhas é por nossa conta.
+            <b className="text-ink">Comece a sua coleção:</b> o primeiro pacote de {PACOTES.gratis.quantas} figurinhas é por nossa conta.
           </p>
           <BotoesConta className={BOTAO_MARCA} criar="Criar conta e sortear grátis" entrar="Entrar e sortear grátis" />
         </div>
@@ -351,11 +352,11 @@ function RankingPoder({ linhas }: { linhas: LinhaRanking[] }) {
 function ProximoPasso({ albums }: { albums: AlbumCard[] }) {
   const col = useColecao();
   let titulo = "Comece a sua coleção";
-  let texto = "Entre na sua conta: o primeiro pacote de 10 figurinhas é por nossa conta.";
+  let texto = `Entre na sua conta: o primeiro pacote de ${PACOTES.gratis.quantas} figurinhas é por nossa conta.`;
   let to = "/login";
   let rotulo = "Entrar e sortear grátis";
   const cadastro = useSistemas()("cadastro").visivel;
-  if (!col.logado && cadastro) [texto, to, rotulo] = ["Crie sua conta: o primeiro pacote de 10 figurinhas é por nossa conta.", "/cadastro?redirect=%2Ffigurinhas", "Criar conta e sortear grátis"];
+  if (!col.logado && cadastro) [texto, to, rotulo] = [`Crie sua conta: o primeiro pacote de ${PACOTES.gratis.quantas} figurinhas é por nossa conta.`, "/cadastro?redirect=%2Ffigurinhas", "Criar conta e sortear grátis"];
   if (col.logado) {
     const quase = albums
       .map((a) => ({ a, falta: a.total - (col.albuns[a.id] ?? 0) }))

@@ -2,6 +2,7 @@
 // Preço de cada um em economy_config (`pacote.<tipo>`). Só os gerais têm tipos por raridade; o de álbum é um só.
 import type { Raridade } from "./sorteio";
 
+// As chaves (ap10, geral5_*, album5) são nomes antigos gravados no banco: a quantidade que vale é a de `quantas`.
 export const TIPOS_GERAIS = ["ap10", "geral5_comum", "geral5_raro", "geral5_epico", "geral5_lendario"] as const;
 export type TipoGeral = (typeof TIPOS_GERAIS)[number];
 export const TIPOS_PACOTE = [...TIPOS_GERAIS, "album5", "gratis"] as const;
@@ -9,13 +10,13 @@ export type TipoPacote = (typeof TIPOS_PACOTE)[number];
 
 type Info = { nome: string; quantas: number; /** Todas as figurinhas são desta raridade ou melhores. */ minima: Raridade; /** Pode sair dourado (tudo lendário). */ dourado: boolean; resumo: string };
 export const PACOTES: Record<TipoPacote, Info> = {
-  gratis: { nome: "Presente", quantas: 10, minima: "comum", dourado: false, resumo: "Seu primeiro pacote é por nossa conta" },
-  ap10: { nome: "Clássico", quantas: 10, minima: "comum", dourado: true, resumo: "De todos os álbuns" },
-  geral5_comum: { nome: "Comum+", quantas: 5, minima: "comum", dourado: true, resumo: "Todas comuns ou melhores" },
-  geral5_raro: { nome: "Rara+", quantas: 5, minima: "raro", dourado: false, resumo: "Todas raras ou melhores" },
-  geral5_epico: { nome: "Épica+", quantas: 5, minima: "epico", dourado: false, resumo: "Todas épicas ou lendárias" },
-  geral5_lendario: { nome: "Lendária", quantas: 5, minima: "lendario", dourado: false, resumo: "Todas lendárias" },
-  album5: { nome: "Álbum", quantas: 5, minima: "comum", dourado: true, resumo: "Só deste álbum" },
+  gratis: { nome: "Presente", quantas: 9, minima: "comum", dourado: false, resumo: "Seu primeiro pacote é por nossa conta" },
+  ap10: { nome: "Clássico", quantas: 9, minima: "comum", dourado: true, resumo: "De todos os álbuns" },
+  geral5_comum: { nome: "Comum+", quantas: 6, minima: "comum", dourado: true, resumo: "Todas comuns ou melhores" },
+  geral5_raro: { nome: "Rara+", quantas: 6, minima: "raro", dourado: false, resumo: "Todas raras ou melhores" },
+  geral5_epico: { nome: "Épica+", quantas: 6, minima: "epico", dourado: false, resumo: "Todas épicas ou lendárias" },
+  geral5_lendario: { nome: "Lendária", quantas: 6, minima: "lendario", dourado: false, resumo: "Todas lendárias" },
+  album5: { nome: "Álbum", quantas: 6, minima: "comum", dourado: true, resumo: "Só deste álbum" },
 };
 
 const ORDEM: Raridade[] = ["comum", "raro", "epico", "lendario"];

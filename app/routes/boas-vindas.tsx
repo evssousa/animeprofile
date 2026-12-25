@@ -2,6 +2,7 @@
 import { Link, redirect, useSearchParams } from "react-router";
 import { CalendarCheck, ChevronRight, Sofa, Sparkles } from "lucide-react";
 import type { Route } from "./+types/boas-vindas";
+import { PACOTES } from "~/lib/economia/pacotes";
 import { AuthMoldura } from "~/components/AuthMoldura";
 import { BOTAO_SECUNDARIO } from "~/components/base";
 import { Notice } from "~/components/form";
@@ -18,7 +19,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 const ATALHOS = [
-  { sid: "figurinhas", para: "/figurinhas#sortear", icone: Sparkles, titulo: "Abra seu pacote grátis", texto: "10 figurinhas por nossa conta." },
+  { sid: "figurinhas", para: "/figurinhas#sortear", icone: Sparkles, titulo: "Abra seu pacote grátis", texto: `${PACOTES.gratis.quantas} figurinhas por nossa conta.` },
   { sid: "checkin", para: "/check-in", icone: CalendarCheck, titulo: "Faça seu primeiro check-in", texto: "AP Coins todo dia, com prêmio que cresce." },
   { sid: "quarto", para: "/quarto/avatar", icone: Sofa, titulo: "Monte seu boneco e seu quarto", texto: "Decore seu canto e visite os quartos da galera." },
 ] as const;

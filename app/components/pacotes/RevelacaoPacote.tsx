@@ -43,16 +43,19 @@ function Novo({ grande = false }: { grande?: boolean }) {
   );
 }
 
-/** A figurinha de cima da pilha: gira com o mouse ou o dedo. Arrastar só mexe nela; o toque é que chama a próxima. */
-function Topo({ rotulo, classe, brilho, estilo, onToque, children }: { rotulo: string; classe: string; /** Sombra colorida: vai na parte que gira, senão sobra um vão escuro atrás. */ brilho: string; estilo: CSSProperties; onToque: () => void; children: ReactNode }) {
-  const ref = useInclinar<HTMLButtonElement>();
+/** Uma figurinha da pilha. É o mesmo elemento do fundo até sair: trocar o elemento quando ela vira a de cima mataria a animação de vir para a frente.
+    A de cima (p = 0) gira com o mouse ou o dedo; arrastar só mexe nela, o toque é que chama a próxima. */
+function CartaDaPilha({ rotulo, p, chega, brilho, estilo, onToque, children }: { rotulo: string; p: number; /** Veio de trás (a primeira já nasce em cima). */ chega: boolean; /** Sombra colorida: vai na parte que gira, senão sobra um vão escuro atrás. */ brilho: string; estilo: CSSProperties; onToque: () => void; children: ReactNode }) {
+  const ref = useInclinar<HTMLButtonElement>(p === 0);
   const inicio = useRef({ x: 0, y: 0, arrastou: false });
   return (
     <button
       ref={ref}
       type="button"
       aria-label={rotulo}
-      className={classe}
+      aria-hidden={p !== 0}
+      tabIndex={p === 0 ? 0 : -1}
+      className={`pilha-carta ${p === 0 ? `cursor-pointer touch-none ${chega ? "pilha-chega" : ""}` : "pointer-events-none"}`}
       style={estilo}
       onPointerDown={(e) => {
         inicio.current = { x: e.clientX, y: e.clientY, arrastou: false };
@@ -66,7 +69,7 @@ function Topo({ rotulo, classe, brilho, estilo, onToque, children }: { rotulo: s
         if (!arrastou) onToque();
       }}
     >
-      <span className={`inclina absolute inset-0 block rounded-[14px] ${brilho}`}>{children}</span>
+      <span className={`inclina absolute inset-0 block rounded-[14px] transition-shadow duration-500 ${brilho}`}>{children}</span>
     </button>
   );
 }
@@ -76,17 +79,21 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
   // fechado: o pacotinho inteiro · saindo: rasgou, ele desce e as figurinhas sobem · aberto: só as figurinhas.
   const [fase, setFase] = useState<"fechado" | "saindo" | "aberto">("fechado");
   const [indice, setIndice] = useState(0);
-  const [descarte, setDescarte] = useState<"left" | "right" | null>(null);
-  const fim = indice >= lista.length;
+  const [fim, setFim] = useState(false);
+  const ultimoToque = useRef(0);
 
   function proxima() {
-    if (descarte || fim || fase !== "aberto") return;
-    setDescarte(indice >= lista.length - 1 || Math.random() > 0.5 ? "right" : "left");
-    window.setTimeout(() => {
-      setIndice((i) => i + 1);
-      setDescarte(null);
-    }, 420);
+    // O intervalo evita que um toque duplo sem querer pule uma figurinha.
+    if (fim || fase !== "aberto" || indice >= lista.length || performance.now() - ultimoToque.current < 280) return;
+    ultimoToque.current = performance.now();
+    setIndice(indice + 1);
   }
+  // Depois da última, o resumo espera ela sair da tela.
+  useEffect(() => {
+    if (indice < lista.length) return;
+    const t = window.setTimeout(() => setFim(true), 420);
+    return () => window.clearTimeout(t);
+  }, [indice, lista.length]);
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (e.key === "Escape") onFechar();
@@ -130,12 +137,11 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
   }, [lista]);
 
   if (typeof document === "undefined") return null;
-  const restantes = lista.slice(indice);
-  const topo = restantes[0];
+  const topo = lista[Math.min(indice, lista.length - 1)];
   const fechado = fase === "fechado" && !fim;
   // Com o pacote fechado o fundo não entrega o que vem dentro.
   const humor: Rarity = fechado ? "comum" : ((topo?.rarity as Rarity) ?? "comum");
-  const raios = humor === "lendario" && !descarte && !fim;
+  const raios = humor === "lendario" && !fim;
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Resultado do pacote">
@@ -154,7 +160,7 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
         </div>
         <div className="flex items-center gap-2">
           {!fim && (lista.length > 1 || fechado) && (
-            <button type="button" onClick={() => setIndice(lista.length)} className="min-h-9 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/80 backdrop-blur hover:border-white/50 hover:text-white">
+            <button type="button" onClick={() => setFim(true)} className="min-h-9 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/80 backdrop-blur hover:border-white/50 hover:text-white">
               Pular tudo
             </button>
           )}
@@ -172,29 +178,23 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
 
       {!fim && !fechado && (
         <div className={`relative z-10 aspect-[3/4] w-[min(78vw,340px,calc((100dvh-13rem)*0.75))] ${fase === "saindo" ? "sai-do-pacote" : ""}`}>
-          {restantes.slice(0, 5).map((f, i) => {
-            const topoDaPilha = i === 0;
-            const saindo = topoDaPilha && descarte !== null;
-            const dir = i === 0 ? 0 : i % 2 === 1 ? 1 : -1;
-            const transform = saindo ? `translateX(${descarte === "right" ? 140 : -140}%) rotate(${descarte === "right" ? 25 : -25}deg)` : `translate(${dir * (6 + i * 4)}px, ${i * 6}px) rotate(${dir * Math.min(2 + i * 1.2, 6)}deg) scale(${1 - i * 0.03})`;
-            const base = "absolute inset-0 rounded-[14px] transition-all duration-[420ms] ease-out motion-reduce:transition-none";
-            const estilo = { transform, opacity: saindo ? 0 : 1, zIndex: 50 - i };
-            if (!topoDaPilha)
-              return (
-                <div key={`${f.id}-${indice + i}`} aria-hidden className={`${base} pointer-events-none`} style={estilo}>
-                  <Arte f={f} foil="parado" />
-                </div>
-              );
+          {lista.map((f, k) => {
+            const p = k - indice; // 0 é a de cima; negativo já saiu
+            if (p < -2 || p > 5) return null;
+            const r = f.rarity as Rarity;
+            const lado = k % 2 ? 1 : -1; // cada uma fica no próprio lado da pilha até vir para o meio
+            const transform = p < 0 ? `translateX(${lado * 140}%) rotate(${lado * 25}deg)` : p === 0 ? "none" : `translate(${lado * (16 + p * 6)}px, ${p * 10}px) rotate(${lado * Math.min(2 + p * 1.2, 6)}deg) scale(${1 - p * 0.055})`;
             return (
-              <Topo key={`${f.id}-${indice + i}`} rotulo={`Próxima figurinha (${f.name ?? "figurinha"})`} classe={`${base} cursor-pointer touch-none`} brilho={BRILHO[f.rarity as Rarity]} estilo={estilo} onToque={proxima}>
-                <Arte f={f} foil="vivo" />
-                {f.rarity === "lendario" && (
+              <CartaDaPilha key={k} rotulo={`Próxima figurinha (${f.name ?? "figurinha"})`} p={p} chega={k > 0} brilho={p <= 0 ? BRILHO[r] : ""} estilo={{ transform, opacity: p < 0 || p > 4 ? 0 : 1, zIndex: 50 - p }} onToque={proxima}>
+                <Arte f={f} foil={p === 0 ? "vivo" : "parado"} />
+                <span aria-hidden className="pilha-sombra" style={{ opacity: Math.max(0, Math.min(p * 0.18, 0.7)) }} />
+                {p <= 0 && r === "lendario" && (
                   <span className="absolute -top-7 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-yellow-400 px-3 py-1 text-[11px] font-extrabold tracking-widest text-yellow-950 uppercase shadow-lg">
                     <Sparkles className="size-3" aria-hidden /> Lendária!
                   </span>
                 )}
-                {f.novo && <Novo grande />}
-              </Topo>
+                {p <= 0 && f.novo && <Novo grande />}
+              </CartaDaPilha>
             );
           })}
         </div>
@@ -209,7 +209,7 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
       )}
 
       {fim && (
-        <div className="relative z-10 mx-3 flex max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl flex-col rounded-2xl border-2 border-brand/40 bg-surface/95 p-4 text-ink backdrop-blur sm:p-6">
+        <div className="relative z-10 mx-3 flex max-h-[calc(100dvh-8rem)] w-[calc(100%-1.5rem)] max-w-md flex-col rounded-2xl border-2 border-brand/40 bg-surface/95 p-4 text-ink backdrop-blur sm:p-6">
           <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 sm:mb-4">
             <h2 className="inline-flex items-center gap-2 font-display text-lg font-bold sm:text-xl">
               {r.dourado ? <Crown className="size-5 text-coin" aria-hidden /> : <Sparkles className="size-5 text-coin" aria-hidden />} {r.dourado ? "Pacote dourado!" : "Resumo do pacote"}
@@ -218,7 +218,7 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
               <Zap className="size-4" aria-hidden /> +{nf.format(r.xp)} XP
             </span>
           </div>
-          <ul className="-mx-1 grid min-h-0 grid-cols-3 gap-2 overflow-y-auto px-1 pb-1 sm:grid-cols-4 sm:gap-3 md:grid-cols-5">
+          <ul className="-mx-1 grid min-h-0 grid-cols-3 gap-2 overflow-y-auto px-1 pb-1">
             {resumo.map((it, k) => (
               <li key={`${it.f.id}-${k}`} className="relative aspect-[3/4]" title={`${it.f.name ?? "Figurinha"} · ${RARITY_LABEL[it.f.rarity as Rarity]}`}>
                 <Arte f={it.f} />

@@ -43,10 +43,10 @@ describe("pacotes", () => {
   it("debita o preço exato, grava a figurinha, o XP, o histórico e a oferta reflete o saldo", async () => {
     const u = await conta();
     const r = await abrirPacote(u, { tipo: "geral5_comum", pedido: pedido() }, first);
-    expect(r.resultado.figurinhas).toHaveLength(5);
+    expect(r.resultado.figurinhas).toHaveLength(6);
     expect(r.resultado.figurinhas[0]).toMatchObject({ id: "a1", novo: true, numero: 1, anime: expect.any(String) });
     expect((await w(u)).ap_coins).toBe(10_000 - 1_000);
-    expect((await w(u)).xp).toBe(50);
+    expect((await w(u)).xp).toBe(60);
     expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM sticker_pulls WHERE user_id = ?", [u]))[0].n)).toBe(1);
     expect((await ofertaPacotes(u)).saldo.ap).toBe(9_000);
   });
@@ -76,8 +76,8 @@ describe("pacotes", () => {
     const r = await abrirPacote(u, { tipo: "ap10", pedido: pedido() }, (max) => max - 1); // raridade alta pedida, mas só há comuns ativos no fallback
     expect(r.resultado.figurinhas.every((f) => f.id !== "a4")).toBe(true);
     const total = Number((await query<{ n: number }>("SELECT SUM(count) n FROM user_stickers WHERE user_id = ?", [u]))[0].n);
-    expect(total).toBe(10);
-    expect(r.resultado.novas + r.resultado.fragmentos).toBe(10);
+    expect(total).toBe(9);
+    expect(r.resultado.novas + r.resultado.fragmentos).toBe(9);
     const frag = Number((await query<{ n: number }>("SELECT SUM(fragments) n FROM user_stickers WHERE user_id = ?", [u]))[0].n);
     expect(frag).toBe(r.resultado.fragmentos);
   });
@@ -85,7 +85,7 @@ describe("pacotes", () => {
   it("pacote de álbum só traz figurinhas daquele álbum", async () => {
     const u = await conta();
     const r = await abrirPacote(u, { tipo: "album5", albumId: ALB2, pedido: pedido() }, first);
-    expect(r.resultado.figurinhas).toHaveLength(5);
+    expect(r.resultado.figurinhas).toHaveLength(6);
     expect(r.resultado.figurinhas.every((f) => f.id.startsWith("b"))).toBe(true);
     expect(r.resultado.custo.ap).toBe(2300);
     await expect(abrirPacote(u, { tipo: "album5", pedido: pedido() }, first)).rejects.toThrow("Escolha um álbum");
@@ -108,7 +108,7 @@ describe("pacotes", () => {
     const novo = await conta(0);
     expect((await ofertaPacotes(novo)).gratis).toBe(true);
     const r = await abrirPacote(novo, { tipo: "gratis", pedido: pedido() }, first);
-    expect(r.resultado.figurinhas).toHaveLength(10);
+    expect(r.resultado.figurinhas).toHaveLength(9);
     expect((await w(novo)).ap_coins).toBe(0);
     await expect(abrirPacote(novo, { tipo: "gratis", pedido: pedido() }, first)).resolves.toMatchObject({ repetido: true });
     const velho = await conta();
@@ -129,7 +129,7 @@ describe("pacotes", () => {
     expect((await w(u)).ap_coins).toBe(antes);
   });
 
-  it("pacotes por raridade: as 5 respeitam a mínima, e sem figurinha que sirva não cobra", async () => {
+  it("pacotes por raridade: as 6 respeitam a mínima, e sem figurinha que sirva não cobra", async () => {
     const u = await conta(100_000);
     await expect(abrirPacote(u, { tipo: "geral5_lendario", pedido: pedido() }, first)).rejects.toThrow("Não há figurinhas");
     expect((await w(u)).ap_coins).toBe(100_000);
@@ -143,7 +143,7 @@ describe("pacotes", () => {
         for (const rng of [first, varia, (max: number) => max - 1]) {
           if ((await w(u)).ap_coins < preco) await exec("UPDATE wallets SET ap_coins = 100000 WHERE user_id = ?", [u]);
           const r = await abrirPacote(u, { tipo, pedido: pedido(), precoVisto: { ap: preco } }, rng);
-          expect(r.resultado.figurinhas).toHaveLength(5);
+          expect(r.resultado.figurinhas).toHaveLength(6);
           expect(r.resultado.figurinhas.every((f) => (aceitas as readonly string[]).includes(f.rarity))).toBe(true);
           expect(r.resultado.dourado).toBe(false);
           expect(r.resultado.custo.ap).toBe(preco);

@@ -93,7 +93,7 @@ const RARIDADES: Partial<Record<TipoPacote, TemaPacote & { /** Estrelinhas em ci
   geral5_comum: { cores: ["#a9b9ca", "#566a80", "#1d2935"], tinta: "#f1f6fb", simbolo: moeda, recorte: "circulo", frase: "Comuns ou melhores", estrelas: 1 },
   geral5_raro: { cores: ["#2fd3c4", "#0c6f86", "#062a45"], tinta: "#b9fff0", simbolo: gema, recorte: "hexagono", frase: "Só raras ou melhores", estrelas: 2 },
   geral5_epico: { cores: ["#c07bff", "#6b2ad3", "#210a56"], tinta: "#f6cfff", simbolo: cometa, recorte: "losango", frase: "Só épicas ou lendárias", estrelas: 3 },
-  geral5_lendario: { cores: ["#6e4a0c", "#231705", "#050301"], tinta: "#ffd45e", simbolo: coroa, recorte: "circulo", frase: "5 lendárias garantidas", estrelas: 4 },
+  geral5_lendario: { cores: ["#6e4a0c", "#231705", "#050301"], tinta: "#ffd45e", simbolo: coroa, recorte: "circulo", frase: "Todas lendárias", estrelas: 4 },
 };
 export const temaDaRaridade = (tipo?: TipoPacote) => (tipo ? RARIDADES[tipo] : undefined);
 

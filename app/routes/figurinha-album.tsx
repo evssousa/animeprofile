@@ -1,4 +1,5 @@
 // Um álbum de figurinhas (/figurinhas/:slug). Filtros por raridade e ordem no navegador.
+import { PACOTES } from "~/lib/economia/pacotes";
 import { BotoesConta } from "~/components/conta/BotoesConta";
 import { AdSlot } from "~/components/ads/AdSlot";
 import { useMemo, useState } from "react";
@@ -135,7 +136,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
               <Gift className="size-6 shrink-0 text-brand dark:text-glow" aria-hidden />
               <div className="min-w-0 flex-1 max-sm:basis-[70%]">
                 <p className="font-display font-bold">Comece a sua coleção</p>
-                <p className="text-xs text-ink-soft">Com uma conta, o primeiro pacote de 10 figurinhas é por nossa conta. As que você ainda não tem aparecem em silhueta.</p>
+                <p className="text-xs text-ink-soft">Com uma conta, o primeiro pacote de {PACOTES.gratis.quantas} figurinhas é por nossa conta. As que você ainda não tem aparecem em silhueta.</p>
               </div>
               <BotoesConta
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-gradient-brand px-4 py-2 text-xs font-bold shadow-glow"

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
 import { AtSign, CalendarCheck, Check, Clock, EyeOff, Loader2, Mail, MailCheck, Sofa, Sparkles, UserPlus } from "lucide-react";
 import type { Route } from "./+types/cadastro";
+import { PACOTES } from "~/lib/economia/pacotes";
 import { AuthMoldura } from "~/components/AuthMoldura";
 import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO } from "~/components/base";
 import { ForcaSenha } from "~/components/conta/ForcaSenha";
@@ -183,7 +184,7 @@ function Formulario({ loaderData, actionData, busy, redirecionar, codigo }: Pick
   const erroUsername = atual?.ok === false ? atual.motivo : atual?.ok ? undefined : erros.username;
   const corrigido = sugerirDominio(email);
   const pilulas = [
-    { sid: "figurinhas" as const, icone: Sparkles, texto: "10 figurinhas grátis" },
+    { sid: "figurinhas" as const, icone: Sparkles, texto: `${PACOTES.gratis.quantas} figurinhas grátis` },
     { sid: "checkin" as const, icone: CalendarCheck, texto: "AP Coins todo dia" },
     { sid: "quarto" as const, icone: Sofa, texto: "Seu quarto em 3D" },
   ].filter((p) => sistema(p.sid).visivel);
