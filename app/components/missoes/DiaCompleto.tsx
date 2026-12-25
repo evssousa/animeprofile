@@ -35,7 +35,7 @@ export function DiaCompleto({ dados, comSessao, ocupado, onBonus, regDia }: { da
     <Cena aberta={bonus.resgatado} aria-label="Dia completo" className="p-5 sm:px-8 sm:py-7">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <h1 className="max-w-[17ch] font-display text-[1.4rem] leading-[1.1] font-extrabold text-balance min-[360px]:text-[1.65rem] sm:text-4xl">{titulo}</h1>
+          <h2 className="max-w-[17ch] font-display text-[1.4rem] leading-[1.1] font-extrabold text-balance min-[360px]:text-[1.65rem] sm:text-3xl">{titulo}</h2>
           <p className="mt-2 max-w-[46ch] text-[0.95rem] leading-snug text-[#ffdcd2] text-pretty">{texto}</p>
         </div>
         <Bau key={String(bonus.resgatado)} aberto={bonus.resgatado} className="-my-1 w-24 shrink-0 min-[360px]:w-31 sm:mr-4 sm:w-52" />

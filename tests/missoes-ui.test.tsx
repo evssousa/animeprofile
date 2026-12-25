@@ -44,6 +44,9 @@ describe("textos", () => {
 describe("MissoesTela (HTML do servidor)", () => {
   it("com sessão: trilha do dia, abas, lista de hoje e o teto nas regras", async () => {
     const html = await render(<MissoesTela estado={estado()} previa={null} />);
+    expect(html).toContain("Aceite o desafio.");
+    expect(html).toContain("As de hoje mudam ao meio-dia");
+    expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain("Complete as 2 de hoje e abra o baú");
     expect(html).toContain("Faltam 2 para ganhar mais 35 AP e 20 XP.");
     expect(html).toContain("0 de 2 missões de hoje feitas");

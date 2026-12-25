@@ -28,7 +28,7 @@ export function HeroHoje({ estado, previa, agora, fetcher, pedido, resultado, er
             <Flame className="size-5 fill-[#ff9d3c] text-[#ff9d3c]" aria-hidden /> {dias(estado.sequencia)} {plural(estado.sequencia, "seguido", "seguidos")}
           </span>
         ) : (
-          <span>Check-in diário</span>
+          <span>Baú de hoje</span>
         )}
         <span className="text-right tabular-nums">{!estado || estado.inicio === "nova" ? "30 dias de prêmios" : `Dia ${estado.diaCiclo} de 30${ciclo > 1 ? ` · ciclo ${ciclo}` : ""}`}</span>
       </div>

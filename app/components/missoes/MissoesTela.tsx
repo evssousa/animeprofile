@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { Check, ChevronDown, Clock, Loader2 } from "lucide-react";
-import { Vazio } from "~/components/base";
+import { Eyebrow, Vazio } from "~/components/base";
+import { BrilhoTopo } from "~/components/BrilhoTopo";
 import { recarregarViewer } from "~/components/layout/UserMenu";
 import { BOTAO_OURO } from "~/components/recompensas/Bau";
 import { ProximoPacote, type MetaPacote } from "~/components/recompensas/ProximoPacote";
@@ -74,9 +75,20 @@ export function MissoesTela({ estado, previa, pacote = null }: { estado: EstadoM
   const prontas = estado?.prontas ?? 0;
   const erroGeral = !ocupado && resp?.erro && !alvo.current?.code ? resp.erro : null;
   const prazo = aba === "diarias" ? regDia && `Novas em ${regDia}` : aba === "semanais" ? regSemana && `Novas em ${regSemana}` : "Uma vez por conta";
+  const horaTxt = dados.viradaHora === 12 ? "ao meio-dia" : `às ${dados.viradaHora} h`;
 
   return (
-    <div className={`${PAGINA} flex flex-col gap-4 lg:gap-5`}>
+    <div className={`${PAGINA} relative flex flex-col gap-4 lg:gap-5`}>
+      <BrilhoTopo />
+      <header className="relative mb-2">
+        <Eyebrow>Central de missões</Eyebrow>
+        <h1 className="mt-1 font-display text-3xl font-bold text-balance md:text-4xl">
+          Aceite o desafio. <span className="text-gradient-brand">Conquiste o loot.</span>
+        </h1>
+        <p className="mt-2 max-w-2xl text-ink-soft">
+          Complete tarefas do site e ganhe AP Coins e XP para abrir pacotes de figurinhas. As de hoje mudam {horaTxt} e as da semana, na segunda {horaTxt} (horário de Brasília).
+        </p>
+      </header>
       <DiaCompleto dados={dados} comSessao={Boolean(estado)} ocupado={ocupadoEm === "bonus"} onBonus={() => enviar("bonus")} regDia={regDia} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_330px] lg:items-start lg:gap-5">
         <div className="flex min-w-0 flex-col gap-2.5">

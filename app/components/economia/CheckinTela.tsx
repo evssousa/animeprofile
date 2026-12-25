@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
 import { AtalhoMissoes } from "~/components/missoes/AtalhoMissoes";
+import { Eyebrow } from "~/components/base";
+import { BrilhoTopo } from "~/components/BrilhoTopo";
 import { ProximoPacote } from "~/components/recompensas/ProximoPacote";
 import { recarregarViewer } from "~/components/layout/UserMenu";
 import { PAGINA } from "~/lib/layout";
@@ -27,10 +29,20 @@ export function CheckinTela({ inicial, previa, top }: { inicial: EstadoCheckin |
   useEffect(() => {
     if (resp?.ok) recarregarViewer();
   }, [resp]);
+  const hora = estado?.viradaHora ?? previa?.viradaHora ?? 12;
 
   return (
-    <div className={`${PAGINA} flex flex-col gap-4 lg:gap-5`}>
-      <h1 className="sr-only">Check-in diário</h1>
+    <div className={`${PAGINA} relative flex flex-col gap-4 lg:gap-5`}>
+      <BrilhoTopo />
+      <header className="relative mb-2">
+        <Eyebrow>Recompensa diária</Eyebrow>
+        <h1 className="mt-1 font-display text-3xl font-bold text-balance md:text-4xl">
+          Volte todo dia, <span className="text-gradient-brand">cresça mais rápido</span>
+        </h1>
+        <p className="mt-2 max-w-2xl text-ink-soft">
+          Abra um baú por dia e ganhe AP Coins e XP. Quanto mais dias seguidos, maior o prêmio. O dia vira {hora === 12 ? "ao meio-dia" : `às ${hora} h`} (horário de Brasília).
+        </p>
+      </header>
       <HeroHoje estado={estado} previa={previa} agora={agora} fetcher={fetcher} pedido={pedidoSave} resultado={resultado} erro={resp?.erro} />
       {estado && (
         <div className="flex flex-col gap-4 lg:flex-row lg:gap-5 lg:*:flex-1">
