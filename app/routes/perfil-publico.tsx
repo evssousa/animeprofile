@@ -15,7 +15,8 @@ import { BarraXp } from "~/components/perfil/BarraXp";
 import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { FaixaDono } from "~/components/perfil/FaixaDono";
 import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
-import { AlbunsResumo, AnimesFavoritos, BlogRecente, Colecao, SobreMim } from "~/components/perfil/SecoesPerfil";
+import { AlbunsResumo, AnimesFavoritos, BlogRecente, SobreMim } from "~/components/perfil/SecoesPerfil";
+import { AbaAlbuns } from "~/components/perfil/AbaAlbuns";
 import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
@@ -95,7 +96,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   const abas: Aba<ChaveAba>[] = [
     { chave: "visao", rotulo: "Visão geral", icone: LayoutGrid },
     ...(temQuarto ? [{ chave: "quarto" as const, rotulo: "Quarto Otaku", icone: Sofa }] : []),
-    ...(temFig ? [{ chave: "album" as const, rotulo: "Álbum", icone: Album }] : []),
+    ...(temFig ? [{ chave: "album" as const, rotulo: "Álbuns", icone: Album }] : []),
     ...(temBlog ? [{ chave: "blog" as const, rotulo: "Blog", icone: PenSquare }] : []),
   ];
   const aba: ChaveAba = abas.some((a) => a.chave === abaEscolhida) ? abaEscolhida : "visao";
@@ -159,7 +160,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
         {aba === "album" && (
           <div className="space-y-6">
             <VitrineFigurinhas itens={p.vitrine} />
-            <Colecao figurinhas={p.figurinhas} dono={dono} />
+            <AbaAlbuns figurinhas={p.figurinhas} dono={dono} />
           </div>
         )}
         {aba === "blog" && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} />}

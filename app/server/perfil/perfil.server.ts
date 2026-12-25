@@ -1,5 +1,6 @@
 // Perfil dos usuários: página pública, edição (nome, @, bio, fotos), senha e exportação dos dados.
 // docs/plano-fechar-menus-e-abrir-usuarios.md, fatia 7.
+import { RARITIES, type Rarity } from "~/lib/stickers";
 import { premiumLigado } from "../economia/premium.server";
 import { contagens } from "../social/seguir.server";
 import { createHash } from "node:crypto";
@@ -41,7 +42,7 @@ export type PerfilPublico = {
   premium: boolean;
   seguidores: number;
   seguindo: number;
-  figurinhas: { total: number; catalogo: number; albuns: { slug: string; nome: string; tem: number; total: number; capa: string | null }[] };
+  figurinhas: { total: number; catalogo: number; raridades: Record<Rarity, { tem: number; total: number }>; /** `raras`: até 3 da pessoa naquele álbum, da mais rara para a menos. */ albuns: { slug: string; nome: string; tem: number; total: number; raras: { nome: string; raridade: Rarity; thumb: string | null }[] }[] };
   /** Até 6: as fixadas pelo dono e, se faltar, as mais raras. */
   vitrine: { id: string; nome: string; raridade: string; thumb: string | null; albumSlug: string | null; albumNome: string | null; estrelas: number; fixada: boolean; numero: number }[];
   /** Animes favoritos importados (só leitura). `link` só quando a rota /animes/:id aceita o id. */
@@ -66,11 +67,11 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
   const [papel] = await query<{ n: number }>("SELECT COUNT(*) n FROM user_roles WHERE user_id = ? AND role = 'admin'", [p.id]);
   if (!Number(papel?.n) && !podeEntrar(p, await lerAbertura()).ok) return null;
   const soc = await contagens(p.id); // como nas listas: só contas ativas e com @
-  const [albuns, [tot], candidatas, animes, [cat]] = await Promise.all([
-    query<{ slug: string; name: string; cover_url: string | null; tem: number; total: number }>(
-      `SELECT a.slug, a.name, a.cover_url, COUNT(DISTINCT us.sticker_id) AS tem, (SELECT COUNT(*) FROM sticker_catalog c2 WHERE c2.album_id = a.id AND c2.active = 1) AS total
+  const [albuns, [tot], candidatas, animes, porRaridade, raras] = await Promise.all([
+    query<{ id: string; slug: string; name: string; tem: number; total: number }>(
+      `SELECT a.id, a.slug, a.name, COUNT(DISTINCT us.sticker_id) AS tem, (SELECT COUNT(*) FROM sticker_catalog c2 WHERE c2.album_id = a.id AND c2.active = 1) AS total
          FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id JOIN sticker_albums a ON a.id = c.album_id
-        WHERE us.user_id = ? AND us.count > 0 GROUP BY a.id, a.slug, a.name, a.cover_url ORDER BY tem DESC LIMIT 6`,
+        WHERE us.user_id = ? AND us.count > 0 GROUP BY a.id, a.slug, a.name ORDER BY tem DESC, a.name`,
       [p.id],
     ),
     query<{ total: number }>("SELECT COUNT(DISTINCT sticker_id) AS total FROM user_stickers WHERE user_id = ? AND count > 0", [p.id]),
@@ -85,7 +86,18 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
       `SELECT anime_id, title, cover_image, pinned_position FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT ${MAX_FAVORITOS}`,
       [p.id],
     ).catch(() => []),
-    query<{ n: number }>("SELECT COUNT(*) n FROM sticker_catalog WHERE active = 1"),
+    query<{ rarity: Rarity; total: number; tem: number }>(
+      "SELECT c.rarity, COUNT(*) AS total, SUM(EXISTS (SELECT 1 FROM user_stickers u WHERE u.user_id = ? AND u.sticker_id = c.id AND u.count > 0)) AS tem FROM sticker_catalog c WHERE c.active = 1 GROUP BY c.rarity",
+      [p.id],
+    ),
+    query<{ album_id: string; name: string | null; rarity: Rarity; thumb: string | null }>(
+      `SELECT album_id, name, rarity, thumb FROM (
+         SELECT c.album_id, c.name, c.rarity, COALESCE(c.thumb_url, c.image_url) AS thumb,
+           ROW_NUMBER() OVER (PARTITION BY c.album_id ORDER BY FIELD(c.rarity, 'lendario', 'epico', 'raro', 'comum'), us.stars DESC, us.first_obtained_at, c.id) AS ordem
+           FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id WHERE us.user_id = ? AND us.count > 0 AND c.album_id IS NOT NULL
+       ) t WHERE ordem <= 3 ORDER BY album_id, ordem`,
+      [p.id],
+    ),
   ]);
   const vitrine = ordenarVitrine(candidatas.map((c) => ({ ...c, favorite: !!c.favorite, stars: Number(c.stars), obtidaEm: String(c.first_obtained_at) })));
   const numeros = await numerosDasFigurinhas(vitrine.map((v) => v.id));
@@ -107,7 +119,12 @@ export async function perfilPublico(username: string): Promise<PerfilPublico | n
     premium: premiumPublico && !!p.premium_until && Date.parse(p.premium_until.replace(" ", "T") + "Z") > Date.now(),
     seguidores: soc.seguidores,
     seguindo: soc.seguindo,
-    figurinhas: { total: Number(tot?.total ?? 0), catalogo: Number(cat?.n ?? 0), albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total), capa: a.cover_url })) },
+    figurinhas: { total: Number(tot?.total ?? 0), catalogo: porRaridade.reduce((s, r) => s + Number(r.total), 0),
+      raridades: Object.fromEntries(RARITIES.map((r) => { const l = porRaridade.find((x) => x.rarity === r); return [r, { tem: Number(l?.tem ?? 0), total: Number(l?.total ?? 0) }]; })) as Record<Rarity, { tem: number; total: number }>,
+      albuns: albuns.map((a) => ({ slug: a.slug, nome: a.name, tem: Number(a.tem), total: Number(a.total), raras: raras.filter((r) => r.album_id === a.id).map((r) => ({ nome: r.name?.trim() || "Figurinha", raridade: r.rarity, thumb: r.thumb })) }))
+        // Mais completo primeiro. Aqui, e não no SQL: o MariaDB de produção recusa conta com apelido de COUNT no ORDER BY.
+        .sort((a, b) => b.tem / Math.max(1, b.total) - a.tem / Math.max(1, a.total)),
+    },
     vitrine: vitrine.map((v) => ({ id: v.id, nome: v.name?.trim() || "Figurinha", raridade: v.rarity, thumb: v.thumb_url, albumSlug: v.slug, albumNome: v.album, estrelas: v.stars, fixada: v.favorite, numero: numeros.get(v.id) ?? 0 })),
     animes: animes.map((a) => ({ id: Number(a.anime_id), titulo: a.title, capa: a.cover_image, posicao: a.pinned_position == null ? null : Number(a.pinned_position), link: `/animes/${a.anime_id}` })),
     redes: redesPublicas(lerRedes(p.links)),

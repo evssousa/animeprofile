@@ -33,7 +33,7 @@ afterAll(async () => {
 });
 
 describe("perfilPublico", () => {
-  it("vitrine com 6, as fixadas primeiro; álbum com capa", async () => {
+  it("vitrine com 6, as fixadas primeiro; álbum com as mais raras e contagem por raridade", async () => {
     const id = await conta("ana");
     for (let i = 0; i < 8; i++) await exec("INSERT INTO user_stickers (user_id, sticker_id, `count`, favorite, first_obtained_at) VALUES (?, ?, 1, ?, NOW(3))", [id, `s${i}`, i === 0 || i === 1 ? 1 : 0]);
     const p = (await perfilPublico("ana"))!;
@@ -41,7 +41,9 @@ describe("perfilPublico", () => {
     expect(p.vitrine.slice(0, 2).every((v) => v.fixada)).toBe(true);
     expect(p.vitrine[2].raridade).toBe("lendario");
     expect(p.figurinhas.total).toBe(8);
-    expect(p.figurinhas.albuns[0]).toMatchObject({ slug: "alb", tem: 8, capa: "/media/capa.webp" });
+    expect(p.figurinhas.albuns[0]).toMatchObject({ slug: "alb", tem: 8, total: 8 });
+    expect(p.figurinhas.albuns[0].raras.map((r) => r.raridade)).toEqual(["lendario", "epico", "raro"]);
+    expect(p.figurinhas.raridades).toEqual({ comum: { tem: 4, total: 4 }, raro: { tem: 2, total: 2 }, epico: { tem: 1, total: 1 }, lendario: { tem: 1, total: 1 } });
     expect(p.quarto).toBeNull();
   });
 

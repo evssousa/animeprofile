@@ -1,7 +1,7 @@
 // Cartões do perfil, no estilo do site antigo: título com ícone colorido, "Ver tudo ›" e cantos de 16 px.
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Album, Cake, CalendarDays, Check, ChevronRight, Crown, Heart, MapPin, PenSquare, Sparkles, type LucideIcon } from "lucide-react";
+import { Album, Cake, CalendarDays, ChevronRight, Crown, Heart, MapPin, PenSquare, Sparkles, type LucideIcon } from "lucide-react";
 import { RARITY_STYLE, type Rarity } from "~/lib/stickers";
 import { Carta } from "~/components/Carta";
 import type { BlogCardData } from "~/lib/blog";
@@ -27,45 +27,6 @@ export function Cartao({ id, titulo, icone: Icone, verTudo, extra, children }: {
       </div>
       {children}
     </section>
-  );
-}
-
-export function Colecao({ figurinhas, dono = false, resumo = false, verTudo }: { figurinhas: PerfilPublico["figurinhas"]; dono?: boolean; resumo?: boolean; verTudo?: () => void }) {
-  const albuns = resumo ? figurinhas.albuns.slice(0, 3) : figurinhas.albuns;
-  return (
-    <Cartao id={resumo ? undefined : "colecao"} titulo="Álbum" icone={Album} verTudo={resumo && figurinhas.total > 0 ? verTudo : undefined} extra={!resumo && figurinhas.total > 0 ? <span className="text-[0.85rem] text-ink-soft tabular-nums">{fmt.format(figurinhas.total)} figurinhas diferentes</span> : null}>
-      {figurinhas.total === 0 ? (
-        <>
-          <p className="flex items-center gap-2 text-ink-soft"><Album className="size-7 text-ink-soft/60" aria-hidden /> Ainda sem figurinhas por aqui.</p>
-          {dono && <Link to="/figurinhas" className="mt-3 inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 text-[0.9rem] font-bold shadow-glow">Abrir meu primeiro pacote</Link>}
-        </>
-      ) : (
-        <ul className={resumo ? "space-y-1" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}>
-          {albuns.map((a) => {
-            const completo = a.total > 0 && a.tem >= a.total;
-            return (
-              <li key={a.slug}>
-                <Link to={`/figurinhas/${a.slug}`} className="flex items-center gap-3 rounded-[14px] p-2 hover:bg-sunken">
-                  {a.capa ? <img src={a.capa} alt="" loading="lazy" className="aspect-[3/4] w-10 shrink-0 rounded-md object-cover" /> : <span className="aspect-[3/4] w-10 shrink-0 rounded-md bg-night" aria-hidden />}
-                  <span className="min-w-0 flex-1">
-                    <span className="flex justify-between gap-2 text-[0.9rem] font-semibold">
-                      <span className="truncate">{a.nome}</span>
-                      <span className="inline-flex shrink-0 items-center gap-1 tabular-nums text-ink-soft">
-                        {completo && <Check className="size-3.5 text-ok" aria-label="Álbum completo" />}
-                        {a.tem}/{a.total}
-                      </span>
-                    </span>
-                    <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-sunken">
-                      <span className={`block h-full rounded-full ${completo ? "bg-ok" : "bg-gradient-brand"}`} style={{ width: `${a.total ? Math.min(100, Math.round((a.tem / a.total) * 100)) : 0}%` }} />
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Cartao>
   );
 }
 

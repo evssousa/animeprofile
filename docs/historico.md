@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **aba "Álbuns" do perfil refeita** (pedido do dono, `AbaAlbuns.tsx`): resumo com total, álbuns completos e contagem por raridade; cada álbum é um cartão na cor do pacote dele, com as 3 mais raras da pessoa em leque.
+  Corrigido junto: as capas saíam vazias (álbum sem capa própria) e a lista parava em 6 álbuns.
 - 2026-12-25: **figurinha ampliada refeita** (pedido do dono, `FigurinhaAmpliada.tsx`): no celular tudo cabe sem rolar e a carta não cobre mais o fechar; no computador, carta de um lado e informações do outro. Dá para passar para a anterior e a próxima (botões e setas do teclado) e fechar com Esc.
 - 2026-12-25: **pacotes de 9 e de 6** (pedido do dono; eram de 10 e de 5), presente de boas-vindas com 9. Clássico a 1.400 AP (era 1.800, migration 072), para compensar mais que o Comum+; os outros preços não mudaram. As chaves do banco seguem `ap10`, `geral5_*` e `album5`.
   Junto: na revelação, a próxima figurinha vem para a frente enquanto a de cima sai (antes trocava de elemento e aparecia de uma vez).
