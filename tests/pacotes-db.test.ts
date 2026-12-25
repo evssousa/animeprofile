@@ -1,11 +1,10 @@
-// Pacotes e evolução com banco de verdade: débito exato, simultâneo, repetição, só ativas, álbum, grátis, desconto, preço visto.
+// Pacotes e evolução com banco de verdade: débito exato, raridade mínima, simultâneo, repetição, só ativas, álbum, grátis, desconto, preço visto.
 import { randomUUID } from "node:crypto";
 import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
-import { clearCache } from "~/server/cache.server";
 import { alternarSorteio, editarFigurinha, figurinhasDoAlbum } from "~/server/stickers/admin-figurinhas.server";
 import { abrirPacote, evoluirFigurinha, ofertaPacotes } from "~/server/stickers/pacotes.server";
 
@@ -14,20 +13,14 @@ const ALB = randomUUID();
 const ALB2 = randomUUID();
 const first = (_max: number) => 0; // sempre o primeiro da lista (e raridade comum)
 
-async function conta(ap = 10_000, rubis = 0) {
+async function conta(ap = 10_000) {
   const id = randomUUID();
   await exec("INSERT INTO users (id, email, status, origin) VALUES (?, ?, 'ativo', 'novo')", [id, `${id}@example.com`]);
-  await exec("INSERT INTO wallets (user_id, ap_coins, rubis) VALUES (?, ?, ?)", [id, ap, rubis]);
+  await exec("INSERT INTO wallets (user_id, ap_coins, rubis) VALUES (?, ?, 0)", [id, ap]);
   return id;
 }
 const w = async (id: string) => (await query<Record<string, number>>("SELECT * FROM wallets WHERE user_id = ?", [id]))[0];
 const pedido = () => randomUUID();
-
-/** Liga ou desliga o sistema Premium (Rubis e plano só valem com ele ligado; docs/plano-rubis-em-ap.md). */
-async function premium(ligado: boolean) {
-  await exec("INSERT INTO system_config (name, value) VALUES ('sistema.premium', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify({ admin: ligado, todos: ligado })]);
-  clearCache();
-}
 
 beforeAll(async () => {
   server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
@@ -35,7 +28,6 @@ beforeAll(async () => {
   await migrate(config, () => {});
   Object.assign(process.env, { DB_NAME: server.dbName, DB_USER: server.username });
   setPool(createPool({ ...config, connectionLimit: 6 }));
-  await premium(true); // os testes de Rubis contam com o sistema ligado
   await exec("INSERT INTO sticker_albums (id, slug, name, created_at, updated_at) VALUES (?, 'alb-um', 'Álbum Um', NOW(3), NOW(3)), (?, 'alb-dois', 'Álbum Dois', NOW(3), NOW(3))", [ALB, ALB2]);
   // Álbum Um: 3 comuns (xp 10) + 1 lendária inativa. Álbum Dois: 5 comuns.
   for (const [id, alb, rar, xp, ativo] of [["a1", ALB, "comum", 10, 1], ["a2", ALB, "comum", 10, 1], ["a3", ALB, "comum", 10, 1], ["a4", ALB, "lendario", 99, 0],
@@ -50,31 +42,31 @@ afterAll(async () => {
 describe("pacotes", () => {
   it("debita o preço exato, grava a figurinha, o XP, o histórico e a oferta reflete o saldo", async () => {
     const u = await conta();
-    const r = await abrirPacote(u, { tipo: "ap1", pedido: pedido() }, first);
-    expect(r.resultado.figurinhas).toHaveLength(1);
+    const r = await abrirPacote(u, { tipo: "geral5_comum", pedido: pedido() }, first);
+    expect(r.resultado.figurinhas).toHaveLength(5);
     expect(r.resultado.figurinhas[0]).toMatchObject({ id: "a1", novo: true });
-    expect((await w(u)).ap_coins).toBe(10_000 - 300);
-    expect((await w(u)).xp).toBe(10);
+    expect((await w(u)).ap_coins).toBe(10_000 - 1_400);
+    expect((await w(u)).xp).toBe(50);
     expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM sticker_pulls WHERE user_id = ?", [u]))[0].n)).toBe(1);
-    expect((await ofertaPacotes(u)).saldo.ap).toBe(9_700);
+    expect((await ofertaPacotes(u)).saldo.ap).toBe(8_600);
   });
 
   it("sem saldo: nada muda; repetir o mesmo pedido cobra uma vez só", async () => {
     const pobre = await conta(100);
-    await expect(abrirPacote(pobre, { tipo: "ap1", pedido: pedido() }, first)).rejects.toBeInstanceOf(ErroEconomia);
+    await expect(abrirPacote(pobre, { tipo: "geral5_comum", pedido: pedido() }, first)).rejects.toBeInstanceOf(ErroEconomia);
     expect((await w(pobre)).ap_coins).toBe(100);
     expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM user_stickers WHERE user_id = ?", [pobre]))[0].n)).toBe(0);
     const u = await conta();
     const ped = pedido();
-    await abrirPacote(u, { tipo: "ap1", pedido: ped }, first);
-    const outra = await abrirPacote(u, { tipo: "ap1", pedido: ped }, first);
+    await abrirPacote(u, { tipo: "geral5_comum", pedido: ped }, first);
+    const outra = await abrirPacote(u, { tipo: "geral5_comum", pedido: ped }, first);
     expect(outra.repetido).toBe(true);
-    expect((await w(u)).ap_coins).toBe(9_700);
+    expect((await w(u)).ap_coins).toBe(8_600);
   });
 
   it("dois pacotes simultâneos com saldo para um: um passa, o outro falha", async () => {
-    const u = await conta(350);
-    const r = await Promise.allSettled([abrirPacote(u, { tipo: "ap1", pedido: pedido() }, first), abrirPacote(u, { tipo: "ap1", pedido: pedido() }, first)]);
+    const u = await conta(1_450);
+    const r = await Promise.allSettled([abrirPacote(u, { tipo: "geral5_comum", pedido: pedido() }, first), abrirPacote(u, { tipo: "geral5_comum", pedido: pedido() }, first)]);
     expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
     expect((await w(u)).ap_coins).toBe(50);
   });
@@ -92,22 +84,24 @@ describe("pacotes", () => {
 
   it("pacote de álbum só traz figurinhas daquele álbum", async () => {
     const u = await conta();
-    const r = await abrirPacote(u, { tipo: "album3", albumId: ALB2, pedido: pedido() }, first);
+    const r = await abrirPacote(u, { tipo: "album5", albumId: ALB2, pedido: pedido() }, first);
+    expect(r.resultado.figurinhas).toHaveLength(5);
     expect(r.resultado.figurinhas.every((f) => f.id.startsWith("b"))).toBe(true);
-    expect(r.resultado.custo.ap).toBe(1400);
-    await expect(abrirPacote(u, { tipo: "album1", pedido: pedido() }, first)).rejects.toThrow("Escolha um álbum");
+    expect(r.resultado.custo.ap).toBe(2300);
+    await expect(abrirPacote(u, { tipo: "album5", pedido: pedido() }, first)).rejects.toThrow("Escolha um álbum");
   });
 
   it("completar o álbum paga uma vez (150 + 3×10 + 100 AP, 200 + 3×15 XP)", async () => {
     const u = await conta(100_000);
     let i = 0;
     const ciclo = (max: number) => i++ % max; // percorre a lista do álbum
-    for (let k = 0; k < 3; k++) await abrirPacote(u, { tipo: "album1", albumId: ALB, pedido: pedido() }, ciclo);
+    await abrirPacote(u, { tipo: "album5", albumId: ALB, pedido: pedido() }, ciclo);
+    await abrirPacote(u, { tipo: "album5", albumId: ALB, pedido: pedido() }, (max) => i++ % max);
     const ap = (await w(u)).ap_coins;
     expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM user_album_completions WHERE user_id = ? AND album_id = ?", [u, ALB]))[0].n)).toBe(1);
-    expect(ap).toBe(100_000 - 3 * 500 + 280);
-    await abrirPacote(u, { tipo: "album1", albumId: ALB, pedido: pedido() }, ciclo); // completo de novo: não paga outra vez
-    expect((await w(u)).ap_coins).toBe(ap - 500);
+    expect(ap).toBe(100_000 - 2 * 2300 + 280);
+    await abrirPacote(u, { tipo: "album5", albumId: ALB, pedido: pedido() }, ciclo); // completo de novo: não paga outra vez
+    expect((await w(u)).ap_coins).toBe(ap - 2300);
   });
 
   it("primeiro pacote grátis: uma vez, e não para quem já tem figurinha", async () => {
@@ -118,7 +112,7 @@ describe("pacotes", () => {
     expect((await w(novo)).ap_coins).toBe(0);
     await expect(abrirPacote(novo, { tipo: "gratis", pedido: pedido() }, first)).resolves.toMatchObject({ repetido: true });
     const velho = await conta();
-    await abrirPacote(velho, { tipo: "ap1", pedido: pedido() }, first);
+    await abrirPacote(velho, { tipo: "geral5_comum", pedido: pedido() }, first);
     expect((await ofertaPacotes(velho)).gratis).toBe(false);
     await expect(abrirPacote(velho, { tipo: "gratis", pedido: pedido() }, first)).rejects.toThrow("grátis");
   });
@@ -126,34 +120,38 @@ describe("pacotes", () => {
   it("desconto só no álbum da semana e preço visto diferente recusa sem cobrar", async () => {
     const u = await conta();
     await exec("INSERT INTO weekly_featured_album (week_key, album_id, discount_pct) VALUES (?, ?, 40) ON DUPLICATE KEY UPDATE album_id = VALUES(album_id), discount_pct = 40", [semana(), ALB2]);
-    const r = await abrirPacote(u, { tipo: "album1", albumId: ALB2, pedido: pedido(), precoVisto: { ap: 300 } }, first);
-    expect(r.resultado.custo).toMatchObject({ ap: 300, desconto: 40 });
-    const sem = await abrirPacote(u, { tipo: "album1", albumId: ALB, pedido: pedido() }, first);
+    const r = await abrirPacote(u, { tipo: "album5", albumId: ALB2, pedido: pedido(), precoVisto: { ap: 1380 } }, first);
+    expect(r.resultado.custo).toMatchObject({ ap: 1380, desconto: 40 });
+    const sem = await abrirPacote(u, { tipo: "album5", albumId: ALB, pedido: pedido() }, first);
     expect(sem.resultado.custo.desconto).toBe(0);
     const antes = (await w(u)).ap_coins;
-    await expect(abrirPacote(u, { tipo: "album1", albumId: ALB2, pedido: pedido(), precoVisto: { ap: 500 } }, first)).rejects.toThrow("preço mudou");
+    await expect(abrirPacote(u, { tipo: "album5", albumId: ALB2, pedido: pedido(), precoVisto: { ap: 2300 } }, first)).rejects.toThrow("preço mudou");
     expect((await w(u)).ap_coins).toBe(antes);
   });
 
-  it("pacote com Rubis: raro garantido e débito em Rubis", async () => {
-    await exec("INSERT INTO sticker_catalog (id, album_id, rarity, xp, active, created_at, updated_at) VALUES ('r1', ?, 'raro', 5, 1, NOW(3), NOW(3))", [ALB2]);
-    const u = await conta(0, 5);
-    const r = await abrirPacote(u, { tipo: "rubi5_raro", pedido: pedido() }, first);
-    expect(r.resultado.figurinhas.at(-1)?.rarity).toBe("raro");
-    expect((await w(u)).rubis).toBe(3);
-  });
-
-  it("Premium desligado: pacotes especiais em AP pela taxa de Custos; os Rubis não mudam", async () => {
-    await premium(false);
+  it("pacotes por raridade: as 5 respeitam a mínima, e sem figurinha que sirva não cobra", async () => {
+    const u = await conta(100_000);
+    await expect(abrirPacote(u, { tipo: "geral5_lendario", pedido: pedido() }, first)).rejects.toThrow("Não há figurinhas");
+    expect((await w(u)).ap_coins).toBe(100_000);
+    for (const [id, rar] of [["r1", "raro"], ["e1", "epico"], ["l1", "lendario"]]) await exec("INSERT INTO sticker_catalog (id, album_id, rarity, xp, active, created_at, updated_at) VALUES (?, ?, ?, 5, 1, NOW(3), NOW(3))", [id, ALB2, rar]);
     try {
-      const u = await conta(5000, 5);
-      const o = await ofertaPacotes(u);
-      expect(o.especiaisEmAp).toBe(true);
-      expect(o.ap.rubi5_raro).toBe(2000); // 2 Rubis × 1000
-      await abrirPacote(u, { tipo: "rubi5_raro", pedido: pedido(), precoVisto: { ap: 2000 } }, first);
-      expect(await w(u)).toMatchObject({ ap_coins: 3000, rubis: 5 });
+      let i = 0;
+      const varia = (max: number) => (i += 7) % max;
+      const casos = [["geral5_raro", 3000, ["raro", "epico", "lendario"]], ["geral5_epico", 9000, ["epico", "lendario"]], ["geral5_lendario", 30000, ["lendario"]]] as const;
+      for (const [tipo, preco, aceitas] of casos) {
+        const antes = (await w(u)).ap_coins;
+        for (const rng of [first, varia, (max: number) => max - 1]) {
+          if ((await w(u)).ap_coins < preco) await exec("UPDATE wallets SET ap_coins = 100000 WHERE user_id = ?", [u]);
+          const r = await abrirPacote(u, { tipo, pedido: pedido(), precoVisto: { ap: preco } }, rng);
+          expect(r.resultado.figurinhas).toHaveLength(5);
+          expect(r.resultado.figurinhas.every((f) => (aceitas as readonly string[]).includes(f.rarity))).toBe(true);
+          expect(r.resultado.dourado).toBe(false);
+          expect(r.resultado.custo.ap).toBe(preco);
+        }
+        expect(antes).toBeGreaterThan(0);
+      }
     } finally {
-      await premium(true);
+      await exec("DELETE FROM sticker_catalog WHERE id IN ('r1','e1','l1')");
     }
   });
 
@@ -172,7 +170,7 @@ describe("pacotes", () => {
     await exec("INSERT INTO user_stickers (user_id, sticker_id, count) VALUES (?, 'b1', 1)", [u]);
     await alternarSorteio("b1", false);
     for (let k = 0; k < 4; k++) {
-      const r = await abrirPacote(u, { tipo: "album3", albumId: ALB2, pedido: pedido() }, (max) => k % max);
+      const r = await abrirPacote(u, { tipo: "album5", albumId: ALB2, pedido: pedido() }, (max) => k % max);
       expect(r.resultado.figurinhas.every((f) => f.id !== "b1")).toBe(true);
     }
     expect(Number((await query<{ n: number }>("SELECT count n FROM user_stickers WHERE user_id = ? AND sticker_id = 'b1'", [u]))[0].n)).toBe(1);

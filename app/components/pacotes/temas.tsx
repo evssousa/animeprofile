@@ -2,6 +2,7 @@
 // Álbum novo sem tema aqui ganha um automático (cor pelo endereço do álbum). Para criar um: uma linha em TEMAS com o endereço (slug).
 // Os símbolos são desenhos nossos, genéricos: nunca o logotipo nem a marca oficial do anime.
 import type { ReactNode } from "react";
+import type { TipoPacote } from "~/lib/economia/pacotes";
 
 /** `corte`: diagonal; `faixa`: a capa de ponta a ponta. */
 export type Recorte = "faixa" | "circulo" | "corte" | "losango" | "hexagono" | "arco";
@@ -78,6 +79,24 @@ export function temaDoAlbum(slug: string): TemaPacote {
   const n = [...slug].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
   return { cores: AUTOMATICOS[n % AUTOMATICOS.length], tinta: "#fff3d6", simbolo: estrela, recorte: (["circulo", "corte", "hexagono"] as const)[n % 3], frase: "Edição do álbum" };
 }
+// Pacotes gerais por raridade (os de álbum não têm): o papel vai do aço ao preto com ouro. No lugar da capa vai o emblema da raridade.
+const moeda = (
+  <g>
+    <circle r={10} {...traco} strokeWidth={1.8} />
+    <circle r={6.6} fill="currentColor" />
+  </g>
+);
+const gema = <path fill="currentColor" fillRule="evenodd" d="M-6.6 -8.6 H6.6 L11 -2.4 L0 10.6 L-11 -2.4Z M-5.6 -6.6 L-8 -3.2 H-4.4Z M-2.6 -3.2 H2.6 L0 -6.8Z M5.6 -6.6 L4.4 -3.2 H8Z M-7.4 -1.2 L-2.2 5 L-4.2 -1.2Z M7.4 -1.2 L4.2 -1.2 L2.2 5Z" />;
+const cometa = <path fill="currentColor" d="M0 -11.4 C1.2 -3.4 3.4 -1.2 11.4 0 C3.4 1.2 1.2 3.4 0 11.4 C-1.2 3.4 -3.4 1.2 -11.4 0 C-3.4 -1.2 -1.2 -3.4 0 -11.4Z M7.6 -10.4 C8 -8 8.6 -7.4 11 -7 C8.6 -6.6 8 -6 7.6 -3.6 C7.2 -6 6.6 -6.6 4.2 -7 C6.6 -7.4 7.2 -8 7.6 -10.4Z" />;
+const coroa = <path fill="currentColor" d="M-10.4 -5.6 L-5 -0.8 L0 -9.6 L5 -0.8 L10.4 -5.6 L8.2 5.4 H-8.2Z M-8.2 7 H8.2 V9.6 H-8.2Z" />;
+const RARIDADES: Partial<Record<TipoPacote, TemaPacote & { /** Estrelinhas em cima do nome. */ estrelas: number }>> = {
+  geral5_comum: { cores: ["#a9b9ca", "#566a80", "#1d2935"], tinta: "#f1f6fb", simbolo: moeda, recorte: "circulo", frase: "Comuns ou melhores", estrelas: 1 },
+  geral5_raro: { cores: ["#2fd3c4", "#0c6f86", "#062a45"], tinta: "#b9fff0", simbolo: gema, recorte: "hexagono", frase: "Só raras ou melhores", estrelas: 2 },
+  geral5_epico: { cores: ["#c07bff", "#6b2ad3", "#210a56"], tinta: "#f6cfff", simbolo: cometa, recorte: "losango", frase: "Só épicas ou lendárias", estrelas: 3 },
+  geral5_lendario: { cores: ["#6e4a0c", "#231705", "#050301"], tinta: "#ffd45e", simbolo: coroa, recorte: "circulo", frase: "5 lendárias garantidas", estrelas: 4 },
+};
+export const temaDaRaridade = (tipo?: TipoPacote) => (tipo ? RARIDADES[tipo] : undefined);
+
 /** Endereços com tema próprio (para o teste conferir). */
 export const ALBUNS_COM_TEMA = Object.keys(TEMAS);
 

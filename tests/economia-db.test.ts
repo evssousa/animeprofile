@@ -120,20 +120,20 @@ describe("carteira: operação única", () => {
   });
 
   it("configuração ausente: a operação não roda e nada é gravado", async () => {
-    await exec("DELETE FROM economy_config WHERE `key` = 'pacote.ap1'");
+    await exec("DELETE FROM economy_config WHERE `key` = 'pacote.album5'");
     limparCacheConfig();
     const ops = await n("SELECT COUNT(*) AS n FROM economy_ops");
-    await expect(operacao(U, "admin", "t:sem-config", (ctx) => ctx.creditar("ap", 1, "admin"))).rejects.toThrow("Configuração ausente: pacote.ap1");
+    await expect(operacao(U, "admin", "t:sem-config", (ctx) => ctx.creditar("ap", 1, "admin"))).rejects.toThrow("Configuração ausente: pacote.album5");
     expect(await n("SELECT COUNT(*) AS n FROM economy_ops")).toBe(ops);
-    await exec("INSERT INTO economy_config (`key`, value_int) VALUES ('pacote.ap1', 300)");
+    await exec("INSERT INTO economy_config (`key`, value_int) VALUES ('pacote.album5', 300)");
     limparCacheConfig();
   });
 
   it("salvarConfig grava só o que mudou, com histórico, e recusa pesos que não fecham", async () => {
-    expect(await salvarConfig("admin", { "pacote.ap1": 350 })).toEqual({ ok: true, mudou: 1 });
-    expect(await n("SELECT value_int AS n FROM economy_config WHERE `key` = 'pacote.ap1'")).toBe(350);
-    expect(await n("SELECT COUNT(*) AS n FROM economy_config_log WHERE `key` = 'pacote.ap1' AND old_value = 300 AND new_value = 350")).toBe(1);
-    expect(await salvarConfig("admin", { "pacote.ap1": 350 })).toEqual({ ok: true, mudou: 0 });
+    expect(await salvarConfig("admin", { "pacote.album5": 350 })).toEqual({ ok: true, mudou: 1 });
+    expect(await n("SELECT value_int AS n FROM economy_config WHERE `key` = 'pacote.album5'")).toBe(350);
+    expect(await n("SELECT COUNT(*) AS n FROM economy_config_log WHERE `key` = 'pacote.album5' AND old_value = 300 AND new_value = 350")).toBe(1);
+    expect(await salvarConfig("admin", { "pacote.album5": 350 })).toEqual({ ok: true, mudou: 0 });
     const r = await salvarConfig("admin", { "sorteio.peso_comum": 90 });
     expect(r.ok).toBe(false);
     expect(await n("SELECT value_int AS n FROM economy_config WHERE `key` = 'sorteio.peso_comum'")).toBe(60);

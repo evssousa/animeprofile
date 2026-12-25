@@ -157,8 +157,9 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
   lidos do mês"; notícias; Otaku TV; quiz; figurinhas; blog; o diferencial; em alta e mais lidos; convite para criar conta. Seção sem
   conteúdo ou de sistema fechado some. O diferencial e o convite só aparecem a partir de 640 px.
 - **Check-in e Ranking:** só texto, sem ícone decorativo. Só o número do prêmio conta até o valor no resgate.
-- **Pacotes:** a loja fica no alto de `/figurinhas`; antes da revelação vem o pacotinho que a pessoa rasga (`Pacotinho.tsx`: vermelho, verde no grátis, roxo nos especiais, dourado; o de álbum
-  tem tema próprio em `temas.tsx`: **álbum novo pede uma linha lá**, com símbolo desenhado por nós, nunca o logotipo do anime); a revelação mostra carta por carta; as chances vêm de Custos.
+- **Pacotes:** a loja fica no alto de `/figurinhas`; antes da revelação vem o pacotinho que a pessoa rasga (`Pacotinho.tsx`: vermelho no Clássico, verde no grátis, dourado; Comum+, Rara+, Épica+ e Lendária têm papel e emblema próprios; o de álbum
+  tem tema próprio, tudo em `temas.tsx`: **álbum novo pede uma linha lá**, com símbolo desenhado por nós, nunca o logotipo do anime); a revelação mostra carta por carta; as chances vêm de Custos.
+  À venda (`app/lib/economia/pacotes.ts`): geral de 10 ou de 5 com raridade mínima (as 5 respeitam); álbum só de 5, sem tipos por raridade. Escolha em prateleira que rola de lado (`Estante.tsx`).
 - **Perfil** (`/u/:username`): HTML igual para todos, por causa do cache; o que é do dono nasce no navegador (`useViewer`).
 - **Editar perfil** (`/configuracoes`): formulários em 2/3 e prévia ao vivo em 1/3; a barra de salvar só aparece quando há mudança.
 - **Telas de conta** (login, cadastro, confirmação, boas-vindas): `AuthMoldura`, sem topo nem rodapé. Convite ao visitante em tela que pede

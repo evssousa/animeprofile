@@ -5,7 +5,7 @@ import type { Rarity } from "~/lib/stickers";
 import { menosMovimento, useInclinar } from "~/lib/use-inclinar";
 import type { ResultadoPacote } from "~/server/stickers/pacotes.server";
 import { DENTES_BAIXO, DENTES_CIMA, PelePacote, type AlbumDoPacote } from "./PelePacote";
-import { Simbolo, temaDoAlbum, type TemaPacote } from "./temas";
+import { Simbolo, temaDaRaridade, temaDoAlbum, type TemaPacote } from "./temas";
 
 /** Altura do rasgo, em % do pacote. */
 const RASGO = 17;
@@ -20,19 +20,11 @@ const rasgo = (volta = false) => {
 const CORPO = `polygon(${rasgo()},${DENTES_BAIXO})`;
 const TIRA = `polygon(${DENTES_CIMA},${rasgo(true)})`;
 
-function visual(r: ResultadoPacote): { classe: string; faixa: string } {
-  if (r.dourado) return { classe: "pacotinho--ouro", faixa: "Pacote dourado" };
-  if (r.tipo === "gratis") return { classe: "pacotinho--presente", faixa: "Presente" };
-  if (r.tipo.startsWith("rubi")) return { classe: "pacotinho--rubi", faixa: "Especial" };
-  return { classe: "", faixa: "Figurinhas" };
-}
-
 export function Pacotinho({ r, album, onRasgou }: { r: ResultadoPacote; album?: AlbumDoPacote | null; onRasgou: () => void }) {
   const [rasgado, setRasgado] = useState(false);
   const fora = useInclinar<HTMLButtonElement>(!rasgado);
   const estado = useRef({ at: 0, alvo: 0, lado: 0, ultimoX: 0, inicioX: 0, apertado: false, arrastou: false, vibrou: 0, raf: 0, fim: false });
   const melhor = (["lendario", "epico", "raro", "comum"] as Rarity[]).find((x) => r.figurinhas.some((f) => f.rarity === x)) ?? "comum";
-  const { classe, faixa } = visual(r);
   const n = r.figurinhas.length;
   const quantas = n === 1 ? "1 figurinha" : `${n} figurinhas`;
 
@@ -102,7 +94,7 @@ export function Pacotinho({ r, album, onRasgou }: { r: ResultadoPacote; album?: 
   }
 
   const doAlbum = album ?? null;
-  const pele = <PelePacote album={doAlbum} classe={classe} faixa={faixa} quantas={quantas} dourado={r.dourado} extra={doAlbum && r.tipo === "rubi_album1" ? "Rara+" : undefined} />;
+  const pele = <PelePacote album={doAlbum} tipo={r.tipo} quantas={quantas} dourado={r.dourado} />;
   const recorte = (forma: string) => (
     <span className="absolute inset-0 block" style={{ clipPath: forma }}>
       {pele}
@@ -135,12 +127,12 @@ export function Pacotinho({ r, album, onRasgou }: { r: ResultadoPacote; album?: 
           <span className="pacotinho-dedo" />
         </span>
       </span>
-      {rasgado && !menosMovimento() && <PapelPicado raridade={melhor} tema={doAlbum ? temaDoAlbum(doAlbum.slug) : null} />}
+      {rasgado && !menosMovimento() && <PapelPicado raridade={melhor} tema={doAlbum ? temaDoAlbum(doAlbum.slug) : (temaDaRaridade(r.tipo) ?? null)} />}
     </button>
   );
 }
 
-/** Papel picado que sai do rasgo: mais pedaços quanto mais rara a melhor figurinha. No pacote de álbum voam os símbolos do tema. */
+/** Papel picado que sai do rasgo: mais pedaços quanto mais rara a melhor figurinha. No pacote de álbum e nos de raridade voam os símbolos do tema. */
 function PapelPicado({ raridade, tema }: { raridade: Rarity; tema: TemaPacote | null }) {
   const n = { comum: 14, raro: 20, epico: 28, lendario: 40 }[raridade];
   return (

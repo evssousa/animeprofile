@@ -115,7 +115,7 @@ export async function estadoCheckin(userId: string, agora = new Date()): Promise
     inicio: jaFeito ? null : inicioJornada(base),
     amanha: { diaCiclo: diaAmanha, coins: Math.floor(dAmanha.coins * mult), xp: dAmanha.xp },
     metas: {
-      pacote: { alvo: cfg["pacote.ap1"], gratis: await primeiroGratisDisponivel(userId) },
+      pacote: { alvo: cfg["pacote.geral5_comum"], gratis: await primeiroGratisDisponivel(userId) },
       nivel: { nivel, proximo: nivel + 1, xpFalta: Math.max(0, prog.xpProximo - prog.xp), xpNoNivel: prog.xp, xpDoNivel: prog.xpProximo, premio },
       marco: proximoMarco(diaCiclo, seqDeHoje, premium, cfg, jaFeito),
     },

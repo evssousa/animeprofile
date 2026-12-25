@@ -27,7 +27,7 @@ dos itens parecidos que já custam AP:
 
 | Chave | 1 Rubi = | Exemplo |
 |---|---|---|
-| `rubi.ap_pacotes` | 1.000 AP | 5 com rara: 2 Rubis → 2.000 AP; 5 com épica → 5.000; 1 rara+ do álbum → 1.000; save → 1.000 |
+| `rubi.ap_pacotes` | 1.000 AP | save → 1.000 e Rubis dos prêmios de nível (os pacotes em Rubis saíram de venda em 2026-12-24, migration 068: todos custam AP, mesmo com o Premium ligado) |
 | `rubi.ap_moldura` | 3.000 AP | moldura de 4 a 13 Rubis → 12.000 a 39.000 AP (as de AP custam 15.000 a 37.500) |
 | `rubi.ap_cor` | 50 AP | cor de 30 a 60 Rubis → 1.500 a 3.000 AP (as especiais de AP custam 1.500 a 2.500) |
 | `rubi.ap_emblema` | 75 AP | emblema de 20 a 60 Rubis → 1.500 a 4.500 AP |

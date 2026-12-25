@@ -17,9 +17,8 @@ export const ORDEM_FALLBACK: Record<Raridade, Raridade[]> = {
 };
 
 export const pesosGerais = (cfg: Config): Record<Raridade, number> => ({ comum: cfg["sorteio.peso_comum"], raro: cfg["sorteio.peso_raro"], epico: cfg["sorteio.peso_epico"], lendario: cfg["sorteio.peso_lendario"] });
-export const pesosRubiAlbum = (cfg: Config): Record<Raridade, number> => ({ comum: 0, raro: cfg["sorteio.rubi_album_raro"], epico: cfg["sorteio.rubi_album_epico"], lendario: cfg["sorteio.rubi_album_lendario"] });
 
-/** Sorteia uma raridade pelos pesos; `minima` restringe a essa raridade ou melhor (para o "garantido" dos pacotes com Rubis). */
+/** Sorteia uma raridade pelos pesos; `minima` restringe a essa raridade ou melhor (pacotes com raridade mínima). */
 export function sortearRaridade(rng: Rng, pesos: Record<Raridade, number>, minima: Raridade = "comum"): Raridade {
   const candidatos = ORDEM.slice(ORDEM.indexOf(minima));
   const total = candidatos.reduce((s, r) => s + pesos[r], 0);

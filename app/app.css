@@ -709,7 +709,6 @@ body { padding-bottom: 0 !important; }
 .pacotinho-corpo { position: absolute; inset: 0; display: block; filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.55)); }
 .pacotinho-pele { --c1: #ff6a55; --c2: #c2281f; --c3: #6d0f16; position: absolute; inset: 0; display: block; overflow: hidden; background: radial-gradient(120% 60% at 50% 38%, var(--c1), var(--c2) 55%, var(--c3)); }
 .pacotinho--ouro { --c1: #ffe58a; --c2: #d99a1c; --c3: #7a4b05; }
-.pacotinho--rubi { --c1: #d58bff; --c2: #7a35d6; --c3: #2c0f63; }
 .pacotinho--presente { --c1: #6ff0c4; --c2: #119a78; --c3: #064a3f; }
 /* Papel metalizado: vincos fixos e um brilho que corre com a inclinação. */
 .pacotinho-pele::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.38), transparent 9%, rgb(255 255 255 / 0.22) 15%, transparent 24%, transparent 74%, rgb(255 255 255 / 0.16) 84%, transparent 91%, rgb(0 0 0 / 0.42)), repeating-linear-gradient(128deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 13px); }

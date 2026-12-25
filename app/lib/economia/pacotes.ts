@@ -1,0 +1,27 @@
+// Os pacotes de figurinhas à venda: quantas vêm, a raridade mínima e o nome. Serve ao servidor (sorteio e preço) e à tela.
+// Preço de cada um em economy_config (`pacote.<tipo>`). Só os gerais têm tipos por raridade; o de álbum é um só.
+import type { Raridade } from "./sorteio";
+
+export const TIPOS_GERAIS = ["ap10", "geral5_comum", "geral5_raro", "geral5_epico", "geral5_lendario"] as const;
+export type TipoGeral = (typeof TIPOS_GERAIS)[number];
+export const TIPOS_PACOTE = [...TIPOS_GERAIS, "album5", "gratis"] as const;
+export type TipoPacote = (typeof TIPOS_PACOTE)[number];
+
+type Info = { nome: string; quantas: number; /** Todas as figurinhas são desta raridade ou melhores. */ minima: Raridade; /** Pode sair dourado (tudo lendário). */ dourado: boolean; resumo: string };
+export const PACOTES: Record<TipoPacote, Info> = {
+  gratis: { nome: "Presente", quantas: 10, minima: "comum", dourado: false, resumo: "Seu primeiro pacote é por nossa conta" },
+  ap10: { nome: "Clássico", quantas: 10, minima: "comum", dourado: true, resumo: "De todos os álbuns" },
+  geral5_comum: { nome: "Comum+", quantas: 5, minima: "comum", dourado: true, resumo: "Todas comuns ou melhores" },
+  geral5_raro: { nome: "Rara+", quantas: 5, minima: "raro", dourado: false, resumo: "Todas raras ou melhores" },
+  geral5_epico: { nome: "Épica+", quantas: 5, minima: "epico", dourado: false, resumo: "Todas épicas ou lendárias" },
+  geral5_lendario: { nome: "Lendária", quantas: 5, minima: "lendario", dourado: false, resumo: "Todas lendárias" },
+  album5: { nome: "Álbum", quantas: 5, minima: "comum", dourado: true, resumo: "Só deste álbum" },
+};
+
+const ORDEM: Raridade[] = ["comum", "raro", "epico", "lendario"];
+/** Chance de cada raridade (em %, uma casa) quando só valem a mínima e as melhores. */
+export function chancesDoPacote(pesos: Record<Raridade, number>, minima: Raridade): Record<Raridade, number> {
+  const desde = ORDEM.indexOf(minima);
+  const total = ORDEM.slice(desde).reduce((s, r) => s + pesos[r], 0);
+  return Object.fromEntries(ORDEM.map((r, i) => [r, i < desde ? 0 : total ? Math.round((pesos[r] / total) * 1000) / 10 : r === "lendario" ? 100 : 0])) as Record<Raridade, number>;
+}

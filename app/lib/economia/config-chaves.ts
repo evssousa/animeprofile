@@ -28,7 +28,7 @@ export const CHAVES: Chave[] = [
   c("bau.raro_coins", "Baú do dia", "Raro: AP Coins", "ap", 0, 1000000),
   c("bau.lendario_coins", "Baú do dia", "Lendário: AP Coins", "ap", 0, 1000000),
   c("save.custo_rubis", "Sequência e Premium", "Preço de um save de sequência", "rubis", 0, 1000),
-  c("rubi.ap_pacotes", "Rubis em AP (Premium desligado)", "1 Rubi vale (pacotes de figurinhas, save e prêmios de nível)", "ap", 1, 100000),
+  c("rubi.ap_pacotes", "Rubis em AP (Premium desligado)", "1 Rubi vale (save de sequência e prêmios de nível)", "ap", 1, 100000),
   c("rubi.ap_moldura", "Rubis em AP (Premium desligado)", "1 Rubi vale (molduras da Loja)", "ap", 1, 100000),
   c("rubi.ap_cor", "Rubis em AP (Premium desligado)", "1 Rubi vale (cores do nome)", "ap", 1, 100000),
   c("rubi.ap_emblema", "Rubis em AP (Premium desligado)", "1 Rubi vale (emblemas)", "ap", 1, 100000),
@@ -40,13 +40,12 @@ export const CHAVES: Chave[] = [
   c("premium.saves_bronze", "Sequência e Premium", "Máximo de saves no Bronze", "qtd", 0, 30),
   c("premium.saves_prata", "Sequência e Premium", "Máximo de saves na Prata", "qtd", 0, 30),
   c("premium.saves_ouro", "Sequência e Premium", "Máximo de saves no Ouro", "qtd", 0, 30),
-  c("pacote.ap1", "Pacotes", "Pacote geral de 1 (AP Coins)", "ap", 1, 1000000),
-  c("pacote.ap10", "Pacotes", "Pacote geral de 10 (AP Coins)", "ap", 1, 1000000),
-  c("pacote.album1", "Pacotes", "Pacote do álbum de 1 (AP Coins)", "ap", 1, 1000000),
-  c("pacote.album3", "Pacotes", "Pacote do álbum de 3 (AP Coins)", "ap", 1, 1000000),
-  c("pacote.rubi5_raro", "Pacotes", "Pacote de 5 com raro garantido (Rubis)", "rubis", 1, 1000),
-  c("pacote.rubi5_epico", "Pacotes", "Pacote de 5 com épico garantido (Rubis)", "rubis", 1, 1000),
-  c("pacote.rubi_album1", "Pacotes", "Pacote do álbum com Rubis", "rubis", 1, 1000),
+  c("pacote.ap10", "Pacotes", "Geral de 10 (Clássico)", "ap", 1, 1000000),
+  c("pacote.geral5_comum", "Pacotes", "Geral de 5: comum ou melhor", "ap", 1, 1000000),
+  c("pacote.geral5_raro", "Pacotes", "Geral de 5: rara ou melhor", "ap", 1, 1000000),
+  c("pacote.geral5_epico", "Pacotes", "Geral de 5: épica ou melhor", "ap", 1, 1000000),
+  c("pacote.geral5_lendario", "Pacotes", "Geral de 5: só lendárias", "ap", 1, 1000000),
+  c("pacote.album5", "Pacotes", "Álbum de 5", "ap", 1, 1000000),
   c("pacote.limite_minuto", "Pacotes", "Pedidos de pacote por minuto, por conta", "qtd", 1, 600),
   c("sorteio.peso_comum", "Sorteio", "Chance comum (%)", "pct", 0, 100),
   c("sorteio.peso_raro", "Sorteio", "Chance raro (%)", "pct", 0, 100),
@@ -54,9 +53,6 @@ export const CHAVES: Chave[] = [
   c("sorteio.peso_lendario", "Sorteio", "Chance lendário (%)", "pct", 0, 100),
   c("sorteio.dourado_bp", "Sorteio", "Chance de pacote dourado", "bp", 0, 10000),
   c("sorteio.fig_dia_pct", "Sorteio", "Chance da figurinha do dia", "pct", 0, 100),
-  c("sorteio.rubi_album_raro", "Sorteio", "Pacote Rubi do álbum: raro (%)", "pct", 0, 100),
-  c("sorteio.rubi_album_epico", "Sorteio", "Pacote Rubi do álbum: épico (%)", "pct", 0, 100),
-  c("sorteio.rubi_album_lendario", "Sorteio", "Pacote Rubi do álbum: lendário (%)", "pct", 0, 100),
   c("destaque.desconto_min", "Álbuns", "Desconto mínimo do destaque da semana", "pct", 0, 90),
   c("destaque.desconto_max", "Álbuns", "Desconto máximo do destaque da semana", "pct", 0, 90),
   c("album.completo_base_coins", "Álbuns", "Álbum completo: AP base", "ap", 0, 1000000),
@@ -107,7 +103,6 @@ export function validarMudancas(atual: Config, novas: Config): string[] {
   if (erros.length) return erros;
   const soma = (ks: string[]) => ks.reduce((s, k) => s + (todas[k] ?? 0), 0);
   if (soma(["sorteio.peso_comum", "sorteio.peso_raro", "sorteio.peso_epico", "sorteio.peso_lendario"]) !== 100) erros.push("As chances de raridade precisam somar 100%.");
-  if (soma(["sorteio.rubi_album_raro", "sorteio.rubi_album_epico", "sorteio.rubi_album_lendario"]) !== 100) erros.push("As chances do pacote Rubi do álbum precisam somar 100%.");
   if (soma(["bau.comum_bp", "bau.bom_bp", "bau.incomum_bp", "bau.raro_bp"]) > 10000) erros.push("As chances do baú somam mais de 10000 (100%).");
   if (todas["destaque.desconto_min"] > todas["destaque.desconto_max"]) erros.push("O desconto mínimo não pode passar do máximo.");
   return erros;

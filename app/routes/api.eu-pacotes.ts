@@ -3,6 +3,7 @@
 import { data } from "react-router";
 import { z } from "zod";
 import type { Route } from "./+types/api.eu-pacotes";
+import { TIPOS_PACOTE } from "~/lib/economia/pacotes";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
 import { fixarFigurinha } from "~/server/perfil/perfil.server";
@@ -23,10 +24,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 const Corpo = z.discriminatedUnion("acao", [
   z.object({
     acao: z.literal("abrir"),
-    tipo: z.enum(["ap1", "ap10", "album1", "album3", "rubi5_raro", "rubi5_epico", "rubi_album1", "gratis"]),
+    tipo: z.enum(TIPOS_PACOTE),
     albumId: z.string().uuid().nullish(),
     pedido: z.string().uuid(),
-    precoVisto: z.object({ ap: z.number().int().optional(), rubis: z.number().int().optional() }).optional(),
+    precoVisto: z.object({ ap: z.number().int().optional() }).optional(),
   }),
   z.object({ acao: z.literal("evoluir"), stickerId: z.string().min(1).max(64), pedido: z.string().uuid() }),
   z.object({ acao: z.literal("fixar"), stickerId: z.string().min(1).max(64), fixar: z.boolean() }),
@@ -37,7 +38,10 @@ export async function action({ request }: Route.ActionArgs) {
   const u = await obterUsuarioLogado(request);
   if (!u) throw data("Entre para continuar", { status: 401 });
   if (!sameOrigin(request)) throw data("Origem inválida", { status: 403 });
-  const p = Corpo.safeParse(await request.json().catch(() => null));
+  const corpo = await request.json().catch(() => null);
+  const p = Corpo.safeParse(corpo);
+  // Aba aberta de antes da troca dos pacotes: pede um tipo que saiu de venda.
+  if (!p.success && corpo?.acao === "abrir" && !TIPOS_PACOTE.includes(corpo.tipo)) return Response.json({ erro: "Este pacote saiu de venda. Recarregue a página para ver os novos." }, { status: 409, headers });
   if (!p.success) return Response.json({ erro: "Pedido inválido." }, { status: 400, headers });
   try {
     if (p.data.acao === "abrir") {
