@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-24: **ajustes do dono no iPhone:** nome "Anime Profile" no topo do celular (duas linhas até 430 px), janela de notificações inteira na tela
+  e brilho girando junto com a figurinha (ficava um vão escuro atrás).
 - 2026-12-24: **limpeza automática do disco da VPS** (vale para todos os sites): `scripts/vps/limpeza-disco.sh`, instalado em `/usr/local/bin/limpeza-disco`,
   roda a cada 10 minutos e, acima de 80%, apaga cache e imagens antigas do Docker (nunca volumes, bancos nem mídia). Durante um deploy espera; acima
   de 95%, limpa só o cache. Registro em `/var/log/limpeza-disco.log`. Mudou o arquivo aqui: copiar de novo para a VPS.

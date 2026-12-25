@@ -87,7 +87,7 @@ function Sino() {
   }
 
   return (
-    <div ref={raiz} className="relative">
+    <div ref={raiz} className="sm:relative">{/* no celular a janela se alinha ao topo inteiro, não ao sino: sem isso ela sai da tela */}
       <button ref={gatilho} type="button" aria-label={total > 0 ? `Notificações (${total} não lidas)` : "Notificações"} aria-haspopup="dialog" aria-expanded={aberto} aria-controls="painel-notificacoes" onClick={() => setAberto((a) => !a)} className={`${botao} relative`}>
         <Bell className="size-5" aria-hidden />
         {total > 0 && (
@@ -101,7 +101,7 @@ function Sino() {
           id="painel-notificacoes"
           role="dialog"
           aria-labelledby="titulo-notificacoes"
-          className="absolute top-[calc(100%+8px)] right-0 z-40 w-[min(22.5rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]"
+          className="absolute top-[calc(100%+8px)] right-0 z-40 w-[22.5rem] max-sm:inset-x-3 max-sm:w-auto overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]"
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <h2 id="titulo-notificacoes" ref={titulo} tabIndex={-1} className="text-[0.95rem] font-bold outline-none">

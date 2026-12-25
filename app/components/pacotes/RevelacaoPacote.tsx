@@ -58,7 +58,7 @@ function Novo({ grande = false }: { grande?: boolean }) {
 }
 
 /** A figurinha de cima da pilha: gira com o mouse ou o dedo. Arrastar só mexe nela; o toque é que chama a próxima. */
-function Topo({ rotulo, classe, estilo, onToque, children }: { rotulo: string; classe: string; estilo: CSSProperties; onToque: () => void; children: ReactNode }) {
+function Topo({ rotulo, classe, brilho, estilo, onToque, children }: { rotulo: string; classe: string; /** Sombra colorida: vai na parte que gira, senão sobra um vão escuro atrás. */ brilho: string; estilo: CSSProperties; onToque: () => void; children: ReactNode }) {
   const ref = useInclinar<HTMLButtonElement>();
   const inicio = useRef({ x: 0, y: 0, arrastou: false });
   return (
@@ -80,7 +80,7 @@ function Topo({ rotulo, classe, estilo, onToque, children }: { rotulo: string; c
         if (!arrastou) onToque();
       }}
     >
-      <span className="inclina absolute inset-0 block">{children}</span>
+      <span className={`inclina absolute inset-0 block rounded-[14px] ${brilho}`}>{children}</span>
     </button>
   );
 }
@@ -200,7 +200,7 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
                 </div>
               );
             return (
-              <Topo key={`${f.id}-${indice + i}`} rotulo={`Próxima figurinha (${f.name ?? "figurinha"})`} classe={`${base} cursor-pointer touch-none ${BRILHO[f.rarity as Rarity]}`} estilo={estilo} onToque={proxima}>
+              <Topo key={`${f.id}-${indice + i}`} rotulo={`Próxima figurinha (${f.name ?? "figurinha"})`} classe={`${base} cursor-pointer touch-none`} brilho={BRILHO[f.rarity as Rarity]} estilo={estilo} onToque={proxima}>
                 <Arte f={f} foil="vivo" />
                 {f.rarity === "lendario" && (
                   <span className="absolute -top-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-yellow-400 px-3 py-1 text-[11px] font-extrabold tracking-widest text-yellow-950 uppercase shadow-lg">
@@ -217,7 +217,7 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
       {!fim && (
         <div className="absolute inset-x-0 bottom-8 z-10 text-center">
           <p className="inline-flex items-center gap-2 text-xs text-white/80 sm:text-sm">
-            {fechado ? "Arraste para o lado para rasgar" : "Mexa nela para ver o brilho e toque para a próxima"} <ChevronRight className="size-4 animate-pulse motion-reduce:animate-none" aria-hidden />
+            {fechado ? "Arraste para o lado para rasgar" : `Mexa para ver o brilho, toque para ${indice >= lista.length - 1 ? "o resumo" : "a próxima"}`} <ChevronRight className="size-4 animate-pulse motion-reduce:animate-none" aria-hidden />
           </p>
         </div>
       )}

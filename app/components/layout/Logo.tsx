@@ -2,7 +2,8 @@ import { Link } from "react-router";
 
 /**
  * Logo + nome (como no antigo). `lateral`: bloco do alto do menu lateral (imagem 40 px, "Anime Profile" com gradiente e a frase
- * abaixo); recolhido (`recolhida`), só a imagem. Sem `lateral`: versão pequena do topo do celular.
+ * abaixo); recolhido (`recolhida`), só a imagem. Sem `lateral`: versão pequena do topo do celular, com o nome em duas linhas até 430 px (ao lado
+ * dos botões de quem entrou não cabe em uma) e só a imagem para quem entrou num celular de menos de 360 px.
  */
 export function Logo({ lateral = false, recolhivel = true, semFrase = false, className = "" }: { lateral?: boolean; recolhivel?: boolean; semFrase?: boolean; className?: string }) {
   if (lateral)
@@ -20,8 +21,9 @@ export function Logo({ lateral = false, recolhivel = true, semFrase = false, cla
   return (
     <Link to="/" className={`flex shrink-0 items-center gap-2.5 rounded-lg ${className}`} aria-label="Anime Profile, página inicial">
       <img src="/logo-192.png" alt="" width={32} height={32} className="size-8 rounded-lg shadow-glow" />
-      <span className="hidden font-display text-[1.15rem] leading-none font-bold tracking-tight min-[430px]:inline">
-        Anime <span className="text-gradient-brand">Profile</span>
+      <span className="font-display text-base leading-none font-bold tracking-tight whitespace-nowrap max-[359px]:logado:hidden! min-[430px]:text-[1.15rem]">
+        Anime <br className="min-[430px]:hidden" />
+        <span className="text-gradient-brand">Profile</span>
       </span>
     </Link>
   );
