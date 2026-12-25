@@ -9,6 +9,7 @@ import { ErroEconomia } from "~/server/economia/carteira.server";
 import { sameOrigin } from "~/server/http.server";
 import { estadoMissoes, previaMissoes } from "~/server/missoes/estado.server";
 import { resgatarBonus, resgatarMissao, resgatarTodas } from "~/server/missoes/resgate.server";
+import { metaPacote } from "~/server/stickers/pacotes.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export const meta = () => [{ title: "Missões | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
@@ -17,7 +18,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "missoes");
   const u = await obterUsuarioLogado(request);
   if (!u) return { sessao: false as const, previa: await previaMissoes() };
-  return { sessao: true as const, estado: await estadoMissoes(u.userId) };
+  return { sessao: true as const, estado: await estadoMissoes(u.userId), pacote: await metaPacote(u.userId) };
 }
 
 const Pedido = z.object({
@@ -53,5 +54,5 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Missoes({ loaderData }: Route.ComponentProps) {
-  return <MissoesTela estado={loaderData.sessao ? loaderData.estado : null} previa={loaderData.sessao ? null : loaderData.previa} />;
+  return <MissoesTela estado={loaderData.sessao ? loaderData.estado : null} previa={loaderData.sessao ? null : loaderData.previa} pacote={loaderData.sessao ? loaderData.pacote : null} />;
 }

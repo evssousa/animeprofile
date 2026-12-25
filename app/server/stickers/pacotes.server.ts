@@ -45,6 +45,12 @@ export async function primeiroGratisDisponivel(userId: string): Promise<boolean>
   return Number(r?.n ?? 0) === 0;
 }
 
+/** Saldo e preço do pacote mais barato, para a faixa "Próximo pacote" das missões. */
+export async function metaPacote(userId: string): Promise<{ ap: number; alvo: number; gratis: boolean }> {
+  const [w] = await query<{ ap_coins: number }>("SELECT ap_coins FROM wallets WHERE user_id = ?", [userId]);
+  return { ap: Number(w?.ap_coins ?? 0), alvo: (await lerConfig())["pacote.geral5_comum"], gratis: await primeiroGratisDisponivel(userId) };
+}
+
 /** Figurinha do dia (a mesma de `ofertaPacotes`), para a página pública de figurinhas. */
 export async function figurinhaDoDiaHoje(agora = new Date()) {
   const ativas = await query<Figurinha & { slug: string | null }>("SELECT c.id, c.rarity, c.xp, c.album_id, c.name, COALESCE(c.thumb_url, c.image_url) AS thumb, a.slug FROM sticker_catalog c LEFT JOIN sticker_albums a ON a.id = c.album_id WHERE c.active = 1 AND c.rarity IN ('epico','lendario') AND c.image_url IS NOT NULL");

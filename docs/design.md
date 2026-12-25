@@ -156,7 +156,9 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 - **Home** (`app/routes/home.tsx`), na ordem: destaque do dia (as 3 últimas matérias); pódio do mês e animes no ar; temporada; artigos com "Mais
   lidos do mês"; notícias; Otaku TV; quiz; figurinhas; blog; o diferencial; em alta e mais lidos; convite para criar conta. Seção sem
   conteúdo ou de sistema fechado some. O diferencial e o convite só aparecem a partir de 640 px.
-- **Check-in e Ranking:** só texto, sem ícone decorativo. Só o número do prêmio conta até o valor no resgate.
+- **Check-in e Missões** (`app/components/recompensas/`): a `Cena` vermelha com raios e o `Bau` em SVG, desenhado por nós (fechado e pulando, ou aberto com moedas e cristais; ele só mostra o que dá: AP e XP). A cena é igual nos dois temas e o que passa da caixa fica dentro dela, para o foco não rolar o conteúdo.
+  **Botão dourado (`BOTAO_OURO`) só para pegar prêmio.** `ProximoPacote` mostra o pacotinho ganhando cor conforme os AP juntam. Check-in: cartela de 30 dias com carimbo da logo. Missões: trilha do dia até o baú, abas Hoje, Semana e Conquistas, uma missão por linha (cor por tipo em `icones.ts`: tipo novo pede uma cor), prontas no topo e concluídas recolhidas.
+- **Ranking:** só texto, sem ícone decorativo.
 - **Pacotes:** a loja fica no alto de `/figurinhas`; antes da revelação vem o pacotinho que a pessoa rasga (`Pacotinho.tsx`: vermelho no Clássico, verde no grátis, dourado; Comum+, Rara+, Épica+ e Lendária têm papel e emblema próprios; o de álbum
   tem tema próprio, tudo em `temas.tsx`: **álbum novo pede uma linha lá**, com símbolo desenhado por nós, nunca o logotipo do anime); a revelação mostra carta por carta; as chances vêm de Custos.
   À venda (`app/lib/economia/pacotes.ts`): geral de 9 ou de 6 com raridade mínima (as 6 respeitam); álbum só de 6, sem tipos por raridade. Escolha em prateleira que rola de lado (`Estante.tsx`).

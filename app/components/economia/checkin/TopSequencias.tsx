@@ -1,5 +1,6 @@
-// "Top sequências", como no antigo: as 5 maiores sequências vivas, dentro do cartão do ciclo (sem cartão novo).
+// "Top sequências", como no antigo: as 5 maiores sequências vivas, em um cartão próprio.
 import { Link } from "react-router";
+import { CARTAO } from "~/components/base";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { linkFiltros } from "~/lib/ranking";
@@ -9,12 +10,12 @@ import { nf, plural } from "./util";
 export function TopSequencias({ linhas }: { linhas: TopSequencia[] }) {
   if (!linhas.length) return null;
   return (
-    <section aria-labelledby="titulo-top" className="mt-5 border-t border-line pt-5">
+    <section aria-labelledby="titulo-top" className={`${CARTAO} rounded-3xl p-4 sm:p-6`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="titulo-top" className="font-display text-xl font-bold">
           Top sequências
         </h2>
-        <Link to={linkFiltros({ metrica: "checkin", periodo: "geral", escopo: "todos" })} className="shrink-0 text-sm font-semibold text-brand hover:underline dark:text-glow">
+        <Link to={linkFiltros({ metrica: "checkin", periodo: "geral", escopo: "todos" })} className="inline-flex min-h-8 shrink-0 items-center text-sm font-semibold text-brand hover:underline dark:text-glow">
           Ver ranking
         </Link>
       </div>

@@ -1,93 +1,55 @@
-// Calendário leve do ciclo de 30 dias: uma peça por dia, detalhe do dia tocado embaixo.
-import { useState } from "react";
-import { Barra } from "~/components/base";
-import { useSistemas } from "~/components/layout/UserMenu";
+// "Sua cartela": os 30 dias do ciclo. Dia feito ganha o carimbo com a nossa logo; os próximos mostram quantos AP valem.
+import { Gift } from "lucide-react";
+import { CARTAO } from "~/components/base";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
-import { nf, plural } from "./util";
-
-// Marcas da barra, como no antigo.
-const MARCAS = [7, 14, 21, 30];
+import { nf } from "./util";
 
 export function CicloCalendario({ estado, previa, resgatadoAgora }: { estado: EstadoCheckin | null; previa: PreviaCheckin | null; resgatadoAgora: boolean }) {
   const ciclo = estado?.ciclo ?? previa?.ciclo ?? [];
   const marco30 = estado?.marco.coins30 || previa?.marco30 || 500;
   const feito = Boolean(estado && (estado.jaFeito || resgatadoAgora));
-  // Modo prévia: sem sessão ou antes do primeiro resgate (nada corre ainda).
-  const modoPrevia = !estado || estado.inicio === "nova";
-  const diaHoje = modoPrevia ? 1 : estado.diaCiclo;
-  const feitos = modoPrevia ? 0 : feito ? diaHoje : diaHoje - 1;
-  const premium = Boolean(estado?.premio.plano);
-  const premiumOn = useSistemas()("premium").visivel;
-  const [sel, setSel] = useState<number | null>(null);
-  const escolhido = sel ?? diaHoje;
-  const p = ciclo[escolhido - 1];
-  const nCiclo = estado && estado.sequencia > 30 ? Math.floor(estado.sequencia / 30) + 1 : 1;
+  // Prévia: sem sessão ou antes do primeiro resgate (nada corre ainda).
+  const diaHoje = !estado || estado.inicio === "nova" ? 1 : estado.diaCiclo;
+  const feitos = feito ? diaHoje : diaHoje - 1;
   return (
-    <section aria-labelledby="titulo-ciclo" >
-      <div className="flex items-baseline justify-between gap-3">
+    <section aria-labelledby="titulo-ciclo" className={`${CARTAO} rounded-3xl p-4 sm:p-6`}>
+      <div className="mb-3.5 flex items-baseline justify-between gap-3">
         <h2 id="titulo-ciclo" className="font-display text-xl font-bold">
-          Ciclo de 30 dias {nCiclo > 1 && <span className="text-sm font-normal text-ink-soft">· ciclo {nCiclo}</span>}
+          {estado ? "Sua cartela" : "A cartela"} de 30 dias
         </h2>
-        <span className="text-sm font-semibold text-ink-soft tabular-nums">{feitos}/30</span>
+        <span className="shrink-0 text-sm font-semibold text-ink-soft tabular-nums">{feitos}/30</span>
       </div>
-      <div className="relative mt-3">
-        <Barra valor={feitos} max={30} rotulo="Progresso do ciclo de 30 dias" />
-        {MARCAS.slice(0, -1).map((d) => (
-          <span key={d} aria-hidden className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-surface" style={{ left: `${(d / 30) * 100}%` }} />
-        ))}
-      </div>
-      <div aria-hidden className="relative mt-1.5 h-4 text-[11px] font-semibold text-ink-soft tabular-nums">
-        {MARCAS.map((d) => (
-          <span key={d} className={`absolute whitespace-nowrap ${d === 30 ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${(d / 30) * 100}%` }}>
-            Dia {d}
-          </span>
-        ))}
-      </div>
-      <ol className="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-10 sm:gap-2">
+      <ol className="grid grid-cols-5 gap-1.5 min-[360px]:gap-2 sm:grid-cols-10 sm:gap-2.5">
         {ciclo.map((r, i) => {
           const d = i + 1;
           const ok = d <= feitos;
-          const hoje = d === diaHoje;
-          const marco = premiumOn && [7, 14, 21].includes(d);
-          const bonus = d === 30;
-          const estadoTxt = ok ? "resgatado" : hoje && !feito ? "hoje" : "ainda não chegou";
-          let cls = "bg-sunken text-ink-soft hover:text-ink";
-          if (ok) cls = "bg-ok-soft text-ok";
-          else if (hoje && !modoPrevia) cls = "bg-brand-soft text-brand ring-2 ring-brand dark:text-glow";
-          else if (hoje) cls = "bg-sunken text-ink ring-2 ring-brand";
-          else if (bonus) cls = "bg-coin-soft text-coin";
-          if (ok && hoje) cls += " ring-2 ring-ok";
+          const hoje = d === diaHoje && !feito;
+          const coins = r.coins + (d === 30 ? marco30 : 0);
+          const nome = `Dia ${d}: ${nf.format(coins)} AP Coins e ${nf.format(r.xp)} XP${ok ? ", feito" : hoje ? ", hoje" : ""}`;
           return (
-            <li key={d}>
-              <button
-                type="button"
-                onClick={() => setSel(d)}
-                aria-pressed={escolhido === d}
-                aria-label={`Dia ${d}: +${nf.format(r.coins)} AP Coins e +${nf.format(r.xp)} XP, ${estadoTxt}`}
-                className={`relative grid h-11 w-full place-items-center rounded-xl font-display text-sm font-bold tabular-nums transition-colors motion-reduce:transition-none sm:h-12 ${cls} ${escolhido === d ? "outline-2 outline-offset-2 outline-ink/30" : ""}`}
-              >
-                {d}
-                {(marco || bonus) && <span className={`absolute top-1 right-1 size-1.5 rounded-full ${bonus ? "bg-coin" : premium ? "bg-ok" : "bg-ink-soft/40"}`} aria-hidden />}
-              </button>
+            <li key={d} title={nome} aria-current={hoje ? "date" : undefined} className={`cartela-dia ${ok ? "bg-brand-soft" : hoje ? "cartela-dia--hoje" : d === 30 ? "bg-coin-soft text-coin" : "bg-sunken text-ink-soft"}`}>
+              <span className="sr-only">{nome}</span>
+              {ok ? (
+                <>
+                  <span aria-hidden className="absolute top-1 left-1.5 z-1 text-[11px] leading-none font-bold text-brand dark:text-glow">
+                    {d}
+                  </span>
+                  <img src="/logo-192.png" alt="" loading="lazy" width={64} height={64} className={`mt-1.5 w-[58%] rounded-full ${resgatadoAgora && d === diaHoje ? "cartela-carimba" : ""}`} style={{ rotate: `${((d * 37) % 40) - 20}deg` }} />
+                </>
+              ) : (
+                <span aria-hidden className="flex flex-col items-center">
+                  {d === 30 && !hoje && <Gift className="mb-0.5 size-4" />}
+                  <b className={`font-display text-[17px] leading-tight ${hoje || d === 30 ? "" : "text-ink"}`}>{hoje ? "Hoje" : d}</b>
+                  <span className="mt-0.5 text-[11px] leading-none font-semibold tabular-nums">+{nf.format(coins)}</span>
+                </span>
+              )}
             </li>
           );
         })}
       </ol>
-      {p && (
-        <div aria-live="polite" className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-sunken/70 px-4 py-2.5 text-sm">
-          <p>
-            Dia {escolhido} · <b className="text-coin tabular-nums">+{nf.format(p.coins)} AP</b> · <span className="text-info tabular-nums">+{nf.format(p.xp)} XP</span>
-            {escolhido === 30 && ` · +${nf.format(marco30)} bônus`}
-            {premiumOn && [7, 14, 21].includes(escolhido) && " · +1 save no Premium"}
-          </p>
-          <span className={`shrink-0 font-semibold ${escolhido <= feitos ? "text-ok" : escolhido === diaHoje && !feito ? "text-brand dark:text-glow" : "text-ink-soft"}`}>
-            {escolhido <= feitos ? "Resgatado" : escolhido === diaHoje && !feito ? "Hoje" : (() => {
-              const n = escolhido - diaHoje;
-              return `Em ${n} ${plural(n, "dia", "dias")}`;
-            })()}
-          </span>
-        </div>
-      )}
+      <p className="mt-3.5 text-sm text-ink-soft text-pretty">
+        Complete a cartela e leve <b className="text-coin">{nf.format(marco30)} AP</b> a mais no dia 30.
+      </p>
     </section>
   );
 }

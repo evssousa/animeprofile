@@ -42,67 +42,78 @@ describe("textos", () => {
 });
 
 describe("MissoesTela (HTML do servidor)", () => {
-  it("com sessão: cabeçalho, resumo, blocos e a nota do site antigo", async () => {
+  it("com sessão: trilha do dia, abas, lista de hoje e o teto nas regras", async () => {
     const html = await render(<MissoesTela estado={estado()} previa={null} />);
-    expect(html).toContain("Central de missões");
-    expect(html).toContain("Conquiste o loot.");
-    expect(html).toContain("As diárias viram ao meio-dia e as semanais na segunda ao meio-dia");
-    expect(html).toContain("Concluídas");
-    expect(html).toContain("AP a resgatar");
-    expect(html).toContain("Teto da semana: 400 AP");
-    expect(html).toContain("Ir para missão");
-    expect(html).toContain("Você ganhou <b");
-    expect(html).toContain("25 AP");
-    expect(html).toContain("Teto do dia: 150 AP");
-    expect(html).toContain("Diárias");
-    expect(html).toContain("Semanais");
-    expect(html).toContain("Únicas");
+    expect(html).toContain("Complete as 2 de hoje e abra o baú");
+    expect(html).toContain("Faltam 2 para ganhar mais 35 AP e 20 XP.");
+    expect(html).toContain("0 de 2 missões de hoje feitas");
+    for (const aba of ["Hoje", "Semana", "Conquistas"]) expect(html).toContain(aba);
     expect(html).toContain("Leia 2 matérias");
     expect(html).toContain("1/2");
-    expect(html).toContain("Nível 3 de 5");
-    expect(html).toContain("Resgatada no site antigo");
-    expect(html).toContain("No site antigo você resgatou 3 missões");
-    expect(html).toContain("Dia completo");
-    expect(html).toContain("0 de 2");
+    expect(html).toContain('href="/noticias"');
+    expect(html).toContain("até 150 AP por dia e 400 AP por semana");
+    expect(html).toContain("Hoje você já ganhou 25 AP");
+    expect(html).not.toContain("Chegue ao nível 5"); // fica na aba Conquistas
     expect(html).not.toContain("Entre para fazer missões");
   });
 
-  it("missão pronta: botão Resgatar com aria-label e o botão de resgatar todas", async () => {
-    const html = await render(<MissoesTela estado={estado({ diarias: [m({ estado: "pronta", progresso: 1 }), m({ code: "d2", estado: "pronta", titulo: "Outra", progresso: 1 })], prontas: 2 })} previa={null} />);
+  it("missão pronta: vem antes das outras, com o botão de pegar e o de pegar todas", async () => {
+    const html = await render(<MissoesTela estado={estado({ diarias: [m({ code: "a", titulo: "Em andamento" }), m({ estado: "pronta", progresso: 1 }), m({ code: "d2", estado: "pronta", titulo: "Outra", progresso: 1 })], prontas: 2 })} previa={null} />);
     expect(html).toContain('aria-label="Resgatar Faça o check-in do dia: 10 AP e 10 XP"');
-    expect(html).toContain("Resgatar todas (2)");
-    expect(html).toContain("border-coin/60");
-    expect(html).toContain("Resgatar recompensa");
+    expect(html).toContain("Pegar +10");
+    expect(html).toContain("Pegar todas (2)");
+    expect(html.indexOf("Outra")).toBeLessThan(html.indexOf("Em andamento"));
+  });
+
+  it("missão pronta que só paga XP mostra o XP no botão", async () => {
+    const html = await render(<MissoesTela estado={estado({ diarias: [m({ estado: "pronta", progresso: 1, coins: 0, xp: 15 })], prontas: 1 })} previa={null} />);
+    expect(html).toContain(">+15 XP</button>");
+    expect(html).not.toContain("Pegar todas");
+  });
+
+  it("resgatada fica recolhida em concluídas; a do site antigo diz de onde veio", async () => {
+    const html = await render(<MissoesTela estado={estado({ diarias: [m({ estado: "resgatada", progresso: 1, legado: true })] })} previa={null} />);
+    expect(html).toContain("1 concluída");
+    expect(html).toContain("Resgatada no site antigo");
+    expect(html).toContain("Tudo feito por aqui!");
   });
 
   it("bônus disponível, recebido e bloqueada", async () => {
     const disp = await render(<MissoesTela estado={estado({ bonus: { coins: 35, xp: 20, feitas: 2, total: 2, resgatado: false, disponivel: true } })} previa={null} />);
-    expect(disp).toContain("Resgatar bônus +35 AP");
+    expect(disp).toContain("Abrir o baú: +35 AP");
     const rec = await render(<MissoesTela estado={estado({ bonus: { coins: 35, xp: 20, feitas: 2, total: 2, resgatado: true, disponivel: false } })} previa={null} />);
-    expect(rec).toContain("Recebido");
+    expect(rec).toContain("Dia completo!");
+    expect(rec).not.toContain("Abrir o baú");
     const bl = await render(<MissoesTela estado={estado({ diarias: [m({ estado: "bloqueada", bloqueio: "Teto de hoje atingido. Volta amanhã." })] })} previa={null} />);
     expect(bl).toContain("Teto de hoje atingido. Volta amanhã.");
-    expect(bl).not.toContain("Resgatar recompensa");
+    expect(bl).not.toContain("Pegar +");
   });
 
-  it("sem sessão: convite para entrar, missões em andamento e sem botão de ação", async () => {
+  it("próximo pacote: quanto falta, já dá para abrir e o grátis", async () => {
+    const tela = (p: { ap: number; alvo: number; gratis: boolean }) => render(<MissoesTela estado={estado()} previa={null} pacote={p} />, ["perfil", "figurinhas"]);
+    expect(await tela({ ap: 640, alvo: 1000, gratis: false })).toContain("Faltam 360 AP");
+    expect(await tela({ ap: 1200, alvo: 1000, gratis: false })).toContain("Já dá para abrir!");
+    expect(await tela({ ap: 0, alvo: 1000, gratis: true })).toContain("Seu primeiro pacote é grátis");
+  });
+
+  it("sem sessão: convite para entrar, missões em andamento e sem ação", async () => {
     const html = await render(<MissoesTela estado={null} previa={estado({ diarias: [m({})], prontas: 0, antigoResgatadas: 0 })} />);
     expect(html).toContain("Entre para fazer missões");
     expect(html).toContain("/login?redirect=%2Fmissoes");
     expect(html).toContain("Faça o check-in do dia");
-    expect(html).not.toContain("Resgatar recompensa");
-    expect(html).not.toContain("Ir para missão");
-    expect(html).not.toContain("Você ganhou");
+    expect(html).not.toContain("Pegar +");
+    expect(html).not.toContain('href="/check-in"');
+    expect(html).not.toContain("Hoje você já ganhou");
   });
 
   it("sem sessão e login fechado: sem botão Entrar", async () => {
     const html = await render(<MissoesTela estado={null} previa={estado()} />, []);
     expect(html).toContain("Entre para fazer missões");
-    expect(html).not.toContain("/login?redirect=/missoes");
+    expect(html).not.toContain("/login?redirect");
   });
 
-  it("bloco vazio mostra o texto de espera", async () => {
-    const html = await render(<MissoesTela estado={estado({ semanais: [] })} previa={null} />);
-    expect(html).toContain("Nenhuma missão semanal agora");
+  it("aba vazia mostra o texto de espera", async () => {
+    const html = await render(<MissoesTela estado={estado({ diarias: [] })} previa={null} />);
+    expect(html).toContain("Nenhuma missão para hoje");
   });
 });

@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **check-in e missões refeitos** (pedido do dono, protótipo aprovado): baú do dia que abre ao resgatar, cartela de 30 dias com carimbo, "próximo pacote" enchendo com os AP, missões em linhas com as prontas no topo e a trilha até o baú do dia completo. Valores e regras não mudaram.
+  Saíram os quatro números zerados, o "Rumo a" e o cartão "Seu dia" (o teto foi para "Como funciona"). O atalho das missões no check-in diz quanto AP ainda dá para ganhar.
 - 2026-12-25: **aba "Álbuns" do perfil refeita** (pedido do dono, `AbaAlbuns.tsx`): resumo com total, álbuns completos e contagem por raridade; cada álbum é um cartão na cor do pacote dele, com as 3 mais raras da pessoa em leque.
   Corrigido junto: as capas saíam vazias (álbum sem capa própria) e a lista parava em 6 álbuns.
 - 2026-12-25: **figurinha ampliada refeita** (pedido do dono, `FigurinhaAmpliada.tsx`): no celular tudo cabe sem rolar e a carta não cobre mais o fechar; no computador, carta de um lado e informações do outro. Dá para passar para a anterior e a próxima (botões e setas do teclado) e fechar com Esc.

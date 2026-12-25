@@ -1,17 +1,16 @@
-// Tela do check-in (docs/plano-checkin-v2.md): cabeçalho curto, cartão herói "Hoje", "Rumo a", calendário leve e regras recolhidas.
+// Tela do check-in: a cena do baú, o próximo pacote, o atalho das missões, a cartela de 30 dias, seus números e as regras recolhidas.
 import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
-import { CARTAO } from "~/components/base";
-import { PageHeader } from "~/components/PageHeader";
 import { AtalhoMissoes } from "~/components/missoes/AtalhoMissoes";
+import { ProximoPacote } from "~/components/recompensas/ProximoPacote";
 import { recarregarViewer } from "~/components/layout/UserMenu";
-import { PAGINA_SEM_TOPO } from "~/lib/layout";
+import { PAGINA } from "~/lib/layout";
 import type { EstadoCheckin, PreviaCheckin } from "~/server/economia/checkin.server";
 import type { TopSequencia } from "~/server/ranking/sequencias.server";
 import { CicloCalendario } from "./checkin/CicloCalendario";
 import { ComoFunciona } from "./checkin/ComoFunciona";
 import { HeroHoje, type Resposta } from "./checkin/HeroHoje";
-import { RumoA } from "./checkin/RumoA";
+import { SeusNumeros } from "./checkin/SeusNumeros";
 import { TopSequencias } from "./checkin/TopSequencias";
 
 export function CheckinTela({ inicial, previa, top }: { inicial: EstadoCheckin | null; previa: PreviaCheckin | null; top: TopSequencia[] }) {
@@ -28,30 +27,21 @@ export function CheckinTela({ inicial, previa, top }: { inicial: EstadoCheckin |
   useEffect(() => {
     if (resp?.ok) recarregarViewer();
   }, [resp]);
-  const hora = estado?.viradaHora ?? previa?.viradaHora ?? 12;
 
   return (
-    <div>
-      <PageHeader label="Recompensa diária" title="Volte todo dia," destaque="cresça mais rápido" intro={`Check-in diário: um resgate por dia. O dia vira ${hora === 12 ? "ao meio-dia" : `às ${hora} h`} (horário de Brasília).`} />
-      <div className={PAGINA_SEM_TOPO}>
-        <HeroHoje estado={estado} previa={previa} agora={agora} fetcher={fetcher} pedido={pedidoSave} resultado={resultado} erro={resp?.erro} />
-        <AtalhoMissoes comSessao={Boolean(estado)} />
-        <div className={`${CARTAO} mt-4 p-5 sm:p-6`}>
-          {estado && (
-            <>
-              <RumoA estado={estado} />
-              <div className="mt-5 border-t border-line pt-5">
-                <CicloCalendario estado={estado} previa={previa} resgatadoAgora={Boolean(resultado)} />
-              </div>
-            </>
-          )}
-          {!estado && <CicloCalendario estado={estado} previa={previa} resgatadoAgora={false} />}
-          <TopSequencias linhas={top} />
+    <div className={`${PAGINA} flex flex-col gap-4 lg:gap-5`}>
+      <h1 className="sr-only">Check-in diário</h1>
+      <HeroHoje estado={estado} previa={previa} agora={agora} fetcher={fetcher} pedido={pedidoSave} resultado={resultado} erro={resp?.erro} />
+      {estado && (
+        <div className="flex flex-col gap-4 lg:flex-row lg:gap-5 lg:*:flex-1">
+          <ProximoPacote ap={estado.apCoins} {...estado.metas.pacote} />
+          <AtalhoMissoes comSessao versao={estado.totalCheckins} />
         </div>
-        <div className="mt-4">
-          <ComoFunciona estado={estado} previa={previa} />
-        </div>
-      </div>
+      )}
+      <CicloCalendario estado={estado} previa={previa} resgatadoAgora={Boolean(resultado)} />
+      {estado && estado.inicio !== "nova" && <SeusNumeros estado={estado} />}
+      <TopSequencias linhas={top} />
+      <ComoFunciona estado={estado} previa={previa} />
     </div>
   );
 }

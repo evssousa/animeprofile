@@ -149,11 +149,14 @@ export async function resumoMissoes(userId: string, agora = new Date()) {
   const hora = cfg["checkin.virada_hora"];
   const dia = chaveDia(agora, hora);
   const diarias = (await missoesVisiveis(userId)).filter((m) => m.period === "diaria");
-  const [r] = diarias.length
-    ? await query<{ n: number }>("SELECT COUNT(*) n FROM mission_progress WHERE user_id = ? AND period_key = ? AND claimed_at IS NOT NULL AND mission_id IN (?)", [userId, dia, diarias.map((m) => m.id)])
-    : [{ n: 0 }];
+  const pagas = diarias.length
+    ? await query<{ mission_id: number; coins_paid: number }>("SELECT mission_id, coins_paid FROM mission_progress WHERE user_id = ? AND period_key = ? AND claimed_at IS NOT NULL AND mission_id IN (?)", [userId, dia, diarias.map((m) => m.id)])
+    : [];
+  const jaPagas = new Set(pagas.map((p) => Number(p.mission_id)));
+  const abertas = diarias.filter((m) => !jaPagas.has(Number(m.id))).reduce((s, m) => s + m.coins, 0);
+  const livre = Math.max(0, cfg["missoes.teto_diario_ap"] - pagas.reduce((s, p) => s + Number(p.coins_paid), 0));
   return {
-    diariasFeitas: Number(r.n), diariasTotal: diarias.length, prontas: (await prontasDaConta(userId, agora)).length,
+    diariasFeitas: jaPagas.size, diariasTotal: diarias.length, apRestante: Math.min(abertas, livre), prontas: (await prontasDaConta(userId, agora)).length,
     leituraSeg: cfg["missoes.leitura_min_seg"],
   };
 }

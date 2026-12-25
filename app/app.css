@@ -825,6 +825,40 @@ body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
   .pacotinho--rasgado .pacotinho-tira { transform: none; }
 }
 
+/* Recompensas (check-in e missões): a cena do baú, o botão dourado, a cartela e a trilha. Cores fixas: a cena é igual nos dois temas. */
+@layer components {
+  .cena { position: relative; overflow: hidden; border-radius: 28px; isolation: isolate; color: #fff; background: radial-gradient(90% 60% at 50% 56%, #a5332a 0, #5e1a1c 42%, #2a0d14 78%, #1a0910); }
+  /* Os raios ficam dentro da caixa: se passassem dela, o foco num botão rolaria a cena por dentro. */
+  .cena::before { --onde: var(--raio-x, 50%) var(--raio-y, 50%); --raio: rgb(255 190 120 / 0.13); content: ""; position: absolute; z-index: -1; inset: 0; background: repeating-conic-gradient(at var(--onde), var(--raio) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(circle 470px at var(--onde), #000, transparent); mask: radial-gradient(circle 470px at var(--onde), #000, transparent); }
+  .cena--aberta { background: radial-gradient(90% 60% at 50% 52%, #c9741f 0, #8c3420 38%, #38111a 78%, #1f0a12); }
+  .cena--aberta::before { --raio: rgb(255 224 150 / 0.22); }
+  .bau-pula { transform-box: fill-box; transform-origin: 50% 90%; animation: bauPula 2.6s ease-in-out infinite; }
+  .bau-sobe { animation: bauSobe 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .bau-brilha { transform-box: fill-box; transform-origin: center; animation: bauBrilha 2.4s ease-in-out infinite; }
+  .botao-ouro { color: #3a1d00; background: linear-gradient(#ffd976, #ffb02e); box-shadow: 0 4px 0 #b86a08, inset 0 1px 0 #fff3c9; transition: transform 0.1s, box-shadow 0.1s, filter 0.15s; }
+  .botao-ouro:hover { filter: brightness(1.05); }
+  .botao-ouro:active { transform: translateY(3px); box-shadow: 0 1px 0 #b86a08, inset 0 1px 0 #fff3c9; }
+  .missao-fig { display: grid; color: #fff; background: var(--cor); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+  .pacote-enche { clip-path: inset(calc(100% - var(--c)) -20px -30px -20px); transition: clip-path 1s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .cartela-dia { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1.08; border-radius: 14px; }
+  .cartela-dia--hoje { z-index: 1; color: #3a1d00; background: linear-gradient(#ffd976, #ffac2b); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px #ffb330, 0 6px 20px rgb(255 170 40 / 0.4); }
+  .cartela-carimba { animation: cartelaCarimba 0.45s 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  .trilha { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .trilha::before { content: ""; position: absolute; inset-inline: 10px; height: 6px; border-radius: 9px; background: linear-gradient(90deg, #ffbd45 var(--c), rgb(0 0 0 / 0.35) var(--c)); }
+  .trilha-passo { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #7d3334; background: #3f141a; color: #f3c8c0; font: 700 14px var(--font-display); }
+  .trilha-passo--feito { border-color: #ffe2a0; background: #ffbd45; color: #3a1d00; }
+}
+@media (width >= 64rem) {
+  .cena--checkin { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; align-items: center; min-height: 380px; background: radial-gradient(60% 95% at 27% 60%, #a5332a 0, #5e1a1c 45%, #2a0d14 85%, #1a0910); }
+  .cena--checkin.cena--aberta { background: radial-gradient(60% 95% at 27% 56%, #c9741f 0, #8c3420 42%, #38111a 85%, #1f0a12); }
+  .cena--checkin { --raio-x: 25%; --raio-y: 58%; }
+}
+@keyframes bauPula { 0%, 72%, 100% { transform: none; } 76% { transform: scale(1.04, 0.95); } 82% { transform: translateY(-14px) rotate(-2.5deg); } 87% { transform: translateY(-5px) rotate(2.5deg); } 92% { transform: scale(1.03, 0.97); } }
+@keyframes bauSobe { from { transform: translateY(90px) scale(0.4); opacity: 0; } }
+@keyframes bauBrilha { 50% { transform: scale(0.3); opacity: 0.3; } }
+@keyframes cartelaCarimba { from { scale: 3; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bau-pula, .bau-sobe, .bau-brilha, .cartela-carimba { animation: none; } .pacote-enche { transition: none; } }
+
 /* Imagens das matérias patrocinadas (o cliente escolhe no editor). No celular, todas ocupam a largura. */
 .prose-ap { display: flow-root; }
 .prose-ap h2, .prose-ap h3 { clear: both; }
