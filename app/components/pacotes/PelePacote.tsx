@@ -1,4 +1,4 @@
-// O desenho do pacotinho (sem o rasgo): o Clássico e o Presente levam a marca do site; os de raridade, o emblema; o de álbum, o tema dele (temas.tsx). `MiniPacote` é a versão parada e
+// O desenho do pacotinho (sem o rasgo): o Presente e o geral (sem `tipo`) levam a marca do site; os de raridade, o emblema; o de álbum, o tema dele (temas.tsx). `MiniPacote` é a versão parada e
 // pequena, usada na loja e na página do álbum.
 import { useId, type CSSProperties } from "react";
 import type { AlbumCard } from "~/lib/stickers";
@@ -65,11 +65,11 @@ const Estrelas = ({ n }: { n: number }) => (
 );
 
 /** `album` só no pacote de álbum; nos gerais o desenho vem do `tipo`. */
-export function PelePacote({ album, tipo = "ap10", quantas, dourado = false }: { album?: AlbumDoPacote | null; tipo?: TipoPacote; quantas?: string; dourado?: boolean }) {
+export function PelePacote({ album, tipo, quantas, dourado = false }: { album?: AlbumDoPacote | null; tipo?: TipoPacote; quantas?: string; dourado?: boolean }) {
   const id = useId();
   const raridade = album ? undefined : temaDaRaridade(tipo);
   const tema: TemaPacote | null = album ? temaDoAlbum(album.slug) : (raridade ?? null);
-  const nome = album?.nome ?? (dourado ? "Pacote dourado" : PACOTES[tipo].nome);
+  const nome = album?.nome ?? (dourado ? "Pacote dourado" : tipo ? PACOTES[tipo].nome : "Todos os álbuns");
   // O dourado mantém o símbolo e a capa (ou o emblema), mas o papel é o ouro.
   const estilo = tema ? ({ ...(dourado ? {} : { "--c1": tema.cores[0], "--c2": tema.cores[1], "--c3": tema.cores[2] }), "--tinta": dourado ? "#fff6cf" : tema.tinta } as CSSProperties) : undefined;
   return (

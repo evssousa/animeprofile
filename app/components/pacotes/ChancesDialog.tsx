@@ -43,7 +43,7 @@ export function ChancesDialog({ oferta, onClose }: { oferta: Oferta; onClose: ()
             })}
           </tbody>
         </table>
-        <p className="mt-3 text-[0.85rem] text-ink-soft">Pacote dourado: {String(c.douradoPct).replace(".", ",")}% de chance de todas as figurinhas virem lendárias (Clássico, Comum+ e pacotes de álbum).</p>
+        <p className="mt-3 text-[0.85rem] text-ink-soft">Pacote dourado: {String(c.douradoPct).replace(".", ",")}% de chance de todas as figurinhas virem lendárias (Comum+ e pacotes de álbum).</p>
         {oferta.figurinhaDoDia && (
           <p className="mt-2 flex items-center gap-2 text-[0.85rem] text-ink-soft">
             {oferta.figurinhaDoDia.thumb && <img src={oferta.figurinhaDoDia.thumb} alt="" className="h-10 w-[30px] rounded object-cover" />}

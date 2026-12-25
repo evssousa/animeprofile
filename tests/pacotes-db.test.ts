@@ -73,11 +73,11 @@ describe("pacotes", () => {
 
   it("só sai figurinha ativa; repetida soma count e fragmento", async () => {
     const u = await conta();
-    const r = await abrirPacote(u, { tipo: "ap10", pedido: pedido() }, (max) => max - 1); // raridade alta pedida, mas só há comuns ativos no fallback
+    const r = await abrirPacote(u, { tipo: "geral5_comum", pedido: pedido() }, (max) => max - 1); // raridade alta pedida, mas só há comuns ativos no fallback
     expect(r.resultado.figurinhas.every((f) => f.id !== "a4")).toBe(true);
     const total = Number((await query<{ n: number }>("SELECT SUM(count) n FROM user_stickers WHERE user_id = ?", [u]))[0].n);
-    expect(total).toBe(9);
-    expect(r.resultado.novas + r.resultado.fragmentos).toBe(9);
+    expect(total).toBe(6);
+    expect(r.resultado.novas + r.resultado.fragmentos).toBe(6);
     const frag = Number((await query<{ n: number }>("SELECT SUM(fragments) n FROM user_stickers WHERE user_id = ?", [u]))[0].n);
     expect(frag).toBe(r.resultado.fragmentos);
   });

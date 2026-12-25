@@ -40,7 +40,6 @@ export const CHAVES: Chave[] = [
   c("premium.saves_bronze", "Sequência e Premium", "Máximo de saves no Bronze", "qtd", 0, 30),
   c("premium.saves_prata", "Sequência e Premium", "Máximo de saves na Prata", "qtd", 0, 30),
   c("premium.saves_ouro", "Sequência e Premium", "Máximo de saves no Ouro", "qtd", 0, 30),
-  c("pacote.ap10", "Pacotes", "Geral de 9 (Clássico)", "ap", 1, 1000000),
   c("pacote.geral5_comum", "Pacotes", "Geral de 6: comum ou melhor", "ap", 1, 1000000),
   c("pacote.geral5_raro", "Pacotes", "Geral de 6: rara ou melhor", "ap", 1, 1000000),
   c("pacote.geral5_epico", "Pacotes", "Geral de 6: épica ou melhor", "ap", 1, 1000000),

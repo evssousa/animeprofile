@@ -1,5 +1,5 @@
 // Loja de pacotes em /figurinhas (só no navegador de quem está logado) e a barra de pacotes na página do álbum.
-// Geral: 9 figurinhas (Clássico) ou 6 com raridade mínima. Álbum: só o de 6 (app/lib/economia/pacotes.ts).
+// Geral: 6 figurinhas com raridade mínima. Álbum: também 6 (app/lib/economia/pacotes.ts).
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
@@ -127,8 +127,8 @@ function EscolherAlbum({ albums, ativo, destaqueId, onEscolher, onFechar }: { al
         </div>
         <Estante rotulo="Pacotes por álbum" escolhido={ativo ?? "todos"} className="mt-2">
           {!q.trim() && (
-            <ItemEstante ativo={ativo === null} largura={LARGURA_ALBUM} nome="Todos os álbuns" detalhe={`${PACOTES.ap10.quantas} ou ${PACOTES.album5.quantas} figurinhas`} onClick={() => onEscolher(null)}>
-              <MiniPacote tipo="ap10" largura={LARGURA_ALBUM} />
+            <ItemEstante ativo={ativo === null} largura={LARGURA_ALBUM} nome="Todos os álbuns" detalhe={`${PACOTES.geral5_comum.quantas} figurinhas`} onClick={() => onEscolher(null)}>
+              <MiniPacote largura={LARGURA_ALBUM} />
             </ItemEstante>
           )}
           {lista.map((a) => (
@@ -169,8 +169,8 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
   const [trocar, setTrocar] = useState(false);
   const [geral, setGeral] = useState<TipoPacote | null>(null);
   const album = albumId ? (albums.find((x) => x.id === albumId) ?? null) : null;
-  // Sem escolha ainda: o presente, se houver; senão, o Clássico.
-  const tipo: TipoPacote = albumId ? "album5" : geral && (geral !== "gratis" || oferta?.gratis) ? geral : oferta?.gratis ? "gratis" : "ap10";
+  // Sem escolha ainda: o presente, se houver; senão, o Comum+.
+  const tipo: TipoPacote = albumId ? "album5" : geral && (geral !== "gratis" || oferta?.gratis) ? geral : oferta?.gratis ? "gratis" : "geral5_comum";
   const info = PACOTES[tipo];
   const moldura = "relative isolate w-full min-w-0 scroll-mt-20 overflow-hidden rounded-3xl border-2 border-brand/40 bg-surface p-6 shadow-glow";
   const pesos = oferta?.chances ?? chancesPagina;
@@ -200,7 +200,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
       <section id="sortear" aria-labelledby="loja-pacotes" className={moldura}>
         <div className="flex items-center justify-center">
           <MiniPacote tipo="geral5_raro" largura={92} className="-mr-7 -rotate-12" />
-          <MiniPacote tipo="ap10" largura={122} className="z-10" />
+          <MiniPacote largura={122} className="z-10" />
           <MiniPacote tipo="geral5_lendario" largura={92} className="-ml-7 rotate-12" />
         </div>
         <h2 id="loja-pacotes" className="mt-4 text-center font-display text-lg font-bold">
