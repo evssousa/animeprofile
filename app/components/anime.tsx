@@ -1,139 +1,194 @@
-// Peças de anime: pôster, cartão de episódio (calendário / no ar hoje) e o Top 10 com números vazados.
-import { useEffect, useRef, useState } from "react";
+// Peças do menu Animes: pôster, Top 10, linha de episódio do calendário, streaming, capa da temporada e o topo das fichas.
+import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { FORMAT_PT, airTime, genrePt } from "~/lib/anime";
+import { Selo } from "~/components/base";
+import { FORMAT_PT, STREAMERS, airTime, genrePt, quandoSai, type StreamerKey } from "~/lib/anime";
 import type { AiringItem, AnimeCard } from "~/server/anime/anime.server";
 
-function Cover({ src, color, className }: { src: string | null; color: string | null; className: string }) {
+export function Cover({ src, color, className }: { src: string | null; color?: string | null; className: string }) {
   return src ? (
     <img src={src} alt="" loading="lazy" decoding="async" className={`${className} object-cover`} style={{ backgroundColor: color ?? undefined }} />
   ) : (
-    <div className={`${className} bg-[linear-gradient(160deg,#2b2b2b,#0d0d0d)]`} aria-hidden />
+    <span className={`block ${className} bg-[linear-gradient(160deg,#2b2b2b,#0d0d0d)]`} aria-hidden />
   );
 }
 
-/** Pôster com título e detalhes curtos (grades de temporada, busca). */
-export function AnimePoster({ anime, detail }: { anime: AnimeCard; detail?: string }) {
-  const meta = detail ?? [anime.format ? FORMAT_PT[anime.format] ?? anime.format : null, anime.genres[0] ? genrePt(anime.genres[0]) : null].filter(Boolean).join(" · ");
+/** Onde assistir numa linha: bolinha na cor do serviço e o nome do primeiro. */
+export const Streaming = ({ em }: { em: StreamerKey[] }) =>
+  em[0] ? (
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-ink-soft">
+      <span className="size-2 shrink-0 rounded-[3px]" style={{ backgroundColor: STREAMERS[em[0]].color }} aria-hidden />
+      {STREAMERS[em[0]].label}
+    </span>
+  ) : null;
+
+export const SelosStreaming = ({ em, className = "" }: { em: StreamerKey[]; className?: string }) =>
+  em.length > 0 ? (
+    <ul aria-label="Onde assistir" className={`flex flex-wrap gap-1.5 ${className}`}>
+      {em.map((s) => (
+        <li key={s} className="rounded-lg px-2.5 py-1 text-[0.8rem] font-bold" style={{ backgroundColor: STREAMERS[s].color, color: STREAMERS[s].texto }}>
+          {STREAMERS[s].label}
+        </li>
+      ))}
+    </ul>
+  ) : null;
+
+/** Pôster com título e detalhes curtos (grades de temporada, busca, listas). `streaming`: mostra onde assistir embaixo. */
+export function AnimePoster({ anime, detail, streaming = false }: { anime: Pick<AnimeCard, "url" | "title" | "cover" | "color" | "score" | "format" | "genres" | "streamers">; detail?: string; streaming?: boolean }) {
+  const meta = detail ?? [anime.format ? (FORMAT_PT[anime.format] ?? anime.format) : null, anime.genres[0] ? genrePt(anime.genres[0]) : null].filter(Boolean).join(", ");
   return (
-    <article className="group relative flex flex-col gap-2">
-      <div className="relative overflow-hidden rounded-xl shadow-card">
+    <article className="group relative min-w-0">
+      <div className="relative overflow-hidden rounded-[14px] sm:rounded-[18px]">
         <Cover src={anime.cover} color={anime.color} className="aspect-[2/3] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
-        {anime.score != null && (
-          <span className="absolute top-2 right-2 rounded-md bg-night/80 px-1.5 py-1 text-[0.7rem] font-bold text-white">{anime.score}%</span>
-        )}
+        {anime.score != null && <span className="absolute top-1.5 right-1.5 rounded-lg bg-night/85 px-1.5 py-0.5 text-xs font-bold text-white">{anime.score}%</span>}
       </div>
-      <h3 className="text-[0.88rem] leading-snug font-semibold">
+      <h3 className="mt-2 font-sans text-sm leading-snug font-semibold sm:text-[15px]">
         <Link to={anime.url} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
           {anime.title}
         </Link>
       </h3>
-      {meta && <p className="text-[0.75rem] text-ink-soft">{meta}</p>}
+      {meta && <p className="mt-0.5 text-xs text-ink-soft">{meta}</p>}
+      {streaming && <Streaming em={anime.streamers} />}
     </article>
   );
 }
 
-/** Episódio com horário (No ar hoje, calendário). */
-export function AiringPoster({ item }: { item: AiringItem }) {
+/** `estreita`: ao lado de uma coluna lateral, 4 por linha em vez de 6. */
+export function PosterGrid({ children, como: Como = "div", estreita = false }: { children: ReactNode; como?: "div" | "ul"; estreita?: boolean }) {
+  return <Como className={`grid grid-cols-3 gap-x-3 gap-y-5.5 max-[350px]:grid-cols-2 sm:grid-cols-4 sm:gap-x-4.5 sm:gap-y-7.5 ${estreita ? "" : "lg:grid-cols-6"}`}>{children}</Como>;
+}
+
+/** Top 10: número, capa, nome e onde assistir. Colunas de 5: no celular rola de lado, no computador ficam as duas à vista. */
+export function TopDez({ itens }: { itens: AnimeCard[] }) {
   return (
-    <article className="group relative flex flex-col gap-2">
-      <div className="relative overflow-hidden rounded-xl shadow-card">
-        <Cover src={item.anime.cover} color={item.anime.color} className="aspect-[2/3] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
-        <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0))] px-2.5 pt-7 pb-2 text-[0.72rem] font-bold text-white">
-          {airTime(item.airingAt)} · Ep. {item.episode}
-        </span>
-      </div>
-      <h3 className="text-[0.85rem] leading-snug font-semibold">
-        <Link to={item.anime.url} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
-          {item.anime.title}
-        </Link>
-      </h3>
-    </article>
+    <ol className="-mx-4 grid snap-x scroll-pl-4 auto-cols-[min(82vw,310px)] grid-flow-col grid-rows-[repeat(5,auto)] gap-x-4.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:auto-cols-fr md:gap-x-11 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+      {itens.map((a, i) => (
+        <li key={a.id} className={`group relative grid snap-start grid-cols-[34px_54px_minmax(0,1fr)] items-center gap-3 py-2.5 md:grid-cols-[52px_60px_minmax(0,1fr)] md:gap-4 ${(i + 1) % 5 && i < itens.length - 1 ? "border-b border-line" : ""}`}>
+          <span className="text-center font-display text-[31px] leading-none font-extrabold tracking-tighter text-link md:text-[42px]" aria-hidden>
+            {i + 1}
+          </span>
+          <Cover src={a.cover} color={a.color} className="aspect-[2/3] w-full rounded-[10px]" />
+          <div className="min-w-0">
+            <h3 className="mb-1 font-sans text-[15px] leading-snug font-semibold md:text-[17px]">
+              <Link to={a.url} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
+                <span className="sr-only">{i + 1}º lugar: </span>
+                {a.title}
+              </Link>
+            </h3>
+            <Streaming em={a.streamers} />
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
-/** Episódio no calendário: linha (hora, capa, título) abaixo de lg e pôster a partir de lg. `passou` esmaece a linha no celular. */
-export function AiringRow({ item, passou }: { item: AiringItem; passou?: boolean }) {
-  const hora = airTime(item.airingAt);
-  const ep = item.ate ? `Ep. ${item.episode} a ${item.ate}` : `Ep. ${item.episode}`;
+export const nomeEpisodio = (it: AiringItem) => (it.ate ? `Episódios ${it.episode} a ${it.ate}` : `Episódio ${it.episode}`);
+
+/** Episódio no calendário: hora, capa, título e onde assistir. `saiu` esmaece a linha. */
+export function LinhaEpisodio({ item, saiu }: { item: AiringItem; saiu: boolean }) {
   return (
-    <article className={`group relative grid grid-cols-[3.25rem_2.75rem_minmax(0,1fr)] items-center gap-3 border-b border-line py-2.5 lg:flex lg:flex-col lg:items-stretch lg:gap-2 lg:border-0 lg:py-0`}>
-      <span className={`font-display text-[0.95rem] font-bold tabular-nums lg:hidden ${passou ? "text-ink-soft" : ""}`}>{hora}</span>
-      <div className={`relative overflow-hidden rounded-md lg:rounded-xl lg:shadow-card ${passou ? "max-lg:opacity-60" : ""}`}>
-        <Cover src={item.anime.cover} color={item.anime.color} className="h-[3.9rem] w-11 transition-transform duration-300 group-hover:scale-[1.03] lg:aspect-[2/3] lg:h-auto lg:w-full" />
-        <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0))] px-2.5 pt-7 pb-2 text-[0.72rem] font-bold text-white max-lg:hidden">
-          {hora} · {ep}
-        </span>
-      </div>
+    <li className="group relative grid grid-cols-[52px_50px_minmax(0,1fr)] items-center gap-3 border-b border-line py-2.5 md:grid-cols-[64px_58px_minmax(0,1fr)] md:gap-4 md:py-3">
+      <time dateTime={item.airingAt} className={`font-display text-lg font-bold tabular-nums md:text-[22px] ${saiu ? "text-ink-soft" : ""}`}>
+        {airTime(item.airingAt)}
+      </time>
+      <Cover src={item.anime.cover} color={item.anime.color} className={`aspect-[2/3] w-full rounded-[10px] ${saiu ? "opacity-55 saturate-[.35]" : ""}`} />
       <div className="min-w-0">
-        <h3 className={`text-[0.92rem] leading-snug font-semibold lg:text-[0.85rem] ${passou ? "max-lg:text-ink-soft" : ""}`}>
+        <h3 className={`font-sans text-[15px] leading-snug font-semibold md:text-base ${saiu ? "text-ink-soft" : ""}`}>
           <Link to={item.anime.url} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
             {item.anime.title}
           </Link>
         </h3>
-        <p className="text-[0.78rem] text-ink-soft lg:hidden">{ep}</p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-soft">
+          {nomeEpisodio(item)} <Streaming em={item.anime.streamers} />
+        </p>
+      </div>
+    </li>
+  );
+}
+
+/** Capa de /animes: arte larga no computador, pôster no celular. É a maior imagem da página (LCP). */
+export function CapaTemporada({ anime: a, agora }: { anime: AnimeCard & { banner: string }; agora: number }) {
+  const vem = a.nextAiringAt && Date.parse(a.nextAiringAt) > agora ? a.nextAiringAt : null;
+  return (
+    <article className="group relative -mx-4 flex min-h-[min(108vw,460px)] flex-col justify-end overflow-hidden bg-night text-white sm:mx-0 sm:min-h-[400px] sm:rounded-[28px]">
+      <picture className="contents">
+        <source media="(max-width: 639px)" srcSet={a.cover ?? a.banner} />
+        <img src={a.banner} alt="" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_20%] transition-transform duration-500 group-hover:scale-[1.03] sm:object-[50%_40%]" />
+      </picture>
+      <div className="absolute inset-0 bg-[linear-gradient(transparent_20%,rgb(10_5_6/.74)_62%,rgb(10_5_6/.95))] sm:bg-[linear-gradient(90deg,rgb(10_5_6/.92),rgb(10_5_6/.55)_48%,transparent_80%)]" aria-hidden />
+      <div className="z-1 px-4 pt-20 pb-5 sm:p-8">
+        <Selo className="bg-gradient-brand">Em alta na temporada</Selo>
+        <h2 className="mt-2.5 max-w-[17em] font-display text-[1.65rem] leading-[1.1] font-bold text-balance min-[360px]:text-3xl sm:text-4xl xl:text-[2.75rem]">
+          <Link to={a.url} className="line-clamp-4 after:absolute after:inset-0">
+            {a.title}
+          </Link>
+        </h2>
+        {vem && (
+          <p className="mt-2.5 text-sm text-[#e6dcdc] sm:text-base">
+            Episódio {a.nextEpisode} {quandoSai(vem, agora)}
+          </p>
+        )}
+        <SelosStreaming em={a.streamers} className="mt-3" />
       </div>
     </article>
   );
 }
 
 /**
- * Top 10: números gigantes vazados atrás dos pôsteres. Rola na horizontal sem barra de rolagem: no celular
- * com o dedo, no computador com as setas dos lados (como no site antigo), que somem no começo e no fim.
+ * Topo das fichas (anime e personagem): arte nítida, retrato por cima da borda e o título fora da arte. Sem arte larga, o próprio retrato
+ * desfocado faz o fundo, mais baixo. `acoes` fica à direita do título quando há espaço; `pe` são as pílulas embaixo dele.
  */
-export function TopTen({ items }: { items: AnimeCard[] }) {
-  const ref = useRef<HTMLOListElement>(null);
-  const [edges, setEdges] = useState({ left: false, right: true });
-  const update = () => {
-    const el = ref.current;
-    if (el) setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
-  };
-  useEffect(update, [items.length]);
-  const scroll = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: "smooth" });
-  const arrow = "absolute top-1/2 z-10 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-night/85 text-white shadow-lg backdrop-blur hover:bg-night md:grid";
+export function TopoFicha({ arte, retrato, cor, alt, voltar, titulo, linhas, acoes, pe }: { arte: string | null; retrato: string | null; cor?: string | null; alt: string; voltar: { to: string; nome: string }; titulo: string; linhas: (string | null | false | undefined)[]; acoes?: ReactNode; pe?: ReactNode }) {
   return (
-    <div className="relative">
-      <ol
-        ref={ref}
-        onScroll={update}
-        className="-mx-4 flex scroll-pl-4 snap-x gap-5 overflow-x-auto overflow-y-hidden px-4 pt-2 pb-3 [scrollbar-width:none] sm:-mx-8 sm:scroll-pl-8 sm:px-8 lg:-mx-14 lg:scroll-pl-14 lg:px-14 [&::-webkit-scrollbar]:hidden"
-      >
-        {items.map((a, i) => (
-          <li key={a.id} className="group relative flex shrink-0 snap-start items-end">
-            {/* O número fica alinhado ao pé da capa: a margem de baixo é a altura das 2 linhas do nome. */}
-            <span
-              aria-hidden
-              className="mr-[-14px] mb-[2.9rem] text-[150px] leading-[.78] font-extrabold tracking-[-0.07em] text-paper [-webkit-text-stroke:2px_color-mix(in_oklab,var(--ink)_32%,transparent)] select-none sm:text-[168px]"
-            >
-              {i + 1}
-            </span>
-            <div className="relative flex w-[124px] flex-col gap-2 sm:w-[140px]">
-              <Cover src={a.cover} color={a.color} className="aspect-[2/3] w-full rounded-xl shadow-card transition-transform group-hover:-translate-y-1" />
-              <Link to={a.url} className="line-clamp-2 h-[2.5rem] text-[0.85rem] leading-[1.25rem] font-semibold after:absolute after:inset-0 hover:underline">
-                <span className="sr-only">{i + 1}º lugar: </span>
-                {a.title}
-              </Link>
-            </div>
-          </li>
-        ))}
-        {/* O navegador ignora o espaço da direita numa lista que rola: este item garante que a última capa apareça inteira. */}
-        <li aria-hidden className="w-px shrink-0 sm:w-4 lg:w-10" />
-      </ol>
-      {edges.left && (
-        <button type="button" onClick={() => scroll(-1)} className={`${arrow} -left-5`} aria-label="Ver os anteriores do Top 10">
-          <ChevronLeft className="size-6" aria-hidden />
-        </button>
-      )}
-      {edges.right && (
-        <button type="button" onClick={() => scroll(1)} className={`${arrow} -right-5`} aria-label="Ver os próximos do Top 10">
-          <ChevronRight className="size-6" aria-hidden />
-        </button>
-      )}
-    </div>
+    <header>
+      <div className={`relative -mx-4 overflow-hidden bg-night sm:mx-0 sm:rounded-[28px] ${arte ? "aspect-[2/1] sm:aspect-auto sm:h-64 xl:h-75" : "h-36 sm:h-44"}`} style={{ backgroundColor: cor ?? undefined }}>
+        {arte ? (
+          <img src={arte} alt="" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_25%]" />
+        ) : (
+          retrato && <img src={retrato} alt="" decoding="async" className="absolute inset-0 size-full scale-110 object-cover opacity-70 blur-2xl" />
+        )}
+      </div>
+      <div className={`relative grid items-start gap-x-4 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-x-7 sm:px-8 xl:grid-cols-[200px_minmax(0,1fr)_auto] ${retrato ? "grid-cols-[92px_minmax(0,1fr)] min-[360px]:grid-cols-[112px_minmax(0,1fr)]" : "grid-cols-1"}`}>
+        {retrato && (
+          <img src={retrato} alt={alt} fetchPriority="high" className="-mt-16 aspect-[2/3] w-full rounded-2xl border-4 border-paper bg-paper object-cover sm:row-span-3 sm:-mt-27 sm:rounded-[22px] sm:border-6 xl:row-span-2 xl:-mt-32" />
+        )}
+        <div className="min-w-0 pt-3 sm:pt-5">
+          <Link to={voltar.to} className="-my-1 inline-block max-w-full truncate py-1 text-sm font-bold text-link hover:underline">
+            {voltar.nome}
+          </Link>
+          <h1 className="font-display text-[1.6rem] leading-[1.08] font-bold text-balance break-words min-[360px]:text-3xl xl:text-[2.75rem]">{titulo}</h1>
+          {linhas.filter(Boolean).map((l) => (
+            <p key={String(l)} className="mt-1.5 text-sm text-ink-soft sm:text-base">
+              {l}
+            </p>
+          ))}
+        </div>
+        {acoes && <div className="col-span-full mt-4 sm:col-span-1 sm:col-start-2 xl:col-start-3 xl:row-start-1 xl:mt-7">{acoes}</div>}
+        {pe && <div className="col-span-full mt-4 sm:col-span-1 sm:col-start-2 xl:col-span-2">{pe}</div>}
+      </div>
+    </header>
   );
 }
 
-export function PosterGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-6 xl:grid-cols-8">{children}</div>;
+/** Cartão "Ficha": pares de nome e valor, com o crédito no fim. */
+export function CartaoFicha({ fatos, fonte }: { fatos: [string, string][]; fonte: string }) {
+  return (
+    <section aria-labelledby="ficha" className="rounded-3xl border border-line bg-surface px-5 pt-4.5 pb-1 shadow-card">
+      <h2 id="ficha" className="mb-1.5 font-display text-xl font-bold">
+        Ficha
+      </h2>
+      <dl className="divide-y divide-line text-sm">
+        {fatos.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-4 py-2.5">
+            <dt className="shrink-0 text-ink-soft">{k}</dt>
+            <dd className="min-w-0 text-right font-semibold break-words">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <a href={fonte} target="_blank" rel="noreferrer" className="flex min-h-11 items-center border-t border-line text-sm font-bold text-link hover:underline">
+        Ver no AniList
+      </a>
+    </section>
+  );
 }

@@ -1,28 +1,25 @@
 // Ficha do anime: /animes/<id do AniList>, o mesmo endereço do site antigo.
-import { AdSlot } from "~/components/ads/AdSlot";
-import { BotoesAnime } from "~/components/BotoesAnime";
 import { useState } from "react";
 import { data, Link } from "react-router";
-import { Play } from "lucide-react";
+import { ChevronRight, Play } from "lucide-react";
 import type { Route } from "./+types/anime";
-import { PostCard } from "~/components/posts";
-import {
-  FORMAT_PT,
-  SEASON_PT,
-  STATUS_PT,
-  STREAMERS,
-  airTime,
-  brDayLabel,
-  genrePt,
-} from "~/lib/anime";
+import { AdSlot } from "~/components/ads/AdSlot";
+import { CartaoFicha, Cover, TopoFicha } from "~/components/anime";
+import { BotoesAnime } from "~/components/BotoesAnime";
+import { Cabecalho } from "~/components/home/Cabecalho";
+import { useSistemas } from "~/components/layout/UserMenu";
+import { FaixaFim } from "~/components/news/FaixaFim";
+import { Capa, Detalhe, PILULA } from "~/components/news/Pecas";
+import { Cena } from "~/components/recompensas/Bau";
+import { FORMAT_PT, SEASON_PT, STATUS_PT, STREAMERS, airTime, diasAte, generoUrl, genrePt, quandoSai, resumoAnime, type StreamerKey } from "~/lib/anime";
 import { formatDateLong } from "~/lib/format";
+import { PAGINA } from "~/lib/layout";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
-import { getAnime } from "~/server/anime/anime.server";
+import { getAnime, type AnimeFull } from "~/server/anime/anime.server";
 import { canFetchRemote } from "~/server/anime/remote-guard.server";
-import { latestPosts } from "~/server/content/posts.server";
+import { latestPosts, type PostCard } from "~/server/content/posts.server";
 import { albumForAnime } from "~/server/stickers/stickers.server";
-import { CONTEINER, PAGINA } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const id = Number(params.id);
@@ -39,7 +36,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     latestPosts({ anilistId: id }, 4),
     albumForAnime(id).catch(() => null),
   ]);
-  return { anime, news, album };
+  return { anime, news, album, agora: Date.now() };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -80,272 +77,199 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 }
 
 export default function Anime({ loaderData }: Route.ComponentProps) {
-  const { anime: a, news, album } = loaderData;
-  const facts = [
+  const { anime: a, news, album, agora } = loaderData;
+  const outros = [a.titleEnglish !== a.title ? a.titleEnglish : null, a.titleNative !== a.title ? a.titleNative : null].filter(Boolean).join(", ");
+  const fatos = [
     a.format && ["Formato", FORMAT_PT[a.format] ?? a.format],
     a.episodes && ["Episódios", String(a.episodes)],
-    a.duration && ["Duração", `${a.duration} min por episódio`],
+    a.duration && ["Duração", a.format === "MOVIE" ? `${a.duration} min` : `${a.duration} min por episódio`],
     a.status && ["Situação", STATUS_PT[a.status] ?? a.status],
-    a.season &&
-      a.seasonYear && ["Temporada", `${SEASON_PT[a.season]} ${a.seasonYear}`],
+    a.season && a.seasonYear && ["Temporada", `${SEASON_PT[a.season]} de ${a.seasonYear}`],
     a.startDate && ["Estreia", formatDateLong(`${a.startDate}T12:00:00Z`)],
     a.studios.length > 0 && ["Estúdio", a.studios.join(", ")],
     a.score != null && ["Nota no AniList", `${a.score}%`],
+    outros && ["Outros nomes", outros],
   ].filter(Boolean) as [string, string][];
+  const vem = a.nextAiringAt && a.nextEpisode && Date.parse(a.nextAiringAt) > agora ? { ep: a.nextEpisode, em: a.nextAiringAt } : null;
 
   return (
-    <article>
-      <header className="relative overflow-hidden border-b border-line">
-        {(a.banner || a.cover) && (
-          <picture>
-            {/* no celular, o pôster desfocado (já baixado) no lugar da capa larga, que atrasava a página */}
-            {a.banner && a.cover && <source media="(max-width: 639px)" srcSet={a.cover} />}
-            <img
-              src={a.banner ?? a.cover!}
-              alt=""
-              className={`absolute inset-0 size-full object-cover ${!a.banner ? "scale-110 opacity-25 blur-2xl" : a.cover ? "opacity-30 max-sm:scale-110 max-sm:opacity-25 max-sm:blur-2xl" : "opacity-30"}`}
-            />
-          </picture>
-        )}
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-paper via-paper/60 to-paper/20"
-          aria-hidden
-        />
-        <div className={`${CONTEINER} relative flex flex-wrap items-end gap-8 pt-8 pb-12 sm:pt-12`}>
-          {a.cover && (
-            <img
-              src={a.cover}
-              alt={`Pôster de ${a.title}`}
-              fetchPriority="high"
-              className="w-[150px] shrink-0 rounded-2xl border border-line shadow-card sm:w-[200px]"
-            />
-          )}
-          <div className="min-w-0 flex-[1_1_320px]">
-            <nav
-              aria-label="Você está em"
-              className="flex gap-2 text-sm text-ink-soft"
-            >
-              <Link to="/animes" className="-my-0.5 py-0.5 hover:text-ink">
-                Animes
-              </Link>
-              <span aria-hidden>/</span>
-              <span className="truncate">{a.title}</span>
-            </nav>
-            <h1 className="mt-3 font-display text-3xl leading-tight font-bold text-balance md:text-5xl">
-              {a.title}
-            </h1>
-            {(a.titleEnglish || a.titleNative) && (
-              <p className="mt-2 text-ink-soft">
-                {[
-                  a.titleEnglish !== a.title ? a.titleEnglish : null,
-                  a.titleNative,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            )}
-            <div className="mt-5 flex flex-wrap gap-2 text-[0.8rem] font-bold">
+    <article className={`${PAGINA} flex flex-col gap-9 pt-0! sm:gap-11 sm:pt-8!`}>
+      <TopoFicha
+        arte={a.banner}
+        retrato={a.cover}
+        cor={a.color}
+        alt={`Pôster de ${a.title}`}
+        voltar={{ to: "/animes", nome: "Animes" }}
+        titulo={a.title}
+        linhas={[resumoAnime(a), a.score != null && `Nota ${a.score}% no AniList`]}
+        acoes={<BotoesAnime animeId={a.id} titulo={a.title} noAr={a.status === "RELEASING" || a.status === "NOT_YET_RELEASED"} />}
+        pe={
+          a.genres.length > 0 && (
+            <ul aria-label="Gêneros" className="flex flex-wrap gap-2">
               {a.genres.slice(0, 5).map((g) => (
-                <span
-                  key={g}
-                  className="rounded-full border border-line bg-surface/80 px-3 py-1.5 font-semibold text-ink-soft"
-                >
-                  {genrePt(g)}
-                </span>
-              ))}
-            </div>
-            {a.nextAiringAt && a.nextEpisode && (
-              <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-full bg-gradient-brand px-4 py-2 text-sm font-semibold shadow-glow">
-                Episódio {a.nextEpisode}: {brDayLabel(a.nextAiringAt)}, às{" "}
-                {airTime(a.nextAiringAt)}
-              </p>
-            )}
-            <BotoesAnime animeId={a.id} noAr={a.status === "RELEASING" || a.status === "NOT_YET_RELEASED"} />
-          </div>
-        </div>
-      </header>
-
-      <div className={`${PAGINA} flex flex-col gap-12`}>
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="flex min-w-0 flex-col gap-12">
-            {album && (
-              <Link
-                to={`/figurinhas/${album.slug}`}
-                className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:border-brand/40"
-              >
-                {album.image && (
-                  <img
-                    src={album.image}
-                    alt=""
-                    className="h-20 w-14 rounded-lg object-cover"
-                  />
-                )}
-                <span>
-                  <span className="block text-[11px] font-bold tracking-[0.22em] text-brand uppercase dark:text-glow">
-                    Figurinhas
-                  </span>
-                  <span className="block font-display font-bold">
-                    Colecione o álbum de {album.name}: {album.total} figurinhas
-                  </span>
-                </span>
-              </Link>
-            )}
-            <section aria-labelledby="sinopse">
-              <h2 id="sinopse" className="font-display text-2xl font-bold">
-                Sinopse
-              </h2>
-              {a.synopsis ? (
-                <>
-                  {a.synopsisLang === "en" && (
-                    <p className="mt-2 text-[0.85rem] text-ink-soft">
-                      Ainda sem tradução: sinopse original, em inglês.
-                    </p>
-                  )}
-                  <div className="prose-ap mt-3 whitespace-pre-line">
-                    {a.synopsis}
-                  </div>
-                </>
-              ) : (
-                <p className="mt-3 text-ink-soft">
-                  Este anime ainda não tem sinopse.
-                </p>
-              )}
-            </section>
-
-            {a.trailer && <Trailer id={a.trailer} title={a.title} />}
-
-            {news.length > 0 && (
-              <section aria-labelledby="noticias-anime">
-                <h2
-                  id="noticias-anime"
-                  className="font-display text-2xl font-bold"
-                >
-                  Notícias sobre {a.title}
-                </h2>
-                <div className="mt-5 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2">
-                  {news.map((p) => (
-                    <PostCard key={p.id} post={p} />
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
-
-          <aside className="flex flex-col gap-6">
-            <section
-              aria-labelledby="onde-assistir"
-              className="rounded-2xl border border-line bg-surface p-5 shadow-card"
-            >
-              <h2 id="onde-assistir" className="font-display text-lg font-bold">
-                Onde assistir
-              </h2>
-              {a.streamers.length ? (
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {a.streamers.map((s) => (
-                    <li
-                      key={s}
-                      className="rounded-full px-3 py-1.5 text-[0.85rem] font-bold"
-                      style={{ backgroundColor: STREAMERS[s].color, color: STREAMERS[s].texto }}
-                    >
-                      {STREAMERS[s].label}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-[0.9rem] text-ink-soft">
-                  Ainda sem streaming oficial no Brasil.
-                </p>
-              )}
-            </section>
-            <section
-              aria-labelledby="ficha"
-              className="rounded-2xl border border-line bg-surface p-5 shadow-card"
-            >
-              <h2 id="ficha" className="font-display text-lg font-bold">
-                Ficha
-              </h2>
-              <dl className="mt-3 flex flex-col gap-2.5 text-[0.9rem]">
-                {facts.map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4">
-                    <dt className="text-ink-soft">{k}</dt>
-                    <dd className="text-right font-semibold">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <a
-                href={`https://anilist.co/anime/${a.id}`}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 inline-block py-1 text-[0.85rem] font-semibold text-link underline"
-              >
-                Ver no AniList
-              </a>
-            </section>
-          </aside>
-        </div>
-
-        {a.characters.length > 0 && (
-          <section aria-labelledby="personagens">
-            <h2 id="personagens" className="font-display text-2xl font-bold">
-              Personagens
-            </h2>
-            <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {a.characters.map((c) => (
-                <li key={c.id} className="group relative flex flex-col">
-                  <div className="aspect-[3/4] overflow-hidden rounded-xl border border-line bg-sunken">
-                    {c.image && (
-                      <img
-                        src={c.image}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        width={230}
-                        height={310}
-                        className="size-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
-                      />
-                    )}
-                  </div>
-                  <p className="mt-2.5 line-clamp-2 leading-tight font-bold">
-                    <Link
-                      to={`/animes/personagem/${c.id}`}
-                      className="after:absolute after:inset-0 hover:underline"
-                    >
-                      {c.name}
-                    </Link>
-                  </p>
-                  <p className="text-[0.7rem] font-semibold tracking-wider text-ink-soft uppercase">
-                    {c.role}
-                  </p>
-                  {c.voice && (
-                    <div className="mt-2.5 flex min-w-0 items-center gap-2">
-                      {c.voice.image && (
-                        <img
-                          src={c.voice.image}
-                          alt=""
-                          loading="lazy"
-                          className="size-8 shrink-0 rounded-full object-cover"
-                        />
-                      )}
-                      <div className="min-w-0">
-                        <p className="truncate text-[0.8rem] leading-tight font-semibold">
-                          {c.voice.name}
-                        </p>
-                        <p className="text-[0.7rem] leading-tight text-ink-soft">
-                          Dublagem japonesa
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                <li key={g}>
+                  <Link to={`${generoUrl(g)}#temporada`} rel="nofollow" className={PILULA}>
+                    {genrePt(g)}
+                  </Link>
                 </li>
               ))}
             </ul>
-          </section>
-        )}
-        <AdSlot slot="list" />
+          )
+        }
+      />
+
+      <div className={`grid grid-cols-1 gap-3 sm:gap-4.5 ${vem ? "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]" : ""}`}>
+        {vem && <ProximoEpisodio {...vem} agora={agora} />}
+        <OndeAssistir em={a.streamers} deitado={!vem} />
       </div>
+
+      <div className="grid grid-cols-1 gap-9 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-13">
+        <div className="flex min-w-0 flex-col gap-9 sm:gap-11">
+          <Sinopse texto={a.synopsis} lang={a.synopsisLang} />
+          {a.trailer && <Trailer id={a.trailer} title={a.title} />}
+          {album && (
+            <Link to={`/figurinhas/${album.slug}`} className="group flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-brand/40">
+              {album.image && <img src={album.image} alt="" loading="lazy" className="h-20 w-14 shrink-0 rounded-lg object-cover" />}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[0.8rem] font-bold text-link">Figurinhas</span>
+                <span className="block font-display text-lg leading-tight font-bold">
+                  Colecione o álbum de {album.name}: {album.total} figurinhas
+                </span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-ink-soft" aria-hidden />
+            </Link>
+          )}
+          {news.length > 0 && <Noticias titulo={a.title} posts={news} />}
+        </div>
+        <aside>
+          <CartaoFicha fatos={fatos} fonte={`https://anilist.co/anime/${a.id}`} />
+        </aside>
+      </div>
+
+      {a.characters.length > 0 && <Personagens itens={a.characters} />}
+      <AdSlot slot="list" />
+      <FaixaFim />
     </article>
   );
 }
+
+/** Contagem até o próximo episódio. `agora` vem do servidor, para o HTML sair igual ao do navegador. */
+export function ProximoEpisodio({ ep, em, agora }: { ep: number; em: string; agora: number }) {
+  const seguir = useSistemas()("animes-listas").visivel;
+  const dias = diasAte(em, agora);
+  return (
+    <Cena aria-label="Próximo episódio" className="cena--lado flex items-center gap-4.5 p-5 [--raio-x:12%] sm:gap-8 sm:px-8 sm:py-6.5">
+      <div className="shrink-0 -rotate-4 rounded-[18px] bg-white px-4 pt-2.5 pb-2 text-center text-[#7d1f1b] shadow-[0_10px_22px_rgb(0_0_0/.35)] sm:rounded-3xl sm:px-6 sm:pt-4 sm:pb-3">
+        <b className={`block font-display leading-none font-extrabold ${dias > 0 ? "text-[38px] sm:text-6xl" : "text-[28px] sm:text-5xl"}`}>{dias > 0 ? dias : airTime(em)}</b>
+        <span className="text-xs font-bold sm:text-sm">{dias > 1 ? "dias" : dias === 1 ? "dia" : "hoje"}</span>
+      </div>
+      <div className="min-w-0">
+        <h2 className="font-display text-[1.45rem] leading-tight font-bold sm:text-3xl xl:text-4xl">Episódio {ep}</h2>
+        <p className="mt-1.5 text-sm text-[#ffdcd2] sm:text-base">
+          {quandoSai(em, agora).replace(/^./, (l) => l.toUpperCase())}.{seguir && " Toque em Seguir para receber o aviso."}
+        </p>
+      </div>
+    </Cena>
+  );
+}
+
+const OndeAssistir = ({ em, deitado }: { em: StreamerKey[]; deitado: boolean }) => (
+  <section aria-labelledby="onde-assistir" className={`rounded-[28px] border border-line bg-surface px-5 py-4.5 shadow-card ${deitado ? "sm:flex sm:flex-wrap sm:items-center sm:gap-x-8 sm:gap-y-3" : ""}`}>
+    <h2 id="onde-assistir" className="font-display text-xl font-bold">
+      Onde assistir
+    </h2>
+    {em.length ? (
+      <ul className={`flex flex-wrap gap-x-7 gap-y-3 max-sm:mt-3 ${deitado ? "" : "mt-3 lg:flex-col"}`}>
+        {em.map((s) => (
+          <li key={s} className="flex items-center gap-3 font-semibold">
+            <span className="grid size-9.5 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold" style={{ backgroundColor: STREAMERS[s].color, color: STREAMERS[s].texto }} aria-hidden>
+              {STREAMERS[s].label[0]}
+            </span>
+            {STREAMERS[s].label}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className={`text-[0.9rem] text-ink-soft ${deitado ? "max-sm:mt-1.5" : "mt-1.5"}`}>Ainda sem streaming oficial no Brasil.</p>
+    )}
+  </section>
+);
+
+const LONGA = 280; // mais ou menos 6 linhas no celular
+
+/** No celular a sinopse longa vem recolhida; o texto inteiro está no HTML. */
+export function Sinopse({ texto, lang }: { texto: string | null; lang: AnimeFull["synopsisLang"] }) {
+  const [aberta, setAberta] = useState(false);
+  const recolhe = !aberta && (texto?.length ?? 0) > LONGA;
+  return (
+    <section aria-labelledby="sinopse">
+      <Cabecalho id="sinopse" titulo="Sinopse" />
+      {texto ? (
+        <>
+          {lang === "en" && <p className="mb-2 text-sm text-ink-soft">Ainda sem tradução: sinopse original, em inglês.</p>}
+          <p lang={lang === "en" ? "en" : undefined} className={`text-[1.05rem] leading-[1.7] whitespace-pre-line ${recolhe ? "max-sm:line-clamp-6" : ""}`}>
+            {texto}
+          </p>
+          {recolhe && (
+            <button type="button" onClick={() => setAberta(true)} className="min-h-11 cursor-pointer font-bold text-link hover:underline sm:hidden">
+              Ler tudo
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="text-ink-soft">Este anime ainda não tem sinopse.</p>
+      )}
+    </section>
+  );
+}
+
+const Noticias = ({ titulo, posts }: { titulo: string; posts: PostCard[] }) => (
+  <section aria-labelledby="noticias-anime">
+    <Cabecalho id="noticias-anime" titulo={`Notícias de ${titulo}`} />
+    <ul className="-mt-2 divide-y divide-line">
+      {posts.map((p) => (
+        <li key={p.id} className="group relative flex items-center gap-3.5 py-3 sm:gap-5">
+          <Capa src={p.image} largura={320} className="aspect-[16/10] w-26 shrink-0 rounded-xl sm:w-36" />
+          <div className="min-w-0">
+            <h3 className="font-sans text-[15px] leading-snug font-semibold sm:text-lg">
+              <Link to={p.url} className="line-clamp-3 after:absolute after:inset-0 group-hover:underline">
+                {p.title}
+              </Link>
+            </h3>
+            <Detalhe p={p} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
+
+const Personagens = ({ itens }: { itens: AnimeFull["characters"] }) => (
+  <section aria-labelledby="personagens">
+    <Cabecalho id="personagens" titulo="Personagens" />
+    <ul className="-mx-4 grid auto-cols-[132px] grid-flow-col gap-x-3 gap-y-7 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-4 sm:gap-x-4.5 sm:overflow-visible sm:px-0 lg:grid-cols-6 [&::-webkit-scrollbar]:hidden">
+      {itens.map((c) => (
+        <li key={c.id} className="group relative min-w-0">
+          <span className="block overflow-hidden rounded-[18px]">
+            <Cover src={c.image} className="aspect-[3/4] w-full object-top transition-transform duration-300 group-hover:scale-105" />
+          </span>
+          <h3 className="mt-2 font-sans text-[15px] leading-tight font-semibold">
+            <Link to={`/animes/personagem/${c.id}`} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
+              {c.name}
+            </Link>
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-soft">{c.role}</p>
+          {c.voice && (
+            <p className="mt-2 flex items-center gap-2 text-xs leading-tight text-ink-soft">
+              {c.voice.image && <img src={c.voice.image} alt="" loading="lazy" className="size-7 shrink-0 rounded-full object-cover" />}
+              <span className="min-w-0">Voz de {c.voice.name}</span>
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
 /** Trailer: mostra a capa do YouTube e só carrega o player ao clicar (página mais leve). */
 function Trailer({ id: bruto, title }: { id: string; title: string }) {
@@ -353,10 +277,8 @@ function Trailer({ id: bruto, title }: { id: string; title: string }) {
   const [playing, setPlaying] = useState(false);
   return (
     <section aria-labelledby="trailer">
-      <h2 id="trailer" className="font-display text-2xl font-bold">
-        Trailer
-      </h2>
-      <div className="relative mt-4 aspect-video overflow-hidden rounded-2xl border border-line bg-night shadow-card">
+      <Cabecalho id="trailer" titulo="Trailer" />
+      <div className="relative aspect-video overflow-hidden rounded-3xl bg-night">
         {playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
@@ -369,7 +291,7 @@ function Trailer({ id: bruto, title }: { id: string; title: string }) {
           <button
             type="button"
             onClick={() => setPlaying(true)}
-            className="group absolute inset-0"
+            className="group absolute inset-0 cursor-pointer"
             aria-label={`Assistir ao trailer de ${title}`}
           >
             <img

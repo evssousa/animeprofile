@@ -4,61 +4,76 @@ import { Link } from "react-router";
 import { Check, ChevronRight, Link2, List, MessageCircle, Share2 } from "lucide-react";
 import { BotaoSalvar } from "~/components/BotaoSalvar";
 import { CapaGrande } from "~/components/CapaGrande";
+import { SelosStreaming } from "~/components/anime";
 import { CARTAO } from "~/components/base";
-import { airTime, brDayLabel, FORMAT_PT, STATUS_PT, STREAMERS, type StreamerKey } from "~/lib/anime";
+import { airTime, brDayLabel, FORMAT_PT, STATUS_PT, type StreamerKey } from "~/lib/anime";
 
 const REDONDO = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-sunken transition-colors hover:text-link";
 
-/** Compartilhar e salvar, em ícones. No celular, Compartilhar abre a folha do aparelho; onde ela não existe, um menu com as redes. */
-export function AcoesMateria({ postId, url, title }: { postId: string; url: string; title: string }) {
+const enc = encodeURIComponent;
+const linkZap = (title: string, url: string) => `https://wa.me/?text=${enc(`${title} ${url}`)}`;
+
+function useCopiar(url: string) {
   const [copiado, setCopiado] = useState(false);
-  const menu = useRef<HTMLDetailsElement>(null);
-  const enc = encodeURIComponent;
-  const zap = `https://wa.me/?text=${enc(`${title} ${url}`)}`;
   const copiar = () =>
     navigator.clipboard?.writeText(url).then(() => {
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2000);
     });
-  const item = "flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm font-semibold hover:bg-sunken";
+  return { copiado, copiar };
+}
+
+/** Compartilhar e salvar, em ícones. */
+export function AcoesMateria({ postId, url, title }: { postId: string; url: string; title: string }) {
+  const { copiado, copiar } = useCopiar(url);
   return (
     <div className="flex shrink-0 gap-2">
-      <a href={zap} target="_blank" rel="noreferrer" aria-label="Enviar pelo WhatsApp" title="Enviar pelo WhatsApp" className={`${REDONDO} max-sm:hidden`}>
+      <a href={linkZap(title, url)} target="_blank" rel="noreferrer" aria-label="Enviar pelo WhatsApp" title="Enviar pelo WhatsApp" className={`${REDONDO} max-sm:hidden`}>
         <MessageCircle className="size-5" aria-hidden />
       </a>
       <button type="button" onClick={copiar} aria-label={copiado ? "Link copiado" : "Copiar link"} title="Copiar link" className={`${REDONDO} max-sm:hidden`}>
         {copiado ? <Check className="size-5 text-link" aria-hidden /> : <Link2 className="size-5" aria-hidden />}
       </button>
-      <details ref={menu} className="relative" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget && (e.currentTarget.open = false)}>
-        <summary
-          aria-label="Compartilhar"
-          title="Compartilhar"
-          className={`${REDONDO} list-none [&::-webkit-details-marker]:hidden`}
-          onClick={(e) => {
-            if (!navigator.share || !matchMedia("(pointer: coarse)").matches) return;
-            e.preventDefault();
-            navigator.share({ title, url }).catch(() => {});
-          }}
-        >
-          <Share2 className="size-5" aria-hidden />
-        </summary>
-        <div className="absolute right-0 z-20 mt-2 w-48 rounded-2xl border border-line bg-surface p-2 shadow-card" onClick={() => setTimeout(() => menu.current && (menu.current.open = false), 900)}>
-          <a className={item} href={zap} target="_blank" rel="noreferrer">
-            WhatsApp
-          </a>
-          <a className={item} href={`https://x.com/intent/post?text=${enc(title)}&url=${enc(url)}`} target="_blank" rel="noreferrer">
-            X
-          </a>
-          <a className={item} href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`} target="_blank" rel="noreferrer">
-            Facebook
-          </a>
-          <button type="button" className={item} onClick={copiar}>
-            {copiado ? "Link copiado" : "Copiar link"}
-          </button>
-        </div>
-      </details>
+      <Compartilhar url={url} title={title} />
       <BotaoSalvar postId={postId} />
     </div>
+  );
+}
+
+/** No celular abre a folha do aparelho; onde ela não existe, um menu com as redes. */
+export function Compartilhar({ url, title }: { url: string; title: string }) {
+  const { copiado, copiar } = useCopiar(url);
+  const menu = useRef<HTMLDetailsElement>(null);
+  const item = "flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm font-semibold hover:bg-sunken";
+  return (
+    <details ref={menu} className="relative shrink-0" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget && (e.currentTarget.open = false)}>
+      <summary
+        aria-label="Compartilhar"
+        title="Compartilhar"
+        className={`${REDONDO} list-none [&::-webkit-details-marker]:hidden`}
+        onClick={(e) => {
+          if (!navigator.share || !matchMedia("(pointer: coarse)").matches) return;
+          e.preventDefault();
+          navigator.share({ title, url }).catch(() => {});
+        }}
+      >
+        <Share2 className="size-5" aria-hidden />
+      </summary>
+      <div className="absolute right-0 z-20 mt-2 w-48 rounded-2xl border border-line bg-surface p-2 shadow-card" onClick={() => setTimeout(() => menu.current && (menu.current.open = false), 900)}>
+        <a className={item} href={linkZap(title, url)} target="_blank" rel="noreferrer">
+          WhatsApp
+        </a>
+        <a className={item} href={`https://x.com/intent/post?text=${enc(title)}&url=${enc(url)}`} target="_blank" rel="noreferrer">
+          X
+        </a>
+        <a className={item} href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`} target="_blank" rel="noreferrer">
+          Facebook
+        </a>
+        <button type="button" className={item} onClick={copiar}>
+          {copiado ? "Link copiado" : "Copiar link"}
+        </button>
+      </div>
+    </details>
   );
 }
 
@@ -125,15 +140,7 @@ export function CartaoAnime({ anime: a, mais }: { anime: AnimeDaMateria | null; 
             ) : (
               a.status && <p className="mt-1 text-[0.8rem] text-ink-soft">{STATUS_PT[a.status] ?? a.status}</p>
             )}
-            {a.streamers.length > 0 && (
-              <ul aria-label="Onde assistir" className="mt-2.5 flex flex-wrap gap-1.5">
-                {a.streamers.map((s) => (
-                  <li key={s} className="rounded-lg px-2.5 py-1 text-[0.8rem] font-bold" style={{ backgroundColor: STREAMERS[s].color, color: STREAMERS[s].texto }}>
-                    {STREAMERS[s].label}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <SelosStreaming em={a.streamers} className="mt-2.5" />
           </div>
         </div>
       ) : (

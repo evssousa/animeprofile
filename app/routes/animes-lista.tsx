@@ -3,7 +3,9 @@
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { X } from "lucide-react";
 import type { Route } from "./+types/animes-lista";
+import { PosterGrid, Cover } from "~/components/anime";
 import { AnimeTabs } from "~/components/AnimeTabs";
+import { FaixaFim } from "~/components/news/FaixaFim";
 import { PageHeader } from "~/components/PageHeader";
 import { airTime, brDayLabel } from "~/lib/anime";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
@@ -54,7 +56,7 @@ const TEXTOS = {
     destaque: "segue",
     intro: "Quando sair episódio novo de um anime desta lista, avisamos no sino. Os que têm episódio marcado aparecem primeiro.",
     vazio: "Você ainda não segue nenhum anime.",
-    dica: "Abra a ficha de um anime em exibição e toque em “Seguir lançamentos”.",
+    dica: "Abra a ficha de um anime em exibição e toque em “Seguir”.",
     tirar: "Deixar de seguir",
   },
 } as const;
@@ -68,36 +70,37 @@ export default function AnimesLista({ loaderData: d }: Route.ComponentProps) {
   const itens = d.itens.filter((i) => i.id !== tirando);
   return (
     <>
-      <PageHeader label="Animes" title={t.titulo} destaque={t.destaque} intro={t.intro} />
-      <AnimeTabs />
-      <div className={`${PAGINA_SEM_TOPO} pt-6 sm:pt-8`}>
+      <PageHeader label="Animes" title={t.titulo} destaque={t.destaque} intro={t.intro}>
+        <AnimeTabs />
+      </PageHeader>
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-9 sm:gap-11`}>
         {itens.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-surface p-6 text-center">
-            <p className="font-semibold">{t.vazio}</p>
+          <div className="rounded-3xl border border-line bg-surface px-4 py-12 text-center">
+            <p className="font-display text-xl font-bold">{t.vazio}</p>
             <p className="mt-1 text-[0.9rem] text-ink-soft">{t.dica}</p>
-            <Link to="/animes" className="mt-4 inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 font-semibold shadow-glow hover:opacity-90">
+            <Link to="/animes" className="mt-4 inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 font-semibold hover:opacity-90">
               Ver animes da temporada
             </Link>
           </div>
         ) : (
-          <>
-            <p className="mb-5 text-[0.9rem] text-ink-soft">
+          <div>
+            <p className="mb-4 text-[0.9rem] text-ink-soft">
               {itens.length} {itens.length === 1 ? "anime" : "animes"}
             </p>
-            <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4 lg:grid-cols-6">
+            <PosterGrid como="ul">
               {itens.map((a) => {
                 const info = d.modo === "seguindo" ? (a.proximo ? `Ep. ${a.proximo.episodio}: ${brDayLabel(a.proximo.quando)}, ${airTime(a.proximo.quando)}` : a.status ? (STATUS[a.status] ?? null) : null) : null;
                 return (
-                  <li key={a.id} className="group relative flex flex-col gap-2">
-                    <div className="relative overflow-hidden rounded-xl shadow-card" style={a.cor ? { backgroundColor: a.cor } : undefined}>
-                      {a.capa ? <img src={a.capa} alt="" loading="lazy" className="aspect-[2/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" /> : <span className="block aspect-[2/3] w-full bg-sunken" aria-hidden />}
+                  <li key={a.id} className="group relative min-w-0">
+                    <div className="relative overflow-hidden rounded-[14px] sm:rounded-[18px]">
+                      <Cover src={a.capa} color={a.cor} className="aspect-[2/3] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
                     </div>
-                    <h2 className="text-[0.88rem] leading-snug font-semibold">
+                    <h2 className="mt-2 font-sans text-sm leading-snug font-semibold sm:text-[15px]">
                       <Link to={a.url} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
                         {a.titulo}
                       </Link>
                     </h2>
-                    {info && <p className="text-[0.75rem] text-ink-soft">{info}</p>}
+                    {info && <p className="mt-0.5 text-xs text-ink-soft">{info}</p>}
                     <Form method="post" className="absolute top-2 right-2 z-10">
                       <input type="hidden" name="anime" value={a.id} />
                       <button type="submit" aria-label={`${t.tirar}: ${a.titulo}`} title={t.tirar} className="grid size-9 place-items-center rounded-full bg-night/75 text-white hover:bg-night">
@@ -107,9 +110,10 @@ export default function AnimesLista({ loaderData: d }: Route.ComponentProps) {
                   </li>
                 );
               })}
-            </ul>
-          </>
+            </PosterGrid>
+          </div>
         )}
+        <FaixaFim />
       </div>
     </>
   );

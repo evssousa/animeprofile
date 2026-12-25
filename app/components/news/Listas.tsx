@@ -1,6 +1,6 @@
 // Corpo das listas da News (/noticias, /artigos, categorias, assuntos e autores): filtros, capa, matérias por dia (ou a vitrine dos
 // artigos), paginação, lateral e a faixa do fim.
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { ChevronDown } from "lucide-react";
 import { AdSlot } from "~/components/ads/AdSlot";
@@ -22,29 +22,48 @@ const TIPOS = [
 const A_VISTA = 4; // cabe numa linha com o menu aberto em 1366 px
 const pilula = (ativa: boolean) => `h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors ${ativa ? "bg-gradient-brand" : "bg-sunken hover:text-link"}`;
 
-/** Tipo e categoria numa linha só. No celular a linha rola; no computador, as categorias que não cabem ficam em "Mais". */
-export function Filtros({ atual, categorias }: { atual: string; categorias: { name: string; slug: string }[] }) {
-  const cats = categorias.map((c) => ({ nome: c.name, to: `/categoria/${c.slug}` })).sort((a, b) => Number(b.to === atual) - Number(a.to === atual));
-  const resto = cats.slice(A_VISTA);
-  const item = (f: { nome: string; to: string }, extra = "inline-flex") => (
-    <Link key={f.to} to={f.to} aria-current={f.to === atual ? "page" : undefined} className={`${extra} ${pilula(f.to === atual)}`}>
+type Filtro = { nome: string; to: string };
+
+/** Tipo e categoria das matérias. */
+export const Filtros = ({ atual, categorias }: { atual: string; categorias: { name: string; slug: string }[] }) => (
+  <LinhaFiltros rotulo="Filtrar matérias" atual={atual} fixos={TIPOS} itens={categorias.map((c) => ({ nome: c.name, to: `/categoria/${c.slug}` }))} aVista={A_VISTA} />
+);
+
+/**
+ * Filtros em pílulas numa linha só: os fixos, um traço e o resto. No celular a linha rola (e já abre no escolhido); no computador, o que
+ * passa de `aVista` fica em "Mais", e o escolhido que estava lá vem para a frente. `parado`: a página não volta ao topo ao filtrar.
+ */
+export function LinhaFiltros({ rotulo, atual, fixos, itens, aVista, parado = false }: { rotulo: string; atual: string; fixos: Filtro[]; itens: Filtro[]; aVista: number; parado?: boolean }) {
+  const escondido = itens.findIndex((i) => i.to === atual) >= aVista;
+  const cats = escondido ? [...itens].sort((a, b) => Number(b.to === atual) - Number(a.to === atual)) : itens;
+  const resto = cats.slice(aVista);
+  const linha = useRef<HTMLElement>(null);
+  const mais = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (mais.current) mais.current.open = false;
+    const el = linha.current;
+    const ativa = el?.querySelector("[aria-current=page]");
+    if (el && ativa) el.scrollLeft += ativa.getBoundingClientRect().left - el.getBoundingClientRect().left - 16;
+  }, [atual]);
+  const item = (f: Filtro, extra = "inline-flex") => (
+    <Link key={f.to} to={f.to} preventScrollReset={parado} aria-current={f.to === atual ? "page" : undefined} className={`${extra} ${pilula(f.to === atual)}`}>
       {f.nome}
     </Link>
   );
   return (
-    <nav aria-label="Filtrar matérias" className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-      {TIPOS.map((t) => item(t))}
+    <nav ref={linha} aria-label={rotulo} className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      {fixos.map((t) => item(t))}
       {cats.length > 0 && <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden />}
-      {cats.map((c, i) => item(c, i < A_VISTA ? "inline-flex" : "inline-flex sm:hidden"))}
+      {cats.map((c, i) => item(c, i < aVista ? "inline-flex" : "inline-flex sm:hidden"))}
       {resto.length > 0 && (
-        <details className="group/mais relative hidden sm:block">
+        <details ref={mais} className="group/mais relative hidden sm:block">
           <summary className={`inline-flex cursor-pointer list-none gap-1 ${pilula(false)} [&::-webkit-details-marker]:hidden`}>
             Mais <ChevronDown className="size-4 transition-transform group-open/mais:rotate-180" aria-hidden />
           </summary>
           <ul className="absolute right-0 z-20 mt-2 max-h-80 w-64 overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-card">
             {resto.map((c) => (
               <li key={c.to}>
-                <Link to={c.to} className="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-sunken">
+                <Link to={c.to} preventScrollReset={parado} className="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-sunken">
                   {c.nome}
                 </Link>
               </li>

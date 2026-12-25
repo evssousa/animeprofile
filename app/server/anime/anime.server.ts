@@ -146,14 +146,39 @@ export async function importSynopses(rows: { anilist_id: number; title: string; 
 
 // ---------------------------------------------------------------------------------------------- consultas
 
-export async function seasonAnimes(limit = 48, offset = 0, ref = currentSeason()) {
+/** Animes da temporada, do mais popular para o menos. `genero` é o nome do AniList ("Action"). */
+export async function seasonAnimes(limit = 48, offset = 0, ref = currentSeason(), genero?: string) {
   if (!hasDatabase()) return { season: ref.season as Season, year: ref.year, items: [] as AnimeCard[], total: 0 };
-  const [count] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM anime_catalog WHERE season = ? AND season_year = ? AND is_adult = 0", [ref.season, ref.year]);
+  const filtro = genero ? " AND JSON_CONTAINS(c.genres, ?)" : "";
+  const g = genero ? [JSON.stringify(genero)] : [];
+  const [count] = await query<{ n: number }>(`SELECT COUNT(*) AS n FROM anime_catalog c WHERE c.season = ? AND c.season_year = ? AND c.is_adult = 0${filtro}`, [ref.season, ref.year, ...g]);
   const rows = await query<CardRow>(
-    `SELECT ${CARD_COLS} FROM anime_catalog c WHERE c.season = ? AND c.season_year = ? AND c.is_adult = 0 ORDER BY c.popularity DESC LIMIT ? OFFSET ?`,
-    [ref.season, ref.year, limit, offset],
+    `SELECT ${CARD_COLS} FROM anime_catalog c WHERE c.season = ? AND c.season_year = ? AND c.is_adult = 0${filtro} ORDER BY c.popularity DESC LIMIT ? OFFSET ?`,
+    [ref.season, ref.year, ...g, limit, offset],
   );
   return { season: ref.season, year: ref.year, items: rows.map(toCard), total: Number(count?.n ?? 0) };
+}
+
+/** Gêneros que a temporada tem, do mais comum para o menos (filtro de /animes). */
+export async function generosDaTemporada(ref = currentSeason()): Promise<string[]> {
+  if (!hasDatabase()) return [];
+  const rows = await query<{ genres: unknown }>("SELECT genres FROM anime_catalog WHERE season = ? AND season_year = ? AND is_adult = 0", [ref.season, ref.year]);
+  const n = new Map<string, number>();
+  for (const r of rows) for (const g of json<string[]>(r.genres, [])) n.set(g, (n.get(g) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([g]) => g);
+}
+
+/** Capa de /animes: o mais em alta da temporada que tenha arte larga e pôster. Ecchi fica de fora da capa. */
+export async function destaqueDaTemporada(ref = currentSeason()): Promise<(AnimeCard & { banner: string }) | null> {
+  if (!hasDatabase()) return null;
+  const rows = await query<CardRow & { banner_url: string }>(
+    `SELECT ${CARD_COLS}, c.banner_url FROM anime_catalog c
+     WHERE c.season = ? AND c.season_year = ? AND c.is_adult = 0 AND c.banner_url IS NOT NULL AND c.cover_url IS NOT NULL
+     ORDER BY c.trending_rank IS NULL, c.trending_rank, c.popularity DESC LIMIT 10`,
+    [ref.season, ref.year],
+  );
+  const cards = rows.map((r) => ({ ...toCard(r), banner: r.banner_url }));
+  return cards.find((c) => !c.genres.includes("Ecchi")) ?? null;
 }
 
 /** Em alta nesta semana. Prefere os que estão em algum streaming do Brasil, como o site antigo. */

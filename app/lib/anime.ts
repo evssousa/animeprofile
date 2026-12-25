@@ -54,6 +54,12 @@ const GENRES_PT: Record<string, string> = {
 };
 export const genrePt = (g: string) => GENRES_PT[g] ?? g;
 
+/** "Ficção científica" → "ficcao-cientifica" (filtro ?genero= de /animes). */
+export const generoSlug = (g: string) => genrePt(g).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
+/** O gênero do AniList por trás do endereço; undefined se não existir. */
+export const generoDoSlug = (slug: string) => Object.keys(GENRES_PT).find((g) => generoSlug(g) === slug);
+export const generoUrl = (g: string) => `/animes?genero=${generoSlug(g)}`;
+
 /** Streamings mostrados para o público brasileiro (mesma lista do site antigo). `texto`: cor que lê bem sobre a cor da marca. */
 export type StreamerKey = "netflix" | "crunchyroll" | "disney" | "prime" | "hbo";
 export const STREAMERS: Record<StreamerKey, { label: string; color: string; texto: string }> = {
@@ -109,6 +115,22 @@ export const airTime = (iso: string) => timeFmt.format(new Date(iso));
 export const brDay = (d: Date | string) => dayKeyFmt.format(new Date(d));
 /** "sexta-feira, 14 de novembro". */
 export const brDayLabel = (d: Date | string) => dayLabelFmt.format(new Date(d));
+
+/** Quantos dias de calendário (em Brasília) faltam: 0 hoje, 1 amanhã; negativo se já passou. */
+export const diasAte = (iso: string, agora: number) => Math.round((Date.parse(`${brDay(iso)}T00:00:00Z`) - Date.parse(`${brDay(new Date(agora))}T00:00:00Z`)) / 86400_000);
+
+/** "hoje, às 23:30", "amanhã, às 11:16" ou "domingo, 3 de janeiro, às 11:16". */
+export function quandoSai(iso: string, agora: number) {
+  const d = diasAte(iso, agora);
+  return `${d === 0 ? "hoje" : d === 1 ? "amanhã" : brDayLabel(iso)}, às ${airTime(iso)}`;
+}
+
+/** Uma linha sobre o anime: "TV, desde 1999, Toei Animation" ou "TV, 26 episódios, 2019, ufotable". */
+export function resumoAnime(a: { format: string | null; status: string | null; episodes: number | null; startDate: string | null; seasonYear: number | null; studios: string[] }) {
+  const ano = a.startDate?.slice(0, 4) ?? a.seasonYear;
+  const eps = a.episodes && a.episodes > 1 ? `${a.episodes} episódios` : null;
+  return [a.format && (FORMAT_PT[a.format] ?? a.format), a.status === "RELEASING" ? ano && `desde ${ano}` : eps, a.status === "RELEASING" ? null : ano, a.studios[0]].filter(Boolean).join(", ");
+}
 
 /** Vários episódios do mesmo anime no mesmo horário (temporada lançada de uma vez) viram um cartão só, "Ep. 1 a 12". */
 export function juntarEpisodios<T extends { anime: { id: number | string }; episode: number; airingAt: string; ate?: number }>(itens: T[]): T[] {

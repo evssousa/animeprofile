@@ -485,12 +485,16 @@ a.anime-news-card:hover,
 .anime-news-card .anc-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(13, 13, 16, 0.85) 0%, rgba(13, 13, 16, 0.25) 60%, rgba(13, 13, 16, 0.1) 100%);
+  background: linear-gradient(0deg, rgba(13, 13, 16, 0.85) 0%, rgba(13, 13, 16, 0.3) 60%, rgba(13, 13, 16, 0.1) 100%);
 }
 .anime-news-card .anc-kicker {
   position: absolute;
-  top: 0.75rem;
+  top: 0.65rem;
   left: 1rem;
+  /* Fundo próprio: sobre uma arte clara, só o texto sumia. */
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(13, 13, 16, 0.82);
   color: var(--glow);
   font-size: 0.7rem;
   font-weight: 700;

@@ -5,8 +5,8 @@ import { diaBrasilia, inicioMes, inicioSemana, maxSaves } from "~/lib/economia/r
 
 const sql = readFileSync("db/migrations/029_economia.sql", "utf8") + readFileSync("db/migrations/035_loja.sql", "utf8") + readFileSync("db/migrations/050_missoes.sql", "utf8") + readFileSync("db/migrations/054_social_marcos.sql", "utf8") + readFileSync("db/migrations/055_amigos_bloqueio.sql", "utf8") + readFileSync("db/migrations/057_bau_amizade.sql", "utf8") + readFileSync("db/migrations/058_vitrine_semana.sql", "utf8") + readFileSync("db/migrations/063_cadastro.sql", "utf8") + readFileSync("db/migrations/065_rubis_em_ap.sql", "utf8") + readFileSync("db/migrations/068_pacotes_por_raridade.sql", "utf8");
 const padroes: Config = {};
-/** Pacotes que saíram de venda (068): as chaves ficam no banco, fora do painel. */
-const APOSENTADAS = ["pacote.ap1", "pacote.album1", "pacote.album3", "pacote.rubi5_raro", "pacote.rubi5_epico", "pacote.rubi_album1", "sorteio.rubi_album_raro", "sorteio.rubi_album_epico", "sorteio.rubi_album_lendario"];
+/** Pacotes que saíram de venda (068 e o Clássico em 2026-12-25): as chaves ficam no banco, fora do painel. */
+const APOSENTADAS = ["pacote.ap1", "pacote.ap10", "pacote.album1", "pacote.album3", "pacote.rubi5_raro", "pacote.rubi5_epico", "pacote.rubi_album1", "sorteio.rubi_album_raro", "sorteio.rubi_album_epico", "sorteio.rubi_album_lendario"];
 for (const [, k, v] of sql.matchAll(/\('([a-z0-9_.]+)',\s*(\d+)\)/g)) padroes[k] = Number(v);
 for (const k of APOSENTADAS) delete padroes[k];
 

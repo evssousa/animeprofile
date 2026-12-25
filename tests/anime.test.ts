@@ -8,7 +8,7 @@ import { createPool, query, setPool } from "~/server/db.server";
 import { mediaToRow, type AniMedia } from "~/server/anime/anilist.server";
 import { getCharacter, splitAbout } from "~/server/anime/characters.server";
 import { canFetchRemote, RemoteUnavailable, resetRemoteGuard } from "~/server/anime/remote-guard.server";
-import { airingBetween, animeIdsForSitemap, getAnime, importSynopses, seasonAnimes, syncAnimes, trendingAnimes, upsertMedia } from "~/server/anime/anime.server";
+import { airingBetween, animeIdsForSitemap, destaqueDaTemporada, generosDaTemporada, getAnime, importSynopses, seasonAnimes, syncAnimes, trendingAnimes, upsertMedia } from "~/server/anime/anime.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 let pool: mysql.Pool;
@@ -123,6 +123,18 @@ describe("banco e tarefa", () => {
   it("temporada por popularidade; em alta prefere quem está em streaming do Brasil", async () => {
     expect((await seasonAnimes(10, 0, { season: "FALL", year: 2026 })).items.map((a) => a.id)).toEqual([1, 2, 3]);
     expect((await trendingAnimes(10)).map((a) => a.id)).toEqual([2, 1, 3]); // o 3 é o 1º do AniList, mas sem streaming
+  });
+
+  it("filtra a temporada por gênero, conta os gêneros e escolhe a capa", async () => {
+    const ref = { season: "FALL" as const, year: 2026 };
+    expect(await seasonAnimes(10, 0, ref, "Horror")).toMatchObject({ items: [], total: 0 });
+    expect((await seasonAnimes(10, 0, ref, "Action")).total).toBe(3);
+    expect(await generosDaTemporada(ref)).toEqual(["Action"]);
+    expect(await destaqueDaTemporada(ref)).toBeNull(); // ninguém tem arte larga
+    await query("UPDATE anime_catalog SET banner_url = '/b.jpg' WHERE anilist_id IN (1, 2)");
+    await query("UPDATE anime_catalog SET genres = '[\"Ecchi\"]' WHERE anilist_id = 2");
+    expect((await destaqueDaTemporada(ref))?.id).toBe(1);
+    await query("UPDATE anime_catalog SET banner_url = NULL, genres = '[\"Action\"]' WHERE anilist_id IN (1, 2)");
   });
 
   it("no ar hoje e calendário pelo horário", async () => {

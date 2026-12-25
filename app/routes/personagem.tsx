@@ -1,11 +1,14 @@
 // Ficha do personagem: /animes/personagem/<id do AniList>, o mesmo endereço do site antigo.
-import { AdSlot } from "~/components/ads/AdSlot";
-import { data, Link } from "react-router";
+import { data } from "react-router";
 import type { Route } from "./+types/personagem";
+import { AdSlot } from "~/components/ads/AdSlot";
+import { AnimePoster, CartaoFicha, PosterGrid, TopoFicha } from "~/components/anime";
+import { Cabecalho } from "~/components/home/Cabecalho";
+import { FaixaFim } from "~/components/news/FaixaFim";
 import { seo } from "~/lib/seo";
 import { getCharacter } from "~/server/anime/characters.server";
 import { canFetchRemote } from "~/server/anime/remote-guard.server";
-import { CONTEINER, PAGINA } from "~/lib/layout";
+import { PAGINA } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const id = Number(params.id);
@@ -37,48 +40,32 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 
 export default function Personagem({ loaderData }: Route.ComponentProps) {
   const { character: c } = loaderData;
+  const origem = c.appearances[0];
   return (
-    <article>
-      <header className="relative overflow-hidden border-b border-line">
-        {c.image && <img src={c.image} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-20 blur-2xl" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-paper/30" aria-hidden />
-        <div className={`${CONTEINER} relative flex flex-wrap items-end gap-8 pt-8 pb-12 sm:pt-12`}>
-          {c.image && <img src={c.image} alt={`Imagem de ${c.name}`} className="w-[150px] shrink-0 rounded-2xl border border-line shadow-card sm:w-[190px]" />}
-          <div className="min-w-0 flex-[1_1_300px]">
-            <nav aria-label="Você está em" className="flex flex-wrap gap-2 text-sm text-ink-soft">
-              <Link to="/animes" className="-my-0.5 py-0.5 hover:text-ink">
-                Animes
-              </Link>
-              {c.appearances[0] && (
-                <>
-                  <span aria-hidden>/</span>
-                  <Link to={c.appearances[0].url} className="-my-0.5 py-0.5 hover:text-ink">
-                    {c.appearances[0].title}
-                  </Link>
-                </>
-              )}
-            </nav>
-            <h1 className="mt-3 font-display text-3xl leading-tight font-bold md:text-5xl">{c.name}</h1>
-            {c.native && <p className="mt-2 text-lg text-ink-soft">{c.native}</p>}
-            {c.alternative.length > 0 && <p className="mt-2 text-sm text-ink-soft">Também chamado de {c.alternative.join(", ")}</p>}
-          </div>
-        </div>
-      </header>
+    <article className={`${PAGINA} flex flex-col gap-9 pt-0! sm:gap-11 sm:pt-8!`}>
+      <TopoFicha
+        arte={null}
+        retrato={c.image}
+        alt={`Imagem de ${c.name}`}
+        voltar={origem ? { to: origem.url, nome: origem.title } : { to: "/animes", nome: "Animes" }}
+        titulo={c.name}
+        linhas={[c.native, c.alternative.length > 0 && `Também: ${c.alternative.join(", ")}`]}
+      />
 
-      <div className={`${PAGINA} grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px]`}>
-        <div className="flex min-w-0 flex-col gap-12">
+      <div className="grid grid-cols-1 gap-9 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-13">
+        <div className="flex min-w-0 flex-col gap-9 sm:gap-11">
           {c.about.length > 0 && (
             <section aria-labelledby="sobre">
-              <h2 id="sobre" className="font-display text-2xl font-bold">
-                Sobre
-              </h2>
-              <p className="mt-2 text-[0.85rem] text-ink-soft">Texto original do AniList, em inglês. Os spoilers ficam escondidos.</p>
-              <div className="prose-ap mt-3">
+              <Cabecalho id="sobre" titulo="Sobre" />
+              <p className="text-sm text-ink-soft">Texto original do AniList, em inglês. Os spoilers ficam escondidos.</p>
+              <div lang="en" className="mt-3 space-y-3 text-[1.05rem] leading-[1.7]">
                 {c.about.map((s, i) =>
                   s.spoiler ? (
-                    <details key={i} className="rounded-xl border border-line bg-surface px-4 py-2">
-                      <summary className="cursor-pointer font-semibold text-brand dark:text-glow">Mostrar spoiler</summary>
-                      <p className="mt-2 whitespace-pre-line">{s.text}</p>
+                    <details key={i} className="rounded-2xl bg-sunken px-4">
+                      <summary lang="pt-BR" className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-link">
+                        Mostrar spoiler
+                      </summary>
+                      <p className="pb-4 whitespace-pre-line">{s.text}</p>
                     </details>
                   ) : (
                     <p key={i} className="whitespace-pre-line">
@@ -89,58 +76,29 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
               </div>
             </section>
           )}
-
           {c.appearances.length > 0 && (
             <section aria-labelledby="aparece">
-              <h2 id="aparece" className="font-display text-2xl font-bold">
-                Aparece em
-              </h2>
-              <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-5">
+              <Cabecalho id="aparece" titulo="Aparece em" />
+              <PosterGrid estreita>
                 {c.appearances.map((a) => (
-                  <article key={a.id} className="group relative flex flex-col gap-2">
-                    {a.cover ? (
-                      <img src={a.cover} alt="" loading="lazy" className="aspect-[2/3] w-full rounded-xl object-cover shadow-card" style={{ backgroundColor: a.color ?? undefined }} />
-                    ) : (
-                      <div className="aspect-[2/3] w-full rounded-xl bg-sunken" />
-                    )}
-                    <h3 className="text-[0.88rem] leading-snug font-semibold">
-                      <Link to={a.url} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
-                        {a.title}
-                      </Link>
-                    </h3>
-                    <p className="text-[0.75rem] text-ink-soft">{[a.role, a.detail].filter(Boolean).join(" · ")}</p>
-                  </article>
+                  <AnimePoster key={a.id} anime={{ ...a, score: null, format: null, genres: [], streamers: [] }} detail={[a.role, a.detail.replaceAll(" · ", ", ")].filter(Boolean).join(", ")} />
                 ))}
-              </div>
+              </PosterGrid>
             </section>
           )}
         </div>
 
         <aside className="flex flex-col gap-6">
-          {c.facts.length > 0 && (
-            <section aria-labelledby="ficha" className="rounded-2xl border border-line bg-surface p-5 shadow-card">
-              <h2 id="ficha" className="font-display text-lg font-bold">
-                Ficha
-              </h2>
-              <dl className="mt-3 flex flex-col gap-2.5 text-[0.9rem]">
-                {c.facts.map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4">
-                    <dt className="text-ink-soft">{k}</dt>
-                    <dd className="text-right font-semibold">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
+          <CartaoFicha fatos={c.facts} fonte={`https://anilist.co/character/${c.id}`} />
           {c.voices.length > 0 && (
-            <section aria-labelledby="dubladores" className="rounded-2xl border border-line bg-surface p-5 shadow-card">
-              <h2 id="dubladores" className="font-display text-lg font-bold">
+            <section aria-labelledby="dubladores" className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+              <h2 id="dubladores" className="font-display text-xl font-bold">
                 Dublagem japonesa
               </h2>
               <ul className="mt-3 flex flex-col gap-3">
                 {c.voices.map((v) => (
                   <li key={v.id} className="flex items-center gap-3">
-                    {v.image ? <img src={v.image} alt="" loading="lazy" className="size-12 rounded-full object-cover" /> : <span className="size-12 rounded-full bg-sunken" />}
+                    {v.image ? <img src={v.image} alt="" loading="lazy" className="size-12 shrink-0 rounded-full object-cover" /> : <span className="size-12 shrink-0 rounded-full bg-sunken" />}
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{v.name}</p>
                       {v.native && <p className="text-[0.8rem] text-ink-soft">{v.native}</p>}
@@ -150,12 +108,10 @@ export default function Personagem({ loaderData }: Route.ComponentProps) {
               </ul>
             </section>
           )}
-          <a href={`https://anilist.co/character/${c.id}`} target="_blank" rel="noreferrer" className="self-start py-1 text-[0.85rem] font-semibold text-link underline">
-            Ver no AniList
-          </a>
           <AdSlot slot="sidebar" className="hidden lg:block" />
         </aside>
       </div>
+      <FaixaFim />
     </article>
   );
 }

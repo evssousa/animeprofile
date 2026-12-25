@@ -2,6 +2,9 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **menu Animes refeito** (pedido do dono, protótipo aprovado): capa da temporada, Top 10 em lista, filtro por gênero (`?genero=`, noindex) e 24 por página; calendário com um dia
+  por vez, faixa do próximo episódio e filtro "Com streaming no Brasil"; ficha e personagem com arte nítida, contagem até o episódio e visitante vendo Favoritar e Seguir (vão ao login).
+  O rótulo "Sobre o anime" do cartão nas matérias ganhou fundo próprio, porque sumia em arte clara.
 - 2026-12-25: **pacote Clássico saiu de venda** (pedido do dono: era igual ao Comum+). O presente grátis continua com 9 figurinhas; `pacote.ap10` fica no banco sem uso.
 - 2026-12-25: **News refeita** (pedido do dono, protótipo aprovado): notícias por dia, artigos em grade de capas, matéria com a foto inteira e o título fora dela, índice, e a
   mesma capa, cartões e faixa vermelha da Home. A lateral ficou só com índice, mais lidas e assuntos (saíram destaque, comentários, categorias, anime e convite). A foto da capa
