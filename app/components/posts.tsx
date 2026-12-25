@@ -99,25 +99,6 @@ export function PostOverlay({ post, className = "", titleClass = "text-[1.6rem]"
   );
 }
 
-/** Linha compacta: miniatura à esquerda (listas laterais, busca). */
-export function PostRow({ post, index, meta }: { post: Card; index?: number; meta?: string }) {
-  return (
-    <article className="group relative flex min-h-[4.5rem] items-center gap-3.5">
-      {index !== undefined && <span className="w-7 shrink-0 font-display text-[1.6rem] leading-none font-bold text-brand/70 dark:text-glow/60">{index}</span>}
-      <Img src={post.image} largura={320} className="aspect-[4/3] w-24 shrink-0 rounded-lg" />
-      <div className="min-w-0">
-        {post.patrocinador ? <SeloPublicidade /> : post.category && <span className="text-[11px] font-bold tracking-[0.18em] text-brand uppercase dark:text-glow">{post.category.name}</span>}
-        <h3 className="mt-0.5 line-clamp-2 text-[0.92rem] leading-snug font-semibold">
-          <Link to={post.url} className="after:absolute after:inset-0 group-hover:underline">
-            {post.title}
-          </Link>
-        </h3>
-        {meta && <p className="mt-1 text-[0.78rem] text-ink-soft">{meta}</p>}
-      </div>
-    </article>
-  );
-}
-
 /** Cartão horizontal da Central de Notícias: miniatura à esquerda, texto à direita, um abaixo do outro. */
 export function PostHorizontal({ post }: { post: Card }) {
   return (

@@ -28,12 +28,11 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 Melhorar o layout das páginas, uma por vez, na linguagem do check-in, das missões e do ranking (pedido do dono em 2026-12-25; protótipo antes quando o visual for novo):
 
-1. News (notícias, artigos e a página da matéria)
-2. Animes (lista, calendário e ficha)
-3. Otaku TV
-4. Quarto Otaku
-5. Perfil
-6. Demais: Loja, Notificações, Salvos, Busca, Editar perfil e institucionais
+1. Animes (lista, calendário e ficha)
+2. Otaku TV
+3. Quarto Otaku
+4. Perfil
+5. Demais: Loja, Notificações, Salvos, Busca, Editar perfil e institucionais
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blog.
 

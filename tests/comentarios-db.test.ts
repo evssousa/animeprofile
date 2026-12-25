@@ -8,7 +8,6 @@ import { gravarAbertura } from "~/server/auth/abertura.server";
 import { apagar, comentar, curtir, editar, estadoDoLeitor, podeComentar, reportar } from "~/server/comentarios/escrita.server";
 import { apagarModeracao, descartarDenuncias, filaComentarios, numerosComentarios, ocultar, reexibir } from "~/server/comentarios/moderacao.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
-import { latestComments } from "~/server/content/posts.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 const POST = randomUUID();
@@ -65,15 +64,11 @@ describe("comentariosDaMateria", () => {
     expect(JSON.stringify(l)).not.toContain("example.com"); // nenhum e-mail nem id de autor sai
   });
 
-  it("link do perfil some com a abertura fechada, e a lateral ignora apagado, oculto e mostra 'Conta excluída'", async () => {
+  it("link do perfil some com a abertura fechada", async () => {
     await gravarAbertura("fechado");
     const l = await comentariosDaMateria(POST);
     expect(l.raizes.find((r) => r.texto === "primeiro")!.autor!.link).toBeNull();
     await gravarAbertura("todos");
-    const lateral = await latestComments("news", 10);
-    expect(lateral.map((c) => c.content)).not.toContain("apagado");
-    expect(lateral.map((c) => c.content)).not.toContain("oculto");
-    expect(lateral.find((c) => c.content === "de conta excluída")!.author).toMatchObject({ name: "Conta excluída", url: "" });
   });
 });
 

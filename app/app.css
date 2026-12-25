@@ -213,7 +213,8 @@
   margin-top: 1.1em;
 }
 /* O texto da matéria é dividido em blocos para caber o anúncio do meio; sem anúncio, os blocos ficariam colados. */
-.prose-ap + .prose-ap {
+.prose-ap + .prose-ap,
+.prose-ap + .ap-ad-slot + .prose-ap {
   margin-top: 1.1em;
 }
 .prose-ap h2 {
@@ -228,6 +229,12 @@
   font-size: 1.12rem;
   font-weight: 700;
   scroll-margin-top: 6rem;
+}
+/* Matéria: letra um pouco maior que a das páginas institucionais. */
+.prose-materia { font-size: 1.09rem; }
+@media (min-width: 1024px) {
+  .prose-materia { font-size: 1.125rem; }
+  .prose-materia h2 { font-size: 1.75rem; }
 }
 /* Vídeo incorporado: ocupa a largura toda (o iframe não vem com tamanho próprio). */
 .prose-ap .aspect-video {

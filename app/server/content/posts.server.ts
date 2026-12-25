@@ -1,7 +1,5 @@
 // Leitura de notícias e artigos. Só aparece o que está publicado e com data de publicação já passada.
-import { COLUNAS_AUTOR, JOINS_AUTOR, regraPerfilPublico } from "../comentarios/leitura.server";
 import { hasDatabase, iso, query } from "../db.server";
-import { autorExibido, type LinhaAutor } from "~/lib/comentarios-regras";
 
 export type PostType = "news" | "article";
 
@@ -284,58 +282,6 @@ export type CommentItem = {
   post?: { title: string; url: string };
 };
 
-type CommentRow = {
-  id: string;
-  parent_id: string | null;
-  content: string;
-  created_at: string;
-  a_name: string;
-  a_slug: string;
-  a_avatar: string | null;
-  p_title?: string;
-  p_type?: PostType;
-  p_slug?: string;
-};
-
-const toComment = (r: CommentRow, url = authorUrl("user", r.a_slug)): CommentItem => ({
-  id: r.id,
-  parentId: r.parent_id,
-  content: r.content,
-  createdAt: iso(r.created_at)!,
-  author: { name: r.a_name, slug: r.a_slug, avatar: r.a_avatar, url },
-  ...(r.p_slug && r.p_type ? { post: { title: r.p_title!, url: postUrl(r.p_type, r.p_slug) } } : {}),
-});
-
-/** Últimos comentários das matérias do tipo (barra lateral). Sem apagados nem ocultos; o autor vem da conta atual ("Conta excluída" quando anonimizada). */
-export async function latestComments(type: PostType, limit = 5) {
-  if (!hasDatabase()) return [];
-  const [rows, perfilPublico] = await Promise.all([
-    query<CommentRow & LinhaAutor & { deletion_requested_at: string | null; released_at: string | null }>(
-      `SELECT c.id, c.parent_id, c.content, c.created_at, ${COLUNAS_AUTOR}, p.title AS p_title, p.post_type AS p_type, p.slug AS p_slug
-       FROM post_comments c ${JOINS_AUTOR} JOIN posts p ON p.id = c.post_id
-       WHERE ${VISIBLE} AND p.sponsor_order_id IS NULL AND p.post_type = ? AND c.deleted_at IS NULL AND c.hidden_at IS NULL ORDER BY c.created_at DESC LIMIT ?`,
-      [type, limit],
-    ),
-    regraPerfilPublico(),
-  ]);
-  return rows.map((r) => {
-    const a = autorExibido(r, perfilPublico);
-    return toComment({ ...r, a_name: a.nome, a_slug: a.username ?? "", a_avatar: a.avatar }, a.link ?? "");
-  });
-}
-
-/** Mais lidas dos últimos 30 dias do tipo, sem a matéria aberta ("Em alta" da barra lateral). */
-export async function trendingPosts(type: PostType, excludeId: string, limit = 5) {
-  if (!hasDatabase()) return [];
-  const w = where({ type, excludeIds: [excludeId] });
-  const rows = await query<CardRow>(
-    `SELECT ${CARD_COLUMNS} FROM posts p LEFT JOIN post_authors a ON a.id = p.author_id
-     WHERE ${w.sql} AND p.published_at > UTC_TIMESTAMP(3) - INTERVAL 30 DAY ORDER BY p.views_count DESC LIMIT ?`,
-    [...w.params, limit],
-  );
-  return rows.map(toCard);
-}
-
 /** Índice da matéria: dá um id a cada subtítulo (h2) do texto e devolve a lista para o "Nesta matéria". */
 export function withToc(html: string) {
   const toc: { id: string; text: string }[] = [];
@@ -370,20 +316,6 @@ export async function mostReadSince(days: number, limit: number, type?: PostType
   return rows.map(toCard);
 }
 
-/** Matérias mais comentadas nos últimos `days` dias, com a contagem. */
-export async function mostCommentedSince(days: number, limit: number, type?: PostType): Promise<(PostCard & { comments: number })[]> {
-  if (!hasDatabase()) return [];
-  const w = where({ type });
-  const rows = await query<CardRow & { comments_n: number }>(
-    `SELECT ${CARD_COLUMNS}, x.n AS comments_n FROM (
-       SELECT c.post_id, COUNT(*) AS n FROM post_comments c WHERE c.created_at > UTC_TIMESTAMP(3) - INTERVAL ? DAY AND c.deleted_at IS NULL AND c.hidden_at IS NULL GROUP BY c.post_id
-     ) x JOIN posts p ON p.id = x.post_id LEFT JOIN post_authors a ON a.id = p.author_id
-     WHERE ${w.sql} ORDER BY x.n DESC, p.published_at DESC LIMIT ?`,
-    [days, ...w.params, limit],
-  );
-  return rows.map((r) => ({ ...toCard(r), comments: Number(r.comments_n) }));
-}
-
 /** Tags que aparecem em 2 ou mais das 120 matérias mais recentes da seleção (sem a própria tag). */
 export async function relatedTags(filter: ListFilter, limit = 14, ignoreTagId = "") {
   if (!hasDatabase()) return [];
@@ -393,18 +325,6 @@ export async function relatedTags(filter: ListFilter, limit = 14, ignoreTagId = 
      JOIN (SELECT p.id FROM posts p WHERE ${w.sql} ORDER BY p.published_at DESC LIMIT 120) s ON s.id = pt.post_id
      WHERE t.id <> ? GROUP BY t.id HAVING total >= 2 ORDER BY total DESC, t.name LIMIT ?`,
     [...w.params, ignoreTagId, limit],
-  );
-}
-
-/** Categorias em que a tag aparece (nas 120 matérias mais recentes dela), sem "sem-categoria". */
-export async function categoriesOfTag(tagId: string, limit = 6) {
-  if (!hasDatabase()) return [];
-  const w = where({ tagId });
-  return query<{ name: string; slug: string; total: number }>(
-    `SELECT c.name, c.slug, COUNT(*) AS total FROM post_categories pc JOIN categories c ON c.id = pc.category_id
-     JOIN (SELECT p.id FROM posts p WHERE ${w.sql} ORDER BY p.published_at DESC LIMIT 120) s ON s.id = pc.post_id
-     WHERE c.slug <> 'sem-categoria' GROUP BY c.id ORDER BY total DESC, c.name LIMIT ?`,
-    [...w.params, limit],
   );
 }
 

@@ -7,12 +7,12 @@ import { redirectFor, redirectInfo } from "../redirects.mjs";
 import { createPool, setPool } from "~/server/db.server";
 import { applySnapshot, mapPost, validateSnapshot, type OldSnapshot } from "~/server/content/import-old.server";
 import { readingMinutes, sanitizePostHtml } from "~/server/content/sanitize.server";
-import { isWideImage } from "~/lib/images";
+import { isCardImage } from "~/lib/images";
 import { timeAgo } from "~/lib/format";
 import { findVideo, listAnimeVideos, listPostVideos, listShelves, youtubeIds } from "~/server/tv/tv.server";
 import { rssFeed, sitemapArticles, sitemapIndex, sitemapNews, sitemapStatic, sitemapTaxonomy } from "~/server/seo/feeds.server";
 import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
-import { getPost, getTag, latestComments, latestPosts, withToc, listCategories, listPosts, mostRead, relatedPosts, trendingTags } from "~/server/content/posts.server";
+import { getPost, getTag, latestPosts, withToc, listCategories, listPosts, mostRead, relatedPosts, trendingTags } from "~/server/content/posts.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 let pool: mysql.Pool;
@@ -144,9 +144,10 @@ describe("importação e consultas", () => {
 
   it("capas com resolução boa são reconhecidas para a capa grande", async () => {
     const [sakamoto, bleach] = await latestPosts({ type: "news" }, 2);
-    expect([sakamoto.imageWidth, isWideImage(sakamoto)]).toEqual([1600, true]);
-    expect([bleach.imageWidth, isWideImage(bleach)]).toEqual([800, false]);
-    expect(isWideImage({ image: null, imageWidth: 2000 })).toBe(false);
+    expect([sakamoto.imageWidth, isCardImage(sakamoto)]).toEqual([1600, true]);
+    expect([bleach.imageWidth, isCardImage(bleach)]).toEqual([800, true]);
+    expect(isCardImage({ image: "/x.webp", imageWidth: 480 })).toBe(false);
+    expect(isCardImage({ image: null, imageWidth: 2000 })).toBe(false);
   });
 
   it("o que sai do site antigo sai daqui também", async () => {
@@ -236,9 +237,6 @@ describe("comentários, índice e tempo relativo", () => {
     const list = await comentariosDaMateria("00000000-0000-4000-8000-000000000001");
     expect(list.total).toBe(2);
     expect(list.raizes.map((c) => [c.autor?.nome, c.texto, c.respostas.map((r) => r.texto)])).toEqual([["Kaiju", "Que arco final!", ["Também acho."]]]);
-    const side = await latestComments("news", 5);
-    expect(side.map((c) => c.content)).toEqual(["Também acho.", "Que arco final!"]); // o da matéria agendada fica de fora
-    expect(side[0].post?.url).toBe("/noticias/sakamoto-days-arco-final");
   });
   it("índice com ids nos subtítulos, sem repetir", () => {
     const r = withToc('<p>a</p><h2>Onde assistir?</h2><p>b</p><h2 id="x">Onde assistir?</h2>');

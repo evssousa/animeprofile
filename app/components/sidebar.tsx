@@ -4,25 +4,23 @@ import { AdSlot } from "~/components/ads/AdSlot";
 import { mini } from "~/lib/images";
 import { Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Newspaper } from "lucide-react";
-import { STATUS_PT, STREAMERS, airTime, brDayLabel } from "~/lib/anime";
 import type { BlogCardData } from "~/lib/blog";
-import type { Labeled, SideBlockData, SideLink } from "~/lib/sidebar";
-import type { CommentItem } from "~/server/content/posts.server";
-import { PostOverlay, PostRow } from "./posts";
+import type { SideBlockData, SideLink } from "~/lib/sidebar";
+import { ListaNumerada, PILULA } from "./news/Pecas";
+import { PostOverlay } from "./posts";
 
-export function SideCard({ title, more, children }: { title: string; more?: SideLink; children: React.ReactNode }) {
+function SideCard({ title, more, children }: { title: string; more?: SideLink; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
+    <section className="rounded-3xl border border-line bg-surface p-4.5 shadow-card">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-lg font-bold">{title}</h2>
+        <h2 className="font-display text-xl font-bold">{title}</h2>
         {more && (
           <Link to={more.to} className="shrink-0 py-1.5 text-[0.85rem] font-bold text-link hover:underline">
             {more.text}
           </Link>
         )}
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }
@@ -32,81 +30,6 @@ export function Avatar({ src, name, size = "size-9" }: { src: string | null; nam
     <img src={src} alt="" loading="lazy" className={`${size} shrink-0 rounded-full object-cover`} />
   ) : (
     <span className={`${size} grid shrink-0 place-items-center rounded-full bg-brand text-[0.85rem] font-bold text-brand-ink`}>{name[0]?.toUpperCase()}</span>
-  );
-}
-
-function SideAnime({ block }: { block: Extract<SideBlockData, { kind: "anime" }> }) {
-  const { anime, guide, guideTitle } = block;
-  const guideList = guide.length > 0 && (
-    <div className={anime ? "border-t border-line px-5 py-4" : ""}>
-      {anime && <h3 className="text-[0.82rem] font-bold text-brand dark:text-glow">{guideTitle}</h3>}
-      <ul className={`flex flex-col gap-2.5 ${anime ? "mt-3" : ""}`}>
-        {guide.map((g) => (
-          <li key={g.url} className="flex items-start gap-2">
-            {g.type === "article" ? <BookOpen className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-hidden /> : <Newspaper className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-hidden />}
-            <Link to={g.url} className="-my-1 line-clamp-2 py-1 text-[0.88rem] leading-snug font-semibold hover:underline">
-              {g.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-  if (!anime) return <SideCard title={guideTitle}>{guideList}</SideCard>;
-  return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-      <div className="flex gap-4 p-5">
-        {anime.cover && <img src={anime.cover} alt="" className="w-[86px] shrink-0 rounded-xl object-cover shadow-md" />}
-        <div className="min-w-0">
-          <p className="text-[0.78rem] font-bold text-brand dark:text-glow">O anime desta matéria</p>
-          <h2 className="mt-1 font-display text-lg leading-snug font-bold">{anime.title}</h2>
-          {anime.status && <p className="mt-1 text-[0.82rem] text-ink-soft">{STATUS_PT[anime.status] ?? anime.status}</p>}
-          {anime.nextAiringAt && anime.nextEpisode && (
-            <p className="mt-1 text-[0.82rem] font-semibold">
-              Ep. {anime.nextEpisode}: {brDayLabel(anime.nextAiringAt)}, {airTime(anime.nextAiringAt)}
-            </p>
-          )}
-        </div>
-      </div>
-      {anime.streamers.length > 0 && (
-        <ul className="flex flex-wrap gap-2 px-5 pb-4">
-          {anime.streamers.map((s) => (
-            <li key={s} className="rounded-full px-2.5 py-1 text-[0.78rem] font-bold" style={{ backgroundColor: STREAMERS[s].color, color: STREAMERS[s].texto }}>
-              {STREAMERS[s].label}
-            </li>
-          ))}
-        </ul>
-      )}
-      {guideList}
-      <Link to={anime.url} className="block border-t border-line px-5 py-3 text-[0.88rem] font-bold text-link hover:bg-sunken">
-        Ficha completa, personagens e trailer
-      </Link>
-    </section>
-  );
-}
-
-function SideComments({ items }: { items: Labeled<CommentItem>[] }) {
-  return (
-    <SideCard title="Últimos comentários">
-      <ul className="flex flex-col gap-4">
-        {items.map((c) => (
-          <li key={c.id} className="flex gap-3">
-            <Avatar src={c.author.avatar} name={c.author.name} />
-            <div className="min-w-0 text-[0.85rem]">
-              <p>
-                <span className="font-bold">{c.author.name}</span> <span className="text-ink-soft">{c.ago}</span>
-              </p>
-              <p className="mt-0.5 line-clamp-2 text-ink-soft">{c.content}</p>
-              {c.post && (
-                <Link to={`${c.post.url}#comentarios`} className="mt-0.5 line-clamp-1 leading-6 font-semibold text-link hover:underline">
-                  em {c.post.title}
-                </Link>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </SideCard>
   );
 }
 
@@ -129,67 +52,61 @@ function BlogItem({ post, index, meta }: { post: BlogCardData; index?: number; m
   );
 }
 
+/** Índice da matéria: a seção que está sendo lida fica marcada. */
+function Indice({ itens }: { itens: { id: string; text: string }[] }) {
+  const [atual, setAtual] = useState(itens[0]?.id);
+  useEffect(() => {
+    const io = new IntersectionObserver((e) => e.forEach((x) => x.isIntersecting && setAtual(x.target.id)), { rootMargin: "-80px 0px -65% 0px" });
+    itens.forEach((t) => {
+      const el = document.getElementById(t.id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, [itens]);
+  return (
+    <nav aria-labelledby="indice">
+      <h2 id="indice" className="font-display text-xl font-bold">
+        Nesta matéria
+      </h2>
+      <ol className="mt-3">
+        {itens.map((t) => (
+          <li key={t.id}>
+            <a href={`#${t.id}`} aria-current={t.id === atual ? "true" : undefined} className={`block border-l-3 py-2 pl-3.5 text-[15px] leading-snug hover:text-ink ${t.id === atual ? "border-brand font-semibold text-ink" : "border-line text-ink-soft"}`}>
+              {t.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 function Block({ b }: { b: SideBlockData }) {
   switch (b.kind) {
-    case "anime":
-      return <SideAnime block={b} />;
     case "publi":
       return <PostOverlay post={b.post} publi className="min-h-[260px]" titleClass="text-[1.15rem]" />;
-    case "featured":
-      return <PostOverlay post={b.post} className="min-h-[260px]" titleClass="text-[1.15rem]" />;
     case "posts":
       return (
-        <SideCard title={b.title} more={b.more}>
-          <ol className="flex flex-col gap-4">
-            {b.items.map((p, i) => (
-              <li key={p.id}>
-                <PostRow post={p} index={b.numbered ? i + 1 : undefined} meta={b.meta?.[i]} />
-              </li>
-            ))}
-          </ol>
+        <SideCard title={b.title}>
+          <div className="-mt-2 -mb-2.5">
+            <ListaNumerada posts={b.items} />
+          </div>
         </SideCard>
       );
-    case "comments":
-      return <SideComments items={b.items} />;
     case "toc":
       return (
-        <SideCard title="Nesta matéria">
-          <ol className="flex flex-col gap-1 border-l border-line">
-            {b.items.map((t) => (
-              <li key={t.id}>
-                <a href={`#${t.id}`} className="-ml-px block border-l border-transparent py-1 pl-3 text-[0.88rem] leading-snug text-ink-soft hover:border-brand hover:text-ink">
-                  {t.text}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </SideCard>
+        <Indice itens={b.items} />
       );
     case "tags":
       return (
         <SideCard title={b.title}>
           <div className="flex flex-wrap gap-2">
             {b.items.map((t) => (
-              <Link key={t.slug} to={`${b.hrefBase}${t.slug}`} className="rounded-full border border-line bg-surface px-3 py-1 text-[0.82rem] font-semibold text-ink-soft hover:border-ink-soft hover:text-ink">
+              <Link key={t.slug} to={`${b.hrefBase}${t.slug}`} className={PILULA}>
                 #{t.name}
               </Link>
             ))}
           </div>
-        </SideCard>
-      );
-    case "categories":
-      return (
-        <SideCard title={b.title}>
-          <ul className="-mx-2.5 flex flex-col">
-            {b.items.map((c) => (
-              <li key={c.slug}>
-                <Link to={`/categoria/${c.slug}`} className="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-[0.92rem] font-semibold hover:bg-sunken">
-                  {c.name}
-                  <span className="rounded-full bg-brand-soft px-2 text-[0.78rem] font-bold text-link tabular-nums">{Number(c.total)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </SideCard>
       );
     case "blog":
@@ -219,16 +136,6 @@ function Block({ b }: { b: SideBlockData }) {
             ))}
           </ul>
         </SideCard>
-      );
-    case "cta":
-      return (
-        <section className="rounded-2xl border border-line bg-brand-soft p-5">
-          <p className="text-[0.82rem] font-bold text-brand dark:text-glow">{b.label}</p>
-          <p className="mt-1 text-[0.92rem] text-ink-soft">{b.text}</p>
-          <Link to={b.link.to} className="mt-2 inline-flex items-center gap-1 py-1 font-bold text-link hover:underline">
-            {b.link.text} <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </section>
       );
   }
 }

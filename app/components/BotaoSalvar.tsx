@@ -39,11 +39,11 @@ export function BotaoSalvar({ postId }: { postId: string }) {
     }
   }
   return (
-    <span className="inline-flex items-center gap-2">
-      <button type="button" aria-pressed={salvo} onClick={alternar} className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[0.85rem] font-semibold ${salvo ? "border-brand/30 bg-brand-soft text-brand dark:text-glow" : "border-line bg-surface hover:bg-sunken"}`}>
-        <Bookmark className={`size-4 ${salvo ? "fill-current" : ""}`} aria-hidden /> {salvo ? "Salvo" : "Salvar"}
+    <span className="relative">
+      <button type="button" aria-pressed={salvo} aria-label={salvo ? "Salvo" : "Salvar"} title={salvo ? "Tirar dos salvos" : "Salvar"} onClick={alternar} className={`grid size-11 cursor-pointer place-items-center rounded-full transition-colors ${salvo ? "bg-brand-soft text-link" : "bg-sunken hover:text-link"}`}>
+        <Bookmark className={`size-5 ${salvo ? "fill-current" : ""}`} aria-hidden />
       </button>
-      {erro && <span role="alert" className="text-[0.8rem] text-brand dark:text-glow">{erro}</span>}
+      {erro && <span role="alert" className="absolute top-full right-0 z-10 mt-1 w-48 rounded-lg bg-surface p-2 text-right text-[0.8rem] text-link shadow-card">{erro}</span>}
     </span>
   );
 }

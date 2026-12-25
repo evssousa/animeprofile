@@ -7,15 +7,16 @@ import { CARTAO, Esqueleto } from "~/components/base";
 import { falta, nf, plural } from "~/components/economia/checkin/util";
 import { MiniPacote } from "~/components/pacotes/PelePacote";
 import { Bau, BOTAO_OURO, Cena, Moeda } from "~/components/recompensas/Bau";
-import { PACOTES } from "~/lib/economia/pacotes";
+import { PACOTES, type TipoPacote } from "~/lib/economia/pacotes";
 import type { SeuDiaDados } from "~/routes/api.eu-dia";
 
-const BOTAO_BRANCO = "inline-flex min-h-12 items-center justify-center rounded-2xl bg-white px-5 font-display text-base font-bold whitespace-nowrap text-[#7d1f1b] transition hover:bg-[#ffe9e2]";
+export const BOTAO_BRANCO = "inline-flex min-h-12 items-center justify-center rounded-2xl bg-white px-5 font-display text-base font-bold whitespace-nowrap text-[#7d1f1b] transition hover:bg-[#ffe9e2]";
 
-export function SeuDia() {
+/** O dia de quem está logado (/api/eu/dia, no navegador): null enquanto busca, "nada" sem sessão ou com erro. */
+export function useSeuDia(ligado = true) {
   const [dia, setDia] = useState<SeuDiaDados | null | "nada">(null);
   useEffect(() => {
-    if (!document.documentElement.dataset.logado) return;
+    if (!ligado || !document.documentElement.dataset.logado) return;
     let vivo = true;
     fetch("/api/eu/dia", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
@@ -24,7 +25,12 @@ export function SeuDia() {
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [ligado]);
+  return dia;
+}
+
+export function SeuDia() {
+  const dia = useSeuDia();
   if (dia === "nada" || (dia && !dia.checkin && !dia.missoes && !dia.pacote)) return null;
   const lado = !dia || Boolean(dia.missoes || dia.pacote);
   const doisLados = lado && (!dia || Boolean(dia.checkin));
@@ -138,24 +144,27 @@ function LinhaPacote({ p }: { p: NonNullable<SeuDiaDados["pacote"]> }) {
   );
 }
 
+/** O pacotinho inclinado das faixas vermelhas, em três tamanhos de tela. */
+export const PacoteDaFaixa = ({ tipo }: { tipo: TipoPacote }) => (
+  <span className="shrink-0 -rotate-6">
+    <span className="block min-[360px]:hidden">
+      <MiniPacote tipo={tipo} largura={70} />
+    </span>
+    <span className="block max-[359px]:hidden sm:hidden">
+      <MiniPacote tipo={tipo} largura={92} />
+    </span>
+    <span className="hidden sm:block">
+      <MiniPacote tipo={tipo} largura={118} />
+    </span>
+  </span>
+);
+
 /** Para quem não tem sessão. Só promete o pacote grátis com cadastro e figurinhas abertos. */
 export function Convite({ cadastro, figurinhas }: { cadastro: boolean; figurinhas: boolean }) {
   const pacote = cadastro && figurinhas;
   return (
     <Cena aria-label="Faça parte" className="cena--lado cena--convite flex items-center gap-4.5 px-5 py-6 sm:gap-10 sm:px-10 lg:px-14 logado:hidden!">
-      {pacote && (
-        <span className="shrink-0 -rotate-6">
-          <span className="block max-[359px]:hidden sm:hidden">
-            <MiniPacote tipo="gratis" largura={92} />
-          </span>
-          <span className="block min-[360px]:hidden">
-            <MiniPacote tipo="gratis" largura={70} />
-          </span>
-          <span className="hidden sm:block">
-            <MiniPacote tipo="gratis" largura={118} />
-          </span>
-        </span>
-      )}
+      {pacote && <PacoteDaFaixa tipo="gratis" />}
       <div className="flex min-w-0 flex-1 flex-col items-start gap-x-10 gap-y-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 className="font-display text-[1.45rem] leading-tight font-bold text-balance sm:text-3xl lg:text-4xl">{pacote ? "Seu primeiro pacote de figurinhas é grátis" : "Faça parte da comunidade"}</h2>

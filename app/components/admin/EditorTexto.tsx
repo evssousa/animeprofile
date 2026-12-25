@@ -10,6 +10,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { BasePosts } from "./base-posts";
 import { BibliotecaMidias } from "./BibliotecaMidias";
+import { Tabela } from "./no-tabela";
 import { MoreHorizontal, AlignCenter, AlignLeft, Bold, Clapperboard, Code2, EyeOff, Heading2, Heading3, Image as ImageIcon, Images, MoveHorizontal, Italic, Link as LinkIcon, List, ListOrdered, Loader2, Minus, Quote, Redo, Search, Strikethrough, Underline as UnderlineIcon, Undo, Video, X } from "lucide-react";
 
 const YT_RE = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/i;
@@ -301,6 +302,7 @@ export function EditorTexto({ value, onChange, onEnviarImagem, desabilitado, mod
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: true } }),
       Figura,
+      Tabela,
       ...(usuario ? [] : [CardAnime, Spoiler, Youtube.configure({ controls: true, nocookie: true, HTMLAttributes: { class: "w-full aspect-video rounded-xl" } })]),
       Placeholder.configure({ placeholder: placeholder ?? "Escreva a matéria aqui…" }),
     ],

@@ -6,9 +6,8 @@ import { SIDEBAR_PRESETS } from "~/lib/sidebar";
 import { createPool, setPool } from "~/server/db.server";
 import { cached, clearCache } from "~/server/cache.server";
 import { applySnapshot, type OldSnapshot } from "~/server/content/import-old.server";
-import { categoriesOfTag, mostCommentedSince, relatedTags } from "~/server/content/posts.server";
+import { relatedTags } from "~/server/content/posts.server";
 import { loadSidebar } from "~/server/sidebar.server";
-import { gravarSistema } from "~/server/sistemas/sistemas.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 
@@ -81,16 +80,9 @@ describe("cache", () => {
 });
 
 describe("consultas", () => {
-  it("mais comentadas conta só a janela", async () => {
-    const r = await mostCommentedSince(30, 5);
-    expect(r.map((p) => [p.slug, p.comments])).toEqual([["materia-2", 2]]);
-  });
   it("tags relacionadas ignoram a própria tag e as de 1 aparição", async () => {
     expect((await relatedTags({ tagId: "t1" }, 14, "t1")).map((t) => t.slug)).toEqual(["shonen"]);
     expect((await relatedTags({ categoryId: "c1" }, 14)).map((t) => t.slug).sort()).toEqual(["naruto", "shonen"]);
-  });
-  it("categorias da tag", async () => {
-    expect((await categoriesOfTag("t1", 6)).map((c) => c.slug)).toEqual(["lancamentos"]);
   });
 });
 
@@ -98,36 +90,20 @@ describe("blocos", () => {
   it("todo bloco dos presets é tratado e a matéria aberta nunca aparece", async () => {
     clearCache();
     const now = new Date();
+    const toc = [{ id: "a", text: "A" }, { id: "b", text: "B" }];
     for (const page of Object.keys(SIDEBAR_PRESETS) as (keyof typeof SIDEBAR_PRESETS)[]) {
-      const blocks = await loadSidebar(page, { now, type: "news", excludeId: post(1, "news").id, anilistId: 20, categoryId: "c1", categorySlug: "lancamentos", toc: [{ id: "a", text: "A" }, { id: "b", text: "B" }] });
-      for (const b of page === "materia" ? blocks : []) {
-        if (b.kind === "posts") expect(b.items.some((p) => p.id === post(1, "news").id)).toBe(false);
-        if (b.kind === "featured") expect(b.post.id).not.toBe(post(1, "news").id);
-      }
+      const blocks = await loadSidebar(page, { now, type: "news", excludeId: post(5, "news").id, categoryId: "c1", toc });
+      for (const b of blocks) if (b.kind === "posts") expect(b.items.some((p) => p.id === post(5, "news").id)).toBe(false);
     }
-    const mat = await loadSidebar("materia", { now, type: "news", excludeId: post(1, "news").id, anilistId: 20, toc: [{ id: "a", text: "A" }, { id: "b", text: "B" }] });
-    expect(mat.map((b) => b.key)).toEqual(["anime", "destaque", "ultimas", "comentarios", "indice", "emAlta"]);
-    const anime = mat[0];
-    expect(anime.kind === "anime" && anime.guide.map((g) => g.url)).not.toContain(`/noticias/materia-1`);
+    const mat = await loadSidebar("materia", { now, type: "news", excludeId: post(5, "news").id, toc });
+    expect(mat.map((b) => b.key)).toEqual(["indice", "maisLidasMes"]);
+    // são 5 notícias: sem a aberta (a mais lida) sobram as outras 4, da mais lida para a menos
+    expect(mat[1].kind === "posts" && mat[1].items.map((p) => p.slug)).toEqual(["materia-4", "materia-3", "materia-2", "materia-1"]);
+    expect((await loadSidebar("materia", { now, type: "news", toc: toc.slice(1) })).map((b) => b.key)).toEqual(["maisLidasMes"]); // um subtítulo só não vira índice
   });
-  it("a central tira os blocos vazios (sem blog nem comentários do mês, só os que têm dados)", async () => {
-    const blocks = await loadSidebar("central", { now: new Date(), type: undefined });
-    const keys = blocks.map((b) => b.key);
-    expect(keys).toContain("maisLidasMes");
-    expect(keys).not.toContain("doBlog");
-    expect(blocks.every((b) => (b.kind === "posts" ? b.items.length > 0 : true))).toBe(true);
-  });
-});
-
-describe("sistema desligado", () => {
-  it("o bloco Do blog segue o interruptor do Blog", async () => {
-    const chaves = async (aberto: boolean) => {
-      await gravarSistema("blog", "todos", aberto); // também limpa o cache
-      await cached("do-blog", 60_000, async () => [{ id: "b1", author: { slug: "ana" } }]);
-      return (await loadSidebar("central", { now: new Date() })).map((x) => x.key);
-    };
-    expect(await chaves(true)).toContain("doBlog");
-    expect(await chaves(false)).not.toContain("doBlog");
+  it("central e assuntos: só as mais lidas e as tags", async () => {
+    expect((await loadSidebar("central", { now: new Date() })).map((b) => b.key)).toEqual(["maisLidasMes", "assuntos"]);
+    expect((await loadSidebar("taxonomia", { now: new Date(), tagId: "t1" })).map((b) => b.key)).toEqual(["maisLidasMes", "assuntosRelacionados"]);
   });
 });
 

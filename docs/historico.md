@@ -2,6 +2,9 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **News refeita** (pedido do dono, protótipo aprovado): notícias por dia, artigos em grade de capas, matéria com a foto inteira e o título fora dela, índice, e a
+  mesma capa, cartões e faixa vermelha da Home. A lateral ficou só com índice, mais lidas e assuntos (saíram destaque, comentários, categorias, anime e convite). A foto da capa
+  não se repete mais no texto. Corrigido junto: o editor do painel desmanchava tabelas ao salvar (`no-tabela.ts`), e a do artigo da ordem de One Piece foi refeita (migration 073).
 - 2026-12-25: **Home refeita** (pedido do dono, protótipo aprovado): destaque na largura toda no celular, "seu dia" para quem está logado (`/api/eu/dia`) e convite do
   pacote grátis para visitante, linha do tempo "No ar hoje" com o próximo em destaque, notícias em lista, Otaku TV escura e o pódio do ranking. Saíram "O diferencial" e a
   faixa vermelha do fim. Corrigido junto: "Mais lidos do mês" somava as visitas de sempre; agora são as matérias dos últimos 30 dias.

@@ -158,6 +158,11 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
   próximo em destaque); notícias com mais lidos e assuntos; temporada; Otaku TV (sala sempre escura); artigos; quiz; blog; figurinhas e pódio do mês (com 3
   contas). Seção sem conteúdo ou de sistema fechado some. É a única página sem rótulo e descrição: o destaque faz esse papel. O HTML é igual para todos (cache):
   nada pessoal sai do loader. Título de seção em uma linha, com o "ver mais" na ponta (`Cabecalho`).
+- **News** (`posts-list.tsx`, `taxonomia.tsx`, `post.tsx`; peças em `app/components/news/`, usadas também pela Home): rótulo, título e descrição; filtros em pílulas
+  numa linha (no celular rola; no computador o que sobra vai para "Mais"); capa com o título sobre a foto (`CapaMateria`); notícias por dia (`por-dia.ts`; por mês quando
+  quase todo dia tem uma só) e artigos em grade de capas; "Mais lidas" e "Assuntos" em cartões na lateral; faixa vermelha no fim (`FaixaFim`: convite, ou missões para quem entrou).
+  Matéria: a foto nítida, sem texto por cima, e antes do título no celular; índice que marca a seção atual; o anime aparece uma vez só. A foto da capa repetida no texto
+  sai na exibição (`capa-no-texto.ts`). Matéria paga: o aviso de publicidade vem antes da foto e ela nunca vira capa sem comprar o destaque.
 - **Check-in e Missões** (`app/components/recompensas/`): rótulo, título e descrição no alto, como em Figurinhas (toda página tem os três); depois a `Cena` vermelha com raios e o `Bau` em SVG, desenhado por nós (fechado e pulando, ou aberto com moedas e cristais; ele só mostra o que dá: AP e XP). A cena é igual nos dois temas e o que passa da caixa fica dentro dela, para o foco não rolar o conteúdo.
   **Botão dourado (`BOTAO_OURO`) só para pegar prêmio.** `ProximoPacote` mostra o pacotinho ganhando cor conforme os AP juntam. Check-in: cartela de 30 dias com carimbo da logo. Missões: trilha do dia até o baú, abas Hoje, Semana e Conquistas, uma missão por linha (cor por tipo em `icones.ts`: tipo novo pede uma cor), prontas no topo e concluídas recolhidas.
 - **Ranking:** a mesma `Cena`, com o pódio de três degraus (`Podio.tsx`: ouro, prata e bronze; altura e cor pela posição, lugar sem ninguém é "Vago"). Ao lado, a sua posição com a barra até quem está logo acima e um botão para pontuar.
@@ -178,9 +183,7 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 
 Imagem pequena esticada fica borrada. As medidas estão em `app/lib/images.ts`:
 
-- **1280 px ou mais:** pode ocupar o topo inteiro da matéria.
-- **De 480 a 1279 px:** nítida ao lado do título, ampliada no máximo 1,5 vez.
-- **Menos de 480 px:** vira fundo desfocado, nunca pixelada.
+- **Capa da News e foto da matéria:** nítidas a partir de 560 px de largura (`CARD_MIN_WIDTH`); abaixo disso, fundo desfocado, nunca pixelada.
 - **Destaque da home:** nítida a partir de 720 px; abaixo disso, desfocada.
 
 Texto sobre imagem precisa do degradê por baixo: `from-paper`, ou escuro com texto branco nos dois temas (capas da home).
