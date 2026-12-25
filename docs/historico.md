@@ -2,6 +2,10 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **álbuns e figurinhas pelo painel** (pedido do dono, migration 071): em `/admin/figurinhas`, "Novo álbum" cria um rascunho que só o painel vê;
+  dá para enviar várias imagens de uma vez, com nome tirado do arquivo, raridade e prévia da carta pronta; "Publicar" põe o álbum no site e no sorteio.
+  Também edita nome, descrição, anime e capa, troca imagem e exclui figurinha que ninguém tem. O tema do pacote é automático. As imagens ficam em `media/figurinhas`, fora do git.
+  Junto: o aviso "Comece a sua coleção" da página do álbum não espreme mais o texto no celular.
 - 2026-12-25: **figurinhas em estilo photocard** (pedido e protótipo aprovados pelo dono): sem moldura, com nome, anime, número, símbolo da raridade e a logo do site (para prints) sobre a arte, e o foil de cada raridade, no álbum, na carta ampliada, no pacote, no perfil e na home.
   Substitui a moldura 3D do mesmo dia (abaixo), que saiu do código. Os 208 recortes seguem sem uso no servidor, em `media/figurinhas/3d-1` (12 MB).
 - 2026-12-25: **moldura 3D nas épicas e lendárias e foil na lista do álbum** (pedido do dono): moldura de cristal (épica) e de ouro (lendária) desenhadas

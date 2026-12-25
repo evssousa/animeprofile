@@ -133,7 +133,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
           {!col.logado && (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-brand/30 bg-gradient-to-r from-brand/10 via-surface to-surface p-4">
               <Gift className="size-6 shrink-0 text-brand dark:text-glow" aria-hidden />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-sm:basis-[70%]">
                 <p className="font-display font-bold">Comece a sua coleção</p>
                 <p className="text-xs text-ink-soft">Com uma conta, o primeiro pacote de 10 figurinhas é por nossa conta. As que você ainda não tem aparecem em silhueta.</p>
               </div>

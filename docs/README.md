@@ -26,7 +26,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 ## Próximos passos
 
-1. Painel de figurinhas: criar álbum, enviar figurinhas (nome, raridade, imagem) e deixar em rascunho até publicar. Hoje o painel só edita nome, raridade e sorteio.
+Nada em aberto. Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blog.
 
 ## Pendências suas
 

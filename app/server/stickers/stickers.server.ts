@@ -50,16 +50,16 @@ const ALBUM_SQL = `
        ORDER BY s2.sort_order IS NULL, s2.sort_order, s2.created_at, s2.id LIMIT 1) AS first_thumb
   FROM sticker_albums a LEFT JOIN sticker_catalog s ON s.album_id = a.id`;
 
-/** Álbuns, na ordem do painel antigo (sort_order, depois os mais novos). */
-export async function listAlbums(): Promise<AlbumCard[]> {
+/** Álbuns, na ordem do painel antigo (sort_order, depois os mais novos). Rascunho só aparece no painel. */
+export async function listAlbums(comRascunhos = false): Promise<AlbumCard[]> {
   if (!hasDatabase()) return [];
-  const rows = await query<AlbumRow>(`${ALBUM_SQL} GROUP BY a.id ORDER BY a.sort_order, a.created_at DESC`);
+  const rows = await query<AlbumRow>(`${ALBUM_SQL} ${comRascunhos ? "" : "WHERE a.draft = 0"} GROUP BY a.id ORDER BY a.sort_order, a.created_at DESC`);
   return rows.map(toAlbum);
 }
 
 export async function getAlbum(slug: string) {
   if (!hasDatabase()) return null;
-  const [row] = await query<AlbumRow>(`${ALBUM_SQL} WHERE a.slug = ? GROUP BY a.id`, [slug]);
+  const [row] = await query<AlbumRow>(`${ALBUM_SQL} WHERE a.slug = ? AND a.draft = 0 GROUP BY a.id`, [slug]);
   if (!row) return null;
   const stickers = await query<{ id: string; name: string | null; rarity: Rarity; image_url: string | null; thumb_url: string | null; active: number }>(
     `SELECT s.id, s.name, s.rarity, s.image_url, s.thumb_url, s.active FROM sticker_catalog s WHERE s.album_id = ? ORDER BY ${ORDER_STICKERS}`,
@@ -125,7 +125,7 @@ export async function weeklyFeaturedAlbum(now = new Date()) {
   let [row] = await query<{ album_id: string | null; discount_pct: number }>("SELECT album_id, discount_pct FROM weekly_featured_album WHERE week_key = ?", [weekKey]);
   if (!row) {
     const [albums, trending] = await Promise.all([
-      query<{ id: string; name: string }>("SELECT a.id, a.name FROM sticker_albums a WHERE EXISTS (SELECT 1 FROM sticker_catalog s WHERE s.album_id = a.id) ORDER BY a.id"),
+      query<{ id: string; name: string }>("SELECT a.id, a.name FROM sticker_albums a WHERE a.draft = 0 AND EXISTS (SELECT 1 FROM sticker_catalog s WHERE s.album_id = a.id) ORDER BY a.id"),
       query<{ title: string; title_english: string | null; title_native: string | null }>("SELECT title, title_english, title_native FROM anime_catalog WHERE trending_rank IS NOT NULL"),
     ]);
     const titles = trending.flatMap((t) => [norm(t.title), norm(t.title_english), norm(t.title_native)]).filter(Boolean);
@@ -149,7 +149,7 @@ export async function weeklyFeaturedAlbum(now = new Date()) {
 /** Para a ficha do anime: o álbum desse anime, se houver. */
 export async function albumForAnime(anilistId: number) {
   if (!hasDatabase()) return null;
-  const [row] = await query<AlbumRow>(`${ALBUM_SQL} WHERE a.anilist_id = ? GROUP BY a.id HAVING COUNT(s.id) > 0 LIMIT 1`, [anilistId]);
+  const [row] = await query<AlbumRow>(`${ALBUM_SQL} WHERE a.anilist_id = ? AND a.draft = 0 GROUP BY a.id HAVING COUNT(s.id) > 0 LIMIT 1`, [anilistId]);
   if (!row) return null;
   const a = toAlbum(row);
   return { slug: a.slug, name: a.name, image: a.coverUrl, total: a.total };
@@ -162,7 +162,7 @@ export async function collectionTeaser(now = new Date()) {
   const empty = { albums: 0, stickers: 0, featured: null as { slug: string; name: string; image: string | null } | null, vitrine: [] as Vitrine[], albuns: [] as AlbumMini[] };
   if (!hasDatabase()) return empty;
   const [[counts], weekly, lista] = await Promise.all([
-    query<{ albums: number; stickers: number }>("SELECT (SELECT COUNT(*) FROM sticker_albums) AS albums, (SELECT COUNT(*) FROM sticker_catalog) AS stickers"),
+    query<{ albums: number; stickers: number }>("SELECT (SELECT COUNT(*) FROM sticker_albums WHERE draft = 0) AS albums, (SELECT COUNT(*) FROM sticker_catalog c WHERE NOT EXISTS (SELECT 1 FROM sticker_albums a WHERE a.id = c.album_id AND a.draft = 1)) AS stickers"),
     weeklyFeaturedAlbum(now),
     listAlbums(),
   ]);
@@ -187,7 +187,7 @@ export async function collectionTeaser(now = new Date()) {
 export async function albumsForSitemap() {
   if (!hasDatabase()) return [];
   return query<{ slug: string; updated_at: string | null }>(
-    "SELECT a.slug, a.updated_at FROM sticker_albums a WHERE EXISTS (SELECT 1 FROM sticker_catalog s WHERE s.album_id = a.id) ORDER BY a.slug",
+    "SELECT a.slug, a.updated_at FROM sticker_albums a WHERE a.draft = 0 AND EXISTS (SELECT 1 FROM sticker_catalog s WHERE s.album_id = a.id) ORDER BY a.slug",
   );
 }
 
