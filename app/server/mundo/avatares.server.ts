@@ -4,7 +4,7 @@
 import { exec, query, tx } from "~/server/db.server";
 import { conferirLook, lerLook, lookPadrao, type Look } from "~/lib/mundo/avatar";
 import { conferirPosseLook } from "~/lib/mundo/posse";
-import { infoPosse, itensParaTeste, obterItem, type ItemMundo } from "./catalogo.server";
+import { infoPosse, itensParaTeste, obterItens } from "./catalogo.server";
 
 export type Boneco = { look: Look; version: number };
 
@@ -58,7 +58,7 @@ export async function salvarBonecoDoUsuario(userId: string, valor: unknown, vers
   const antes = (await obterBonecoDoUsuario(userId)).look;
   const usados = [...new Set([...Object.values(r.look.slots), ...Object.values(antes.slots)].flatMap((p) => (p ? [p.item] : [])))];
   const catalogo = await itensParaTeste("vestivel");
-  const extras = (await Promise.all(usados.filter((id) => !catalogo.some((c) => c.id === id)).map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "vestivel");
+  const extras = (await obterItens(usados.filter((id) => !catalogo.some((c) => c.id === id)))).filter((i) => i.kind === "vestivel");
   const problema = conferirLook(r.look, [...catalogo, ...extras]);
   if (problema) return { ok: false, erro: problema };
   const posse = new Map((await query<{ item_id: number; qty: number }>("SELECT item_id, qty FROM world_inventory WHERE user_id = ?", [userId])).map((x) => [Number(x.item_id), Number(x.qty)]));

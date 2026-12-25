@@ -17,6 +17,8 @@ import { lerGlb } from "~/lib/mundo/glb";
 import { caminhoDoModelo } from "~/server/content/media-import.server";
 import { readFile } from "node:fs/promises";
 import { foraDoTamanho, lerModelo, type Modelo } from "~/lib/mundo/modelo";
+import { ehEpoca, type EpocaId } from "~/lib/mundo/epocas";
+import { MOVEIS_NOVOS, ROUPAS_NOVAS } from "~/lib/mundo/kit";
 
 export type TipoItem = "movel" | "vestivel";
 
@@ -42,6 +44,8 @@ export type ItemMundo = {
   starter: boolean;
   /** Fora da loja fixa: só à venda na semana em que é sorteado na vitrine. */
   weeklyOnly: boolean;
+  /** Só à venda na época (null = o ano todo). */
+  season: EpocaId | null;
   /** Tampo (entrega 4): altura em metros e células locais "i,j;i,j" (null = todas). */
   surfaceH: number | null;
   surfaceCells: string | null;
@@ -55,13 +59,23 @@ export type ItemMundo = {
 type Linha = {
   id: number; slug: string; name: string; kind: string; slot: string | null; category: string; collection: string | null; placement: string | null;
   w: number; d: number; h: number; free_colors: number; model: string; image_url: string | null; thumb_url: string | null; price: number; currency: string;
-  status: string; starter: number; updated_at: string; surface_h: string | number | null; surface_cells: string | null; small: number; format: string; model_url: string | null; weekly_only: number;
+  status: string; starter: number; updated_at: string; surface_h: string | number | null; surface_cells: string | null; small: number; format: string; model_url: string | null; weekly_only: number; season: string | null;
 };
 
-const COLUNAS = "id, slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, updated_at, surface_h, surface_cells, small, format, model_url, weekly_only";
+const COLUNAS = "id, slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, image_url, thumb_url, price, currency, status, starter, updated_at, surface_h, surface_cells, small, format, model_url, weekly_only, season";
+
+/** Modelos já conferidos: ler e validar os cubinhos de 200 itens a cada visita pesa. O texto do banco é a chave. */
+const lidos = new Map<number, { texto: string; m: ReturnType<typeof lerModelo> }>();
+function lerModeloGuardado(id: number, texto: string) {
+  const ja = lidos.get(id);
+  if (ja && ja.texto === texto) return ja.m;
+  const m = lerModelo(texto);
+  lidos.set(id, { texto, m });
+  return m;
+}
 
 function deLinha(l: Linha): ItemMundo | null {
-  const m = lerModelo(l.model);
+  const m = lerModeloGuardado(Number(l.id), l.model);
   if (!m.ok) {
     console.error(`[mundo] item ${l.id} com modelo inválido: ${m.erro}`);
     return null;
@@ -72,7 +86,7 @@ function deLinha(l: Linha): ItemMundo | null {
     imageUrl: l.image_url, thumbUrl: l.thumb_url, price: l.price, currency: l.currency === "rubis" ? "rubis" : "coins",
     status: (STATUS_ITEM as readonly string[]).includes(l.status) ? (l.status as StatusItem) : "draft", starter: Boolean(l.starter), updatedAt: l.updated_at,
     surfaceH: l.surface_h === null || l.surface_h === undefined ? null : Number(l.surface_h), surfaceCells: l.surface_cells ?? null, small: Boolean(l.small),
-    format: l.format === "glb" ? "glb" : "partes", modelUrl: l.model_url ?? null, weeklyOnly: Boolean(l.weekly_only),
+    format: l.format === "glb" ? "glb" : "partes", modelUrl: l.model_url ?? null, weeklyOnly: Boolean(l.weekly_only), season: ehEpoca(l.season) ? l.season : null,
   };
 }
 
@@ -113,6 +127,25 @@ export async function listarItens(f: FiltroCatalogo): Promise<{ itens: ItemMundo
 export async function obterItem(id: number): Promise<ItemMundo | null> {
   const [l] = await query<Linha>(`SELECT ${COLUNAS} FROM world_items WHERE id = ?`, [id]);
   return l ? deLinha(l) : null;
+}
+
+/** Vários itens numa consulta só, na ordem pedida (os que não existem ficam de fora). */
+export async function obterItens(ids: number[]): Promise<ItemMundo[]> {
+  const unicos = [...new Set(ids)];
+  if (!unicos.length) return [];
+  const linhas = await query<Linha>(`SELECT ${COLUNAS} FROM world_items WHERE id IN (${unicos.map(() => "?").join(",")})`, unicos);
+  const m = new Map(linhas.map((l) => [Number(l.id), deLinha(l)]));
+  return unicos.flatMap((id) => m.get(id) ?? []);
+}
+
+/** Itens à venda agora em AP Coins, de um tipo: fora do kit inicial e, se for de época, só na época dela. A vitrine da semana entra à parte. */
+export async function itensAVenda(tipo: TipoItem, epocas: readonly string[]): Promise<ItemMundo[]> {
+  const linhas = await query<Linha>(
+    `SELECT ${COLUNAS} FROM world_items WHERE kind = ? AND status = 'active' AND starter = 0 AND currency = 'coins' AND price > 0 AND weekly_only = 0
+       AND (season IS NULL${epocas.length ? ` OR season IN (${epocas.map(() => "?").join(",")})` : ""}) ORDER BY price, sort_order, id`,
+    [tipo, ...epocas],
+  );
+  return linhas.map(deLinha).filter((i): i is ItemMundo => i !== null);
 }
 
 /** Itens ativos e rascunhos de um tipo, para o montador e o quarto de teste (o painel vê rascunhos). */
@@ -160,7 +193,7 @@ export const itemSchema = z
       if (!i.placement) ctx.addIssue({ code: "custom", path: ["placement"], message: "Escolha chão ou parede." });
       if (!CATEGORIAS_MOVEL.some((c) => c.id === i.category)) ctx.addIssue({ code: "custom", path: ["category"], message: "Categoria inválida." });
     } else if (!i.slot) ctx.addIssue({ code: "custom", path: ["slot"], message: "Escolha onde a roupa vai (slot)." });
-    for (const u of [i.imageUrl, i.thumbUrl]) if (u && !u.startsWith("/media/")) ctx.addIssue({ code: "custom", path: ["imageUrl"], message: "Imagem precisa ser do próprio site." });
+    for (const u of [i.imageUrl, i.thumbUrl]) if (u && !/^\/(media|mundo)\//.test(u)) ctx.addIssue({ code: "custom", path: ["imageUrl"], message: "Imagem precisa ser do próprio site." });
   });
 export type DadosItem = z.infer<typeof itemSchema>;
 
@@ -285,7 +318,7 @@ export async function importarKitMoveis(): Promise<number> {
     ordem++;
     if (existentes.has(k.slug)) continue;
     await exec(
-      "INSERT INTO world_items (slug, name, kind, category, collection, placement, w, d, h, model, price, currency, status, starter, surface_h, surface_cells, small, sort_order) VALUES (?, ?, 'movel', ?, ?, ?, ?, ?, ?, ?, ?, 'coins', 'active', ?, ?, ?, ?, ?)",
+      "INSERT INTO world_items (slug, name, kind, category, collection, placement, w, d, h, free_colors, model, price, currency, status, starter, surface_h, surface_cells, small, sort_order) VALUES (?, ?, 'movel', ?, ?, ?, ?, ?, ?, 1, ?, ?, 'coins', 'active', ?, ?, ?, ?, ?)",
       [k.slug, k.name, k.category, k.collection, k.placement, k.w, k.d, k.h, JSON.stringify(k.model), k.price, k.starter ? 1 : 0, k.surfaceH ?? null, k.surfaceCells ?? null, k.small ? 1 : 0, ordem],
     );
     novos++;
@@ -306,6 +339,29 @@ export async function importarKitVestiveis(): Promise<number> {
       [k.slug, k.name, k.slot, k.slot, k.collection, k.freeColors ? 1 : 0, JSON.stringify(k.model), k.price, k.starter ? 1 : 0, ordem],
     );
     novos++;
+  }
+  return novos;
+}
+
+/** Itens do kit de dezembro de 2026 que ainda não estão no catálogo: entram sozinhos (chamada em /api/cron/tick), já à venda e com a
+ * miniatura que vem junto do site. O que já existe fica como está (preço e status mudam pelo painel). */
+export async function sincronizarKit(): Promise<number> {
+  const existentes = new Set((await query<{ slug: string }>("SELECT slug FROM world_items")).map((r) => r.slug));
+  let novos = 0;
+  for (const [i, k] of [...MOVEIS_NOVOS, ...ROUPAS_NOVAS].entries()) {
+    if (existentes.has(k.slug)) continue;
+    const movel = "placement" in k ? k : null;
+    const slot = "slot" in k ? k.slot : null;
+    const r = await exec(
+      `INSERT IGNORE INTO world_items (slug, name, kind, slot, category, collection, placement, w, d, h, free_colors, model, price, currency, status, starter, surface_h, surface_cells, small, weekly_only, season, thumb_url, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'coins', 'active', ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        k.slug, k.name, movel ? "movel" : "vestivel", slot, movel ? movel.category : slot, k.collection, movel?.placement ?? null, movel?.w ?? 1, movel?.d ?? 1, movel?.h ?? 1,
+        "freeColors" in k ? (k.freeColors ? 1 : 0) : 1, JSON.stringify(k.model), k.price, k.starter ? 1 : 0, movel?.surfaceH ?? null, movel?.surfaceCells ?? null, movel?.small ? 1 : 0,
+        movel?.weeklyOnly ? 1 : 0, k.season ?? null, `/mundo/itens/${k.slug}.webp`, 1000 + i,
+      ],
+    );
+    novos += r.affected ? 1 : 0;
   }
   return novos;
 }

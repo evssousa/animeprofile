@@ -26,7 +26,7 @@ type Dados = Omit<ItemMundo, "id" | "updatedAt" | "model" | "thumbUrl"> & { id: 
 
 const NOVO: Dados = {
   id: null, slug: "", name: "", kind: "movel", slot: null, category: "decoracao", collection: null, placement: "chao", w: 1, d: 1, h: 2,
-  freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false, weeklyOnly: false, surfaceH: null, surfaceCells: null, small: false, format: "partes", modelUrl: null,
+  freeColors: false, imageUrl: null, price: 100, currency: "coins", status: "draft", starter: false, weeklyOnly: false, surfaceH: null, surfaceCells: null, small: false, format: "partes", modelUrl: null, season: null,
 };
 const NOVA_ROUPA: Dados = { ...NOVO, kind: "vestivel", slot: "cabeca", category: "cabeca", placement: null, h: 1 };
 const MODELO_ROUPA: Modelo = {

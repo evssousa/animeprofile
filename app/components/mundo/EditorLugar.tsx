@@ -22,8 +22,9 @@ const Quarto3D = lazy(() => import("~/components/mundo/3d/Quarto3D"));
 const FotoQuarto3D = lazy(() => import("~/components/mundo/3d/FotoQuarto3D"));
 
 export type Movel = ItemQuarto & { thumbUrl: string | null; collection: string | null };
-/** Móvel à venda na loja do quarto (preço em AP Coins). */
-export type MovelDaLoja = Movel & { preco: number; semana?: boolean };
+/** À venda na loja do quarto (preço em AP Coins). `epoca`: coleção aberta agora e até que dia ("até 06/01"). */
+export type AVenda = { preco: number; semana?: boolean; epoca?: { id: string; nome: string; ate: string } };
+export type MovelDaLoja = Movel & AVenda;
 /** Metade do preço (igual ao servidor, loja-quarto.server.ts). */
 const valorDeVenda = (preco: number) => (preco > 0 ? Math.max(1, Math.floor(preco / 2)) : 0);
 const novoPedido = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "").slice(0, 24) : `${Date.now()}${Math.random().toString(36).slice(2, 10)}`);

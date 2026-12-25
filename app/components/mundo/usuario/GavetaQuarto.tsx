@@ -5,7 +5,7 @@ import type { Movel, MovelDaLoja } from "~/components/mundo/EditorLugar";
 import { Moeda } from "~/components/recompensas/Bau";
 import { CATEGORIAS_MOVEL, PALETA_CHAO, PALETA_PAREDE } from "~/lib/mundo/categorias";
 import { TAMANHOS_QUARTO, type Estilo, type PecaLugar } from "~/lib/mundo/lugar";
-import { Categoria, GRADE, Miniatura, Preco, Trilho } from "./pecas";
+import { Categoria, epocasDe, GRADE, Miniatura, Preco, seloDaVenda, Trilho } from "./pecas";
 import { Bolinha, Bolinhas, CorLivre, SeletorCores, Titulo } from "./SeletorCores";
 
 export type AbaGaveta = "meus" | "loja" | "quarto";
@@ -39,9 +39,10 @@ export function GavetaQuarto(p: Props) {
   const naLoja = p.aba === "loja";
   const fonte: (Movel | MovelDaLoja)[] = naLoja ? p.loja : p.meus;
   const usadas = useMemo(() => new Set(fonte.map((m) => m.category)), [fonte]);
-  const catAtual = cat === "pequenos" ? (fonte.some((m) => m.small) ? cat : "") : usadas.has(cat) ? cat : "";
+  const epocas = useMemo(() => (naLoja ? epocasDe(p.loja) : []), [naLoja, p.loja]);
+  const catAtual = epocas.some((e) => `epoca:${e.id}` === cat) ? cat : cat === "pequenos" ? (fonte.some((m) => m.small) ? cat : "") : usadas.has(cat) ? cat : "";
   const termo = semAcento((busca ?? "").trim());
-  const lista = fonte.filter((m) => (!catAtual || (catAtual === "pequenos" ? m.small : m.category === catAtual)) && (!termo || semAcento(m.name).includes(termo)));
+  const lista = fonte.filter((m) => (!catAtual || (catAtual.startsWith("epoca:") ? (m as MovelDaLoja).epoca?.id === catAtual.slice(6) : catAtual === "pequenos" ? m.small : m.category === catAtual)) && (!termo || semAcento(m.name).includes(termo)));
 
   if (p.pintando) {
     const { peca, item, onChange, onPronto } = p.pintando;
@@ -87,6 +88,7 @@ export function GavetaQuarto(p: Props) {
           <div className="mt-3 flex items-center gap-1">
             <Trilho rotulo="Categorias" className="min-w-0 flex-1 !mr-0">
               <Categoria ativa={!catAtual} onClick={() => setCat("")}>Tudo</Categoria>
+              {epocas.map((e) => <Categoria key={e.id} destaque ativa={catAtual === `epoca:${e.id}`} onClick={() => setCat(`epoca:${e.id}`)}>{e.nome}</Categoria>)}
               {fonte.some((m) => m.small) && <Categoria ativa={catAtual === "pequenos"} onClick={() => setCat("pequenos")}>Pequenos</Categoria>}
               {CATEGORIAS_MOVEL.filter((c) => usadas.has(c.id)).map((c) => <Categoria key={c.id} ativa={catAtual === c.id} onClick={() => setCat(c.id)}>{c.rotulo}</Categoria>)}
             </Trilho>
@@ -98,7 +100,7 @@ export function GavetaQuarto(p: Props) {
             {lista.map((m) => {
               if (naLoja) {
                 const l = m as MovelDaLoja;
-                return <Miniatura key={m.id} url={m.thumbUrl} nome={`${m.name}, ${l.preco} AP Coins`} ativo={p.ativo === m.id} selo={l.semana ? "Só até domingo" : undefined} onClick={() => p.onVer(m.id)}><Preco valor={l.preco} /></Miniatura>;
+                return <Miniatura key={m.id} url={m.thumbUrl} nome={`${m.name}, ${l.preco} AP Coins`} ativo={p.ativo === m.id} selo={seloDaVenda(l)} onClick={() => p.onVer(m.id)}><Preco valor={l.preco} /></Miniatura>;
               }
               const n = p.livres(m.id);
               const fora = n <= 0 && p.ativo !== m.id;

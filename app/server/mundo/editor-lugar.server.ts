@@ -5,7 +5,7 @@ import { lerCelulasTampo } from "~/lib/mundo/tampo";
 import { query } from "~/server/db.server";
 import type { Look } from "~/lib/mundo/avatar";
 import { obterBonecoTeste } from "./avatares.server";
-import { itensParaTeste, itensParaUsuario, obterItem, type ItemMundo } from "./catalogo.server";
+import { itensParaTeste, itensParaUsuario, obterItens, type ItemMundo } from "./catalogo.server";
 import { obterBonecoDoUsuario } from "./avatares.server";
 import type { LugarSalvo } from "./lugares.server";
 
@@ -21,7 +21,7 @@ export async function dadosDoEditor(lugar: LugarSalvo): Promise<DadosEditor> {
   // itens escondidos que já estão no lugar continuam aparecendo nele (mas não na gaveta)
   const naGaveta = new Set(moveis.map((m) => m.id));
   const faltam = [...new Set(lugar.pecas.map((p) => p.item))].filter((id) => !naGaveta.has(id));
-  const extras = (await Promise.all(faltam.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "movel");
+  const extras = (await obterItens(faltam)).filter((i) => i.kind === "movel");
   return {
     lugar: { id: lugar.id, w: lugar.w, d: lugar.d, walls: lugar.walls, estilo: lugar.estilo, version: lugar.version, pecas: lugar.pecas, name: lugar.name, description: lugar.description, status: lugar.status, temFoto: Boolean(lugar.thumbUrl) },
     moveis: moveis.map(paraMovel),
@@ -45,18 +45,17 @@ async function fotoAtual(userId: string) {
 /** Dados do quarto do usuário: a gaveta só com o que ele pode usar (`qtd` = cópias, null = kit inicial sem limite), os que já
  * estão no quarto e saíram da lista (como `escondidos`), as roupas dele e o boneco dele. Entrega 5. */
 export async function dadosDoQuartoUsuario(userId: string, lugar: LugarSalvo): Promise<DadosEditor & { qtd: Record<number, number | null> }> {
-  const [moveis, vestiveis, boneco] = await Promise.all([itensParaUsuario("movel", userId), itensParaUsuario("vestivel", userId), obterBonecoDoUsuario(userId)]);
+  const [moveis, boneco] = await Promise.all([itensParaUsuario("movel", userId), obterBonecoDoUsuario(userId)]);
   const fotoEmDia = Boolean(lugar.thumbUrl) && (await fotoAtual(userId));
   const naGaveta = new Set(moveis.map((m) => m.id));
   const faltam = [...new Set(lugar.pecas.map((p) => p.item))].filter((id) => !naGaveta.has(id));
-  const extras = (await Promise.all(faltam.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "movel");
-  const vestidos = Object.values(boneco.look.slots).flatMap((p) => (p && !vestiveis.some((v) => v.id === p.item) ? [p.item] : []));
-  const roupasExtras = (await Promise.all(vestidos.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "vestivel");
+  const extras = (await obterItens(faltam)).filter((i) => i.kind === "movel");
+  const vestiveis = await vestiveisDoLook(boneco.look); // só o que o boneco veste
   return {
     lugar: { id: lugar.id, w: lugar.w, d: lugar.d, walls: lugar.walls, estilo: lugar.estilo, version: lugar.version, pecas: lugar.pecas, name: lugar.name, description: lugar.description, status: lugar.status, temFoto: fotoEmDia },
     moveis: moveis.map(paraMovel),
     escondidos: extras.map(paraMovel),
-    vestiveis: [...vestiveis, ...roupasExtras].map((v) => ({ id: v.id, slot: v.slot, freeColors: v.freeColors, model: v.model })),
+    vestiveis,
     boneco: { look: boneco.look, version: boneco.version },
     qtd: Object.fromEntries(moveis.map((m) => [m.id, m.qtd])),
   };
@@ -64,14 +63,13 @@ export async function dadosDoQuartoUsuario(userId: string, lugar: LugarSalvo): P
 
 /** Móveis usados num lugar, para só desenhar (qualquer status; a visita não tem gaveta). `starter` = item do kit inicial. Entrega 6. */
 export async function itensDoLugar(ids: number[]): Promise<(Movel & { starter: boolean })[]> {
-  const unicos = [...new Set(ids)];
-  const itens = (await Promise.all(unicos.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "movel");
+  const itens = (await obterItens(ids)).filter((i) => i.kind === "movel");
   return itens.map((i) => ({ ...paraMovel(i), starter: i.starter }));
 }
 
 /** Roupas vestidas num visual (só para desenhar o boneco). Entrega 6. */
 export async function vestiveisDoLook(look: Look): Promise<DadosEditor["vestiveis"]> {
   const ids = [...new Set(Object.values(look.slots).flatMap((p) => (p ? [p.item] : [])))];
-  const itens = (await Promise.all(ids.map((id) => obterItem(id)))).filter((i): i is ItemMundo => i !== null && i.kind === "vestivel");
+  const itens = (await obterItens(ids)).filter((i) => i.kind === "vestivel");
   return itens.map((v) => ({ id: v.id, slot: v.slot, freeColors: v.freeColors, model: v.model }));
 }

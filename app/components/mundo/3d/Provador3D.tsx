@@ -37,6 +37,18 @@ export function enquadre(visao: "corpo" | "rosto"): { alvo: [number, number, num
   return visao === "rosto" ? { alvo: [0, 1.3, 0], extensao: 0.62 } : { alvo: [0, 0.77, 0], extensao: 1.6 };
 }
 
+/** Corpo inteiro com folga para o que está na cabeça e acima dela (coroa, auréola, orelhas), sem encostar nos botões do palco. */
+function enquadreDoLook(look: Look, itens: Map<number, ItemVestivel>): ReturnType<typeof enquadre> {
+  const e = enquadre("corpo");
+  let topo = 1.5;
+  for (const peca of Object.values(look.slots)) {
+    const partes = (peca && itens.get(peca.item)?.model.partes)?.filter((p) => p.osso === "cabeca") ?? [];
+    if (partes.length) topo = Math.max(topo, pivoAbsoluto("cabeca")[1] + caixaDoModelo({ partes }).max[1]);
+  }
+  const sobe = Math.min(0.6, topo - 1.5) + 0.12;
+  return { alvo: [0, e.alvo[1] + sobe / 2, 0], extensao: e.extensao + sobe };
+}
+
 /** Enquadre de uma roupa: itens da cabeça pela caixa da cabeça somada à do item (chapéu alto, hashi); o resto, corpo inteiro. */
 export function enquadreRoupa(modelo: Modelo, slot: string | null): { alvo: [number, number, number]; extensao: number } {
   if (!SLOTS_DA_CABECA.includes(slot as Slot)) return enquadre("corpo");
@@ -92,7 +104,7 @@ export type PropsProvador3D = {
 
 export default function Provador3D({ look, itens, anim, visao, luz = "tarde", onFimAceno, controle }: PropsProvador3D) {
   const [girando, setGirando] = useState(true);
-  const e = enquadre(visao);
+  const e = visao === "corpo" ? enquadreDoLook(look, itens) : enquadre("rosto");
   return (
     <Cena alvo={e.alvo} extensao={e.extensao} luz={luz} giroLivre inicio={[-4.5, 2.7, 5.8]} sempre controle={controle} onTocar={() => setGirando(false)}>
       <Girador ligado={girando}>

@@ -28,7 +28,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 Melhorar o layout das páginas, uma por vez, na linguagem do check-in, das missões e do ranking (pedido do dono em 2026-12-25; protótipo antes quando o visual for novo):
 
-1. Quarto Otaku: visual no ar; faltam móveis, roupas, estilos e itens de época ([plano](plano-quarto-otaku-2.md))
+1. Quarto Otaku: visual, móveis, roupas e itens de época no ar; faltam rosto e mechas, estilos de quarto e quarto maior ([plano](plano-quarto-otaku-2.md))
 2. Perfil
 3. Demais: Loja, Notificações, Salvos, Busca, Editar perfil e institucionais
 
@@ -47,7 +47,7 @@ Congelado: só entra em Próximos passos quando as 8 metas estiverem prontas, ou
 - Outros sistemas fechados: Feed, Mensagens, Premium com Rubis, Indicações.
 - Loja de personalização: capas, efeito do nome, aura, fundo e outros ([plano](plano-loja-personalizacao.md), a partir da fatia 10).
 - Turnstile no cadastro (barra robôs). Entrar com Google: não vamos fazer (decisão do dono, 2026-12-24).
-- Quarto Otaku: mural de recados e roupas do boneco na loja.
+- Quarto Otaku: mural de recados.
 - Ranking com setas de subiu e desceu e prêmio semanal. Meta semanal no check-in.
 - Avisos no celular (push). Imagem do personagem na página do anime.
 

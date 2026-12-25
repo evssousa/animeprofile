@@ -22,6 +22,11 @@ export const Preco = ({ valor }: { valor: number }) => (
   <span className="inline-flex items-center gap-1 text-sm font-bold tabular-nums"><Moeda className="size-4" />{valor}<span className="sr-only"> AP Coins</span></span>
 );
 
+/** Aviso de venda que acaba: a data da época ou o domingo da vitrine. */
+export const seloDaVenda = (i: { semana?: boolean; epoca?: { ate: string } }) => (i.epoca ? i.epoca.ate.replace(/^a/, "A") : i.semana ? "Só até domingo" : undefined);
+/** Épocas abertas entre os itens à venda, para os filtros. */
+export const epocasDe = (l: { epoca?: { id: string; nome: string } }[]) => [...new Map(l.flatMap((i) => (i.epoca ? [[i.epoca.id, i.epoca.nome] as const] : []))).entries()].map(([id, nome]) => ({ id, nome }));
+
 /** Um item da grade. `selo`: canto de cima (só para o que muda a decisão: época, já é seu). */
 export function Miniatura({ url, nome, ativo, apagado = false, selo, onClick, children }: { url: string | null; nome: string; ativo: boolean; apagado?: boolean; selo?: ReactNode; onClick: () => void; children?: ReactNode }) {
   return (

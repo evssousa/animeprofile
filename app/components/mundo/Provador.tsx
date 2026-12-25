@@ -6,6 +6,7 @@ import { Link, useBlocker, useFetcher, useSearchParams } from "react-router";
 import { Ban, Backpack, Check, Loader2, Crown, Eraser, Footprints, Glasses, Ribbon, Save, Scissors, Shirt, Shuffle, UserRound, WandSparkles, type LucideIcon } from "lucide-react";
 import { Aviso, Botao, Cabecalho, Confirmar, Selo } from "~/components/admin/ui";
 import { BotaoCheia, BotaoPalco, OpcaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
+import type { AVenda } from "~/components/mundo/EditorLugar";
 import { Vestiario } from "~/components/mundo/usuario/Vestiario";
 import { BOCAS, CORES_OLHOS, lookPadrao, OLHOS, ROTULO_BOCA, ROTULO_OLHOS, ROTULO_SOBRANCELHA, SOBRANCELHAS, sortearLook, vestir, type ItemVestivel, type Look, type Peca } from "~/lib/mundo/avatar";
 import { ANIMACOES, ROTULO_ANIM, type Anim } from "~/lib/mundo/animacoes";
@@ -14,7 +15,7 @@ import { PALETA_CABELO, PALETA_PELE, SLOTS, type Slot, type StatusItem } from "~
 const Provador3D = lazy(() => import("~/components/mundo/3d/Provador3D"));
 const Retrato3D = lazy(() => import("~/components/mundo/3d/Retrato3D"));
 
-type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean };
+type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean; comprados?: number[]; saldo?: number };
 
 type Aba = Slot | "base";
 
@@ -36,12 +37,14 @@ const ICONES: Record<Aba, LucideIcon> = {
 const ABAS: { id: Aba; rotulo: string }[] = [{ id: "base", rotulo: "Base" }, ...SLOTS.map((s) => ({ id: s.id as Aba, rotulo: s.rotulo }))];
 
 export type Roupa = ItemVestivel & { name: string; thumbUrl: string | null; status: StatusItem };
+export type RoupaDaLoja = Roupa & AVenda;
+const novoPedido = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "").slice(0, 24) : `${Date.now()}${Math.random().toString(36).slice(2, 10)}`);
 
 export type PropsProvador = {
   dados: { roupas: Roupa[]; boneco: { look: Look; version: number }; erro?: boolean };
   /** Modo usuário ("Meu avatar", entrega 5): só as roupas dele, pílula de salvar no palco, retrato do rosto tirado ao salvar
    * e enviado para `acao` (intent "rosto"), sem botões de painel. */
-  usuario?: { acao: string; rostoAcao: string; faceUrl: string | null };
+  usuario?: { acao: string; rostoAcao: string; faceUrl: string | null; /** Peças à venda (dá para provar antes) e o saldo; ausentes na prévia do painel. */ loja?: RoupaDaLoja[]; saldo?: number };
 };
 
 export function Provador({ dados: d, usuario }: PropsProvador) {
@@ -59,7 +62,14 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
   const salvar = useFetcher<Resp>();
   const depoisDoAceno = useRef<Anim>("parado");
 
-  const itens = useMemo(() => new Map<number, ItemVestivel>(d.roupas.map((r) => [r.id, r])), [d.roupas]);
+  const [comprados, setComprados] = useState<number[]>([]);
+  const [saldo, setSaldo] = useState(usuario?.saldo ?? 0);
+  const minhas = useMemo(() => [...d.roupas, ...(usuario?.loja ?? []).filter((l) => comprados.includes(l.id) && !d.roupas.some((r) => r.id === l.id))], [d.roupas, usuario?.loja, comprados]);
+  const aVenda = useMemo(() => (usuario?.loja ?? []).filter((l) => !minhas.some((r) => r.id === l.id)), [usuario?.loja, minhas]);
+  /** Vestidas no boneco e ainda não compradas. */
+  const provando = aVenda.filter((l) => Object.values(look.slots).some((p) => p?.item === l.id));
+  const total = provando.reduce((s, l) => s + l.preco, 0);
+  const itens = useMemo(() => new Map<number, ItemVestivel>([...(usuario?.loja ?? []), ...d.roupas].map((r) => [r.id, r])), [d.roupas, usuario?.loja]);
   const porSlot = useMemo(() => {
     const m = new Map<string, Roupa[]>();
     for (const r of d.roupas) m.set(r.slot ?? "", [...(m.get(r.slot ?? "") ?? []), r]);
@@ -93,6 +103,9 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
 
   useEffect(() => {
     const r = salvar.data;
+    // a compra vale mesmo se o salvar que vem junto não passar
+    if (salvar.state === "idle" && r?.comprados?.length) setComprados((c) => [...new Set([...c, ...r.comprados!])]);
+    if (salvar.state === "idle" && r?.saldo !== undefined) setSaldo(r.saldo);
     if (salvar.state !== "idle" || !r?.ok || r.version === undefined) return;
     setVersion(r.version);
     setSujo(false);
@@ -123,8 +136,8 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
   };
 
   const enviar = () => {
-    if (salvar.state !== "idle") return;
-    salvar.submit({ intent: "salvar", look: JSON.stringify(look), version: String(version) }, { method: "post", ...(usuario ? { action: usuario.acao } : {}) });
+    if (salvar.state !== "idle" || total > saldo) return;
+    salvar.submit({ intent: "salvar", look: JSON.stringify(look), version: String(version), ...(provando.length ? { comprar: provando.map((l) => l.id).join(","), total: String(total), pedido: novoPedido() } : {}) }, { method: "post", ...(usuario ? { action: usuario.acao } : {}) });
   };
 
   useEffect(() => {
@@ -167,12 +180,12 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
                   <BotaoCheia />
                 </Sobreposicao>
                 <Sobreposicao className="bottom-3 left-3 lg:bottom-4.5 lg:left-4.5">
-                  <OpcaoPalco ativo={false} onClick={() => { mudar(sortearLook(d.roupas, { pele: PALETA_PELE, cabelo: PALETA_CABELO })); acenar(); }}><Shuffle className="size-4" aria-hidden />Sortear</OpcaoPalco>
+                  <OpcaoPalco ativo={false} onClick={() => { mudar(sortearLook(minhas, { pele: PALETA_PELE, cabelo: PALETA_CABELO })); acenar(); }}><Shuffle className="size-4" aria-hidden />Sortear</OpcaoPalco>
                 </Sobreposicao>
                 {(sujo || salvouAgora || salvar.state !== "idle") && (
-                  <button type="button" onClick={enviar} disabled={!sujo || salvar.state !== "idle"} className={`absolute right-3 bottom-3 z-10 inline-flex h-[42px] items-center gap-1.5 rounded-full px-5 text-[0.95rem] font-semibold text-white shadow-[0_2px_10px_rgb(96_70_40/.2)] lg:right-4.5 lg:bottom-4.5 ${salvouAgora && !sujo ? "bg-[#1f9d57]" : "bg-[#c2352b] hover:bg-[#a92c23]"}`}>
+                  <button type="button" onClick={enviar} disabled={!sujo || salvar.state !== "idle" || total > saldo} className={`absolute right-3 bottom-3 z-10 inline-flex h-[42px] items-center gap-1.5 rounded-full px-5 text-[0.95rem] font-semibold text-white shadow-[0_2px_10px_rgb(96_70_40/.2)] lg:right-4.5 lg:bottom-4.5 ${salvouAgora && !sujo ? "bg-[#1f9d57]" : total > saldo ? "bg-[#6b5a50]" : "bg-[#c2352b] hover:bg-[#a92c23]"}`}>
                     {salvar.state !== "idle" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : salvouAgora && !sujo ? <Check className="size-4" aria-hidden /> : null}
-                    {salvouAgora && !sujo ? "Salvo" : "Salvar"}
+                    {salvouAgora && !sujo ? "Salvo" : !total ? "Salvar" : total > saldo ? `Faltam ${total - saldo} AP` : `Comprar por ${total} AP`}
                   </button>
                 )}
               </>
@@ -188,7 +201,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
               </Aviso>
             )}
             {rosto.estado === "falhou" && <Aviso tom="aviso">Salvo, mas a foto do rosto não saiu. Salve de novo para tentar outra vez.</Aviso>}
-            <Vestiario look={look} roupas={d.roupas} onLook={mudar} onVestir={vestirPeca} />
+            <Vestiario look={look} roupas={minhas} loja={aVenda} saldo={usuario.loja ? saldo : undefined} provando={provando} onLook={mudar} onVestir={vestirPeca} />
           </div>
         </div>
         {fotografar && (

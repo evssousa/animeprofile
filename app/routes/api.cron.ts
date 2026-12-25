@@ -7,6 +7,21 @@ import { timingSafeEqual } from "node:crypto";
 import type { Route } from "./+types/api.cron";
 import { hasDatabase } from "~/server/db.server";
 import { runNow, status, tick } from "~/server/cron/runner.server";
+import { sincronizarKit } from "~/server/mundo/catalogo.server";
+
+/** Itens novos do Quarto Otaku: confere o catálogo uma vez por subida do site. */
+let kitConferido = false;
+function conferirKit() {
+  if (kitConferido) return;
+  kitConferido = true;
+  sincronizarKit().then(
+    (n) => n && console.log(`[mundo] ${n} itens novos no catálogo`),
+    (e) => {
+      kitConferido = false;
+      console.error("[mundo] kit novo não entrou:", String(e?.message ?? e).slice(0, 200));
+    },
+  );
+}
 
 function authorized(request: Request) {
   const expected = process.env.CRON_TOKEN;
@@ -29,6 +44,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (params.job === "status") return Response.json(await status(Number(url.searchParams.get("n")) || 20), { headers });
 
   if (params.job === "tick") {
+    conferirKit();
     const { started, done } = await tick();
     if (wait) await done;
     else done.catch((err) => console.error("[cron] tick falhou:", err));
