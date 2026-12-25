@@ -2,7 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
-- 2026-12-24: **foil da épica separado do da lendária** (pedido do dono): épica é cristal roxo em losangos; arco-íris e pó de ouro só na lendária.
+- 2026-12-24: **foil da épica separado do da lendária** (pedido do dono): épica é cristal roxo em losangos; a lendária é a mais rica (arco-íris que tinge até o branco, estrelas, pó de ouro e clarão no ponteiro).
 - 2026-12-24: **pacotes novos** (pedido do dono, migration 068): geral de 10 (Clássico, 1.800 AP, era 2.700, migration 070) ou de 5 com raridade mínima em todas as
   figurinhas: Comum+ 1.000 (era 1.400; baixado a pedido do dono, migration 069), Rara+ 3.000, Épica+ 9.000 e Lendária 30.000 AP; álbum só de 5 (2.300 AP). Preços propostos pelo Claude, ajustáveis
   em Custos. Saíram os de 1 e 3, o "Escolher quantidade" e os especiais em Rubis (as chaves antigas ficam no banco, sem uso). Loja e "De onde
