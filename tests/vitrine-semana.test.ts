@@ -7,7 +7,7 @@ import { KIT_MOVEIS } from "~/lib/mundo/kit-moveis";
 import { fimDaSemana, semanaSeguinte, sortearVitrine } from "~/lib/mundo/vitrine-semana";
 import { clearCache } from "~/server/cache.server";
 import { createPool, exec, setPool } from "~/server/db.server";
-import { comprarMovel, idsDaVitrine, vitrineDaLoja, vitrineDoHub } from "~/server/mundo/loja-quarto.server";
+import { comprarMovel, idsDaVitrine, vitrineDaLoja, moveisDoTrilho } from "~/server/mundo/loja-quarto.server";
 
 describe("sorteio", () => {
   const ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -57,6 +57,6 @@ describe("com banco", () => {
     expect((await vitrineDaLoja()).map((m) => [m.id, m.semana])).toEqual(desta.map((id) => [id, true]));
     expect(await comprarMovel(eu, fora, "pedido-fora-1", 100)).toMatchObject({ ok: false, msg: expect.stringContaining("vitrine") });
     expect(await comprarMovel(eu, desta[0], "pedido-dentro-1", 100)).toMatchObject({ ok: true, saldo: 4900 });
-    expect((await vitrineDoHub(eu))!.itens.find((i) => i.id === desta[0])).toMatchObject({ meu: true, preco: 100 });
+    expect((await moveisDoTrilho()).map((m) => [m.id, m.aviso]).sort()).toEqual(desta.map((id) => [id, "só até domingo"]).sort());
   });
 });

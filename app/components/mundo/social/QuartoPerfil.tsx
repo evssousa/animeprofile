@@ -4,23 +4,22 @@
 import { Link } from "react-router";
 import { Box, Heart, Paintbrush, Sofa } from "lucide-react";
 import { CARTAO, Eyebrow, Vazio } from "~/components/base";
-import { CEU } from "~/components/mundo/Palco";
 import type { CartaoQuarto as Cartao, QuartoNoPerfil } from "~/server/mundo/social.server";
 import { Rosto, useMeuQuarto } from "./apoio";
-import { CartaoQuarto } from "./CartaoQuarto";
+import { GradeQuartos } from "./CartaoQuarto";
 import { BotaoCurtir, PainelInteragir } from "./PainelInteragir";
 
 type Props = { q: QuartoNoPerfil; nome: string; username: string; dono: boolean };
 
 function Foto({ q, nome, grande = false }: { q: QuartoNoPerfil; nome: string; grande?: boolean }) {
   return (
-    <div className={`relative overflow-hidden ${grande ? "aspect-[16/10] rounded-3xl border border-line shadow-card" : "aspect-[16/10]"}`} style={{ background: CEU }}>
+    <div className={`palco-creme relative overflow-hidden ${grande ? "aspect-[16/10] rounded-3xl border border-line shadow-card" : "aspect-[16/10]"}`}>
       {q.foto ? (
         <img src={q.foto} alt={`Quarto de ${nome}`} loading="lazy" className="size-full object-contain" />
       ) : (
         <div className={`grid size-full place-items-center ${grande ? "" : "pb-14"}`}>
-          <div className="text-center text-white/75">
-            <Rosto url={q.retrato} nome={nome} tamanho={grande ? "size-24" : "size-12"} className="mx-auto ring-4 ring-white/20" />
+          <div className="text-center text-[#6b5a50]">
+            <Rosto url={q.retrato} nome={nome} tamanho={grande ? "size-24" : "size-12"} className="mx-auto !ring-4 !ring-white" />
             <p className="mt-1.5 text-[0.8rem]">{q.visitavel ? "Quarto ainda sem foto" : "Quarto fechado para visitas"}</p>
           </div>
         </div>
@@ -116,11 +115,7 @@ export function AbaQuarto({ q, nome, username, dono, mais }: Props & { mais: Car
         {mais.length === 0 ? (
           <Vazio>Os quartos da comunidade aparecem aqui assim que tiverem foto e 5 peças.</Vazio>
         ) : (
-          <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {mais.map((m) => (
-              <CartaoQuarto key={m.username} q={m} />
-            ))}
-          </ul>
+          <GradeQuartos quartos={mais} />
         )}
       </section>
     </div>

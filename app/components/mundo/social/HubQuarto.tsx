@@ -1,29 +1,22 @@
-// Hub do Quarto Otaku (/quarto, docs/plano-quarto-otaku-social.md): o meu quarto em destaque, números, interações recebidas
-// (ver e retribuir), laços (nível e sequência), visibilidade e quartos em alta. Sem conta: o convite e a vitrine.
+// Início do Quarto Otaku (/quarto). Logado: o quarto grande com o baú dos amigos ao lado, os amigos, quartos para visitar e móveis.
+// Sem conta: o convite com um quarto de exemplo e os três passos. Visual do protótipo aprovado em 2026-12-25.
+import { useState } from "react";
+import { Link, useFetcher } from "react-router";
+import { Check, Globe, Lock, Paintbrush, Share2, Sofa } from "lucide-react";
+import { Vazio } from "~/components/base";
 import { BotoesConta } from "~/components/conta/BotoesConta";
-import { useEffect, useRef, useState } from "react";
-import { Link, useFetcher, useRevalidator } from "react-router";
-import { useSistemas } from "~/components/layout/UserMenu";
-import { BotaoSeguir } from "~/components/social/BotaoSeguir";
-import { ChipRelacao } from "~/components/social/ChipRelacao";
-import { useRelacao } from "~/components/social/use-relacao";
-import { NIVEL_MAX_SEM_AMIZADE } from "~/lib/mundo/lacos";
-import { ArrowRight, Copy, Eye, Flame, Globe, Heart, HeartHandshake, Lock, Mail, Paintbrush, RefreshCw, Shirt, Sofa, Sparkles } from "lucide-react";
-import { BOTAO_MARCA, CARTAO, Eyebrow, Vazio } from "~/components/base";
-import { CEU } from "~/components/mundo/Palco";
-import { interacaoPorId, type TipoInteracao } from "~/lib/mundo/interacoes";
+import { Cabecalho } from "~/components/home/Cabecalho";
+import { Moeda } from "~/components/recompensas/Bau";
+import type { TipoInteracao } from "~/lib/mundo/interacoes";
 import type { CartaoQuarto as Cartao, ResumoSocial } from "~/server/mundo/social.server";
 import type { InteracaoRecebida, MeuLaco } from "~/server/mundo/interacoes.server";
-import { ChamaSequencia, dicaLaco, SeloLaco } from "./Laco";
-import { iconeInteracao, Rosto, type BonecoDados } from "./apoio";
-import { CartaoQuarto } from "./CartaoQuarto";
-import { JanelaInteracao } from "./JanelaInteracao";
-import { SeuDiaNoQuarto } from "./RodadaAmigos";
-import { CartaoPessoa, type PessoaDoCartao } from "~/components/social/CartaoPessoa";
-import { useDispensados } from "~/components/social/usar-dispensados";
+import type { MovelDoTrilho } from "~/server/mundo/loja-quarto.server";
 import type { Rodada } from "~/server/mundo/rodada.server";
-import { VitrineSemana } from "./VitrineSemana";
-import type { VitrineDoHub } from "~/server/mundo/loja-quarto.server";
+import type { BonecoDados } from "./apoio";
+import { BauAmigos } from "./BauAmigos";
+import { GradeQuartos } from "./CartaoQuarto";
+import { ListaLacos, UltimaInteracao } from "./ComAmigos";
+import { JanelaInteracao } from "./JanelaInteracao";
 
 export type DadosHub = {
   eu: { nome: string; username: string | null; retrato: string | null; boneco: BonecoDados; bonecoPadrao: boolean };
@@ -37,455 +30,192 @@ export type DadosHub = {
   convidarEmail?: boolean;
   /** Rodada dos amigos (null/ausente = sistema de amigos fechado). */
   rodada?: Rodada | null;
-  /** Vitrine da semana (null/ausente = nada marcado como "só na vitrine"). */
-  vitrine?: VitrineDoHub | null;
-  /** Pessoas para conhecer (vazio/ausente = sistema de amigos fechado ou sem sugestão). */
-  conhecer?: PessoaDoCartao[];
+  moveis: MovelDoTrilho[];
 };
 
-const quando = (iso: string) => {
-  const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
-  if (min < 1) return "agora";
-  if (min < 60) return `há ${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `há ${h} h`;
-  const d = Math.round(h / 24);
-  return d === 1 ? "ontem" : `há ${d} dias`;
-};
-
-function Numero({ valor, rotulo, icone: Icone, tom }: { valor: number | string; rotulo: string; icone: typeof Heart; tom: string }) {
-  return (
-    <div className="rounded-2xl border border-line bg-sunken/50 p-3">
-      <span className={`grid size-8 place-items-center rounded-lg ${tom}`} aria-hidden>
-        <Icone className="size-4" />
-      </span>
-      <p className="mt-2 font-display text-2xl leading-none font-bold tabular-nums">{valor}</p>
-      <p className="mt-1 text-[0.72rem] leading-tight text-ink-soft">{rotulo}</p>
-    </div>
-  );
-}
-
-function MeuQuartoDestaque({ d }: { d: DadosHub }) {
-  const [copiado, setCopiado] = useState(false);
-  const link = d.eu.username ? `/u/${d.eu.username}/quarto` : null;
-  const novas = d.recebidas.filter((r) => r.nova).length;
-  return (
-    <section aria-label="Meu quarto" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <div className="relative overflow-hidden rounded-3xl border border-line shadow-card" style={{ background: CEU }}>
-        <div className={d.foto ? "aspect-[16/10]" : "min-h-72 sm:aspect-[16/10] sm:min-h-0"}>
-          {d.foto ? (
-            <img src={d.foto} alt="Foto do meu quarto" className="size-full object-contain" />
-          ) : (
-            <div className="grid size-full min-h-72 place-items-center p-6 pb-24 sm:min-h-0 sm:pb-20 text-center text-white/80">
-              <div>
-                <Sofa className="mx-auto size-10 text-[#ffd166]" aria-hidden />
-                <p className="mt-2 font-display text-lg font-bold">Seu quarto ainda não tem foto</p>
-                <p className="mt-1 text-[0.85rem] text-white/65">{(d.social?.pecas ?? 0) > 0 ? "Abra Decorar: a foto sai sozinha em alguns segundos e aparece aqui, no seu perfil e na vitrine." : "Decore e salve: a foto aparece aqui, no seu perfil e na vitrine."}</p>
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 to-transparent p-4 pt-12 text-white">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Rosto url={d.eu.retrato} nome={d.eu.nome} tamanho="size-11" />
-            <div className="min-w-0">
-              <p className="truncate font-display font-bold">Quarto de {d.eu.nome}</p>
-              <p className="text-[0.75rem] text-white/75">
-                {d.social?.pecas ?? 0} peças · {d.social?.visibility === "privado" ? "só você vê" : "aberto a visitas"}
-              </p>
-            </div>
-          </div>
-          <Link to="/quarto/decorar" className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[0.82rem] font-bold text-[#1c1414] shadow-lg hover:bg-white/90">
-            <Paintbrush className="size-4" aria-hidden /> Decorar
-          </Link>
-        </div>
-      </div>
-
-      <div className={`${CARTAO} flex flex-col p-5`}>
-        <Eyebrow>Hoje no seu quarto</Eyebrow>
-        <div className="mt-3 grid grid-cols-2 gap-2.5">
-          <Numero valor={d.social?.curtidas ?? 0} rotulo="curtidas no quarto" icone={Heart} tom="bg-brand-soft text-brand dark:text-glow" />
-          <Numero valor={d.social?.semana ?? 0} rotulo="curtidas na semana" icone={Sparkles} tom="bg-coin-soft text-coin" />
-          <Numero valor={novas} rotulo={novas === 1 ? "interação nova" : "interações novas"} icone={HeartHandshake} tom="bg-info-soft text-info" />
-          {(() => {
-            const risco = d.amigos.filter((a) => a.laco.estado === "risco").length;
-            return risco ? (
-              <Numero valor={risco} rotulo={risco === 1 ? "sequência acaba hoje" : "sequências acabam hoje"} icone={Flame} tom="bg-warn-soft text-warn" />
-            ) : (
-              <Numero valor={d.amigos.length} rotulo={d.amigos.length === 1 ? "laço" : "laços"} icone={HeartHandshake} tom="bg-ok-soft text-ok" />
-            );
-          })()}
-        </div>
-        {d.eu.bonecoPadrao && (
-          <p className="mt-3 rounded-xl bg-coin-soft px-3 py-2 text-[0.8rem] text-ink">
-            Seu boneco ainda é o padrão.{" "}
-            <Link to="/quarto/avatar" className="font-bold underline">
-              Monte o seu avatar
-            </Link>{" "}
-            para aparecer do seu jeito nas interações.
-          </p>
-        )}
-        <div className="mt-auto flex flex-wrap gap-2 pt-4">
-          <Link to="/quarto/avatar" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-4 text-[0.82rem] font-semibold hover:bg-sunken">
-            <Shirt className="size-4" aria-hidden /> Vestir avatar
-          </Link>
-          {link && (
-            <Link to={link} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-4 text-[0.82rem] font-semibold hover:bg-sunken">
-              <Eye className="size-4" aria-hidden /> Ver como visitante
-            </Link>
-          )}
-          {link && (
-            <button
-              type="button"
-              onClick={() => {
-                void navigator.clipboard?.writeText(`${location.origin}${link}`).then(() => {
-                  setCopiado(true);
-                  setTimeout(() => setCopiado(false), 1800);
-                });
-              }}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-4 text-[0.82rem] font-semibold hover:bg-sunken"
-            >
-              <Copy className="size-4" aria-hidden /> {copiado ? "Link copiado!" : "Copiar link"}
-            </button>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Recebidas({ d, onVer }: { d: DadosHub; onVer: (r: InteracaoRecebida) => void }) {
-  return (
-    <section id="interacoes" aria-labelledby="h-interacoes" className={`${CARTAO} scroll-mt-20 p-5`}>
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="h-interacoes" className="font-display text-lg font-bold">
-          Interações recebidas
-        </h2>
-        <span className="text-[0.75rem] text-ink-soft">últimas {d.recebidas.length || ""}</span>
-      </div>
-      {d.recebidas.length === 0 ? (
-        <div className="mt-3">
-          <Vazio>Ninguém interagiu com você ainda. Visite quartos e mande um oi: quem recebe costuma retribuir!</Vazio>
-        </div>
-      ) : (
-        <ul className="mt-3 divide-y divide-line">
-          {d.recebidas.map((r) => {
-            const it = interacaoPorId(r.tipo)!;
-            const Icone = iconeInteracao(it.icone);
-            return (
-              <li key={r.id} className="flex items-center gap-3 py-2.5">
-                <div className="relative">
-                  <Rosto url={r.de.retrato} nome={r.de.nome} />
-                  <span className={`absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full ring-2 ring-surface ${it.cor}`} aria-hidden>
-                    <Icone className="size-3" />
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[0.88rem] leading-snug">
-                    {r.de.username ? (
-                      <Link to={`/u/${r.de.username}`} className="font-bold hover:underline">
-                        {r.de.nome}
-                      </Link>
-                    ) : (
-                      <b>{r.de.nome}</b>
-                    )}{" "}
-                    {it.verbo}
-                  </p>
-                  <p className="text-[0.72rem] text-ink-soft">
-                    {r.nova && <span className="mr-1.5 inline-block size-2 rounded-full bg-brand align-middle" aria-label="nova" />}
-                    {quando(r.quando)}
-                  </p>
-                </div>
-                {r.de.username && (
-                  <button type="button" onClick={() => onVer(r)} className="inline-flex h-9 shrink-0 items-center rounded-full bg-gradient-brand px-3.5 text-[0.78rem] font-bold text-white shadow-glow hover:opacity-90">
-                    Ver e retribuir
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
-  );
-}
+const BOTAO = "inline-flex h-[46px] items-center justify-center gap-2 rounded-full px-[19px] text-[0.95rem] font-semibold whitespace-nowrap max-sm:px-[15px]";
+/** Botão principal e claro sobre o palco creme (cores fixas: o palco é igual nos dois temas). */
+export const PALCO_MARCA = `${BOTAO} bg-[#c2352b] text-white hover:bg-[#a92c23]`;
+export const PALCO_CLARO = `${BOTAO} bg-white/90 text-[#2a1f1c] hover:bg-white`;
 
 function Visibilidade({ v }: { v: "publico" | "privado" }) {
   const f = useFetcher<{ ok: boolean }>();
   const atual = (f.formData?.get("visibilidade") as "publico" | "privado" | null) ?? v;
-  const opcao = (id: "publico" | "privado", rotulo: string, Icone: typeof Globe) => (
-    <button
-      type="button"
-      aria-pressed={atual === id}
-      onClick={() => f.submit({ intent: "visibilidade", visibilidade: id }, { method: "post" })}
-      className={`inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-[0.82rem] font-semibold transition ${atual === id ? "bg-gradient-brand text-white shadow-glow" : "text-ink-soft hover:bg-sunken"}`}
-    >
-      <Icone className="size-4" aria-hidden /> {rotulo}
+  const aberto = atual === "publico";
+  const Icone = aberto ? Globe : Lock;
+  return (
+    <button type="button" aria-pressed={aberto} title={aberto ? "Qualquer pessoa pode visitar. Toque para fechar." : "Só você vê o quarto. Toque para abrir."} onClick={() => f.submit({ intent: "visibilidade", visibilidade: aberto ? "privado" : "publico" }, { method: "post" })} className={PALCO_CLARO}>
+      <Icone className="size-[18px]" aria-hidden />
+      {aberto ? <span>Aberto<span className="max-[359px]:hidden"> a visitas</span></span> : "Só eu vejo"}
     </button>
   );
+}
+
+export function BotaoLink({ url, titulo, className = PALCO_CLARO }: { url: string; titulo: string; className?: string }) {
+  const [copiado, setCopiado] = useState(false);
+  const compartilhar = async () => {
+    const link = `${location.origin}${url}`;
+    try {
+      if (navigator.share) return await navigator.share({ title: titulo, url: link });
+      await navigator.clipboard.writeText(link);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 1800);
+    } catch {
+      // cancelou o compartilhar
+    }
+  };
   return (
-    <section aria-labelledby="h-vis" className={`${CARTAO} p-5`}>
-      <h2 id="h-vis" className="font-display font-bold">
-        Quem pode visitar
-      </h2>
-      <div className="mt-3 flex gap-1 rounded-2xl border border-line p-1">
-        {opcao("publico", "Todos", Globe)}
-        {opcao("privado", "Só eu", Lock)}
+    <button type="button" onClick={compartilhar} title={copiado ? "Link copiado" : "Compartilhar"} aria-label={copiado ? "Link copiado" : "Compartilhar o quarto"} className={`${className} !w-[46px] !px-0`}>
+      {copiado ? <Check className="size-[18px]" aria-hidden /> : <Share2 className="size-[18px]" aria-hidden />}
+    </button>
+  );
+}
+
+function MeuQuarto({ d }: { d: DadosHub }) {
+  const link = d.eu.username ? `/u/${d.eu.username}/quarto` : null;
+  const pecas = d.social?.pecas ?? 0;
+  const curtidas = d.social?.curtidas ?? 0;
+  const foto = d.foto ? (
+    <img src={d.foto} alt="Foto do meu quarto" width={1200} height={900} className="palco-foto h-auto w-full max-w-[600px] scale-[1.18] lg:max-w-[600px]" />
+  ) : (
+    <span className="grid min-h-60 place-items-center text-center lg:min-h-80">
+      <span>
+        <Sofa className="mx-auto size-12 text-[#c2352b]" aria-hidden />
+        <span className="mt-2 block max-w-[30ch] text-[#6b5a50]">{pecas ? "Abra Decorar: a foto do quarto sai sozinha em alguns segundos." : "Coloque o primeiro móvel e salve. A foto do quarto aparece aqui."}</span>
+      </span>
+    </span>
+  );
+  const quadro = "grid place-items-center px-3 pt-4 lg:px-6 lg:pt-6 lg:pb-24";
+  return (
+    <section aria-label="Meu quarto" className="palco-creme relative overflow-hidden max-sm:-mx-4 sm:rounded-[30px]">
+      {link && d.foto ? <Link to={link} aria-label="Entrar no meu quarto" className={quadro}>{foto}</Link> : <div className={quadro}>{foto}</div>}
+      <div className="grid grid-cols-1 gap-3.5 px-4 pt-3.5 pb-4.5 lg:absolute lg:inset-x-0 lg:bottom-0 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:px-6 lg:py-5">
+        <div className="min-w-0">
+          <h2 className="truncate font-display text-[1.4rem] leading-tight font-bold lg:text-2xl">Quarto de {d.eu.nome}</h2>
+          {d.eu.bonecoPadrao ? (
+            <p className="text-sm text-[#6b5a50]">Seu boneco ainda é o padrão. <Link to="/quarto/avatar" className="font-semibold text-[#c2352b] underline">Monte o seu</Link></p>
+          ) : (
+            <p className="text-sm text-[#6b5a50]">{pecas} {pecas === 1 ? "peça" : "peças"}, {curtidas} {curtidas === 1 ? "curtida" : "curtidas"}</p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/quarto/decorar" className={PALCO_MARCA}><Paintbrush className="size-[18px]" aria-hidden />Decorar</Link>
+          {d.social && <Visibilidade v={d.social.visibility} />}
+          {link && <BotaoLink url={link} titulo={`Quarto de ${d.eu.nome}`} />}
+        </div>
       </div>
-      <p className="mt-2 text-[0.75rem] text-ink-soft">
-        {atual === "publico" ? "Seu quarto aparece no perfil e na vitrine, e qualquer pessoa pode interagir com você." : "Ninguém além de você vê o quarto. As interações pelo perfil continuam abertas."}
-      </p>
     </section>
   );
 }
 
-/** Uma linha de "Seus laços": quando falta a amizade, o botão de seguir aparece ali mesmo. */
-function LinhaLaco({ a, social, onInteragir }: { a: MeuLaco; social: boolean; onInteragir: (l: MeuLaco) => void }) {
-  const v = useRelacao(a.username, a.relacao);
-  const revalidar = useRevalidator();
-  const antes = useRef(a.relacao);
-  useEffect(() => {
-    if (v.ocupado || v.relacao === antes.current) return;
-    antes.current = v.relacao;
-    void revalidar.revalidate(); // o nível do laço muda ao virar amigo
-  }, [v.ocupado, v.relacao, revalidar]);
-  const travado = social && !a.laco.amigos && a.laco.nivel >= NIVEL_MAX_SEM_AMIZADE;
+function QuartosParaVisitar({ quartos }: { quartos: Cartao[] }) {
+  if (!quartos.length) return null;
   return (
-    <li className="flex flex-col gap-1.5 py-2.5">
-      <div className="flex items-center gap-2.5">
-        <Link to={`/u/${a.username}/quarto`} className="shrink-0" aria-label={`Quarto de ${a.nome}`}>
-          <Rosto url={a.retrato} nome={a.nome} tamanho="size-10" />
-        </Link>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[0.88rem] font-bold">{a.nome}</p>
-          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-            <SeloLaco laco={a.laco} claro />
-            <ChamaSequencia laco={a.laco} claro />
-            {social && <ChipRelacao relacao={v.relacao} />}
-          </div>
-        </div>
-        <button type="button" onClick={() => onInteragir(a)} className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[0.75rem] font-bold ${a.laco.estado === "risco" && a.laco.faltaEu ? "bg-gradient-brand text-white shadow-glow" : "border border-line hover:bg-sunken"}`}>
-          Interagir
-        </button>
-      </div>
-      <div className="h-1 overflow-hidden rounded-full bg-line" aria-hidden>
-        <div className="h-full rounded-full bg-gradient-brand" style={{ width: `${Math.round(a.laco.fracao * 100)}%` }} />
-      </div>
-      <div className="flex items-center gap-2">
-        {travado && <Lock className="size-3 shrink-0 text-ink-soft" aria-hidden />}
-        <p className={`min-w-0 flex-1 text-[0.72rem] ${a.laco.estado === "risco" ? "font-semibold text-warn" : "text-ink-soft"}`}>{dicaLaco(a.laco, a.nome)}</p>
-        {travado && v.relacao !== "amigos" && <BotaoSeguir v={v} username={a.username} nome={a.nome} compacto />}
-      </div>
-    </li>
-  );
-}
-
-function Lacos({ lacos, onInteragir }: { lacos: MeuLaco[]; onInteragir: (l: MeuLaco) => void }) {
-  const social = useSistemas()("amigos").visivel;
-  const amigos = lacos.filter((l) => l.relacao === "amigos");
-  const outros = lacos.filter((l) => l.relacao !== "amigos");
-  const [escolhida, setAba] = useState<"amigos" | "outros" | null>(null);
-  const aba = escolhida ?? (amigos.length ? "amigos" : "outros");
-  const lista = !social ? lacos : aba === "amigos" ? amigos : outros;
-  return (
-    <section id="lacos" aria-labelledby="h-lacos" className={`${CARTAO} scroll-mt-20 p-5`}>
-      <h2 id="h-lacos" className="font-display font-bold">
-        Seus laços
-      </h2>
-      <p className="text-[0.75rem] text-ink-soft">Interagir fortalece o laço: sobe de nível, libera interações e dá AP aos dois. Interajam os dois no mesmo dia para a sequência crescer.</p>
-      {social && lacos.length > 0 && (
-        <div role="tablist" aria-label="Seus laços" className="mt-3 flex gap-1 rounded-full border border-line p-1">
-          {([["amigos", "Amigos", amigos.length], ["outros", "Outros", outros.length]] as const).map(([chave, rotulo, n]) => (
-            <button key={chave} type="button" role="tab" aria-selected={aba === chave} onClick={() => setAba(chave)} className={`min-h-8 flex-1 rounded-full text-[0.78rem] font-semibold ${aba === chave ? "bg-gradient-brand text-white shadow-glow" : "text-ink-soft hover:text-ink"}`}>
-              {rotulo} ({n})
-            </button>
-          ))}
-        </div>
-      )}
-      {lacos.length === 0 ? (
-        <p className="mt-3 text-[0.85rem] text-ink-soft">Seus laços aparecem aqui depois da primeira interação. Que tal mandar um oi para alguém da vitrine?</p>
-      ) : lista.length === 0 ? (
-        <p className="mt-3 text-[0.85rem] text-ink-soft">{aba === "amigos" ? "Amizade aqui é seguir um ao outro. Siga de volta quem interage com você." : "Todos os seus laços já são amizades."}</p>
-      ) : (
-        <ul className="mt-3 flex flex-col divide-y divide-line">
-          {lista.map((a) => <LinhaLaco key={a.username} a={a} social={social} onInteragir={onInteragir} />)}
-        </ul>
-      )}
+    <section aria-labelledby="h-visitar">
+      <Cabecalho id="h-visitar" titulo="Quartos para visitar" to="/quartos" link="Ver todos" />
+      <GradeQuartos quartos={quartos} destaque />
     </section>
   );
 }
 
-const PASSOS = [
-  { icone: Paintbrush, titulo: "Decore", texto: "Kit inicial grátis e mais móveis na loja, com AP Coins. Salve e o quarto ganha uma foto." },
-  { icone: Shirt, titulo: "Vista o seu boneco", texto: "Cabelo, roupas e acessórios: é você nas visitas e interações." },
-  { icone: HeartHandshake, titulo: "Interaja", texto: "Abraço, toca aqui, cutucada... direto no perfil da pessoa. Retribuir vale ponto em dobro." },
-  { icone: Flame, titulo: "Fortaleça laços", texto: "Laços sobem de Conhecidos a Nakama, liberam interações e dão AP. Sequências de 3, 7, 14 e 30 dias também." },
-];
-
-function ComoFunciona() {
-  const social = useSistemas()("amigos").visivel;
+function MoveisDaLoja({ moveis }: { moveis: MovelDoTrilho[] }) {
+  if (!moveis.length) return null;
   return (
-    <section aria-labelledby="h-como" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <h2 id="h-como" className="sr-only">
-        Como funciona
-      </h2>
-      {PASSOS.map(({ icone: Icone, titulo, texto }, i) => (
-        <div key={titulo} className={`${CARTAO} flex gap-3 p-4`}>
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand dark:text-glow" aria-hidden>
-            <Icone className="size-5" />
-          </span>
-          <div>
-            <p className="font-display font-bold">
-              <span className="text-ink-soft">{i + 1}.</span> {titulo}
-            </p>
-            <p className="text-[0.82rem] text-ink-soft">{texto}{social && i === 3 ? " De Parceiros em diante, e nos prêmios de sequência, só entre amigos: sigam um ao outro." : ""}</p>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function EmAlta({ quartos }: { quartos: Cartao[] }) {
-  return (
-    <section aria-labelledby="h-alta">
-      <div className="mb-3 flex items-end justify-between gap-3">
-        <div>
-          <Eyebrow>Vitrine</Eyebrow>
-          <h2 id="h-alta" className="mt-1 font-display text-xl font-bold">
-            Quartos em alta
-          </h2>
-        </div>
-        <Link to="/quartos" className="inline-flex items-center gap-1 py-1.5 text-[0.85rem] font-semibold text-brand hover:underline dark:text-glow">
-          Ver todos <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </div>
-      {quartos.length === 0 ? (
-        <Vazio>Os quartos da comunidade aparecem aqui assim que tiverem foto e 5 peças. Que tal ser o primeiro?</Vazio>
-      ) : (
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-          {quartos.map((q, i) => (
-            <CartaoQuarto key={q.username} q={q} posicao={i} />
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-/** 4 sugestões por vez, com "Ver outras pessoas" girando o grupo. Sem lista completa, para o quarto não virar diretório de gente. */
-function Conhecer({ pessoas }: { pessoas: PessoaDoCartao[] }) {
-  const { escondido, dispensar } = useDispensados();
-  const [giro, setGiro] = useState(0);
-  const visiveis = pessoas.filter((p) => !escondido(p.username));
-  const grupos = Math.ceil(visiveis.length / 4);
-  if (!grupos) return null;
-  const atual = giro % grupos;
-  const quatro = visiveis.slice(atual * 4, atual * 4 + 4);
-  return (
-    <section aria-labelledby="h-conhecer">
-      <div className="mb-3 flex items-end justify-between gap-3">
-        <div>
-          <Eyebrow>Gente nova</Eyebrow>
-          <h2 id="h-conhecer" className="mt-1 font-display text-xl font-bold">Pessoas para conhecer</h2>
-        </div>
-        {grupos > 1 && (
-          <button type="button" onClick={() => setGiro(atual + 1)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[0.8rem] font-bold hover:bg-sunken">
-            <RefreshCw className="size-3.5" aria-hidden /> Ver outras<span className="max-sm:hidden"> pessoas</span>
-            <span className="font-semibold text-ink-soft tabular-nums">{atual + 1}/{grupos}</span>
-          </button>
-        )}
-      </div>
-      <ul aria-live="polite" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {quatro.map((p) => <CartaoPessoa key={p.username} p={p} onDispensar={() => dispensar(p.username)} />)}
+    <section aria-labelledby="h-moveis">
+      <Cabecalho id="h-moveis" titulo="Móveis para o quarto" to="/quarto/decorar?aba=loja" link="Ver a loja" />
+      <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-4.5 lg:overflow-visible lg:px-0">
+        {moveis.map((m, i) => (
+          <li key={m.id} className={`relative w-32 shrink-0 snap-start lg:w-auto ${i >= 6 ? "lg:hidden" : ""}`}>
+            <Link to={`/quarto/decorar?aba=loja&item=${m.id}`} className="group block">
+              <span className="palco-creme grid aspect-square place-items-center overflow-hidden rounded-[20px] p-[12%]">
+                {m.thumbUrl ? <img src={m.thumbUrl} alt="" loading="lazy" className="size-full object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" /> : <Sofa className="size-8 text-[#6b5a50]/50" aria-hidden />}
+              </span>
+              <span className="mt-2 block truncate text-sm font-semibold lg:text-[0.95rem]">{m.name}</span>
+              <span className="mt-0.5 inline-flex items-center gap-1.5 text-sm font-bold tabular-nums"><Moeda className="size-4" />{m.preco} <span className="sr-only">AP Coins</span></span>
+              {m.aviso && <span className="block text-xs font-semibold text-coin">{m.aviso}</span>}
+            </Link>
+          </li>
+        ))}
       </ul>
     </section>
   );
 }
 
-const CHAVE_CONVITE = "ap-convite-email-social";
-
-/** Convite discreto para os avisos por e-mail; "Agora não" fica lembrado neste aparelho. */
-function ConviteEmail() {
-  const f = useFetcher();
-  const [visto, setVisto] = useState(true);
-  useEffect(() => setVisto(Boolean(localStorage.getItem(CHAVE_CONVITE))), []);
-  const pronto = f.formData || f.data;
-  if (visto) return null;
-  if (pronto) return <p role="status" className={`${CARTAO} p-4 text-[0.85rem] font-semibold text-ok`}>Pronto. Você pode desligar quando quiser em Privacidade.</p>;
-  return (
-    <div className={`${CARTAO} flex flex-wrap items-center gap-3 p-4`}>
-      <Mail className="size-5 shrink-0 text-brand dark:text-glow" aria-hidden />
-      <p className="min-w-0 flex-1 basis-60 text-[0.88rem]">Quer saber por e-mail quando uma sequência estiver para acabar? No máximo 2 e-mails por semana.</p>
-      <button type="button" onClick={() => f.submit({ intent: "email-social", aceito: "1" }, { method: "post", action: "/configuracoes?aba=privacidade" })} className="h-10 rounded-full bg-gradient-brand px-5 text-[0.85rem] font-bold text-white shadow-glow">
-        Quero
-      </button>
-      <button type="button" onClick={() => { localStorage.setItem(CHAVE_CONVITE, "1"); setVisto(true); }} className="h-10 rounded-full px-3 text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
-        Agora não
-      </button>
-    </div>
-  );
-}
+const SECOES = "flex flex-col gap-10 lg:gap-14";
 
 export function HubQuarto({ d }: { d: DadosHub }) {
   const [ver, setVer] = useState<InteracaoRecebida | null>(null);
   const [com, setCom] = useState<MeuLaco | null>(null);
+  const ultima = d.recebidas[0];
+  const eu = { nome: d.eu.nome, username: d.eu.username ?? "", boneco: d.eu.boneco };
   return (
-    <div className="flex flex-col gap-8">
-      <MeuQuartoDestaque d={d} />
-      {d.rodada && <SeuDiaNoQuarto r={d.rodada} lacos={d.amigos} onInteragir={setCom} />}
-      {d.convidarEmail && <ConviteEmail />}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <Recebidas d={d} onVer={setVer} />
-        <div className="flex flex-col gap-4">
-          {d.social && <Visibilidade v={d.social.visibility} />}
-          <Lacos lacos={d.amigos} onInteragir={setCom} />
-        </div>
+    <div className={SECOES}>
+      <div className={`grid grid-cols-1 gap-4 ${d.rodada ? "lg:grid-cols-[minmax(0,1fr)_320px]" : ""}`}>
+        <MeuQuarto d={d} />
+        {d.rodada && <BauAmigos r={d.rodada} lacos={d.amigos} onInteragir={setCom} />}
       </div>
-      {d.conhecer && d.conhecer.length > 0 && <Conhecer pessoas={d.conhecer} />}
-      {d.vitrine && <VitrineSemana v={d.vitrine} />}
-      <EmAlta quartos={d.emAlta} />
-      <ComoFunciona />
-      {com && (
-        <JanelaInteracao
-          modo="enviar"
-          logado
-          enviarJa={false}
-          tipoInicial="oi"
-          eu={{ nome: d.eu.nome, username: d.eu.username ?? "", boneco: d.eu.boneco }}
-          outro={{ nome: com.nome, username: com.username, boneco: null }}
-          onFechar={() => setCom(null)}
-        />
-      )}
-      {ver?.de.username && (
-        <JanelaInteracao
-          modo="ver"
-          logado
-          tipoInicial={ver.tipo as TipoInteracao}
-          eu={{ nome: d.eu.nome, username: d.eu.username ?? "", boneco: d.eu.boneco }}
-          outro={{ nome: ver.de.nome, username: ver.de.username, boneco: null }}
-          onFechar={() => setVer(null)}
-        />
-      )}
+      <section id="interacoes" aria-labelledby="h-amigos" className="scroll-mt-20">
+        <Cabecalho id="h-amigos" titulo="Com seus amigos" to="/quartos#conhecer" link="Conhecer gente" />
+        {!ultima && !d.amigos.length ? (
+          <Vazio>Ninguém por aqui ainda. <Link to="/quartos" className="font-semibold text-link underline">Visite um quarto</Link> e mande um oi: quem recebe costuma retribuir.</Vazio>
+        ) : (
+          <div className={`grid grid-cols-1 gap-3.5 ${ultima && d.amigos.length ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-8" : ""}`}>
+            {ultima && <UltimaInteracao r={ultima} eu={d.eu} onRetribuir={() => setVer(ultima)} />}
+            {d.amigos.length > 0 && <ListaLacos lacos={d.amigos} recebidas={d.recebidas.slice(1)} convidarEmail={Boolean(d.convidarEmail)} onInteragir={setCom} />}
+          </div>
+        )}
+      </section>
+      <QuartosParaVisitar quartos={d.emAlta} />
+      <MoveisDaLoja moveis={d.moveis} />
+      {com && <JanelaInteracao modo="enviar" logado enviarJa={false} tipoInicial="oi" eu={eu} outro={{ nome: com.nome, username: com.username, boneco: null }} onFechar={() => setCom(null)} />}
+      {ver?.de.username && <JanelaInteracao modo="ver" logado tipoInicial={ver.tipo as TipoInteracao} eu={eu} outro={{ nome: ver.de.nome, username: ver.de.username, boneco: null }} onFechar={() => setVer(null)} />}
     </div>
   );
 }
 
-/** Sem conta: o convite e a vitrine. */
-export function HubVisitante({ emAlta, loginAberto }: { emAlta: Cartao[]; loginAberto: boolean }) {
+const EX = "/mundo/exemplo";
+const boneco = (n: string, className: string) => <img src={`${EX}/b-${n}.webp`} alt="" loading="lazy" className={className} />;
+
+function Passo({ titulo, texto, children }: { titulo: string; texto: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-8">
-      <section className={`${CARTAO} grid grid-cols-1 gap-4 overflow-hidden p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8`}>
-        <div>
-          <h2 className="font-display text-2xl font-bold">Monte o seu quarto otaku</h2>
-          <p className="mt-2 max-w-[56ch] text-ink-soft">Decore com móveis e itens de anime, vista o seu boneco e interaja com a comunidade direto no perfil de cada um.</p>
+    <li>
+      <span className="palco-creme flex aspect-[16/8] items-end justify-center gap-4 overflow-hidden rounded-[20px] px-3.5 pt-3.5 lg:aspect-[16/10] lg:rounded-3xl">{children}</span>
+      <h3 className="mt-3 font-display text-xl font-bold">{titulo}</h3>
+      <p className="mt-0.5 text-ink-soft">{texto}</p>
+    </li>
+  );
+}
+
+/** Sem conta: o convite, os três passos, quartos e móveis. */
+export function HubVisitante({ emAlta, moveis, loginAberto }: { emAlta: Cartao[]; moveis: MovelDoTrilho[]; loginAberto: boolean }) {
+  return (
+    <div className={SECOES}>
+      <section aria-labelledby="h-convite" className="palco-creme relative overflow-hidden max-sm:-mx-4 sm:rounded-[30px] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-center">
+        <div className="relative z-10 px-4 pt-6.5 sm:px-8 lg:py-8 lg:pr-0 lg:pl-12">
+          <h2 id="h-convite" className="font-display text-[1.9rem] leading-[1.05] font-bold text-balance lg:text-[2.9rem]">Monte o seu quarto otaku</h2>
+          <p className="mt-2.5 mb-4.5 max-w-[34ch] text-[#6b5a50] lg:my-5 lg:text-lg">Os primeiros móveis e as roupas do boneco são grátis.</p>
+          {loginAberto && <div className="[&_a+a]:!text-[#2a1f1c]"><BotoesConta redirect="/quarto" className={PALCO_MARCA} criar="Criar conta grátis" entrar="Entrar e começar" /></div>}
         </div>
-        {loginAberto && (
-          <BotoesConta redirect="/quarto" className={BOTAO_MARCA} criar="Criar conta e começar" entrar="Entrar e começar" />
-        )}
+        <div className="relative px-3 pt-3.5 pb-5.5 lg:py-8 lg:pr-10 lg:pl-0">
+          <img src={`${EX}/q-ana.webp`} alt="Exemplo de quarto decorado" className="palco-foto h-auto w-full" />
+          <div aria-hidden className="absolute right-3.5 bottom-3 flex items-end lg:right-6">
+            {["lia", "caio", "rafa"].map((n) => <span key={n}>{boneco(n, "h-28 object-contain max-[359px]:h-20 lg:h-44")}</span>)}
+          </div>
+        </div>
       </section>
-      <EmAlta quartos={emAlta} />
-      <ComoFunciona />
+      <ol className="grid grid-cols-1 gap-5.5 lg:grid-cols-3 lg:gap-6">
+        <Passo titulo="Decore" texto="Comece com o kit grátis e compre mais móveis com AP Coins.">
+          {["escrivaninha", "cadeira-gamer", "luminaria-cogumelo"].map((s) => <img key={s} src={`${EX}/${s}.webp`} alt="" loading="lazy" className="mb-5 h-24 w-auto object-contain lg:mb-8 lg:h-28" />)}
+        </Passo>
+        <Passo titulo="Vista o boneco" texto="Cabelo, roupas e acessórios. É ele que aparece nas visitas.">
+          {["ana", "duda", "beto"].map((n) => <span key={n} className="flex h-full items-end pb-2.5">{boneco(n, "h-[92%] w-auto object-contain")}</span>)}
+        </Passo>
+        <Passo titulo="Encontre a galera" texto="Visite quartos, dance junto e fortaleça a amizade.">
+          <img src={`${EX}/i-danca0.webp`} alt="" loading="lazy" className="w-[82%] self-end" />
+        </Passo>
+      </ol>
+      <QuartosParaVisitar quartos={emAlta} />
+      <MoveisDaLoja moveis={moveis} />
     </div>
   );
 }

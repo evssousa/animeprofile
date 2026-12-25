@@ -345,3 +345,13 @@ export function foraDoTamanho(m: { partes: Parte[]; glb?: Glb }, t: { w: number;
   }
   return null;
 }
+
+/** Quais das três cores do item aparecem nele (0 = Cor 1): o seletor só mostra as que mudam alguma coisa. */
+export function coresUsadas(m: Pick<Modelo, "partes">): number[] {
+  const vistas = new Set<string>();
+  for (const p of m.partes) {
+    if (p.vox) for (const x of p.vox.pal) vistas.add(x.c);
+    else vistas.add(p.c);
+  }
+  return [0, 1, 2].filter((i) => vistas.has(`cor${i + 1}`));
+}

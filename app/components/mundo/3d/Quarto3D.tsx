@@ -42,6 +42,8 @@ export type PropsQuarto3D = {
   foto?: boolean;
   /** Só o quarto e as peças (sem grade, fantasma, destaque, marca nem boneco), para a foto. */
   limpo?: boolean;
+  /** Com `limpo`: o boneco aparece mesmo assim (foto do quarto do usuário). */
+  comBoneco?: boolean;
 };
 
 const VERDE = "#4cc98f";
@@ -51,7 +53,7 @@ const ROSA = "#ff9a90";
 type Ordem = { id: number; passos: [number, number][]; fim?: { pos: [number, number, number]; rotY: number; anim: Anim } };
 
 export default function Quarto3D(props: PropsQuarto3D) {
-  const { w, d, walls, estilo, itens, pecas, modo, sel, mao, onColocar, onMover, onSelecionar, look, vestiveis, acenar, seguir, controle, foto = false, limpo = false } = props;
+  const { w, d, walls, estilo, itens, pecas, modo, sel, mao, onColocar, onMover, onSelecionar, look, vestiveis, acenar, seguir, controle, foto = false, limpo = false, comBoneco = false } = props;
   const L = w * CELULA;
   const P = d * CELULA;
   const grade = useMemo(() => new Map<number, ItemGrade>([...itens].map(([id, i]) => [id, i])), [itens]);
@@ -304,7 +306,7 @@ export default function Quarto3D(props: PropsQuarto3D) {
         </>
       )}
 
-      {!limpo && <Passeante look={look} vestiveis={vestiveis} ordem={ordem} pos={pos} acenar={acenar} bloq={bloq} w={w} d={d} modo={modo} />}
+      {(!limpo || comBoneco) && <Passeante look={look} vestiveis={vestiveis} ordem={ordem} pos={pos} acenar={acenar} bloq={bloq} w={w} d={d} modo={modo} />}
       {marca && modo === "passear" && !limpo && <Marca key={marca.id} x={marca.x} z={marca.z} />}
     </Cena>
   );

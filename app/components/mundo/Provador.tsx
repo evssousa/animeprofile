@@ -5,7 +5,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { Link, useBlocker, useFetcher, useSearchParams } from "react-router";
 import { Ban, Backpack, Check, Loader2, Crown, Eraser, Footprints, Glasses, Ribbon, Save, Scissors, Shirt, Shuffle, UserRound, WandSparkles, type LucideIcon } from "lucide-react";
 import { Aviso, Botao, Cabecalho, Confirmar, Selo } from "~/components/admin/ui";
-import { BotaoPalco, CEU, Palco, Sobreposicao } from "~/components/mundo/Palco";
+import { BotaoCheia, BotaoPalco, OpcaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
+import { Vestiario } from "~/components/mundo/usuario/Vestiario";
 import { BOCAS, CORES_OLHOS, lookPadrao, OLHOS, ROTULO_BOCA, ROTULO_OLHOS, ROTULO_SOBRANCELHA, SOBRANCELHAS, sortearLook, vestir, type ItemVestivel, type Look, type Peca } from "~/lib/mundo/avatar";
 import { ANIMACOES, ROTULO_ANIM, type Anim } from "~/lib/mundo/animacoes";
 import { PALETA_CABELO, PALETA_PELE, SLOTS, type Slot, type StatusItem } from "~/lib/mundo/categorias";
@@ -147,9 +148,62 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
   const pecaDaAba = aba !== "base" ? look.slots[aba] : undefined;
   const itemDaAba = pecaDaAba ? itens.get(pecaDaAba.item) : undefined;
 
+  if (usuario) {
+    const erro = salvar.data && !salvar.data.ok ? salvar.data : null;
+    return (
+      <>
+        <div className="flex grid-cols-1 flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_372px] lg:items-start lg:gap-6.5">
+          <Palco
+            claro
+            className="!sticky top-[var(--altura-topo)] z-[5] h-[44dvh] min-h-[310px] transition-[top] topo-oculto:max-lg:top-0 lg:top-[calc(var(--altura-topo)+16px)] lg:h-[calc(100dvh-var(--altura-topo)-48px)] lg:max-h-[720px] lg:min-h-[480px]"
+            sobre={
+              <>
+                <Sobreposicao className="top-3 left-3 lg:top-4.5 lg:left-4.5">
+                  <OpcaoPalco ativo={visao === "corpo"} onClick={() => setVisao("corpo")}>Corpo</OpcaoPalco>
+                  <OpcaoPalco ativo={visao === "rosto"} onClick={() => setVisao("rosto")}>De perto</OpcaoPalco>
+                </Sobreposicao>
+                <Sobreposicao className="top-3 right-3 lg:top-4.5 lg:right-4.5">
+                  <BotaoPalco rotulo="Tirar tudo" onClick={() => Object.keys(look.slots).length && mudar({ ...look, slots: {} })}><Eraser className="size-4" /></BotaoPalco>
+                  <BotaoCheia />
+                </Sobreposicao>
+                <Sobreposicao className="bottom-3 left-3 lg:bottom-4.5 lg:left-4.5">
+                  <OpcaoPalco ativo={false} onClick={() => { mudar(sortearLook(d.roupas, { pele: PALETA_PELE, cabelo: PALETA_CABELO })); acenar(); }}><Shuffle className="size-4" aria-hidden />Sortear</OpcaoPalco>
+                </Sobreposicao>
+                {(sujo || salvouAgora || salvar.state !== "idle") && (
+                  <button type="button" onClick={enviar} disabled={!sujo || salvar.state !== "idle"} className={`absolute right-3 bottom-3 z-10 inline-flex h-[42px] items-center gap-1.5 rounded-full px-5 text-[0.95rem] font-semibold text-white shadow-[0_2px_10px_rgb(96_70_40/.2)] lg:right-4.5 lg:bottom-4.5 ${salvouAgora && !sujo ? "bg-[#1f9d57]" : "bg-[#c2352b] hover:bg-[#a92c23]"}`}>
+                    {salvar.state !== "idle" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : salvouAgora && !sujo ? <Check className="size-4" aria-hidden /> : null}
+                    {salvouAgora && !sujo ? "Salvo" : "Salvar"}
+                  </button>
+                )}
+              </>
+            }
+          >
+            <Provador3D look={look} itens={itens} anim={anim} visao={visao} onFimAceno={() => setAnim(depoisDoAceno.current)} />
+          </Palco>
+          <div className="flex min-w-0 flex-col gap-4">
+            {erro && (
+              <Aviso tom="erro">
+                {erro.msg}{" "}
+                {erro.conflito && <button type="button" onClick={() => location.reload()} className="font-semibold underline">Recarregar</button>}
+              </Aviso>
+            )}
+            {rosto.estado === "falhou" && <Aviso tom="aviso">Salvo, mas a foto do rosto não saiu. Salve de novo para tentar outra vez.</Aviso>}
+            <Vestiario look={look} roupas={d.roupas} onLook={mudar} onVestir={vestirPeca} />
+          </div>
+        </div>
+        {fotografar && (
+          <Suspense fallback={null}>
+            <Retrato3D look={fotografar} itens={itens} onFoto={(png) => void enviarRosto(png)} />
+          </Suspense>
+        )}
+        <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças do boneco se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      {!usuario && <><Cabecalho
+      <Cabecalho
         titulo="Provador"
         desc="O boneco que representa o usuário. Aqui você testa o corpo, as roupas e as animações."
         acoes={
@@ -177,7 +231,6 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
           Ainda não há roupas no catálogo. <Link to="/admin/quarto?tipo=vestivel" className="font-semibold underline">Importe o kit de roupas</Link> para vestir o boneco.
         </Aviso>
       )}
-      </>}
       {salvar.data && !salvar.data.ok && (
         <Aviso tom="erro">
           {salvar.data.msg}{" "}
@@ -191,7 +244,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
 
       <div className={`grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]`}>
         <Palco
-          className={usuario ? "h-[55dvh] min-h-[340px] lg:h-[calc(100dvh-260px)] lg:min-h-[560px]" : "h-[55dvh] min-h-[340px] lg:h-[calc(100dvh-220px)] lg:min-h-[520px]"}
+          className="h-[55dvh] min-h-[340px] lg:h-[calc(100dvh-220px)] lg:min-h-[520px]"
           sobre={
             <>
               <Sobreposicao className="top-3 right-3">
@@ -208,35 +261,14 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
                   </button>
                 ))}
               </Sobreposicao>
-              {usuario && (
-                <Sobreposicao className="top-3 left-3 sm:top-auto sm:right-14 sm:bottom-3 sm:left-auto">
-                  {sujo && <span className="px-1 text-[0.78rem] whitespace-nowrap max-sm:sr-only">Mudanças não salvas</span>}
-                  {salvouAgora && !sujo ? (
-                    <span className="inline-flex h-8 items-center gap-1 px-3 text-[0.8rem] font-bold text-[#8ff0bf]"><Check className="size-4" aria-hidden /> Salvo</span>
-                  ) : (
-                    <button type="button" onClick={enviar} disabled={!sujo || salvar.state !== "idle"} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand px-4 text-[0.8rem] font-bold text-white disabled:opacity-50">
-                      {salvar.state !== "idle" && <Loader2 className="size-3.5 animate-spin" aria-hidden />} Salvar
-                    </button>
-                  )}
-                </Sobreposicao>
-              )}
             </>
           }
         >
           <Provador3D look={look} itens={itens} anim={anim} visao={visao} onFimAceno={() => setAnim(depoisDoAceno.current)} />
         </Palco>
 
-        <section aria-label="Vestir" className={`flex min-w-0 flex-col gap-3 border border-line bg-surface lg:overflow-y-auto ${usuario ? "rounded-2xl p-4 lg:max-h-[calc(100dvh-260px)] lg:min-h-[500px]" : "rounded-[14px] p-3.5 lg:max-h-[calc(100dvh-220px)] lg:min-h-[520px]"}`}>
-          {usuario && <SeuRetrato url={rosto.url} estado={rosto.estado} />}
-          <div className="flex items-center gap-2">
-            <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">Vestir</h2>
-            {usuario && (
-              <span className="ml-auto flex gap-1.5">
-                <button type="button" onClick={() => { mudar(sortearLook(d.roupas, { pele: PALETA_PELE, cabelo: PALETA_CABELO })); acenar(); }} className="inline-flex h-8 items-center gap-1 rounded-[9px] border border-line px-2.5 text-[0.8rem] font-semibold hover:bg-sunken"><Shuffle className="size-3.5" aria-hidden /> Sortear</button>
-                <button type="button" onClick={() => mudar({ ...look, slots: {} })} disabled={!Object.keys(look.slots).length} className="inline-flex h-8 items-center gap-1 rounded-[9px] border border-line px-2.5 text-[0.8rem] font-semibold hover:bg-sunken disabled:opacity-50"><Eraser className="size-3.5" aria-hidden /> Tirar tudo</button>
-              </span>
-            )}
-          </div>
+        <section aria-label="Vestir" className={`flex min-w-0 flex-col gap-3 border border-line bg-surface lg:overflow-y-auto rounded-[14px] p-3.5 lg:max-h-[calc(100dvh-220px)] lg:min-h-[520px]`}>
+          <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">Vestir</h2>
           <div role="tablist" aria-label="Partes" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible">
             {ABAS.map((a) => {
               const Icone = ICONES[a.id];
@@ -269,14 +301,14 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
                       <button type="button" aria-pressed={ativo} title={r.name} onClick={() => vestirPeca(aba, { item: r.id, variante: 0 })} className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border-2 bg-sunken ${ativo ? "border-brand" : "border-line hover:border-brand/40"}`} style={{ backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" }}>
                         {r.thumbUrl ? <img src={r.thumbUrl} alt={r.name} loading="lazy" className="size-full object-contain" /> : <span className="px-1 text-center text-[0.7rem] font-semibold">{r.name}</span>}
                         {ativo && <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-brand text-white"><Check className="size-3.5" aria-hidden /></span>}
-                        {!usuario && r.status === "draft" && <span className="absolute bottom-1 left-1 rounded-full bg-ink/70 px-1.5 text-[0.7rem] font-semibold text-surface">Rascunho</span>}
+                        {r.status === "draft" && <span className="absolute bottom-1 left-1 rounded-full bg-ink/70 px-1.5 text-[0.7rem] font-semibold text-surface">Rascunho</span>}
                       </button>
                     </li>
                   );
                 })}
               </ul>
               {!(porSlot.get(aba) ?? []).length && (
-                <p className="text-[0.8rem] text-ink-soft">{usuario ? `Você ainda não tem itens de ${ABAS.find((a) => a.id === aba)?.rotulo.toLowerCase()}. Novos itens chegam com a loja.` : "Nenhum item neste slot ainda."}</p>
+                <p className="text-[0.8rem] text-ink-soft">Nenhum item neste slot ainda.</p>
               )}
               {pecaDaAba && itemDaAba && <Ajustes peca={pecaDaAba} item={itemDaAba} nome={d.roupas.find((r) => r.id === pecaDaAba.item)?.name ?? ""} onChange={(p) => vestirPeca(aba, p)} />}
             </>
@@ -284,21 +316,6 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
         </section>
       </div>
 
-      {usuario && salvar.data && !salvar.data.ok && (
-        <Aviso tom="erro">
-          {salvar.data.msg}{" "}
-          {salvar.data.conflito && (
-            <button type="button" onClick={() => location.reload()} className="font-semibold underline">
-              Recarregar
-            </button>
-          )}
-        </Aviso>
-      )}
-      {fotografar && (
-        <Suspense fallback={null}>
-          <Retrato3D look={fotografar} itens={itens} onFoto={(png) => void enviarRosto(png)} />
-        </Suspense>
-      )}
       <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças do boneco se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
     </div>
   );
@@ -407,26 +424,6 @@ function Ajustes({ peca, item, nome, onChange }: { peca: Peca; item: ItemVestive
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-/** Bloco "Seu retrato" (modo usuário): o rosto do boneco que vai para o perfil. */
-function SeuRetrato({ url, estado }: { url: string | null; estado: "ok" | "gerando" | "falhou" }) {
-  return (
-    <div className="flex items-center gap-3 border-b border-line pb-3">
-      <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full ring-4 ring-paper" style={{ background: CEU }}>
-        {url ? <img src={url} alt="Seu retrato" className="size-full object-cover" /> : <UserRound className="size-6 text-white" aria-hidden />}
-        {estado === "gerando" && <span className="absolute inset-0 grid place-items-center bg-black/35"><Loader2 className="size-5 animate-spin text-white" aria-label="Gerando o retrato" /></span>}
-      </span>
-      <div className="min-w-0">
-        <p className="font-bold">Seu retrato</p>
-        {estado === "falhou" ? (
-          <p className="text-[0.8rem] text-brand dark:text-glow">O retrato não foi atualizado. Salve de novo para tentar.</p>
-        ) : (
-          <p className="text-[0.8rem] text-ink-soft">{url ? "Aparece no seu perfil. Muda quando você salva o avatar." : "Salve o avatar para gerar o seu retrato."}</p>
-        )}
-      </div>
     </div>
   );
 }

@@ -6,16 +6,15 @@ import { z } from "zod";
 import type { Route } from "./+types/quarto";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { HubQuarto, HubVisitante } from "~/components/mundo/social/HubQuarto";
-import { CabecalhoMundo } from "~/components/mundo/usuario/CabecalhoMundo";
+import { TopoQuarto } from "~/components/mundo/usuario/TopoQuarto";
+import { FaixaFim } from "~/components/news/FaixaFim";
 import { exigirUsuario, obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { vestiveisDoLook } from "~/server/mundo/editor-lugar.server";
 import { meusLacos, interacoesRecebidas, marcarVistas } from "~/server/mundo/interacoes.server";
 import { lerEmailSocial } from "~/server/social/email-social.server";
 import { estadoRodada } from "~/server/mundo/rodada.server";
-import { vitrineDoHub } from "~/server/mundo/loja-quarto.server";
-import { abertoParaConta } from "~/server/missoes/catalogo.server";
-import { sugestoesPara } from "~/server/social/sugestoes.server";
+import { moveisDoTrilho } from "~/server/mundo/loja-quarto.server";
 import { maisQuartos, mudarVisibilidade, resumoSocial } from "~/server/mundo/social.server";
 import { obterQuartoDoUsuario } from "~/server/mundo/usuario.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
@@ -25,14 +24,14 @@ import { PAGINA_SEM_TOPO } from "~/lib/layout";
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "quarto");
   const u = await obterUsuarioLogado(request);
-  if (!u) return { logado: false as const, emAlta: await maisQuartos("", 8).catch(() => []) };
+  if (!u) return { logado: false as const, emAlta: await maisQuartos("", 5).catch(() => []), moveis: await moveisDoTrilho().catch(() => []) };
   const [boneco, quarto, social, recebidas, amigos, emAlta] = await Promise.all([
     obterBonecoDoUsuario(u.userId),
     obterQuartoDoUsuario(u.userId),
     resumoSocial(u.userId),
     interacoesRecebidas(u.userId, 20),
     meusLacos(u.userId, 12),
-    maisQuartos(u.username ?? "", 8).catch(() => []),
+    maisQuartos(u.username ?? "", 5).catch(() => []),
   ]);
   if (recebidas.some((r) => r.nova)) await marcarVistas(u.userId);
   return {
@@ -44,8 +43,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       recebidas,
       amigos,
       rodada: await estadoRodada(u.userId),
-      vitrine: await vitrineDoHub(u.userId),
-      conhecer: (await abertoParaConta(u.userId, "amigos")) ? (await sugestoesPara(u.userId)).map(({ nome, username, retrato, motivo }) => ({ nome, username, retrato, motivo, relacao: (motivo === "Te segue" ? "te_segue" : "nenhuma") as "te_segue" | "nenhuma" })) : [],
+      moveis: await moveisDoTrilho().catch(() => []),
       emAlta,
       // convite dos avisos por e-mail: só depois do 1º amigo
       convidarEmail: amigos.some((a) => a.relacao === "amigos") && !(await lerEmailSocial(u.userId)),
@@ -69,11 +67,12 @@ export async function action({ request }: Route.ActionArgs) {
 export default function Quarto({ loaderData }: Route.ComponentProps) {
   const sistema = useSistemas();
   return (
-    <div className={PAGINA_SEM_TOPO}>
-      <div className="flex flex-col">
-        <CabecalhoMundo aba="inicio" linkInicio="/quarto" linkQuarto="/quarto/decorar" linkAvatar="/quarto/avatar" />
-        {loaderData.logado ? <HubQuarto d={loaderData.d} /> : <HubVisitante emAlta={loaderData.emAlta} loginAberto={sistema("perfil").visivel} />}
+    <>
+      <TopoQuarto aba="inicio" />
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-10 lg:gap-14`}>
+        {loaderData.logado ? <HubQuarto d={loaderData.d} /> : <HubVisitante emAlta={loaderData.emAlta} moveis={loaderData.moveis} loginAberto={sistema("perfil").visivel} />}
+        <FaixaFim />
       </div>
-    </div>
+    </>
   );
 }

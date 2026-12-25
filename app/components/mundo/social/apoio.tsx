@@ -12,9 +12,9 @@ export const iconeInteracao = (nome: string): LucideIcon => ICONES[nome] ?? Spar
 /** Rosto do boneco (ou a inicial), redondo. */
 export function Rosto({ url, nome, tamanho = "size-10", className = "" }: { url: string | null; nome: string; tamanho?: string; className?: string }) {
   return url ? (
-    <img src={url} alt="" loading="lazy" className={`${tamanho} shrink-0 rounded-full bg-[#f4efe4] object-cover ring-2 ring-surface ${className}`} />
+    <img src={url} alt="" loading="lazy" className={`${tamanho} shrink-0 rounded-full bg-[#f4efe4] object-cover  ${className}`} />
   ) : (
-    <span aria-hidden className={`${tamanho} grid shrink-0 place-items-center rounded-full bg-gradient-brand text-[0.8rem] font-bold text-white ring-2 ring-surface ${className}`}>
+    <span aria-hidden className={`${tamanho} grid shrink-0 place-items-center rounded-full bg-gradient-brand text-[0.8rem] font-bold text-white  ${className}`}>
       {nome.charAt(0).toUpperCase()}
     </span>
   );

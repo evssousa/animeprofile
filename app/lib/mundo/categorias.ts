@@ -1,6 +1,7 @@
 // Categorias, coleções e cores do mundo otaku (painel e, depois, loja). docs/plano-quarto-otaku.md.
 
 export const CATEGORIAS_MOVEL = [
+  { id: "mascote", rotulo: "Mascotes" },
   { id: "cama", rotulo: "Camas" },
   { id: "mesa", rotulo: "Mesas" },
   { id: "cadeira", rotulo: "Cadeiras" },

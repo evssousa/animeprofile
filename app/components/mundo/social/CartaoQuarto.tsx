@@ -1,48 +1,48 @@
-// Cartão de um quarto (vitrine, hub, perfil): a foto sobre o fundo do palco, o rosto do dono, nome e curtidas.
-// docs/plano-quarto-otaku-social.md.
+// Cartão de um quarto (início, visitar, visita e perfil): a foto sobre o palco creme, o rosto do dono, o nome e as curtidas.
 import { Link } from "react-router";
-import { Crown, Heart, Sofa } from "lucide-react";
-import { CEU } from "~/components/mundo/Palco";
+import { Heart, Sofa } from "lucide-react";
 import type { CartaoQuarto as Cartao } from "~/server/mundo/social.server";
 import { Rosto } from "./apoio";
 
-export function CartaoQuarto({ q, posicao }: { q: Cartao; posicao?: number }) {
+const curto = new Intl.NumberFormat("pt-BR", { notation: "compact" });
+
+export function CartaoQuarto({ q, grande = false }: { q: Cartao; grande?: boolean }) {
   return (
-    <li>
-      <Link
-        to={`/u/${q.username}/quarto`}
-        className="group block overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-glow motion-reduce:hover:translate-y-0"
-      >
-        <div className="relative aspect-[4/3] overflow-hidden" style={{ background: CEU }}>
+    <li className={grande ? "col-span-2 lg:row-span-2 lg:grid" : "min-w-0"}>
+      <Link to={`/u/${q.username}/quarto`} className={`group block min-w-0 ${grande ? "lg:flex lg:flex-col" : ""}`}>
+        <span className={`palco-creme grid place-items-center overflow-hidden rounded-[20px] lg:rounded-3xl ${grande ? "aspect-[16/11] p-[3%] lg:aspect-auto lg:min-h-0 lg:flex-1" : "aspect-[1/.9] p-[5%]"}`}>
           {q.fotoUrl ? (
-            <img src={q.fotoUrl} alt={`Quarto de ${q.nome}`} loading="lazy" className="size-full object-contain transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+            <img src={q.fotoUrl} alt="" loading="lazy" width={1200} height={900} className={`palco-foto h-auto w-full object-contain scale-[1.3] transition-transform duration-300 group-hover:scale-[1.37] motion-reduce:transition-none ${grande ? "max-w-[440px]" : ""}`} />
           ) : (
-            <div className="grid size-full place-items-center text-white/40">
-              <Sofa className="size-10" aria-hidden />
-            </div>
+            <Sofa className="size-10 text-[#6b5a50]/50" aria-hidden />
           )}
-          <div className="absolute top-2 left-2 flex gap-1.5">
-            {posicao !== undefined && posicao < 3 && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-coin px-2 py-0.5 text-[11px] font-bold text-white dark:text-black">
-                <Crown className="size-3" aria-hidden /> #{posicao + 1}
-              </span>
-            )}
-            {q.destaque && <span className="rounded-md bg-gradient-brand px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase">Escolha da equipe</span>}
-          </div>
-          <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[0.72rem] font-bold text-white backdrop-blur">
-            <Heart className="size-3.5 fill-current text-[#ff5c8a]" aria-hidden /> {q.curtidas}
+        </span>
+        <span className="mt-2.5 flex items-center gap-2">
+          <Rosto url={q.retrato} nome={q.nome} tamanho="size-8 sm:size-9" />
+          <span className="min-w-0 flex-1 truncate text-[0.95rem] font-semibold group-hover:underline">
+            <span className="sr-only">Quarto de </span>
+            {q.nome}
           </span>
-        </div>
-        <div className="flex items-center gap-2.5 px-3 py-2.5">
-          <Rosto url={q.retrato} nome={q.nome} tamanho="size-9" className="-mt-7" />
-          <div className="min-w-0">
-            <p className="truncate text-[0.9rem] font-bold">{q.nome}</p>
-            <p className="truncate text-[0.72rem] text-ink-soft">
-              @{q.username} · {q.pecas} peças
-            </p>
-          </div>
-        </div>
+          <span className="inline-flex shrink-0 items-center gap-1 text-sm text-ink-soft tabular-nums">
+            <Heart className="size-4" aria-hidden />
+            {curto.format(q.curtidas)}
+            <span className="sr-only"> curtidas</span>
+          </span>
+        </span>
       </Link>
     </li>
+  );
+}
+
+/** Grade de quartos. `destaque`: o primeiro aparece grande (só quando as linhas fecham certinho). */
+export function GradeQuartos({ quartos, destaque = false }: { quartos: Cartao[]; destaque?: boolean }) {
+  const grande = destaque && (quartos.length === 3 || quartos.length >= 5);
+  const lista = grande && quartos.length > 5 ? quartos.slice(0, 5) : quartos;
+  return (
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-5 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-6">
+      {lista.map((q, i) => (
+        <CartaoQuarto key={q.username} q={q} grande={grande && i === 0} />
+      ))}
+    </ul>
   );
 }

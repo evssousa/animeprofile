@@ -3,7 +3,7 @@
 // fotos" dos quartos-modelo e, na entrega 6, à foto do quarto do usuário depois de salvar.
 // docs/plano-quarto-visual-qg.md, fatia F (= passo 98 da entrega 6). Só entra por lazy.
 import { useEffect, useRef } from "react";
-import { lookPadrao, type ItemVestivel } from "~/lib/mundo/avatar";
+import { lookPadrao, type ItemVestivel, type Look } from "~/lib/mundo/avatar";
 import type { Estilo, PecaLugar } from "~/lib/mundo/lugar";
 import { superficiesDe } from "~/lib/mundo/lugar";
 import type { ControleCena } from "./Cena";
@@ -17,7 +17,7 @@ const SEM_ROUPAS = new Map<number, ItemVestivel>();
 const nada = () => {};
 
 /** Espera `ms` com o palco desenhando (itens .glb e texturas carregam nesse tempo), centraliza e tira a foto. */
-export default function FotoQuarto3D({ quarto, itens, onFoto, onFim, ms = 1500 }: { quarto: QuartoParaFoto; itens: Map<number, ItemQuarto>; onFoto: (png: string) => void | Promise<void>; onFim?: () => void; ms?: number }) {
+export default function FotoQuarto3D({ quarto, itens, boneco, onFoto, onFim, ms = 1500 }: { quarto: QuartoParaFoto; itens: Map<number, ItemQuarto>; /** Boneco do dono dentro do quarto (ausente = quarto sem ninguém, para os modelos). */ boneco?: { look: Look; vestiveis: Map<number, ItemVestivel> }; onFoto: (png: string) => void | Promise<void>; onFim?: () => void; ms?: number }) {
   const controle = useRef<ControleCena>(null);
   useEffect(() => {
     let vivo = true;
@@ -49,8 +49,9 @@ export default function FotoQuarto3D({ quarto, itens, onFoto, onFim, ms = 1500 }
         onColocar={nada}
         onMover={nada}
         onSelecionar={nada}
-        look={LOOK}
-        vestiveis={SEM_ROUPAS}
+        look={boneco?.look ?? LOOK}
+        vestiveis={boneco?.vestiveis ?? SEM_ROUPAS}
+        comBoneco={Boolean(boneco)}
         acenar={0}
         seguir={false}
         controle={controle}

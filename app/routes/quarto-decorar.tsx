@@ -2,6 +2,7 @@
 // "volta em breve" de recurso. Sempre noindex e sem cache (server-app.js). docs/plano-quarto-otaku-social.md.
 import { data, redirect } from "react-router";
 import type { Route } from "./+types/quarto-decorar";
+import { TopoQuarto } from "~/components/mundo/usuario/TopoQuarto";
 import { Fechado } from "~/components/mundo/usuario/Fechado";
 import { QuartoDoUsuario } from "~/components/mundo/usuario/QuartoDoUsuario";
 import { exigirUsuario, obterUsuarioLogado } from "~/server/auth/usuario.server";
@@ -75,8 +76,11 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
 export default function QuartoDecorar({ loaderData: d }: Route.ComponentProps) {
   if (d.fechado) return <Fechado label="Quarto Otaku" admin={d.admin} />;
   return (
-    <div className={PAGINA_SEM_TOPO}>
-      <QuartoDoUsuario dados={d.dados} opcoes={d.opcoes} acao="/quarto/decorar" fotoAcao="/quarto/foto" linkInicio="/quarto" linkQuarto="/quarto/decorar" linkAvatar="/quarto/avatar" bonecoPadrao={d.bonecoPadrao} loja={d.loja} saldo={d.saldo} />
-    </div>
+    <>
+      <TopoQuarto aba="decorar" />
+      <div className={PAGINA_SEM_TOPO}>
+      <QuartoDoUsuario dados={d.dados} opcoes={d.opcoes} acao="/quarto/decorar" fotoAcao="/quarto/foto" linkQuarto="/quarto/decorar" linkAvatar="/quarto/avatar" bonecoPadrao={d.bonecoPadrao} loja={d.loja} saldo={d.saldo} />
+      </div>
+    </>
   );
 }

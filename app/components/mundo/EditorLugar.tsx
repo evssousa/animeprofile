@@ -3,9 +3,11 @@
 // foto do palco. As rotas cuidam do loader e do action ("salvar"). docs/plano-quarto-otaku.md, Tela 4 e entrega 4 (fatia B).
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useBlocker, useFetcher, useSearchParams } from "react-router";
-import { ArrowLeft, Check, Coins, ShoppingBag, Loader2, PackageOpen, Crosshair, Eye, Footprints, Hand, Moon, Pencil, Redo2, RotateCcw, RotateCw, Save, Search, Sofa, Sun, Sunset, Trash2, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, Check, Coins, Loader2, PackageOpen, Palette, Crosshair, Eye, Footprints, Hand, Moon, Pencil, Redo2, RotateCcw, RotateCw, Save, Search, Sofa, Sun, Sunset, Trash2, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Aviso, Botao, Cabecalho, Confirmar, Selo } from "~/components/admin/ui";
-import { BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
+import { BotaoCheia, BotaoPalco, OpcaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
+import { Acao, BarraDaPeca } from "~/components/mundo/usuario/BarraDaPeca";
+import { GavetaQuarto, type AbaGaveta } from "~/components/mundo/usuario/GavetaQuarto";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
 import type { ItemQuarto } from "~/components/mundo/3d/Pecas";
 import type { QuartoParaFoto } from "~/components/mundo/3d/FotoQuarto3D";
@@ -55,7 +57,7 @@ export type PropsEditorLugar = {
   /** Tira a foto do palco depois de salvar (quarto-modelo). */
   fotografar?: boolean;
   /** Modo usuário ("Meu quarto", entrega 5): gaveta só com o que ele tem (`qtd` null = kit inicial, sem limite), pílula de
-   * salvar no palco, sem botões de painel, salvar em `acao` (sem id de lugar), abre em Passear. */
+   * salvar no palco, sem botões de painel, salvar em `acao` (sem id de lugar), abre em Decorar. */
   usuario?: { qtd: Record<number, number | null>; acao: string; avisoBoneco?: string | null; fotoAcao?: string; loja?: MovelDaLoja[]; saldo?: number };
 };
 
@@ -72,7 +74,11 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const [version, setVersion] = useState(d.lugar.version);
   const [sujo, setSujo] = useState(false);
   const [salvoEm, setSalvoEm] = useState<string | null>(null);
-  const [modo, setModo] = useState<"decorar" | "passear">(usuario ? "passear" : "decorar");
+  const [modo, setModo] = useState<"decorar" | "passear">("decorar");
+  const [abaGaveta, setAbaGaveta] = useState<AbaGaveta>(usuario?.loja && sp.get("aba") === "loja" ? "loja" : "meus");
+  /** Móvel da loja sendo visto (barra com o preço e Comprar). */
+  const [vendo, setVendo] = useState<number | null>(null);
+  const [pintando, setPintando] = useState(false);
   const [semAvisoBoneco, setSemAvisoBoneco] = useState(false);
   const [salvouAgora, setSalvouAgora] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
@@ -81,6 +87,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const [seguir, setSeguir] = useState(false);
   const [gaveta, setGaveta] = useState(true);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [avisoBom, setAvisoBom] = useState(false);
   const [esvaziar, setEsvaziar] = useState(false);
   const controle = useRef<ControleCena>(null);
   const salvar = useFetcher<Resp>();
@@ -158,6 +165,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const colocar = (p: PecaLugar) => {
     if (livres(p.item) <= 0) {
       setMao(null);
+      setAvisoBom(false);
       setAviso("Todas as suas cópias desse item já estão no quarto. Guarde uma para pôr de novo.");
       return;
     }
@@ -170,13 +178,14 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     const r = tirarComOsDeCima(estado.pecas, grade, i);
     mudar((e) => ({ ...e, pecas: tirarComOsDeCima(e.pecas, grade, i).pecas }));
     setSel(null);
-    if (r.junto) setAviso(`${r.junto === 1 ? "Saiu também 1 item que estava" : `Saíram também ${r.junto} itens que estavam`} em cima (Ctrl+Z desfaz).`);
+    if (r.junto) setAvisoBom(false), setAviso(`${r.junto === 1 ? "Saiu também 1 item que estava" : `Saíram também ${r.junto} itens que estavam`} em cima (Ctrl+Z desfaz).`);
   };
   const girar = (i: number) => {
     const p = estado.pecas[i];
     const it = itens.get(p.item);
     if (!it || (p.surface !== "chao" && p.surface !== "sobre")) return;
     for (const r of [1, 2, 3]) if (tentar(i, { ...p, rot: (p.rot + r) % 4 })) return;
+    setAvisoBom(false);
     setAviso("Não há espaço para girar esta peça aqui.");
   };
 
@@ -184,6 +193,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     const { ficam, fora } = filtrarQueCabem({ ...lugar, w: t, d: t }, estado.pecas, grade);
     mudar((e) => ({ ...e, w: t, d: t, pecas: ficam }));
     setSel(null);
+    setAvisoBom(false);
     setAviso(fora ? `${fora === 1 ? "1 peça saiu" : `${fora} peças saíram`} do quarto por falta de espaço (Ctrl+Z desfaz).` : null);
   };
 
@@ -193,8 +203,16 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     if (r.ok && r.item !== undefined && r.qtd !== undefined) {
       setQtd((q) => ({ ...q, [r.item!]: r.qtd! }));
       if (r.saldo !== undefined) setSaldo(r.saldo);
+      if (r.loja === "comprar") {
+        // comprou: já fica na mão, é só tocar no quarto
+        setVendo(null);
+        setSel(null);
+        setModo("decorar");
+        setMao({ item: r.item, variant: 0, rot: 0 });
+      }
     }
     setAviso(r.msg);
+    setAvisoBom(r.ok);
   }, [lojaF.state, lojaF.data]);
   const pedirLoja = (tipo: "comprar" | "vender", item: number) => {
     const m = usuario?.loja?.find((l) => l.id === item);
@@ -210,10 +228,13 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     setFoto({ quarto: { w: d.lugar.w, d: d.lugar.d, walls: d.lugar.walls, estilo: d.lugar.estilo, pecas: d.lugar.pecas }, n: 1 });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ?item=ID: abre em Decorar com o item na mão
+  // ?item=ID: abre com o item na mão (painel) ou à vista na loja (usuário)
   useEffect(() => {
-    if (usuario) return;
     const id = Number(sp.get("item"));
+    if (usuario) {
+      if (usuario.loja?.some((l) => l.id === id)) setVendo(id);
+      return;
+    }
     if (itens.has(id)) {
       setModo("decorar");
       setMao({ item: id, variant: 0, rot: 0 });
@@ -344,7 +365,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
       )}
       {erroFoto && <Aviso tom="aviso">Salvo, mas a foto do quarto não foi enviada. Salve de novo para tentar outra vez.</Aviso>}
       {aviso && (
-        <Aviso tom="aviso">
+        <Aviso tom={avisoBom ? "ok" : "aviso"}>
           <span className="flex items-center gap-2">
             {aviso}
             <button type="button" aria-label="Fechar aviso" onClick={() => setAviso(null)} className="ml-auto">
@@ -359,15 +380,156 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const escolhida = sel !== null ? estado.pecas[sel] : null;
   const itemEscolhido = escolhida ? itens.get(escolhida.item) : undefined;
   const luz = estado.estilo.luz;
+  useEffect(() => setPintando(false), [sel]);
+
+  if (usuario) {
+    const naMao = mao ? itens.get(mao.item) : undefined;
+    const visto = vendo !== null ? usuario.loja?.find((l) => l.id === vendo) : undefined;
+    const precoNaMao = naMao && typeof qtd[naMao.id] === "number" ? usuario.loja?.find((l) => l.id === naMao.id)?.preco : undefined;
+    const pegar = (id: number) => {
+      setVendo(null);
+      setSel(null);
+      setMao(mao?.item === id ? null : livres(id) > 0 ? { item: id, variant: 0, rot: 0 } : mao);
+    };
+    const pecaNoQuarto = escolhida && itemEscolhido && modo === "decorar" ? { peca: escolhida, item: itemEscolhido } : null;
+    const comBarra = Boolean((naMao && mao) || visto || pecaNoQuarto);
+    const Luz = luz === "noite" ? Moon : luz === "tarde" ? Sunset : Sun;
+    const proximaLuz: Luz = luz === "dia" ? "tarde" : luz === "tarde" ? "noite" : "dia";
+    return (
+      <>
+        <div className={`flex grid-cols-1 flex-col gap-4 lg:grid lg:items-start lg:gap-6.5 ${modo === "decorar" ? "lg:grid-cols-[minmax(0,1fr)_372px]" : "lg:grid-cols-1"}`}>
+          <Palco
+            claro
+            noite={luz === "noite"}
+            className="!sticky top-[var(--altura-topo)] z-[5] h-[46dvh] min-h-[320px] transition-[top] topo-oculto:max-lg:top-0 lg:top-[calc(var(--altura-topo)+16px)] lg:h-[calc(100dvh-var(--altura-topo)-48px)] lg:max-h-[720px] lg:min-h-[480px]"
+            sobre={
+              <>
+                <Sobreposicao className="top-3 left-3 lg:top-4.5 lg:left-4.5">
+                  <OpcaoPalco ativo={modo === "decorar"} onClick={() => setModo("decorar")}><Sofa className="size-4" aria-hidden />Decorar</OpcaoPalco>
+                  <OpcaoPalco ativo={modo === "passear"} onClick={() => { setModo("passear"); setMao(null); setSel(null); setVendo(null); }}><Footprints className="size-4" aria-hidden />Passear</OpcaoPalco>
+                </Sobreposicao>
+                <Sobreposicao className="top-3 right-3 lg:top-4.5 lg:right-4.5">
+                  {modo === "decorar" ? (
+                    <>
+                      <BotaoPalco rotulo="Desfazer (Ctrl+Z)" onClick={desfazer}><Undo2 className="size-4" /></BotaoPalco>
+                      <BotaoPalco rotulo="Refazer (Ctrl+Shift+Z)" onClick={refazer}><Redo2 className="size-4" /></BotaoPalco>
+                    </>
+                  ) : (
+                    <>
+                      <BotaoPalco rotulo="Acenar" onClick={() => setAcenar((n) => n + 1)}><Hand className="size-4" /></BotaoPalco>
+                      <BotaoPalco rotulo="Seguir o boneco (F)" ativo={seguir} onClick={() => setSeguir((s) => !s)}><Crosshair className="size-4" /></BotaoPalco>
+                    </>
+                  )}
+                </Sobreposicao>
+                <Sobreposicao className={`bottom-3 left-3 lg:bottom-4.5 lg:left-4.5 ${comBarra ? "max-xl:hidden" : ""}`}>
+                  <BotaoPalco rotulo={luz === "dia" ? "Está de dia. Mudar para tarde" : luz === "tarde" ? "Está de tarde. Mudar para noite" : "Está de noite. Mudar para dia"} onClick={() => mudar((e) => ({ ...e, estilo: { ...e.estilo, luz: proximaLuz } }))}><Luz className="size-4" /></BotaoPalco>
+                  <BotaoPalco rotulo="Girar o quarto (E)" onClick={() => controle.current?.girar(45)}><RotateCw className="size-4" /></BotaoPalco>
+                  <BotaoPalco rotulo="Visão de cima (T)" onClick={() => controle.current?.deCima()}><Eye className="size-4" /></BotaoPalco>
+                  <BotaoPalco rotulo="Centralizar (0)" onClick={() => controle.current?.centralizar()}><Crosshair className="size-4" /></BotaoPalco>
+                  <BotaoCheia />
+                </Sobreposicao>
+                {(sujo || salvouAgora || salvar.state !== "idle") && (
+                  <button type="button" onClick={enviar} disabled={!sujo || salvar.state !== "idle"} className={`absolute right-3 ${comBarra ? "bottom-[4.9rem] xl:bottom-4.5" : "bottom-3 lg:bottom-4.5"} z-10 inline-flex h-[42px] items-center gap-1.5 rounded-full px-5 text-[0.95rem] font-semibold text-white shadow-[0_2px_10px_rgb(96_70_40/.2)] lg:right-4.5 ${salvouAgora && !sujo ? "bg-[#1f9d57]" : "bg-[#c2352b] hover:bg-[#a92c23]"}`}>
+                    {salvar.state !== "idle" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : salvouAgora && !sujo ? <Check className="size-4" aria-hidden /> : null}
+                    {salvouAgora && !sujo ? "Salvo" : "Salvar"}
+                  </button>
+                )}
+                {naMao && mao ? (
+                  <BarraDaPeca nome={naMao.name} detalhe="Toque no quarto para colocar" thumb={naMao.thumbUrl}>
+                    {precoNaMao !== undefined && livres(naMao.id) > 0 && <Acao rotulo={`Vender por ${valorDeVenda(precoNaMao)} AP`} icone={Coins} onClick={() => setConfirmar({ tipo: "vender", item: naMao.id })} />}
+                    <Acao rotulo="Girar (R)" icone={RotateCw} onClick={() => setMao({ ...mao, rot: (mao.rot + 1) % 4 })} />
+                    <Acao rotulo="Soltar (Esc)" icone={X} onClick={() => setMao(null)} />
+                  </BarraDaPeca>
+                ) : visto ? (
+                  <BarraDaPeca nome={visto.name} detalhe={(qtd[visto.id] ?? 0) > 0 ? `${visto.preco} AP, você tem ${qtd[visto.id]}` : `${visto.preco} AP`} thumb={visto.thumbUrl}>
+                    <button type="button" disabled={lojaF.state !== "idle" || saldo < visto.preco} onClick={() => pedirLoja("comprar", visto.id)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#c2352b] px-4 text-sm font-semibold disabled:bg-white/15">
+                      {lojaF.state !== "idle" && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                      {saldo < visto.preco ? `Faltam ${visto.preco - saldo} AP` : "Comprar"}
+                    </button>
+                    <Acao rotulo="Fechar" icone={X} onClick={() => setVendo(null)} />
+                  </BarraDaPeca>
+                ) : pecaNoQuarto ? (
+                  <BarraDaPeca nome={pecaNoQuarto.item.name} detalhe="Arraste para mudar de lugar" thumb={pecaNoQuarto.item.thumbUrl}>
+                    <Acao rotulo="Cores" icone={Palette} ativo={pintando} onClick={() => setPintando((x) => !x)} />
+                    {(pecaNoQuarto.peca.surface === "chao" || pecaNoQuarto.peca.surface === "sobre") && <Acao rotulo="Girar (R)" icone={RotateCw} onClick={() => girar(sel!)} />}
+                    <Acao rotulo="Guardar" icone={PackageOpen} onClick={() => tirar(sel!)} />
+                  </BarraDaPeca>
+                ) : modo === "passear" && usuario.avisoBoneco && !semAvisoBoneco ? (
+                  <BarraDaPeca nome="Seu boneco é o padrão" detalhe={<Link to={usuario.avisoBoneco} className="underline">Montar o meu</Link>} thumb={null}>
+                    <Acao rotulo="Fechar" icone={X} onClick={() => setSemAvisoBoneco(true)} />
+                  </BarraDaPeca>
+                ) : null}
+              </>
+            }
+          >
+            <Quarto3D w={estado.w} d={estado.d} walls={walls} estilo={estado.estilo} itens={itens} pecas={estado.pecas} modo={modo} sel={sel} mao={modo === "decorar" ? mao : null} onColocar={colocar} onMover={moverPeca} onSelecionar={setSel} look={d.boneco.look} vestiveis={vestiveis} acenar={acenar} seguir={seguir} controle={controle} />
+          </Palco>
+          {modo === "decorar" && (
+            <div className="flex min-w-0 flex-col gap-3">
+              {avisos}
+              <GavetaQuarto
+                aba={abaGaveta}
+                onAba={(a) => { setAbaGaveta(a); setVendo(null); setMao(null); }}
+                meus={meusMoveis}
+                loja={usuario.loja ?? []}
+                saldo={saldo}
+                livres={livres}
+                ativo={mao?.item ?? vendo}
+                onPegar={pegar}
+                onVer={(id) => { setMao(null); setSel(null); setVendo(vendo === id ? null : id); }}
+                estilo={estado.estilo}
+                tamanho={estado.w}
+                onEstilo={(x) => mudar((e) => ({ ...e, estilo: { ...e.estilo, ...x } }))}
+                onTamanho={mudarTamanho}
+                pintando={pintando && pecaNoQuarto ? {
+                  ...pecaNoQuarto,
+                  onChange: (variant, colors) => mudar((e) => ({ ...e, pecas: e.pecas.map((p, k) => (k === sel ? { ...p, variant, colors } : p)) })),
+                  onPronto: () => setPintando(false),
+                } : null}
+              />
+            </div>
+          )}
+          {modo === "passear" && avisos}
+        </div>
+        {foto && usuario.fotoAcao && (
+          <Suspense fallback={null}>
+            <FotoQuarto3D
+              key={foto.n}
+              quarto={foto.quarto}
+              itens={itens}
+              boneco={{ look: d.boneco.look, vestiveis }}
+              onFoto={async (png) => {
+                try {
+                  const blob = await (await fetch(png)).blob();
+                  const fd = new FormData();
+                  fd.set("arquivo", blob, "quarto.png");
+                  const resp = await fetch(usuario.fotoAcao!, { method: "POST", body: fd, credentials: "same-origin" });
+                  setErroFoto(!resp.ok && resp.status !== 429);
+                } catch {
+                  setErroFoto(true);
+                }
+              }}
+              onFim={() => setFoto(null)}
+            />
+          </Suspense>
+        )}
+        {confirmar && (() => {
+          const m = usuario.loja?.find((l) => l.id === confirmar.item);
+          return m ? <Confirmar aberto tom="primario" titulo={`Vender 1 ${m.name}?`} texto={`Você recebe ${valorDeVenda(m.preco)} AP Coins, metade do preço.`} botao={`Vender por ${valorDeVenda(m.preco)} AP`} onConfirmar={() => { pedirLoja("vender", m.id); setConfirmar(null); }} onCancelar={() => setConfirmar(null)} /> : null;
+        })()}
+        <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças do quarto se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
+      </>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
-      {!usuario && voltar && (
+      {voltar && (
         <Link to={voltar.href} className="inline-flex items-center gap-1 self-start text-[0.85rem] font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> {voltar.rotulo}
         </Link>
       )}
-      {!usuario && <Cabecalho
+      <Cabecalho
         titulo={titulo}
         desc={desc}
         acoes={
@@ -387,14 +549,12 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
             {acoesExtras?.({ sujo })}
           </>
         }
-      />}
-      {!usuario && (
-        <div className="lg:hidden">
-          <Aviso tom="info">O montador foi feito para o computador. No celular dá para olhar e salvar, mas posicionar peças é difícil.</Aviso>
-        </div>
-      )}
-      {!usuario && avisos}
-      {!usuario && !d.moveis.length && (
+      />
+      <div className="lg:hidden">
+        <Aviso tom="info">O montador foi feito para o computador. No celular dá para olhar e salvar, mas posicionar peças é difícil.</Aviso>
+      </div>
+      {avisos}
+      {!d.moveis.length && (
         <Aviso tom="info">
           Ainda não há móveis no catálogo. <Link to="/admin/quarto" className="font-semibold underline">Importe o kit de móveis</Link> para decorar.
         </Aviso>
@@ -404,7 +564,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
         <div className="flex min-w-0 flex-col gap-2">
           <Palco
             noite={luz === "noite"}
-            className={usuario ? "h-[64dvh] min-h-[380px] lg:h-[calc(100dvh-260px)] lg:min-h-[560px]" : "h-[60dvh] min-h-[360px] lg:h-[calc(100dvh-240px)] lg:min-h-[520px]"}
+            className="h-[60dvh] min-h-[360px] lg:h-[calc(100dvh-240px)] lg:min-h-[520px]"
             sobre={
               <>
                 <Sobreposicao className="top-3 left-3 max-w-[calc(100%-9.5rem)] overflow-hidden !px-3 text-[0.78rem] font-semibold whitespace-nowrap">
@@ -440,28 +600,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                 </Sobreposicao>
                 {modo === "decorar" && !gaveta && (
                   <Sobreposicao className="right-14 bottom-3">
-                    <button type="button" onClick={() => setGaveta(true)} className="h-8 rounded-full px-3 text-[0.78rem] font-semibold text-white/85 hover:bg-white/10">{usuario ? "Meus itens" : "Catálogo"}</button>
-                  </Sobreposicao>
-                )}
-                {usuario && (modo === "decorar" || sujo || salvouAgora) && (
-                  <Sobreposicao className="bottom-14 left-1/2 -translate-x-1/2 sm:bottom-3">
-                    <BotaoPalco rotulo="Desfazer (Ctrl+Z)" onClick={desfazer}><Undo2 className="size-4" /></BotaoPalco>
-                    <BotaoPalco rotulo="Refazer (Ctrl+Shift+Z)" onClick={refazer}><Redo2 className="size-4" /></BotaoPalco>
-                    {sujo && <span className="px-1 text-[0.78rem] whitespace-nowrap">Mudanças não salvas</span>}
-                    {salvouAgora && !sujo ? (
-                      <span className="inline-flex h-8 items-center gap-1 px-3 text-[0.8rem] font-bold text-[#8ff0bf]"><Check className="size-4" aria-hidden /> Salvo</span>
-                    ) : (
-                      <button type="button" onClick={enviar} disabled={!sujo || salvar.state !== "idle"} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand px-4 text-[0.8rem] font-bold text-white disabled:opacity-50">
-                        {salvar.state !== "idle" && <Loader2 className="size-3.5 animate-spin" aria-hidden />} Salvar
-                      </button>
-                    )}
-                  </Sobreposicao>
-                )}
-                {usuario?.avisoBoneco && !semAvisoBoneco && (
-                  <Sobreposicao className="top-[6.6rem] left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 !px-3 text-[0.78rem] sm:top-14">
-                    <span>Seu boneco está com o visual padrão.</span>
-                    <Link to={usuario.avisoBoneco} className="py-1 font-semibold whitespace-nowrap underline">Montar meu avatar</Link>
-                    <button type="button" aria-label="Fechar" onClick={() => setSemAvisoBoneco(true)} className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-white/10"><X className="size-3.5" /></button>
+                    <button type="button" onClick={() => setGaveta(true)} className="h-8 rounded-full px-3 text-[0.78rem] font-semibold text-white/85 hover:bg-white/10">Catálogo</button>
                   </Sobreposicao>
                 )}
                 {mao && (
@@ -511,19 +650,12 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                 </div>
               )}
               {(escolhida.surface === "chao" || escolhida.surface === "sobre") && <Botao icone={RotateCw} className="!h-9" onClick={() => girar(sel!)}>Girar</Botao>}
-              {usuario ? (
-                <Botao icone={PackageOpen} className="!h-9" onClick={() => tirar(sel!)}>Guardar</Botao>
-              ) : (
-                <>
-                  <Botao icone={Trash2} className="!h-9" onClick={() => tirar(sel!)}>Tirar do quarto</Botao>
-                  <Botao icone={Pencil} className="!h-9" href={`/admin/quarto/${itemEscolhido.id}`}>Abrir no montador</Botao>
-                </>
-              )}
+              <Botao icone={Trash2} className="!h-9" onClick={() => tirar(sel!)}>Tirar do quarto</Botao>
+              <Botao icone={Pencil} className="!h-9" href={`/admin/quarto/${itemEscolhido.id}`}>Abrir no montador</Botao>
             </div>
           )}
 
-          <section aria-label="Quarto" className={`flex flex-wrap items-start gap-x-8 gap-y-3 border border-line bg-surface ${usuario ? "rounded-2xl p-4" : "rounded-[14px] p-3.5"}`}>
-            {usuario && <h2 className="w-full text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">Estilo do quarto</h2>}
+          <section aria-label="Quarto" className={`flex flex-wrap items-start gap-x-8 gap-y-3 border border-line bg-surface rounded-[14px] p-3.5`}>
             {estado.meta && (
               <CamposModelo meta={estado.meta} onChange={(m) => mudar((e) => ({ ...e, meta: { ...e.meta!, ...m } }))} />
             )}
@@ -540,72 +672,15 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                 </button>
               ))}
             </Grupo>
-            {!usuario && <span className="ml-auto self-center text-[0.8rem] text-ink-soft">{sujo ? <Selo tom="aviso">Alterações não salvas</Selo> : salvoEm ? `Salvo às ${salvoEm}` : "Ctrl+S salva"}</span>}
+            <span className="ml-auto self-center text-[0.8rem] text-ink-soft">{sujo ? <Selo tom="aviso">Alterações não salvas</Selo> : salvoEm ? `Salvo às ${salvoEm}` : "Ctrl+S salva"}</span>
           </section>
         </div>
 
         {modo === "decorar" && gaveta && (
-          <Gaveta
-            moveis={usuario ? meusMoveis : d.moveis}
-            mao={mao}
-            loja={usuario?.loja}
-            saldo={saldo}
-            qtd={qtd}
-            ocupado={lojaF.state !== "idle"}
-            onLoja={(tipo, item) => setConfirmar({ tipo, item })}
-            titulo={usuario ? "Meus itens" : "Catálogo"}
-            livres={usuario ? livres : undefined}
-            onEscolher={(id) => setMao(mao?.item === id ? null : livres(id) > 0 ? { item: id, variant: 0, rot: 0 } : mao)}
-            onFechar={() => setGaveta(false)}
-          />
+          <Gaveta moveis={d.moveis} mao={mao} onEscolher={(id) => setMao(mao?.item === id ? null : { item: id, variant: 0, rot: 0 })} onFechar={() => setGaveta(false)} />
         )}
       </div>
 
-      {usuario && avisos}
-      {usuario?.fotoAcao && foto && (
-        <Suspense fallback={null}>
-          <FotoQuarto3D
-            key={foto.n}
-            quarto={foto.quarto}
-            itens={itens}
-            onFoto={async (png) => {
-              try {
-                const blob = await (await fetch(png)).blob();
-                const fd = new FormData();
-                fd.set("arquivo", blob, "quarto.png");
-                const r = await fetch(usuario.fotoAcao!, { method: "POST", body: fd, credentials: "same-origin" });
-                if (!r.ok && r.status !== 429) {
-                  console.warn("[quarto] foto não enviada", r.status);
-                  setErroFoto(true);
-                } else setErroFoto(false);
-              } catch {
-                console.warn("[quarto] foto não enviada");
-                setErroFoto(true);
-              }
-            }}
-            onFim={() => setFoto(null)}
-          />
-        </Suspense>
-      )}
-      {confirmar && (() => {
-        const m = usuario?.loja?.find((l) => l.id === confirmar.item);
-        if (!m) return null;
-        const compra = confirmar.tipo === "comprar";
-        return (
-          <Confirmar
-            aberto
-            tom="primario"
-            titulo={compra ? `Comprar ${m.name}?` : `Vender 1 ${m.name}?`}
-            texto={compra ? `Custa ${m.preco} AP Coins. Seu saldo: ${saldo} AP. A cópia vai para Meus itens.` : `Você recebe ${valorDeVenda(m.preco)} AP Coins (metade do preço). Só sai uma cópia que está fora do quarto.`}
-            botao={compra ? `Comprar por ${m.preco} AP` : `Vender por ${valorDeVenda(m.preco)} AP`}
-            onConfirmar={() => {
-              pedirLoja(confirmar.tipo, confirmar.item);
-              setConfirmar(null);
-            }}
-            onCancelar={() => setConfirmar(null)}
-          />
-        );
-      })()}
       <Confirmar aberto={esvaziar} titulo="Esvaziar o quarto?" texto="Todas as peças saem (Ctrl+Z desfaz enquanto não salvar)." botao="Esvaziar" onConfirmar={() => { setEsvaziar(false); mudar((e) => ({ ...e, pecas: [] })); setSel(null); }} onCancelar={() => setEsvaziar(false)} />
       <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças do quarto se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
     </div>
@@ -628,126 +703,45 @@ function Cor({ cor, ativa, onClick }: { cor: string; ativa: boolean; onClick: ()
 const FUNDO_ITEM = { backgroundImage: "radial-gradient(circle at 50% 60%, #ffffff 0%, transparent 70%)" };
 
 /** Gaveta do catálogo: busca e categorias; clicar põe o item na mão. Lateral no computador, grade embaixo em telas menores. */
-type PropsGaveta = {
-  moveis: Movel[];
-  mao: Mao | null;
-  titulo: string;
-  livres?: (id: number) => number;
-  onEscolher: (id: number) => void;
-  onFechar: () => void;
-  /** Loja do quarto (modo usuário): aba "Loja", comprar e vender (com confirmação no editor). */
-  loja?: MovelDaLoja[];
-  saldo?: number;
-  qtd?: Record<number, number | null>;
-  ocupado?: boolean;
-  onLoja?: (tipo: "comprar" | "vender", item: number) => void;
-};
+type PropsGaveta = { moveis: Movel[]; mao: Mao | null; onEscolher: (id: number) => void; onFechar: () => void };
 
-function Gaveta({ moveis, mao, titulo, livres, onEscolher, onFechar, loja, saldo = 0, qtd = {}, ocupado = false, onLoja }: PropsGaveta) {
-  const [aba, setAba] = useState<"meus" | "loja">("meus");
+function Gaveta({ moveis, mao, onEscolher, onFechar }: PropsGaveta) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
-  const [escolhaLoja, setEscolhaLoja] = useState<number | null>(null);
-  const naLoja = aba === "loja" && Boolean(loja);
-  const fonte: Movel[] = naLoja ? (loja ?? []) : moveis;
-  const usadas = useMemo(() => new Set(fonte.map((m) => m.category)), [fonte]);
-  const lista = fonte.filter((m) => (!cat || (cat === "pequenos" ? m.small : m.category === cat)) && (!q.trim() || m.name.toLowerCase().includes(q.trim().toLowerCase())));
-  const precoDe = new Map((loja ?? []).map((l) => [l.id, l.preco]));
-  const daSemana = new Set((loja ?? []).filter((l) => l.semana).map((l) => l.id));
-  const naMao = mao ? moveis.find((m) => m.id === mao.item) : undefined;
-  const vendivel = naMao && precoDe.has(naMao.id) && typeof qtd[naMao.id] === "number";
-  const escolhido = naLoja && escolhaLoja !== null ? loja?.find((l) => l.id === escolhaLoja) : undefined;
+  const usadas = useMemo(() => new Set(moveis.map((m) => m.category)), [moveis]);
+  const lista = moveis.filter((m) => (!cat || (cat === "pequenos" ? m.small : m.category === cat)) && (!q.trim() || m.name.toLowerCase().includes(q.trim().toLowerCase())));
   return (
-    <section aria-label={titulo} className={`flex min-w-0 flex-col gap-2.5 border border-line bg-surface p-3 lg:max-h-[calc(100dvh-240px)] lg:min-h-[560px] ${livres ? "rounded-2xl" : "rounded-[14px]"}`}>
+    <section aria-label="Catálogo" className="flex min-w-0 flex-col gap-2.5 rounded-[14px] border border-line bg-surface p-3 lg:max-h-[calc(100dvh-240px)] lg:min-h-[560px]">
       <header className="flex items-center justify-between gap-2">
-        {loja ? (
-          <div role="tablist" aria-label="Itens do quarto" className="flex rounded-full bg-sunken p-0.5">
-            {([["meus", titulo, Sofa], ["loja", "Loja", ShoppingBag]] as const).map(([id, rot, Ic]) => (
-              <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => { setAba(id); setCat(""); }} className={`flex h-8 items-center gap-1 rounded-full px-2.5 text-[0.76rem] font-bold whitespace-nowrap ${aba === id ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}>
-                <Ic className="size-3.5" aria-hidden /> {rot}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">
-            {titulo} <span className="tabular-nums opacity-70">{moveis.length}</span>
-          </h2>
-        )}
-        <div className="flex items-center gap-1">
-          {loja && <span title="Seu saldo de AP Coins" className="flex h-7 items-center gap-1 rounded-full bg-coin-soft px-2.5 text-[0.75rem] font-bold text-coin tabular-nums"><Coins className="size-3.5" aria-hidden />{saldo}</span>}
-          <button type="button" onClick={onFechar} aria-label={`Fechar ${titulo.toLowerCase()}`} className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken"><X className="size-4" /></button>
-        </div>
+        <h2 className="text-[0.8rem] font-bold tracking-[0.08em] text-ink-soft uppercase">
+          Catálogo <span className="tabular-nums opacity-70">{moveis.length}</span>
+        </h2>
+        <button type="button" onClick={onFechar} aria-label="Fechar catálogo" className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-sunken"><X className="size-4" /></button>
       </header>
       <label className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar móvel" aria-label="Buscar móvel" className="h-9 w-full rounded-full border border-line bg-surface pr-3 pl-8 text-[0.85rem] outline-none focus:border-ink-soft" />
       </label>
-      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+      <div className="-mx-1 flex shrink-0 gap-1.5 overflow-x-auto px-1 pb-1">
         <Chip ativo={!cat} onClick={() => setCat("")}>Tudo</Chip>
-        {fonte.some((m) => m.small) && <Chip ativo={cat === "pequenos"} onClick={() => setCat("pequenos")}>Pequenos</Chip>}
+        {moveis.some((m) => m.small) && <Chip ativo={cat === "pequenos"} onClick={() => setCat("pequenos")}>Pequenos</Chip>}
         {CATEGORIAS_MOVEL.filter((c) => usadas.has(c.id)).map((c) => (
           <Chip key={c.id} ativo={cat === c.id} onClick={() => setCat(c.id)}>{c.rotulo}</Chip>
         ))}
       </div>
       <ul className="grid max-h-[460px] grid-cols-2 content-start gap-2.5 overflow-y-auto pr-0.5 sm:grid-cols-4 lg:max-h-none lg:min-h-0 lg:flex-1 lg:grid-cols-2 min-[1440px]:grid-cols-3">
         {lista.map((m) => {
-          if (naLoja) {
-            const preco = precoDe.get(m.id) ?? 0;
-            const tenho = qtd[m.id] ?? 0;
-            const ativo = escolhaLoja === m.id;
-            return (
-              <li key={m.id} className="min-w-0">
-                <button type="button" title={`${m.name} · ${preco} AP Coins`} aria-pressed={ativo} onClick={() => setEscolhaLoja(ativo ? null : m.id)} className={`flex w-full flex-col overflow-hidden rounded-xl border-2 bg-surface text-left ${ativo ? "border-coin" : "border-line hover:border-coin/50"}`}>
-                  <span className="relative grid aspect-square w-full place-items-center bg-sunken" style={FUNDO_ITEM}>
-                    {m.thumbUrl ? <img src={m.thumbUrl} alt="" loading="lazy" className="size-full object-contain p-1.5" /> : <span className="px-1 text-center text-[0.7rem] font-semibold">{m.name}</span>}
-                    {daSemana.has(m.id) && <span className="absolute top-1 left-1 rounded-full bg-warn-soft px-1.5 text-[0.7rem] font-bold text-warn">Semana</span>}
-                    {tenho ? <span className="absolute top-1 right-1 rounded-full bg-ok px-1.5 text-[0.7rem] font-bold text-white tabular-nums">tem ×{tenho}</span> : null}
-                  </span>
-                  <span className="flex flex-col gap-0.5 border-t border-line px-2 py-1.5">
-                    <span className="truncate text-[0.75rem] font-semibold text-ink-soft">{m.name}</span>
-                    <span className="flex items-center gap-1 text-[0.95rem] leading-tight font-extrabold text-ink tabular-nums">
-                      <Coins className="size-4 shrink-0 text-coin" aria-hidden />
-                      {preco} <span className="text-[0.7rem] font-bold text-ink-soft">AP</span>
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          }
           const ativo = mao?.item === m.id;
-          const n = livres ? livres(m.id) : Infinity;
-          const esgotado = n <= 0 && !ativo;
           return (
             <li key={m.id} className="min-w-0">
-              <button type="button" title={esgotado ? "Todas as suas cópias já estão no quarto. Guarde uma para mover." : `${m.name} · ${rotuloCategoria(m.category)}`} aria-pressed={ativo} aria-disabled={esgotado || undefined} onClick={() => !esgotado && onEscolher(m.id)} className={`relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl border-2 bg-sunken ${ativo ? "border-brand" : "border-line hover:border-brand/40"} ${esgotado ? "cursor-not-allowed opacity-45" : ""}`} style={FUNDO_ITEM}>
+              <button type="button" title={`${m.name}, ${rotuloCategoria(m.category)}`} aria-pressed={ativo} onClick={() => onEscolher(m.id)} className={`relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl border-2 bg-sunken ${ativo ? "border-brand" : "border-line hover:border-brand/40"}`} style={FUNDO_ITEM}>
                 {m.thumbUrl ? <img src={m.thumbUrl} alt={m.name} loading="lazy" className="size-full object-contain p-1" /> : <span className="px-1 text-center text-[0.7rem] font-semibold">{m.name}</span>}
-                {Number.isFinite(n) && <span className="absolute top-1 right-1 rounded-full bg-ink/75 px-1.5 text-[0.7rem] font-bold text-surface tabular-nums">{n > 0 ? `×${n}` : "no quarto"}</span>}
               </button>
             </li>
           );
         })}
-        {!lista.length && <li className="col-span-full text-[0.8rem] text-ink-soft">{fonte.length ? "Nada com esse filtro." : naLoja ? "Nenhum móvel à venda agora." : "Seus itens aparecem aqui."}</li>}
+        {!lista.length && <li className="col-span-full text-[0.8rem] text-ink-soft">{moveis.length ? "Nada com esse filtro." : "Os itens aparecem aqui."}</li>}
       </ul>
-      {naLoja && escolhido && (
-        <div className="mt-auto flex flex-col gap-2 rounded-xl border border-coin/40 bg-coin-soft/40 p-2.5">
-          <p className="text-[0.85rem] font-bold">{escolhido.name}</p>
-          <p className="text-[0.75rem] text-ink-soft">{rotuloCategoria(escolhido.category)} · você tem {qtd[escolhido.id] ?? 0}</p>
-          <button type="button" disabled={ocupado || saldo < escolhido.preco} onClick={() => onLoja?.("comprar", escolhido.id)} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-gradient-brand px-4 text-[0.82rem] font-bold text-white shadow-glow disabled:opacity-50">
-            {ocupado ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Coins className="size-4" aria-hidden />}
-            {saldo < escolhido.preco ? `Faltam ${escolhido.preco - saldo} AP` : `Comprar por ${escolhido.preco} AP`}
-          </button>
-        </div>
-      )}
-      {naLoja && !escolhido && <p className="mt-auto text-[0.75rem] text-ink-soft">Toque num móvel para ver e comprar. Missões e check-in rendem AP Coins. O kit inicial é grátis e fica em {titulo}.</p>}
-      {!naLoja && vendivel && naMao && (
-        <div className="mt-auto flex items-center justify-between gap-2 rounded-xl border border-line bg-sunken p-2.5">
-          <span className="min-w-0 truncate text-[0.78rem]"><b>{naMao.name}</b> · {livres ? Math.max(0, livres(naMao.id)) : 0} fora do quarto</span>
-          <button type="button" disabled={ocupado || !livres || livres(naMao.id) < 1} onClick={() => onLoja?.("vender", naMao.id)} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-[0.75rem] font-bold hover:bg-surface disabled:opacity-50">
-            <Coins className="size-3.5 text-coin" aria-hidden /> Vender por {valorDeVenda(precoDe.get(naMao.id) ?? 0)}
-          </button>
-        </div>
-      )}
-      {!naLoja && !vendivel && livres && <p className="mt-auto text-[0.75rem] text-ink-soft">{loja ? "Mais móveis na aba Loja, com AP Coins." : "Itens novos chegam com a loja, em breve."}</p>}
     </section>
   );
 }

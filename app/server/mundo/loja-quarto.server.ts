@@ -3,7 +3,7 @@
 // O kit inicial é grátis e sem limite: não se compra nem se vende. Vender só o que sobra fora do quarto SALVO.
 import type { Movel } from "~/components/mundo/EditorLugar";
 import { inicioSemana } from "~/lib/economia/regras";
-import { fimDaSemana, semanaSeguinte, sortearVitrine } from "~/lib/mundo/vitrine-semana";
+import { semanaSeguinte, sortearVitrine } from "~/lib/mundo/vitrine-semana";
 import { lerConfig } from "~/server/economia/config.server";
 import { exec, query } from "~/server/db.server";
 import { ErroEconomia, operacao, SaldoInsuficiente } from "~/server/economia/carteira.server";
@@ -34,16 +34,18 @@ export async function vitrineDaLoja(): Promise<MovelDaLoja[]> {
   return [...semana.map((i) => ({ ...paraMovel(i), preco: i.price, semana: true })), ...fixos.map((i) => ({ ...paraMovel(i), preco: i.price }))];
 }
 
-export type VitrineDoHub = { fim: string; itens: { id: number; name: string; thumbUrl: string | null; preco: number; meu: boolean }[] };
+export type MovelDoTrilho = { id: number; name: string; thumbUrl: string | null; preco: number; aviso: string | null };
 
-/** O cartão do hub (null = nenhum móvel marcado como "só na vitrine"). */
-export async function vitrineDoHub(userId: string): Promise<VitrineDoHub | null> {
-  const semana = inicioSemana(new Date());
-  const itens = await itensDe(await idsDaVitrine(semana));
-  if (!itens.length) return null;
-  const meus = await query<{ item_id: number }>("SELECT item_id FROM world_inventory WHERE user_id = ? AND item_id IN (?) AND qty > 0", [userId, itens.map((i) => i.id)]);
-  const tenho = new Set(meus.map((m) => Number(m.item_id)));
-  return { fim: fimDaSemana(semana).toISOString(), itens: itens.map((i) => ({ id: i.id, name: i.name, thumbUrl: i.thumbUrl, preco: i.price, meu: tenho.has(i.id) })) };
+/** Móveis mostrados no início do quarto: os que só ficam até domingo, depois os mais novos da loja. Leve: sem os modelos 3D. */
+export async function moveisDoTrilho(n = 8): Promise<MovelDoTrilho[]> {
+  const semana = await idsDaVitrine();
+  const linhas = await query<{ id: number; name: string; thumb_url: string | null; price: number }>(
+    `SELECT id, name, thumb_url, price FROM world_items WHERE kind = 'movel' AND status = 'active' AND starter = 0 AND currency = 'coins' AND price > 0
+       AND (weekly_only = 0${semana.length ? " OR id IN (?)" : ""}) ORDER BY ${semana.length ? "(id IN (?)) DESC, " : ""}id DESC LIMIT ${Math.max(1, Math.min(n, 24))}`,
+    semana.length ? [semana, semana] : [],
+  );
+  const daSemana = new Set(semana);
+  return linhas.map((l) => ({ id: Number(l.id), name: l.name, thumbUrl: l.thumb_url, preco: Number(l.price), aviso: daSemana.has(Number(l.id)) ? "só até domingo" : null }));
 }
 
 /** Para o painel: os nomes desta semana e da próxima. */

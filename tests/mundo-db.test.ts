@@ -287,7 +287,8 @@ describe("visitas, curtidas e vitrine (entrega 6)", () => {
     for (const p of pecas(cama, 1)) await exec("INSERT INTO place_pieces (place_id, item_id, surface, x, y, rot, variant) VALUES (?, ?, 'chao', ?, ?, 0, 0)", [q!.id, p.item, p.x, p.y]);
     for (let i = 0; i < 4; i++) await exec("INSERT INTO place_pieces (place_id, item_id, surface, x, y, rot, variant) VALUES (?, ?, 'chao', ?, 8, 0, 0)", [q!.id, cama, i * 2]);
     expect((await listarVitrine({ aba: "novos", pagina: 1 })).itens.map((c) => c.username)).toEqual(["sakura"]);
-    expect((await listarVitrine({ aba: "em-alta", pagina: 1 })).itens).toHaveLength(0);
+    expect((await listarVitrine({ aba: "em-alta", pagina: 1 })).itens.map((c) => c.username)).toEqual(["sakura"]); // sem curtida nenhuma: os mais novos
+    expect((await listarVitrine({ aba: "mais-curtidos", pagina: 1 })).itens).toHaveLength(0);
     await curtir("sakura", B);
     expect((await listarVitrine({ aba: "em-alta", pagina: 1 })).itens[0]).toMatchObject({ username: "sakura", curtidas: 1, semana: 1 });
     expect(await destacar(q!.id, true)).toBe(true);

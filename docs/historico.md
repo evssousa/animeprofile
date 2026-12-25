@@ -2,6 +2,9 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **Quarto Otaku refeito, fatia 1** (pedido do dono, protótipo aprovado): Início com o quarto em destaque, baú dos amigos e a última interação em 3D; Decorar com gaveta de móveis,
+  barra da peça e cores no próprio painel; Avatar por partes; Visitar e a visita no mesmo padrão. A foto do quarto agora sai com o boneco e se refaz ao abrir Decorar.
+  "Em alta" sem curtidas mostra os mais novos. O que vem a seguir está no [plano](plano-quarto-otaku-2.md).
 - 2026-12-25: **Otaku TV refeita** (pedido do dono, protótipo aprovado): sala sempre escura com o player, "A seguir" ao lado e duas ações; a grade não repete o que está em cima; trailers com
   gêneros e streaming; músicas em lista. Um vídeo por matéria (também na Home) e fileiras só com 3 matérias ou mais. A tarefa `videos-materias` agora confere no YouTube e tira das
   listas os vídeos apagados ou privados (tabela `videos_fora`, migration 074; eram 8 de 275).

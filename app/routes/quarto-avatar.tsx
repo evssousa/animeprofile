@@ -8,6 +8,7 @@ import { exigirUsuario, obterUsuarioLogado } from "~/server/auth/usuario.server"
 import { getViewer, hasRole } from "~/server/auth/viewer.server";
 import { obterBonecoDoUsuario, salvarBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { itensParaUsuario, obterItem, type ItemMundo } from "~/server/mundo/catalogo.server";
+import { TopoQuarto } from "~/components/mundo/usuario/TopoQuarto";
 import { Fechado } from "~/components/mundo/usuario/Fechado";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 import { PAGINA_SEM_TOPO } from "~/lib/layout";
@@ -45,8 +46,11 @@ export async function action({ request }: Route.ActionArgs) {
 export default function QuartoAvatar({ loaderData: d }: Route.ComponentProps) {
   if (d.fechado) return <Fechado label="Meu avatar" admin={d.admin} />;
   return (
-    <div className={PAGINA_SEM_TOPO}>
-      <AvatarDoUsuario roupas={d.roupas} boneco={d.boneco} acao="/quarto/avatar" rostoAcao="/quarto/avatar/rosto" linkQuarto="/quarto/decorar" linkAvatar="/quarto/avatar" linkInicio="/quarto" />
-    </div>
+    <>
+      <TopoQuarto aba="avatar" />
+      <div className={PAGINA_SEM_TOPO}>
+      <AvatarDoUsuario roupas={d.roupas} boneco={d.boneco} acao="/quarto/avatar" rostoAcao="/quarto/avatar/rosto" linkQuarto="/quarto/decorar" linkAvatar="/quarto/avatar" />
+      </div>
+    </>
   );
 }

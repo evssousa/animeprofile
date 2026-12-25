@@ -836,6 +836,12 @@ body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
   .pacotinho--rasgado .pacotinho-tira { transform: none; }
 }
 
+/* Quarto Otaku: o palco creme (fundo do 3D e das fotos). Igual nos dois temas, por isso as cores do texto dentro dele são fixas. */
+@layer components {
+  .palco-creme { color: #2a1f1c; background: radial-gradient(120% 90% at 50% 30%, #fffdf8, #f6efe1 58%, #e8dcc6); }
+  .palco-foto { filter: drop-shadow(0 16px 14px rgb(96 70 40 / 0.2)); }
+}
+
 /* Recompensas (check-in e missões): a cena do baú, o botão dourado, a cartela e a trilha. Cores fixas: a cena é igual nos dois temas. */
 @layer components {
   .cena { position: relative; overflow: hidden; border-radius: 28px; isolation: isolate; color: #fff; background: radial-gradient(90% 60% at 50% 56%, #a5332a 0, #5e1a1c 42%, #2a0d14 78%, #1a0910); }

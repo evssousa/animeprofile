@@ -12,6 +12,8 @@ import { bonecoPublico, contarNovas, enviarInteracao, lacoCom } from "~/server/m
 import { curtir, descurtir } from "~/server/mundo/social.server";
 import { abrirBau } from "~/server/mundo/rodada.server";
 import { escolhaDeNakamas, fixarNakamas } from "~/server/mundo/nakamas.server";
+import { abertoParaConta } from "~/server/missoes/catalogo.server";
+import { sugestoesPara } from "~/server/social/sugestoes.server";
 import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const HEADERS = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
@@ -33,6 +35,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   // ?laco=<@>: o meu laço com essa pessoa (janela de interação)
   const comQuem = busca.get("laco");
   if (comQuem) return Response.json({ ok: true, laco: USERNAME.test(comQuem) ? await lacoCom(u.userId, comQuem) : null }, { headers: HEADERS });
+  // ?conhecer=1: pessoas para conhecer (a página /quartos é igual para todos e não lê a sessão)
+  if (busca.get("conhecer")) {
+    const pessoas = (await abertoParaConta(u.userId, "amigos")) ? await sugestoesPara(u.userId) : [];
+    return Response.json({ ok: true, pessoas: pessoas.map(({ nome, username, retrato, motivo }) => ({ nome, username, retrato, motivo, relacao: motivo === "Te segue" ? "te_segue" : "nenhuma" })) }, { headers: HEADERS });
+  }
   const de = busca.get("de");
   const boneco = await obterBonecoDoUsuario(u.userId);
   const [vestiveis, novas, curtiu] = await Promise.all([

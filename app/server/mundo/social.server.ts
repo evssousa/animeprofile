@@ -218,8 +218,8 @@ const paraCartao = (l: LinhaCartao): CartaoQuarto => ({
 });
 
 const ORDEM_ABA: Record<AbaVitrine, { onde: string; ordem: string }> = {
-  // Semana sem curtidas não deixa a aba vazia: depois dos curtidos na semana vêm os mais curtidos de sempre.
-  "em-alta": { onde: "AND COALESCE(c.total, 0) >= 1", ordem: "semana DESC, total DESC, pl.thumb_at DESC, pl.id DESC" },
+  // Nunca vazia: depois dos curtidos na semana vêm os mais curtidos de sempre e, sem nenhuma curtida, os mais novos.
+  "em-alta": { onde: "", ordem: "semana DESC, total DESC, pl.thumb_at DESC, pl.id DESC" },
   "mais-curtidos": { onde: "AND COALESCE(c.total, 0) >= 1", ordem: "total DESC, pl.thumb_at DESC, pl.id DESC" },
   novos: { onde: "", ordem: "pl.thumb_at DESC, pl.id DESC" },
 };

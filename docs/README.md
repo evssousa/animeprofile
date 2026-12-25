@@ -28,7 +28,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 Melhorar o layout das páginas, uma por vez, na linguagem do check-in, das missões e do ranking (pedido do dono em 2026-12-25; protótipo antes quando o visual for novo):
 
-1. Quarto Otaku
+1. Quarto Otaku: visual no ar; faltam móveis, roupas, estilos e itens de época ([plano](plano-quarto-otaku-2.md))
 2. Perfil
 3. Demais: Loja, Notificações, Salvos, Busca, Editar perfil e institucionais
 
@@ -69,7 +69,7 @@ Recurso novo pede missão nova ([plano-missoes.md](plano-missoes.md)): uma linha
   [e-mail de reabertura](email-reabertura.md) · [layout do e-mail](plano-email-reabertura-design.md)
 - Economia: [etapa 2](plano-economia-etapa2.md) · [check-in v2](plano-checkin-v2.md) · [AP Coins e loja](plano-loja-coins.md) ·
   [personalização](plano-loja-personalizacao.md) · [missões](plano-missoes.md) · [ranking](plano-ranking.md) · [Rubis em AP](plano-rubis-em-ap.md)
-- Quarto Otaku: [base](plano-quarto-otaku.md) · [visual do QG](plano-quarto-visual-qg.md) · [voxel chibi](plano-quarto-voxel-chibi.md) ·
+- Quarto Otaku: [ampliação de 25/12](plano-quarto-otaku-2.md) · [base](plano-quarto-otaku.md) · [visual do QG](plano-quarto-visual-qg.md) · [voxel chibi](plano-quarto-voxel-chibi.md) ·
   [social](plano-quarto-otaku-social.md) · [laços e loja](plano-quarto-lacos-loja.md) · [amizades](plano-quarto-amizades-retorno.md)
 - Conteúdo: [quiz, blog e figurinhas](plano-quiz-blog-figurinhas.md) · [blog dos usuários](plano-blog-usuarios.md) ·
   [comentários](plano-comentarios-materias.md) · [robô de notícias](plano-robo-noticias.md) · [Otaku TV](plano-otaku-tv.md) ·

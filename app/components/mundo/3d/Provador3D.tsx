@@ -55,11 +55,27 @@ export function enquadreRoupa(modelo: Modelo, slot: string | null): { alvo: [num
   return { alvo, extensao: Math.max(0.62, (max[1] - min[1]) * 1.1, (max[0] - min[0]) * 1.1) };
 }
 
-/** Gira o conteúdo devagar enquanto `ligado`. */
+/** Enquadre de miniatura: bem perto do que a roupa ocupa no boneco (com folga), para um tênis ou uma varinha não virar um pontinho. */
+export function enquadreDePerto(modelo: Modelo): { alvo: [number, number, number]; extensao: number } {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (const p of modelo.partes) {
+    const o = pivoAbsoluto(p.osso ?? "raiz"), c = caixaDoModelo({ partes: [p] });
+    for (let i = 0; i < 3; i++) {
+      min[i] = Math.min(min[i], c.min[i] + o[i]);
+      max[i] = Math.max(max[i], c.max[i] + o[i]);
+    }
+  }
+  const alvo = [0, 1, 2].map((i) => (min[i] + max[i]) / 2) as [number, number, number];
+  return { alvo, extensao: Math.max(0.42, (max[1] - min[1]) * 1.08, Math.hypot(max[0] - min[0], (max[2] - min[2]) * 0.5) * 1.02) };
+}
+
+/** Balança devagar de um lado para o outro, sempre de frente (dando a volta inteira, a pessoa escolhia os olhos vendo as costas). */
 function Girador({ ligado, children }: { ligado: boolean; children: ReactNode }) {
   const g = useRef<Group>(null);
+  const t = useRef(0);
   useFrame((_, dt) => {
-    if (ligado && g.current) g.current.rotation.y += Math.min(dt, 0.1) * 0.35;
+    t.current += Math.min(dt, 0.1);
+    if (ligado && g.current) g.current.rotation.y = -0.35 + Math.sin(t.current * 0.6) * 0.5;
   });
   return <group ref={g}>{children}</group>;
 }
