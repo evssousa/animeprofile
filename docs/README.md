@@ -26,7 +26,17 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 ## Próximos passos
 
-Nada em aberto. Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blog.
+Melhorar o layout das páginas, uma por vez, na linguagem do check-in, das missões e do ranking (pedido do dono em 2026-12-25; protótipo antes quando o visual for novo):
+
+1. Home
+2. News (notícias, artigos e a página da matéria)
+3. Animes (lista, calendário e ficha)
+4. Otaku TV
+5. Quarto Otaku
+6. Perfil
+7. Demais: Loja, Notificações, Salvos, Busca, Editar perfil e institucionais
+
+Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blog.
 
 ## Pendências suas
 

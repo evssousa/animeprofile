@@ -843,6 +843,11 @@ body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
   .cartela-dia { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1.08; border-radius: 14px; }
   .cartela-dia--hoje { z-index: 1; color: #3a1d00; background: linear-gradient(#ffd976, #ffac2b); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px #ffb330, 0 6px 20px rgb(255 170 40 / 0.4); }
   .cartela-carimba { animation: cartelaCarimba 0.45s 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  .cena--podio { --raio-y: 72%; }
+  .podio-degrau { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 14px 4px 0; border-radius: 14px 14px 0 0; box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.5), inset 0 -40px 40px -20px rgb(0 0 0 / 0.25); }
+  .podio-degrau--1 { height: 134px; color: #3a1d00; background: linear-gradient(#ffd976, #f2a01f); }
+  .podio-degrau--2 { height: 110px; color: #1c2530; background: linear-gradient(#f1f5fa, #a9b6c5); }
+  .podio-degrau--3 { height: 92px; color: #2a1103; background: linear-gradient(#f0b183, #c47539); }
   .trilha { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
   .trilha::before { content: ""; position: absolute; inset-inline: 10px; height: 6px; border-radius: 9px; background: linear-gradient(90deg, #ffbd45 var(--c), rgb(0 0 0 / 0.35) var(--c)); }
   .trilha-passo { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #7d3334; background: #3f141a; color: #f3c8c0; font: 700 14px var(--font-display); }

@@ -60,6 +60,13 @@ export function unidade(m: Metrica, p: Periodo, n = 2): string {
   return n === 1 ? "check-in" : "check-ins";
 }
 
+/** Título do pódio. */
+export const TITULOS: Record<Metrica, Record<Periodo, string>> = {
+  xp: { semana: "Mais XP na semana", mes: "Mais XP no mês", geral: "Mais XP de todos os tempos" },
+  checkin: { semana: "Mais check-ins na semana", mes: "Mais check-ins no mês", geral: "Maiores sequências" },
+  colecao: { semana: "Coleções mais poderosas", mes: "Coleções mais poderosas", geral: "Coleções mais poderosas" },
+};
+
 export const DICAS: Record<Metrica, Record<Periodo, string>> = {
   xp: {
     semana: "XP ganho nesta semana, que começa toda segunda-feira na virada do check-in.",
