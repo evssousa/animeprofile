@@ -26,7 +26,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 ## Próximos passos
 
-Nenhum: a versão 1 fechou. O próximo passo é o dono escolher o que entra de "Depois da versão 1".
+1. Painel de figurinhas: criar álbum, enviar figurinhas (nome, raridade, imagem) e deixar em rascunho até publicar. Hoje o painel só edita nome, raridade e sorteio.
 
 ## Pendências suas
 

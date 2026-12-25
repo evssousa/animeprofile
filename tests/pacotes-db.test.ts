@@ -44,7 +44,7 @@ describe("pacotes", () => {
     const u = await conta();
     const r = await abrirPacote(u, { tipo: "geral5_comum", pedido: pedido() }, first);
     expect(r.resultado.figurinhas).toHaveLength(5);
-    expect(r.resultado.figurinhas[0]).toMatchObject({ id: "a1", novo: true });
+    expect(r.resultado.figurinhas[0]).toMatchObject({ id: "a1", novo: true, numero: 1, anime: expect.any(String) });
     expect((await w(u)).ap_coins).toBe(10_000 - 1_000);
     expect((await w(u)).xp).toBe(50);
     expect(Number((await query<{ n: number }>("SELECT COUNT(*) n FROM sticker_pulls WHERE user_id = ?", [u]))[0].n)).toBe(1);

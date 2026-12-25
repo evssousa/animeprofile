@@ -157,7 +157,7 @@ export async function albumForAnime(anilistId: number) {
 
 /** Vitrine da home: contagens, álbum da semana, uma figurinha de cada raridade (escolhida pelo dia) e os álbuns. */
 export async function collectionTeaser(now = new Date()) {
-  type Vitrine = { name: string; image: string; rarity: Rarity };
+  type Vitrine = { name: string; album: string | null; image: string; rarity: Rarity };
   type AlbumMini = { slug: string; name: string; image: string | null; total: number };
   const empty = { albums: 0, stickers: 0, featured: null as { slug: string; name: string; image: string | null } | null, vitrine: [] as Vitrine[], albuns: [] as AlbumMini[] };
   if (!hasDatabase()) return empty;
@@ -170,12 +170,12 @@ export async function collectionTeaser(now = new Date()) {
   const day = now.toISOString().slice(0, 10);
   const vitrine: Vitrine[] = [];
   for (const rarity of RARITIES) {
-    const rows = await query<{ name: string | null; image: string }>(
-      "SELECT name, COALESCE(thumb_url, image_url) AS image FROM sticker_catalog WHERE rarity = ? AND active = 1 AND (thumb_url IS NOT NULL OR image_url IS NOT NULL) ORDER BY id",
+    const rows = await query<{ name: string | null; album: string | null; image: string }>(
+      "SELECT c.name, a.name AS album, COALESCE(c.thumb_url, c.image_url) AS image FROM sticker_catalog c LEFT JOIN sticker_albums a ON a.id = c.album_id WHERE c.rarity = ? AND c.active = 1 AND (c.thumb_url IS NOT NULL OR c.image_url IS NOT NULL) ORDER BY c.id",
       [rarity],
     );
     const r = rows.length ? rows[hashString(`${day}:${rarity}`) % rows.length] : null;
-    if (r) vitrine.push({ name: r.name ?? "", image: r.image, rarity });
+    if (r) vitrine.push({ name: r.name ?? "", album: r.album, image: r.image, rarity });
   }
   let featured = weekly ? { slug: weekly.album.slug, name: weekly.album.name, image: weekly.album.coverUrl } : null;
   if (!featured && lista[0]) featured = { slug: lista[0].slug, name: lista[0].name, image: lista[0].coverUrl };

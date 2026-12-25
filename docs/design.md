@@ -160,9 +160,8 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 - **Pacotes:** a loja fica no alto de `/figurinhas`; antes da revelação vem o pacotinho que a pessoa rasga (`Pacotinho.tsx`: vermelho no Clássico, verde no grátis, dourado; Comum+, Rara+, Épica+ e Lendária têm papel e emblema próprios; o de álbum
   tem tema próprio, tudo em `temas.tsx`: **álbum novo pede uma linha lá**, com símbolo desenhado por nós, nunca o logotipo do anime); a revelação mostra carta por carta; as chances vêm de Custos.
   À venda (`app/lib/economia/pacotes.ts`): geral de 10 ou de 5 com raridade mínima (as 5 respeitam); álbum só de 5, sem tipos por raridade. Escolha em prateleira que rola de lado (`Estante.tsx`).
-- **Moldura 3D** (`Carta3d.tsx`): só épica e lendária. Arte nova dessas raridades: rodar `scripts/figurinhas/recortar.py`, conferir o recorte, enviar os 4 arquivos para
-  `media/figurinhas/3d-1` no servidor (o repositório é público: arte de terceiros não entra nele) e só depois pôr o código em `app/lib/figurinhas-3d.ts`. Sem isso, a carta sai só com a moldura.
-- **Foil em lista** (`FoilLista`): as folhas só mudam `transform` e `opacity`, e a variável da luz vai nelas, nunca na carta: fora disso a rolagem trava.
+- **Figurinha** (`Carta.tsx`, a mesma em todo lugar): estilo photocard, arte na carta inteira, **sem moldura e sem painel** (o dono recusou o personagem saindo da carta e as molduras). Sobre a arte, pequenos: nome, anime, número e o símbolo da raridade (círculo, losango, estrela, coroa). A raridade aparece no foil. No alto, a logo do site (com o nome na carta grande), para aparecer em prints. Tudo sai dos dados: figurinha nova não pede preparo de imagem.
+- **Foil em lista** (`Carta` com `foil="lista"`): as folhas só mudam `transform` e `opacity`, e a variável da luz vai nelas, nunca na carta: fora disso a rolagem trava.
 - **Perfil** (`/u/:username`): HTML igual para todos, por causa do cache; o que é do dono nasce no navegador (`useViewer`).
 - **Editar perfil** (`/configuracoes`): formulários em 2/3 e prévia ao vivo em 1/3; a barra de salvar só aparece quando há mudança.
 - **Telas de conta** (login, cadastro, confirmação, boas-vindas): `AuthMoldura`, sem topo nem rodapé. Convite ao visitante em tela que pede

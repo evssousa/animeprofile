@@ -5,7 +5,7 @@ import { Crown, Loader2, Pin, Sparkles, Star, X } from "lucide-react";
 import { evoluirApi, fixarApi } from "~/lib/use-pacotes";
 import { useColecao } from "~/lib/use-colecao";
 import { useInclinar } from "~/lib/use-inclinar";
-import { Carta3d, FoilLista, tem3d } from "./Carta3d";
+import { Carta } from "./Carta";
 import { MOSTRAR_ABERTAS, RARITIES, RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard, type Rarity, type StickerData } from "~/lib/stickers";
 
 const RARITY_BAR: Record<Rarity, string> = { comum: "bg-white/40", raro: "bg-[#63e6be]", epico: "bg-[#b197fc]", lendario: "bg-[#f2c14e]" };
@@ -83,117 +83,42 @@ export function AlbumTile({ album, featured = false }: { album: AlbumCard; featu
   );
 }
 
-export const moldura = (r: Rarity, oculta = false) => `sticker-frame sticker-frame--${r} ${oculta || r === "comum" ? "" : `sticker-foil--${r}`}`;
-
-/** Frente da figurinha (selo da raridade, número, estrelas, arte e nome), a mesma no álbum e na vitrine do perfil. Vai dentro de um elemento com `moldura()`. */
-export function FaceFigurinha({ raridade: r, numero, nome, thumb, estrelas = 0, fixada = false, oculta = false, repetidas = 0, fora = false, compacta = false, semArte = false }: {
-  raridade: Rarity; numero: number; nome: string; thumb: string | null; estrelas?: number; fixada?: boolean; oculta?: boolean; repetidas?: number; fora?: boolean;
-  /** Cartão estreito: as estrelas vão deitadas acima do nome, para não cobrir a arte. */
-  compacta?: boolean;
-  /** Só os selos e o nome: a arte vem da moldura 3D. */
-  semArte?: boolean;
-}) {
-  const comEstrelas = !oculta && estrelas > 0;
-  return (
-    <>
-      <span className={`absolute top-1.5 left-1.5 z-[3] inline-flex items-center gap-0.5 rounded border bg-paper/80 px-1.5 py-0.5 text-[11px] font-bold tracking-wider uppercase ${r === "lendario" ? "border-coin/60 text-coin" : r === "epico" ? "border-[#b197fc]/60 text-[#b197fc]" : r === "raro" ? "border-[#63e6be]/60 text-[#2fb68f] dark:text-[#63e6be]" : "border-line text-ink-soft"}`}>
-        {r === "lendario" ? <Crown className="size-2.5" aria-hidden /> : r === "epico" ? <Sparkles className="size-2.5" aria-hidden /> : r === "raro" ? <Star className="size-2.5" aria-hidden /> : null}
-        {RARITY_LABEL[r][0]}
-      </span>
-      {numero > 0 && <span className="absolute top-1.5 right-1.5 z-[3] rounded border border-line bg-paper/85 px-1.5 py-0.5 text-[11px] font-bold tracking-wider text-ink-soft">#{String(numero).padStart(2, "0")}</span>}
-      {comEstrelas && !compacta && (
-        <span className="absolute top-9 left-1.5 z-[4] inline-flex flex-col items-center gap-0.5 rounded border border-coin/40 bg-paper/80 px-1 py-1" aria-label={`${estrelas} de 5 estrelas`}>
-          {Array.from({ length: 5 }, (_, i) => (
-            <Star key={i} className={`size-3 ${i < estrelas ? "fill-coin text-coin" : "text-ink-soft/40"}`} aria-hidden />
-          ))}
-        </span>
-      )}
-      {fixada && !oculta && <span className={`absolute right-1.5 z-[5] grid size-5 place-items-center rounded-full bg-brand text-brand-ink shadow ${compacta ? "top-8" : "bottom-1.5"}`} aria-label="Fixada no perfil"><Pin className="size-3" aria-hidden /></span>}
-      {!semArte && (
-      <span className="relative block w-full flex-1 overflow-hidden">
-        <Img src={thumb} name={nome} className={`absolute inset-0 size-full ${oculta ? "scale-110 blur-md brightness-[.35] grayscale" : ""}`} />
-        {oculta && <span className="absolute inset-0 grid place-items-center text-2xl font-bold text-white/80 drop-shadow" aria-hidden>?</span>}
-        {!oculta && <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />}
-      </span>
-      )}
-      {fora && !oculta && <span className="absolute inset-x-1.5 bottom-9 z-[6] rounded bg-black/80 px-1 py-0.5 text-center text-[11px] leading-tight font-bold text-white uppercase">Não sai mais no sorteio</span>}
-      <span className="rotulo-nome absolute inset-x-0 bottom-0 z-[4] p-2 text-left">
-        {comEstrelas && compacta && (
-          <span className="mb-0.5 flex gap-px" aria-label={`${estrelas} de 5 estrelas`}>
-            {Array.from({ length: 5 }, (_, i) => (
-              <Star key={i} className={`size-2.5 ${i < estrelas ? "fill-[#f2c14e] text-[#f2c14e]" : "text-white/35"}`} aria-hidden />
-            ))}
-          </span>
-        )}
-        <span className="line-clamp-2 block text-xs leading-tight font-semibold text-white drop-shadow-sm">{oculta ? "—" : nome}</span>
-        {!oculta && <span className="block text-[11px] font-bold tracking-wider text-white/80 uppercase">{RARITY_LABEL[r]}{repetidas > 1 && <span className="ml-1.5 rounded bg-black/60 px-1 tracking-normal text-white normal-case" aria-label={`${repetidas} cópias`}>x{repetidas}</span>}</span>}
-      </span>
-    </>
-  );
-}
-
-/** Figurinha no formato do antigo: moldura por raridade, brilho (foil) nas raras para cima, número e nome sobre a arte. */
-export function StickerCard({ sticker, onOpen }: { sticker: StickerData; onOpen: (s: StickerData) => void }) {
+/** Figurinha na lista do álbum: a carta da série, com o foil que segue a rolagem. */
+export function StickerCard({ sticker, anime, onOpen }: { sticker: StickerData; anime: string; onOpen: (s: StickerData) => void }) {
   const col = useColecao();
   const tem = col.figurinhas[sticker.id] ?? 0;
-  const hidden = !MOSTRAR_ABERTAS && tem === 0;
+  const oculta = !MOSTRAR_ABERTAS && tem === 0;
   const name = sticker.name ?? `Figurinha ${sticker.number}`;
   const r = sticker.rarity;
-  const estrelas = col.detalhes[sticker.id]?.estrelas ?? 0;
-  const fixada = col.favoritas.includes(sticker.id);
-  const cls = `${moldura(r, hidden)} group relative flex aspect-[3/4] w-full flex-col text-left`;
-  const em3d = !hidden && tem3d(r);
-  const inner = (
-    <FaceFigurinha raridade={r} numero={sticker.number} nome={name} thumb={sticker.thumbUrl} estrelas={estrelas} fixada={fixada} oculta={hidden} repetidas={tem} fora={!sticker.active} semArte={em3d} compacta={em3d} />
-  );
-  if (em3d)
+  const comum = { raridade: r, nome: name, anime, numero: sticker.number, src: sticker.thumbUrl };
+  if (oculta)
     return (
-      <button type="button" data-foil="" onClick={() => onOpen(sticker)} className="relative block aspect-[3/4] w-full text-left" aria-label={`Ampliar ${name}`} title={`${name} · ${RARITY_LABEL[r]}`}>
-        <span className="inclina inclina--3d inclina--lista absolute inset-0 block">
-          <Carta3d raridade={r} src={sticker.thumbUrl} leve>
-            {inner}
-          </Carta3d>
-        </span>
-      </button>
+      <div title={col.logado ? "Você ainda não tem esta figurinha" : "Entre para colecionar"}>
+        <Carta {...comum} oculta />
+      </div>
     );
-  return hidden ? (
-    <div className={`${cls} opacity-90`} title={col.logado ? "Você ainda não tem esta figurinha" : "Entre para colecionar"}>
-      {inner}
-    </div>
-  ) : (
-    <button type="button" data-foil={r === "comum" ? undefined : ""} onClick={() => onOpen(sticker)} className={`${r === "comum" ? cls : `${cls.replace(`sticker-foil--${r}`, "")} isolate`} transition hover:-translate-y-0.5 hover:shadow-glow motion-reduce:transition-none`} aria-label={`Ampliar ${name}`} title={`${name} · ${RARITY_LABEL[r]}`}>
-      {inner}
-      {r !== "comum" && <FoilLista raridade={r} />}
+  return (
+    <button type="button" data-foil={r === "comum" ? undefined : ""} onClick={() => onOpen(sticker)} className="block w-full text-left" aria-label={`Ampliar ${name}`} title={`${name} · ${anime} · ${RARITY_LABEL[r]}`}>
+      <span className="inclina inclina--lista block">
+        <Carta {...comum} foil="lista" estrelas={col.detalhes[sticker.id]?.estrelas ?? 0} repetidas={tem} fixada={col.favoritas.includes(sticker.id)} fora={!sticker.active} />
+      </span>
     </button>
   );
 }
 
 /** Figurinha ampliada: gira com o mouse ou o dedo e o foil acompanha. */
-function FigurinhaNaMao({ sticker }: { sticker: StickerData }) {
+function FigurinhaNaMao({ sticker, anime }: { sticker: StickerData; anime: string }) {
   const ref = useInclinar<HTMLDivElement>();
-  const r = sticker.rarity;
-  if (tem3d(r))
-    return (
-      <div ref={ref} className="relative mx-auto aspect-[3/4] w-full max-w-[min(24rem,calc((100dvh-16rem)*0.75))] touch-none">
-        <div className="inclina inclina--3d absolute inset-0">
-          <Carta3d raridade={r} src={sticker.imageUrl ?? sticker.thumbUrl} />
-        </div>
-      </div>
-    );
   return (
-    <div ref={ref} className="relative mx-auto aspect-[3/4] w-full max-w-[min(24rem,calc((100dvh-16rem)*0.75))] touch-none">
-      <div className={`inclina ${moldura(r)} foil-vivo h-full w-full`}>
-        <Img src={sticker.imageUrl ?? sticker.thumbUrl} name={sticker.name ?? "?"} className="pointer-events-none absolute inset-0 size-full" />
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-2/5 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-        <span aria-hidden className="foil-reflexo" />
-        <span className="absolute top-2 left-2 z-[4] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[11px] font-bold tracking-wider uppercase">{RARITY_LABEL[r][0]}</span>
-        <span className="absolute top-2 right-2 z-[4] rounded border border-white/30 bg-black/60 px-1.5 py-0.5 text-[11px] font-bold tracking-wider">#{String(sticker.number).padStart(2, "0")}</span>
+    <div ref={ref} className="relative mx-auto w-full max-w-[min(24rem,calc((100dvh-16rem)*0.75))] touch-none">
+      <div className="inclina">
+        <Carta raridade={sticker.rarity} nome={sticker.name ?? `Figurinha ${sticker.number}`} anime={anime} numero={sticker.number} src={sticker.imageUrl ?? sticker.thumbUrl} foil="vivo" />
       </div>
     </div>
   );
 }
 
-export function StickerDialog({ sticker, onClose }: { sticker: StickerData | null; onClose: () => void }) {
+export function StickerDialog({ sticker, anime, onClose }: { sticker: StickerData | null; anime: string; onClose: () => void }) {
   const col = useColecao();
   const [msg, setMsg] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -225,7 +150,7 @@ export function StickerDialog({ sticker, onClose }: { sticker: StickerData | nul
         <button type="button" onClick={onClose} autoFocus aria-label="Fechar" className="fixed top-4 right-4 grid size-10 place-items-center rounded-full bg-white/10 hover:bg-white/20">
           <X className="size-5" aria-hidden />
         </button>
-        <FigurinhaNaMao key={sticker.id} sticker={sticker} />
+        <FigurinhaNaMao key={sticker.id} sticker={sticker} anime={anime} />
         <div className="mt-4 space-y-1 text-center">
           <p className="font-display text-xl font-bold">{sticker.name ?? `Figurinha ${sticker.number}`}</p>
           <p className={`text-xs font-bold tracking-widest uppercase ${RARITY_STYLE[r].text}`}>{RARITY_LABEL[r]}</p>

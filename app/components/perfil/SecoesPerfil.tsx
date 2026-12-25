@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Album, Cake, CalendarDays, Check, ChevronRight, Crown, Heart, MapPin, PenSquare, Sparkles, type LucideIcon } from "lucide-react";
 import { RARITY_STYLE, type Rarity } from "~/lib/stickers";
-import { moldura } from "~/components/stickers";
+import { Carta } from "~/components/Carta";
 import type { BlogCardData } from "~/lib/blog";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
 
@@ -205,11 +205,10 @@ export function AlbunsResumo({ figurinhas, vitrine, dono, verTudo }: { figurinha
               <p className="mt-5 mb-2 text-[0.72rem] font-bold tracking-[0.12em] text-ink-soft uppercase">Mais raras</p>
               <ul className="grid grid-cols-3 gap-2">
                 {vitrine.map((f) => {
-                  // Mesma moldura e brilho (foil) das figurinhas do álbum: a vitrine "Figurinhas em destaque" saiu da visão geral.
+                  // Mesma carta das figurinhas do álbum: a vitrine "Figurinhas em destaque" saiu da visão geral.
                   const r = (f.raridade in RARITY_STYLE ? f.raridade : "comum") as Rarity;
-                  const img = f.thumb ? <img src={f.thumb} alt={f.nome} loading="lazy" className="absolute inset-0 size-full object-cover" /> : <span className="absolute inset-0 grid place-items-center bg-night text-xl font-extrabold text-white/60" aria-label={f.nome}>{f.nome[0]}</span>;
-                  const cls = `${moldura(r)} block aspect-[3/4] w-full transition hover:-translate-y-0.5 motion-reduce:transition-none [--sticker-frame-radius:10px]`;
-                  return <li key={f.id}>{f.albumSlug ? <Link to={`/figurinhas/${f.albumSlug}`} title={f.nome} className={cls}>{img}</Link> : <span className={cls}>{img}</span>}</li>;
+                  const carta = <Carta raridade={r} nome={f.nome} anime={f.albumNome} numero={f.numero} src={f.thumb} foil="anima" />;
+                  return <li key={f.id}>{f.albumSlug ? <Link to={`/figurinhas/${f.albumSlug}`} title={f.nome} className="block transition hover:-translate-y-0.5 motion-reduce:transition-none">{carta}</Link> : carta}</li>;
                 })}
               </ul>
             </>

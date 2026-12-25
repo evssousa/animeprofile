@@ -7,13 +7,13 @@ import { ORDEM_FALLBACK, custoEvolucao, figurinhaDoDia, ORDEM, pesosGerais, prec
 import { exec, query } from "../db.server";
 import { ErroEconomia, SaldoInsuficiente, operacao, type Ctx } from "../economia/carteira.server";
 import { lerConfig } from "../economia/config.server";
-import { weeklyFeaturedAlbum } from "./stickers.server";
+import { numerosDasFigurinhas, weeklyFeaturedAlbum } from "./stickers.server";
 import { registrarEvento } from "../missoes/progresso.server";
 
 export type { TipoPacote };
 
 type Figurinha = { id: string; rarity: Raridade; xp: number; album_id: string | null; name: string | null; thumb: string | null };
-export type Sorteada = { id: string; rarity: Raridade; novo: boolean; name: string | null; thumb: string | null };
+export type Sorteada = { id: string; rarity: Raridade; novo: boolean; name: string | null; thumb: string | null; /** Nome do álbum e número nele, para a carta. */ anime?: string | null; numero?: number };
 
 export type ResultadoPacote = {
   tipo: TipoPacote;
@@ -201,7 +201,23 @@ export async function abrirPacote(userId: string, p: PedidoPacote, rng: Rng = rn
     agora,
   );
   if (!r.repetido) await registrarEvento(userId, "abrir_pacote", { agora });
+  await comNomeDoAlbum(r.resultado.figurinhas).catch(() => {});
   return r;
+}
+
+/** Nome do anime e número de cada figurinha na carta. Fora da transação: se falhar, o pacote continua valendo. */
+async function comNomeDoAlbum(figs: Sorteada[]) {
+  const ids = [...new Set(figs.map((f) => f.id))];
+  if (!ids.length) return;
+  const [numeros, albuns] = await Promise.all([
+    numerosDasFigurinhas(ids),
+    query<{ id: string; nome: string }>(`SELECT c.id, a.name AS nome FROM sticker_catalog c JOIN sticker_albums a ON a.id = c.album_id WHERE c.id IN (${ids.map(() => "?").join(",")})`, ids),
+  ]);
+  const nomes = new Map(albuns.map((a) => [a.id, a.nome]));
+  for (const f of figs) {
+    f.anime = nomes.get(f.id) ?? null;
+    f.numero = numeros.get(f.id);
+  }
 }
 
 /** Gasta fragmentos da própria figurinha para ganhar uma estrela (máximo 5). */

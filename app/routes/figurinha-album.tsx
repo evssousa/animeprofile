@@ -197,7 +197,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
               ) : (
                 <div ref={luz} className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
                   {shown.map((s) => (
-                    <StickerCard key={s.id} sticker={s} onOpen={setOpen} />
+                    <StickerCard key={s.id} sticker={s} anime={album.name} onOpen={setOpen} />
                   ))}
                 </div>
               )}
@@ -206,7 +206,7 @@ export default function Album({ loaderData }: Route.ComponentProps) {
         </div>
         <AdSlot slot="list" />
       </div>
-      <StickerDialog sticker={open} onClose={() => setOpen(null)} />
+      <StickerDialog sticker={open} anime={album.name} onClose={() => setOpen(null)} />
     </>
   );
 }

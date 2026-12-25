@@ -11,6 +11,7 @@ import { RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard } from "~/lib/sti
 import { useColecao } from "~/lib/use-colecao";
 import { BOTAO_MARCA, Eyebrow, Vazio } from "~/components/base";
 import { AlbumTile, Img } from "~/components/stickers";
+import { Carta } from "~/components/Carta";
 import { LojaPacotes } from "~/components/pacotes/LojaPacotes";
 import { lerConfig } from "~/server/economia/config.server";
 import { seo } from "~/lib/seo";
@@ -187,8 +188,8 @@ function CartaoDia({ dia }: { dia: NonNullable<Dia> }) {
   const r = (dia.rarity === "lendario" ? "lendario" : "epico") as "lendario" | "epico";
   const corpo = (
     <>
-      <div className={`sticker-frame sticker-frame--${r} sticker-foil--${r} aspect-[3/4] w-[104px] shrink-0`}>
-        <Img src={dia.thumb} name={dia.nome ?? "?"} className="absolute inset-0 size-full" />
+      <div className="w-[104px] shrink-0">
+        <Carta raridade={r} nome={dia.nome ?? "Figurinha"} src={dia.thumb} foil="anima" />
       </div>
       <div className="min-w-0">
         <p className="text-[11px] font-bold tracking-widest text-coin uppercase">Figurinha do dia</p>

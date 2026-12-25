@@ -27,7 +27,7 @@ import { sistemasPublicos } from "~/server/sistemas/sistemas.server";
 import { latestBlogWithCover } from "~/server/blog/blog.server";
 import { podioDoMes, type PodioItem } from "~/server/economia/podio.server";
 import { collectionTeaser } from "~/server/stickers/stickers.server";
-import { FaceFigurinha, moldura } from "~/components/stickers";
+import { Carta } from "~/components/Carta";
 import { RARITIES } from "~/lib/stickers";
 import { latestPosts, mostRead, trendingTags, type PostCard as Card } from "~/server/content/posts.server";
 import { PAGINA } from "~/lib/layout";
@@ -407,7 +407,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
           <h2 id="colecao" className="font-display text-3xl leading-tight font-bold md:text-4xl">
             Colete figurinhas <span className="text-gradient-brand">raras</span> dos seus animes favoritos
           </h2>
-          <p className="max-w-[520px] leading-relaxed text-ink-soft">Abra pacotes de 1 ou de 10, complete os álbuns, mostre as favoritas no perfil e ganhe XP a cada pacote aberto.</p>
+          <p className="max-w-[520px] leading-relaxed text-ink-soft">Abra pacotes de 5 ou de 10, complete os álbuns, mostre as favoritas no perfil e ganhe XP a cada pacote aberto.</p>
           {teaser.stickers > 0 && (
             <dl className="flex flex-wrap gap-x-8 gap-y-3">
               {numeros.map((n) => (
@@ -439,9 +439,7 @@ function Collection({ teaser }: { teaser: Awaited<ReturnType<typeof collectionTe
             <span className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(242,193,78,.28),transparent)] blur-2xl" />
             {teaser.vitrine.map((f) => (
               <div key={f.rarity} className={`absolute drop-shadow-[0_18px_30px_rgba(0,0,0,.55)] ${LEQUE[f.rarity]}`}>
-                <div className={`${moldura(f.rarity)} relative flex aspect-[3/4] w-full flex-col`}>
-                  <FaceFigurinha raridade={f.rarity} numero={0} nome={f.name} thumb={f.image} compacta />
-                </div>
+                <Carta raridade={f.rarity} nome={f.name} anime={f.album} src={f.image} foil="anima" />
               </div>
             ))}
           </div>
