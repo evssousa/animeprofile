@@ -6,7 +6,7 @@ import { sistemasPublicos } from "../sistemas/sistemas.server";
 
 export type Pessoa = { nome: string; username: string; avatar: string | null; nivel: number };
 
-const curinga = (q: string) => q.replace(/[\%_]/g, (c) => `\${c}`);
+const curinga = (q: string) => q.replace(/[%_\\]/g, (c) => `\\${c}`);
 
 export async function buscarPessoas(qBruto: string, limite = 5): Promise<Pessoa[]> {
   const q = qBruto.trim().replace(/^@/, "").replace(/\s+/g, " ").slice(0, 60);

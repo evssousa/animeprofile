@@ -84,7 +84,8 @@ const Rotulo = ({ p }: { p: Card }) =>
     p.category && <p className="text-[0.8rem] font-bold text-link">{p.category.name}</p>
   );
 
-function Linha({ p, comData }: { p: Card; comData: boolean }) {
+/** Matéria numa linha: foto, categoria, título e resumo. */
+export function Linha({ p, comData }: { p: Card; comData: boolean }) {
   return (
     <li className="group relative grid grid-cols-[minmax(0,1fr)_96px] items-start gap-3.5 py-4 min-[360px]:grid-cols-[minmax(0,1fr)_112px] sm:grid-cols-[200px_minmax(0,1fr)] sm:items-center sm:gap-5.5 sm:py-5">
       <span className="order-last block overflow-hidden rounded-xl sm:order-first sm:rounded-2xl">

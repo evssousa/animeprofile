@@ -32,7 +32,7 @@ export function sugestoes(qBruto: string): Promise<Sugestoes> {
     return {
       q,
       emAlta: [],
-      animes: animes.map((a) => ({ id: a.id, titulo: a.title, url: a.url, capa: a.cover, info: [a.seasonYear, a.format ? (FORMATOS[a.format] ?? a.format) : null].filter(Boolean).join(" · ") })),
+      animes: animes.map((a) => ({ id: a.id, titulo: a.title, url: a.url, capa: a.cover, info: [a.seasonYear, a.format ? (FORMATOS[a.format] ?? a.format) : null].filter(Boolean).join(", ") })),
       posts: posts.map((p) => ({ titulo: p.title, url: p.url, imagem: p.image, tipo: p.type, publicadoEm: p.publishedAt })),
       quizzes: quizzes.map((z) => ({ titulo: z.title, url: `/quiz/${z.slug}` })),
       pessoas,

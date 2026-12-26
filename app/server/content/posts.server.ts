@@ -143,6 +143,15 @@ export async function listPosts(f: ListFilter, page = 1, perPage = 24) {
   return { items: rows.map(toCard), total, page: current, pages };
 }
 
+/** Quantas notícias e quantos artigos a busca acha (com as pagas, como na lista de /busca). */
+export async function contarBusca(search: string): Promise<Record<PostType, number>> {
+  const n = { news: 0, article: 0 } as Record<PostType, number>;
+  if (!hasDatabase()) return n;
+  const w = where({ search, patrocinadas: "incluir" });
+  for (const r of await query<{ post_type: PostType; n: number }>(`SELECT p.post_type, COUNT(*) AS n FROM posts p WHERE ${w.sql} GROUP BY p.post_type`, w.params)) n[r.post_type] = Number(r.n);
+  return n;
+}
+
 export async function latestPosts(f: ListFilter, limit: number) {
   return (await listPosts(f, 1, limit)).items;
 }

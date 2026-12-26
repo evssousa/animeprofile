@@ -298,14 +298,43 @@ export async function animeIdsForSitemap() {
   );
 }
 
+export type AnimeAchado = AnimeCard & { titleEnglish: string | null; banner: string | null };
+
+/** Todas as palavras no nome japonês ou no inglês ("kimetsu yaiba" acha "Kimetsu no Yaiba"). */
+function porNome(q: string) {
+  const palavras = q.split(/\s+/).filter(Boolean).slice(0, 6).map((p) => `%${p.replace(/[%_\\]/g, (c) => `\\${c}`)}%`);
+  const todas = (coluna: string) => palavras.map(() => `${coluna} LIKE ?`).join(" AND ");
+  return { sql: `c.is_adult = 0 AND ((${todas("c.title")}) OR (${todas("c.title_english")}))`, params: [...palavras, ...palavras], vazio: !palavras.length };
+}
+
+/** Animes pelo nome, só do banco (nunca do AniList): o nome igual primeiro, depois os mais populares. */
+export async function procurarAnimes(q: string, page = 1, perPage = 24) {
+  const w = porNome(q);
+  if (!hasDatabase() || w.vazio) return { items: [] as AnimeAchado[], total: 0, page: 1, pages: 1 };
+  const [cont] = await query<{ n: number }>(`SELECT COUNT(*) AS n FROM anime_catalog c WHERE ${w.sql}`, w.params);
+  const total = Number(cont?.n ?? 0);
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  const atual = Math.min(Math.max(1, page), pages);
+  const rows = await query<CardRow & { title_english: string | null; banner_url: string | null }>(
+    `SELECT ${CARD_COLS}, c.title_english, c.banner_url FROM anime_catalog c WHERE ${w.sql}
+     ORDER BY (c.title = ? OR COALESCE(c.title_english, '') = ?) DESC, c.popularity DESC, c.anilist_id LIMIT ? OFFSET ?`,
+    [...w.params, q, q, perPage, (atual - 1) * perPage],
+  );
+  return { items: rows.map((r): AnimeAchado => ({ ...toCard(r), titleEnglish: r.title_english, banner: r.banner_url })), total, page: atual, pages };
+}
+
+/** Nomes (japonês e inglês) dos animes mais populares, para adivinhar o que foi digitado errado. */
+export async function nomesDeAnimes(limite: number): Promise<string[]> {
+  if (!hasDatabase()) return [];
+  const rows = await query<{ title: string; title_english: string | null }>("SELECT c.title, c.title_english FROM anime_catalog c WHERE c.is_adult = 0 ORDER BY c.popularity DESC LIMIT ?", [limite]);
+  return rows.flatMap((r) => (r.title_english && r.title_english !== r.title ? [r.title, r.title_english] : [r.title]));
+}
+
 /** Sugestões da busca do topo: só o banco (nunca o AniList), do mais popular para o menos. */
 export async function sugerirAnimes(q: string, limite = 4): Promise<AnimeCard[]> {
-  if (!hasDatabase()) return [];
-  const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
-  const rows = await query<CardRow>(
-    `SELECT ${CARD_COLS} FROM anime_catalog c WHERE c.is_adult = 0 AND (c.title LIKE ? OR c.title_english LIKE ?) ORDER BY c.popularity DESC LIMIT ?`,
-    [like, like, limite],
-  );
+  const w = porNome(q);
+  if (!hasDatabase() || w.vazio) return [];
+  const rows = await query<CardRow>(`SELECT ${CARD_COLS} FROM anime_catalog c WHERE ${w.sql} ORDER BY c.popularity DESC LIMIT ?`, [...w.params, limite]);
   return rows.map(toCard);
 }
 

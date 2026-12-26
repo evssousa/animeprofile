@@ -63,7 +63,7 @@ function montar(estado: Estado, q: string, recentes: string[], emAlta: Sugestoes
   if (estado.fase === "curto") return { secoes: [], fixas: [], aviso: "Digite pelo menos 2 letras." };
   if (estado.fase === "carregando") return { secoes: [], fixas: [], aviso: null };
   const fixas: Opcao[] = [
-    { id: "ver-materias", href: `/busca?q=${encodeURIComponent(termo)}`, termo, node: <><Search className="size-4 shrink-0" aria-hidden /><span className="min-w-0 truncate font-semibold text-link">Ver todas as matérias com “{termo}”</span></> },
+    { id: "ver-materias", href: `/busca?q=${encodeURIComponent(termo)}`, termo, node: <><Search className="size-4 shrink-0" aria-hidden /><span className="min-w-0 truncate font-semibold text-link">Ver tudo com “{termo}”</span></> },
     { id: "ver-animes", href: `/animes?q=${encodeURIComponent(termo)}`, termo, node: <><Tv className="size-4 shrink-0" aria-hidden /><span className="min-w-0 truncate font-semibold text-link">Ver animes com “{termo}”</span></> },
   ];
   if (estado.fase === "erro") return { secoes: [], fixas: [], aviso: "Não deu para carregar as sugestões. Aperte Enter para buscar." };
@@ -81,7 +81,7 @@ function montar(estado: Estado, q: string, recentes: string[], emAlta: Sugestoes
             {u.avatar ? <img src={u.avatar} alt="" width={32} height={32} loading="lazy" className="size-8 shrink-0 rounded-full object-cover" /> : <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-[0.8rem] font-bold text-brand-ink">{u.nome[0]?.toUpperCase()}</span>}
             <span className="min-w-0 flex-1">
               <span className="line-clamp-1 text-[0.9rem] font-semibold">{u.nome}</span>
-              <span className="block text-[0.78rem] text-ink-soft">@{u.username} · Nv. {u.nivel}</span>
+              <span className="block text-[0.78rem] text-ink-soft">@{u.username}, Nv. {u.nivel}</span>
             </span>
           </>
         ),
@@ -119,7 +119,7 @@ function montar(estado: Estado, q: string, recentes: string[], emAlta: Sugestoes
               <span className="line-clamp-2 text-[0.9rem] leading-snug font-semibold">{p.titulo}</span>
               <span className="block text-[0.78rem] text-ink-soft">
                 {p.tipo === "article" ? "Artigo" : "Notícia"}
-                {p.publicadoEm ? ` · ${timeAgo(p.publicadoEm)}` : ""}
+                {p.publicadoEm ? `, ${timeAgo(p.publicadoEm)}` : ""}
               </span>
             </span>
           </>
