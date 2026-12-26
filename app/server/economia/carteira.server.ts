@@ -115,8 +115,13 @@ export async function operacao<T>(userId: string, kind: string, idemKey: string,
   const cfg = await lerConfig(); // antes da transação: não prende duas conexões do pool
   const premium = await premiumLigado(userId);
   return tx(async (conn) => {
-    await exec("INSERT IGNORE INTO wallets (user_id) VALUES (?)", [userId], conn);
-    const [w] = await query<Record<string, unknown>>("SELECT * FROM wallets WHERE user_id = ? FOR UPDATE", [userId], conn);
+    const travar = () => query<Record<string, unknown>>("SELECT * FROM wallets WHERE user_id = ? FOR UPDATE", [userId], conn);
+    let [w] = await travar();
+    if (!w) {
+      // Só quando falta: com a carteira já criada, o INSERT IGNORE prende a linha para leitura e dois pedidos juntos da mesma pessoa se travavam.
+      await exec("INSERT IGNORE INTO wallets (user_id) VALUES (?)", [userId], conn);
+      [w] = await travar();
+    }
     const [antes] = await query<{ result: string | null }>("SELECT result FROM economy_ops WHERE idem_key = ? FOR UPDATE", [idemKey], conn);
     if (antes) return { resultado: (antes.result ? JSON.parse(antes.result) : null) as T, repetido: true };
 

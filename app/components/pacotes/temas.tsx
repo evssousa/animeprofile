@@ -89,7 +89,14 @@ const moeda = (
 const gema = <path fill="currentColor" fillRule="evenodd" d="M-6.6 -8.6 H6.6 L11 -2.4 L0 10.6 L-11 -2.4Z M-5.6 -6.6 L-8 -3.2 H-4.4Z M-2.6 -3.2 H2.6 L0 -6.8Z M5.6 -6.6 L4.4 -3.2 H8Z M-7.4 -1.2 L-2.2 5 L-4.2 -1.2Z M7.4 -1.2 L4.2 -1.2 L2.2 5Z" />;
 const cometa = <path fill="currentColor" d="M0 -11.4 C1.2 -3.4 3.4 -1.2 11.4 0 C3.4 1.2 1.2 3.4 0 11.4 C-1.2 3.4 -3.4 1.2 -11.4 0 C-3.4 -1.2 -1.2 -3.4 0 -11.4Z M7.6 -10.4 C8 -8 8.6 -7.4 11 -7 C8.6 -6.6 8 -6 7.6 -3.6 C7.2 -6 6.6 -6.6 4.2 -7 C6.6 -7.4 7.2 -8 7.6 -10.4Z" />;
 const coroa = <path fill="currentColor" d="M-10.4 -5.6 L-5 -0.8 L0 -9.6 L5 -0.8 L10.4 -5.6 L8.2 5.4 H-8.2Z M-8.2 7 H8.2 V9.6 H-8.2Z" />;
+const sol = (
+  <g>
+    <circle r={4.6} fill="currentColor" />
+    <path {...traco} strokeWidth={2.2} strokeLinecap="round" d="M0 -7.4 V-10.6 M0 7.4 V10.6 M-7.4 0 H-10.6 M7.4 0 H10.6 M-5.2 -5.2 L-7.5 -7.5 M5.2 -5.2 L7.5 -7.5 M-5.2 5.2 L-7.5 7.5 M5.2 5.2 L7.5 7.5" />
+  </g>
+);
 const RARIDADES: Partial<Record<TipoPacote, TemaPacote & { /** Estrelinhas em cima do nome. */ estrelas: number }>> = {
+  diario: { cores: ["#6db7ff", "#2563c9", "#0b2358"], tinta: "#e3f1ff", simbolo: sol, recorte: "circulo", frase: "Grátis todo dia", estrelas: 0 },
   geral5_comum: { cores: ["#a9b9ca", "#566a80", "#1d2935"], tinta: "#f1f6fb", simbolo: moeda, recorte: "circulo", frase: "Comuns ou melhores", estrelas: 1 },
   geral5_raro: { cores: ["#2fd3c4", "#0c6f86", "#062a45"], tinta: "#b9fff0", simbolo: gema, recorte: "hexagono", frase: "Só raras ou melhores", estrelas: 2 },
   geral5_epico: { cores: ["#c07bff", "#6b2ad3", "#210a56"], tinta: "#f6cfff", simbolo: cometa, recorte: "losango", frase: "Só épicas ou lendárias", estrelas: 3 },

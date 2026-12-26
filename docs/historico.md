@@ -2,6 +2,9 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-26: **Ciclo das figurinhas** (pedido do dono, protótipo aprovado, migration 080): pacote do dia com 3 grátis (vira ao meio-dia, não acumula, sem dourado) e venda de repetidas por AP Coins
+  (comum 20, rara 60, épica 200, lendária 800). A última cópia nunca sai e cada venda gasta 1 fragmento. Preços no painel, que recusa valores com que um pacote se pagaria. Corrigido: dois pedidos simultâneos da mesma
+  pessoa podiam travar a carteira (`operacao`). Números e simulação no [plano](plano-figurinhas-ciclo.md).
 - 2026-12-26: **Busca refeita** (pedido do dono, protótipo aprovado): `/busca` procura matérias, animes, álbuns de figurinhas e pessoas, juntos ou por aba (`?em=`), com o anime em destaque, "Você quis dizer" (`lib/parecido.ts`)
   e o que está em alta quando não há busca nem resultado. Só consulta o banco. Nome de figurinha não entra na busca, porque quem não a tem vê "???". Corrigido: @ com sublinhado não aparecia na busca de pessoas.
 - 2026-12-26: **Salvos refeito** (pedido do dono, protótipo aprovado): virou fila de leitura, com "Para ler" e "Já li", a próxima em capa grande, tempo de leitura somado e "Guarde também". Migration 079 (`read_at` nos salvos):

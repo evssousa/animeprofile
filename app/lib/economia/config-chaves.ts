@@ -1,11 +1,14 @@
 // Catálogo das chaves de economy_config (valores ficam no banco e se editam no painel Custos; aqui só rótulo, limites e grupo).
 // Um teste confere que toda chave daqui está no INSERT da migration 029.
+import { PACOTES } from "./pacotes";
+import { pacotesQueDaoLucro } from "./venda";
+
 export type Unidade = "ap" | "rubis" | "xp" | "bp" | "pct" | "dias" | "hora" | "data" | "qtd";
 export type Chave = { key: string; grupo: string; rotulo: string; unidade: Unidade; min: number; max: number };
 
 const c = (key: string, grupo: string, rotulo: string, unidade: Unidade, min: number, max: number): Chave => ({ key, grupo, rotulo, unidade, min, max });
 
-export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Rubis em AP (Premium desligado)", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Loja", "Missões", "Quarto e amigos", "Cadastro"] as const;
+export const GRUPOS = ["Check-in", "Baú do dia", "Sequência e Premium", "Rubis em AP (Premium desligado)", "Pacotes", "Sorteio", "Álbuns", "Evolução", "Venda de repetidas", "Loja", "Missões", "Quarto e amigos", "Cadastro"] as const;
 
 export const CHAVES: Chave[] = [
   c("checkin.base_coins", "Check-in", "AP Coins base do dia", "ap", 0, 100000),
@@ -61,6 +64,10 @@ export const CHAVES: Chave[] = [
   c("album.completo_xp_por_fig", "Álbuns", "Álbum completo: XP por figurinha", "xp", 0, 100000),
   c("album.quase_max", "Álbuns", "Aviso de 'quase completo' até faltar", "qtd", 0, 20),
   ...[1, 2, 3, 4, 5].map((n) => c(`evolucao.custo_${n}`, "Evolução", `Fragmentos para a estrela ${n}`, "qtd", 1, 10000)),
+  c("venda.comum", "Venda de repetidas", "Repetida comum", "ap", 0, 100000),
+  c("venda.raro", "Venda de repetidas", "Repetida rara", "ap", 0, 100000),
+  c("venda.epico", "Venda de repetidas", "Repetida épica", "ap", 0, 100000),
+  c("venda.lendario", "Venda de repetidas", "Repetida lendária", "ap", 0, 100000),
   c("loja.desconto_bronze_pct", "Loja", "Desconto do Premium Bronze na Loja", "pct", 0, 90),
   c("loja.desconto_prata_pct", "Loja", "Desconto do Premium Prata na Loja", "pct", 0, 90),
   c("loja.desconto_ouro_pct", "Loja", "Desconto do Premium Ouro na Loja", "pct", 0, 90),
@@ -104,5 +111,7 @@ export function validarMudancas(atual: Config, novas: Config): string[] {
   if (soma(["sorteio.peso_comum", "sorteio.peso_raro", "sorteio.peso_epico", "sorteio.peso_lendario"]) !== 100) erros.push("As chances de raridade precisam somar 100%.");
   if (soma(["bau.comum_bp", "bau.bom_bp", "bau.incomum_bp", "bau.raro_bp"]) > 10000) erros.push("As chances do baú somam mais de 10000 (100%).");
   if (todas["destaque.desconto_min"] > todas["destaque.desconto_max"]) erros.push("O desconto mínimo não pode passar do máximo.");
+  const lucro = Object.keys(novas).some((k) => /^(venda|pacote|sorteio|destaque)\./.test(k)) ? pacotesQueDaoLucro(todas) : [];
+  if (lucro.length) erros.push(`Vender as figurinhas do pacote ${lucro.map((t) => PACOTES[t].nome).join(", ")} devolveria o preço dele ou mais. Baixe a venda de repetidas ou suba o pacote.`);
   return erros;
 }

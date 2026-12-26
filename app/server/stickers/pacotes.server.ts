@@ -2,7 +2,8 @@
 // (carteira travada, chave única por pedido): preço, desconto, sorteio, repetidas e álbum completo são decididos aqui.
 import { randomInt, randomUUID } from "node:crypto";
 import { PACOTES, TIPOS_GERAIS, type TipoPacote } from "~/lib/economia/pacotes";
-import { diaBrasilia } from "~/lib/economia/regras";
+import { diaBrasilia, diaCheckin, proximaVirada } from "~/lib/economia/regras";
+import { livresParaVenda, precosVenda, type PorRaridade } from "~/lib/economia/venda";
 import { ORDEM_FALLBACK, custoEvolucao, figurinhaDoDia, ORDEM, pesosGerais, precoComDesconto, sortearRaridade, type Raridade, type Rng } from "~/lib/economia/sorteio";
 import { exec, query } from "../db.server";
 import { ErroEconomia, SaldoInsuficiente, operacao, type Ctx } from "../economia/carteira.server";
@@ -36,7 +37,7 @@ async function precos(cfg: Awaited<ReturnType<typeof lerConfig>>, albumId: strin
   return {
     desconto,
     destaque,
-    ap: { gratis: 0, album5: desconto ? precoComDesconto(album5, desconto) : album5, ...Object.fromEntries(TIPOS_GERAIS.map((t) => [t, cfg[`pacote.${t}`]])) } as Record<TipoPacote, number>,
+    ap: { gratis: 0, diario: 0, album5: desconto ? precoComDesconto(album5, desconto) : album5, ...Object.fromEntries(TIPOS_GERAIS.map((t) => [t, cfg[`pacote.${t}`]])) } as Record<TipoPacote, number>,
   };
 }
 
@@ -45,10 +46,20 @@ export async function primeiroGratisDisponivel(userId: string): Promise<boolean>
   return Number(r?.n ?? 0) === 0;
 }
 
-/** Saldo e preço do pacote mais barato, para a faixa "Próximo pacote" das missões. */
-export async function metaPacote(userId: string): Promise<{ ap: number; alvo: number; gratis: boolean }> {
+/** O pacote do dia vira na mesma hora do check-in e não acumula. */
+const chaveDiario = (userId: string, agora: Date, viradaHora: number) => `diario:${userId}:${diaCheckin(agora, viradaHora)}`;
+
+/** Os dois pacotes de graça. O presente vem antes: ele só vale para quem ainda não tem figurinha, e o do dia tiraria a vez dele. */
+export async function pacotesGratis(userId: string, agora = new Date()): Promise<{ gratis: boolean; diario: boolean }> {
+  if (await primeiroGratisDisponivel(userId)) return { gratis: true, diario: false };
+  const hora = (await lerConfig())["checkin.virada_hora"];
+  return { gratis: false, diario: !(await query("SELECT 1 FROM economy_ops WHERE idem_key = ?", [chaveDiario(userId, agora, hora)])).length };
+}
+
+/** Saldo, preço do pacote mais barato e o que está de graça, para a faixa "Próximo pacote" das missões. */
+export async function metaPacote(userId: string): Promise<{ ap: number; alvo: number; gratis: boolean; diario: boolean }> {
   const [w] = await query<{ ap_coins: number }>("SELECT ap_coins FROM wallets WHERE user_id = ?", [userId]);
-  return { ap: Number(w?.ap_coins ?? 0), alvo: (await lerConfig())["pacote.geral5_comum"], gratis: await primeiroGratisDisponivel(userId) };
+  return { ap: Number(w?.ap_coins ?? 0), alvo: (await lerConfig())["pacote.geral5_comum"], ...(await pacotesGratis(userId)) };
 }
 
 /** Figurinha do dia (a mesma de `ofertaPacotes`), para a página pública de figurinhas. */
@@ -73,7 +84,10 @@ export async function ofertaPacotes(userId: string, albumId?: string | null, ago
   if (albumId) albumAtivas = Number((await query<{ n: number }>("SELECT COUNT(*) AS n FROM sticker_catalog WHERE album_id = ? AND active = 1", [albumId]))[0]?.n ?? 0);
   return {
     saldo: { ap: Number(w?.ap_coins ?? 0), rubis: Number(w?.rubis ?? 0) },
-    gratis: await primeiroGratisDisponivel(userId),
+    ...(await pacotesGratis(userId, agora)),
+    /** Quando o próximo pacote do dia fica disponível (ISO). */
+    proximoDiario: proximaVirada(agora, cfg["checkin.virada_hora"]),
+    venda: precosVenda(cfg),
     ap: p.ap,
     /** Preço do pacote de álbum sem o desconto. */
     baseAlbum: cfg["pacote.album5"],
@@ -124,7 +138,8 @@ export async function abrirPacote(userId: string, p: PedidoPacote, rng: Rng = rn
   const ehAlbum = p.tipo === "album5";
   if (ehAlbum && !p.albumId) throw new ErroEconomia("sem_album", "Escolha um álbum.", 400);
   const albumId = ehAlbum ? p.albumId! : null;
-  const chave = p.tipo === "gratis" ? `gratis:${userId}` : `pacote:${userId}:${p.pedido}`;
+  const viradaHora = (await lerConfig())["checkin.virada_hora"];
+  const chave = p.tipo === "gratis" ? `gratis:${userId}` : p.tipo === "diario" ? chaveDiario(userId, agora, viradaHora) : `pacote:${userId}:${p.pedido}`;
   const r = await operacao(
     userId,
     "pacote",
@@ -135,6 +150,7 @@ export async function abrirPacote(userId: string, p: PedidoPacote, rng: Rng = rn
       if (Number(recentes.n) > cfg["pacote.limite_minuto"]) throw new ErroEconomia("limite", "Calma: muitos pacotes em pouco tempo.", 429);
 
       if (p.tipo === "gratis" && !(await primeiroGratisDisponivel(userId))) throw new ErroEconomia("gratis_indisponivel", "O pacote grátis já foi usado.");
+      if (p.tipo === "diario" && (await primeiroGratisDisponivel(userId))) throw new ErroEconomia("presente_antes", "Abra primeiro o seu presente de boas-vindas.");
       const pr = await precos(cfg, albumId);
       const custoAp = pr.ap[p.tipo];
       if (p.precoVisto?.ap !== undefined && p.precoVisto.ap !== custoAp) throw new ErroEconomia("preco_mudou", `O preço mudou para ${custoAp} AP Coins. Confirme de novo.`);
@@ -237,5 +253,47 @@ export async function evoluirFigurinha(userId: string, stickerId: string, pedido
     if (Number(u.fragments) < custo) throw new ErroEconomia("sem_fragmentos", `Faltam ${custo - Number(u.fragments)} fragmentos.`);
     await exec("UPDATE user_stickers SET stars = stars + 1, fragments = fragments - ? WHERE user_id = ? AND sticker_id = ?", [custo, userId, stickerId], ctx.conn);
     return { estrelas: estrelas + 1, fragmentos: Number(u.fragments) - custo };
+  });
+}
+
+export type PedidoVenda = { pedido: string; /** Quanto a tela disse que a pessoa receberia. */ apVisto: number } & ({ itens: { id: string; qtd: number }[] } | { raridades: Raridade[] });
+
+/** Quantas repetidas de cada raridade dá para vender agora. */
+export async function repetidasLivres(userId: string): Promise<PorRaridade> {
+  const linhas = await query<{ rarity: Raridade; n: number }>(
+    "SELECT c.rarity, SUM(GREATEST(LEAST(us.count - 1, us.fragments), 0)) AS n FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id WHERE us.user_id = ? AND us.count > 1 GROUP BY c.rarity",
+    [userId],
+  );
+  return { comum: 0, raro: 0, epico: 0, lendario: 0, ...Object.fromEntries(linhas.map((l) => [l.rarity, Number(l.n)])) };
+}
+
+/** Vende repetidas por AP Coins. A última cópia nunca sai, e cada venda gasta o fragmento da repetida (vender ou evoluir, não os dois). */
+export async function venderFigurinhas(userId: string, p: PedidoVenda) {
+  return operacao(userId, "venda_figurinha", `venda-fig:${userId}:${p.pedido}`, async (ctx) => {
+    const precos = precosVenda(ctx.cfg);
+    const pedidas = "itens" in p ? new Map(p.itens.map((i) => [i.id, i.qtd])) : null;
+    const chaves = "itens" in p ? p.itens.map((i) => i.id) : p.raridades;
+    if (!chaves.length) throw new ErroEconomia("nada", "Escolha o que vender.", 400);
+    const linhas = await query<{ sticker_id: string; count: number; fragments: number; rarity: Raridade }>(
+      `SELECT us.sticker_id, us.count, us.fragments, c.rarity FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id
+        WHERE us.user_id = ? AND us.count > 1 AND ${pedidas ? "us.sticker_id" : "c.rarity"} IN (${chaves.map(() => "?").join(",")}) ORDER BY us.sticker_id FOR UPDATE`,
+      [userId, ...chaves],
+      ctx.conn,
+    );
+    let ap = 0;
+    let qtd = 0;
+    for (const l of linhas) {
+      const livres = livresParaVenda(Number(l.count), Number(l.fragments));
+      const n = pedidas ? pedidas.get(l.sticker_id)! : livres;
+      if (n > livres) throw new ErroEconomia("mudou", "Suas repetidas mudaram. Confira e tente de novo.");
+      if (!n) continue;
+      await exec("UPDATE user_stickers SET count = count - ?, fragments = fragments - ? WHERE user_id = ? AND sticker_id = ?", [n, n, userId, l.sticker_id], ctx.conn);
+      ap += n * precos[l.rarity];
+      qtd += n;
+    }
+    if (!qtd) throw new ErroEconomia("nada", "Você não tem repetidas livres para vender.");
+    if (ap !== p.apVisto || (pedidas && linhas.length !== pedidas.size)) throw new ErroEconomia("mudou", "Suas repetidas ou os preços mudaram. Confira e tente de novo.");
+    ctx.devolver(ap, "venda_figurinha"); // não conta como ganho: senão abrir e vender em círculo inflaria os totais da semana e do mês
+    return { qtd, ap, saldo: ctx.carteira.ap_coins };
   });
 }

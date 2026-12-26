@@ -1,4 +1,4 @@
-// Pacotes de figurinhas de quem está logado. GET: a oferta (`?album=<id>` na página do álbum). POST: `abrir` ou `evoluir`.
+// Pacotes de figurinhas de quem está logado. GET: a oferta (`?album=<id>` na página do álbum). POST: `abrir`, `evoluir`, `fixar` ou `vender`.
 // Sem cache; tudo (preço, sorteio, saldo) é decidido no servidor.
 import { data } from "react-router";
 import { z } from "zod";
@@ -8,7 +8,7 @@ import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { ErroEconomia } from "~/server/economia/carteira.server";
 import { fixarFigurinha } from "~/server/perfil/perfil.server";
 import { sameOrigin } from "~/server/http.server";
-import { abrirPacote, evoluirFigurinha, ofertaPacotes } from "~/server/stickers/pacotes.server";
+import { abrirPacote, evoluirFigurinha, ofertaPacotes, venderFigurinhas } from "~/server/stickers/pacotes.server";
 import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
@@ -31,6 +31,13 @@ const Corpo = z.discriminatedUnion("acao", [
   }),
   z.object({ acao: z.literal("evoluir"), stickerId: z.string().min(1).max(64), pedido: z.string().uuid() }),
   z.object({ acao: z.literal("fixar"), stickerId: z.string().min(1).max(64), fixar: z.boolean() }),
+  z.object({
+    acao: z.literal("vender"),
+    pedido: z.string().uuid(),
+    apVisto: z.number().int().min(0),
+    itens: z.array(z.object({ id: z.string().min(1).max(64), qtd: z.number().int().min(1).max(10000) })).min(1).max(50).optional(),
+    raridades: z.array(z.enum(["comum", "raro", "epico", "lendario"])).min(1).max(4).optional(),
+  }),
 ]);
 
 export async function action({ request }: Route.ActionArgs) {
@@ -52,11 +59,18 @@ export async function action({ request }: Route.ActionArgs) {
       const r = await fixarFigurinha(u.userId, p.data.stickerId, p.data.fixar);
       return r.ok ? Response.json({ ok: true }, { headers }) : Response.json({ erro: r.erro }, { status: 409, headers });
     }
+    if (p.data.acao === "vender") {
+      const { itens, raridades, pedido, apVisto } = p.data;
+      const unicos = itens && new Set(itens.map((i) => i.id)).size === itens.length;
+      if (!raridades === !itens || (itens && !unicos)) return Response.json({ erro: "Pedido inválido." }, { status: 400, headers });
+      const r = await venderFigurinhas(u.userId, itens ? { pedido, apVisto, itens } : { pedido, apVisto, raridades: [...new Set(raridades!)] });
+      return Response.json({ ok: true, ...r.resultado }, { headers });
+    }
     const r = await evoluirFigurinha(u.userId, p.data.stickerId, p.data.pedido);
     return Response.json({ ok: true, ...r.resultado }, { headers });
   } catch (e) {
     if (e instanceof ErroEconomia) return Response.json({ erro: e.message, codigo: e.codigo }, { status: e.status, headers });
     console.error(`[pacotes] ${String((e as Error)?.message ?? e).slice(0, 200)}`);
-    return Response.json({ erro: "Não foi possível abrir o pacote. Tente de novo." }, { status: 500, headers });
+    return Response.json({ erro: "Não deu certo agora. Tente de novo." }, { status: 500, headers });
   }
 }

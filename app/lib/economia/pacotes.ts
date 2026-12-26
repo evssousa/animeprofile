@@ -6,18 +6,22 @@ import type { Raridade } from "./sorteio";
 // 2026-12-25, porque o Comum+ já fazia o mesmo papel; as aberturas antigas seguem no histórico.
 export const TIPOS_GERAIS = ["geral5_comum", "geral5_raro", "geral5_epico", "geral5_lendario"] as const;
 export type TipoGeral = (typeof TIPOS_GERAIS)[number];
-export const TIPOS_PACOTE = [...TIPOS_GERAIS, "album5", "gratis"] as const;
+export const TIPOS_PACOTE = [...TIPOS_GERAIS, "album5", "gratis", "diario"] as const;
 export type TipoPacote = (typeof TIPOS_PACOTE)[number];
 
 type Info = { nome: string; quantas: number; /** Todas as figurinhas são desta raridade ou melhores. */ minima: Raridade; /** Pode sair dourado (tudo lendário). */ dourado: boolean; resumo: string };
 export const PACOTES: Record<TipoPacote, Info> = {
   gratis: { nome: "Presente", quantas: 9, minima: "comum", dourado: false, resumo: "Seu primeiro pacote é por nossa conta" },
+  diario: { nome: "Do dia", quantas: 3, minima: "comum", dourado: false, resumo: "Um pacote grátis todo dia" },
   geral5_comum: { nome: "Comum+", quantas: 6, minima: "comum", dourado: true, resumo: "Todas comuns ou melhores" },
   geral5_raro: { nome: "Rara+", quantas: 6, minima: "raro", dourado: false, resumo: "Todas raras ou melhores" },
   geral5_epico: { nome: "Épica+", quantas: 6, minima: "epico", dourado: false, resumo: "Todas épicas ou lendárias" },
   geral5_lendario: { nome: "Lendária", quantas: 6, minima: "lendario", dourado: false, resumo: "Todas lendárias" },
   album5: { nome: "Álbum", quantas: 6, minima: "comum", dourado: true, resumo: "Só deste álbum" },
 };
+
+/** O pacote a mostrar como "o próximo": o presente, o do dia ou, com os dois já abertos, o mais barato. */
+export const proximoTipo = (p: { gratis: boolean; diario?: boolean }): TipoPacote => (p.gratis ? "gratis" : p.diario ? "diario" : "geral5_comum");
 
 const ORDEM: Raridade[] = ["comum", "raro", "epico", "lendario"];
 /** Chance de cada raridade (em %, uma casa) quando só valem a mínima e as melhores. */

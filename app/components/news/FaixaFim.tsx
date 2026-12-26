@@ -6,7 +6,7 @@ import { nf } from "~/components/economia/checkin/util";
 import { BOTAO_BRANCO, Convite, PacoteDaFaixa, useSeuDia } from "~/components/home/SeuDia";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { Cena } from "~/components/recompensas/Bau";
-import { PACOTES } from "~/lib/economia/pacotes";
+import { PACOTES, proximoTipo } from "~/lib/economia/pacotes";
 import type { SeuDiaDados } from "~/routes/api.eu-dia";
 
 export function FaixaFim({ titulo, texto }: { titulo?: string; texto?: string }) {
@@ -40,8 +40,8 @@ function FaixaLogado() {
 
 /** O que dizer hoje: prêmio pronto, AP que falta ganhar ou, com as missões feitas, o caminho até o próximo pacote. */
 export function textoDaFaixa({ missoes: m, pacote: p }: SeuDiaDados): { titulo: string; texto: string; to: string; botao: string } | null {
-  const pronto = p && (p.gratis || p.ap >= p.alvo);
-  const pacote = !p ? "" : pronto ? "Você já pode abrir um pacote de figurinhas." : `Faltam ${nf.format(p.alvo - p.ap)} AP para o seu próximo pacote.`;
+  const pronto = p && (p.gratis || p.diario || p.ap >= p.alvo);
+  const pacote = !p ? "" : p.diario ? "O pacote de figurinhas de hoje é grátis." : pronto ? "Você já pode abrir um pacote de figurinhas." : `Faltam ${nf.format(p.alvo - p.ap)} AP para o seu próximo pacote.`;
   if (m && m.prontas > 0) return { titulo: m.prontas === 1 ? "1 prêmio pronto para pegar" : `${m.prontas} prêmios prontos para pegar`, texto: `Você completou missões hoje. ${pacote}`.trim(), to: "/missoes", botao: "Pegar" };
   if (m && m.apRestante > 0) return { titulo: "Missões de hoje", texto: `Ainda dá para ganhar ${nf.format(m.apRestante)} AP. ${pacote}`.trim(), to: "/missoes", botao: "Ver missões" };
   if (p) return { titulo: pronto ? "Tem pacote esperando por você" : "Seu próximo pacote", texto: pacote, to: "/figurinhas", botao: "Ver figurinhas" };
@@ -51,7 +51,7 @@ export function textoDaFaixa({ missoes: m, pacote: p }: SeuDiaDados): { titulo: 
 export function FaixaDoDia({ dia }: { dia: SeuDiaDados }) {
   const t = textoDaFaixa(dia);
   if (!t) return null;
-  const tipo = dia.pacote?.gratis ? "gratis" : "geral5_comum";
+  const tipo = proximoTipo(dia.pacote ?? { gratis: false });
   return (
     <Cena aria-label={t.titulo} className="cena--lado cena--convite flex items-center gap-4.5 px-5 py-6 sm:gap-10 sm:px-10 lg:px-14">
       {dia.pacote && PACOTES[tipo] && <PacoteDaFaixa tipo={tipo} />}

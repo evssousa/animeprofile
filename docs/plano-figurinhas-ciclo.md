@@ -1,6 +1,6 @@
 # Ciclo das figurinhas: pacote diário e venda de repetidas
 
-Status: **proposta, esperando o "sim" do dono** (pedido em 2026-12-26). Nada implementado.
+Status: **aprovado e publicado em 2026-12-26** (migration 080).
 
 Objetivo do dono: abrir pelo menos 3 figurinhas por dia e poder vendê-las por AP Coins para comprar mais pacotes, num ciclo sem fim.
 

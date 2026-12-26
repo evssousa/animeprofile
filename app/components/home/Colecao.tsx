@@ -64,8 +64,8 @@ const LEQUE: Record<string, string> = {
 };
 
 const PASSOS = [
-  { t: "Junte AP Coins", d: "Abra o baú do check-in todo dia e cumpra missões para juntar moedas.", fig: <Moeda className="size-13" /> },
-  { t: "Rasgue o pacote", d: `Cada um traz ${PACOTES.geral5_comum.quantas} figurinhas sorteadas. O seu primeiro é grátis e vem com ${PACOTES.gratis.quantas}.`, fig: <span className="-my-2 -rotate-6"><MiniPacote tipo="gratis" largura={48} /></span> },
+  { t: "Junte AP Coins", d: "Faça o check-in, cumpra missões e venda as repetidas para juntar moedas.", fig: <Moeda className="size-13" /> },
+  { t: "Rasgue o pacote", d: `Cada um traz ${PACOTES.geral5_comum.quantas} figurinhas sorteadas. O primeiro é grátis, com ${PACOTES.gratis.quantas}, e todo dia tem mais ${PACOTES.diario.quantas} de graça.`, fig: <span className="-my-2 -rotate-6"><MiniPacote tipo="gratis" largura={48} /></span> },
   { t: "Complete o álbum", d: "Fechou todas de um anime? Você ganha um prêmio em AP Coins e XP.", fig: <Trophy className="size-11 text-coin" strokeWidth={1.8} aria-hidden /> },
 ];
 const RARAS: { r: Rarity; d: string }[] = [

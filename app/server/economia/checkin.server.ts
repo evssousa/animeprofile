@@ -8,7 +8,7 @@ import { levelForXp, progressoNivel } from "~/lib/nivel";
 import { CICLO, calcularSequencia, corteIso, diaCheckin, diaDoCiclo, inicioJornada, marcoDoDia, maxSaves, multiplicadorPremium, premiumAtivo, proximaVirada, proximoMarco, recompensaDoDia, savesParaSalvar, sequenciaVisivel, sortearBau, tabelaBau, type NivelBau } from "~/lib/economia/regras";
 import { exec, query } from "../db.server";
 import { ErroEconomia, SaldoInsuficiente, operacao, type Ctx } from "./carteira.server";
-import { primeiroGratisDisponivel } from "../stickers/pacotes.server";
+import { pacotesGratis } from "../stickers/pacotes.server";
 import { lerConfig } from "./config.server";
 import { registrarEvento } from "../missoes/progresso.server";
 
@@ -35,7 +35,7 @@ export type EstadoCheckin = {
   inicio: "nova" | "guardada" | null;
   amanha: { diaCiclo: number; coins: number; xp: number };
   metas: {
-    pacote: { alvo: number; gratis: boolean };
+    pacote: { alvo: number; gratis: boolean; diario: boolean };
     nivel: { nivel: number; proximo: number; xpFalta: number; xpNoNivel: number; xpDoNivel: number; premio: PremioNivel | null };
     marco: { dia: number; faltam: number; coins: number; save: boolean; ano: boolean };
   };
@@ -115,7 +115,7 @@ export async function estadoCheckin(userId: string, agora = new Date()): Promise
     inicio: jaFeito ? null : inicioJornada(base),
     amanha: { diaCiclo: diaAmanha, coins: Math.floor(dAmanha.coins * mult), xp: dAmanha.xp },
     metas: {
-      pacote: { alvo: cfg["pacote.geral5_comum"], gratis: await primeiroGratisDisponivel(userId) },
+      pacote: { alvo: cfg["pacote.geral5_comum"], ...(await pacotesGratis(userId, agora)) },
       nivel: { nivel, proximo: nivel + 1, xpFalta: Math.max(0, prog.xpProximo - prog.xp), xpNoNivel: prog.xp, xpDoNivel: prog.xpProximo, premio },
       marco: proximoMarco(diaCiclo, seqDeHoje, premium, cfg, jaFeito),
     },

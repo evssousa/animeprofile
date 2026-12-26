@@ -7,7 +7,7 @@ import { CARTAO, Esqueleto } from "~/components/base";
 import { falta, nf, plural } from "~/components/economia/checkin/util";
 import { MiniPacote } from "~/components/pacotes/PelePacote";
 import { Bau, BOTAO_OURO, Cena, Moeda } from "~/components/recompensas/Bau";
-import { PACOTES, type TipoPacote } from "~/lib/economia/pacotes";
+import { PACOTES, proximoTipo, type TipoPacote } from "~/lib/economia/pacotes";
 import type { SeuDiaDados } from "~/routes/api.eu-dia";
 
 export const BOTAO_BRANCO = "inline-flex min-h-12 items-center justify-center rounded-2xl bg-white px-5 font-display text-base font-bold whitespace-nowrap text-[#7d1f1b] transition hover:bg-[#ffe9e2]";
@@ -123,15 +123,15 @@ function LinhaMissoes({ m }: { m: NonNullable<SeuDiaDados["missoes"]> }) {
 }
 
 function LinhaPacote({ p }: { p: NonNullable<SeuDiaDados["pacote"]> }) {
-  const tipo = p.gratis ? "gratis" : "geral5_comum";
-  const pronto = p.gratis || p.ap >= p.alvo;
+  const tipo = proximoTipo(p);
+  const pronto = p.gratis || p.diario || p.ap >= p.alvo;
   return (
     <Linha to="/figurinhas">
       <span className="-my-1 shrink-0 -rotate-5 px-1">
         <MiniPacote tipo={tipo} largura={38} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-lg leading-tight font-bold">{p.gratis ? "Seu primeiro pacote é grátis" : pronto ? "Já dá para abrir um pacote!" : `Faltam ${nf.format(p.alvo - p.ap)} AP para o ${PACOTES[tipo].nome}`}</span>
+        <span className="block font-display text-lg leading-tight font-bold">{p.gratis ? "Seu primeiro pacote é grátis" : p.diario ? "O pacote de hoje é grátis" : pronto ? "Já dá para abrir um pacote!" : `Faltam ${nf.format(p.alvo - p.ap)} AP para o ${PACOTES[tipo].nome}`}</span>
         {pronto ? (
           <span className="block text-sm text-ink-soft">{PACOTES[tipo].quantas} figurinhas esperando por você</span>
         ) : (

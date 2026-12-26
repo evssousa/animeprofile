@@ -10,6 +10,8 @@ import type { ResultadoPacote, Sorteada } from "~/server/stickers/pacotes.server
 import { Carta, type Foil } from "~/components/Carta";
 import { Pacotinho } from "./Pacotinho";
 import type { AlbumDoPacote } from "./PelePacote";
+import { VenderDoPacote } from "./Repetidas";
+import type { PorRaridade } from "~/lib/economia/venda";
 
 const nf = new Intl.NumberFormat("pt-BR");
 const GRUPAR_A_PARTIR_DE = 30;
@@ -74,7 +76,7 @@ function CartaDaPilha({ rotulo, p, chega, brilho, estilo, onToque, children }: {
   );
 }
 
-export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoPacote; album?: AlbumDoPacote | null; onFechar: () => void; onOutro?: () => void }) {
+export function RevelacaoPacote({ r, album, venda, onVendeu, onFechar, onOutro }: { r: ResultadoPacote; /** Preço de cada repetida; sem ele o resumo não oferece a venda. */ venda?: PorRaridade; onVendeu?: () => void; album?: AlbumDoPacote | null; onFechar: () => void; onOutro?: () => void }) {
   const lista = r.figurinhas;
   // fechado: o pacotinho inteiro · saindo: rasgou, ele desce e as figurinhas sobem · aberto: só as figurinhas.
   const [fase, setFase] = useState<"fechado" | "saindo" | "aberto">("fechado");
@@ -135,6 +137,8 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
     }
     return [...m.values()].sort((a, b) => RARITIES.indexOf(b.f.rarity as Rarity) - RARITIES.indexOf(a.f.rarity as Rarity) || Number(b.novo) - Number(a.novo));
   }, [lista]);
+
+  const repetidas = lista.filter((f) => !f.novo);
 
   if (typeof document === "undefined") return null;
   const topo = lista[Math.min(indice, lista.length - 1)];
@@ -230,6 +234,9 @@ export function RevelacaoPacote({ r, album, onFechar, onOutro }: { r: ResultadoP
           <p className="mt-3 text-[0.9rem] text-ink-soft">
             {r.novas} {r.novas === 1 ? "nova" : "novas"} · {r.fragmentos} {r.fragmentos === 1 ? "repetida" : "repetidas"} (+{r.fragmentos} {r.fragmentos === 1 ? "fragmento" : "fragmentos"})
           </p>
+          {repetidas.length > 0 && venda && (
+            <VenderDoPacote repetidas={repetidas} venda={venda} onVendeu={onVendeu} />
+          )}
           {r.albumCompleto && (
             <p className="mt-2 rounded-xl bg-coin-soft px-3 py-2 text-[0.9rem] font-bold text-coin">
               Álbum “{r.albumCompleto.nome}” completo! +{nf.format(r.albumCompleto.coins)} AP Coins · +{nf.format(r.albumCompleto.xp)} XP

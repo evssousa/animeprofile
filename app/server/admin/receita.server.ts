@@ -10,7 +10,7 @@ export const lerPeriodo = (v: string | null): PeriodoReceita => PERIODOS_RECEITA
 const ORIGENS: Record<string, string> = {
   checkin: "Check-in", checkin_bau: "Baú do check-in", checkin_marco: "Marcos do check-in", save_compra: "Proteção de sequência", nivel: "Subida de nível",
   missao: "Missões", missao_bonus: "Bônus de missões", laco: "Laços do quarto", laco_marco: "Marcos de sequência a dois", laco_bau: "Baú da amizade",
-  pacote: "Pacotes de figurinha", album_completo: "Álbum completo", loja: "Loja de perfil", loja_quarto: "Móveis do quarto", admin: "Ajuste do painel",
+  pacote: "Pacotes de figurinha", album_completo: "Álbum completo", venda_figurinha: "Venda de figurinhas repetidas", loja: "Loja de perfil", loja_quarto: "Móveis do quarto", admin: "Ajuste do painel",
 };
 export const rotuloOrigem = (s: string) => ORIGENS[s] ?? s;
 

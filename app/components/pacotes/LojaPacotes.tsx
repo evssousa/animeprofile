@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
-import { Coins, Gift, Repeat, Search, Sparkles, X } from "lucide-react";
+import { Clock, Coins, Gift, Repeat, Search, Sparkles, X } from "lucide-react";
 import { BOTAO_MARCA, BotaoMarca, Esqueleto } from "~/components/base";
 import { PACOTES, TIPOS_GERAIS, chancesDoPacote, type TipoPacote } from "~/lib/economia/pacotes";
 import { RARITIES, RARITY_LABEL, type AlbumCard, type Rarity } from "~/lib/stickers";
@@ -17,6 +17,11 @@ import { MiniPacote, paraPacote } from "./PelePacote";
 import { RevelacaoPacote } from "./RevelacaoPacote";
 
 const nf = new Intl.NumberFormat("pt-BR");
+/** "3 h 20 min" até o próximo pacote do dia (só no navegador de quem está logado). */
+function faltaPara(iso: string) {
+  const min = Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 60_000));
+  return [min >= 60 && `${Math.floor(min / 60)} h`, min % 60 > 0 && `${min % 60} min`].filter(Boolean).join(" ");
+}
 const pct = (n: number) => `${String(n).replace(".", ",")}%`;
 
 /** Janelas vão direto para o <body>: dentro do cartão de sorteio (que tem `isolate`) elas ficavam atrás do quadro da direita. */
@@ -50,9 +55,9 @@ function useAbrir(recarregar: () => void, setOferta: (o: Oferta) => void) {
     setResultado(r);
   }
   const fechar = () => setResultado(null);
-  // O grátis é um só: sem "Abrir outro".
+  // Os grátis não têm "Abrir outro".
   const outro =
-    ultima && ultima.tipo !== "gratis"
+    ultima && ultima.tipo !== "gratis" && ultima.tipo !== "diario"
       ? () => {
           setResultado(null);
           void abrir(ultima);
@@ -64,7 +69,7 @@ function useAbrir(recarregar: () => void, setOferta: (o: Oferta) => void) {
 type ChancesPagina = { comum: number; raro: number; epico: number; lendario: number; dourado: number } | null;
 
 /** O botão de abrir: quantas vêm, quanto custa e, sem saldo, quanto falta. */
-function BotaoAbrir({ tipo, preco, riscado, saldo, livre, ocupado, onClick }: { tipo: TipoPacote; preco: number; riscado?: number; saldo: number; livre: boolean; ocupado: boolean; onClick: () => void }) {
+function BotaoAbrir({ tipo, preco, riscado, saldo, livre, volta, ocupado, onClick }: { tipo: TipoPacote; /** Quando o pacote do dia volta; só depois de aberto. */ volta?: string; preco: number; riscado?: number; saldo: number; livre: boolean; ocupado: boolean; onClick: () => void }) {
   const falta = preco - saldo;
   return (
     <div>
@@ -74,9 +79,13 @@ function BotaoAbrir({ tipo, preco, riscado, saldo, livre, ocupado, onClick }: { 
         </p>
       ) : null}
       <BotaoMarca carregando={ocupado} disabled={!livre || falta > 0} onClick={onClick} className="w-full whitespace-nowrap max-[359px]:px-2 max-[359px]:text-sm">
-        {tipo === "gratis" ? (
+        {volta ? (
           <>
-            <Gift className="size-4" aria-hidden /> Abrir grátis
+            <Clock className="size-4 shrink-0" aria-hidden /> Volta em {faltaPara(volta)}
+          </>
+        ) : tipo === "gratis" || tipo === "diario" ? (
+          <>
+            <Gift className="size-4" aria-hidden /> Abrir {PACOTES[tipo].quantas} grátis
           </>
         ) : (
           <>
@@ -169,8 +178,8 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
   const [trocar, setTrocar] = useState(false);
   const [geral, setGeral] = useState<TipoPacote | null>(null);
   const album = albumId ? (albums.find((x) => x.id === albumId) ?? null) : null;
-  // Sem escolha ainda: o presente, se houver; senão, o Comum+.
-  const tipo: TipoPacote = albumId ? "album5" : geral && (geral !== "gratis" || oferta?.gratis) ? geral : oferta?.gratis ? "gratis" : "geral5_comum";
+  // Sem escolha ainda: o presente, o do dia ou, com os dois já abertos, o Comum+.
+  const tipo: TipoPacote = albumId ? "album5" : geral && (geral !== "gratis" || oferta?.gratis) ? geral : oferta?.gratis ? "gratis" : oferta?.diario ? "diario" : "geral5_comum";
   const info = PACOTES[tipo];
   const moldura = "relative isolate w-full min-w-0 scroll-mt-20 overflow-hidden rounded-3xl border-2 border-brand/40 bg-surface p-6 shadow-glow";
   const pesos = oferta?.chances ?? chancesPagina;
@@ -206,7 +215,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
         <h2 id="loja-pacotes" className="mt-4 text-center font-display text-lg font-bold">
           Sortear figurinhas
         </h2>
-        <p className="text-center text-xs text-ink-soft">{fase === "erro" ? "Não deu para carregar os pacotes agora. Recarregue a página." : `Entre na sua conta para sortear. O primeiro pacote de ${PACOTES.gratis.quantas} figurinhas é por nossa conta.`}</p>
+        <p className="text-center text-xs text-ink-soft">{fase === "erro" ? "Não deu para carregar os pacotes agora. Recarregue a página." : `Entre na sua conta para sortear. O primeiro pacote traz ${PACOTES.gratis.quantas} figurinhas de graça, e todo dia tem mais ${PACOTES.diario.quantas}.`}</p>
         {fase !== "erro" && (
           <Link to="/login" className={`${BOTAO_MARCA} mt-4 w-full`}>
             <Sparkles className="size-4" aria-hidden /> Entrar e sortear grátis
@@ -218,7 +227,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
   const sorteavel = !albumId || oferta.albumSorteavel !== false;
   const d = albumId ? oferta.desconto : 0;
   const preco = oferta.ap[tipo];
-  const gerais: TipoPacote[] = [...(oferta.gratis ? (["gratis"] as const) : []), ...TIPOS_GERAIS];
+  const gerais: TipoPacote[] = [oferta.gratis ? "gratis" : "diario", ...TIPOS_GERAIS];
   return (
     <section id="sortear" aria-labelledby="loja-pacotes" className={moldura}>
       {album && (
@@ -250,7 +259,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
       ) : (
         <Estante rotulo="Tipos de pacote" escolhido={tipo} className="-mx-6 mt-1">
           {gerais.map((t) => (
-            <ItemEstante key={t} ativo={t === tipo} largura={LARGURA_TIPO} nome={PACOTES[t].nome} detalhe={t === "gratis" ? "Grátis" : `${nf.format(oferta.ap[t])} AP`} onClick={() => setGeral(t)}>
+            <ItemEstante key={t} ativo={t === tipo} largura={LARGURA_TIPO} nome={PACOTES[t].nome} detalhe={t === "gratis" || (t === "diario" && oferta.diario) ? "Grátis" : t === "diario" ? "Já aberto" : `${nf.format(oferta.ap[t])} AP`} onClick={() => setGeral(t)}>
               <MiniPacote tipo={t} largura={LARGURA_TIPO} />
             </ItemEstante>
           ))}
@@ -270,7 +279,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
           {a.erro}
         </p>
       )}
-      <BotaoAbrir tipo={tipo} preco={preco} riscado={d > 0 ? oferta.baseAlbum : undefined} saldo={oferta.saldo.ap} livre={sorteavel} ocupado={a.ocupado} onClick={() => void a.abrir({ tipo, albumId, precoVisto: { ap: preco } })} />
+      <BotaoAbrir tipo={tipo} preco={preco} riscado={d > 0 ? oferta.baseAlbum : undefined} saldo={oferta.saldo.ap} livre={sorteavel && (tipo !== "diario" || oferta.diario)} volta={tipo === "diario" && !oferta.diario ? oferta.proximoDiario : undefined} ocupado={a.ocupado} onClick={() => void a.abrir({ tipo, albumId, precoVisto: { ap: preco } })} />
       {rodape}
       <button type="button" onClick={() => setChances(true)} className="mt-2 w-full py-1.5 text-center text-[0.8rem] font-semibold text-link hover:underline">
         Como funcionam as chances
@@ -289,7 +298,7 @@ export function LojaPacotes({ chances: chancesPagina = null, albums = [], albumI
             }}
           />,
         )}
-      {a.resultado && <RevelacaoPacote r={a.resultado} album={albumDoPacote(a.resultado, album)} onFechar={a.fechar} onOutro={a.outro} />}
+      {a.resultado && <RevelacaoPacote venda={oferta.venda} onVendeu={carregar} r={a.resultado} album={albumDoPacote(a.resultado, album)} onFechar={a.fechar} onOutro={a.outro} />}
     </section>
   );
 }
@@ -318,7 +327,7 @@ export function BarraAlbum({ album }: { album: AlbumDaLoja }) {
           </p>
         )}
       </div>
-      {a.resultado && <RevelacaoPacote r={a.resultado} album={albumDoPacote(a.resultado, album)} onFechar={a.fechar} onOutro={a.outro} />}
+      {a.resultado && <RevelacaoPacote venda={oferta.venda} onVendeu={carregar} r={a.resultado} album={albumDoPacote(a.resultado, album)} onFechar={a.fechar} onOutro={a.outro} />}
     </section>
   );
 }

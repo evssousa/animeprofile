@@ -815,9 +815,9 @@ body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
 /* O palco mede a sobra de tela e a carta cabe nela, com folga para girar sem encostar na barra. */
 .ampliada-palco { display: grid; place-items: center; min-height: 180px; container-type: size; }
 .ampliada-carta { width: min(86cqw, 67cqh, 30rem); touch-action: none; animation: ap-pop 0.25s ease-out; }
-.ampliada-painel { display: grid; gap: 12px; width: 100%; max-width: 26rem; margin: 0 auto; }
+.ampliada-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; max-width: 26rem; margin: 0 auto; }
 .ampliada-titulo { display: none; }
-.ampliada-acoes { display: flex; gap: 10px; }
+.ampliada-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (min-width: 900px), (orientation: landscape) and (max-height: 560px) {
   .ampliada { grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(24px, 5vw, 72px); background: radial-gradient(55% 75% at 34% 52%, color-mix(in srgb, var(--cor) 20%, #0b0b0b), #0b0b0b 75%); }
   .ampliada-barra { grid-column: 1 / -1; }

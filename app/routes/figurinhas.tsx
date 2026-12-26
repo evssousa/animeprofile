@@ -13,6 +13,8 @@ import { useColecao } from "~/lib/use-colecao";
 import { BOTAO_MARCA, Eyebrow, Vazio } from "~/components/base";
 import { AlbumTile, Img } from "~/components/stickers";
 import { Carta } from "~/components/Carta";
+import { CicloFigurinhas } from "~/components/pacotes/Repetidas";
+import { precosVenda } from "~/lib/economia/venda";
 import { LojaPacotes } from "~/components/pacotes/LojaPacotes";
 import { lerConfig } from "~/server/economia/config.server";
 import { seo } from "~/lib/seo";
@@ -30,7 +32,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const chances = cfg ? { comum: cfg["sorteio.peso_comum"], raro: cfg["sorteio.peso_raro"], epico: cfg["sorteio.peso_epico"], lendario: cfg["sorteio.peso_lendario"], dourado: cfg["sorteio.dourado_bp"] / 100 } : null;
   // "Novo álbum" (cartão grande de Álbuns, como no antigo): o mais recente que não seja o destaque da semana (esse fica no quadro de cima).
   const novo = [...albums].filter((a) => a.total > 0 && a.id !== weekly?.album.id).sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))[0] ?? null;
-  return { albums, featured: novo, semana: weekly ? { album: weekly.album, desconto: weekly.discountPct } : null, dia, chances, ranking };
+  return { albums, featured: novo, semana: weekly ? { album: weekly.album, desconto: weekly.discountPct } : null, dia, chances, ranking, ciclo: cfg ? { precos: precosVenda(cfg), pacote: cfg["pacote.geral5_comum"] } : null };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -127,7 +129,7 @@ function ComoFunciona() {
           Sobe ao <strong className="text-ink">evoluir estrelas</strong>.
         </li>
         <li>
-          Cópias viram <strong className="text-ink">fragmentos</strong>.
+          Cópias viram <strong className="text-ink">fragmentos</strong> ou <strong className="text-ink">AP Coins</strong>.
         </li>
       </ul>
     </div>
@@ -383,7 +385,7 @@ function ProximoPasso({ albums }: { albums: AlbumCard[] }) {
 }
 
 export default function Figurinhas({ loaderData }: Route.ComponentProps) {
-  const { albums, featured, semana, dia, chances, ranking } = loaderData;
+  const { albums, featured, semana, dia, chances, ranking, ciclo } = loaderData;
   const [albumSorteio, setAlbumSorteio] = useState<string | null>(null);
   const col = useColecao();
   const [q, setQ] = useState("");
@@ -424,7 +426,7 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
           <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">
             Sorteie. Colecione. <span className="text-gradient-brand">Lendárias esperam.</span>
           </h1>
-          <p className="mt-2 max-w-2xl text-ink-soft">Cada sorteio entrega uma figurinha aleatória e te recompensa com XP. Complete álbuns por anime para destravar recompensas exclusivas.</p>
+          <p className="mt-2 max-w-2xl text-ink-soft">Todo dia tem {PACOTES.diario.quantas} figurinhas grátis. Complete álbuns por anime, ganhe prêmios e troque as repetidas por mais pacotes.</p>
         </header>
         <section aria-label="Sorteio e coleção" className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
           <LojaPacotes chances={chances} albums={albums} albumId={albumSorteio} onAlbum={setAlbumSorteio} />
@@ -438,6 +440,8 @@ export default function Figurinhas({ loaderData }: Route.ComponentProps) {
             }}
           />
         </section>
+
+        {ciclo && <CicloFigurinhas {...ciclo} />}
 
         <RankingPoder linhas={ranking} />
 

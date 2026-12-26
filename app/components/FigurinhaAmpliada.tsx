@@ -1,12 +1,13 @@
-// Figurinha ampliada, em tela cheia: gira com o mouse ou o dedo, e dali dá para evoluir, fixar no perfil e passar para a anterior ou a próxima.
+// Figurinha ampliada, em tela cheia: gira com o mouse ou o dedo, e dali dá para evoluir, vender uma repetida, fixar no perfil e passar para a anterior ou a próxima.
 // No celular tudo cabe sem rolar (barra, carta, painel); no computador e no celular deitado, a carta fica de um lado e as informações do outro.
 // Estilo: app.css (.ampliada).
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { ChevronLeft, ChevronRight, Loader2, Pin, Star, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Coins, Loader2, Pin, Star, X } from "lucide-react";
 import { RARITY_LABEL, type Rarity, type StickerData } from "~/lib/stickers";
 import { useColecao } from "~/lib/use-colecao";
 import { menosMovimento, useInclinar } from "~/lib/use-inclinar";
-import { evoluirApi, fixarApi } from "~/lib/use-pacotes";
+import { livresParaVenda } from "~/lib/economia/venda";
+import { evoluirApi, fixarApi, venderApi } from "~/lib/use-pacotes";
 import { Carta } from "./Carta";
 
 const COR: Record<Rarity, string> = { comum: "#dfe4ea", raro: "#7df0cf", epico: "#cfa6ff", lendario: "#ffd45e" };
@@ -33,7 +34,8 @@ export function FigurinhaAmpliada({ sticker, lista, anime, onTrocar, onClose }: 
   const col = useColecao();
   const janela = useRef<HTMLDialogElement>(null);
   const [msg, setMsg] = useState<{ id: string; texto: string } | null>(null);
-  const [ocupado, setOcupado] = useState<"evoluir" | "fixar" | null>(null);
+  const [ocupado, setOcupado] = useState<"evoluir" | "fixar" | "vender" | null>(null);
+  const [confirma, setConfirma] = useState<string | null>(null); // id da figurinha em que o "Vender" já foi tocado uma vez
   const [salto, setSalto] = useState(0);
   const tem = col.figurinhas[sticker.id] ?? 0;
   const det = col.detalhes[sticker.id] ?? { estrelas: 0, fragmentos: 0 };
@@ -78,6 +80,20 @@ export function FigurinhaAmpliada({ sticker, lista, anime, onTrocar, onClose }: 
     const r = await fixarApi(sticker.id, !fixada);
     setOcupado(null);
     setMsg({ id: sticker.id, texto: r.ok ? (fixada ? "Saiu do seu perfil." : "Fixada no seu perfil!") : r.erro });
+  }
+
+  const livres = livresParaVenda(tem, det.fragmentos);
+  const preco = col.venda?.precos[sticker.rarity] ?? 0;
+  const confirmando = confirma === sticker.id;
+  async function vender() {
+    if (ocupado) return;
+    if (!confirmando) return setConfirma(sticker.id);
+    setConfirma(null);
+    setOcupado("vender");
+    setMsg(null);
+    const r = await venderApi({ pedido: crypto.randomUUID(), apVisto: preco, itens: [{ id: sticker.id, qtd: 1 }] });
+    setOcupado(null);
+    setMsg({ id: sticker.id, texto: r.ok ? `Vendida: +${r.ap} AP Coins.` : r.erro });
   }
 
   const falta = custo === null ? 0 : Math.max(0, custo - det.fragmentos);
@@ -150,18 +166,24 @@ export function FigurinhaAmpliada({ sticker, lista, anime, onTrocar, onClose }: 
             </div>
             <div className="ampliada-acoes">
               {custo !== null && (
-                <button type="button" onClick={evoluir} disabled={falta > 0 || !!ocupado} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-4 text-[0.95rem] leading-tight font-bold text-brand-ink disabled:bg-white/12 disabled:text-white/65">
+                <button type="button" onClick={evoluir} disabled={falta > 0 || !!ocupado} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-3 text-[0.95rem] leading-tight font-bold text-brand-ink disabled:bg-white/12 disabled:text-white/65">
                   {ocupado === "evoluir" ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Star className="size-4 shrink-0 fill-current" aria-hidden />}
                   {falta > 0 ? `${falta === 1 ? "Falta" : "Faltam"} ${falta}` : "Evoluir"}
                 </button>
               )}
+              {livres > 0 && preco > 0 && (
+                <button type="button" onClick={vender} disabled={!!ocupado} className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-[0.95rem] leading-tight font-bold whitespace-nowrap ${confirmando ? "bg-[#f2c14e] text-[#2b1c00]" : "border border-[#f2c14e]/60 text-[#ffd97a] hover:bg-white/10"}`}>
+                  {ocupado === "vender" ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Coins className="size-4 shrink-0" aria-hidden />}
+                  {confirmando ? "Confirmar" : `Vender ${preco} AP`}
+                </button>
+              )}
               <button type="button" onClick={alternarFixa} disabled={!!ocupado} aria-pressed={fixada} className={`inline-flex min-h-12 flex-auto items-center justify-center gap-2 rounded-full border border-white/25 px-3 whitespace-nowrap text-[0.95rem] leading-tight font-bold hover:bg-white/10 ${fixada ? "bg-white/15" : ""}`}>
                 {ocupado === "fixar" ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Pin className={`size-4 shrink-0 ${fixada ? "fill-current" : ""}`} aria-hidden />}
-                {fixada ? "Fixada" : "Fixar no perfil"}
+                {fixada ? "Fixada" : livres > 0 && preco > 0 ? "Fixar" : "Fixar no perfil"}
               </button>
             </div>
             <p role="status" className="min-h-5 text-center text-[0.85rem] text-white/75">
-              {msg?.id === sticker.id ? msg.texto : falta > 0 ? "Repetidas viram fragmentos para evoluir." : ""}
+              {msg?.id === sticker.id ? msg.texto : confirmando ? `Vende 1 cópia e gasta 1 fragmento. ${livres === 1 ? "Só esta está livre" : `Você tem ${livres} livres`}.` : falta > 0 ? "Repetidas viram fragmentos: use para evoluir ou venda." : ""}
             </p>
           </>
         )}
