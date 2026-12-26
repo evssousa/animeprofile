@@ -29,7 +29,8 @@ Simulação de 1 ano (300 jogadores por caso, catálogo de 224 figurinhas, sequ�
 Com 30/80/250/1.000 o Comum+ devolve 53% e o 12º mês vai de 8,9 a 11 por dia, mas a coleção enche antes (40% a 64% das pessoas em um ano, contra 20% a 44%).
 
 ## Cuidados
-- Os fragmentos parados valeriam cerca de 555 mil AP se todos fossem vendidos, quase tudo em poucas contas. Efeito único.
+- As repetidas que já existem valeriam cerca de 546 mil AP, espalhadas em 20 contas (as cinco maiores somam 428 mil). Efeito único.
+- Todos os álbuns têm as quatro raridades, menos Pokémon (só comum e rara): nenhum pacote de álbum devolve mais que 17%. Álbum novo só com lendárias passaria do limite; o painel deve avisar.
 - Coleção cheia: tudo vira repetida e o ciclo segue, mas a novidade depende de álbuns novos.
 - Quem já evoluiu tem mais cópias do que fragmentos: vende até o menor dos dois.
 
