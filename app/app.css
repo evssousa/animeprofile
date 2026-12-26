@@ -681,6 +681,11 @@ body { padding-bottom: 0 !important; }
   .ap-com-arco { animation: none; }
 }
 
+/* Loja: o efeito ao abrir o perfil caindo dentro da amostra e do espelho (ChuvaMini). Com "reduzir movimento", fica parado. */
+@keyframes loja-cair { from { transform: none; } to { transform: translate3d(var(--dx), var(--queda), 0) rotate(var(--giro)); } }
+.loja-cai { top: -16px; animation: loja-cair var(--dur) linear var(--atraso) infinite; }
+@media (prefers-reduced-motion: reduce) { .loja-cai { animation: none; top: var(--parado); } }
+
 /* Figurinhas: molduras de raridade e brilho (foil), no formato do site antigo. Sem will-change (achata o mix-blend-mode no celular). */
 @layer components {
 .sticker-foil--raro::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(120deg, transparent 35%, rgb(255 255 255 / 0.18) 48%, rgb(180 220 255 / 0.22) 50%, rgb(255 255 255 / 0.14) 52%, transparent 65%); mix-blend-mode: screen; background-size: 250% 250%; animation: stickerFoil 4.5s linear infinite; z-index: 2; }

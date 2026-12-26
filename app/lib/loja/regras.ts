@@ -43,8 +43,8 @@ export const GRUPO_DA_FORMA: Record<string, Grupo> = {
   neon: "neon", pulso: "animado", brilho: "animado", estrelas: "animado", arco: "animado",
 };
 export const ROTULO_GRUPO: Record<TipoLoja, Partial<Record<Grupo, string>>> = {
-  moldura: grupos("Animadas"), cor: grupos("Coloridas"), emblema: grupos("Animados"),
-  titulo: grupos("Raros"), capa: grupos("Estampadas"), efeito: grupos("Intensos"), comentario: { simples: "Simples", elegante: "Elegantes", quadrinho: "Mangá e anime", neon: "Neon", animado: "Animados", recompensa: "De recompensa" },
+  moldura: grupos("Animadas"), cor: { simples: "Uma cor", destaque: "Degradês", recompensa: "De recompensa" }, emblema: grupos("Animados"),
+  titulo: { simples: "Do dia a dia", destaque: "Raros", recompensa: "De recompensa" }, capa: grupos("Estampadas"), efeito: grupos("Intensos"), comentario: { simples: "Simples", elegante: "Elegantes", quadrinho: "Mangá e anime", neon: "Neon", animado: "Animados", recompensa: "De recompensa" },
   aura: grupos("Pulsantes"), fundo: grupos("Temáticos"), modelo: grupos("Especiais"), visita: grupos("Sazonais"),
   fonte: grupos("Especiais"), favoritos: grupos("Grandes"), status: grupos("Raros"), pilula: grupos("Especiais"), curtida: grupos("Especiais"),
   assinatura: grupos("Especiais"), marca: grupos("Especiais"), cartao: grupos("Especiais"),

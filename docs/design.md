@@ -177,6 +177,8 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 - **Perfil** (`/u/:username`): HTML igual para todos, por causa do cache; o que é do dono nasce no navegador (`useViewer`).
   O boneco de corpo inteiro fica de pé sobre a capa e leva ao quarto; as abas são pílulas (as mesmas no Editar perfil) e cada bloco é um cartão `rounded-3xl`. O número do nível é público; o progresso até o próximo só aparece para o dono, que também vê os passos que faltam e pode ver a página como visitante. Seção vazia não aparece para quem visita.
   **Foto do boneco** (`avatars.body_url`): tirada no navegador ao salvar o Avatar ou quando o dono abre o próprio perfil sem ela (`CorpoDoBoneco.tsx`); quem nunca montou usa `public/mundo/boneco-padrao.webp`.
+- **Loja** (`/loja`): um provador. O `Espelho` mostra o perfil da pessoa em miniatura com o item tocado; o botão de comprar fica só nele (computador) ou na `Bandeja` presa embaixo (celular), nunca em cada item.
+  Na vitrine cada item é só amostra, nome e preço, sempre com a foto e o nome da pessoa (`Amostra.tsx`); preço cinza é o que não cabe no saldo. As divisões de cada categoria estão em `app/lib/loja/vitrine.ts`; com menos de 7 itens, a categoria não se divide.
 - **Editar perfil** (`/configuracoes`): formulários em 2/3 e prévia ao vivo em 1/3; a barra de salvar só aparece quando há mudança.
 - **Telas de conta** (login, cadastro, confirmação, boas-vindas): `AuthMoldura`, sem topo nem rodapé. Convite ao visitante em tela que pede
   conta: `BotoesConta`.

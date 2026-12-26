@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **Loja refeita** (pedido do dono, protótipo aprovado): virou um provador, com o perfil em miniatura mostrando o item antes da compra; um menu só de categorias, "Meus itens" juntando todos os tipos e "Cabe no saldo".
+  Trocar de categoria não vai mais ao servidor. Preços e regras não mudaram; endereços antigos (`?aba=`, `?area=`) continuam valendo.
 - 2026-12-25: **Perfil refeito** (pedido do dono, protótipo aprovado): boneco de corpo inteiro no topo, abas em pílula, Top 5 e favoritos em capas, figurinhas em destaque, quarto com interação no próprio palco e "Quem passou por aqui".
   O dono vê o progresso do nível, os passos que faltam e "ver como visitante". Migration 077 (`avatars.body_url`, foto do boneco inteiro): em perfis que já tinham boneco salvo, ela aparece depois que o dono abre o próprio perfil.
 - 2026-12-25: **Estilos de quarto na loja** (pedido do dono, migration 076): 18 pisos, 24 papéis de parede e 7 climas (pétalas, neve, vaga-lumes...), quarto de 14 (800 AP) e de 16 (1.800 AP) e 10 conjuntos

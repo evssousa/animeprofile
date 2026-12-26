@@ -1,6 +1,6 @@
 // Emblemas especiais (eventos e marcos): até N ao lado do nome. Só aparece para quem tem algum.
 import { useState } from "react";
-import { BOTAO_SECUNDARIO, CARTAO } from "~/components/base";
+import { BOTAO_MARCA } from "~/components/base";
 import { GlifoEmblema } from "~/components/visual/GlifoEmblema";
 import type { EstadoLoja } from "~/server/loja/loja.server";
 
@@ -10,8 +10,8 @@ export function EmblemasEspeciais({ especiais, usando, max, ocupado, aoSalvar }:
   const mudou = marcados.length !== usando.length || marcados.some((m) => !usando.includes(m));
   const alternar = (id: string) => setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
   return (
-    <section aria-labelledby="titulo-especiais" className={`${CARTAO} mt-6 p-5`}>
-      <h2 id="titulo-especiais" className="font-display text-lg font-bold">
+    <section aria-labelledby="titulo-especiais" className="rounded-3xl bg-surface p-5 shadow-card">
+      <h2 id="titulo-especiais" className="font-display text-xl font-bold">
         Seus emblemas especiais
       </h2>
       <p className="text-sm text-ink-soft">Ganhos em eventos e marcos. Use até {max} ao lado do nome.</p>
@@ -33,7 +33,7 @@ export function EmblemasEspeciais({ especiais, usando, max, ocupado, aoSalvar }:
         })}
       </ul>
       {mudou && (
-        <button type="button" onClick={() => aoSalvar(marcados)} disabled={ocupado} className={`${BOTAO_SECUNDARIO} mt-3`}>
+        <button type="button" onClick={() => aoSalvar(marcados)} disabled={ocupado} className={`${BOTAO_MARCA} mt-4`}>
           Salvar
         </button>
       )}

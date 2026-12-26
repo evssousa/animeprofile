@@ -4,7 +4,7 @@ import type { EstadoLoja } from "~/server/loja/loja.server";
 import type { VisualConta } from "~/server/loja/visual.server";
 
 export const nf = new Intl.NumberFormat("pt-BR");
-export { PLURAL_TIPO, ROTULO_TIPO } from "~/lib/loja/areas";
+export { ABA_TIPO, ROTULO_TIPO } from "~/lib/loja/areas";
 export const chave = (i: Pick<ItemLoja, "tipo" | "id">) => `${i.tipo}:${i.id}`;
 
 export type Resposta = { ok?: true; intent?: "comprar" | "equipar"; estado?: EstadoLoja; pago?: number; erro?: string; codigo?: string; preco?: number };
