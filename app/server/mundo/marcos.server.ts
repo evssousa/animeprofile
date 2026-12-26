@@ -26,7 +26,7 @@ export async function premiarLaco(userId: string, outroId: string, nivel: number
   await operacao(userId, "laco", `laco:${userId}:${outroId}:${nivel}`, async (ctx) => {
     const ap = apto ? Math.min(n.premio, await apSocialRestante(userId, ctx.cfg["social.teto_semana_ap"], ctx.conn)) : 0;
     if (ap > 0) await ctx.creditar("ap", ap, "laco");
-    await ctx.notificar(`quarto_laco:${n.id}`, `Seu laço com ${outroNome} subiu para ${n.nome}${ap ? ` (+${ap} AP)` : ""}`, "/quarto#lacos");
+    await ctx.notificar(`quarto_laco:${n.id}`, `Seu laço com ${outroNome} subiu para ${n.nome}${ap ? ` (+${ap} AP)` : ""}`, "/quarto#lacos", outroId);
     return { ap };
   });
   await registrarEvento(userId, "subir_laco", { ref: `${outroId}:${nivel}` });
@@ -58,7 +58,7 @@ export async function pagarMarco(userId: string, outroId: string, dias: number, 
   const r = await operacao(userId, "laco_marco", `laco_marco:${userId}:${outroId}:${dias}`, async (ctx) => {
     const ap = Math.min(ctx.cfg[`social.marco_${dias}`] ?? 0, await apSocialRestante(userId, ctx.cfg["social.teto_semana_ap"], ctx.conn));
     if (ap > 0) await ctx.creditar("ap", ap, "laco_marco");
-    await ctx.notificar(`quarto_marco:${dias}`, `${dias} dias seguidos com ${outroNome}!${ap ? ` +${ap} AP` : ""}`, "/quarto#lacos");
+    await ctx.notificar(`quarto_marco:${dias}`, `${dias} dias seguidos com ${outroNome}!${ap ? ` +${ap} AP` : ""}`, "/quarto#lacos", outroId);
     return { ap };
   });
   return r.repetido ? 0 : r.resultado.ap;

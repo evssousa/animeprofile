@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
-import { createPool, exec, query, setPool } from "~/server/db.server";
-import { contarNaoLidas, limparAntigas, linkDe, listarAvisos, marcarLidas } from "~/server/notificacoes/notificacoes.server";
+import { createPool, exec, query, setPool, tx } from "~/server/db.server";
+import { contarNaoLidas, limparAntigas, linkDe, listarAvisos, marcarLidas, naoLidasPorCategoria, notificar, proximosEpisodios } from "~/server/notificacoes/notificacoes.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 const A = randomUUID();
@@ -65,6 +66,52 @@ describe("notificações", () => {
     const tipos = (await query<{ type: string }>("SELECT type FROM notifications WHERE user_id = ?", [A])).map((r) => r.type);
     expect(tipos).toContain("velho_nao_lido");
     expect(tipos).not.toContain("velho_lido");
+  });
+
+  it("traz a pessoa, a resposta e a capa; bloqueio esconde a pessoa", async () => {
+    const [EU, LIA, CAIO] = [randomUUID(), randomUUID(), randomUUID()];
+    for (const [id, nome] of [[EU, "eu"], [LIA, "lia"], [CAIO, "caio"]]) {
+      await exec("INSERT INTO users (id, email, status, origin) VALUES (?, ?, 'ativo', 'novo')", [id, `${nome}@example.com`]);
+      await exec("INSERT INTO profiles (id, username, display_name) VALUES (?, ?, ?)", [id, nome, nome.toUpperCase()]);
+    }
+    const [raiz, resposta] = [randomUUID(), randomUUID()];
+    await exec("INSERT INTO post_comments (id, post_id, author_id, parent_id, content, created_at) VALUES (?, ?, ?, NULL, 'oi', UTC_TIMESTAMP(3)), (?, ?, ?, ?, 'Também  achei!', UTC_TIMESTAMP(3))", [raiz, POST, EU, resposta, POST, LIA, raiz]);
+    await tx((c) => notificar(c, EU, { type: "comentario_resposta", message: "LIA respondeu ao seu comentário em “T”", link: `/noticias/uma-noticia#c-${raiz}`, ator: LIA, post: POST }));
+    await exec("INSERT INTO user_follows (follower_id, following_id) VALUES (?, ?)", [CAIO, EU]);
+    await tx((c) => notificar(c, EU, { type: `seguiu:${CAIO}`, message: "CAIO começou a te seguir.", link: "/u/caio", ator: CAIO }));
+    await exec("INSERT INTO anime_catalog (anilist_id, title, cover_url) VALUES (77, 'Anime', '/media/animes/77.webp')");
+    await aviso(EU, "anime_release:77:8:Anime");
+    await exec("INSERT INTO notifications (id, user_id, actor_id, type) VALUES (?, ?, ?, 'follow')", [randomUUID(), EU, CAIO]);
+
+    const { avisos } = await listarAvisos(EU);
+    const de = (t: string) => avisos.find((x) => x.tipo.startsWith(t))!;
+    expect(de("comentario_resposta")).toMatchObject({ ator: { username: "lia" }, fala: "Também achei!" });
+    expect(de("seguiu:")).toMatchObject({ ator: { username: "caio", relacao: "te_segue" } });
+    expect(de("anime_release")).toMatchObject({ anime: { titulo: "Anime", episodio: 8 }, imagem: "/media/_mini/320/animes/77.webp.webp", link: "/animes/77" });
+    expect(de("follow")).toMatchObject({ mensagem: "CAIO começou a te seguir", link: "/u/caio" });
+    expect(await naoLidasPorCategoria(EU)).toEqual({ total: 4, pessoas: 3, animes: 1, premios: 0 });
+    expect((await listarAvisos(EU, { categoria: "animes" })).avisos).toHaveLength(1);
+    expect((await listarAvisos(EU, { categoria: "pessoas" })).avisos).toHaveLength(3);
+
+    await exec("INSERT INTO user_blocks (blocker_id, blocked_id) VALUES (?, ?)", [EU, LIA]);
+    expect((await listarAvisos(EU)).avisos.find((x) => x.tipo === "comentario_resposta")).toMatchObject({ ator: null, fala: null });
+    await exec("DELETE FROM user_blocks WHERE blocker_id = ?", [EU]);
+
+    // Migration 078: preenche quem gerou nos avisos que já existiam.
+    await exec("INSERT INTO room_interactions (from_user, to_user, kind) VALUES (?, ?, 'oi')", [LIA, EU]);
+    await exec("INSERT INTO notifications (id, user_id, type, message) VALUES (?, ?, 'quarto_interacao:oi', 'LIA te deu um oi')", [randomUUID(), EU]);
+    await exec("UPDATE notifications SET actor_id = NULL, post_id = NULL WHERE user_id = ? AND type <> 'follow'", [EU]);
+    for (const sql of readFileSync("db/migrations/078_avisos_autor.sql", "utf8").replace(/^--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean)) await exec(sql);
+    const depois = await query<{ type: string; actor_id: string | null }>("SELECT type, actor_id FROM notifications WHERE user_id = ?", [EU]);
+    const quem = (t: string) => depois.find((x) => x.type.startsWith(t))?.actor_id;
+    expect([quem("seguiu:"), quem("comentario_resposta"), quem("quarto_interacao:"), quem("anime_release")]).toEqual([CAIO, LIA, LIA, null]);
+  });
+
+  it("próximos episódios: só dos animes que a pessoa segue e do que ainda vai sair", async () => {
+    await exec("INSERT INTO anime_catalog (anilist_id, title) VALUES (78, 'Outro')");
+    await exec("INSERT INTO anime_follows (id, user_id, anime_id, title) VALUES (?, ?, 77, 'Anime')", [randomUUID(), A]);
+    await exec("INSERT INTO anime_airing (anilist_id, episode, airing_at) VALUES (77, 8, UTC_TIMESTAMP(3) - INTERVAL 1 HOUR), (77, 9, UTC_TIMESTAMP(3) + INTERVAL 2 HOUR), (78, 1, UTC_TIMESTAMP(3) + INTERVAL 1 HOUR)");
+    expect((await proximosEpisodios(A)).map((e) => [e.id, e.episodio])).toEqual([[77, 9]]);
   });
 
   it("linkDe recusa endereço externo", () => {

@@ -179,6 +179,8 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
   **Foto do boneco** (`avatars.body_url`): tirada no navegador ao salvar o Avatar ou quando o dono abre o próprio perfil sem ela (`CorpoDoBoneco.tsx`); quem nunca montou usa `public/mundo/boneco-padrao.webp`.
 - **Loja** (`/loja`): um provador. O `Espelho` mostra o perfil da pessoa em miniatura com o item tocado; o botão de comprar fica só nele (computador) ou na `Bandeja` presa embaixo (celular), nunca em cada item.
   Na vitrine cada item é só amostra, nome e preço, sempre com a foto e o nome da pessoa (`Amostra.tsx`); preço cinza é o que não cabe no saldo. As divisões de cada categoria estão em `app/lib/loja/vitrine.ts`; com menos de 7 itens, a categoria não se divide.
+- **Notificações** (`/notificacoes` e a janela do sino): o mesmo `ItemAviso` nos dois lugares. O rosto é de quem fez a ação (`actor_id`), a capa é do anime ou da matéria, e o prêmio em AP sai do texto e vira selo dourado. Regras em `app/lib/notificacoes.ts`:
+  avisos parecidos viram um só (episódios do dia, visitas ao quarto do dia, lembretes com o mesmo texto) e a lista é separada por período. Aviso novo no servidor: passar `ator` e `post` a `notificar`, e pôr o prefixo do tipo em `PREFIXOS`.
 - **Editar perfil** (`/configuracoes`): formulários em 2/3 e prévia ao vivo em 1/3; a barra de salvar só aparece quando há mudança.
 - **Telas de conta** (login, cadastro, confirmação, boas-vindas): `AuthMoldura`, sem topo nem rodapé. Convite ao visitante em tela que pede
   conta: `BotoesConta`.

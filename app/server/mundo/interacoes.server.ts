@@ -90,7 +90,7 @@ export async function enviarInteracao(deId: string, paraUsername: string, tipo: 
   const hoje = diaBR(new Date());
   const depois = await tx(async (conn) => {
     await exec("INSERT INTO room_interactions (from_user, to_user, kind) VALUES (?, ?, ?)", [deId, alvo.id, tipo], conn);
-    await notificar(conn, alvo.id, { type: `quarto_interacao:${tipo}`, message: frase(meuNome, tipo), link: "/quarto#interacoes" });
+    await notificar(conn, alvo.id, { type: `quarto_interacao:${tipo}`, message: frase(meuNome, tipo), link: "/quarto#interacoes", ator: deId });
     await exec("INSERT IGNORE INTO room_bonds (user_a, user_b) VALUES (?, ?)", [a, b], conn);
     const [l] = await query<LinhaLaco>("SELECT * FROM room_bonds WHERE user_a = ? AND user_b = ? FOR UPDATE", [a, b], conn);
     const pontos = Number(l.points) + pontosDaInteracao(retribui);

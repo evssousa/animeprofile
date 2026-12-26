@@ -31,7 +31,7 @@ describe("dar e tirar", () => {
     expect(await darItem("moldura", "f1", "@ana")).toMatchObject({ ok: true });
     expect(await darItem("moldura", "f1", "ana")).toEqual({ ok: false, erro: "@ana já tem." });
     expect((await donosDe("moldura", "f1")).donos).toMatchObject([{ username: "ana", preco: 0, usando: false }]);
-    expect(await n("SELECT COUNT(*) n FROM notifications WHERE type = 'presente'")).toBe(1);
+    expect(await n("SELECT COUNT(*) n FROM notifications WHERE type = 'presente:moldura:f1'")).toBe(1);
     expect(await n("SELECT COUNT(*) n FROM admin_log WHERE action = 'loja_dar'")).toBe(1);
     expect(await darItem("moldura", "f1", "ninguem")).toMatchObject({ ok: false });
   });

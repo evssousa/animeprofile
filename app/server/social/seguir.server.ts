@@ -101,10 +101,10 @@ export async function estadoDaRelacao(euId: string, alvo: { id: string }): Promi
 export type RespostaSeguir = { ok: true; virouAmigo: boolean } | { ok: false; erro: string };
 
 /** Uma notificação por par e tipo a cada 30 dias, para seguir e deixar de seguir em sequência não virar spam. */
-async function avisar(userId: string, type: string, message: string, link: string) {
+async function avisar(userId: string, ator: string, type: string, message: string, link: string) {
   if (!(await abertoParaConta(userId, "amigos"))) return;
   const [ja] = await query("SELECT 1 AS x FROM notifications WHERE user_id = ? AND type = ? AND created_at >= UTC_TIMESTAMP(3) - INTERVAL 30 DAY LIMIT 1", [userId, type]);
-  if (!ja) await tx((conn) => notificar(conn, userId, { type, message, link }));
+  if (!ja) await tx((conn) => notificar(conn, userId, { type, message, link, ator }));
 }
 
 export async function seguir(euId: string, username: string): Promise<RespostaSeguir> {
@@ -128,11 +128,11 @@ export async function seguir(euId: string, username: string): Promise<RespostaSe
   if (!affected) return { ok: true, virouAmigo: false };
   const meuNome = nomeDe(eu.display_name, eu.username);
   if (!f.meSegue) {
-    await avisar(alvo.id, `seguiu:${euId}`, `${meuNome} começou a te seguir. Siga de volta para virarem amigos.`, `/u/${eu.username}`);
+    await avisar(alvo.id, euId, `seguiu:${euId}`, `${meuNome} começou a te seguir. Siga de volta para virarem amigos.`, `/u/${eu.username}`);
     return { ok: true, virouAmigo: false };
   }
-  await avisar(alvo.id, `amigos:${euId}`, `Você e ${meuNome} agora são amigos!`, `/u/${eu.username}`);
-  await avisar(euId, `amigos:${alvo.id}`, `Você e ${alvo.nome} agora são amigos!`, `/u/${alvo.username}`);
+  await avisar(alvo.id, euId, `amigos:${euId}`, `Você e ${meuNome} agora são amigos!`, `/u/${eu.username}`);
+  await avisar(euId, alvo.id, `amigos:${alvo.id}`, `Você e ${alvo.nome} agora são amigos!`, `/u/${alvo.username}`);
   const apto = await parApto(euId, alvo.id);
   await soltarLaco({ id: euId, nome: meuNome }, { id: alvo.id, nome: alvo.nome }, apto).catch((e) =>
     console.error(`[amigos] laço: ${String((e as Error)?.message ?? e).slice(0, 120)}`),

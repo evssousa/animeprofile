@@ -1,8 +1,9 @@
-// Avisos de quem está logado. GET: lista (`?limite=8`, `?naoLidas=1`, `?antesDe=ISO`) ou só a contagem (`?contagem=1`).
+// Avisos de quem está logado. GET: lista (`?limite=8`, `?naoLidas=1`, `?tipo=pessoas|animes|premios`, `?antesDe=ISO`) ou só a contagem (`?contagem=1`).
 // POST: marcar como lidos (`ids` ou `todas`). Sem cache; só a própria conta.
 import { data } from "react-router";
 import { z } from "zod";
 import type { Route } from "./+types/api.eu-notificacoes";
+import { ehCategoria } from "~/lib/notificacoes";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { sameOrigin } from "~/server/http.server";
 import { contarNaoLidas, listarAvisos, marcarLidas } from "~/server/notificacoes/notificacoes.server";
@@ -14,7 +15,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!u) return Response.json({ logado: false }, { headers });
   const q = new URL(request.url).searchParams;
   if (q.get("contagem")) return Response.json({ logado: true, naoLidas: await contarNaoLidas(u.userId) }, { headers });
-  const r = await listarAvisos(u.userId, { naoLidas: q.get("naoLidas") === "1", antesDe: q.get("antesDe") ?? undefined, limite: Number(q.get("limite")) || 30 });
+  const tipo = q.get("tipo");
+  const r = await listarAvisos(u.userId, { naoLidas: q.get("naoLidas") === "1", categoria: ehCategoria(tipo) ? tipo : null, antesDe: q.get("antesDe") ?? undefined, limite: Number(q.get("limite")) || 30 });
   return Response.json({ logado: true, naoLidas: await contarNaoLidas(u.userId), ...r }, { headers });
 }
 

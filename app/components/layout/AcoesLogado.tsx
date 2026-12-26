@@ -4,9 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { Bell } from "lucide-react";
-import { LinhaAviso, marcarNoServidor } from "~/components/notificacoes/avisos";
+import { ItemAviso, marcarNoServidor } from "~/components/notificacoes/avisos";
 import { HEADER_ACOES } from "~/lib/nav";
-import type { Aviso } from "~/server/notificacoes/notificacoes.server";
+import { agrupar, type Aviso, type Grupo } from "~/lib/notificacoes";
 import { useMarcador } from "~/lib/use-marcador";
 import { PontoPrevia } from "./SeloPrevia";
 import { useSistemas, useViewer } from "./UserMenu";
@@ -46,7 +46,7 @@ function Sino() {
 
   const carregar = () => {
     setAvisos(null);
-    fetch("/api/eu/notificacoes?limite=8", { credentials: "same-origin" })
+    fetch("/api/eu/notificacoes?limite=16", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("falhou"))))
       .then((j: { avisos: Aviso[]; naoLidas: number }) => {
         setAvisos(j.avisos);
@@ -74,10 +74,11 @@ function Sino() {
     };
   }, [aberto]);
 
-  async function abrir(a: Aviso) {
-    if (a.lida) return;
-    setAvisos((l) => (Array.isArray(l) ? l.map((x) => (x.id === a.id ? { ...x, lida: true } : x)) : l));
-    const n = await marcarNoServidor({ ids: [a.id] });
+  async function abrir(g: Grupo) {
+    const ids = g.avisos.filter((a) => !a.lida).map((a) => a.id);
+    if (!ids.length) return;
+    setAvisos((l) => (Array.isArray(l) ? l.map((x) => (ids.includes(x.id) ? { ...x, lida: true } : x)) : l));
+    const n = await marcarNoServidor({ ids });
     if (n !== null) setNaoLidas(n);
   }
   async function marcarTodas() {
@@ -101,15 +102,15 @@ function Sino() {
           id="painel-notificacoes"
           role="dialog"
           aria-labelledby="titulo-notificacoes"
-          className="absolute top-[calc(100%+8px)] right-0 z-40 w-[22.5rem] max-sm:inset-x-3 max-sm:w-auto overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]"
+          className="absolute top-[calc(100%+8px)] right-0 z-40 w-[26rem] max-sm:inset-x-3 max-sm:w-auto overflow-hidden rounded-[26px] bg-surface text-ink shadow-[0_26px_70px_rgb(0_0_0/0.5)] ring-1 ring-line"
         >
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 id="titulo-notificacoes" ref={titulo} tabIndex={-1} className="text-[0.95rem] font-bold outline-none">
+          <div className="flex items-center justify-between px-4.5 pt-3 pb-1">
+            <h2 id="titulo-notificacoes" ref={titulo} tabIndex={-1} className="font-display text-xl font-bold outline-none">
               Notificações
             </h2>
             {total > 0 && (
-              <button type="button" onClick={marcarTodas} className="text-[0.8rem] font-semibold text-link hover:underline">
-                Marcar todas como lidas
+              <button type="button" onClick={marcarTodas} className="min-h-10 text-sm font-semibold text-link hover:underline">
+                Marcar tudo como lido
               </button>
             )}
           </div>
@@ -129,19 +130,17 @@ function Sino() {
           ) : avisos.length === 0 ? (
             <div className="px-6 py-10 text-center">
               <Bell className="mx-auto size-10 text-ink-soft/40" aria-hidden />
-              <p className="mt-3 font-semibold">Nenhuma notificação ainda</p>
-              <p className="mt-1 text-[0.85rem] text-ink-soft">Curtidas, respostas e avisos aparecem aqui.</p>
+              <p className="mt-3 font-semibold">Nada por aqui ainda</p>
+              <p className="mt-1 text-[0.85rem] text-ink-soft">Siga um anime para receber o aviso do próximo episódio.</p>
             </div>
           ) : (
-            <ul className="max-h-[min(24rem,60dvh)] divide-y divide-line overflow-y-auto">
-              {avisos.map((a) => (
-                <li key={a.id}>
-                  <LinhaAviso a={a} onAbrir={abrir} />
-                </li>
+            <ul className="max-h-[min(27rem,62dvh)] overflow-y-auto px-2 py-1">
+              {agrupar(avisos).slice(0, 8).map((g) => (
+                <ItemAviso key={g.chave} g={g} agora={Date.now()} onAbrir={abrir} curto />
               ))}
             </ul>
           )}
-          <Link to="/notificacoes" className="block border-t border-line px-4 py-3 text-center text-[0.85rem] font-semibold text-link hover:bg-sunken">
+          <Link to="/notificacoes" className="block px-4 py-3.5 text-center text-[0.95rem] font-semibold text-link hover:bg-sunken">
             Ver todas
           </Link>
         </div>

@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-26: **Notificações refeitas** (pedido do dono, protótipo aprovado), página e janela do sino: rosto de quem fez a ação, capa do anime ou da matéria, prêmio em destaque, avisos parecidos juntos, filtros por Pessoas, Animes e Prêmios,
+  "Só novas" e, ao lado, o prêmio de hoje e os próximos episódios. Migration 078: preenche o autor e a matéria dos avisos antigos.
 - 2026-12-25: **Loja refeita** (pedido do dono, protótipo aprovado): virou um provador, com o perfil em miniatura mostrando o item antes da compra; um menu só de categorias, "Meus itens" juntando todos os tipos e "Cabe no saldo".
   Trocar de categoria não vai mais ao servidor. Preços e regras não mudaram; endereços antigos (`?aba=`, `?area=`) continuam valendo.
 - 2026-12-25: **Perfil refeito** (pedido do dono, protótipo aprovado): boneco de corpo inteiro no topo, abas em pílula, Top 5 e favoritos em capas, figurinhas em destaque, quarto com interação no próprio palco e "Quem passou por aqui".

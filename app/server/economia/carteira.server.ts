@@ -72,7 +72,7 @@ export type Ctx = {
   darSave(n: number, source: string, comprado?: boolean): Promise<number>;
   /** Gasta saves (os grátis antes dos comprados). */
   gastarSaves(n: number, source: string): void;
-  notificar(type: string, message: string, link?: string | null): Promise<void>;
+  notificar(type: string, message: string, link?: string | null, ator?: string | null): Promise<void>;
 };
 
 type Linha = { currency: Moeda; delta: number; balance_after: number; source: string };
@@ -187,7 +187,7 @@ export async function operacao<T>(userId: string, kind: string, idemKey: string,
         carteira.bought_streak_saves = Math.max(0, carteira.bought_streak_saves - (n - gratis));
         if (n > 0) linhas.push({ currency: "save", delta: -n, balance_after: carteira.streak_saves + carteira.bought_streak_saves, source });
       },
-      notificar: (type, message, link) => notificar(conn, userId, { type, message, link }),
+      notificar: (type, message, link, ator) => notificar(conn, userId, { type, message, link, ator }),
     };
 
     const resultado = await regra(ctx);

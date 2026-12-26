@@ -5,15 +5,15 @@ import type { VinculoVisto } from "./use-relacao";
 
 type Visual = { texto: string; aoPassar?: string; icone: LucideIcon | null; classe: string };
 
-export function BotaoSeguir({ v, username, nome, compacto = false, noite = false, largo = false }: { v: VinculoVisto; username: string; nome: string; compacto?: boolean; noite?: boolean; /** No topo do perfil: maior, sem contorno e na largura toda do celular. */ largo?: boolean }) {
+export function BotaoSeguir({ v, username, nome, compacto = false, noite = false, largo = false, linha = false }: { v: VinculoVisto; username: string; nome: string; compacto?: boolean; noite?: boolean; /** No topo do perfil: maior, sem contorno e na largura toda do celular. */ largo?: boolean; /** Dentro de um aviso: só "Seguir", sem ícone nem contorno. */ linha?: boolean }) {
   if (!v.carregado || v.relacao === "eu") return null;
-  const base = `group inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-bold transition disabled:cursor-not-allowed ${largo ? "h-[46px] px-5 !font-semibold max-lg:w-full" : compacto ? "h-8 px-3 text-[0.78rem]" : "h-11 px-5 text-[0.9rem]"}`;
-  const borda = largo ? "bg-sunken hover:text-link" : noite ? "border border-white/25 text-white hover:bg-white/10" : "border border-line bg-surface hover:bg-sunken";
+  const base = `group inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-bold transition disabled:cursor-not-allowed ${largo ? "h-[46px] px-5 !font-semibold max-lg:w-full" : linha ? "h-10 px-4 text-sm !font-semibold" : compacto ? "h-8 px-3 text-[0.78rem]" : "h-11 px-5 text-[0.9rem]"}`;
+  const borda = largo || linha ? "bg-sunken hover:text-link" : noite ? "border border-white/25 text-white hover:bg-white/10" : "border border-line bg-surface hover:bg-sunken";
   const VISUAIS: Record<string, Visual> = {
     nenhuma: { texto: "Seguir", icone: UserPlus, classe: "bg-gradient-brand text-white shadow-glow hover:opacity-90" },
-    te_segue: { texto: "Seguir de volta", icone: UserPlus, classe: "bg-gradient-brand text-white shadow-glow hover:opacity-90" },
+    te_segue: { texto: linha ? "Seguir" : "Seguir de volta", icone: linha ? null : UserPlus, classe: "bg-gradient-brand text-white shadow-glow hover:opacity-90" },
     seguindo: { texto: "Seguindo", aoPassar: "Deixar de seguir", icone: UserCheck, classe: borda },
-    amigos: { texto: "Amigos", aoPassar: "Deixar de seguir", icone: Users, classe: `${largo ? "" : "border border-ok/30"} bg-ok-soft text-ok` },
+    amigos: { texto: "Amigos", aoPassar: "Deixar de seguir", icone: Users, classe: `${largo || linha ? "" : "border border-ok/30"} bg-ok-soft text-ok` },
     bloqueado: v.bloqueio === "eu" ? { texto: "Desbloquear", icone: Ban, classe: `${borda} text-ink-soft` } : { texto: "Indisponível", icone: null, classe: `${borda} opacity-50` },
   };
   const s = VISUAIS[v.relacao];

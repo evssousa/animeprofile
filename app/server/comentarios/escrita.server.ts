@@ -112,7 +112,7 @@ export async function comentar(
           const [eu] = await query<{ display_name: string | null; username: string | null }>("SELECT display_name, username FROM profiles WHERE id = ?", [userId], conn);
           const nome = eu?.display_name || (eu?.username ? `@${eu.username}` : "Alguém");
           const titulo = materia.title.length > 80 ? `${materia.title.slice(0, 79)}…` : materia.title;
-          await notificar(conn, autorDoPai, { type: "comentario_resposta", message: `${nome} respondeu ao seu comentário em “${titulo}”`, link });
+          await notificar(conn, autorDoPai, { type: "comentario_resposta", message: `${nome} respondeu ao seu comentário em “${titulo}”`, link, ator: userId, post: postId });
         }
       }
     }

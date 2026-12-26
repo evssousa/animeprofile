@@ -56,7 +56,7 @@ export async function darItem(tipo: TipoItem, id: string, arroba: string): Promi
         ? await exec("INSERT IGNORE INTO user_custom_emblems (id, user_id, template_id, is_equipped) VALUES (?, ?, ?, 0)", [randomUUID(), a.conta.id, id], conn)
         : await exec(`INSERT IGNORE INTO ${d.posse} (user_id, ${d.coluna}, price_paid) VALUES (?, ?, 0)`, [a.conta.id, id], conn);
     if (!feito.affected) return { erro: `@${a.conta.username} já tem.` };
-    await notificar(conn, a.conta.id, { type: "presente", message: `Você ganhou ${d.texto} “${a.item}”.`, link: "/loja?ver=meus" });
+    await notificar(conn, a.conta.id, { type: tipo === "moldura" ? `presente:moldura:${id}` : "presente", message: `Você ganhou ${d.texto} “${a.item}”.`, link: "/loja?ver=meus" });
     return { conta: a.conta };
   });
   if (!r.conta) return { ok: false, erro: r.erro };
