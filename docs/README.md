@@ -28,9 +28,8 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 Melhorar o layout das páginas, uma por vez, na linguagem do check-in, das missões e do ranking (pedido do dono em 2026-12-25; protótipo antes quando o visual for novo):
 
-1. Quarto Otaku: visual, móveis, roupas, rosto e itens de época no ar; faltam estilos de quarto e quarto maior ([plano](plano-quarto-otaku-2.md))
-2. Perfil
-3. Demais: Loja, Notificações, Salvos, Busca, Editar perfil e institucionais
+1. Perfil (protótipo primeiro)
+2. Demais: Loja, Notificações, Salvos, Busca, Editar perfil e institucionais
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blog.
 

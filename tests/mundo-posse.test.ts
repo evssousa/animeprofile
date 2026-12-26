@@ -54,9 +54,10 @@ describe("posse no boneco", () => {
 });
 
 describe("tamanho do quarto do usuário", () => {
-  it("só quadrado de 8, 10 ou 12", () => {
+  it("só quadrado, de 8 a 16", () => {
     expect(problemaDoTamanhoUsuario(10, 10)).toBeNull();
     expect(problemaDoTamanhoUsuario(10, 8)).toMatch(/inválido/);
-    expect(problemaDoTamanhoUsuario(14, 14)).toMatch(/inválido/);
+    expect(problemaDoTamanhoUsuario(16, 16)).toBeNull(); // a compra é conferida ao salvar (quarto-estilos-db)
+    expect(problemaDoTamanhoUsuario(18, 18)).toMatch(/inválido/);
   });
 });

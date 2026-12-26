@@ -2,6 +2,7 @@
 // "Meus itens", pílula de salvar, Guardar). Sem quarto ainda: a primeira visita. A mesma tela serve à prévia do painel e,
 // quando o login abrir, a /quarto. docs/plano-quarto-otaku.md, entrega 5, "Tela Meu quarto".
 import { EditorLugar, type DadosEditor, type MovelDaLoja } from "~/components/mundo/EditorLugar";
+import type { LojaDeEstilos } from "./GavetaEstilos";
 import { CabecalhoMundo } from "./CabecalhoMundo";
 import { PrimeiraVisita, type OpcaoInicial } from "./PrimeiraVisita";
 
@@ -20,15 +21,17 @@ export type PropsQuartoDoUsuario = {
   /** Loja do quarto (móveis à venda) e o saldo de AP; ausentes na prévia do painel. */
   loja?: MovelDaLoja[];
   saldo?: number;
+  estilos?: string[];
+  lojaEstilos?: LojaDeEstilos;
 };
 
-export function QuartoDoUsuario({ dados, opcoes, acao, linkQuarto, linkAvatar, bonecoPadrao, emPainel = false, fotoAcao, loja, saldo }: PropsQuartoDoUsuario) {
+export function QuartoDoUsuario({ dados, opcoes, acao, linkQuarto, linkAvatar, bonecoPadrao, emPainel = false, fotoAcao, loja, saldo, estilos, lojaEstilos }: PropsQuartoDoUsuario) {
   return (
     <div className="flex flex-col">
       {emPainel && <CabecalhoMundo aba="quarto" linkQuarto={linkQuarto} linkAvatar={linkAvatar} />}
       <div className="flex flex-col gap-4">
         {dados ? (
-          <EditorLugar dados={dados} titulo="Meu quarto" desc="" pilula="Meu quarto" usuario={{ qtd: dados.qtd, acao, avisoBoneco: bonecoPadrao ? linkAvatar : null, fotoAcao: fotoAcao ?? `${acao.replace(/\/$/, "")}/foto`, loja, saldo }} />
+          <EditorLugar dados={dados} titulo="Meu quarto" desc="" pilula="Meu quarto" usuario={{ qtd: dados.qtd, acao, avisoBoneco: bonecoPadrao ? linkAvatar : null, fotoAcao: fotoAcao ?? `${acao.replace(/\/$/, "")}/foto`, loja, saldo, estilos, lojaEstilos }} />
         ) : (
           <PrimeiraVisita opcoes={opcoes} />
         )}

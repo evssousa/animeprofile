@@ -165,7 +165,7 @@ describe("catálogo e orçamento (seed da migration 050)", () => {
     expect(new Set(seed.map((m) => m.code)).size).toBe(seed.length);
   });
   it("tipos de evento: sistema existe, valor só em única no seed, cronômetro aponta para chave real", () => {
-    expect(EVENTOS.length).toBe(24);
+    expect(EVENTOS.length).toBe(25);
     for (const e of EVENTOS) {
       if (e.sistema) expect(SISTEMA_IDS as readonly string[], e.tipo).toContain(e.sistema);
       if ("cronometro" in e) expect(cfg[e.cronometro], e.tipo).toBeGreaterThan(0);

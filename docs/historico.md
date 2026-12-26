@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **Estilos de quarto na loja** (pedido do dono, migration 076): 18 pisos, 24 papéis de parede e 7 climas (pétalas, neve, vaga-lumes...), quarto de 14 (800 AP) e de 16 (1.800 AP) e 10 conjuntos
+  prontos com 25% de desconto. Tocar mostra no quarto antes de comprar. Até 200 peças por quarto (eram 120). Os estilos ficam em `app/lib/mundo/estilos.ts` e `conjuntos.ts`; a posse, em `world_unlocks`. 2 missões novas.
 - 2026-12-25: **Avatar: rosto e cabelo novos**: 8 olhos, 3 sobrancelhas, 5 bocas, 9 marcas (até 3 juntas), um olho de cada cor, peles de fantasia e segunda cor em qualquer cabelo (`cabelo.ts`). Tudo grátis.
 - 2026-12-25: **Quarto Otaku: 154 móveis e 121 roupas novos** (pedido do dono, migration 075): roupas à venda no Avatar, provando antes de comprar; cor livre nos móveis; 93 itens de época, em 12
   épocas, que só são vendidos na época e ficam com quem comprou. Os itens entram sozinhos na produção (`sincronizarKit`, no cron). 3 missões novas. Para criar mais: `app/lib/mundo/kit/` e `scripts/quarto/`.

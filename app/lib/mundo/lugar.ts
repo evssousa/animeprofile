@@ -2,13 +2,16 @@
 // estilo (cores e luz) e as peças. Validação com zod e onde cada peça fica no mundo 3D. Puro (sem three).
 // docs/plano-quarto-otaku.md, "Grade e colocação".
 import { z } from "zod";
+import { ID_CLIMAS, ID_PAPEIS, ID_PISOS, TAMANHOS } from "./estilos";
 import { cabe, pegada, type ItemGrade, type LugarGrade, type Peca, type Superficie } from "./grade";
 import { CELULA, NIVEL_PAREDE } from "./modelo";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const hex = z.string().regex(HEX);
 
-export const TAMANHOS_QUARTO = [8, 10, 12] as const;
+export const TAMANHOS_QUARTO = TAMANHOS.map((t) => t.lado);
+/** Peças por quarto (o de 16 × 16 tem o dobro do chão do de 12). */
+export const MAX_PECAS = 200;
 export const ALTURA_PAREDE = 2.75; // metros (11 níveis)
 export const ESPESSURA_PAREDE = 0.14;
 
@@ -16,6 +19,10 @@ export const estiloSchema = z.object({
   chao: hex,
   parede: hex,
   luz: z.enum(["dia", "tarde", "noite"]),
+  // comprados com AP (lib/mundo/estilos.ts); sem eles, tábuas, parede lisa e nenhum clima
+  piso: z.enum(ID_PISOS).optional(),
+  papel: z.enum(ID_PAPEIS).optional(),
+  clima: z.enum(ID_CLIMAS).optional(),
 });
 export type Estilo = z.infer<typeof estiloSchema>;
 export const ESTILO_PADRAO: Estilo = { chao: "#efe6d6", parede: "#e2e8f3", luz: "tarde" };
@@ -35,7 +42,7 @@ export const layoutSchema = z.object({
   w: z.number().int().min(6).max(16),
   d: z.number().int().min(6).max(16),
   estilo: estiloSchema,
-  pecas: z.array(pecaLugarSchema).max(120),
+  pecas: z.array(pecaLugarSchema).max(MAX_PECAS),
 });
 export type Layout = z.infer<typeof layoutSchema>;
 

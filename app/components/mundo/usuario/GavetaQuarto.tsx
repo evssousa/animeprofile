@@ -3,14 +3,14 @@ import { useMemo, useState } from "react";
 import { ChevronLeft, Palette, Search, ShoppingBag, Sofa } from "lucide-react";
 import type { Movel, MovelDaLoja } from "~/components/mundo/EditorLugar";
 import { Moeda } from "~/components/recompensas/Bau";
-import { CATEGORIAS_MOVEL, PALETA_CHAO, PALETA_PAREDE } from "~/lib/mundo/categorias";
-import { TAMANHOS_QUARTO, type Estilo, type PecaLugar } from "~/lib/mundo/lugar";
+import { CATEGORIAS_MOVEL } from "~/lib/mundo/categorias";
+import type { PecaLugar } from "~/lib/mundo/lugar";
 import { Categoria, epocasDe, GRADE, Miniatura, Preco, seloDaVenda, Trilho } from "./pecas";
-import { Bolinha, Bolinhas, CorLivre, SeletorCores, Titulo } from "./SeletorCores";
+import { DetalheConjunto, GavetaEstilos, TrilhoConjuntos, type ConjuntoDaLoja, type PropsEstilos } from "./GavetaEstilos";
+import { SeletorCores } from "./SeletorCores";
 
 export type AbaGaveta = "meus" | "loja" | "quarto";
 const ABAS = [{ id: "meus", nome: "Meus móveis", icone: Sofa }, { id: "loja", nome: "Loja", icone: ShoppingBag }, { id: "quarto", nome: "Quarto", icone: Palette }] as const;
-const NOME_TAMANHO: Record<number, string> = { 8: "Pequeno", 10: "Médio", 12: "Grande" };
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 type Props = {
@@ -25,10 +25,11 @@ type Props = {
   ativo: number | null;
   onPegar: (id: number) => void;
   onVer: (id: number) => void;
-  estilo: Estilo;
-  tamanho: number;
-  onEstilo: (e: Partial<Estilo>) => void;
-  onTamanho: (t: number) => void;
+  estilos: PropsEstilos;
+  conjuntos: ConjuntoDaLoja[];
+  /** Conjunto aberto (o piso e a parede dele aparecem no palco). */
+  conjunto: { c: ConjuntoDaLoja; tem: (chave: string) => boolean; ocupado: boolean; onComprar: (total: number) => void } | null;
+  onConjunto: (id: string | null) => void;
   /** Peça do quarto com as cores abertas. */
   pintando: { peca: PecaLugar; item: Movel; onChange: (variante: number, cores?: string[]) => void; onPronto: () => void } | null;
 };
@@ -54,6 +55,7 @@ export function GavetaQuarto(p: Props) {
       </section>
     );
   }
+  if (p.conjunto && naLoja) return <DetalheConjunto {...p.conjunto} saldo={p.saldo} onVoltar={() => p.onConjunto(null)} />;
   return (
     <section aria-label="Gaveta" className="min-w-0">
       <div role="tablist" aria-label="Gaveta" className="flex gap-1 rounded-full bg-sunken p-1">
@@ -64,25 +66,7 @@ export function GavetaQuarto(p: Props) {
         ))}
       </div>
       {p.aba === "quarto" ? (
-        <div className="mt-5 flex flex-col gap-5">
-          {([["chao", "Chão", PALETA_CHAO], ["parede", "Paredes", PALETA_PAREDE]] as const).map(([campo, nome, paleta]) => (
-            <div key={campo}>
-              <Titulo>{nome}</Titulo>
-              <Bolinhas>
-                {paleta.map((c) => <Bolinha key={c} cor={c} ativa={p.estilo[campo] === c} rotulo={`${nome}: ${c}`} onClick={() => p.onEstilo({ [campo]: c })} />)}
-                <CorLivre valor={p.estilo[campo]} rotulo={`Outra cor: ${nome.toLowerCase()}`} onChange={(c) => p.onEstilo({ [campo]: c })} />
-              </Bolinhas>
-            </div>
-          ))}
-          <div>
-            <Titulo>Tamanho</Titulo>
-            <div className="flex flex-wrap gap-2">
-              {TAMANHOS_QUARTO.map((t) => (
-                <button key={t} type="button" aria-pressed={p.tamanho === t} onClick={() => p.tamanho !== t && p.onTamanho(t)} className={`h-11 rounded-full px-4 text-sm font-semibold ${p.tamanho === t ? "bg-ink text-paper" : "bg-sunken hover:text-link"}`}>{NOME_TAMANHO[t] ?? `${t} × ${t}`}</button>
-              ))}
-            </div>
-          </div>
-        </div>
+        <GavetaEstilos {...p.estilos} />
       ) : (
         <>
           <div className="mt-3 flex items-center gap-1">
@@ -96,7 +80,8 @@ export function GavetaQuarto(p: Props) {
           </div>
           {busca !== null && <input autoFocus type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar móvel" aria-label="Buscar móvel" className="mt-2.5 h-11 w-full rounded-full bg-sunken px-4.5 text-[0.95rem] outline-none focus:ring-2 focus:ring-brand/50" />}
           {naLoja && <p className="mt-3 flex items-center gap-1.5 text-sm text-ink-soft">Você tem <b className="inline-flex items-center gap-1 text-ink tabular-nums"><Moeda className="size-4" />{p.saldo} AP</b></p>}
-          <ul className={`${GRADE} mt-3`}>
+          {naLoja && !catAtual && !termo && <TrilhoConjuntos conjuntos={p.conjuntos} onVer={p.onConjunto} />}
+          <ul className={`${GRADE} ${naLoja && !catAtual && !termo && p.conjuntos.length ? "mt-5" : "mt-3"}`}>
             {lista.map((m) => {
               if (naLoja) {
                 const l = m as MovelDaLoja;

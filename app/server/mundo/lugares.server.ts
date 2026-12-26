@@ -34,7 +34,7 @@ type LinhaPeca = { item_id: number; surface: string; x: number; y: number; rot: 
 export const COLUNAS_LUGAR = "id, kind, name, description, status, thumb_url, w, d, walls, style, version";
 const COLUNAS = COLUNAS_LUGAR;
 
-function lerEstilo(s: string | null): Estilo {
+export function lerEstilo(s: string | null): Estilo {
   if (!s) return ESTILO_PADRAO;
   try {
     const r = estiloSchema.safeParse(JSON.parse(s));
@@ -186,8 +186,12 @@ export async function gravarLayout(conn: PoolConnection, l: LinhaLugar, valor: u
   const m = opcoes.meta;
   if (m) await exec("UPDATE places SET name = ?, description = ?, status = ? WHERE id = ?", [m.name, m.description, m.status, l.id], conn);
   await exec("DELETE FROM place_pieces WHERE place_id = ?", [l.id], conn);
-  for (const p of lay.pecas)
-    await exec("INSERT INTO place_pieces (place_id, item_id, surface, x, y, rot, variant, colors) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [l.id, p.item, p.surface, p.x, p.y, p.rot, p.variant, p.colors?.join(",") ?? null], conn);
+  if (lay.pecas.length)
+    await exec(
+      `INSERT INTO place_pieces (place_id, item_id, surface, x, y, rot, variant, colors) VALUES ${lay.pecas.map(() => "(?, ?, ?, ?, ?, ?, ?, ?)").join(", ")}`,
+      lay.pecas.flatMap((p) => [l.id, p.item, p.surface, p.x, p.y, p.rot, p.variant, p.colors?.join(",") ?? null]),
+      conn,
+    );
   return { ok: true, version: version + 1 };
 }
 

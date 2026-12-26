@@ -216,7 +216,7 @@ describe("mundo do usuário", () => {
     const P = (item: number, x: number) => ({ item, surface: "chao", x, y: 6, rot: 0, variant: 0 });
     const base = { w: 10, d: 10, estilo: ESTILO_PADRAO };
     expect(await salvarQuartoDoUsuario(U, { ...base, pecas: [P(pufe, 0)] }, 0)).toEqual({ ok: false, erro: "Você não tem “Pufe de slime”." });
-    expect(await salvarQuartoDoUsuario(U, { ...base, w: 14, d: 14, pecas: [] }, 0)).toMatchObject({ ok: false, erro: expect.stringMatching(/Tamanho/) });
+    expect(await salvarQuartoDoUsuario(U, { ...base, w: 14, d: 14, pecas: [] }, 0)).toEqual({ ok: false, erro: "Você ainda não tem “Quarto enorme”." });
     expect(await darItem(U, pufe, 2)).toEqual({ ok: true });
     expect(await darItem(U, cama)).toMatchObject({ ok: false, erro: expect.stringMatching(/kit inicial/) });
     expect(await salvarQuartoDoUsuario(U, { ...base, pecas: [P(pufe, 0), P(pufe, 1), P(pufe, 2)] }, 0)).toEqual({ ok: false, erro: "Você tem 2 de “Pufe de slime” e o quarto usa 3." });

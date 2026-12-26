@@ -44,7 +44,7 @@ export function conferirPosseLook(look: Look, info: Map<number, InfoPosse>, poss
   return null;
 }
 
-/** Quarto do usuário: quadrado de 8, 10 ou 12. */
+/** Quarto do usuário: quadrado, de 8 a 16 (a posse dos maiores é conferida em estilos.server.ts). */
 export function problemaDoTamanhoUsuario(w: number, d: number): string | null {
-  return w === d && (TAMANHOS_QUARTO as readonly number[]).includes(w) ? null : "Tamanho de quarto inválido.";
+  return w === d && TAMANHOS_QUARTO.some((t) => t === w) ? null : "Tamanho de quarto inválido.";
 }

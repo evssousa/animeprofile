@@ -40,6 +40,7 @@ export const EVENTOS = [
   { tipo: "fazer_amigo", rotulo: "Fazer um amigo (seguir um ao outro)", sistema: "amigos", modo: "soma", repeticao: "ref_sempre", limiteDia: 10, icone: "Users" },
   { tipo: "comprar_movel", rotulo: "Comprar um móvel diferente para o quarto", sistema: "quarto", modo: "soma", repeticao: "ref_sempre", limiteDia: 10, icone: "Sofa" },
   { tipo: "comprar_roupa", rotulo: "Comprar uma roupa diferente para o boneco", sistema: "quarto", modo: "soma", repeticao: "ref_sempre", limiteDia: 10, icone: "Shirt" },
+  { tipo: "comprar_estilo", rotulo: "Comprar um piso, papel, clima ou tamanho de quarto", sistema: "quarto", modo: "soma", repeticao: "ref_sempre", limiteDia: 10, icone: "Palette" },
   { tipo: "comprar_epoca", rotulo: "Comprar um item de época do quarto", sistema: "quarto", modo: "soma", repeticao: "ref_sempre", limiteDia: 10, icone: "Sparkles" },
   { tipo: "nivel", rotulo: "Chegar a um nível", sistema: null, modo: "valor", repeticao: "livre", limiteDia: 0, icone: "TrendingUp" },
   { tipo: "sequencia", rotulo: "Sequência de check-in", sistema: "checkin", modo: "valor", repeticao: "livre", limiteDia: 0, icone: "Flame" },

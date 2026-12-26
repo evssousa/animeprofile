@@ -2,7 +2,8 @@
 // (z = 0) e da esquerda (x = 0) com tampa e rodapé, e a grade de células (modo Decorar). Tudo com luz e sombra.
 // docs/plano-quarto-visual-qg.md, "Tokens › Quarto".
 import { useMemo } from "react";
-import { CanvasTexture, Color, RepeatWrapping, SRGBColorSpace } from "three";
+import { CanvasTexture, Color, NearestFilter, RepeatWrapping, SRGBColorSpace } from "three";
+import { clarear, LADO, LISTAS, pintarEstilo, type PapelId, type PisoId } from "~/lib/mundo/estilos";
 import { ALTURA_PAREDE, ESPESSURA_PAREDE } from "~/lib/mundo/lugar";
 import { CELULA } from "~/lib/mundo/modelo";
 
@@ -39,25 +40,52 @@ function tabuasDe(cor: string): CanvasTexture {
   return t;
 }
 
+/** Piso ou papel comprado, em pixels sem borrar: um quadro por metro, na cor escolhida. */
+function desenhoDe(tipo: "piso" | "papel", id: string | undefined, cor: string): CanvasTexture | null {
+  const e = LISTAS[tipo].find((x) => x.id === id);
+  if (!e?.pinta) return null;
+  const chave = `${tipo}:${id}:${cor}`;
+  const ja = cacheTabuas.get(chave);
+  if (ja) return ja;
+  const c = document.createElement("canvas");
+  c.width = c.height = LADO;
+  pintarEstilo(c.getContext("2d")!, e, cor);
+  const t = new CanvasTexture(c);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.colorSpace = SRGBColorSpace;
+  t.magFilter = NearestFilter;
+  if (cacheTabuas.size > 12) cacheTabuas.clear();
+  cacheTabuas.set(chave, t);
+  return t;
+}
+const repetir = (t: CanvasTexture, x: number, y: number) => {
+  const c = t.clone();
+  c.repeat.set(x, y);
+  c.needsUpdate = true;
+  return c;
+};
+
 const tom = (cor: string, l: number) => `#${new Color(cor).offsetHSL(0, 0, l).getHexString()}`;
 
-export function Lugar({ w, d, chao, parede, grade }: { w: number; d: number; chao: string; parede: string; grade: boolean }) {
+export function Lugar({ w, d, chao, parede, piso, papel, grade }: { w: number; d: number; chao: string; parede: string; piso?: PisoId; papel?: PapelId; grade: boolean }) {
   const L = w * CELULA;
   const P = d * CELULA;
   const T = ESPESSURA_PAREDE;
   const H = ALTURA_PAREDE;
   const tex = useMemo(() => {
-    const t = tabuasDe(chao).clone();
-    t.repeat.set(L / 0.5, P / 0.5);
-    t.needsUpdate = true;
-    return t;
-  }, [chao, L, P]);
+    const d = desenhoDe("piso", piso, chao);
+    return d ? repetir(d, L, P) : repetir(tabuasDe(chao), L / 0.5, P / 0.5);
+  }, [chao, piso, L, P]);
+  const [papelFundo, papelEsq] = useMemo(() => {
+    const d = desenhoDe("papel", papel, parede);
+    return d ? [repetir(d, L, H), repetir(d, P, H)] : [null, null];
+  }, [papel, parede, L, P, H]);
   const cores = useMemo(
     () => ({
       lado: tom(chao, -0.25),
       esq: tom(parede, -0.035),
       tampa: tom(parede, 0.06),
-      rodape: tom(parede, -0.3),
+      rodape: clarear(parede, -0.35),
     }),
     [chao, parede],
   );
@@ -78,6 +106,18 @@ export function Lugar({ w, d, chao, parede, grade }: { w: number; d: number; cha
         <boxGeometry args={[L + T, LAJE, P + T]} />
         <meshStandardMaterial color={cores.lado} roughness={0.9} />
       </mesh>
+      {papelFundo && (
+        <mesh position={[L / 2, H / 2, 0.001]} receiveShadow raycast={() => null}>
+          <planeGeometry args={[L, H]} />
+          <meshStandardMaterial key={papelFundo.uuid} map={papelFundo} roughness={0.85} />
+        </mesh>
+      )}
+      {papelEsq && (
+        <mesh position={[0.001, H / 2, P / 2]} rotation={[0, Math.PI / 2, 0]} receiveShadow raycast={() => null}>
+          <planeGeometry args={[P, H]} />
+          <meshStandardMaterial key={papelEsq.uuid} map={papelEsq} color="#f2f2f2" roughness={0.85} />
+        </mesh>
+      )}
       {grade && (
         <lineSegments raycast={() => null}>
           <bufferGeometry>

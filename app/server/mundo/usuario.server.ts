@@ -5,7 +5,8 @@ import { exec, query, tx } from "~/server/db.server";
 import { ESTILO_PADRAO, layoutSchema } from "~/lib/mundo/lugar";
 import { problemaDoTamanhoUsuario } from "~/lib/mundo/posse";
 import { infoPosse, type TipoItem } from "./catalogo.server";
-import { COLUNAS_LUGAR, copiarPecas, gravarLayout, montarLugar, type LinhaLugar, type LugarSalvo, type ModeloResumo, type ResultadoLugar } from "./lugares.server";
+import { COLUNAS_LUGAR, copiarPecas, gravarLayout, lerEstilo, montarLugar, type LinhaLugar, type LugarSalvo, type ModeloResumo, type ResultadoLugar } from "./lugares.server";
+import { problemaDosEstilos } from "./estilos.server";
 import { registrarEvento } from "../missoes/progresso.server";
 
 const ID_USUARIO = /^[0-9a-f-]{36}$/;
@@ -79,6 +80,10 @@ async function salvarQuartoNoBanco(userId: string, valor: unknown, version: numb
   return tx(async (conn) => {
     const [l] = await query<LinhaLugar>(`SELECT ${COLUNAS_LUGAR} FROM places WHERE user_id = ? AND kind = 'quarto' ORDER BY id LIMIT 1 FOR UPDATE`, [userId], conn);
     if (!l) return { ok: false, erro: "Quarto não encontrado." };
+    if (lay.success) {
+      const falta = await problemaDosEstilos(conn, userId, { estilo: lay.data.estilo, w: lay.data.w }, { estilo: lerEstilo(l.style), w: l.w });
+      if (falta) return { ok: false, erro: falta };
+    }
     const posse = new Map((await query<{ item_id: number; qty: number }>("SELECT item_id, qty FROM world_inventory WHERE user_id = ?", [userId], conn)).map((r) => [Number(r.item_id), Number(r.qty)]));
     return gravarLayout(conn, l, valor, version, { posse: { info, posse } });
   });

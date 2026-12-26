@@ -15,6 +15,7 @@ import type { ItemVestivel, Look } from "~/lib/mundo/avatar";
 import Avatar from "./Avatar";
 import Cena, { type ControleCena } from "./Cena";
 import { ItemSolto } from "./Item";
+import { Clima } from "./Clima";
 import { Lugar } from "./Lugar";
 import { Pecas, type ItemQuarto } from "./Pecas";
 
@@ -256,7 +257,8 @@ export default function Quarto3D(props: PropsQuarto3D) {
 
   return (
     <Cena alvo={[L / 2, 1.1, P / 2]} extensao={Math.max(L, P) * 1.3} luz={estilo.luz} inicio={[10, 10.9, 10]} sempre foto={foto} controle={controle} travado={arrasto !== null} seguir={seguirRef}>
-      <Lugar w={w} d={d} chao={estilo.chao} parede={estilo.parede} grade={modo === "decorar" && !limpo} />
+      <Lugar w={w} d={d} chao={estilo.chao} parede={estilo.parede} piso={estilo.piso} papel={estilo.papel} grade={modo === "decorar" && !limpo} />
+      {estilo.clima && estilo.clima !== "nenhum" && <Clima tipo={estilo.clima} L={L} P={P} />}
 
       {/* planos de clique: chão e paredes */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[L / 2, 0.001, P / 2]} onPointerMove={mover("chao")} onClick={cliqueChao}>

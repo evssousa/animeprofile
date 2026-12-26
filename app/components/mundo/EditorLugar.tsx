@@ -8,12 +8,14 @@ import { Aviso, Botao, Cabecalho, Confirmar, Selo } from "~/components/admin/ui"
 import { BotaoCheia, BotaoPalco, OpcaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import { Acao, BarraDaPeca } from "~/components/mundo/usuario/BarraDaPeca";
 import { GavetaQuarto, type AbaGaveta } from "~/components/mundo/usuario/GavetaQuarto";
+import type { LojaDeEstilos } from "~/components/mundo/usuario/GavetaEstilos";
 import type { ControleCena } from "~/components/mundo/3d/Cena";
 import type { ItemQuarto } from "~/components/mundo/3d/Pecas";
 import type { QuartoParaFoto } from "~/components/mundo/3d/FotoQuarto3D";
 import type { Mao } from "~/components/mundo/3d/Quarto3D";
 import type { ItemVestivel, Look } from "~/lib/mundo/avatar";
 import { CATEGORIAS_MOVEL, PALETA_CHAO, PALETA_PAREDE, rotuloCategoria, type Luz } from "~/lib/mundo/categorias";
+import { codigosUsados, produtoEstilo } from "~/lib/mundo/estilos";
 import { cabe, type ItemGrade } from "~/lib/mundo/grade";
 import { filtrarQueCabem, superficiesDe, TAMANHOS_QUARTO, type Estilo, type PecaLugar } from "~/lib/mundo/lugar";
 import { baseEm, levarOsDeCima, tirarComOsDeCima } from "~/lib/mundo/tampo";
@@ -29,7 +31,7 @@ export type MovelDaLoja = Movel & AVenda;
 const valorDeVenda = (preco: number) => (preco > 0 ? Math.max(1, Math.floor(preco / 2)) : 0);
 const novoPedido = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "").slice(0, 24) : `${Date.now()}${Math.random().toString(36).slice(2, 10)}`);
 
-type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean; loja?: "comprar" | "vender"; item?: number; qtd?: number; saldo?: number };
+type Resp = { ok: boolean; msg: string; version?: number; conflito?: boolean; loja?: "comprar" | "vender" | "estilo" | "conjunto"; item?: number; qtd?: number; saldo?: number; estilos?: string[]; qtds?: Record<number, number> };
 
 type Estado = { w: number; d: number; estilo: Estilo; pecas: PecaLugar[]; meta?: MetaEditor };
 
@@ -59,7 +61,7 @@ export type PropsEditorLugar = {
   fotografar?: boolean;
   /** Modo usuário ("Meu quarto", entrega 5): gaveta só com o que ele tem (`qtd` null = kit inicial, sem limite), pílula de
    * salvar no palco, sem botões de painel, salvar em `acao` (sem id de lugar), abre em Decorar. */
-  usuario?: { qtd: Record<number, number | null>; acao: string; avisoBoneco?: string | null; fotoAcao?: string; loja?: MovelDaLoja[]; saldo?: number };
+  usuario?: { qtd: Record<number, number | null>; acao: string; avisoBoneco?: string | null; fotoAcao?: string; loja?: MovelDaLoja[]; saldo?: number; /** Estilos comprados e o que está à venda; ausentes na prévia do painel. */ estilos?: string[]; lojaEstilos?: LojaDeEstilos };
 };
 
 export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtras, comMeta = false, fotografar = false, usuario }: PropsEditorLugar) {
@@ -76,7 +78,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const [sujo, setSujo] = useState(false);
   const [salvoEm, setSalvoEm] = useState<string | null>(null);
   const [modo, setModo] = useState<"decorar" | "passear">("decorar");
-  const [abaGaveta, setAbaGaveta] = useState<AbaGaveta>(usuario?.loja && sp.get("aba") === "loja" ? "loja" : "meus");
+  const [abaGaveta, setAbaGaveta] = useState<AbaGaveta>(usuario?.loja && sp.get("aba") === "loja" ? "loja" : usuario && sp.get("aba") === "quarto" ? "quarto" : "meus");
   /** Móvel da loja sendo visto (barra com o preço e Comprar). */
   const [vendo, setVendo] = useState<number | null>(null);
   const [pintando, setPintando] = useState(false);
@@ -104,6 +106,11 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
   const [qtd, setQtd] = useState<Record<number, number | null>>(usuario?.qtd ?? {});
   const [saldo, setSaldo] = useState(usuario?.saldo ?? 0);
   const lojaF = useFetcher<Resp>();
+  // estilos do quarto: os comprados e os que já estavam salvos nele (nada do que a pessoa usa é tirado)
+  const [estilosMeus, setEstilosMeus] = useState(() => new Set([...(usuario?.estilos ?? []), ...codigosUsados(d.lugar.estilo, d.lugar.w)]));
+  /** Estilo mostrado no palco sem ter comprado: não entra no quarto nem no desfazer. */
+  const [prova, setProva] = useState<{ codigo: string; muda: Partial<Estilo>; lado?: number } | null>(null);
+  const [conjunto, setConjunto] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState<{ tipo: "comprar" | "vender"; item: number } | null>(null);
 
   /** Cópias livres de um item (modo usuário): kit inicial sem limite; o resto, o que tem menos o que já está no quarto. */
@@ -198,6 +205,22 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     setAviso(fora ? `${fora === 1 ? "1 peça saiu" : `${fora} peças saíram`} do quarto por falta de espaço (Ctrl+Z desfaz).` : null);
   };
 
+  const usarEstilo = (muda: Partial<Estilo>, lado?: number) => {
+    if (lado && lado !== estado.w) mudarTamanho(lado);
+    if (Object.keys(muda).length) mudar((e) => ({ ...e, estilo: { ...e.estilo, ...muda } }));
+  };
+  const escolherEstilo = (codigo: string, muda: Partial<Estilo>, lado?: number) => {
+    setMao(null);
+    setSel(null);
+    setAviso(null);
+    if (!produtoEstilo(codigo)?.preco || estilosMeus.has(codigo)) {
+      setProva(null);
+      usarEstilo(muda, lado);
+    } else setProva(prova?.codigo === codigo ? null : { codigo, muda, lado });
+  };
+  const comprarEstilo = (intent: "estilo" | "conjunto", codigo: string, preco: number) =>
+    usuario && lojaF.submit({ intent, codigo, pedido: novoPedido(), preco: String(preco) }, { method: "post", action: usuario.acao });
+
   useEffect(() => {
     const r = lojaF.data;
     if (lojaF.state !== "idle" || !r?.loja) return;
@@ -211,6 +234,16 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
         setModo("decorar");
         setMao({ item: r.item, variant: 0, rot: 0 });
       }
+    }
+    if (r.ok && r.estilos) {
+      const novos = r.estilos;
+      setEstilosMeus((x) => new Set([...x, ...novos]));
+      if (r.saldo !== undefined) setSaldo(r.saldo);
+      if (r.qtds) setQtd((q) => ({ ...q, ...r.qtds }));
+      if (prova && (r.loja === "conjunto" || novos.includes(prova.codigo))) usarEstilo(prova.muda, prova.lado);
+      setProva(null);
+      setConjunto(null);
+      if (r.loja === "conjunto") setAbaGaveta("meus");
     }
     setAviso(r.msg);
     setAvisoBom(r.ok);
@@ -389,11 +422,15 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
     const precoNaMao = naMao && typeof qtd[naMao.id] === "number" ? usuario.loja?.find((l) => l.id === naMao.id)?.preco : undefined;
     const pegar = (id: number) => {
       setVendo(null);
+      setProva(null);
       setSel(null);
       setMao(mao?.item === id ? null : livres(id) > 0 ? { item: id, variant: 0, rot: 0 } : mao);
     };
     const pecaNoQuarto = escolhida && itemEscolhido && modo === "decorar" ? { peca: escolhida, item: itemEscolhido } : null;
-    const comBarra = Boolean((naMao && mao) || visto || pecaNoQuarto);
+    const produto = prova && !conjunto ? produtoEstilo(prova.codigo) : null;
+    const estiloVisto = prova ? { ...estado.estilo, ...prova.muda } : estado.estilo;
+    const conjuntoAberto = usuario.lojaEstilos?.conjuntos.find((c) => c.id === conjunto);
+    const comBarra = Boolean((naMao && mao) || visto || produto || pecaNoQuarto);
     const Luz = luz === "noite" ? Moon : luz === "tarde" ? Sunset : Sun;
     const proximaLuz: Luz = luz === "dia" ? "tarde" : luz === "tarde" ? "noite" : "dia";
     return (
@@ -407,7 +444,7 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
               <>
                 <Sobreposicao className="top-3 left-3 lg:top-4.5 lg:left-4.5">
                   <OpcaoPalco ativo={modo === "decorar"} onClick={() => setModo("decorar")}><Sofa className="size-4" aria-hidden />Decorar</OpcaoPalco>
-                  <OpcaoPalco ativo={modo === "passear"} onClick={() => { setModo("passear"); setMao(null); setSel(null); setVendo(null); }}><Footprints className="size-4" aria-hidden />Passear</OpcaoPalco>
+                  <OpcaoPalco ativo={modo === "passear"} onClick={() => { setModo("passear"); setMao(null); setSel(null); setVendo(null); setProva(null); setConjunto(null); }}><Footprints className="size-4" aria-hidden />Passear</OpcaoPalco>
                 </Sobreposicao>
                 <Sobreposicao className="top-3 right-3 lg:top-4.5 lg:right-4.5">
                   {modo === "decorar" ? (
@@ -449,6 +486,14 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                     </button>
                     <Acao rotulo="Fechar" icone={X} onClick={() => setVendo(null)} />
                   </BarraDaPeca>
+                ) : produto && prova ? (
+                  <BarraDaPeca nome={produto.nome} detalhe={`${produto.preco.toLocaleString("pt-BR")} AP, só mostrando`} thumb={null}>
+                    <button type="button" disabled={lojaF.state !== "idle" || saldo < produto.preco} onClick={() => comprarEstilo("estilo", prova.codigo, produto.preco)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#c2352b] px-4 text-sm font-semibold disabled:bg-white/15">
+                      {lojaF.state !== "idle" && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                      {saldo < produto.preco ? `Faltam ${(produto.preco - saldo).toLocaleString("pt-BR")} AP` : "Comprar"}
+                    </button>
+                    <Acao rotulo="Tirar do quarto" icone={X} onClick={() => setProva(null)} />
+                  </BarraDaPeca>
                 ) : pecaNoQuarto ? (
                   <BarraDaPeca nome={pecaNoQuarto.item.name} detalhe="Arraste para mudar de lugar" thumb={pecaNoQuarto.item.thumbUrl}>
                     <Acao rotulo="Cores" icone={Palette} ativo={pintando} onClick={() => setPintando((x) => !x)} />
@@ -463,14 +508,14 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
               </>
             }
           >
-            <Quarto3D w={estado.w} d={estado.d} walls={walls} estilo={estado.estilo} itens={itens} pecas={estado.pecas} modo={modo} sel={sel} mao={modo === "decorar" ? mao : null} onColocar={colocar} onMover={moverPeca} onSelecionar={setSel} look={d.boneco.look} vestiveis={vestiveis} acenar={acenar} seguir={seguir} controle={controle} />
+            <Quarto3D w={prova?.lado ?? estado.w} d={prova?.lado ?? estado.d} walls={walls} estilo={estiloVisto} itens={itens} pecas={estado.pecas} modo={modo} sel={sel} mao={modo === "decorar" ? mao : null} onColocar={colocar} onMover={moverPeca} onSelecionar={(i) => { setSel(i); if (i !== null && !conjunto) setProva(null); }} look={d.boneco.look} vestiveis={vestiveis} acenar={acenar} seguir={seguir} controle={controle} />
           </Palco>
           {modo === "decorar" && (
             <div className="flex min-w-0 flex-col gap-3">
               {avisos}
               <GavetaQuarto
                 aba={abaGaveta}
-                onAba={(a) => { setAbaGaveta(a); setVendo(null); setMao(null); }}
+                onAba={(a) => { setAbaGaveta(a); setVendo(null); setMao(null); setProva(null); setConjunto(null); }}
                 meus={meusMoveis}
                 loja={usuario.loja ?? []}
                 saldo={saldo}
@@ -478,10 +523,30 @@ export function EditorLugar({ dados: d, titulo, desc, pilula, voltar, acoesExtra
                 ativo={mao?.item ?? vendo}
                 onPegar={pegar}
                 onVer={(id) => { setMao(null); setSel(null); setVendo(vendo === id ? null : id); }}
-                estilo={estado.estilo}
-                tamanho={estado.w}
-                onEstilo={(x) => mudar((e) => ({ ...e, estilo: { ...e.estilo, ...x } }))}
-                onTamanho={mudarTamanho}
+                estilos={{
+                  estilo: estado.estilo,
+                  tamanho: estado.w,
+                  meus: estilosMeus,
+                  epocas: usuario.lojaEstilos?.epocas ?? {},
+                  vendo: prova?.codigo ?? null,
+                  saldo: usuario.lojaEstilos ? saldo : undefined,
+                  // a cor muda também o que está sendo mostrado
+                  onEstilo: (x) => (prova && Object.keys(prova.muda).length ? setProva({ ...prova, muda: { ...prova.muda, ...x } }) : mudar((e) => ({ ...e, estilo: { ...e.estilo, ...x } }))),
+                  onEscolher: escolherEstilo,
+                }}
+                conjuntos={usuario.lojaEstilos?.conjuntos ?? []}
+                conjunto={conjuntoAberto ? {
+                  c: conjuntoAberto,
+                  tem: (k) => { const i = conjuntoAberto.itens.find((x) => x.slug === k); return i ? (qtd[i.id] ?? 0) > 0 : estilosMeus.has(k); },
+                  ocupado: lojaF.state !== "idle",
+                  onComprar: (total) => comprarEstilo("conjunto", conjuntoAberto.id, total),
+                } : null}
+                onConjunto={(id) => {
+                  const c = usuario.lojaEstilos?.conjuntos.find((x) => x.id === id);
+                  setConjunto(c?.id ?? null);
+                  setMao(null); setSel(null); setVendo(null); setAviso(null);
+                  setProva(c ? { codigo: c.id, muda: { piso: c.piso, papel: c.papel, chao: c.chao, parede: c.parede } } : null);
+                }}
                 pintando={pintando && pecaNoQuarto ? {
                   ...pecaNoQuarto,
                   onChange: (variant, colors) => mudar((e) => ({ ...e, pecas: e.pecas.map((p, k) => (k === sel ? { ...p, variant, colors } : p)) })),
