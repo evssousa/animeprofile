@@ -34,7 +34,7 @@ export function PufeProvador() {
 
 /** Enquadre da câmera: corpo inteiro ou só a cabeça. */
 export function enquadre(visao: "corpo" | "rosto"): { alvo: [number, number, number]; extensao: number } {
-  return visao === "rosto" ? { alvo: [0, 1.3, 0], extensao: 0.62 } : { alvo: [0, 0.77, 0], extensao: 1.6 };
+  return visao === "rosto" ? { alvo: [0, 1.32, 0], extensao: 0.78 } : { alvo: [0, 0.77, 0], extensao: 1.6 };
 }
 
 /** Corpo inteiro com folga para o que está na cabeça e acima dela (coroa, auréola, orelhas), sem encostar nos botões do palco. */
@@ -45,7 +45,7 @@ function enquadreDoLook(look: Look, itens: Map<number, ItemVestivel>): ReturnTyp
     const partes = (peca && itens.get(peca.item)?.model.partes)?.filter((p) => p.osso === "cabeca") ?? [];
     if (partes.length) topo = Math.max(topo, pivoAbsoluto("cabeca")[1] + caixaDoModelo({ partes }).max[1]);
   }
-  const sobe = Math.min(0.6, topo - 1.5) + 0.12;
+  const sobe = Math.min(0.6, Math.max(0, topo - 1.62)) + 0.06;
   return { alvo: [0, e.alvo[1] + sobe / 2, 0], extensao: e.extensao + sobe };
 }
 
@@ -92,6 +92,10 @@ function Girador({ ligado, children }: { ligado: boolean; children: ReactNode })
   return <group ref={g}>{children}</group>;
 }
 
+/** De onde a câmera olha: o corpo um pouco de lado e de cima; o rosto quase de frente, para os olhos não ficarem atrás da franja. */
+const DE_LADO: [number, number, number] = [-4.5, 2.7, 5.8];
+const DE_FRENTE: [number, number, number] = [0.6, 0.7, 7.6];
+
 export type PropsProvador3D = {
   look: Look;
   itens: Map<number, ItemVestivel>;
@@ -106,7 +110,7 @@ export default function Provador3D({ look, itens, anim, visao, luz = "tarde", on
   const [girando, setGirando] = useState(true);
   const e = visao === "corpo" ? enquadreDoLook(look, itens) : enquadre("rosto");
   return (
-    <Cena alvo={e.alvo} extensao={e.extensao} luz={luz} giroLivre inicio={[-4.5, 2.7, 5.8]} sempre controle={controle} onTocar={() => setGirando(false)}>
+    <Cena alvo={e.alvo} extensao={e.extensao} luz={luz} giroLivre inicio={visao === "rosto" ? DE_FRENTE : DE_LADO} sempre controle={controle} onTocar={() => setGirando(false)}>
       <Girador ligado={girando}>
         {anim === "sentar" && <PufeProvador />}
         <Avatar look={look} itens={itens} anim={anim} onFimAceno={onFimAceno} />

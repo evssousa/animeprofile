@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Backpack, Ban, Crown, Footprints, Scissors, Shirt, Smile, X, type LucideIcon } from "lucide-react";
 import type { Roupa, RoupaDaLoja } from "~/components/mundo/Provador";
 import { Moeda } from "~/components/recompensas/Bau";
-import { BOCAS, CORES_OLHOS, OLHOS, ROTULO_BOCA, ROTULO_OLHOS, ROTULO_SOBRANCELHA, SOBRANCELHAS, type Look, type Peca } from "~/lib/mundo/avatar";
-import { PALETA_CABELO, PALETA_PELE, rotuloSlot, type Slot } from "~/lib/mundo/categorias";
+import { MECHAS, ROTULO_MECHAS } from "~/lib/mundo/cabelo";
+import { BOCAS, CORES_OLHOS, MARCAS, MAX_MARCAS, OLHOS, ROTULO_BOCA, ROTULO_MARCA, ROTULO_OLHOS, ROTULO_SOBRANCELHA, SOBRANCELHAS, type Look, type Peca } from "~/lib/mundo/avatar";
+import { PALETA_CABELO, PALETA_PELE, PELES_FANTASIA, rotuloSlot, type Slot } from "~/lib/mundo/categorias";
 import { desenharRosto, N } from "~/lib/mundo/rosto-pixels";
 import { Categoria, GRADE, Miniatura, Preco, seloDaVenda, Trilho } from "./pecas";
 import { Bolinha, Bolinhas, CorLivre, SeletorCores, Titulo } from "./SeletorCores";
@@ -61,22 +62,78 @@ function Cores({ titulo, paleta, valor, onMudar }: { titulo: string; paleta: rea
   );
 }
 
+/** Interruptor de uma linha (mostra ou esconde o que vem embaixo). */
+function Liga({ id, titulo, ligado, onMudar }: { id: string; titulo: string; ligado: boolean; onMudar: () => void }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3">
+      <h3 id={id} className="text-[0.95rem] font-semibold">{titulo}</h3>
+      <button type="button" role="switch" aria-checked={ligado} aria-labelledby={id} onClick={onMudar} className={`relative h-7 w-[46px] shrink-0 rounded-full transition-colors ${ligado ? "bg-[#1f9d57]" : "bg-sunken"}`}>
+        <span className={`absolute top-1 left-1 size-5 rounded-full transition-transform ${ligado ? "translate-x-[18px] bg-white" : "bg-ink-soft"}`} />
+      </button>
+    </div>
+  );
+}
+
+/** Marcas do rosto: até 3 juntas; tocar de novo tira. */
+function Marcas({ base, onMudar }: { base: Look["base"]; onMudar: (m: Look["base"]["marcas"]) => void }) {
+  const tem = base.marcas ?? [];
+  return (
+    <div>
+      <Titulo>Marcas, até {MAX_MARCAS}</Titulo>
+      <ul className="grid grid-cols-5 gap-2">
+        {MARCAS.map((m) => {
+          const ativa = tem.includes(m);
+          const cheio = !ativa && tem.length >= MAX_MARCAS;
+          return (
+            <li key={m}>
+              <button type="button" title={ROTULO_MARCA[m]} aria-label={`Marca: ${ROTULO_MARCA[m]}`} aria-pressed={ativa} disabled={cheio} onClick={() => { const n = ativa ? tem.filter((x) => x !== m) : [...tem, m]; onMudar(n.length ? n : undefined); }} className={`block aspect-square w-full overflow-hidden rounded-2xl disabled:opacity-40 ${ativa ? "outline-3 outline-offset-2 outline-brand" : ""}`}>
+                <MiniRosto base={{ ...base, marcas: [m] }} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Cor do cabelo e a segunda cor (pontas, mechas, franja...), em qualquer corte. */
+function CorDoCabelo({ look, onLook }: { look: Look; onLook: (l: Look) => void }) {
+  const b = look.base;
+  const muda = (p: Partial<Look["base"]>) => onLook({ ...look, base: { ...b, ...p } });
+  return (
+    <>
+      <Cores titulo="Cor" paleta={PALETA_CABELO} valor={b.corCabelo} onMudar={(c) => muda({ corCabelo: c })} />
+      <div className="min-w-0">
+        <Titulo>Segunda cor</Titulo>
+        <Trilho rotulo="Segunda cor do cabelo">
+          <Categoria ativa={!b.mechas} onClick={() => muda({ mechas: undefined, corCabelo2: undefined })}>Sem</Categoria>
+          {MECHAS.map((m) => <Categoria key={m} ativa={b.mechas === m} onClick={() => muda({ mechas: m, corCabelo2: b.corCabelo2 ?? (b.corCabelo === "#f4a6c1" ? "#4fb3e8" : "#f4a6c1") })}>{ROTULO_MECHAS[m]}</Categoria>)}
+        </Trilho>
+      </div>
+      {b.mechas && <Cores titulo="Cor da segunda parte" paleta={PALETA_CABELO} valor={b.corCabelo2 ?? b.corCabelo} onMudar={(c) => muda({ corCabelo2: c })} />}
+    </>
+  );
+}
+
 function Rosto({ look, onLook }: { look: Look; onLook: (l: Look) => void }) {
   const b = look.base;
   const muda = (p: Partial<Look["base"]>) => onLook({ ...look, base: { ...b, ...p } });
   return (
     <div className="flex flex-col gap-5">
       <Cores titulo="Pele" paleta={PALETA_PELE} valor={b.pele} onMudar={(c) => muda({ pele: c })} />
+      <div>
+        <Titulo>Pele de fantasia</Titulo>
+        <Bolinhas>{PELES_FANTASIA.map((c) => <Bolinha key={c} cor={c} ativa={b.pele === c} rotulo={`Pele de fantasia: ${c}`} onClick={() => muda({ pele: c })} />)}</Bolinhas>
+      </div>
       <Opcoes titulo="Olhos" lista={OLHOS} rotulos={ROTULO_OLHOS} atual={b.olhos} base={b} campo="olhos" onEscolher={(olhos) => muda({ olhos })} />
       <Cores titulo="Cor dos olhos" paleta={CORES_OLHOS} valor={b.corOlhos} onMudar={(c) => muda({ corOlhos: c })} />
+      <Liga id="r-olho2" titulo="Um olho de cada cor" ligado={Boolean(b.corOlhos2)} onMudar={() => muda({ corOlhos2: b.corOlhos2 ? undefined : b.corOlhos === "#ffb020" ? "#4fb3e8" : "#ffb020" })} />
+      {b.corOlhos2 && <Cores titulo="Cor do outro olho" paleta={CORES_OLHOS} valor={b.corOlhos2} onMudar={(c) => muda({ corOlhos2: c })} />}
       <Opcoes titulo="Sobrancelhas" lista={SOBRANCELHAS} rotulos={ROTULO_SOBRANCELHA} atual={b.sobrancelha} base={b} campo="sobrancelha" onEscolher={(sobrancelha) => muda({ sobrancelha })} />
       <Opcoes titulo="Boca" lista={BOCAS} rotulos={ROTULO_BOCA} atual={b.boca} base={b} campo="boca" onEscolher={(boca) => muda({ boca })} />
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <h3 id="r-bochecha" className="text-[0.95rem] font-semibold">Bochechas rosadas</h3>
-        <button type="button" role="switch" aria-checked={b.bochecha} aria-labelledby="r-bochecha" onClick={() => muda({ bochecha: !b.bochecha })} className={`relative h-7 w-[46px] shrink-0 rounded-full transition-colors ${b.bochecha ? "bg-[#1f9d57]" : "bg-sunken"}`}>
-          <span className={`absolute top-1 left-1 size-5 rounded-full transition-transform ${b.bochecha ? "translate-x-[18px] bg-white" : "bg-ink-soft"}`} />
-        </button>
-      </div>
+      <Liga id="r-bochecha" titulo="Bochechas rosadas" ligado={b.bochecha} onMudar={() => muda({ bochecha: !b.bochecha })} />
+      <Marcas base={b} onMudar={(marcas) => muda({ marcas })} />
     </div>
   );
 }
@@ -121,7 +178,7 @@ export function Vestiario({ look, roupas, loja = [], saldo, provando = [], onLoo
           <Rosto look={look} onLook={onLook} />
         ) : (
           <>
-            {parte === "cabelo" && <Cores titulo="Cor" paleta={PALETA_CABELO} valor={look.base.corCabelo} onMudar={(c) => onLook({ ...look, base: { ...look.base, corCabelo: c } })} />}
+            {parte === "cabelo" && <CorDoCabelo look={look} onLook={onLook} />}
             {slots.length > 1 && (
               <Trilho rotulo="Tipo">
                 {slots.map((s) => <Categoria key={s} ativa={slot === s} onClick={() => setSlotDe({ ...slotDe, [parte]: s })}>{nomeSlot(s)}</Categoria>)}

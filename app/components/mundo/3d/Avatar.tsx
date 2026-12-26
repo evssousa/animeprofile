@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
 import { CanvasTexture, type Group, type Mesh, MeshStandardMaterial } from "three";
 import { ALTURA_BONECO, CABELO_BASE, CORPO_BASE, COR_MANEQUIM, ORDEM_OSSOS, PAI, PIVO, escondidas, type ItemVestivel, type Look } from "~/lib/mundo/avatar";
+import { COR_MECHA, tingir } from "~/lib/mundo/cabelo";
 import { DURACAO_ACENO, TRANSICAO, misturar, olhosFechados, pose, type Anim, type Pose } from "~/lib/mundo/animacoes";
 import { corDaParte, type Osso, type Parte, type ParteDoCorpo } from "~/lib/mundo/modelo";
 import { fundir, type Compilado } from "./compilar";
@@ -36,19 +37,21 @@ function compilarBoneco(look: Look, itens: Map<number, ItemVestivel>, manequim: 
   const porOsso = Object.fromEntries(ORDEM_OSSOS.map((o) => [o, [] as { parte: Parte; cor: string; cores?: (c: string) => string }[]])) as Record<Osso, { parte: Parte; cor: string; cores?: (c: string) => string }[]>;
   const extra = { pele: look.base.pele, cabelo: look.base.corCabelo };
   // cores do corpo base (as partes são cubinhos: o tom vem da paleta, a cor do boneco ou do manequim)
-  const corBase = (c: string) => (manequim ? COR_MANEQUIM : c === "pele" ? look.base.pele : c === "cabelo" ? look.base.corCabelo : c);
+  const { mechas, corCabelo2 } = look.base;
+  const comMecha = (p: Parte) => (mechas && corCabelo2 && !manequim ? tingir(p, mechas) : p);
+  const corBase = (c: string) => (manequim ? COR_MANEQUIM : c === COR_MECHA ? (corCabelo2 ?? look.base.corCabelo) : c === "pele" ? look.base.pele : c === "cabelo" ? look.base.corCabelo : c);
   for (const b of CORPO_BASE) {
     if (b.corpo && some.has(b.corpo)) continue;
     porOsso[b.osso].push({ parte: b.parte, cor: corBase(b.parte.c), cores: corBase });
   }
   // sem item de cabelo, o cabelo do QG por baixo (o manequim fica sem)
-  if (!manequim && !look.slots.cabelo && !some.has("cabeca")) for (const p of CABELO_BASE) porOsso.cabeca.push({ parte: p, cor: look.base.corCabelo, cores: corBase });
+  if (!manequim && !look.slots.cabelo && !some.has("cabeca")) for (const p of CABELO_BASE) porOsso.cabeca.push({ parte: comMecha(p), cor: look.base.corCabelo, cores: corBase });
   for (const peca of Object.values(look.slots)) {
     const it = peca && itens.get(peca.item);
     if (!it) continue;
     let v = it.model.variantes[peca.variante] ?? it.model.variantes[0];
     if (peca.cores?.length) v = { ...v, cor1: peca.cores[0] ?? v.cor1, cor2: peca.cores[1] ?? v.cor2, cor3: peca.cores[2] ?? v.cor3 };
-    for (const p of it.model.partes) porOsso[p.osso ?? "raiz"].push({ parte: p, cor: corDaParte(p.c, v, extra), cores: (c) => corDaParte(c, v, extra) });
+    for (const p of it.model.partes) porOsso[p.osso ?? "raiz"].push({ parte: it.slot === "cabelo" ? comMecha(p) : p, cor: corDaParte(p.c, v, extra), cores: (c) => (c === COR_MECHA ? corBase(c) : corDaParte(c, v, extra)) });
   }
   return Object.fromEntries(ORDEM_OSSOS.map((o) => [o, fundir(porOsso[o])])) as Record<Osso, Compilado>;
 }

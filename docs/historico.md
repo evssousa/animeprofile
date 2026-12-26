@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **Avatar: rosto e cabelo novos**: 8 olhos, 3 sobrancelhas, 5 bocas, 9 marcas (até 3 juntas), um olho de cada cor, peles de fantasia e segunda cor em qualquer cabelo (`cabelo.ts`). Tudo grátis.
 - 2026-12-25: **Quarto Otaku: 154 móveis e 121 roupas novos** (pedido do dono, migration 075): roupas à venda no Avatar, provando antes de comprar; cor livre nos móveis; 93 itens de época, em 12
   épocas, que só são vendidos na época e ficam com quem comprou. Os itens entram sozinhos na produção (`sincronizarKit`, no cron). 3 missões novas. Para criar mais: `app/lib/mundo/kit/` e `scripts/quarto/`.
 - 2026-12-25: **Quarto Otaku refeito, fatia 1** (pedido do dono, protótipo aprovado): Início com o quarto em destaque, baú dos amigos e a última interação em 3D; Decorar com gaveta de móveis,

@@ -57,6 +57,8 @@ export const PALETA_PAREDE = ["#c9c9d1", "#fbe3ea", "#dbeafe", "#e0f2e9", "#fff3
 
 /** Pele (12) e cabelo (24, anime) do boneco. */
 export const PALETA_PELE = ["#ffe3d3", "#fcd5bf", "#f7c6a3", "#eab38a", "#dca27a", "#c98e64", "#b57a52", "#9c6644", "#845436", "#6b432b", "#ffe9e0", "#f2d0c4"];
+/** Peles de fantasia (fada, duende, fantasma): escolhidas à mão, fora do sorteio. */
+export const PELES_FANTASIA = ["#cdb7f2", "#a8d8f0", "#a9d99a", "#f7b3cb", "#c9cdd6", "#e8705f", "#f2d16b", "#6f7fb8"];
 export const PALETA_CABELO = ["#2b2b2b", "#5a3b2a", "#8b5a2b", "#d9a066", "#f2d16b", "#fff1a8", "#f4a6c1", "#e75480", "#c2352b", "#ff8c42", "#7ac74f", "#2e8b57", "#4fb3e8", "#2f5fd0", "#6a4fc4", "#b388eb", "#ffffff", "#c0c0c0", "#9aa5b1", "#ff6f91", "#00b8a9", "#ffd166", "#3a2a3a", "#8ecae6"];
 
 /** Cor de seleção (brilho da peça e da parte escolhidas). Visual do QG: sem contorno. */

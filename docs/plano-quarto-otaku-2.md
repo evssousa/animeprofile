@@ -19,7 +19,7 @@ itens de época, estilos de quarto e quarto maior), o bastante para não precisa
 | 1 | Visual do protótipo nas 5 telas (Início, Decorar, Avatar, Visitar e a visita); foto do quarto com o boneco; "Em alta" cai para os mais novos | ✅ 25/12 |
 | 2 | Base: `season` no item, tabela de estilos comprados, cor livre nos móveis, roupas à venda, kit que entra sozinho | ✅ 25/12 |
 | 3 | Móveis novos e mascotes (154, 56 deles de época) | ✅ 25/12 |
-| 4 | Cabelos, roupas, acessórios, olhos, bocas, marcas do rosto e mechas | ⏳ |
+| 4 | Cabelos, roupas, acessórios, olhos, bocas, marcas do rosto e mechas | ✅ 25/12 |
 | 5 | Pisos, papéis de parede, clima, quarto de 14 e 16, temas prontos | ⏳ |
 | 6 | Itens de época (93, em 12 épocas) | ✅ 25/12 |
 

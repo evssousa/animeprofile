@@ -2,6 +2,7 @@
 // slots de roupa e o visual guardado ("look"). Puro (sem three): o servidor valida, o 3D desenha.
 // docs/plano-quarto-visual-qg.md, "Boneco do QG no rig de 12 ossos".
 import { z } from "zod";
+import { MECHAS } from "./cabelo";
 import { SLOTS, type Slot } from "./categorias";
 import { type Modelo, type Osso, type Parte, type ParteDoCorpo } from "./modelo";
 import { caixa, cortarArestas, grade, parteVoxel, poe, receita, tonsDe, type Grade, type Paleta, type Receita } from "./voxel";
@@ -170,16 +171,21 @@ export function problemaDaRoupa(m: Pick<Modelo, "partes">): string | null {
 
 // ---------- Visual (look) ----------
 
-export const OLHOS = ["redondo", "brilhante", "gato", "sonolento", "feliz", "decidido", "simples"] as const;
-export const SOBRANCELHAS = ["normal", "alta", "brava", "triste", "nenhuma"] as const;
-export const BOCAS = ["sorriso", "aberta", "gatinho", "reta", "surpresa", "nenhuma"] as const;
+export const OLHOS = ["redondo", "brilhante", "gato", "sonolento", "feliz", "decidido", "simples", "grande", "cilios", "afiado", "piscadinha", "estrela", "coracao", "tonto", "vazio"] as const;
+export const SOBRANCELHAS = ["normal", "alta", "brava", "triste", "grossa", "fina", "desconfiada", "nenhuma"] as const;
+export const BOCAS = ["sorriso", "aberta", "gatinho", "reta", "surpresa", "sorrisao", "lingua", "dentinho", "triste", "ondulada", "nenhuma"] as const;
+/** Desenhos por cima do rosto: até 3 ao mesmo tempo. */
+export const MARCAS = ["sardas", "pinta", "cicatriz", "curativo", "lagrima", "bigodes", "pintura", "coracao", "estrela"] as const;
+export const MAX_MARCAS = 3;
 export type Olhos = (typeof OLHOS)[number];
 export type Sobrancelha = (typeof SOBRANCELHAS)[number];
 export type Boca = (typeof BOCAS)[number];
+export type Marca = (typeof MARCAS)[number];
 
-export const ROTULO_OLHOS: Record<Olhos, string> = { redondo: "Redondos", brilhante: "Brilhantes", gato: "De gato", sonolento: "Sonolentos", feliz: "Felizes", decidido: "Decididos", simples: "Pontinhos" };
-export const ROTULO_SOBRANCELHA: Record<Sobrancelha, string> = { normal: "Normal", alta: "Surpresa", brava: "Brava", triste: "Triste", nenhuma: "Sem" };
-export const ROTULO_BOCA: Record<Boca, string> = { sorriso: "Sorriso", aberta: "Risada", gatinho: "Gatinho", reta: "Séria", surpresa: "Surpresa", nenhuma: "Sem boca" };
+export const ROTULO_OLHOS: Record<Olhos, string> = { redondo: "Redondos", brilhante: "Brilhantes", gato: "De gato", sonolento: "Sonolentos", feliz: "Felizes", decidido: "Decididos", simples: "Pontinhos", grande: "Grandes", cilios: "Com cílios", afiado: "Afiados", piscadinha: "Piscadinha", estrela: "Estrelas", coracao: "Corações", tonto: "Tontos", vazio: "Sem íris" };
+export const ROTULO_SOBRANCELHA: Record<Sobrancelha, string> = { normal: "Normal", alta: "Surpresa", brava: "Brava", triste: "Triste", grossa: "Grossa", fina: "Fina", desconfiada: "Desconfiada", nenhuma: "Sem" };
+export const ROTULO_BOCA: Record<Boca, string> = { sorriso: "Sorriso", aberta: "Risada", gatinho: "Gatinho", reta: "Séria", surpresa: "Surpresa", sorrisao: "Sorrisão", lingua: "Língua de fora", dentinho: "Dentinho", triste: "Triste", ondulada: "Ondulada", nenhuma: "Sem boca" };
+export const ROTULO_MARCA: Record<Marca, string> = { sardas: "Sardas", pinta: "Pintinha", cicatriz: "Cicatriz", curativo: "Curativo", lagrima: "Lágrima", bigodes: "Bigodes de gato", pintura: "Pintura", coracao: "Coraçãozinho", estrela: "Estrelinha" };
 export const CORES_OLHOS = ["#3a2a3a", "#5a3b2a", "#2f5fd0", "#4fb3e8", "#2e8b57", "#7ac74f", "#6a4fc4", "#c2352b", "#e75480", "#ffb020", "#00b8a9", "#9aa5b1"];
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -205,6 +211,11 @@ export const lookSchema = z
       boca: z.enum(BOCAS),
       bochecha: z.boolean(),
       corCabelo: hex,
+      // opcionais: os visuais guardados antes deles continuam valendo
+      corOlhos2: hex.optional(), // o olho da direita de quem olha
+      corCabelo2: hex.optional(),
+      mechas: z.enum(MECHAS).optional(),
+      marcas: z.array(z.enum(MARCAS)).max(MAX_MARCAS).optional(),
     }),
     slots: z.partialRecord(z.enum(ID_SLOTS as [Slot, ...Slot[]]), pecaSchema),
   })
@@ -302,5 +313,7 @@ export function sortearLook(itens: ItemVestivel[], paletas: { pele: string[]; ca
     const it = escolher(opcoes, rnd);
     look = vestir(look, slot, { item: it.id, variante: Math.floor(rnd() * it.model.variantes.length) % it.model.variantes.length });
   }
+  if (rnd() < 0.25) Object.assign(base, { mechas: escolher(MECHAS, rnd), corCabelo2: escolher(paletas.cabelo, rnd) });
+  if (rnd() < 0.2) base.marcas = [escolher(MARCAS, rnd)];
   return look;
 }
