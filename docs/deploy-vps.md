@@ -15,6 +15,7 @@ A VPS é a mesma do criasite, do respawnou e do vibecoin (base em `criasite/docs
 | CDN | **nenhuma** (o Traefik não guarda cache; segura a carga o cache em memória do app). Reavaliar Cloudflare grátis se a CPU passar de 70% ou o TTFB de 0,8 s (exige trocar os nameservers, inclusive do e-mail) |
 | Banco | MariaDB 11.8 compartilhado `mariadb-sites` (container `djg6eojhrivnayhax7ohoszd`, projeto `bancos`), banco e usuário `animeprofile`; `DB_HOST` = nome interno do serviço; sem porta pública. Migrations rodam a cada início do app |
 | Imagens | `/srv/sites/animeprofile/media` no servidor → `/data/media` no container (`MEDIA_DIR` no Dockerfile). 3.307 arquivos, 301 MB na virada |
+| Versões recentes | JS e CSS dos últimos 7 dias em `_assets`, na mesma pasta das imagens (`versoes.mjs`, a cada início). Não apagar: evita site sem estilo na troca de versão |
 | Variáveis | cadastradas no app do Coolify (só `VITE_SITE_URL` como build). Cópia local do dono em `projetos\_segredos\animeprofile-vps.env`. `CRON_TOKEN` novo (também no `sites.json` do escritório) |
 | Tarefa | Scheduled Task `tick`, `*/5 * * * *`: `sh -c 'curl -fsS -m 50 -H "x-cron-token: $CRON_TOKEN" http://127.0.0.1:3000/api/cron/tick'`. Os horários das tarefas ficam no código (`app/server/cron/jobs.server.ts`, horário de Brasília) |
 | Backup | banco: todos os bancos do `mariadb-sites`, diário `30 6 * * *` UTC, 14 cópias locais |

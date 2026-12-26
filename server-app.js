@@ -1,4 +1,5 @@
 // Servidor Express de produção. Carregado por server.js depois de definir NODE_ENV.
+import { join } from "node:path";
 import compression from "compression";
 import express from "express";
 import { createRequestHandler } from "@react-router/express";
@@ -7,6 +8,7 @@ import { painelMidiaKest } from "./painel-midiakest.mjs";
 import { miniaturas } from "./miniaturas.mjs";
 import { mediaDir } from "./server-paths.mjs";
 import { redirectInfo } from "./redirects.mjs";
+import { guardarVersao } from "./versoes.mjs";
 
 const PORT = Number(process.env.PORT || 3000);
 // Endereço de teste (novo.animeprofile.com.br): nada entra no Google.
@@ -28,8 +30,17 @@ async function prepareDatabase() {
   }
 }
 
+const ASSETS_GUARDADOS = join(mediaDir(), "_assets");
+
 async function main() {
   await prepareDatabase();
+  try {
+    const { copiados, apagados } = await guardarVersao("build/client/assets", ASSETS_GUARDADOS);
+    console.log(`[versoes] ${copiados} arquivos novos guardados, ${apagados} antigos apagados`);
+  } catch (err) {
+    // Não derruba o site: só perde a proteção na troca de versão.
+    console.error("[versoes] falhou:", err?.message ?? err);
+  }
 
   const app = express();
   app.disable("x-powered-by");
@@ -66,11 +77,15 @@ async function main() {
 
   // Arquivos com hash no nome podem ficar em cache "para sempre".
   app.use("/assets", express.static("build/client/assets", { immutable: true, maxAge: "1y" }));
+  // Versões recentes (e a nova, durante a troca): a página que a CDN ainda guarda continua achando os arquivos dela.
+  app.use("/assets", express.static(ASSETS_GUARDADOS, { immutable: true, maxAge: "1y", index: false }));
+  // O que não existe nunca fica em cache: na troca de versão, pode passar a existir em segundos.
+  app.use("/assets", (_req, res) => res.status(404).set("Cache-Control", "no-store").end());
   // Fontes: o nome só muda quando o arquivo muda.
   app.use("/fonts", express.static("build/client/fonts", { immutable: true, maxAge: "1y" }));
   app.use(express.static("build/client", { maxAge: "1h" }));
   // Imagens dos pedidos de matéria patrocinada: privadas até a publicação (saem só pela rota com o token).
-  app.use("/media/_pedidos", (_req, res) => res.status(404).end());
+  app.use(["/media/_pedidos", "/media/_assets"], (_req, res) => res.status(404).end());
   // Arquivos enviados (fora da pasta do app, sobrevivem aos deploys). Nome nunca é reaproveitado.
   app.use("/media", express.static(mediaDir(), { immutable: true, maxAge: "1y", index: false }));
   // Versão menor que ainda não existe: cria, guarda e entrega (da próxima vez sai pela linha de cima).

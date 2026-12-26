@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-26: **Site sem estilo logo após publicar, corrigido:** os arquivos de `/assets` das versões recentes ficam guardados por 7 dias em `<MEDIA_DIR>/_assets` (`versoes.mjs`), e `/assets` que não existe não entra em cache.
 - 2026-12-26: **Fim da home** (pedido do dono, protótipo aprovado): o quadro de Figurinhas explica raridades, chances e como funciona; abaixo, "O que dá para fazer aqui" (quarto, calendário, moedas,
   comunidade e o pódio do mês) e "Chegou agora?", com cinco dúvidas. Peças em `components/home/Fecho.tsx`.
 - 2026-12-26: **Notificações refeitas** (pedido do dono, protótipo aprovado), página e janela do sino: rosto de quem fez a ação, capa do anime ou da matéria, prêmio em destaque, avisos parecidos juntos, filtros por Pessoas, Animes e Prêmios,
