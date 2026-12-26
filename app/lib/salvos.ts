@@ -1,6 +1,6 @@
-// Regras puras da página Salvos (como no site antigo): abas por tipo, busca, ordem e grupos por período.
+// Regras puras da página Salvos: fila e já lidas, tipo, busca e ordem.
 export type TipoSalvo = "noticia" | "artigo" | "blog";
-export type AbaSalvos = "tudo" | TipoSalvo;
+export type ListaSalvos = "fila" | "lidas";
 export type OrdemSalvos = "recentes" | "antigos";
 
 export type Salvo = {
@@ -13,38 +13,31 @@ export type Salvo = {
   imagem: string | null;
   /** ISO (UTC). */
   quando: string;
+  /** Tempo de leitura; null no blog. */
+  minutos: number | null;
+  /** Quando a pessoa leu (ISO); null = ainda na fila. */
+  lidaEm: string | null;
 };
 
-/** Período e "há 3 h" vêm prontos do servidor, para o navegador mostrar o mesmo texto. */
-export type SalvoNaTela = Salvo & { periodo: string; ha: string };
+/** "há 3 h" vem pronto do servidor, para o navegador mostrar o mesmo texto. */
+export type SalvoNaTela = Salvo & { ha: string };
 
 export const ROTULO_SALVO: Record<TipoSalvo, string> = { noticia: "Notícia", artigo: "Artigo", blog: "Blog" };
 
 const simples = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function filtrarSalvos<T extends Salvo>(itens: T[], o: { aba: AbaSalvos; busca: string; ordem: OrdemSalvos }): T[] {
+export function filtrarSalvos<T extends Salvo>(itens: T[], o: { lista: ListaSalvos; tipo: TipoSalvo | null; busca: string; ordem: OrdemSalvos }): T[] {
   const q = simples(o.busca.trim());
   const dir = o.ordem === "recentes" ? -1 : 1;
   return itens
-    .filter((i) => (o.aba === "tudo" || i.tipo === o.aba) && (!q || simples(`${i.titulo} ${i.resumo} ${i.autor ?? ""}`).includes(q)))
+    .filter((i) => (i.lidaEm !== null) === (o.lista === "lidas") && (!o.tipo || i.tipo === o.tipo) && (!q || simples(`${i.titulo} ${i.resumo} ${i.autor ?? ""}`).includes(q)))
     .sort((a, b) => dir * a.quando.localeCompare(b.quando));
 }
 
-const diaBrasilia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" });
-
-/** Hoje, Esta semana (últimos 7 dias), Este mês (últimos 30) ou Mais antigos, contando dias de Brasília. */
-export function periodoDe(iso: string, agora = new Date()): string {
-  const dias = Math.round((Date.parse(diaBrasilia.format(agora)) - Date.parse(diaBrasilia.format(new Date(iso)))) / 86_400_000);
-  return dias <= 0 ? "Hoje" : dias < 7 ? "Esta semana" : dias < 30 ? "Este mês" : "Mais antigos";
-}
-
-/** Junta os vizinhos do mesmo período, na ordem em que chegam. */
-export function agruparSalvos<T extends { periodo: string }>(itens: T[]): { periodo: string; itens: T[] }[] {
-  const grupos: { periodo: string; itens: T[] }[] = [];
-  for (const i of itens) {
-    const ultimo = grupos.at(-1);
-    if (ultimo?.periodo === i.periodo) ultimo.itens.push(i);
-    else grupos.push({ periodo: i.periodo, itens: [i] });
-  }
-  return grupos;
+/** "3 matérias esperando por você, uns 14 minutos de leitura." */
+export function resumoDaFila(itens: Pick<Salvo, "lidaEm" | "minutos">[]): string {
+  const fila = itens.filter((i) => i.lidaEm === null);
+  if (!fila.length) return itens.length ? "Fila em dia: você já leu tudo o que guardou." : "Achou algo bom e está sem tempo? Guarde aqui e leia quando quiser.";
+  const min = fila.reduce((s, i) => s + (i.minutos ?? 0), 0);
+  return `${fila.length === 1 ? "1 matéria esperando" : `${fila.length} matérias esperando`} por você${min ? `, ${min === 1 ? "1 minuto" : `uns ${min} minutos`} de leitura` : ""}.`;
 }

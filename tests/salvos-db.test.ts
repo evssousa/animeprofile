@@ -3,7 +3,7 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, setPool } from "~/server/db.server";
-import { alternarMateria, devolverSalvo, listarSalvos, materiaSalva, removerSalvo } from "~/server/perfil/salvos.server";
+import { alternarMateria, devolverSalvo, lidaAoTerminar, listarSalvos, marcarLida, materiaSalva, removerSalvo } from "~/server/perfil/salvos.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 const U = "00000001-0000-4000-8000-000000000000";
@@ -40,6 +40,29 @@ describe("salvos", () => {
     await removerSalvo(U, "noticia", P);
     await devolverSalvo(U, "noticia", P, "lixo");
     expect(await listarSalvos(U)).toHaveLength(1);
+    await removerSalvo(U, "noticia", P);
+  });
+  it("marca como lida e volta para a fila; Desfazer mantém o que já estava lido", async () => {
+    await devolverSalvo(U, "noticia", P, "2026-01-02T03:04:05.000Z");
+    expect(await listarSalvos(U)).toMatchObject([{ lidaEm: null }]);
+    await marcarLida(U, "noticia", P, true);
+    expect((await listarSalvos(U))[0].lidaEm).toEqual(expect.any(String));
+    await marcarLida(U, "noticia", P, false);
+    expect(await listarSalvos(U)).toMatchObject([{ lidaEm: null }]);
+    await removerSalvo(U, "noticia", P);
+    await devolverSalvo(U, "noticia", P, "2026-01-02T03:04:05.000Z", true);
+    expect((await listarSalvos(U))[0].lidaEm).toEqual(expect.any(String));
+    await removerSalvo(U, "noticia", P);
+  });
+  it("terminar a leitura tira da fila só quando ela começou depois de guardar", async () => {
+    const leitura = (dia: string, quando: string) => exec("INSERT INTO mission_events (user_id, event, ref, dedupe_key, day_key, started_at, counted_at) VALUES (?, 'ler_materia', ?, ?, ?, ?, UTC_TIMESTAMP(3))", [U, P, `d:${dia}:${P}`, dia, quando]);
+    await devolverSalvo(U, "noticia", P, "2026-01-02T12:00:00.000Z");
+    await leitura("2026-01-02", "2026-01-02 11:59:00");
+    await lidaAoTerminar(U, P, `d:2026-01-02:${P}`);
+    expect(await listarSalvos(U)).toMatchObject([{ lidaEm: null }]);
+    await leitura("2026-01-03", "2026-01-03 09:00:00");
+    await lidaAoTerminar(U, P, `d:2026-01-03:${P}`);
+    expect((await listarSalvos(U))[0].lidaEm).toEqual(expect.any(String));
     await removerSalvo(U, "noticia", P);
   });
   it("com o Blog fechado os posts do blog ficam de fora, sem apagar", async () => {

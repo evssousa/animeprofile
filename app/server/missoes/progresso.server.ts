@@ -6,6 +6,7 @@ import { chaveDia, chavePeriodo, chaveRepeticao, REF_VALIDA } from "~/lib/missoe
 import { lerConfig } from "../economia/config.server";
 import { exec, hasDatabase, query, tx } from "../db.server";
 import { notificar } from "../notificacoes/notificacoes.server";
+import { lidaAoTerminar } from "../perfil/salvos.server";
 import { abertoParaConta, eventoAbertoParaTodos, missoesAtivas, type Missao } from "./catalogo.server";
 import { LEITORES } from "./valores.server";
 
@@ -124,6 +125,7 @@ export async function concluirCronometro(userId: string, tipo: string, ref: stri
       [userId, tipo, dedupe, seg],
     );
     if (affected !== 1) return { completas: [] };
+    if (tipo === "ler_materia") await lidaAoTerminar(userId, ref, dedupe);
     if (c.ev.limiteDia > 0) {
       const [{ n }] = await query<{ n: number }>("SELECT COUNT(*) n FROM mission_events WHERE user_id = ? AND event = ? AND day_key = ? AND counted_at IS NOT NULL", [userId, tipo, dia]);
       if (Number(n) > c.ev.limiteDia) {

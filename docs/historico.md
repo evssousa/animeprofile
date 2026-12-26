@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-26: **Salvos refeito** (pedido do dono, protótipo aprovado): virou fila de leitura, com "Para ler" e "Já li", a próxima em capa grande, tempo de leitura somado e "Guarde também". Migration 079 (`read_at` nos salvos):
+  a matéria sai da fila pelo botão ou quando a leitura termina (o cronômetro das missões), se ela começou depois de guardar.
 - 2026-12-26: **Site sem estilo logo após publicar, corrigido:** os arquivos de `/assets` das versões recentes ficam guardados por 7 dias em `<MEDIA_DIR>/_assets` (`versoes.mjs`), e `/assets` que não existe não entra em cache.
 - 2026-12-26: **Fim da home** (pedido do dono, protótipo aprovado): o quadro de Figurinhas explica raridades, chances e como funciona; abaixo, "O que dá para fazer aqui" (quarto, calendário, moedas,
   comunidade e o pódio do mês) e "Chegou agora?", com cinco dúvidas. Peças em `components/home/Fecho.tsx`.
