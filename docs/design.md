@@ -158,6 +158,7 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
   próximo em destaque); notícias com mais lidos e assuntos; temporada; Otaku TV (sala sempre escura); artigos; quiz; blog; figurinhas e pódio do mês (com 3
   contas). Seção sem conteúdo ou de sistema fechado some. É a única página sem rótulo e descrição: o destaque faz esse papel. O HTML é igual para todos (cache):
   nada pessoal sai do loader. Título de seção em uma linha, com o "ver mais" na ponta (`Cabecalho`).
+  O fim da página explica o site: Figurinhas (com raridades e passos só do tablet para cima), `OQueFazer` (cada cartão some com o sistema dele fechado; o pódio entra ali) e `Duvidas`.
 - **News** (`posts-list.tsx`, `taxonomia.tsx`, `post.tsx`; peças em `app/components/news/`, usadas também pela Home): rótulo, título e descrição; filtros em pílulas
   numa linha (no celular rola; no computador o que sobra vai para "Mais"); capa com o título sobre a foto (`CapaMateria`); notícias por dia (`por-dia.ts`; por mês quando
   quase todo dia tem uma só) e artigos em grade de capas; "Mais lidas" e "Assuntos" em cartões na lateral; faixa vermelha no fim (`FaixaFim`: convite, ou missões para quem entrou).

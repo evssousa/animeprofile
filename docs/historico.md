@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-26: **Fim da home** (pedido do dono, protótipo aprovado): o quadro de Figurinhas explica raridades, chances e como funciona; abaixo, "O que dá para fazer aqui" (quarto, calendário, moedas,
+  comunidade e o pódio do mês) e "Chegou agora?", com cinco dúvidas. Peças em `components/home/Fecho.tsx`.
 - 2026-12-26: **Notificações refeitas** (pedido do dono, protótipo aprovado), página e janela do sino: rosto de quem fez a ação, capa do anime ou da matéria, prêmio em destaque, avisos parecidos juntos, filtros por Pessoas, Animes e Prêmios,
   "Só novas" e, ao lado, o prêmio de hoje e os próximos episódios. Migration 078: preenche o autor e a matéria dos avisos antigos.
 - 2026-12-25: **Loja refeita** (pedido do dono, protótipo aprovado): virou um provador, com o perfil em miniatura mostrando o item antes da compra; um menu só de categorias, "Meus itens" juntando todos os tipos e "Cabe no saldo".

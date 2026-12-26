@@ -1,5 +1,5 @@
-// Página inicial (docs/design.md): destaque, seu dia (ou convite), no ar hoje, notícias, temporada, Otaku TV, artigos, quiz, blog, figurinhas e
-// pódio. As peças ficam em components/home. Seção sem conteúdo ou de sistema fechado some.
+// Página inicial (docs/design.md): destaque, seu dia (ou convite), no ar hoje, notícias, temporada, Otaku TV, artigos, quiz, blog, figurinhas,
+// o que dá para fazer aqui (com o pódio) e dúvidas. As peças ficam em components/home. Seção sem conteúdo ou de sistema fechado some.
 import { useSistemas } from "~/components/layout/UserMenu";
 import { AdSlot } from "~/components/ads/AdSlot";
 import type { Route } from "./+types/home";
@@ -14,6 +14,7 @@ import { BlogTile } from "~/components/blog";
 import { MobileRow, MobileRowItem } from "~/components/MobileRow";
 import { Cabecalho } from "~/components/home/Cabecalho";
 import { Figurinhas, OtakuTv, RankingDoMes } from "~/components/home/Colecao";
+import { Duvidas, OQueFazer } from "~/components/home/Fecho";
 import { Artigos, Destaque, Noticias } from "~/components/home/Materias";
 import { NoAr } from "~/components/home/NoAr";
 import { Convite, SeuDia } from "~/components/home/SeuDia";
@@ -22,6 +23,7 @@ import { latestTvVideos } from "~/server/tv/tv.server";
 import { listQuizzes } from "~/server/quiz/quiz.server";
 import { sistemasPublicos } from "~/server/sistemas/sistemas.server";
 import { latestBlogWithCover } from "~/server/blog/blog.server";
+import { lerConfig } from "~/server/economia/config.server";
 import { podioDoMes } from "~/server/economia/podio.server";
 import { collectionTeaser } from "~/server/stickers/stickers.server";
 import { latestPosts, mostRead, mostReadSince, trendingTags } from "~/server/content/posts.server";
@@ -37,7 +39,7 @@ export async function loader() {
   // Sistemas desligados não aparecem na home e nem consultam o banco (docs/plano-sistemas-interruptores.md). Igual para todos.
   const abertos = await sistemasPublicos();
   const tem = (id: SistemaId) => abertos.includes(id);
-  const [news, articles, lidosMes, tags, airing, season, tv, quizzes, blog, teaser, podio, pagos] = await Promise.all([
+  const [news, articles, lidosMes, tags, airing, season, tv, quizzes, blog, teaser, podio, pagos, cfg] = await Promise.all([
     latestPosts({ type: "news", excludeIds: exclude }, 6),
     // Artigos sem tirar os da capa: um artigo novo vai para a capa grande e, se fosse tirado daqui, sumiria da seção Artigos.
     latestPosts({ type: "article" }, 5),
@@ -51,6 +53,7 @@ export async function loader() {
     tem("figurinhas") ? collectionTeaser() : Promise.resolve(null),
     podioDoMes(),
     destaquesPagos(),
+    tem("figurinhas") ? lerConfig().catch(() => null) : Promise.resolve(null),
   ]);
   // Destaques pagos (marcados como publicidade): o do dia vira o cartão grande; o card entra nas notícias ou nos artigos.
   const { principal, home: card } = pagos;
@@ -64,7 +67,8 @@ export async function loader() {
   // Mês com poucas matérias: a lista completa de sempre, sem dizer "do mês".
   const doMes = lidosMes.length === LIDOS;
   const lidos = doMes ? lidosMes : await mostRead(LIDOS);
-  return { featured, news, articles, lidos, lidosTitulo: doMes ? "Mais lidos do mês" : "Mais lidos", tags, airing, season, tv, quizzes, blog, teaser, podio, agora: Date.now() };
+  const chances = cfg && { comum: cfg["sorteio.peso_comum"], raro: cfg["sorteio.peso_raro"], epico: cfg["sorteio.peso_epico"], lendario: cfg["sorteio.peso_lendario"] };
+  return { featured, news, articles, lidos, lidosTitulo: doMes ? "Mais lidos do mês" : "Mais lidos", tags, airing, season, tv, quizzes, blog, teaser, chances, podio, agora: Date.now() };
 }
 
 export function meta() {
@@ -76,7 +80,7 @@ export function meta() {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { featured, news, articles, lidos, lidosTitulo, tags, airing, season, tv, quizzes, blog, teaser, podio, agora } = loaderData;
+  const { featured, news, articles, lidos, lidosTitulo, tags, airing, season, tv, quizzes, blog, teaser, chances, podio, agora } = loaderData;
   const cadastro = useSistemas()("cadastro").visivel;
   const comPodio = podio.length === 3;
   const comFigurinhas = Boolean(teaser && teaser.stickers > 0);
@@ -132,12 +136,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </section>
       )}
 
-      {(comFigurinhas || comPodio) && (
-        <div className={`grid grid-cols-1 gap-4 sm:gap-5 ${comFigurinhas && comPodio ? "xl:grid-cols-[minmax(0,1fr)_330px]" : ""}`}>
-          {teaser && comFigurinhas && <Figurinhas teaser={teaser} />}
-          {comPodio && <RankingDoMes itens={podio} />}
-        </div>
-      )}
+      {teaser && comFigurinhas && <Figurinhas teaser={teaser} chances={chances} />}
+      <OQueFazer capas={season.items.flatMap((a) => (a.cover ? [a.cover] : []))} ranking={comPodio ? <RankingDoMes itens={podio} /> : undefined} />
+      <Duvidas />
 
       <AdSlot slot="multiplex" />
     </div>

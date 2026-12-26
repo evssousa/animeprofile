@@ -28,8 +28,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 Melhorar o layout das páginas, uma por vez, na linguagem do check-in, das missões e do ranking (pedido do dono em 2026-12-25; protótipo antes quando o visual for novo):
 
-1. Home: quadro Figurinhas com textos no computador e um bloco novo que explica o site, fechando a página (protótipo primeiro)
-2. Demais: Salvos, Busca, Editar perfil e institucionais (protótipo primeiro)
+1. Demais: Salvos, Busca, Editar perfil e institucionais (protótipo primeiro)
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blog; marcar como lidos os avisos importados do site antigo.
 
