@@ -34,6 +34,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blo
 
 ## Pendências suas
 
+- Aprovar (ou ajustar) o [ciclo das figurinhas](plano-figurinhas-ciclo.md): 3 grátis por dia e venda de repetidas.
 - **Escolher o que vem agora** na lista "Depois da versão 1".
 - **Preço das molduras da Loja:** vão de 12.000 a 39.000 AP, e um ciclo de 30 dias de check-in rende cerca de 6.000. Sugestão: 3.000 a 12.000. Decidir se baixa.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
