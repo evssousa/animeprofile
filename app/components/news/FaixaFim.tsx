@@ -9,11 +9,11 @@ import { Cena } from "~/components/recompensas/Bau";
 import { PACOTES } from "~/lib/economia/pacotes";
 import type { SeuDiaDados } from "~/routes/api.eu-dia";
 
-export function FaixaFim() {
+export function FaixaFim({ titulo, texto }: { titulo?: string; texto?: string }) {
   const sistema = useSistemas();
   return (
     <>
-      <Convite cadastro={sistema("cadastro").visivel} figurinhas={sistema("figurinhas").visivel} />
+      <Convite cadastro={sistema("cadastro").visivel} figurinhas={sistema("figurinhas").visivel} titulo={titulo} texto={texto} />
       <FaixaLogado />
     </>
   );

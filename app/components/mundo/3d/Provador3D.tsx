@@ -38,7 +38,7 @@ export function enquadre(visao: "corpo" | "rosto"): { alvo: [number, number, num
 }
 
 /** Corpo inteiro com folga para o que está na cabeça e acima dela (coroa, auréola, orelhas), sem encostar nos botões do palco. */
-function enquadreDoLook(look: Look, itens: Map<number, ItemVestivel>): ReturnType<typeof enquadre> {
+export function enquadreDoLook(look: Look, itens: Map<number, ItemVestivel>): ReturnType<typeof enquadre> {
   const e = enquadre("corpo");
   let topo = 1.5;
   for (const peca of Object.values(look.slots)) {

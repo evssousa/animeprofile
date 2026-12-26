@@ -10,7 +10,7 @@ import { Img } from "./stickers";
 export type Foil = "vivo" | "lista" | "anima" | "parado";
 
 /** Símbolo da raridade: círculo, losango, estrela de quatro pontas e coroa. */
-const SIMBOLO: Record<Rarity, string> = {
+export const SIMBOLO: Record<Rarity, string> = {
   comum: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z",
   raro: "M12 2l8 10-8 10L4 12Z",
   epico: "M12 1q1.6 9.400 11 11-9.400 1.600-11 11-1.600-9.400-11-11 9.400-1.600 11-11Z",

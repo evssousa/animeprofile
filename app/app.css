@@ -839,6 +839,7 @@ body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
 /* Quarto Otaku: o palco creme (fundo do 3D e das fotos). Igual nos dois temas, por isso as cores do texto dentro dele são fixas. */
 @layer components {
   .palco-creme { color: #2a1f1c; background: radial-gradient(120% 90% at 50% 30%, #fffdf8, #f6efe1 58%, #e8dcc6); }
+  .boneco-topo { filter: drop-shadow(0 8px 7px rgb(0 0 0 / 0.35)); transform-origin: 50% 100%; animation: bonecoRespira 3.4s ease-in-out infinite; }
   .palco-foto { filter: drop-shadow(0 16px 14px rgb(96 70 40 / 0.2)); }
 }
 
@@ -878,11 +879,12 @@ body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
   .cena--checkin.cena--aberta { background: radial-gradient(60% 95% at 27% 56%, #c9741f 0, #8c3420 42%, #38111a 85%, #1f0a12); }
   .cena--checkin { --raio-x: 25%; --raio-y: 58%; }
 }
+@keyframes bonecoRespira { 50% { transform: scale(1.015, 0.982); } }
 @keyframes bauPula { 0%, 72%, 100% { transform: none; } 76% { transform: scale(1.04, 0.95); } 82% { transform: translateY(-14px) rotate(-2.5deg); } 87% { transform: translateY(-5px) rotate(2.5deg); } 92% { transform: scale(1.03, 0.97); } }
 @keyframes bauSobe { from { transform: translateY(90px) scale(0.4); opacity: 0; } }
 @keyframes bauBrilha { 50% { transform: scale(0.3); opacity: 0.3; } }
 @keyframes cartelaCarimba { from { scale: 3; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .bau-pula, .bau-sobe, .bau-brilha, .cartela-carimba { animation: none; } .pacote-enche { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .boneco-topo, .bau-pula, .bau-sobe, .bau-brilha, .cartela-carimba { animation: none; } .pacote-enche { transition: none; } }
 
 /* Imagens das matérias patrocinadas (o cliente escolhe no editor). No celular, todas ocupam a largura. */
 .prose-ap { display: flow-root; }

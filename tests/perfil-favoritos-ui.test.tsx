@@ -1,8 +1,8 @@
-// Card de animes favoritos do perfil (como no site antigo): Top 5, "Outros favoritos" com prévia de 21 e os atalhos do dono.
+// Animes no perfil: Top 5, "Outros favoritos" com prévia de 8 e os atalhos do dono.
 import { renderToString } from "react-dom/server";
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
-import { AnimesFavoritos } from "~/components/perfil/SecoesPerfil";
+import { Favoritos, separarAnimes, Top5 } from "~/components/perfil/SecoesPerfil";
 
 async function render(el: React.ReactElement) {
   const handler = createStaticHandler([{ id: "root", path: "/", Component: () => el }]);
@@ -13,31 +13,28 @@ async function render(el: React.ReactElement) {
 
 const anime = (id: number, posicao: number | null) => ({ id, titulo: `Anime ${id}`, capa: null, posicao, link: `/animes/${id}` });
 
-describe("AnimesFavoritos", () => {
-  it("visitante: Top 5, outros com prévia de 21 e o Ver todos", async () => {
-    const lista = [...[1, 2, 3, 4, 5, 6].map((i) => anime(i, i)), ...Array.from({ length: 24 }, (_, i) => anime(100 + i, null))];
-    const html = await render(<AnimesFavoritos animes={lista} nome="Ana" />);
-    expect(html).toContain("Top 5 de Ana");
-    expect(html).toContain("Outros favoritos");
-    expect(html).toContain("Ver todos (25)");
-    expect(html).toContain("Anime 6");
-    expect(html).not.toContain("Anime 123"); // passa da prévia
-    expect(html).not.toContain("Editar Top 5");
+describe("animes do perfil", () => {
+  it("separa o Top 5 (só os fixados, até 5) dos outros", () => {
+    const { top, outros } = separarAnimes([...[1, 2, 3, 4, 5, 6].map((i) => anime(i, i)), anime(100, null)]);
+    expect(top.map((a) => a.id)).toEqual([1, 2, 3, 4, 5]);
+    expect(outros.map((a) => a.id)).toEqual([6, 100]);
   });
-  it("sem Top 5 mostra só a grade com o título de favoritos", async () => {
-    const html = await render(<AnimesFavoritos animes={[anime(1, null), anime(2, null)]} nome="Ana" />);
-    expect(html).toContain("Animes favoritos de Ana");
-    expect(html).not.toContain("Outros favoritos");
+  it("Top 5: visitante vê só o que existe; o dono vê os lugares vazios e o Editar", async () => {
+    const visitante = await render(<Top5 top={[anime(1, 1), anime(2, 2)]} />);
+    expect(visitante).toContain('href="/animes/2"');
+    expect(visitante).not.toContain("/configuracoes");
+    const dono = await render(<Top5 top={[anime(1, 1)]} dono />);
+    expect(dono).toContain("Escolher o 5º do Top 5");
+    expect(dono).toContain("Editar");
   });
-  it("vazio: some para o visitante e convida o dono", async () => {
-    expect(await render(<AnimesFavoritos animes={[]} nome="Ana" />)).not.toContain("favoritos");
-    const html = await render(<AnimesFavoritos animes={[]} nome="Ana" dono />);
-    expect(html).toContain("Favorite alguns animes");
-  });
-  it("dono vê Gerenciar (com o sistema) e Editar Top 5", async () => {
-    const html = await render(<AnimesFavoritos animes={[anime(1, 1)]} nome="Ana" dono gerenciar />);
-    expect(html).toContain("Meu Top 5");
-    expect(html).toContain('href="/animes/favoritos"');
-    expect(html).toContain('href="/configuracoes#top-animes"');
+  it("outros favoritos: prévia de 8, o total no botão e Gerenciar só para o dono", async () => {
+    const lista = Array.from({ length: 25 }, (_, i) => anime(100 + i, null));
+    const html = await render(<Favoritos animes={lista} />);
+    expect(html).toContain("Ver os 25");
+    expect(html).toContain("Anime 107");
+    expect(html).not.toContain("Anime 108");
+    expect(html).not.toContain("Gerenciar");
+    expect(await render(<Favoritos animes={lista} dono gerenciar />)).toContain('href="/animes/favoritos"');
+    expect(await render(<Favoritos animes={[]} />)).not.toContain("favoritos");
   });
 });

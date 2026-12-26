@@ -1,5 +1,4 @@
-// Cabeçalho do perfil (como no site antigo): capa, foto grande com o selo de nível e, em telas
-// largas, nome e @ sobre a capa; bio e números logo abaixo.
+// Topo do perfil: a capa com o boneco em pé na borda e, fora da imagem, a foto com o nível, o nome, a bio, os números e as ações.
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Crown } from "lucide-react";
@@ -9,79 +8,86 @@ import { TituloPerfil } from "~/components/visual/TituloPerfil";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import type { VisualConta } from "~/server/loja/visual.server";
 import { IconeRede } from "./IconeRede";
-import { BotaoCompartilhar } from "./BotaoCompartilhar";
 
-const mesAno = (s: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
 const fmt = new Intl.NumberFormat("pt-BR");
 
-/** `figurinhas` e `blog`: false quando o sistema está fechado (some o número correspondente; a vitrine fica na Visão geral). */
-export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, figurinhas = true, blog = true, visual, acoesVisitante, chipRelacao, emComum, aoVerLista }: { p: PerfilPublico; totalPosts: number; visual?: VisualConta | null; acoesDono?: ReactNode; sobreCapa?: ReactNode; barraXp?: ReactNode; figurinhas?: boolean; blog?: boolean; acoesVisitante?: ReactNode; chipRelacao?: ReactNode; emComum?: ReactNode; aoVerLista?: (aba: "seguidores" | "seguindo") => void }) {
-  const numeros: { rotulo: string; valor: number; href?: string; lista?: "seguidores" | "seguindo" }[] = [
-    { rotulo: "seguidores", valor: p.seguidores, lista: "seguidores" },
-    { rotulo: "seguindo", valor: p.seguindo, lista: "seguindo" },
-    ...(figurinhas ? [{ rotulo: "figurinhas", valor: p.figurinhas.total, href: p.figurinhas.total > 0 ? "#colecao" : undefined }] : []),
-    ...(blog ? [{ rotulo: "posts", valor: totalPosts, href: totalPosts > 0 ? `/blog/u/${p.username}` : undefined }] : []),
+/** Botão redondo ou comprido da linha de ações (neutro, sem contorno). */
+export const ACAO = "inline-flex h-[46px] items-center justify-center gap-2 rounded-full bg-sunken px-5 font-semibold whitespace-nowrap hover:text-link";
+export const ACAO_REDONDA = "grid size-[46px] shrink-0 place-items-center rounded-full bg-sunken hover:text-link";
+
+type Props = {
+  p: PerfilPublico; totalPosts: number; visual?: VisualConta | null;
+  /** Foto do boneco de corpo inteiro (null: não aparece). */
+  boneco: string | null;
+  /** Tocar no boneco (abre a aba Quarto). */
+  aoTocarBoneco?: () => void;
+  acoes: ReactNode; sobreCapa?: ReactNode; chipRelacao?: ReactNode; emComum?: ReactNode;
+  /** false quando o sistema está fechado (some o número correspondente). */
+  figurinhas?: boolean; blog?: boolean;
+  aoVerLista?: (aba: "seguidores" | "seguindo") => void; aoVerAlbuns?: () => void;
+};
+
+export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, acoes, sobreCapa, chipRelacao, emComum, figurinhas = true, blog = true, aoVerLista, aoVerAlbuns }: Props) {
+  const numeros: { rotulo: string; valor: number; ir?: () => void; to?: string }[] = [
+    { rotulo: p.seguidores === 1 ? "seguidor" : "seguidores", valor: p.seguidores, ir: aoVerLista && (() => aoVerLista("seguidores")) },
+    { rotulo: "seguindo", valor: p.seguindo, ir: aoVerLista && (() => aoVerLista("seguindo")) },
+    ...(figurinhas ? [{ rotulo: p.figurinhas.total === 1 ? "figurinha" : "figurinhas", valor: p.figurinhas.total, ir: p.figurinhas.total > 0 ? aoVerAlbuns : undefined }] : []),
+    ...(blog && totalPosts > 0 ? [{ rotulo: "posts", valor: totalPosts, to: `/blog/u/${p.username}` }] : []),
   ];
-  // O selo de nível fica preso à foto (dentro do AvatarMoldura quando há moldura), senão a folga da moldura o empurrava para baixo.
-  const selo = <span className="absolute -right-1 -bottom-1 z-20 rounded-full bg-gradient-brand px-2.5 py-1 text-[0.75rem] font-bold shadow-md ring-2 ring-surface">Nv. {p.nivel}</span>;
+  // O selo fica preso à foto (dentro do AvatarMoldura quando há moldura), senão a folga da moldura o empurrava para baixo.
+  const selo = <span className="absolute -bottom-[9px] left-1/2 z-20 -translate-x-1/2 rounded-full border-[3px] border-paper bg-ink px-[11px] py-[2px] text-xs font-bold whitespace-nowrap text-paper lg:px-3.5 lg:py-[3px] lg:text-sm">Nível {p.nivel}</span>;
+  const imagem = boneco && <img src={boneco} alt="" className="boneco-topo h-full w-auto object-contain" />;
+  const ondeBoneco = "absolute right-3.5 -bottom-3 z-[2] block h-[168px] max-[359px]:h-[148px] lg:right-16 lg:-bottom-4 lg:h-64";
   return (
-    <header className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-      <div className={`relative h-40 overflow-hidden sm:h-48 ${p.capa ? "bg-sunken" : "bg-night bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklab,var(--brand)_35%,transparent),transparent)]"}`}>
-        {p.capa && <img src={p.capa} alt="" className="size-full object-cover" />}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/30 to-transparent" aria-hidden />
+    <header>
+      <div className="relative -mx-4 h-[196px] sm:-mx-8 lg:mx-0 lg:h-[300px]">
+        <div className={`absolute inset-0 overflow-hidden lg:rounded-[30px] ${p.capa ? "bg-sunken" : "cena !rounded-none lg:!rounded-[30px] [--raio-x:76%] [--raio-y:60%]"}`}>
+          {p.capa && <img src={p.capa} alt="" className="size-full object-cover" />}
+        </div>
         {sobreCapa}
+        {imagem && (aoTocarBoneco ? <button type="button" onClick={aoTocarBoneco} aria-label={`Boneco de ${p.nome}: ver o quarto`} className={ondeBoneco}>{imagem}</button> : <span className={ondeBoneco}>{imagem}</span>)}
       </div>
-      <div className="relative -mt-14 flex flex-col items-center gap-3 px-4 pb-6 text-center sm:-mt-16 sm:px-6 lg:flex-row lg:items-start lg:gap-6 lg:px-8 lg:text-left">
-        <div className="relative shrink-0 self-center lg:self-start">
+      <div className="relative grid grid-cols-1 gap-3.5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-start lg:gap-x-7 lg:gap-y-0 lg:px-8">
+        <div className="relative z-[1] -mt-[76px] w-fit lg:row-span-3 lg:-mt-[86px]">
           {visual?.moldura ? (
             <>
-              <span className="sm:hidden">
-                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={104} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" selo={selo} />
-              </span>
-              <span className="hidden sm:inline-block">
-                <AvatarMoldura src={p.avatar} nome={p.nome} tamanho={128} moldura={visual.moldura} fotoClassName="shadow-lg ring-4 ring-surface" selo={selo} />
-              </span>
+              <span className="lg:hidden"><AvatarMoldura src={p.avatar} nome={p.nome} tamanho={108} moldura={visual.moldura} fotoClassName="ring-4 ring-paper" selo={selo} /></span>
+              <span className="hidden lg:inline-block"><AvatarMoldura src={p.avatar} nome={p.nome} tamanho={168} moldura={visual.moldura} fotoClassName="ring-[6px] ring-paper" selo={selo} /></span>
             </>
           ) : (
-          <div className="size-[104px] overflow-hidden rounded-full bg-gradient-brand shadow-lg ring-4 ring-surface sm:size-32">
-            {p.avatar ? <img src={p.avatar} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-[2.6rem] font-extrabold text-brand-ink">{p.nome[0]?.toUpperCase()}</span>}
-          </div>
+            <div className="relative size-[108px] lg:size-[168px]">
+              {p.avatar ? (
+                <img src={p.avatar} alt="" className="size-full rounded-full border-4 border-paper bg-sunken object-cover lg:border-[6px]" />
+              ) : (
+                <span aria-hidden className="grid size-full place-items-center rounded-full border-4 border-paper bg-gradient-brand font-display text-[2.75rem] font-bold lg:border-[6px] lg:text-[4.25rem]">{p.nome[0]?.toUpperCase()}</span>
+              )}
+              {selo}
+            </div>
           )}
-          {!visual?.moldura && selo}
         </div>
-        <div className="contents lg:block lg:min-w-0 lg:flex-1">
-          <div className="min-w-0 max-w-full lg:pt-5">
-          <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start lg:drop-shadow-[0_2px_8px_rgba(0,0,0,.65)]">
-            <h1 className="text-[1.75rem] leading-tight font-bold [overflow-wrap:anywhere] sm:text-[2.1rem] lg:text-white">
-              {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={22} /> : p.nome}
+        <div className="min-w-0 lg:pt-4.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h1 className="min-w-0 font-display text-[2rem] leading-[1.05] font-bold [overflow-wrap:anywhere] max-[359px]:text-[1.75rem] lg:text-[2.75rem]">
+              {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={24} /> : p.nome}
             </h1>
-            {visual?.titulo && (
-              <span className="hidden min-w-0 lg:inline-flex">
-                <TituloPerfil {...visual.titulo} />
-              </span>
-            )}
-            {chipRelacao}
+            {visual?.titulo && <TituloPerfil {...visual.titulo} />}
             {p.premium && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn lg:drop-shadow-none">
+              <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn">
                 <Crown className="size-3.5" aria-hidden /> Premium
               </span>
             )}
           </div>
-          {visual?.titulo && (
-            <div className="mt-1 flex justify-center lg:hidden">
-              <TituloPerfil {...visual.titulo} />
-            </div>
-          )}
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 lg:mt-0 lg:justify-start">
-            <p className="text-[0.9rem] text-ink-soft">@{p.username} · entrou em {mesAno(p.desde)}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
+            <span className="[overflow-wrap:anywhere]">@{p.username}</span>
+            {chipRelacao}
             {p.redes.length > 0 && (
-              <ul className="flex flex-wrap justify-center gap-2 lg:justify-start" aria-label="Redes">
+              <ul className="-ml-1 flex flex-wrap gap-0.5" aria-label="Redes">
                 {p.redes.map((r) => {
-                  const caixa = "grid size-10 place-items-center rounded-full border border-white/10 bg-night text-white/80 lg:size-8";
+                  const caixa = "grid size-8 place-items-center rounded-full";
                   return (
                     <li key={r.rede}>
                       {r.url ? (
-                        <a href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${r.nome} de @${p.username}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={`${caixa} hover:border-brand/50 hover:text-white`}>
+                        <a href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label={`${r.nome} de @${p.username}: ${r.usuario}`} title={`${r.nome}: ${r.usuario}`} className={`${caixa} hover:bg-sunken hover:text-ink`}>
                           <IconeRede rede={r.rede} />
                         </a>
                       ) : (
@@ -95,32 +101,21 @@ export function CabecalhoPerfil({ p, totalPosts, acoesDono, sobreCapa, barraXp, 
               </ul>
             )}
           </div>
-          </div>
-          {emComum}
-          {p.bio && <p className="mx-auto mt-3 max-w-2xl lg:mx-0 text-[0.95rem] whitespace-pre-line [overflow-wrap:anywhere] lg:mt-2">{p.bio}</p>}
-          <dl className="mt-3 flex flex-wrap items-center justify-center gap-x-5 lg:justify-start gap-y-1 text-[0.9rem] lg:mt-4">
-            {numeros.map((n) => {
-              const c = (
-                <>
-                  <dd className="inline font-display font-bold tabular-nums">{fmt.format(n.valor)}</dd> <dt className="inline text-ink-soft">{n.rotulo}</dt>
-                </>
-              );
-              return (
-                <div key={n.rotulo}>
-                  {n.lista && aoVerLista ? (
-                    <button type="button" onClick={() => aoVerLista(n.lista!)} className="min-h-8 hover:text-brand">{c}</button>
-                  ) : n.href ? n.href.startsWith("#") ? <a href={n.href} className="hover:text-brand">{c}</a> : <Link to={n.href} className="hover:text-brand">{c}</Link> : c}
-                </div>
-              );
-            })}
-          </dl>
-          {barraXp && <div className="w-full text-left">{barraXp}</div>}
+          {p.bio && <p className="mt-2.5 max-w-[56ch] text-pretty whitespace-pre-line [overflow-wrap:anywhere] lg:text-[1.06rem]">{p.bio}</p>}
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-2 lg:self-end">
-          {acoesVisitante}
-          <BotaoCompartilhar titulo={`${p.nome} no Anime Profile`} />
-          {acoesDono}
-        </div>
+        <dl className="flex flex-wrap gap-x-5.5 gap-y-1.5 max-[359px]:gap-x-3 lg:col-span-2 lg:col-start-2 lg:mt-4 lg:gap-x-7.5">
+          {numeros.map((n) => {
+            const c = (
+              <>
+                <dd className="mr-1.5 inline font-display text-[1.2rem] max-[359px]:mr-1 max-[359px]:text-lg font-bold text-ink tabular-nums lg:text-[1.44rem]">{fmt.format(n.valor)}</dd>
+                <dt className="inline text-ink-soft max-[359px]:text-[0.82rem]">{n.rotulo}</dt>
+              </>
+            );
+            return <div key={n.rotulo}>{n.ir ? <button type="button" onClick={n.ir} className="min-h-[30px] hover:underline">{c}</button> : n.to ? <Link to={n.to} className="inline-block min-h-[30px] hover:underline">{c}</Link> : c}</div>;
+          })}
+        </dl>
+        {emComum && <div className="lg:col-span-2 lg:col-start-2 lg:mt-3.5">{emComum}</div>}
+        <div className="flex gap-2 lg:col-start-3 lg:row-start-1 lg:pt-6.5">{acoes}</div>
       </div>
     </header>
   );

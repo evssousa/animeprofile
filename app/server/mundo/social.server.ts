@@ -246,6 +246,8 @@ export type QuartoNoPerfil = {
   curtidas: number;
   pecas: number;
   retrato: string | null;
+  /** Foto do boneco de corpo inteiro (topo do perfil). Null: tem boneco salvo, mas a foto ainda não foi tirada. */
+  corpo: string | null;
   /** O boneco do dono, para a cena das interações (o visual é público). */
   boneco: { look: Look; vestiveis: Awaited<ReturnType<typeof vestiveisDoLook>> };
 };
@@ -253,8 +255,8 @@ export type QuartoNoPerfil = {
 /** O que o perfil público mostra do Quarto Otaku (página cacheável: nada de quem vê). Null se a conta não está ativa. */
 export async function quartoNoPerfil(username: string): Promise<QuartoNoPerfil | null> {
   if (!USERNAME.test(username)) return null;
-  const [p] = await query<{ id: string; status: string; avatar_url: string | null; face_url: string | null }>(
-    "SELECT u.id, u.status, pr.avatar_url, a.face_url FROM profiles pr JOIN users u ON u.id = pr.id LEFT JOIN avatars a ON a.user_id = u.id WHERE pr.username = ? LIMIT 1",
+  const [p] = await query<{ id: string; status: string; avatar_url: string | null; face_url: string | null; body_url: string | null }>(
+    "SELECT u.id, u.status, pr.avatar_url, a.face_url, a.body_url FROM profiles pr JOIN users u ON u.id = pr.id LEFT JOIN avatars a ON a.user_id = u.id WHERE pr.username = ? LIMIT 1",
     [username],
   );
   if (!p || p.status !== "ativo") return null;
@@ -267,6 +269,7 @@ export async function quartoNoPerfil(username: string): Promise<QuartoNoPerfil |
     curtidas,
     pecas: visitavel ? (q?.estado.pecas ?? 0) : 0,
     retrato: p.face_url ?? p.avatar_url ?? null,
+    corpo: boneco.version === 0 ? "/mundo/boneco-padrao.webp" : p.body_url,
     boneco: { look: boneco.look, vestiveis: await vestiveisDoLook(boneco.look) },
   };
 }

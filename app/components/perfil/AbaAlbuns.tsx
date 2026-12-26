@@ -1,56 +1,41 @@
-// Aba "Álbuns" do perfil: o resumo da coleção (total, álbuns completos e quantas de cada raridade) e um cartão por álbum, na cor do pacote
-// dele, com as três figurinhas mais raras que a pessoa tem ali, em leque.
+// Aba "Álbuns" do perfil: o resumo da coleção (total e quantas de cada raridade) e um cartão por álbum, na cor do pacote dele, com as três
+// figurinhas mais raras que a pessoa tem ali, em leque.
 import { Link } from "react-router";
-import { Album, Crown, Sparkles } from "lucide-react";
-import { Carta } from "~/components/Carta";
+import { Crown, PackageOpen } from "lucide-react";
+import { CARTAO } from "~/components/base";
+import { Carta, SIMBOLO } from "~/components/Carta";
 import { temaDoAlbum } from "~/components/pacotes/temas";
 import { RARITIES, albumPath, type Rarity } from "~/lib/stickers";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
-import { Cartao } from "./SecoesPerfil";
+import { PrimeiroPacote } from "./SecoesPerfil";
 
 type Figurinhas = PerfilPublico["figurinhas"];
 const fmt = new Intl.NumberFormat("pt-BR");
 const pct = (tem: number, total: number) => (total ? Math.min(100, Math.floor((tem / total) * 100)) : 0);
-const NOMES: Record<Rarity, string> = { comum: "Comuns", raro: "Raras", epico: "Épicas", lendario: "Lendárias" };
-const PONTO: Record<Rarity, string> = { comum: "bg-[#9aa3ad]", raro: "bg-[#2fb68f] dark:bg-[#63e6be]", epico: "bg-[#8e6cf0] dark:bg-[#b197fc]", lendario: "bg-[#f2c14e]" };
+const NOMES: Record<Rarity, [string, string]> = { comum: ["Comum", "Comuns"], raro: ["Rara", "Raras"], epico: ["Épica", "Épicas"], lendario: ["Lendária", "Lendárias"] };
+const COR: Record<Rarity, string> = { comum: "text-[#8b949e]", raro: "text-[#2fb68f]", epico: "text-[#8e6cf0]", lendario: "text-[#e0a01a]" };
 
 function Resumo({ f, dono }: { f: Figurinhas; dono: boolean }) {
-  const completos = f.albuns.filter((a) => a.total > 0 && a.tem >= a.total).length;
   const p = pct(f.total, f.catalogo);
   return (
-    <Cartao
-      id="colecao"
-      titulo="Coleção"
-      icone={Album}
-      extra={dono ? <Link to="/figurinhas" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-gradient-brand px-4 text-[0.85rem] font-bold whitespace-nowrap shadow-glow"><Sparkles className="size-4" aria-hidden /> Abrir pacotes</Link> : null}
-    >
-      <div className="flex items-end justify-between gap-3">
-        <p>
-          <b className="font-display text-3xl tabular-nums">{fmt.format(f.total)}</b> <span className="text-[0.9rem] text-ink-soft">de {fmt.format(f.catalogo)} figurinhas</span>
-        </p>
-        <span className="pb-1 font-bold text-brand tabular-nums dark:text-glow">{p}%</span>
+    <section id="colecao" aria-label="Coleção" className={`${CARTAO} grid grid-cols-1 gap-4 !rounded-3xl p-5 lg:items-center lg:gap-11 lg:px-7 lg:py-6 ${dono ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto]" : "lg:grid-cols-2"}`}>
+      <div>
+        <p className="text-ink-soft"><b className="font-display text-[2.4rem] leading-none font-bold text-ink tabular-nums lg:text-5xl">{fmt.format(f.total)}</b> de {fmt.format(f.catalogo)} figurinhas</p>
+        <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label="Coleção completa" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p}>
+          <div className="h-full rounded-full bg-linear-to-r from-[#ff8f2e] to-[#ffcf5c]" style={{ width: `${Math.max(p, 2)}%` }} />
+        </div>
       </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label="Coleção completa" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p}>
-        <div className="h-full rounded-full bg-gradient-brand" style={{ width: `${p}%` }} />
-      </div>
-      {completos > 0 && (
-        <p className="mt-3 inline-flex items-center gap-1.5 text-[0.9rem] font-semibold">
-          <Crown className="size-4 text-coin" aria-hidden /> {completos} {completos === 1 ? "álbum completo" : "álbuns completos"}
-        </p>
-      )}
-      <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <ul className="grid grid-cols-4 gap-2 text-center">
         {[...RARITIES].reverse().map((r) => (
-          <li key={r} className="rounded-xl border border-line bg-paper/60 px-3 py-2.5">
-            <span className="flex items-center gap-1.5 text-[0.8rem] text-ink-soft">
-              <span className={`size-2 rounded-full ${PONTO[r]}`} aria-hidden /> {NOMES[r]}
-            </span>
-            <span className="mt-0.5 block font-bold tabular-nums">
-              {f.raridades[r].tem} <span className="text-[0.8rem] font-normal text-ink-soft">de {f.raridades[r].total}</span>
-            </span>
+          <li key={r} title={`${f.raridades[r].tem} de ${f.raridades[r].total}`}>
+            <svg viewBox="0 0 24 24" className={`mx-auto mb-1 size-5 ${COR[r]}`} fill="currentColor" fillRule="evenodd" aria-hidden><path d={SIMBOLO[r]} /></svg>
+            <b className="block font-display text-[1.2rem] leading-tight font-bold tabular-nums">{fmt.format(f.raridades[r].tem)}</b>
+            <span className="block text-xs text-ink-soft">{NOMES[r][f.raridades[r].tem === 1 ? 0 : 1]}</span>
           </li>
         ))}
       </ul>
-    </Cartao>
+      {dono && <Link to="/figurinhas" className="inline-flex h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-brand px-5 font-semibold whitespace-nowrap hover:opacity-90"><PackageOpen className="size-[18px]" aria-hidden /> Abrir pacotes</Link>}
+    </section>
   );
 }
 
@@ -63,7 +48,7 @@ function CartaoAlbum({ a }: { a: Figurinhas["albuns"][number] }) {
   const [frente, ...lados] = a.raras;
   const leque = [lados[0], lados[1], frente];
   return (
-    <Link to={albumPath(a.slug)} className="group relative block overflow-hidden rounded-2xl text-white shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" style={{ background: `radial-gradient(120% 80% at 50% 20%, ${tema.cores[0]}, ${tema.cores[1]} 55%, ${tema.cores[2]})` }}>
+    <Link to={albumPath(a.slug)} className="group relative block overflow-hidden rounded-[22px] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" style={{ background: `radial-gradient(120% 80% at 50% 20%, ${tema.cores[0]}, ${tema.cores[1]} 55%, ${tema.cores[2]})` }}>
       <span className="relative block aspect-[4/3.4] overflow-hidden" aria-hidden>
         <svg viewBox="-12 -12 24 24" className="absolute -top-[12%] -right-[12%] w-[70%] opacity-15" style={{ color: tema.tinta }}>
           {tema.simbolo}
@@ -92,28 +77,17 @@ function CartaoAlbum({ a }: { a: Figurinhas["albuns"][number] }) {
 }
 
 export function AbaAlbuns({ figurinhas: f, dono = false }: { figurinhas: Figurinhas; dono?: boolean }) {
-  if (f.total === 0)
-    return (
-      <Cartao id="colecao" titulo="Álbuns" icone={Album}>
-        <p className="text-ink-soft">Ainda sem figurinhas por aqui.</p>
-        {dono && <Link to="/figurinhas" className="mt-3 inline-flex h-11 items-center rounded-full bg-gradient-brand px-5 text-[0.9rem] font-bold shadow-glow">Abrir meu primeiro pacote</Link>}
-      </Cartao>
-    );
+  if (f.total === 0) return dono ? <PrimeiroPacote /> : <p className="py-6 text-ink-soft">Ainda sem figurinhas por aqui.</p>;
   return (
-    <>
+    <div className="flex flex-col gap-6 lg:gap-7.5">
       <Resumo f={f} dono={dono} />
-      <section aria-labelledby="albuns-t">
-        <h3 id="albuns-t" className="mb-3 text-[1.1rem] font-bold">
-          Álbuns <span className="text-[0.85rem] font-normal text-ink-soft tabular-nums">{f.albuns.length}</span>
-        </h3>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          {f.albuns.map((a) => (
-            <li key={a.slug}>
-              <CartaoAlbum a={a} />
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
+      <ul aria-label="Álbuns" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4.5">
+        {f.albuns.map((a) => (
+          <li key={a.slug}>
+            <CartaoAlbum a={a} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

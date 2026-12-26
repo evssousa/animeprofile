@@ -175,6 +175,8 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 - **Figurinha ampliada** (`FigurinhaAmpliada.tsx`, `.ampliada` no `app.css`): a carta se ajusta à sobra de tela, então o painel e o fechar ficam sempre à vista; larga ou deitada, vira duas colunas.
 - **Foil em lista** (`Carta` com `foil="lista"`): as folhas só mudam `transform` e `opacity`, e a variável da luz vai nelas, nunca na carta: fora disso a rolagem trava.
 - **Perfil** (`/u/:username`): HTML igual para todos, por causa do cache; o que é do dono nasce no navegador (`useViewer`).
+  O boneco de corpo inteiro fica de pé sobre a capa e leva ao quarto; as abas são pílulas (as mesmas no Editar perfil) e cada bloco é um cartão `rounded-3xl`. O nível só aparece para o dono, que também vê os passos que faltam e pode ver a página como visitante. Seção vazia não aparece para quem visita.
+  **Foto do boneco** (`avatars.body_url`): tirada no navegador ao salvar o Avatar ou quando o dono abre o próprio perfil sem ela (`CorpoDoBoneco.tsx`); quem nunca montou usa `public/mundo/boneco-padrao.webp`.
 - **Editar perfil** (`/configuracoes`): formulários em 2/3 e prévia ao vivo em 1/3; a barra de salvar só aparece quando há mudança.
 - **Telas de conta** (login, cadastro, confirmação, boas-vindas): `AuthMoldura`, sem topo nem rodapé. Convite ao visitante em tela que pede
   conta: `BotoesConta`.

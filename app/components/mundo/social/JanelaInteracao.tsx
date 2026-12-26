@@ -9,6 +9,7 @@ import { Palco } from "~/components/mundo/Palco";
 import { BotaoSeguir } from "~/components/social/BotaoSeguir";
 import { ChipRelacao } from "~/components/social/ChipRelacao";
 import { useRelacao } from "~/components/social/use-relacao";
+import type { LacoVisto } from "~/lib/mundo/lacos";
 import type { TipoInteracao } from "~/lib/mundo/interacoes";
 import { CenaInteracao } from "./CenaInteracao";
 import { GradeInteracoes } from "./GradeInteracoes";
@@ -32,6 +33,17 @@ export function Vinculo({ username, nome, onMudou }: { username: string; nome: s
       <ChipRelacao relacao={v.relacao} />
       <BotaoSeguir v={v} username={username} nome={nome} compacto />
     </div>
+  );
+}
+
+/** "Parceiros, 3 dias seguidos" ou quanto falta para o próximo nível. */
+export function TextoLaco({ laco: l }: { laco: LacoVisto }) {
+  return (
+    <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-soft">
+      {l.sequencia > 0 && l.estado !== "nenhuma" && <Flame className="size-4 shrink-0 fill-current text-coin" aria-hidden />}
+      {l.nome}
+      {l.estado !== "nenhuma" ? `, ${l.sequencia} ${l.sequencia === 1 ? "dia seguido" : "dias seguidos"}` : l.proximo ? `, ${l.falta === 1 ? "falta 1 ponto" : `faltam ${l.falta} pontos`} para ${l.proximo}` : ""}
+    </p>
   );
 }
 

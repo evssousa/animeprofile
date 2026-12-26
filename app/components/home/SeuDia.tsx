@@ -160,16 +160,18 @@ export const PacoteDaFaixa = ({ tipo }: { tipo: TipoPacote }) => (
 );
 
 /** Para quem não tem sessão. Só promete o pacote grátis com cadastro e figurinhas abertos. */
-export function Convite({ cadastro, figurinhas }: { cadastro: boolean; figurinhas: boolean }) {
+export function Convite({ cadastro, figurinhas, titulo, texto }: { cadastro: boolean; figurinhas: boolean; /** Trocam o texto padrão enquanto o cadastro está aberto. */ titulo?: string; texto?: string }) {
   const pacote = cadastro && figurinhas;
   return (
     <Cena aria-label="Faça parte" className="cena--lado cena--convite flex items-center gap-4.5 px-5 py-6 sm:gap-10 sm:px-10 lg:px-14 logado:hidden!">
       {pacote && <PacoteDaFaixa tipo="gratis" />}
       <div className="flex min-w-0 flex-1 flex-col items-start gap-x-10 gap-y-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="font-display text-[1.45rem] leading-tight font-bold text-balance sm:text-3xl lg:text-4xl">{pacote ? "Seu primeiro pacote de figurinhas é grátis" : "Faça parte da comunidade"}</h2>
+          <h2 className="font-display text-[1.45rem] leading-tight font-bold text-balance sm:text-3xl lg:text-4xl">{cadastro && titulo ? titulo : pacote ? "Seu primeiro pacote de figurinhas é grátis" : "Faça parte da comunidade"}</h2>
           <p className="mt-1.5 max-w-xl text-sm text-[#ffdcd2] sm:text-base">
-            {pacote
+            {cadastro && texto
+              ? texto
+              : pacote
               ? `Crie sua conta e abra ${PACOTES.gratis.quantas} figurinhas dos seus animes. Depois, ganhe AP Coins todo dia para abrir mais.`
               : cadastro
                 ? "Crie sua conta grátis, comente nas matérias e ganhe AP Coins todo dia."

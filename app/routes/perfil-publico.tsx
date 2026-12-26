@@ -1,36 +1,40 @@
-// Perfil público (/u/:username). Não lê a sessão (cacheável); "Editar perfil" só aparece no navegador do dono.
+// Perfil público (/u/:username). O loader não lê a sessão (cacheável): o que é do dono ou de quem visita nasce no navegador.
+// Visual do protótipo aprovado em 2026-12-25 (docs/design.md, "Perfil").
+import { lazy, Suspense, useState } from "react";
 import { data, Link } from "react-router";
-import { Album, ImagePlus, LayoutGrid, Pencil, PenSquare, Sofa } from "lucide-react";
+import { Eye, ImagePlus, Pencil } from "lucide-react";
 import type { Route } from "./+types/perfil-publico";
-import { useState } from "react";
+import { useSistemas, useViewer } from "~/components/layout/UserMenu";
+import { Rosto } from "~/components/mundo/social/apoio";
+import { NakamasPerfil } from "~/components/mundo/social/NakamasPerfil";
+import { AbaQuarto, CartaoQuartoNoPerfil } from "~/components/mundo/social/QuartoPerfil";
+import { FaixaFim } from "~/components/news/FaixaFim";
+import { AbaAlbuns } from "~/components/perfil/AbaAlbuns";
+import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
+import { BotaoCompartilhar } from "~/components/perfil/BotaoCompartilhar";
+import { ACAO, ACAO_REDONDA, CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
+import { CartaoCompartilhar } from "~/components/perfil/CartaoCompartilhar";
+import { AvisoVisitante, CartaoDono, PassosPerfil } from "~/components/perfil/FaixaDono";
+import { AcabouDeChegar, BlogRecente, ConviteTop5, Favoritos, FavoritosEmGrade, FigurinhasDestaque, PrimeiroPacote, separarAnimes, SobreMim, Top5 } from "~/components/perfil/SecoesPerfil";
 import { BotaoSeguir } from "~/components/social/BotaoSeguir";
 import { ChipRelacao } from "~/components/social/ChipRelacao";
 import { JanelaSeguidores } from "~/components/social/JanelaSeguidores";
 import { MenuPerfilMais } from "~/components/social/MenuPerfilMais";
 import { useRelacao } from "~/components/social/use-relacao";
-import { Rosto } from "~/components/mundo/social/apoio";
-import type { AbaLista, EstadoRelacao } from "~/server/social/seguir.server";
-import { useSistemas, useViewer } from "~/components/layout/UserMenu";
-import { BarraXp } from "~/components/perfil/BarraXp";
-import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
-import { FaixaDono } from "~/components/perfil/FaixaDono";
-import { CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
-import { AlbunsResumo, AnimesFavoritos, BlogRecente, SobreMim } from "~/components/perfil/SecoesPerfil";
-import { AbaAlbuns } from "~/components/perfil/AbaAlbuns";
-import { VitrineFigurinhas } from "~/components/perfil/VitrineFigurinhas";
+import { EfeitoVisita } from "~/components/visual/EfeitoVisita";
+import { PAGINA } from "~/lib/layout";
+import { filtrarVisual } from "~/lib/loja/recursos";
 import { listBlogPosts } from "~/server/blog/blog.server";
 import { hasDatabase } from "~/server/db.server";
-import { perfilPublico } from "~/server/perfil/perfil.server";
-import { portaoSistema } from "~/server/sistemas/sistemas.server";
-import { filtrarVisual } from "~/lib/loja/recursos";
 import { recursosAbertos } from "~/server/loja/recursos.server";
 import { visuaisDe } from "~/server/loja/visual.server";
-import { PAGINA } from "~/lib/layout";
-import { EfeitoVisita } from "~/components/visual/EfeitoVisita";
-import { AbaQuarto, CartaoQuartoNoPerfil } from "~/components/mundo/social/QuartoPerfil";
-import { maisQuartos, quartoNoPerfil } from "~/server/mundo/social.server";
-import { NakamasPerfil } from "~/components/mundo/social/NakamasPerfil";
 import { nakamasDoPerfil } from "~/server/mundo/nakamas.server";
+import { maisQuartos, quartoNoPerfil } from "~/server/mundo/social.server";
+import { perfilPublico } from "~/server/perfil/perfil.server";
+import { portaoSistema } from "~/server/sistemas/sistemas.server";
+import type { AbaLista, EstadoRelacao } from "~/server/social/seguir.server";
+
+const CorpoDoBoneco = lazy(() => import("~/components/mundo/CorpoDoBoneco"));
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await portaoSistema(request, "perfil");
@@ -62,42 +66,46 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
   ];
 }
 
-/** "Seguida por Ana, Beto e mais 2 que você conhece". */
+/** "Beto, Lia e mais 2 que você segue". */
 function EmComum({ e }: { e: EstadoRelacao["emComum"] }) {
   if (e.total < 1) return null;
   const [a, b] = e.nomes;
   const resto = e.total - (b ? 2 : 1);
   return (
-    <p className="mt-2 flex items-center justify-center gap-2 text-[0.8rem] text-ink-soft lg:justify-start">
-      <span className="flex shrink-0 -space-x-1.5" aria-hidden>
-        {e.nomes.map((n, i) => <Rosto key={i} url={n.retrato} nome={n.nome} tamanho="size-5" />)}
+    <p className="flex items-center gap-2 text-sm text-ink-soft max-[359px]:text-[0.8rem]">
+      <span className="flex shrink-0 -space-x-2" aria-hidden>
+        {e.nomes.map((n, i) => <Rosto key={i} url={n.retrato} nome={n.nome} tamanho="size-[26px]" className="border-2 border-paper" />)}
       </span>
-      <span>
-        Quem você segue e segue este perfil: <strong className="text-ink">{a.nome}</strong>
-        {b && <>{resto > 0 ? ", " : " e "}<strong className="text-ink">{b.nome}</strong></>}
-        {resto > 0 && <> e mais {resto}</>}
+      <span className="min-w-0">
+        <b className="font-semibold text-ink">{a.nome.split(" ")[0]}</b>
+        {b && <>{resto > 0 ? ", " : " e "}<b className="font-semibold text-ink">{b.nome.split(" ")[0]}</b></>}
+        {resto > 0 && <> e mais {resto}</>} {e.total === 1 ? "também segue este perfil" : "que você segue"}
       </span>
     </p>
   );
 }
 
 type ChaveAba = "visao" | "quarto" | "album" | "blog";
+const LADO_A_LADO = "grid grid-cols-1 gap-8.5 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]";
 
 export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   const { perfil: p, posts, totalPosts, visual, quarto, maisQuartos: mais, nakamas } = loaderData;
   const v = useViewer();
   const [comoVisitante, setComoVisitante] = useState(false);
   const [abaEscolhida, setAba] = useState<ChaveAba>("visao");
-  // Cada aba pertence a um sistema (Figurinhas, Blog); fechado, a aba e as seções somem (ver docs/plano-sistemas-interruptores.md).
+  const [lista, setLista] = useState<AbaLista | null>(null);
+  const [cartao, setCartao] = useState(false);
+  const [corpoNovo, setCorpoNovo] = useState<string | null>(null);
+  // Cada aba pertence a um sistema; fechado, a aba e as seções somem (docs/plano-sistemas-interruptores.md).
   const sistema = useSistemas();
   const temFig = sistema("figurinhas").visivel;
   const temBlog = sistema("blog").visivel;
   const temQuarto = sistema("quarto").visivel && quarto !== null;
   const abas: Aba<ChaveAba>[] = [
-    { chave: "visao", rotulo: "Visão geral", icone: LayoutGrid },
-    ...(temQuarto ? [{ chave: "quarto" as const, rotulo: "Quarto Otaku", icone: Sofa }] : []),
-    ...(temFig ? [{ chave: "album" as const, rotulo: "Álbuns", icone: Album }] : []),
-    ...(temBlog ? [{ chave: "blog" as const, rotulo: "Blog", icone: PenSquare }] : []),
+    { chave: "visao", rotulo: "Visão geral" },
+    ...(temQuarto ? [{ chave: "quarto" as const, rotulo: "Quarto" }] : []),
+    ...(temFig ? [{ chave: "album" as const, rotulo: "Álbuns" }] : []),
+    ...(temBlog ? [{ chave: "blog" as const, rotulo: "Blog" }] : []),
   ];
   const aba: ChaveAba = abas.some((a) => a.chave === abaEscolhida) ? abaEscolhida : "visao";
   const souDono = v.fase === "pronto" && v.username?.toLowerCase() === p.username;
@@ -105,65 +113,103 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   // Seguir e amigos: tudo no navegador; com o sistema fechado os números seguem como texto.
   const social = sistema("amigos").visivel;
   const vinculo = useRelacao(social && v.fase !== "carregando" && !souDono ? p.username : null);
-  const [lista, setLista] = useState<AbaLista | null>(null);
   const vivo = vinculo.estado; // contagens frescas depois de seguir
   const comBotao = social && !souDono && v.fase !== "carregando";
-  const editar = dono ? (
-    <Link to="/configuracoes" className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[0.9rem] font-bold hover:bg-sunken">
-      <Pencil className="size-4" aria-hidden /> Editar perfil
-    </Link>
-  ) : null;
+  const comCartao = dono && sistema("loja").visivel && sistema("p-cartao").visivel;
+  const corpo = temQuarto ? (corpoNovo ?? quarto!.corpo) : null;
+  /** Abre a aba e leva a tela até ela (vindo do topo ou de uma seção). */
+  const irPara = (c: ChaveAba) => {
+    setAba(c);
+    requestAnimationFrame(() => document.getElementById("abas-perfil")?.scrollIntoView({ block: "start" }));
+  };
+
+  const { top, outros } = separarAnimes(p.animes);
+  const semFig = p.figurinhas.total === 0;
+  const novo = p.animes.length === 0 && (semFig || !temFig);
+  // Ao lado do quarto: o Top 5 ou, sem ele, o que a pessoa já tem (ou o convite para o dono).
+  const figAoLado = !top.length && !dono && !outros.length && temFig && p.vitrine.length > 0;
+  const lado = top.length ? <Top5 top={top} dono={dono} />
+    : dono ? (novo && temFig ? <PrimeiroPacote alto /> : <ConviteTop5 />)
+    : outros.length ? <FavoritosEmGrade animes={outros} />
+    : figAoLado ? <FigurinhasDestaque estreita itens={p.vitrine} aoVerAlbuns={() => irPara("album")} />
+    : <AcabouDeChegar nome={p.nome.split(" ")[0]} boneco={quarto?.foto ? corpo : null} />;
+  const resto = !top.length && !dono ? outros.slice(8) : outros;
+
   return (
-    <div className={PAGINA}>
+    <div className={`${PAGINA} max-lg:!pt-0`}>
       {visual?.visita && <EfeitoVisita key={p.username} chave={visual.visita.chave} />}
+      {souDono && comoVisitante && <AvisoVisitante onVoltar={() => setComoVisitante(false)} />}
       <CabecalhoPerfil
         p={vivo ? { ...p, seguidores: vivo.seguidores, seguindo: vivo.seguindo } : p}
         visual={visual}
         totalPosts={totalPosts}
+        boneco={corpo}
+        aoTocarBoneco={() => irPara("quarto")}
         figurinhas={temFig}
         blog={temBlog}
-        acoesDono={editar}
-        acoesVisitante={comBotao ? (<><BotaoSeguir v={vinculo} username={p.username} nome={p.nome} /><MenuPerfilMais v={vinculo} username={p.username} /></>) : null}
-        chipRelacao={comBotao && vinculo.relacao === "te_segue" ? <ChipRelacao relacao="te_segue" className="lg:drop-shadow-none" /> : null}
-        emComum={comBotao && vivo ? <EmComum e={vivo.emComum} /> : null}
+        chipRelacao={comBotao && vinculo.relacao === "te_segue" ? <ChipRelacao relacao="te_segue" /> : null}
+        emComum={comBotao && vivo && vivo.emComum.total > 0 ? <EmComum e={vivo.emComum} /> : null}
         aoVerLista={social ? setLista : undefined}
-        barraXp={dono ? <BarraXp username={p.username} /> : null}
+        aoVerAlbuns={() => irPara("album")}
         sobreCapa={
           dono && !p.capa ? (
-            <Link to="/configuracoes" className="absolute top-3 right-3 inline-flex h-9 lg:top-auto lg:bottom-3 items-center gap-1.5 rounded-full bg-black/55 px-3 text-[0.8rem] font-bold text-white backdrop-blur hover:bg-black/70">
+            <Link to="/configuracoes" className="absolute top-3 left-3 z-[2] inline-flex h-9 items-center gap-1.5 rounded-full bg-black/45 px-3.5 text-[0.82rem] font-semibold text-white hover:bg-black/65 lg:top-5 lg:left-5">
               <ImagePlus className="size-4" aria-hidden /> Adicionar capa
             </Link>
           ) : null
         }
+        acoes={
+          <>
+            {comBotao && <BotaoSeguir largo v={vinculo} username={p.username} nome={p.nome} />}
+            {dono && (
+              <>
+                <Link to="/configuracoes" className={`${ACAO} max-lg:flex-1`}><Pencil className="size-[18px]" aria-hidden /> Editar perfil</Link>
+                <button type="button" onClick={() => (setComoVisitante(true), window.scrollTo({ top: 0 }))} aria-label="Ver como visitante" title="Ver como visitante" className={ACAO_REDONDA}><Eye className="size-[18px]" aria-hidden /></button>
+              </>
+            )}
+            <BotaoCompartilhar titulo={`${p.nome} no Anime Profile`} aoCartao={comCartao ? () => setCartao(true) : undefined} />
+            {comBotao && <MenuPerfilMais v={vinculo} username={p.username} />}
+          </>
+        }
       />
       {lista && <JanelaSeguidores username={p.username} nome={p.nome} abaInicial={lista} logado={v.fase === "pronto"} onFechar={() => setLista(null)} />}
-      <FaixaDono p={p} visual={visual} comoVisitante={comoVisitante} onAlternar={() => setComoVisitante((c) => !c)} />
-      {abas.length > 1 && <AbasPerfil abas={abas} ativa={aba} onMudar={setAba} />}
-      <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={0} className={`focus-visible:outline-none ${abas.length <= 1 && !souDono ? "mt-6" : ""}`}>
-        {aba === "visao" && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
-              <AnimesFavoritos animes={p.animes} nome={p.nome} dono={dono} gerenciar={sistema("animes-listas").visivel} />
-              <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />
-            </div>
-            {(temFig || temBlog || temQuarto) && (
-              <div className="space-y-6">
-                {temQuarto && quarto && <CartaoQuartoNoPerfil q={quarto} nome={p.nome} username={p.username} dono={dono} />}
-                {temQuarto && <NakamasPerfil nakamas={nakamas} retratoDono={p.avatar} nomeDono={p.nome} dono={dono} />}
-                {temFig && <AlbunsResumo figurinhas={p.figurinhas} vitrine={p.vitrine} dono={dono} verTudo={() => setAba("album")} />}
-                {temBlog && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} resumo verTudo={() => setAba("blog")} />}
+      {comCartao && <CartaoCompartilhar aberto={cartao} onFechar={() => setCartao(false)} p={p} visual={visual} />}
+      {/* Boneco salvo antes desta foto existir: o navegador do dono tira uma vez, em segundo plano. */}
+      {souDono && temQuarto && !corpo && <Suspense fallback={null}><CorpoDoBoneco boneco={quarto!.boneco} onPronto={setCorpoNovo} /></Suspense>}
+      <div className="mt-6 flex flex-col gap-6 lg:mt-7.5 lg:gap-7.5">
+        {dono && <PassosPerfil p={p} comBoneco={temQuarto} />}
+        {dono && <CartaoDono />}
+        <div>
+          {abas.length > 1 && <div id="abas-perfil" className="scroll-mt-20"><AbasPerfil abas={abas} ativa={aba} onMudar={setAba} className="mb-6 lg:mb-7.5" /></div>}
+          <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={0} className="focus-visible:outline-none">
+            {aba === "visao" && (
+              <div className="flex flex-col gap-8.5 lg:gap-13">
+                {temQuarto && quarto ? (
+                  <div className={`${LADO_A_LADO} lg:gap-7`}>
+                    {!novo && lado}
+                    <CartaoQuartoNoPerfil q={{ ...quarto, corpo }} nome={p.nome} username={p.username} dono={dono} aoAbrir={() => irPara("quarto")} />
+                    {novo && lado}
+                  </div>
+                ) : (
+                  <div className="lg:max-w-[680px]">{lado}</div>
+                )}
+                <Favoritos animes={resto} dono={dono} gerenciar={sistema("animes-listas").visivel} titulo={top.length || !dono ? "Outros favoritos" : "Animes favoritos"} />
+                {temFig && !figAoLado && (p.vitrine.length > 0 ? <FigurinhasDestaque itens={p.vitrine} aoVerAlbuns={() => irPara("album")} /> : dono && !novo && <PrimeiroPacote />)}
+                {temBlog && <BlogRecente resumo posts={posts} total={totalPosts} username={p.username} dono={dono} verTudo={() => irPara("blog")} />}
+                {(!novo || p.sobreHtml) && (
+                  <div className={`${LADO_A_LADO} lg:gap-14`}>
+                    <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />
+                    {temQuarto && <NakamasPerfil nakamas={nakamas} retratoDono={quarto?.retrato ?? p.avatar} nomeDono={p.nome} dono={dono} />}
+                  </div>
+                )}
               </div>
             )}
+            {aba === "quarto" && quarto && <AbaQuarto q={{ ...quarto, corpo }} nome={p.nome} username={p.username} dono={dono} mais={mais} />}
+            {aba === "album" && <AbaAlbuns figurinhas={p.figurinhas} dono={dono} />}
+            {aba === "blog" && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} />}
           </div>
-        )}
-        {aba === "quarto" && quarto && <AbaQuarto q={quarto} nome={p.nome} username={p.username} dono={dono} mais={mais} />}
-        {aba === "album" && (
-          <div className="space-y-6">
-            <VitrineFigurinhas itens={p.vitrine} />
-            <AbaAlbuns figurinhas={p.figurinhas} dono={dono} />
-          </div>
-        )}
-        {aba === "blog" && <BlogRecente posts={posts} total={totalPosts} username={p.username} dono={dono} />}
+        </div>
+        {!(dono && novo) && <div className="mt-4 lg:mt-6"><FaixaFim titulo="Monte o seu perfil também" texto="Crie a conta e ganhe um quarto, um boneco e figurinhas grátis para começar." /></div>}
       </div>
     </div>
   );

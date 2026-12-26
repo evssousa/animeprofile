@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-25: **Perfil refeito** (pedido do dono, protótipo aprovado): boneco de corpo inteiro no topo, abas em pílula, Top 5 e favoritos em capas, figurinhas em destaque, quarto com interação no próprio palco e "Quem passou por aqui".
+  O dono vê o nível, os passos que faltam e "ver como visitante". Migration 077 (`avatars.body_url`, foto do boneco inteiro): em perfis que já tinham boneco salvo, ela aparece depois que o dono abre o próprio perfil.
 - 2026-12-25: **Estilos de quarto na loja** (pedido do dono, migration 076): 18 pisos, 24 papéis de parede e 7 climas (pétalas, neve, vaga-lumes...), quarto de 14 (800 AP) e de 16 (1.800 AP) e 10 conjuntos
   prontos com 25% de desconto. Tocar mostra no quarto antes de comprar. Até 200 peças por quarto (eram 120). Os estilos ficam em `app/lib/mundo/estilos.ts` e `conjuntos.ts`; a posse, em `world_unlocks`. 2 missões novas.
 - 2026-12-25: **Avatar: rosto e cabelo novos**: 8 olhos, 3 sobrancelhas, 5 bocas, 9 marcas (até 3 juntas), um olho de cada cor, peles de fantasia e segunda cor em qualquer cabelo (`cabelo.ts`). Tudo grátis.

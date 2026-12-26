@@ -245,6 +245,8 @@ describe("mundo do usuário", () => {
     expect(await salvarBonecoDoUsuario(U, look, 0)).toMatchObject({ ok: false, conflito: true });
     expect(await salvarRostoDoUsuario(U, "/media/mundo/rosto.webp")).toBe(true);
     expect(await salvarRostoDoUsuario(U, "https://x/y.webp")).toBe(false);
+    expect(await salvarRostoDoUsuario(U, "/media/mundo/corpo.webp", "corpo")).toBe(true); // não mexe na do rosto
+    expect((await query<{ body_url: string }>("SELECT body_url FROM avatars WHERE user_id = ?", [U]))[0].body_url).toBe("/media/mundo/corpo.webp");
     const r = await resumoMundo(U);
     expect(r.boneco?.faceUrl).toBe("/media/mundo/rosto.webp");
     expect(r.quarto).toMatchObject({ w: 10, pecas: 2 });

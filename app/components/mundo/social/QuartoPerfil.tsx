@@ -1,122 +1,184 @@
-// O Quarto Otaku no Meu Perfil (docs/plano-quarto-otaku-social.md): cartão na Visão geral (foto do quarto, rosto do boneco
-// e interações rápidas, como o Buddypoke no Orkut) e a aba Quarto (foto grande, entrar no 3D, curtir, todas as interações e
-// mais quartos). Página cacheável: quem vê é lido no navegador.
+// O Quarto Otaku no perfil: o cartão da Visão geral (foto, curtidas e as quatro interações rápidas) e a aba Quarto (foto grande, curtir,
+// todas as interações e mais quartos). A interação acontece no próprio palco. Página cacheável: quem vê é lido no navegador.
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Box, Heart, Paintbrush, Sofa } from "lucide-react";
-import { CARTAO, Eyebrow, Vazio } from "~/components/base";
+import { Box, Heart, Paintbrush, Shirt } from "lucide-react";
+import { Vazio } from "~/components/base";
+import { Cabecalho } from "~/components/home/Cabecalho";
+import { Palco } from "~/components/mundo/Palco";
+import { interacaoPorId, type TipoInteracao } from "~/lib/mundo/interacoes";
+import type { InteracaoRecebida } from "~/server/mundo/interacoes.server";
 import type { CartaoQuarto as Cartao, QuartoNoPerfil } from "~/server/mundo/social.server";
 import { Rosto, useMeuQuarto } from "./apoio";
+import { BotaoCurtir } from "./BotaoCurtir";
 import { GradeQuartos } from "./CartaoQuarto";
-import { BotaoCurtir, PainelInteragir } from "./PainelInteragir";
+import { CenaInteracao } from "./CenaInteracao";
+import { quando } from "./ComAmigos";
+import { GradeInteracoes } from "./GradeInteracoes";
+import { PALCO_CLARO, PALCO_MARCA } from "./HubQuarto";
+import { Conquistas, TextoLaco } from "./JanelaInteracao";
+import { useInteracao } from "./usar-interacao";
 
 type Props = { q: QuartoNoPerfil; nome: string; username: string; dono: boolean };
 
-function Foto({ q, nome, grande = false }: { q: QuartoNoPerfil; nome: string; grande?: boolean }) {
+/** Quem vê, a interação e se a cena está aberta. */
+function useCena({ q, nome, username, dono }: Props) {
+  const eu = useMeuQuarto(dono ? null : username);
+  const [cena, setCena] = useState(false);
+  const semConta = eu.carregado && !eu.logado;
+  const x = useInteracao({
+    eu: eu.boneco ? { nome: eu.nome, username: eu.username ?? "", boneco: eu.boneco } : null,
+    outro: { nome, username, boneco: q.boneco }, logado: !dono && eu.logado, tipoInicial: "oi",
+  });
+  const interagir = (t: TipoInteracao) => {
+    if (!eu.carregado) return;
+    setCena(true);
+    x.escolher(t);
+  };
+  return { eu, x, cena, semConta, interagir, fechar: () => setCena(false) };
+}
+
+/** Por cima da foto, enquanto os bonecos se encontram. */
+function CenaNoPalco({ c, username }: { c: ReturnType<typeof useCena>; username: string }) {
+  if (!c.cena) return null;
   return (
-    <div className={`palco-creme relative overflow-hidden ${grande ? "aspect-[16/10] rounded-3xl border border-line shadow-card" : "aspect-[16/10]"}`}>
-      {q.foto ? (
-        <img src={q.foto} alt={`Quarto de ${nome}`} loading="lazy" className="size-full object-contain" />
-      ) : (
-        <div className={`grid size-full place-items-center ${grande ? "" : "pb-14"}`}>
-          <div className="text-center text-[#6b5a50]">
-            <Rosto url={q.retrato} nome={nome} tamanho={grande ? "size-24" : "size-12"} className="mx-auto !ring-4 !ring-white" />
-            <p className="mt-1.5 text-[0.8rem]">{q.visitavel ? "Quarto ainda sem foto" : "Quarto fechado para visitas"}</p>
-          </div>
-        </div>
-      )}
-      {q.visitavel && (
-        <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[0.72rem] font-bold text-white backdrop-blur">
-          <Heart className="size-3.5 fill-current text-[#ff5c8a]" aria-hidden /> {q.curtidas}
-        </span>
-      )}
+    <div className="palco-creme absolute inset-0 z-10 flex flex-col">
+      <div className="relative min-h-0 flex-1">
+        <Palco claro className="!absolute !inset-0 !mx-0 !h-full !rounded-none !bg-none">
+          <CenaInteracao esq={c.x.meu} dir={c.x.dele} it={c.x.it} chave={c.x.chave} sozinho={c.semConta} />
+        </Palco>
+      </div>
+      <div className="flex flex-col items-center gap-2.5 px-3 pb-4 text-center">
+        <p role="status" aria-live="polite" className="min-h-6 font-semibold">
+          {c.semConta ? <><Link to={`/login?redirect=${encodeURIComponent(`/u/${username}`)}`} className="underline">Entre na sua conta</Link> para mandar pelo seu boneco.</> : c.x.estado?.texto}
+        </p>
+        <button type="button" onClick={c.fechar} className={PALCO_CLARO}>Voltar ao quarto</button>
+      </div>
     </div>
   );
 }
 
-/** Cartão da Visão geral. */
-export function CartaoQuartoNoPerfil({ q, nome, username, dono }: Props) {
+function Foto({ q, nome, dono, max }: { q: QuartoNoPerfil; nome: string; dono: boolean; max: string }) {
+  if (q.foto) return <img src={q.foto} alt={`Quarto de ${nome}`} loading="lazy" width={1200} height={900} className={`palco-foto mx-auto h-auto w-full ${max} scale-[1.32] object-contain`} />;
   return (
-    <section aria-labelledby="h-quarto-perfil" className={`${CARTAO} overflow-hidden`}>
-      <div className="relative">
-        <Foto q={q} nome={nome} />
-        <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/75 to-transparent px-4 pt-10 pb-3 text-white">
-          {q.foto && <Rosto url={q.retrato} nome={nome} tamanho="size-9" />}
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold tracking-[0.2em] text-glow uppercase">Quarto Otaku</p>
-            <h2 id="h-quarto-perfil" className="truncate font-display font-bold">
-              Quarto de {nome}
-            </h2>
-          </div>
-        </div>
+    <div className="grid min-h-60 place-items-center content-center gap-3 text-center text-[#6b5a50]">
+      {q.corpo ? <img src={q.corpo} alt="" className="palco-foto h-40 w-auto object-contain" /> : <Rosto url={q.retrato} nome={nome} tamanho="size-24" />}
+      <p className="text-sm">{q.visitavel ? "Quarto ainda sem foto" : dono ? "Só você vê o seu quarto" : "Quarto fechado para visitas"}</p>
+    </div>
+  );
+}
+
+const BotoesDono = () => (
+  <div className="flex flex-wrap gap-2">
+    <Link to="/quarto/decorar" className={PALCO_MARCA}><Paintbrush className="size-[18px]" aria-hidden />Decorar</Link>
+    <Link to="/quarto/avatar" className={PALCO_CLARO}><Shirt className="size-[18px]" aria-hidden />Vestir<span className="-ml-1 max-[359px]:sr-only"> o boneco</span></Link>
+  </div>
+);
+
+/** Cartão da Visão geral. */
+export function CartaoQuartoNoPerfil({ aoAbrir, ...p }: Props & { /** Tocar na foto (abre a aba Quarto). */ aoAbrir: () => void }) {
+  const { q, nome, username, dono } = p;
+  const c = useCena(p);
+  return (
+    <section aria-labelledby="h-quarto-perfil" className="palco-creme relative -mx-4 flex min-w-0 flex-col overflow-clip sm:mx-0 sm:rounded-[28px]">
+      <div className="relative flex flex-1 flex-col justify-center px-4.5 pt-4.5 pb-3">
+        <button type="button" onClick={aoAbrir} aria-label={`Abrir o quarto de ${nome}`} className="block w-full"><Foto q={q} nome={nome} dono={dono} max="max-w-[430px]" /></button>
+        <CenaNoPalco c={c} username={username} />
       </div>
-      <div className="p-4">
-        {dono ? (
-          <div className="flex flex-wrap gap-2">
-            <Link to="/quarto/decorar" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-gradient-brand px-4 text-[0.82rem] font-bold text-white shadow-glow">
-              <Paintbrush className="size-4" aria-hidden /> Decorar
-            </Link>
-            <Link to="/quarto" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-4 text-[0.82rem] font-semibold hover:bg-sunken">
-              <Sofa className="size-4" aria-hidden /> Meu Quarto Otaku
-            </Link>
-          </div>
-        ) : (
-          <PainelInteragir dono={{ nome, username, boneco: q.boneco }} rapido />
-        )}
-        {q.visitavel && !dono && (
-          <Link to={`/u/${username}/quarto`} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-line text-[0.82rem] font-semibold hover:bg-sunken">
-            <Box className="size-4" aria-hidden /> Visitar o quarto em 3D
-          </Link>
-        )}
+      <div className="relative z-[1] px-4.5 pt-1 pb-5 lg:px-6">
+        <div className="mb-3.5 flex items-center justify-between gap-3">
+          <h2 id="h-quarto-perfil" className="min-w-0 truncate font-display text-[1.3rem] font-bold lg:text-2xl">Quarto de {nome.split(" ")[0]}</h2>
+          {q.visitavel && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6b5a50] tabular-nums"><Heart className="size-4 fill-[#e5484d] text-[#e5484d]" aria-hidden />{q.curtidas}<span className="sr-only"> curtidas</span></span>}
+        </div>
+        {dono ? <BotoesDono /> : <GradeInteracoes rapido ativa={c.cena ? c.x.tipo : null} travada={c.x.travada} enviadas={c.x.enviadas} onEscolher={c.interagir} />}
       </div>
     </section>
   );
 }
 
-/** Aba Quarto do perfil. */
-export function AbaQuarto({ q, nome, username, dono, mais }: Props & { mais: Cartao[] }) {
-  const eu = useMeuQuarto(dono ? null : username);
+function QuemPassou() {
+  const [lista, setLista] = useState<InteracaoRecebida[] | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    fetch("/api/eu/quarto?recebidas=1", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j) => vivo && setLista(j.recebidas ?? []))
+      .catch(() => vivo && setLista([]));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  if (!lista) return null;
   return (
-    <div className="flex flex-col gap-8">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="relative">
-          <Foto q={q} nome={nome} grande />
-          {q.visitavel && (
-            <Link
-              to={`/u/${username}/quarto`}
-              className="absolute bottom-4 left-1/2 inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-white px-5 text-[0.88rem] font-bold text-[#1c1414] shadow-xl transition hover:scale-105 motion-reduce:hover:scale-100"
-            >
-              <Box className="size-4" aria-hidden /> Entrar no quarto em 3D
-            </Link>
+    <div>
+      <h2 className="font-display text-xl font-bold">Quem passou por aqui</h2>
+      {lista.length === 0 ? (
+        <p className="mt-1 text-ink-soft">Ninguém ainda. Mande um oi para alguém e receba uma visita de volta.</p>
+      ) : (
+        <ul className="mt-1.5 divide-y divide-line">
+          {lista.map((r) => {
+            const linha = (
+              <>
+                <Rosto url={r.de.retrato} nome={r.de.nome} tamanho="size-11" />
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{r.de.nome}</span>
+                  <span className="block text-sm text-ink-soft">{interacaoPorId(r.tipo)!.verbo.replace(/^./, (l) => l.toUpperCase())}, {quando(r.quando)}</span>
+                </span>
+              </>
+            );
+            return <li key={r.id}>{r.de.username ? <Link to={`/u/${r.de.username}`} className="flex items-center gap-3 py-2.5">{linha}</Link> : <div className="flex items-center gap-3 py-2.5">{linha}</div>}</li>;
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Aba Quarto do perfil. */
+export function AbaQuarto({ mais, ...p }: Props & { mais: Cartao[] }) {
+  const { q, nome, username, dono } = p;
+  const c = useCena(p);
+  const primeiro = nome.split(" ")[0];
+  return (
+    <div className="flex flex-col gap-10 lg:gap-14">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_372px] lg:items-start lg:gap-7">
+        <section aria-label={`Quarto de ${nome}`} className="palco-creme relative -mx-4 overflow-clip px-4 pt-6 pb-5 sm:mx-0 sm:rounded-[28px] lg:pt-10 lg:pb-7">
+          <Foto q={q} nome={nome} dono={dono} max="max-w-[640px]" />
+          {(q.visitavel || dono) && (
+            <div className="relative mt-3 flex justify-center">
+              <Link to={`/u/${username}/quarto`} className={PALCO_CLARO}><Box className="size-[18px]" aria-hidden />Entrar no quarto</Link>
+            </div>
+          )}
+          <CenaNoPalco c={c} username={username} />
+        </section>
+        <div className="flex min-w-0 flex-col gap-6">
+          {dono ? (
+            <>
+              <div>
+                <h2 className="font-display text-xl font-bold">Quarto de {primeiro}</h2>
+                {q.visitavel && <p className="mt-0.5 mb-4 text-ink-soft">{q.pecas} {q.pecas === 1 ? "peça" : "peças"}, {q.curtidas} {q.curtidas === 1 ? "curtida" : "curtidas"}</p>}
+                <div className={`[&_a:last-child]:!bg-sunken [&_a:last-child]:!text-ink ${q.visitavel ? "" : "mt-4"}`}><BotoesDono /></div>
+              </div>
+              <QuemPassou />
+            </>
+          ) : (
+            <>
+              {q.visitavel && c.eu.carregado && <BotaoCurtir key={String(c.eu.curtiu)} dono={username} curtidas={q.curtidas} curtiuInicial={c.eu.curtiu} logado={c.eu.logado} />}
+              <div>
+                <h2 className="font-display text-xl font-bold">Interagir com {primeiro}</h2>
+                {c.semConta ? <p className="mt-0.5 text-sm text-ink-soft">Entre na sua conta para mandar pelo seu boneco.</p> : c.x.laco && <TextoLaco laco={c.x.laco} />}
+                <div className="mt-4 flex flex-col gap-3">
+                  <Conquistas subiu={c.x.subiu} marco={c.x.marco} />
+                  <GradeInteracoes ativa={c.cena ? c.x.tipo : null} travada={c.x.travada} trava={c.x.trava} enviadas={c.x.enviadas} onEscolher={c.interagir} />
+                </div>
+              </div>
+            </>
           )}
         </div>
-        <aside className={`${CARTAO} flex flex-col gap-4 p-5`}>
-          <div className="flex items-center gap-3">
-            <Rosto url={q.retrato} nome={nome} tamanho="size-12" />
-            <div className="min-w-0">
-              <Eyebrow>Quarto Otaku</Eyebrow>
-              <p className="truncate font-display text-lg font-bold">Quarto de {nome}</p>
-              {q.visitavel && <p className="text-[0.75rem] text-ink-soft">{q.pecas} peças</p>}
-            </div>
-          </div>
-          {dono ? (
-            <Link to="/quarto/decorar" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-gradient-brand text-[0.88rem] font-bold text-white shadow-glow">
-              <Paintbrush className="size-4" aria-hidden /> Decorar meu quarto
-            </Link>
-          ) : (
-            q.visitavel && eu.carregado && <BotaoCurtir key={String(eu.curtiu)} dono={username} curtidas={q.curtidas} curtiuInicial={eu.curtiu} logado={eu.logado} />
-          )}
-          <PainelInteragir dono={{ nome, username, boneco: q.boneco }} />
-        </aside>
       </div>
       <section aria-labelledby="h-mais-quartos">
-        <h2 id="h-mais-quartos" className="mb-3 font-display text-xl font-bold">
-          Mais quartos para visitar
-        </h2>
-        {mais.length === 0 ? (
-          <Vazio>Os quartos da comunidade aparecem aqui assim que tiverem foto e 5 peças.</Vazio>
-        ) : (
-          <GradeQuartos quartos={mais} />
-        )}
+        <Cabecalho id="h-mais-quartos" titulo="Mais quartos" to="/quartos" link="Ver todos" />
+        {mais.length === 0 ? <Vazio>Os quartos da comunidade aparecem aqui assim que tiverem foto e 5 peças.</Vazio> : <GradeQuartos quartos={mais} />}
       </section>
     </div>
   );

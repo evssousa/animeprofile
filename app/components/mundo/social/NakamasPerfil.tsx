@@ -1,8 +1,8 @@
-// Cartão "Nakamas" no perfil: até 3 laços no nível máximo, escolhidos pelo dono.
+// Seção "Nakamas" no perfil: até 3 laços no nível máximo, escolhidos pelo dono.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { Flame, Loader2, Star, X } from "lucide-react";
-import { CARTAO } from "~/components/base";
+import { ChevronRight, Flame, Loader2, Star, X } from "lucide-react";
+import { Cabecalho, LINK_SECAO } from "~/components/home/Cabecalho";
 import type { Nakama } from "~/server/mundo/nakamas.server";
 import { pedirQuarto, Rosto } from "./apoio";
 
@@ -74,32 +74,34 @@ export function NakamasPerfil({ nakamas, retratoDono, nomeDono, dono }: { nakama
   useEffect(() => setLista(nakamas), [nakamas]);
   if (!dono && !lista.length) return null;
   return (
-    <section aria-labelledby="h-nakamas" className={`${CARTAO} p-4`}>
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="h-nakamas" className="font-display text-lg font-bold">Nakamas</h2>
-        {dono && <button type="button" onClick={() => setEscolhendo(true)} className="h-8 rounded-full border border-line px-3 text-[0.75rem] font-bold hover:bg-sunken">Escolher</button>}
-      </div>
+    <section aria-labelledby="h-nakamas" className="min-w-0">
+      <Cabecalho id="h-nakamas" titulo="Nakamas">
+        {dono && <button type="button" onClick={() => setEscolhendo(true)} className={LINK_SECAO}>Escolher <ChevronRight className="size-4" aria-hidden /></button>}
+      </Cabecalho>
       {lista.length === 0 ? (
-        <p className="mt-2 text-[0.82rem] text-ink-soft">Seus Nakamas aparecem aqui.</p>
+        <p className="max-w-[48ch] text-ink-soft">Mostre aqui até 3 pessoas que chegaram ao nível Nakama com você. O laço sobe com as interações do boneco.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-line">
+        <ul className="divide-y divide-line">
           {lista.map((n) => (
             <li key={n.username}>
-              <Link to={`/u/${n.username}`} className="flex items-center gap-3 py-2.5">
-                <span className="flex shrink-0 -space-x-2" aria-hidden>
-                  <Rosto url={retratoDono} nome={nomeDono} tamanho="size-9" />
-                  <Rosto url={n.retrato} nome={n.nome} tamanho="size-9" />
+              <Link to={`/u/${n.username}`} className="group flex items-center gap-3 py-[11px]">
+                <span className="flex shrink-0 -space-x-[17px]" aria-hidden>
+                  <Rosto url={retratoDono} nome={nomeDono} tamanho="size-[52px]" className="border-[3px] border-paper" />
+                  <Rosto url={n.retrato} nome={n.nome} tamanho="size-[52px]" className="border-[3px] border-paper" />
                 </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-[0.88rem] font-bold">{n.nome}</span>
-                  <span className="flex flex-wrap items-center gap-x-2 text-[0.72rem] text-ink-soft">
-                    <span className="inline-flex items-center gap-0.5 text-[#e0a800]" aria-label={`${n.estrelas} estrelas`}>
-                      Nakama
-                      {Array.from({ length: n.estrelas }, (_, i) => <Star key={i} className="size-3 fill-current" aria-hidden />)}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold group-hover:underline">{n.nome}</span>
+                  {n.estrelas > 0 && (
+                    <span className="mt-0.5 flex text-coin" role="img" aria-label={`${n.estrelas} ${n.estrelas === 1 ? "estrela" : "estrelas"}`}>
+                      {Array.from({ length: n.estrelas }, (_, i) => <Star key={i} className="size-3.5 fill-current" aria-hidden />)}
                     </span>
-                    {n.recorde > 0 && <span className="inline-flex items-center gap-0.5"><Flame className="size-3" aria-hidden /> recorde de {n.recorde} dias</span>}
-                  </span>
+                  )}
                 </span>
+                {n.recorde > 0 && (
+                  <span title="Maior sequência de dias" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-coin tabular-nums">
+                    <Flame className="size-4 fill-current" aria-hidden /> {n.recorde} {n.recorde === 1 ? "dia" : "dias"}
+                  </span>
+                )}
               </Link>
             </li>
           ))}

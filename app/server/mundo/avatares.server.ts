@@ -84,8 +84,8 @@ export async function salvarBonecoDoUsuario(userId: string, valor: unknown, vers
   }
 }
 
-/** Retrato do rosto do boneco (tirado no navegador ao salvar). */
-export async function salvarRostoDoUsuario(userId: string, url: string): Promise<boolean> {
+/** Retrato do boneco (tirado no navegador ao salvar): o rosto ou o corpo inteiro. */
+export async function salvarRostoDoUsuario(userId: string, url: string, parte: "rosto" | "corpo" = "rosto"): Promise<boolean> {
   if (!url.startsWith("/media/mundo/")) return false;
-  return (await exec("UPDATE avatars SET face_url = ? WHERE user_id = ?", [url, userId])).affected > 0;
+  return (await exec(`UPDATE avatars SET ${parte === "corpo" ? "body_url" : "face_url"} = ? WHERE user_id = ?`, [url, userId])).affected > 0;
 }

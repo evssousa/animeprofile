@@ -21,11 +21,11 @@ export function MenuPerfilMais({ v, username }: { v: VinculoVisto; username: str
   const item = "flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-[0.88rem] font-semibold hover:bg-sunken";
   return (
     <div ref={caixa} className="relative">
-      <button type="button" onClick={() => setAberto((a) => !a)} aria-label="Mais opções" aria-haspopup="menu" aria-expanded={aberto} className="grid size-11 place-items-center rounded-full border border-line bg-surface hover:bg-sunken">
+      <button type="button" onClick={() => setAberto((a) => !a)} aria-label="Mais opções" aria-haspopup="menu" aria-expanded={aberto} className="grid size-[46px] place-items-center rounded-full bg-sunken hover:text-link">
         <MoreHorizontal className="size-5" aria-hidden />
       </button>
       {aberto && (
-        <div role="menu" className="absolute right-0 bottom-full z-30 mb-2 w-52 overflow-hidden rounded-2xl border border-line bg-surface py-1 shadow-card">
+        <div role="menu" className="absolute top-full right-0 z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-line bg-surface py-1 shadow-card">
           {v.estado?.meSegue && (
             <button type="button" role="menuitem" className={item} onClick={() => (setAberto(false), void v.agir("remover"))}>
               <UserMinus className="size-4" aria-hidden /> Remover seguidor

@@ -2,7 +2,7 @@
 // os dois bonecos entram em cena e "Voltar ao quarto" traz o quarto de volta.
 import { lazy, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Flame, Hand, Paintbrush } from "lucide-react";
+import { Hand, Paintbrush } from "lucide-react";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { BotaoCheia, BotaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { ItemVestivel } from "~/lib/mundo/avatar";
@@ -13,8 +13,8 @@ import { useMeuQuarto } from "./apoio";
 import { CenaInteracao } from "./CenaInteracao";
 import { GradeInteracoes } from "./GradeInteracoes";
 import { BotaoLink } from "./HubQuarto";
-import { Conquistas, Vinculo } from "./JanelaInteracao";
-import { BotaoCurtir } from "./PainelInteragir";
+import { Conquistas, TextoLaco, Vinculo } from "./JanelaInteracao";
+import { BotaoCurtir } from "./BotaoCurtir";
 import { useInteracao } from "./usar-interacao";
 
 const Quarto3D = lazy(() => import("~/components/mundo/3d/Quarto3D"));
@@ -77,13 +77,7 @@ export function PalcoVisita({ v, logado }: { v: DadosVisita; logado: boolean }) 
           <div>
             <h2 className="font-display text-xl font-bold">Interagir com {nome}</h2>
             {logado ? (
-              x.laco && (
-                <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-soft">
-                  {x.laco.sequencia > 0 && x.laco.estado !== "nenhuma" && <Flame className="size-4 shrink-0 fill-current text-coin" aria-hidden />}
-                  {x.laco.nome}
-                  {x.laco.estado !== "nenhuma" ? `, ${x.laco.sequencia} ${x.laco.sequencia === 1 ? "dia seguido" : "dias seguidos"}` : x.laco.proximo ? `, ${x.laco.falta === 1 ? "falta 1 ponto" : `faltam ${x.laco.falta} pontos`} para ${x.laco.proximo}` : ""}
-                </p>
-              )
+              x.laco && <TextoLaco laco={x.laco} />
             ) : (
               <p className="mt-0.5 text-sm text-ink-soft">Entre na sua conta para mandar pelo seu boneco.</p>
             )}

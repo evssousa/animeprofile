@@ -8,7 +8,7 @@ import { query } from "~/server/db.server";
 import { sameOrigin } from "~/server/http.server";
 import { obterBonecoDoUsuario } from "~/server/mundo/avatares.server";
 import { vestiveisDoLook } from "~/server/mundo/editor-lugar.server";
-import { bonecoPublico, contarNovas, enviarInteracao, lacoCom } from "~/server/mundo/interacoes.server";
+import { bonecoPublico, contarNovas, enviarInteracao, interacoesRecebidas, lacoCom } from "~/server/mundo/interacoes.server";
 import { curtir, descurtir } from "~/server/mundo/social.server";
 import { abrirBau } from "~/server/mundo/rodada.server";
 import { escolhaDeNakamas, fixarNakamas } from "~/server/mundo/nakamas.server";
@@ -32,6 +32,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!u) return Response.json({ logado: false }, { headers: HEADERS });
   // ?nakamas=1: os meus laços no nível máximo, para escolher os do perfil
   if (busca.get("nakamas")) return Response.json({ ok: true, ...(await escolhaDeNakamas(u.userId)) }, { headers: HEADERS });
+  // ?recebidas=1: quem passou pelo meu quarto (aba Quarto do próprio perfil)
+  if (busca.get("recebidas")) return Response.json({ ok: true, recebidas: await interacoesRecebidas(u.userId, 4) }, { headers: HEADERS });
   // ?laco=<@>: o meu laço com essa pessoa (janela de interação)
   const comQuem = busca.get("laco");
   if (comQuem) return Response.json({ ok: true, laco: USERNAME.test(comQuem) ? await lacoCom(u.userId, comQuem) : null }, { headers: HEADERS });

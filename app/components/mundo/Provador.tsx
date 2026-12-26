@@ -7,6 +7,7 @@ import { Ban, Backpack, Check, Loader2, Crown, Eraser, Footprints, Glasses, Ribb
 import { Aviso, Botao, Cabecalho, Confirmar, Selo } from "~/components/admin/ui";
 import { BotaoCheia, BotaoPalco, OpcaoPalco, Palco, Sobreposicao } from "~/components/mundo/Palco";
 import type { AVenda } from "~/components/mundo/EditorLugar";
+import { mandarRetrato } from "~/components/mundo/retrato";
 import { Vestiario } from "~/components/mundo/usuario/Vestiario";
 import { BOCAS, CORES_OLHOS, lookPadrao, OLHOS, ROTULO_BOCA, ROTULO_OLHOS, ROTULO_SOBRANCELHA, SOBRANCELHAS, sortearLook, vestir, type ItemVestivel, type Look, type Peca } from "~/lib/mundo/avatar";
 import { ANIMACOES, ROTULO_ANIM, type Anim } from "~/lib/mundo/animacoes";
@@ -52,6 +53,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
   const [look, setLook] = useState<Look>(d.boneco.look);
   const [salvouAgora, setSalvouAgora] = useState(false);
   const [rosto, setRosto] = useState<{ url: string | null; estado: "ok" | "gerando" | "falhou" }>({ url: usuario?.faceUrl ?? null, estado: "ok" });
+  const [corpo, setCorpo] = useState(false);
   const [fotografar, setFotografar] = useState<Look | null>(null);
   const [version, setVersion] = useState(d.boneco.version);
   const [anim, setAnim] = useState<Anim>("acenar");
@@ -113,6 +115,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
     if (usuario) {
       setSalvouAgora(true);
       setRosto((x) => ({ ...x, estado: "gerando" }));
+      setCorpo(false);
       setFotografar(look);
       const t = setTimeout(() => setSalvouAgora(false), 2000);
       return () => clearTimeout(t);
@@ -121,18 +124,16 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
 
   /** Retrato tirado depois de salvar: envia para a rota (intent "rosto") e mostra o novo. */
   const enviarRosto = async (png: string) => {
-    setFotografar(null);
     if (!usuario) return;
-    try {
-      const blob = await (await fetch(png)).blob();
-      const fd = new FormData();
-      fd.set("arquivo", blob, "rosto.png");
-      const r = await fetch(usuario.rostoAcao, { method: "POST", body: fd });
-      const j = (await r.json().catch(() => null)) as { faceUrl?: string } | null;
-      setRosto(j?.faceUrl ? { url: j.faceUrl, estado: "ok" } : (x) => ({ ...x, estado: "falhou" }));
-    } catch {
-      setRosto((x) => ({ ...x, estado: "falhou" }));
-    }
+    const j = await mandarRetrato(usuario.rostoAcao, png, "rosto");
+    setRosto(j?.faceUrl ? { url: j.faceUrl, estado: "ok" } : (x) => ({ ...x, estado: "falhou" }));
+    setCorpo(true); // depois do rosto, o corpo inteiro (topo do perfil)
+  };
+  /** Se a foto do corpo falhar, o próprio perfil tira de novo quando a pessoa abrir. */
+  const enviarCorpo = async (png: string) => {
+    setFotografar(null);
+    setCorpo(false);
+    if (usuario) await mandarRetrato(usuario.rostoAcao, png, "corpo");
   };
 
   const enviar = () => {
@@ -206,7 +207,7 @@ export function Provador({ dados: d, usuario }: PropsProvador) {
         </div>
         {fotografar && (
           <Suspense fallback={null}>
-            <Retrato3D look={fotografar} itens={itens} onFoto={(png) => void enviarRosto(png)} />
+            <Retrato3D key={corpo ? "corpo" : "rosto"} look={fotografar} itens={itens} corpo={corpo} onFoto={(png) => void (corpo ? enviarCorpo(png) : enviarRosto(png))} />
           </Suspense>
         )}
         <Confirmar aberto={bloqueio.state === "blocked"} titulo="Sair sem salvar?" texto="As mudanças do boneco se perdem." botao="Sair" onConfirmar={() => bloqueio.proceed?.()} onCancelar={() => bloqueio.reset?.()} />
