@@ -41,7 +41,7 @@ describe("sugestões da busca", () => {
     clearCache();
     const s = await sugestoes("One");
     expect(s.animes.map((a) => a.titulo)).toEqual(["One Piece"]);
-    expect(s.animes[0]).toMatchObject({ url: "/animes/1", info: "1999 · TV" });
+    expect(s.animes[0]).toMatchObject({ url: "/animes/1", info: "1999, TV" });
     expect(s.posts.map((p) => p.titulo)).toEqual(["One Piece volta com capítulo especial"]);
     expect(s.quizzes.map((z) => z.titulo)).toEqual(["Qual personagem de One Piece é você?"]); // o rascunho fica de fora
   });
