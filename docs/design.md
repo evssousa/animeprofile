@@ -162,8 +162,8 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 - **News** (`posts-list.tsx`, `taxonomia.tsx`, `post.tsx`; peças em `app/components/news/`, usadas também pela Home): rótulo, título e descrição; filtros em pílulas
   numa linha (no celular rola; no computador o que sobra vai para "Mais"); capa com o título sobre a foto (`CapaMateria`); notícias por dia (`por-dia.ts`; por mês quando
   quase todo dia tem uma só) e artigos em grade de capas; "Mais lidas" e "Assuntos" em cartões na lateral; faixa vermelha no fim (`FaixaFim`: convite, ou missões para quem entrou).
-  Matéria: a foto nítida, sem texto por cima, e antes do título no celular; índice que marca a seção atual; o anime aparece uma vez só. A foto da capa repetida no texto
-  sai na exibição (`capa-no-texto.ts`). Matéria paga: o aviso de publicidade vem antes da foto e ela nunca vira capa sem comprar o destaque.
+  Matéria: a capa fica atrás do título, na largura toda, e some no fundo da página (`FundoDaCapa`; pedido do dono em 2026-12-27, não separar de novo); índice que marca a seção atual;
+  o anime aparece uma vez só. A foto da capa repetida no texto sai na exibição (`capa-no-texto.ts`). Matéria paga: o aviso de publicidade vem antes do título e ela nunca vira capa sem comprar o destaque.
 - **Check-in e Missões** (`app/components/recompensas/`): rótulo, título e descrição no alto, como em Figurinhas (toda página tem os três); depois a `Cena` vermelha com raios e o `Bau` em SVG, desenhado por nós (fechado e pulando, ou aberto com moedas e cristais; ele só mostra o que dá: AP e XP). A cena é igual nos dois temas e o que passa da caixa fica dentro dela, para o foco não rolar o conteúdo.
   **Botão dourado (`BOTAO_OURO`) só para pegar prêmio.** `ProximoPacote` mostra o pacotinho ganhando cor conforme os AP juntam. Check-in: cartela de 30 dias com carimbo da logo. Missões: trilha do dia até o baú, abas Hoje, Semana e Conquistas, uma missão por linha (cor por tipo em `icones.ts`: tipo novo pede uma cor), prontas no topo e concluídas recolhidas.
 - **Animes** (`components/anime.tsx`): pôster com nota no canto e streaming em bolinha colorida; grade de 6 (4 ao lado de lateral, 3 no celular). Fichas usam `TopoFicha`: arte nítida, retrato sobre a borda, título fora da arte; sem arte larga, o retrato desfocado faz o fundo. Filtros de lista: `LinhaFiltros` (a mesma da News).
@@ -195,7 +195,8 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 
 Imagem pequena esticada fica borrada. As medidas estão em `app/lib/images.ts`:
 
-- **Capa da News e foto da matéria:** nítidas a partir de 560 px de largura (`CARD_MIN_WIDTH`); abaixo disso, fundo desfocado, nunca pixelada.
+- **Capa da News:** nítida a partir de 560 px de largura (`CARD_MIN_WIDTH`); abaixo disso, fundo desfocado, nunca pixelada.
+- **Topo da matéria:** 1280 px ou mais ocupa a largura toda; de 480 a 1279, nítida do lado direito; abaixo disso, desfocada.
 - **Destaque da home:** nítida a partir de 720 px; abaixo disso, desfocada.
 
 Texto sobre imagem precisa do degradê por baixo: `from-paper`, ou escuro com texto branco nos dois temas (capas da home).

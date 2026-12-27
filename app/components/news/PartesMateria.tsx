@@ -1,4 +1,4 @@
-// Partes da página da matéria: botões de compartilhar e salvar, índice do celular, capa e o cartão do anime.
+// Partes da página da matéria: botões de compartilhar e salvar, índice do celular, capa atrás do título e o cartão do anime.
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { Check, ChevronRight, Link2, List, MessageCircle, Share2 } from "lucide-react";
@@ -98,19 +98,25 @@ export function IndiceCelular({ itens }: { itens: { id: string; text: string }[]
   );
 }
 
-const PEQUENA = 480;
-
-/** Capa nítida, fora do título. A pequena demais aparece no tamanho dela, sobre o próprio desfoque. `className` traz posição e margens. */
-export function FotoDaCapa({ src, largura, legenda, className = "" }: { src: string; largura: number | null; legenda: string | null; className?: string }) {
-  const pequena = largura !== null && largura < PEQUENA;
+/**
+ * Capa atrás do título, na largura toda, sumindo no fundo da página. Não esticamos foto pequena: a média (480 a 1279 px) fica nítida
+ * do lado direito, no máximo 1,5x o tamanho dela; a menor (ou sem medida) vira só um desfoque.
+ */
+export function FundoDaCapa({ src, largura }: { src: string; largura: number | null }) {
+  const l = largura ?? 0;
+  const larga = l >= 1280;
+  const media = !larga && l >= 480;
   return (
-    <figure className={className}>
-      <div className="relative aspect-video overflow-hidden bg-night sm:rounded-3xl">
-        {pequena && <img src={src} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />}
-        <CapaGrande src={src} className={`absolute inset-0 size-full ${pequena ? "object-contain" : "object-cover object-[50%_25%]"}`} />
-      </div>
-      {legenda && <figcaption className="mt-2 px-4 text-sm text-ink-soft sm:px-0">{legenda}</figcaption>}
-    </figure>
+    <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+      <CapaGrande
+        src={src}
+        borrada={!larga && !media}
+        style={media ? { maxWidth: Math.min(1040, Math.round(l * 1.5)) } : undefined}
+        className={`absolute inset-y-0 right-0 h-full w-full object-cover object-[50%_25%] ${larga ? "" : media ? "md:w-[62%]" : "scale-110 opacity-60 blur-2xl"}`}
+      />
+      <div className={`absolute inset-0 bg-gradient-to-t from-paper from-10% via-paper/85 via-55% to-paper/10 ${media ? "md:bg-gradient-to-r md:from-paper md:from-[38%] md:via-paper/70 md:via-[55%] md:to-paper/10" : ""}`} />
+      {media && <div className="absolute inset-x-0 bottom-0 hidden h-[62%] bg-gradient-to-t from-paper from-15% via-paper/75 via-60% to-transparent md:block" />}
+    </div>
   );
 }
 

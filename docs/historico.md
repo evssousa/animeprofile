@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-27: **Capa da matéria volta para trás do título** (pedido do dono), como no site antigo, e não se repete no texto. A legenda da foto retirada vai para o fim da matéria.
 - 2026-12-26: **Ciclo das figurinhas** (pedido do dono, protótipo aprovado, migration 080): pacote do dia com 3 grátis (vira ao meio-dia, não acumula, sem dourado) e venda de repetidas por AP Coins
   (comum 20, rara 60, épica 200, lendária 800). A última cópia nunca sai e cada venda gasta 1 fragmento. Preços no painel, que recusa valores com que um pacote se pagaria. Corrigido: dois pedidos simultâneos da mesma
   pessoa podiam travar a carteira (`operacao`). Números e simulação no [plano](plano-figurinhas-ciclo.md).

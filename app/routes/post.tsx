@@ -10,7 +10,7 @@ import type { Route } from "./+types/post";
 import { Cabecalho } from "~/components/home/Cabecalho";
 import { Comentarios } from "~/components/comentarios/Comentarios";
 import { FaixaFim } from "~/components/news/FaixaFim";
-import { AcoesMateria, CartaoAnime, FotoDaCapa, IndiceCelular, type AnimeDaMateria } from "~/components/news/PartesMateria";
+import { AcoesMateria, CartaoAnime, FundoDaCapa, IndiceCelular, type AnimeDaMateria } from "~/components/news/PartesMateria";
 import { Capa, Detalhe, PILULA } from "~/components/news/Pecas";
 import { SeloPublicidade } from "~/components/posts";
 import { Sidebar } from "~/components/sidebar";
@@ -33,7 +33,7 @@ import { tirarCapaRepetida } from "~/lib/capa-no-texto";
 import { loadSidebar } from "~/server/sidebar.server";
 import { splitLongParagraphs } from "~/server/robot/html";
 import { youtubeIds } from "~/server/tv/tv.server";
-import { PAGINA } from "~/lib/layout";
+import { CONTEINER, PAGINA_SEM_TOPO } from "~/lib/layout";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const post = await getPost(params.slug);
@@ -44,14 +44,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const comCards = await injetarCardsAnime(post.html); // cards de anime colocados no texto pelo editor
   let { html, toc } = withToc(splitLongParagraphs(comCards));
   if (post.patrocinio) html = marcarLinksPatrocinados(html);
-  // Vídeo no começo do texto: vai para o topo, no lugar da capa.
+  // Vídeo no começo do texto: abre a matéria, logo abaixo do título.
   let video: string | null = null;
   const lead = html.match(/^\s*(<div class="aspect-video[^"]*">\s*<iframe[\s\S]*?<\/iframe>\s*<\/div>)/i);
   if (lead) {
     video = lead[1];
     html = html.slice(lead[0].length).trimStart();
   }
-  const semCapa = video || post.patrocinio ? { html, legenda: null } : tirarCapaRepetida(html, post.image);
+  const semCapa = post.patrocinio ? { html, legenda: null } : tirarCapaRepetida(html, post.image);
   html = semCapa.html;
 
   // O anime vem só do banco (sem buscar no AniList), para a matéria abrir rápido.
@@ -172,65 +172,63 @@ export default function Post({ loaderData }: Route.ComponentProps) {
   const section = post.type === "news" ? { label: "Notícias", to: "/noticias?tipo=noticias" } : { label: "Artigos", to: "/artigos" };
   useCronometroMissao("ler_materia", post.id, !post.patrocinio); // Missões: só no navegador de quem está logado
   return (
-    <article className={`${PAGINA} flex flex-col gap-10 sm:gap-12`}>
-      <div className="grid grid-cols-1 gap-9 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
-        <div className="flex min-w-0 flex-col gap-6">
-          <header>
-            {post.patrocinio && (
-              <p className="mb-2 text-sm text-ink-soft">
-                <SeloPublicidade tamanho="md" /> Conteúdo pago por {post.patrocinio.nome}
-                {anuncie && (
-                  <>
-                    .{" "}
-                    <Link to="/anuncie#como-funciona" className="-my-3 inline-block py-3 underline underline-offset-4 hover:text-ink">
-                      Como funciona
-                    </Link>
-                  </>
-                )}
-              </p>
-            )}
-            <nav aria-label="Você está em" className="flex flex-wrap items-center gap-x-1.5 text-sm text-ink-soft">
-              <Link to={section.to} className="inline-flex min-h-9 items-center hover:text-ink">
-                {section.label}
-              </Link>
-              {post.category && (
+    <article>
+      <header className="relative isolate">
+        {post.image && <FundoDaCapa src={post.image} largura={post.imageWidth} />}
+        <div className={`${CONTEINER} pb-7 sm:pb-9 ${post.image ? "pt-36 sm:pt-44 lg:pt-52" : "pt-8 sm:pt-10"}`}>
+          {post.patrocinio && (
+            <p className="mb-2 text-sm text-ink-soft">
+              <SeloPublicidade tamanho="md" /> Conteúdo pago por {post.patrocinio.nome}
+              {anuncie && (
                 <>
-                  <ChevronRight className="size-3.5" aria-hidden />
-                  <Link to={`/categoria/${post.category.slug}`} className="inline-flex min-h-9 items-center font-bold text-link hover:underline">
-                    {post.category.name}
+                  .{" "}
+                  <Link to="/anuncie#como-funciona" className="-my-3 inline-block py-3 underline underline-offset-4 hover:text-ink">
+                    Como funciona
                   </Link>
                 </>
               )}
-            </nav>
-            <h1 className="mt-1 font-display text-[1.7rem] leading-[1.12] font-bold text-balance min-[360px]:text-3xl sm:text-4xl xl:text-[2.6rem]">{post.title}</h1>
-            {post.excerpt && <p className="mt-3 text-[1.05rem] leading-relaxed text-ink-soft sm:text-lg">{post.excerpt}</p>}
-            <div className="mt-5 flex items-center gap-3 border-y border-line py-3">
-              {!post.patrocinio && post.author && <FotoAutor autor={post.author} />}
-              <div className="min-w-0 flex-1 text-[0.8rem] leading-snug text-ink-soft">
-                {post.patrocinio ? (
-                  <p className="text-[15px] font-bold text-ink">{post.patrocinio.nome}</p>
-                ) : (
-                  post.author && (
-                    <Link to={post.author.url} className="inline-flex min-h-6 items-center text-[15px] font-bold text-ink hover:underline">
-                      {post.author.name}
-                    </Link>
-                  )
-                )}
-                <time dateTime={post.publishedAt ?? undefined} className="block">
-                  {formatDateTime(post.publishedAt)}
-                </time>
-                <span className="block">{readingLabel(post.readingMinutes)}</span>
-              </div>
-              <AcoesMateria postId={post.id} url={absoluteUrl(post.url)} title={post.title} />
-            </div>
-          </header>
-
-          {/* No celular a foto (ou o vídeo) vem antes do título, de ponta a ponta. Na matéria paga, o aviso de publicidade vem sempre primeiro. */}
-          {video ? (
-            <div className={`prose-ap max-w-none ${post.patrocinio ? "" : "max-lg:order-first"}`} dangerouslySetInnerHTML={{ __html: video }} />
-          ) : (
-            post.image && <FotoDaCapa src={post.image} largura={post.imageWidth} legenda={legendaCapa} className={`max-sm:-mx-4 ${post.patrocinio ? "" : "max-lg:order-first max-sm:-mt-8"}`} />
+            </p>
           )}
+          <nav aria-label="Você está em" className={`flex w-fit flex-wrap items-center gap-x-1.5 text-sm ${post.image ? "mb-3 rounded-full bg-paper/85 px-3.5 text-ink" : "text-ink-soft"}`}>
+            <Link to={section.to} className="inline-flex min-h-9 items-center hover:text-ink">
+              {section.label}
+            </Link>
+            {post.category && (
+              <>
+                <ChevronRight className="size-3.5" aria-hidden />
+                <Link to={`/categoria/${post.category.slug}`} className="inline-flex min-h-9 items-center font-bold text-link hover:underline">
+                  {post.category.name}
+                </Link>
+              </>
+            )}
+          </nav>
+          <h1 className="mt-1 max-w-[26ch] font-display text-[1.7rem] leading-[1.1] font-bold text-balance min-[360px]:text-3xl sm:text-4xl lg:text-5xl">{post.title}</h1>
+          {post.excerpt && <p className="mt-3.5 max-w-[62ch] text-[1.05rem] leading-relaxed text-ink sm:text-lg">{post.excerpt}</p>}
+          <div className="mt-6 flex max-w-[52rem] items-center gap-3">
+            {!post.patrocinio && post.author && <FotoAutor autor={post.author} />}
+            <div className="min-w-0 flex-1 text-[0.8rem] leading-snug text-ink-soft">
+              {post.patrocinio ? (
+                <p className="text-[15px] font-bold text-ink">{post.patrocinio.nome}</p>
+              ) : (
+                post.author && (
+                  <Link to={post.author.url} className="inline-flex min-h-6 items-center text-[15px] font-bold text-ink hover:underline">
+                    {post.author.name}
+                  </Link>
+                )
+              )}
+              <time dateTime={post.publishedAt ?? undefined} className="block">
+                {formatDateTime(post.publishedAt)}
+              </time>
+              <span className="block">{readingLabel(post.readingMinutes)}</span>
+            </div>
+            <AcoesMateria postId={post.id} url={absoluteUrl(post.url)} title={post.title} />
+          </div>
+        </div>
+      </header>
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-10 pt-2 sm:gap-12`}>
+      <div className="grid grid-cols-1 gap-9 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
+        <div className="flex min-w-0 flex-col gap-6">
+          {video && <div className="prose-ap max-w-none" dangerouslySetInnerHTML={{ __html: video }} />}
 
           <IndiceCelular itens={toc} />
 
@@ -265,6 +263,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
                 .{" "}
               </>
             )}
+            {legendaCapa && <>Imagem da capa: {legendaCapa.replace(/[.\s]+$/, "")}. </>}
             Encontrou um erro?{" "}
             <Link to="/contato" className="font-semibold text-link underline underline-offset-4">
               Peça uma correção
@@ -307,6 +306,7 @@ export default function Post({ loaderData }: Route.ComponentProps) {
         </section>
       )}
       <FaixaFim />
+      </div>
     </article>
   );
 }
