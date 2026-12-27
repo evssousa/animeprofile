@@ -1,7 +1,7 @@
 // Editar perfil e conta (/configuracoes?aba=perfil|conta|privacidade). Só para quem está logado. Foto e capa vão por /configuracoes/foto.
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useBlocker, useFetcher, useNavigation, useSearchParams } from "react-router";
-import { CheckCircle2, Cookie, History, XCircle, Mail, Monitor, Smartphone, CalendarDays, Crown, Download, Link2, ExternalLink, FileText, KeyRound, LogOut, MapPin, Shield, ShieldCheck, Smile, Sparkles, Trash2, UserRound, Users, Ban } from "lucide-react";
+import { Ban, Cake, CheckCircle2, Cookie, Crown, Download, FileText, KeyRound, Link2, LogOut, Mail, MapPin, MessageCircle, Monitor, ShieldCheck, Smartphone, Smile, Sparkles, Trash2, UserRound, Users, XCircle } from "lucide-react";
 import type { Route } from "./+types/configuracoes";
 import { PageHeader } from "~/components/PageHeader";
 import { Pagina } from "~/components/layout/Pagina";
@@ -11,13 +11,15 @@ import { CampoUsername } from "~/components/conta/CampoUsername";
 import { EditorMarkdown } from "~/components/conta/EditorMarkdown";
 import { RedesLinks } from "~/components/conta/RedesLinks";
 import { TopAnimes, type AnimeFav } from "~/components/conta/TopAnimes";
-import { PreviaPerfil } from "~/components/conta/PreviaPerfil";
-import { Secao } from "~/components/conta/Secao";
+import { PalcoEditar } from "~/components/conta/PalcoEditar";
+import { SecoesConta, type ItemSecao } from "~/components/conta/SecoesConta";
+import { useEnviarFoto } from "~/components/conta/useEnviarFoto";
 import { Interruptor } from "~/components/Interruptor";
 import { Notice, PasswordField, SubmitButton, TextField } from "~/components/form";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { Img } from "~/components/stickers";
-import { limparUsuario, type LinkRede } from "~/lib/perfil/redes";
+import { limparUsuario, REDES, redesPublicas, type LinkRede } from "~/lib/perfil/redes";
+import { filtrarVisual } from "~/lib/loja/recursos";
 import { diaEMes, GENEROS, LIMITES, rotuloGenero } from "~/lib/perfil/validar";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { encerrarSessao, idDaSessao, tokenDoCookie } from "~/server/auth/sessao.server";
@@ -28,16 +30,27 @@ import { abertoParaConta } from "~/server/missoes/catalogo.server";
 import { bloqueados, desbloquear, type Bloqueado } from "~/server/social/bloqueio.server";
 import { contaPorUsername } from "~/server/social/seguir.server";
 import { definirEmailSocial, lerEmailSocial } from "~/server/social/email-social.server";
-import { Pilula } from "~/components/base";
+import { Barra } from "~/components/base";
+import { ACAO } from "~/components/perfil/CabecalhoPerfil";
 import { cancelarExclusao, definirMarketing, definirPrivacidadeInteracao, lerPrivacidadeInteracao, lerExclusao, lerPrivacidade, pedirExclusao, type Exclusao } from "~/server/perfil/privacidade.server";
 import { nomeProposito } from "~/lib/legal";
 import { CookiesAparelho } from "~/components/conta/CookiesAparelho";
 import { listarAparelhos, pedirTrocaEmail, sairDoAparelho, sairDosOutros } from "~/server/perfil/conta.server";
 import { enviarLinkSenha } from "~/server/auth/emails.server";
 import { criarTokenSenha } from "~/server/auth/tokens.server";
+import { recursosAbertos } from "~/server/loja/recursos.server";
+import { visuaisDe } from "~/server/loja/visual.server";
+import { quartoNoPerfil } from "~/server/mundo/social.server";
 import { sameOrigin } from "~/server/http.server";
 import { meuPerfil, sairDeTodos, salvarPerfil, trocarSenha } from "~/server/perfil/perfil.server";
 
+const CorpoDoBoneco = lazy(() => import("~/components/mundo/CorpoDoBoneco"));
+
+const TOPO = {
+  perfil: { title: "Editar", destaque: "perfil", intro: "Mude aqui e veja na hora como fica para quem visita." },
+  conta: { title: "Entrada e", destaque: "segurança", intro: "Seu e-mail, sua senha e onde a conta está aberta." },
+  privacidade: { title: "Sua", destaque: "privacidade", intro: "Quem fala com você, o que enviamos e o que guardamos." },
+} as const;
 const TITULOS = { perfil: "Editar perfil", conta: "Conta", privacidade: "Privacidade" } as const;
 export const meta = ({ loaderData }: Route.MetaArgs) => [{ title: `${TITULOS[loaderData?.aba ?? "perfil"]} | Anime Profile` }, { name: "robots", content: "noindex, nofollow" }];
 
@@ -65,7 +78,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     : null;
   // Avisos por e-mail: só para quem enxerga o quarto.
   const avisosEmail = aba === "privacidade" && (await abertoParaConta(u.userId, "quarto")) ? await lerEmailSocial(u.userId) : null;
-  return { p, aba, aparelhos, privacidade, exclusao, social, avisosEmail };
+  // O topo ao vivo da aba Perfil: o mesmo visual da Loja e o mesmo boneco da página pública.
+  const [abertos, quarto] = aba === "perfil"
+    ? await Promise.all([recursosAbertos(request), p.username && (await abertoParaConta(u.userId, "quarto")) ? quartoNoPerfil(p.username).catch(() => null) : null])
+    : [new Set<never>(), null];
+  const bruto = abertos.size ? ((await visuaisDe([u.userId]).catch(() => null))?.[u.userId] ?? null) : null;
+  const palco = { visual: bruto ? filtrarVisual(bruto, abertos) : null, boneco: quarto?.corpo ?? null, retrato: quarto?.retrato ?? null, montar: quarto && !quarto.corpo ? quarto.boneco : null };
+  return { p, aba, aparelhos, privacidade, exclusao, social, avisosEmail, palco };
 }
 
 type Resp = { intent: string; ok: boolean; campo?: string; erro?: string; msg?: string };
@@ -173,10 +192,14 @@ const norm = {
   texto: (v: string) => v.replace(/\r\n/g, "\n").trim(),
   local: (v: string) => v.replace(/\s+/g, " ").trim(),
 };
-const select = "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[1rem] focus:ring-2 focus:ring-link/40 focus:outline-none aria-[invalid=true]:border-brand";
+const select = "min-h-12 w-full rounded-2xl border border-line bg-surface px-4 py-2.5 text-[1rem] focus:ring-2 focus:ring-link/40 focus:outline-none aria-[invalid=true]:border-brand";
 const inputCls = select;
 
-function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
+/** Onde fica cada campo que o servidor pode recusar. */
+const SECAO_DO_CAMPO: Record<string, string> = { nome: "identidade", username: "identidade", bio: "identidade", animes: "top-animes", sobre: "sobre-mim", aniversario: "detalhes", genero: "detalhes", local: "detalhes", redes: "redes" };
+type Palco = Route.ComponentProps["loaderData"]["palco"];
+
+function AbaPerfil({ p, palco, r }: { p: Perfil; palco: Palco; r?: Resp }) {
   const nav = useNavigation();
   const salvando = nav.state === "submitting" && nav.formData?.get("intent") === "perfil";
   const inicial = () => ({ nome: p.nome, username: p.username ?? "", bio: p.bio, sobre: p.sobre, local: p.local, genero: p.genero, aniversario: p.aniversario, mostrar: p.mostrarAniversario, redes: p.redes as LinkRede[], animes: p.animes as AnimeFav[] });
@@ -212,16 +235,31 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
   const sistemas = useSistemas();
   const figurinhasAbertas = sistemas("figurinhas").visivel;
   const lojaAberta = sistemas("loja").visivel;
-  return (
-    <Form method="post" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <input type="hidden" name="intent" value="perfil" />
-      <div className="lg:sticky lg:top-24 lg:order-2 lg:self-start">
-        <PreviaPerfil d={{ nome: v.nome, username: norm.username(v.username) || (p.username ?? ""), bio: v.bio, local: v.local, aniversario: v.mostrar && v.aniversario ? diaEMes(v.aniversario) : null, genero: rotuloGenero(v.genero), nivel: p.nivel, avatar: p.avatar, capa: p.capa }} />
-      </div>
-      <div className="space-y-6 lg:order-1 lg:col-span-2">
-        {r?.intent === "perfil" && !r.ok && r.erro && !r.campo?.match(/^(nome|username|bio|sobre|local|genero|aniversario)$/) && <Notice tone="erro">{r.erro}</Notice>}
-        <Secao id="identidade" titulo="Identidade" descricao="Como você aparece nos comentários, no blog e no seu perfil." icone={Smile}>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+  const foto = useEnviarFoto("avatar", p.avatar);
+  const capa = useEnviarFoto("capa", p.capa);
+  const [corpoNovo, setCorpoNovo] = useState<string | null>(null);
+  const [pedida, setPedida] = useState<{ id: string; vez: unknown } | null>(null);
+  // Campo recusado pelo servidor: abre a seção dele.
+  useEffect(() => {
+    if (r?.intent === "perfil" && !r.ok && r.campo && SECAO_DO_CAMPO[r.campo]) setPedida({ id: SECAO_DO_CAMPO[r.campo], vez: r });
+  }, [r]);
+  const redes = v.redes.filter((x) => x.usuario.trim()).map((x) => ({ ...x, usuario: limparUsuario(x.usuario) }));
+  const passos: { feito: boolean; texto: string; ir: () => void }[] = [
+    { feito: !!foto.url, texto: "Escolher uma foto", ir: foto.escolher },
+    { feito: !!capa.url, texto: "Escolher a capa", ir: capa.escolher },
+    { feito: !!v.bio.trim(), texto: "Escrever a bio", ir: () => setPedida({ id: "identidade", vez: {} }) },
+    { feito: v.animes.length >= 5, texto: "Completar o Top 5", ir: () => setPedida({ id: "top-animes", vez: {} }) },
+    { feito: !!v.sobre.trim(), texto: "Contar sobre você", ir: () => setPedida({ id: "sobre-mim", vez: {} }) },
+  ];
+  const feitos = passos.filter((x) => x.feito).length;
+  const proximo = passos.find((x) => !x.feito);
+  const erroP = (campo: string) => erroDe(campo) && <p className="mt-1.5 text-[0.9rem] font-medium text-link">{erroDe(campo)}</p>;
+  const itens: ItemSecao[] = [
+    {
+      id: "identidade", titulo: "Nome e bio", icone: Smile, resumo: [norm.nome(v.nome) || "Sem nome", v.username && `@${norm.username(v.username)}`].filter(Boolean).join(", "), descricao: "Como você aparece no perfil e nos comentários.",
+      conteudo: (
+        <>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <TextField label="Nome" name="nome" value={v.nome} onChange={(e) => set("nome")(e.target.value)} maxLength={LIMITES.nome} error={erroDe("nome")} />
             <CampoUsername
               valor={v.username}
@@ -229,72 +267,116 @@ function AbaPerfil({ p, r }: { p: Perfil; r?: Resp }) {
               onChange={set("username")}
               travado={!!p.usernameLivreEm}
               erro={erroDe("username")}
-              hint={p.usernameLivreEm ? `Você poderá trocar o @ depois de ${new Intl.DateTimeFormat("pt-BR").format(new Date(p.usernameLivreEm))}.` : "Seu endereço fica /u/seu-usuario. Dá para trocar 1 vez a cada 30 dias."}
+              hint={p.usernameLivreEm ? `Você poderá trocar o @ depois de ${new Intl.DateTimeFormat("pt-BR").format(new Date(p.usernameLivreEm))}.` : "Dá para trocar 1 vez a cada 30 dias."}
             />
           </div>
           <div>
-            <label htmlFor="bio" className="mb-1.5 block font-semibold">Bio curta</label>
-            <textarea id="bio" name="bio" rows={3} maxLength={LIMITES.bio} value={v.bio} onChange={(e) => set("bio")(e.target.value)} aria-invalid={erroDe("bio") ? true : undefined} className={`${inputCls} resize-y`} />
-            <p className={`mt-1 text-right text-[0.75rem] tabular-nums ${contBio >= LIMITES.bio ? "font-semibold text-brand dark:text-glow" : contBio >= LIMITES.bio * 0.9 ? "font-semibold text-warn" : "text-ink-soft"}`}>{contBio}/{LIMITES.bio}</p>
-            {erroDe("bio") && <p className="text-[0.9rem] font-medium text-brand dark:text-glow">{erroDe("bio")}</p>}
+            <div className="mb-1.5 flex items-baseline justify-between gap-3">
+              <label htmlFor="bio" className="font-semibold">Bio</label>
+              <span className={`text-sm tabular-nums ${contBio >= LIMITES.bio ? "font-semibold text-link" : contBio >= LIMITES.bio * 0.9 ? "font-semibold text-warn" : "text-ink-soft"}`}>{contBio} de {LIMITES.bio}</span>
+            </div>
+            <textarea id="bio" name="bio" rows={3} maxLength={LIMITES.bio} value={v.bio} onChange={(e) => set("bio")(e.target.value)} placeholder="Uma ou duas frases sobre você" aria-invalid={erroDe("bio") ? true : undefined} className={`${inputCls} resize-y`} />
+            {erroP("bio")}
           </div>
-        </Secao>
-        <Secao id="sobre-mim" titulo="Sobre mim" descricao="Um texto maior para a página do seu perfil. Use a barra para formatar." icone={Sparkles}>
-          <EditorMarkdown valor={v.sobre} onChange={set("sobre")} max={LIMITES.sobre} erro={erroDe("sobre")} />
-        </Secao>
-        <Secao id="detalhes" titulo="Detalhes" descricao="Tudo opcional. O ano do aniversário nunca aparece para ninguém." icone={CalendarDays}>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {foto.url && <button type="button" onClick={() => foto.enviar(null, true)} disabled={foto.enviando} className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-soft hover:text-ink"><Trash2 className="size-4" aria-hidden /> Remover a foto de perfil</button>}
+        </>
+      ),
+    },
+    {
+      id: "top-animes", titulo: "Animes favoritos", icone: Crown, resumo: v.animes.length === 0 ? "Escolha o seu Top 5" : v.animes.length < 5 ? `${v.animes.length} de 5 no Top 5` : v.animes.length === 5 ? "Top 5 completo" : `Top 5 e mais ${v.animes.length - 5}`,
+      conteudo: (
+        <>
+          <input type="hidden" name="animes" value={JSON.stringify(v.animes.map((a) => a.id))} />
+          {erroP("animes")}
+          <TopAnimes lista={v.animes} onChange={set("animes")} />
+        </>
+      ),
+    },
+    ...(figurinhasAbertas ? [{
+      id: "vitrine", titulo: "Figurinhas em destaque", icone: Sparkles, resumo: p.vitrine.length ? `${p.vitrine.length} de 6 fixadas` : "Aparecem as mais raras", descricao: "Abra uma figurinha no álbum e toque em Fixar. Nos lugares vazios entram as suas mais raras.",
+      conteudo: (
+        <>
+          <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+            {p.vitrine.map((f) => <li key={f.id}><Img src={f.thumb} name={f.nome} className="aspect-[3/4] w-full rounded-xl" /></li>)}
+            {Array.from({ length: Math.max(0, 6 - p.vitrine.length) }, (_, k) => <li key={k} aria-hidden className="grid aspect-[3/4] place-items-center rounded-xl bg-sunken font-display text-xl font-bold text-ink-soft">{p.vitrine.length + k + 1}</li>)}
+          </ul>
+          <Link to="/figurinhas" className={ACAO}>Escolher nos álbuns</Link>
+        </>
+      ),
+    }] : []),
+    {
+      id: "sobre-mim", titulo: "Sobre mim", icone: MessageCircle, resumo: v.sobre.trim().replace(/[#*_>`~]/g, "").slice(0, 60) || "Um texto maior sobre você", descricao: "Aparece no fim do seu perfil, com espaço para contar mais.",
+      conteudo: <EditorMarkdown valor={v.sobre} onChange={set("sobre")} max={LIMITES.sobre} erro={erroDe("sobre")} />,
+    },
+    {
+      id: "detalhes", titulo: "Aniversário e cidade", icone: Cake, resumo: [v.aniversario && diaEMes(v.aniversario), v.local.trim(), rotuloGenero(v.genero)].filter(Boolean).join(", ") || "Tudo opcional", descricao: "Tudo opcional. O ano do aniversário nunca aparece para ninguém.",
+      conteudo: (
+        <>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="aniversario" className="mb-1.5 block font-semibold">Aniversário</label>
               <input id="aniversario" name="aniversario" type="date" min="1900-01-01" max={hoje} value={v.aniversario} onChange={(e) => set("aniversario")(e.target.value)} aria-invalid={erroDe("aniversario") ? true : undefined} className={inputCls} />
-              {erroDe("aniversario") && <p className="mt-1.5 text-[0.9rem] font-medium text-brand dark:text-glow">{erroDe("aniversario")}</p>}
+              {erroP("aniversario")}
+              <input type="hidden" name="mostrarAniversario" value={v.mostrar && v.aniversario ? "1" : "0"} />
+              <div className="mt-1.5"><Interruptor ligado={v.mostrar && !!v.aniversario} disabled={!v.aniversario} rotulo="Mostrar dia e mês no perfil" onMudar={set("mostrar")} /></div>
             </div>
             <div>
               <label htmlFor="genero" className="mb-1.5 block font-semibold">Gênero</label>
               <select id="genero" name="genero" value={v.genero} onChange={(e) => set("genero")(e.target.value)} aria-invalid={erroDe("genero") ? true : undefined} className={select}>
                 {GENEROS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
               </select>
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="local" className="mb-1.5 block font-semibold">Localização</label>
-              <div className="relative">
-                <MapPin className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-soft" aria-hidden />
-                <input id="local" name="local" value={v.local} onChange={(e) => set("local")(e.target.value)} maxLength={LIMITES.local} placeholder="Ex.: Recife, PE" aria-invalid={erroDe("local") ? true : undefined} className={`${inputCls} pl-10`} />
-              </div>
-              <p className={`mt-1.5 text-[0.9rem] ${erroDe("local") ? "font-medium text-brand dark:text-glow" : "text-ink-soft"}`}>{erroDe("local") ?? "Cidade e estado. Não coloque endereço."}</p>
+              {erroP("genero")}
             </div>
           </div>
-          <input type="hidden" name="mostrarAniversario" value={v.mostrar && v.aniversario ? "1" : "0"} />
-          <Interruptor ligado={v.mostrar && !!v.aniversario} disabled={!v.aniversario} rotulo="Mostrar dia e mês no perfil" onMudar={set("mostrar")} />
-        </Secao>
-        <Secao id="top-animes" titulo="Top animes" descricao="Os 5 primeiros formam o Top 5 do seu perfil. Os outros aparecem em “Outros favoritos”." icone={Crown}>
-          <input type="hidden" name="animes" value={JSON.stringify(v.animes.map((a) => a.id))} />
-          <TopAnimes lista={v.animes} onChange={set("animes")} />
-          {erroDe("animes") && <p className="text-[0.9rem] font-medium text-brand dark:text-glow">{erroDe("animes")}</p>}
-        </Secao>
-        <Secao id="redes" titulo="Redes e links" descricao={`Até 5. Digite só o usuário; nós montamos o link.`} icone={Link2}>
+          <div>
+            <label htmlFor="local" className="mb-1.5 block font-semibold">Cidade</label>
+            <div className="relative">
+              <MapPin className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-ink-soft" aria-hidden />
+              <input id="local" name="local" value={v.local} onChange={(e) => set("local")(e.target.value)} maxLength={LIMITES.local} placeholder="Ex.: Recife, PE" aria-invalid={erroDe("local") ? true : undefined} className={`${inputCls} !pl-11`} />
+            </div>
+            {erroP("local") || <p className="mt-1.5 text-[0.9rem] text-ink-soft">Só cidade e estado, nunca o endereço.</p>}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "redes", titulo: "Redes", icone: Link2, resumo: redes.map((x) => REDES.find((y) => y.id === x.rede)?.nome).join(", ") || "Instagram, TikTok, MyAnimeList…", descricao: "Digite só o seu usuário. O link é montado sozinho.",
+      conteudo: (
+        <>
           <input type="hidden" name="redes" value={JSON.stringify(v.redes)} />
           <RedesLinks lista={v.redes} onChange={set("redes")} erro={erroDe("redes")} />
-        </Secao>
-        {figurinhasAbertas && (
-          <Secao id="vitrine" titulo="Vitrine de figurinhas" descricao="As figurinhas que você fixou aparecem no seu perfil (até 6)." icone={Sparkles} aside={<Link to="/figurinhas" className="py-1.5 text-sm font-semibold text-link hover:underline">Escolher no álbum</Link>}>
-            {p.vitrine.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-line p-4 text-center text-sm text-ink-soft">Fixe até 6 figurinhas no diálogo da figurinha.</p>
-            ) : (
-              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                {p.vitrine.map((f) => <li key={f.id}><Img src={f.thumb} name={f.nome} className="aspect-[3/4] w-full rounded-lg" /></li>)}
-              </ul>
-            )}
-          </Secao>
-        )}
-        {lojaAberta && (
-          <Secao id="visual" titulo="Visual" descricao="Moldura da foto, cor do nome e emblemas ao lado do nome." icone={Crown} aside={<Link to="/loja?ver=meus" className="py-1.5 text-sm font-semibold text-link hover:underline">Personalizar na Loja</Link>}>
-            <p className="text-sm text-ink-soft">Compre com AP Coins e use na Loja. O visual aparece no seu perfil e nos seus comentários.</p>
-          </Secao>
-        )}
-        <BarraSalvar mudou={mudou} salvando={salvando} salvo={r?.intent === "perfil" && r.ok} erro={r?.intent === "perfil" && !r.ok && r.campo ? "Confira o campo destacado." : null} onDescartar={() => setV(inicial())} />
-      </div>
-    </Form>
+        </>
+      ),
+    },
+  ];
+  return (
+    <>
+      <PalcoEditar
+        p={{ username: norm.username(v.username) || (p.username ?? "usuario"), nome: norm.nome(v.nome) || "Seu nome", bio: v.bio.trim() || null, avatar: foto.url ?? palco.retrato, capa: capa.url, nivel: p.nivel, premium: false, redes: redesPublicas(redes) }}
+        visual={palco.visual} boneco={corpoNovo ?? palco.boneco} foto={foto} capa={capa} comBoneco={sistemas("quarto").visivel} comLoja={lojaAberta} link={p.username ? `/u/${p.username}` : null}
+      />
+      {/* Boneco ainda sem foto de corpo inteiro: o navegador tira uma vez, como no perfil. */}
+      {palco.montar && !corpoNovo && <Suspense fallback={null}><CorpoDoBoneco boneco={palco.montar} onPronto={setCorpoNovo} /></Suspense>}
+      <Form method="post" className="mt-7 lg:mt-10">
+        <input type="hidden" name="intent" value="perfil" />
+        {r?.intent === "perfil" && !r.ok && r.erro && !(r.campo && SECAO_DO_CAMPO[r.campo]) && <div className="mb-4"><Notice tone="erro">{r.erro}</Notice></div>}
+        <SecoesConta
+          rotulo="O que editar"
+          itens={itens}
+          pedida={pedida}
+          topo={proximo && (
+            <div className="mb-1.5 px-1 lg:mb-5 lg:px-3">
+              <Barra valor={feitos} max={passos.length} rotulo="Perfil montado" fina />
+              <p className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-sm">
+                <span className="text-ink-soft">{feitos} de {passos.length} prontos</span>
+                <button type="button" onClick={proximo.ir} className="min-h-10 font-semibold text-link hover:underline">{proximo.texto}</button>
+              </p>
+            </div>
+          )}
+        />
+        <BarraSalvar mudou={mudou} salvando={salvando} salvo={r?.intent === "perfil" && r.ok} erro={r?.intent === "perfil" && !r.ok && r.campo ? "Confira o campo em vermelho" : null} onDescartar={() => setV(inicial())} />
+      </Form>
+    </>
   );
 }
 
@@ -304,10 +386,11 @@ function AbaConta({ p, aparelhos, r }: { p: Perfil; aparelhos: Aparelho[]; r?: R
   const desde = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${p.desde.replace(" ", "T")}Z`));
   const campo = "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[1rem] focus:ring-2 focus:ring-link/40 focus:outline-none";
   const outros = aparelhos.filter((a) => !a.atual).length;
-  return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <div className="space-y-6 lg:col-span-2">
-        <Secao id="email" titulo="E-mail" descricao="O endereço que você usa para entrar e que recebe nossos avisos." icone={Mail}>
+  const itens: ItemSecao[] = [
+    {
+      id: "email", titulo: "E-mail", icone: Mail, resumo: p.email, descricao: "É com ele que você entra e recebe nossos avisos.",
+      conteudo: (
+        <>
           <p className="[overflow-wrap:anywhere] font-semibold">{p.email}</p>
           {r?.intent === "trocar-email" && (r.ok ? <Notice tone="ok">{r.msg}</Notice> : <Notice tone="erro">{r.erro}</Notice>)}
           {trocando && !(r?.intent === "trocar-email" && r.ok) ? (
@@ -324,9 +407,13 @@ function AbaConta({ p, aparelhos, r }: { p: Perfil; aparelhos: Aparelho[]; r?: R
           ) : (
             <button type="button" onClick={() => setTrocando(true)} className="inline-flex h-11 items-center rounded-full border border-line px-4 font-bold hover:bg-sunken">Trocar e-mail</button>
           )}
-        </Secao>
-        {p.temSenha ? (
-          <Secao id="senha" titulo="Trocar senha" icone={KeyRound}>
+        </>
+      ),
+    },
+    p.temSenha ? {
+      id: "senha", titulo: "Senha", icone: KeyRound, resumo: "Definida", descricao: "Use pelo menos 8 caracteres.",
+      conteudo: (
+        <>
             <Form method="post" className="flex flex-col gap-4">
               <input type="hidden" name="intent" value="senha" />
               {r?.intent === "senha" && (r.ok ? <Notice tone="ok">{r.msg}</Notice> : <Notice tone="erro">{r.erro}</Notice>)}
@@ -337,19 +424,26 @@ function AbaConta({ p, aparelhos, r }: { p: Perfil; aparelhos: Aparelho[]; r?: R
               <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold">
                 <input type="checkbox" name="sairOutros" value="1" defaultChecked className="size-5 accent-[var(--brand)]" /> Sair dos outros aparelhos
               </label>
-              <SubmitButton busy={busy} busyLabel="Salvando..." className="h-12 w-full sm:w-auto">Trocar senha</SubmitButton>
+              <SubmitButton busy={busy} busyLabel="Salvando..." className="h-12 w-full sm:w-auto sm:self-start">Trocar senha</SubmitButton>
             </Form>
-          </Secao>
-        ) : (
-          <Secao id="senha" titulo="Criar senha" descricao="Sua conta ainda não tem senha. Enviamos um link para o seu e-mail." icone={KeyRound}>
+        </>
+      ),
+    } : {
+      id: "senha", titulo: "Senha", icone: KeyRound, resumo: "Falta criar", descricao: "Sua conta ainda não tem senha. Enviamos um link para o seu e-mail.",
+      conteudo: (
+        <>
             <Form method="post" className="flex flex-col gap-3">
               <input type="hidden" name="intent" value="criar-senha" />
               {r?.intent === "criar-senha" && (r.ok ? <Notice tone="ok">{r.msg}</Notice> : <Notice tone="erro">{r.erro}</Notice>)}
-              <SubmitButton busy={busy} busyLabel="Enviando..." className="h-12 w-full sm:w-auto">Enviar o link</SubmitButton>
+              <SubmitButton busy={busy} busyLabel="Enviando..." className="h-12 w-full sm:w-auto sm:self-start">Enviar o link</SubmitButton>
             </Form>
-          </Secao>
-        )}
-        <Secao id="aparelhos" titulo="Aparelhos" descricao="Onde sua conta está aberta agora." icone={Monitor}>
+        </>
+      ),
+    },
+    {
+      id: "aparelhos", titulo: "Aparelhos", icone: Monitor, resumo: outros === 0 ? "Só este" : `Este e mais ${outros}`, descricao: "Onde sua conta está aberta agora.",
+      conteudo: (
+        <>
           {(r?.intent === "sair-aparelho" || r?.intent === "sair-outros") && (r.ok ? <Notice tone="ok">{r.msg}</Notice> : <Notice tone="erro">{r.erro}</Notice>)}
           <ul className="divide-y divide-line rounded-xl border border-line">
             {aparelhos.map((a) => {
@@ -361,9 +455,7 @@ function AbaConta({ p, aparelhos, r }: { p: Perfil; aparelhos: Aparelho[]; r?: R
                     <p className="truncate font-semibold">{a.navegador} no {a.sistema}</p>
                     <p className="text-sm text-ink-soft">{a.atual ? "Este aparelho" : `Último uso ${a.ultimoUso}`}</p>
                   </div>
-                  {a.atual ? (
-                    <Pilula tom="neutro">Este aparelho</Pilula>
-                  ) : (
+                  {!a.atual && (
                     <Form method="post">
                       <input type="hidden" name="intent" value="sair-aparelho" />
                       <input type="hidden" name="chave" value={a.chave} />
@@ -385,27 +477,14 @@ function AbaConta({ p, aparelhos, r }: { p: Perfil; aparelhos: Aparelho[]; r?: R
             )}
             <Form method="post">
               <input type="hidden" name="intent" value="sair-todos" />
-              <button type="submit" className="text-sm font-semibold text-brand underline dark:text-glow">Sair de todos (inclusive deste)</button>
+              <button type="submit" className="min-h-11 text-sm font-semibold text-brand underline dark:text-glow">Sair de todos (inclusive deste)</button>
             </Form>
           </div>
-        </Secao>
-      </div>
-      <div className="space-y-6">
-        <Secao titulo="Resumo da conta" icone={UserRound}>
-          <dl className="space-y-2 text-sm">
-            <div className="flex justify-between gap-3"><dt className="text-ink-soft">Membro desde</dt><dd className="text-right font-semibold">{desde}</dd></div>
-            {p.username && <div className="flex justify-between gap-3"><dt className="text-ink-soft">Usuário</dt><dd className="font-semibold">@{p.username}</dd></div>}
-          </dl>
-        </Secao>
-        <Secao titulo="Formas de entrar" icone={KeyRound}>
-          <ul className="space-y-2 text-sm">
-            <li className="flex justify-between gap-3"><span>E-mail e senha</span><span className={`font-semibold ${p.temSenha ? "text-ok" : "text-ink-soft"}`}>{p.temSenha ? "Definida" : "Sem senha (crie ao lado)"}</span></li>
-            <li className="flex justify-between gap-3"><span>Google</span><span className="font-semibold text-ink-soft">Em breve</span></li>
-          </ul>
-        </Secao>
-      </div>
-    </div>
-  );
+        </>
+      ),
+    },
+  ];
+  return <SecoesConta rotulo="Seções da conta" itens={itens} inicial={p.temSenha ? undefined : "senha"} rodape={<>Conta criada em {desde}</>} />;
 }
 
 const dataBr = (iso: string | null) => (iso ? new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${iso.replace(" ", "T")}Z`)) : null);
@@ -482,7 +561,7 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
   }, [r]);
   if (exclusao) {
     return (
-      <Secao id="excluir-conta" titulo="Exclusão da conta pedida" icone={Trash2} perigo>
+      <>
         {r?.intent === "cancelar-exclusao" && !r.ok && <Notice tone="erro">{r.erro}</Notice>}
         <p className="rounded-xl border border-warn/40 bg-warn-soft p-3 text-sm font-semibold text-warn">Sua conta será excluída em {ate}. Até lá, seu perfil está fora do ar.</p>
         <p className="text-sm text-ink-soft">Se mudou de ideia, cancele agora. Depois dessa data, os dados pessoais são apagados e não dá para voltar atrás.</p>
@@ -490,12 +569,12 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
           <input type="hidden" name="intent" value="cancelar-exclusao" />
           <SubmitButton busy={busy} busyLabel="Cancelando..." className="h-11">Cancelar exclusão</SubmitButton>
         </Form>
-      </Secao>
+      </>
     );
   }
   const pronto = frase.trim() === "EXCLUIR";
   return (
-    <Secao id="excluir-conta" titulo="Excluir minha conta" descricao="Você tem 7 dias para desistir." icone={Trash2} perigo>
+    <>
       <button type="button" onClick={() => dlg.current?.showModal()} className="inline-flex h-11 items-center gap-2 rounded-full border border-brand/50 px-4 font-bold text-brand dark:text-glow">
         <Trash2 className="size-4" aria-hidden /> Excluir conta…
       </button>
@@ -508,7 +587,7 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
               <li key={t} className="flex gap-2"><XCircle className="mt-0.5 size-4 shrink-0 text-brand dark:text-glow" aria-hidden /> {t}</li>
             ))}
           </ul>
-          <p className="text-sm text-ink-soft">Quer guardar uma cópia? Baixe seus dados antes, no cartão “Seus dados”.</p>
+          <p className="text-sm text-ink-soft">Quer guardar uma cópia? Baixe seus dados antes, em “Seus dados”.</p>
           {r?.intent === "excluir-conta" && !r.ok && <Notice tone="erro">{r.erro}</Notice>}
           <div>
             <label htmlFor="frase" className="mb-1.5 block font-semibold">Digite EXCLUIR para confirmar</label>
@@ -521,45 +600,41 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
           </div>
         </Form>
       </dialog>
-    </Secao>
+    </>
   );
 }
 
 function AbaPrivacidade({ p, d, exclusao, social, avisosEmail, r }: { p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; social: { interacao: Privacidade; bloqueados: Bloqueado[] } | null; avisosEmail: boolean | null; r?: Resp }) {
-  return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <div className="space-y-6 lg:col-span-2">
-        <Secao id="cookies" titulo="Cookies neste aparelho" descricao="A escolha vale só para este navegador." icone={Cookie}>
-          <CookiesAparelho />
-        </Secao>
-        {social && (
-          <>
-            <Secao id="interacao" titulo="Quem pode interagir comigo" descricao="Vale para as interações do boneco no Quarto Otaku." icone={Users}>
-              <CartaoInteracao inicial={social.interacao} />
-            </Secao>
-            <Secao id="bloqueados" titulo="Pessoas bloqueadas" icone={Ban}>
-              <ListaBloqueados itens={social.bloqueados} />
-            </Secao>
-          </>
-        )}
-        <Secao id="novidades" titulo="E-mails de novidades" icone={Mail}>
+  const itens: ItemSecao[] = [
+    ...(social ? [
+      { id: "interacao", titulo: "Quem pode interagir", icone: Users, resumo: ROTULO_PRIVACIDADE[social.interacao], descricao: "Vale para as interações do boneco no Quarto Otaku.", conteudo: <CartaoInteracao inicial={social.interacao} /> },
+      { id: "bloqueados", titulo: "Pessoas bloqueadas", icone: Ban, resumo: social.bloqueados.length ? `${social.bloqueados.length} ${social.bloqueados.length === 1 ? "pessoa" : "pessoas"}` : "Ninguém", conteudo: <ListaBloqueados itens={social.bloqueados} /> },
+    ] : []),
+    {
+      id: "emails", titulo: "E-mails", icone: Mail, resumo: [d.marketing && "Novidades", avisosEmail && "Quarto e amigos"].filter(Boolean).join(", ") || "Só os essenciais", descricao: "Os avisos de segurança da conta chegam sempre.",
+      conteudo: (
+        <div className="grid gap-6">
+          {avisosEmail !== null && <CartaoAvisosEmail inicial={avisosEmail} />}
           <CartaoNovidades inicial={d.marketing} />
-        </Secao>
-        {avisosEmail !== null && (
-          <Secao id="avisos-quarto" titulo="E-mails do Quarto e dos amigos" icone={Mail}>
-            <CartaoAvisosEmail inicial={avisosEmail} />
-          </Secao>
-        )}
-        <Secao id="seus-dados" titulo="Seus dados" descricao="Uma cópia do que guardamos da sua conta, em JSON (LGPD)." icone={Download}>
+        </div>
+      ),
+    },
+    { id: "cookies", titulo: "Cookies", icone: Cookie, resumo: "Neste aparelho", descricao: "A escolha vale só para este navegador.", conteudo: <CookiesAparelho /> },
+    {
+      id: "seus-dados", titulo: "Seus dados", icone: Download, resumo: "Baixar uma cópia", descricao: "Uma cópia do que guardamos da sua conta, em JSON (LGPD).",
+      conteudo: (
+        <>
           <p className="text-sm text-ink-soft">Vem dentro: conta e perfil, carteira e extrato, figurinhas, seus posts e comentários, salvos, quem você segue, quem segue você e quem você bloqueou, animes favoritos, check-ins, notificações, aparelhos e consentimentos. Nunca a senha.</p>
           <a href="/configuracoes/dados" className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 font-bold hover:bg-sunken">
             <Download className="size-4" aria-hidden /> Baixar meus dados
           </a>
-        </Secao>
-        <ExcluirConta exclusao={exclusao} r={r} />
-      </div>
-      <div className="space-y-6">
-        <Secao titulo="Documentos" icone={Shield}>
+        </>
+      ),
+    },
+    {
+      id: "documentos", titulo: "Termos e consentimentos", icone: FileText, resumo: d.termos.aceitoEm ? `Aceitos em ${dataBr(d.termos.aceitoEm)}` : "Termos ainda não aceitos",
+      conteudo: (
+        <>
           <ul className="space-y-2">
             <li>
               <Link to="/legal/termos" className="block rounded-xl border border-line p-3 hover:border-brand/40">
@@ -574,9 +649,8 @@ function AbaPrivacidade({ p, d, exclusao, social, avisosEmail, r }: { p: Perfil;
               </Link>
             </li>
           </ul>
-          <Link to="/legal/cookies" className="text-sm font-semibold text-link hover:underline">Política de Cookies</Link>
-        </Secao>
-        <Secao id="consentimentos" titulo="Histórico de consentimentos" icone={History}>
+          <Link to="/legal/cookies" className="inline-block py-1.5 text-sm font-semibold text-link hover:underline">Política de Cookies</Link>
+          <h3 id="consentimentos" className="!mb-0 pt-2 font-display text-lg font-bold">Histórico</h3>
           {d.consentimentos.length === 0 ? (
             <p className="text-sm text-ink-soft">Nenhum registro ainda.</p>
           ) : (
@@ -596,29 +670,25 @@ function AbaPrivacidade({ p, d, exclusao, social, avisosEmail, r }: { p: Perfil;
           {d.totalConsentimentos > d.consentimentos.length && (
             <Link to="/configuracoes?aba=privacidade&mais=1" preventScrollReset className="text-sm font-semibold text-link hover:underline">Ver mais</Link>
           )}
-        </Secao>
-      </div>
-    </div>
-  );
+        </>
+      ),
+    },
+    { id: "excluir-conta", titulo: exclusao ? "Exclusão pedida" : "Excluir conta", icone: Trash2, perigo: true, resumo: exclusao ? `Será excluída em ${dataBr(exclusao.venceEm)}` : "Com 7 dias para desistir", descricao: exclusao ? undefined : "Você tem 7 dias para desistir.", conteudo: <ExcluirConta exclusao={exclusao} r={r} /> },
+  ];
+  return <SecoesConta rotulo="Seções de privacidade" itens={itens} inicial={exclusao ? "excluir-conta" : undefined} />;
 }
 
 export default function Configuracoes({ loaderData, actionData }: Route.ComponentProps) {
-  const { p, aba, aparelhos, privacidade, exclusao, social, avisosEmail } = loaderData;
+  const { p, aba, aparelhos, privacidade, exclusao, social, avisosEmail, palco } = loaderData;
   const [, setSp] = useSearchParams();
   const r = actionData && "intent" in actionData ? actionData : undefined;
   return (
     <>
-      <PageHeader label="Sua conta" title="Editar" destaque="perfil" intro="Como as pessoas veem você e como sua conta funciona.">
-        {p.username && (
-          <Link to={`/u/${p.username}`} className="mt-5 inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[0.9rem] font-bold hover:bg-sunken">
-            <ExternalLink className="size-4" aria-hidden /> Ver meu perfil
-          </Link>
-        )}
-      </PageHeader>
+      <PageHeader label="Sua conta" {...TOPO[aba]} />
       <Pagina semTopo>
-        <AbasPerfil abas={ABAS} ativa={aba} rotulo="Seções da conta" onMudar={(c) => setSp({ aba: c }, { replace: true, preventScrollReset: true })} />
+        <AbasPerfil abas={ABAS} ativa={aba} rotulo="Seções da conta" className="mb-6" onMudar={(c) => setSp({ aba: c }, { replace: true, preventScrollReset: true })} />
         <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={-1}>
-          {aba === "perfil" && <AbaPerfil p={p} r={r} />}
+          {aba === "perfil" && <AbaPerfil p={p} palco={palco} r={r} />}
           {aba === "conta" && <AbaConta p={p} aparelhos={aparelhos} r={r} />}
           {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} exclusao={exclusao} social={social} avisosEmail={avisosEmail} r={r} />}
         </div>

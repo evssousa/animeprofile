@@ -72,8 +72,8 @@ export function EditorMarkdown({ valor, onChange, max, erro }: { valor: string; 
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-3">
-        <span className="font-semibold" id="sobre-rotulo">Sobre mim</span>
-        <div role="group" aria-label="Modo do editor" className="inline-flex rounded-lg border border-line p-0.5">
+        <span className="sr-only" id="sobre-rotulo">Sobre mim</span>
+        <div role="group" aria-label="Modo do editor" className="ml-auto inline-flex rounded-lg border border-line p-0.5">
           {seletor("escrever", PenLine, "Escrever")}
           {seletor("previa", Eye, "Prévia")}
         </div>

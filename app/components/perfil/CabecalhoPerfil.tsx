@@ -15,8 +15,12 @@ const fmt = new Intl.NumberFormat("pt-BR");
 export const ACAO = "inline-flex h-[46px] items-center justify-center gap-2 rounded-full bg-sunken px-5 font-semibold whitespace-nowrap hover:text-link";
 export const ACAO_REDONDA = "grid size-[46px] shrink-0 place-items-center rounded-full bg-sunken hover:text-link";
 
+/** O que o topo usa do perfil (o Editar perfil monta com o que está no formulário). */
+export type DadosTopo = Pick<PerfilPublico, "username" | "nome" | "bio" | "avatar" | "capa" | "nivel" | "premium" | "redes">;
+type Numeros = Pick<PerfilPublico, "seguidores" | "seguindo" | "figurinhas">;
+
 type Props = {
-  p: PerfilPublico; totalPosts: number; visual?: VisualConta | null;
+  p: DadosTopo & Partial<Numeros>; totalPosts: number; visual?: VisualConta | null;
   /** Foto do boneco de corpo inteiro (null: não aparece). */
   boneco: string | null;
   /** Tocar no boneco (abre a aba Quarto). */
@@ -25,21 +29,27 @@ type Props = {
   /** false quando o sistema está fechado (some o número correspondente). */
   figurinhas?: boolean; blog?: boolean;
   aoVerLista?: (aba: "seguidores" | "seguindo") => void; aoVerAlbuns?: () => void;
+  /** Editar perfil: o nome vira texto (a página já tem título) e os números somem. */
+  previa?: boolean;
+  /** Botão preso à foto (trocar foto). */
+  naFoto?: ReactNode;
 };
 
-export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, acoes, sobreCapa, chipRelacao, emComum, figurinhas = true, blog = true, aoVerLista, aoVerAlbuns }: Props) {
-  const numeros: { rotulo: string; valor: number; ir?: () => void; to?: string }[] = [
-    { rotulo: p.seguidores === 1 ? "seguidor" : "seguidores", valor: p.seguidores, ir: aoVerLista && (() => aoVerLista("seguidores")) },
-    { rotulo: "seguindo", valor: p.seguindo, ir: aoVerLista && (() => aoVerLista("seguindo")) },
-    ...(figurinhas ? [{ rotulo: p.figurinhas.total === 1 ? "figurinha" : "figurinhas", valor: p.figurinhas.total, ir: p.figurinhas.total > 0 ? aoVerAlbuns : undefined }] : []),
+export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, acoes, sobreCapa, chipRelacao, emComum, figurinhas = true, blog = true, aoVerLista, aoVerAlbuns, previa = false, naFoto }: Props) {
+  const numeros: { rotulo: string; valor: number; ir?: () => void; to?: string }[] = previa ? [] : [
+    { rotulo: p.seguidores === 1 ? "seguidor" : "seguidores", valor: p.seguidores ?? 0, ir: aoVerLista && (() => aoVerLista("seguidores")) },
+    { rotulo: "seguindo", valor: p.seguindo ?? 0, ir: aoVerLista && (() => aoVerLista("seguindo")) },
+    ...(figurinhas && p.figurinhas ? [{ rotulo: p.figurinhas.total === 1 ? "figurinha" : "figurinhas", valor: p.figurinhas.total, ir: p.figurinhas.total > 0 ? aoVerAlbuns : undefined }] : []),
     ...(blog && totalPosts > 0 ? [{ rotulo: "posts", valor: totalPosts, to: `/blog/u/${p.username}` }] : []),
   ];
   // O selo fica preso à foto (dentro do AvatarMoldura quando há moldura), senão a folga da moldura o empurrava para baixo.
   const selo = <span className="absolute -bottom-[9px] left-1/2 z-20 -translate-x-1/2 rounded-full border-[3px] border-paper bg-ink px-[11px] py-[2px] text-xs font-bold whitespace-nowrap text-paper lg:px-3.5 lg:py-[3px] lg:text-sm">Nível {p.nivel}</span>;
   const imagem = boneco && <img src={boneco} alt="" className="boneco-topo h-full w-auto object-contain" />;
   const ondeBoneco = "absolute right-3.5 -bottom-3 z-[2] block h-[168px] max-[359px]:h-[148px] lg:right-16 lg:-bottom-4 lg:h-64";
+  const Nome = previa ? "p" : "h1";
+  const Caixa = previa ? "div" : "header";
   return (
-    <header>
+    <Caixa>
       <div className="relative -mx-4 h-[196px] sm:-mx-8 lg:mx-0 lg:h-[300px]">
         <div className={`absolute inset-0 overflow-hidden lg:rounded-[30px] ${p.capa ? "bg-sunken" : "cena !rounded-none lg:!rounded-[30px] [--raio-x:76%] [--raio-y:60%]"}`}>
           {p.capa && <img src={p.capa} alt="" className="size-full object-cover" />}
@@ -64,12 +74,13 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
               {selo}
             </div>
           )}
+          {naFoto}
         </div>
         <div className="min-w-0 lg:pt-4.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h1 className="min-w-0 font-display text-[2rem] leading-[1.05] font-bold [overflow-wrap:anywhere] max-[359px]:text-[1.75rem] lg:text-[2.75rem]">
+            <Nome className="min-w-0 font-display text-[2rem] leading-[1.05] font-bold [overflow-wrap:anywhere] max-[359px]:text-[1.75rem] lg:text-[2.75rem]">
               {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={24} /> : p.nome}
-            </h1>
+            </Nome>
             {visual?.titulo && <TituloPerfil {...visual.titulo} />}
             {p.premium && (
               <span className="inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-[0.78rem] font-bold text-warn">
@@ -103,7 +114,7 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
           </div>
           {p.bio && <p className="mt-2.5 max-w-[56ch] text-pretty whitespace-pre-line [overflow-wrap:anywhere] lg:text-[1.06rem]">{p.bio}</p>}
         </div>
-        <dl className="flex flex-wrap gap-x-5.5 gap-y-1.5 max-[359px]:gap-x-3 lg:col-span-2 lg:col-start-2 lg:mt-4 lg:gap-x-7.5">
+        {numeros.length > 0 && <dl className="flex flex-wrap gap-x-5.5 gap-y-1.5 max-[359px]:gap-x-3 lg:col-span-2 lg:col-start-2 lg:mt-4 lg:gap-x-7.5">
           {numeros.map((n) => {
             const c = (
               <>
@@ -113,10 +124,10 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
             );
             return <div key={n.rotulo}>{n.ir ? <button type="button" onClick={n.ir} className="min-h-[30px] hover:underline">{c}</button> : n.to ? <Link to={n.to} className="inline-block min-h-[30px] hover:underline">{c}</Link> : c}</div>;
           })}
-        </dl>
+        </dl>}
         {emComum && <div className="lg:col-span-2 lg:col-start-2 lg:mt-3.5">{emComum}</div>}
         <div className="flex gap-2 lg:col-start-3 lg:row-start-1 lg:pt-6.5">{acoes}</div>
       </div>
-    </header>
+    </Caixa>
   );
 }

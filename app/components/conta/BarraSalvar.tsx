@@ -1,25 +1,20 @@
-// Barra de salvar do formulário do perfil: discreta sem mudança, grudada embaixo com mudança.
+// Barra de salvar do perfil: só aparece com mudança (presa embaixo da tela) ou logo depois de salvar.
 import { Check } from "lucide-react";
 import { BotaoMarca } from "~/components/base";
 
 export function BarraSalvar({ mudou, salvando, salvo, erro, onDescartar }: { mudou: boolean; salvando: boolean; salvo: boolean; erro?: string | null; onDescartar: () => void }) {
+  if (!mudou && !salvo) return null;
   return (
-    <div
-      className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border p-2.5 pl-4 ${mudou ? "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-brand/40 bg-surface/95 shadow-card backdrop-blur lg:bottom-4" : "border-line bg-surface"}`}
-    >
-      <p role="status" className={`min-w-0 flex-1 text-sm ${mudou ? "font-semibold" : "text-ink-soft"}`}>
-        {erro ? <span className="font-semibold text-brand dark:text-glow">{erro}</span> : mudou ? "Alterações não salvas" : salvo ? (
-          <span className="inline-flex items-center gap-1.5 text-ok"><Check className="size-4" aria-hidden /> Salvo. Pode levar até 3 minutos para aparecer para todos.</span>
-        ) : "Tudo salvo."}
+    <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 mt-5 flex items-center gap-2 rounded-full bg-ink py-2 pr-2 pl-5 text-paper shadow-card lg:bottom-5 lg:ml-auto lg:w-fit lg:gap-4">
+      <p role="status" className="min-w-0 flex-1 text-[0.95rem] leading-tight font-semibold">
+        {erro ?? (mudou ? "Falta salvar" : <span className="inline-flex min-h-11 items-center gap-2 pr-3 text-sm"><Check className="size-4 shrink-0" aria-hidden /> Salvo. Todos veem em até 3 minutos.</span>)}
       </p>
       {mudou && (
-        <button type="button" onClick={onDescartar} className="h-11 rounded-full px-3 text-sm font-semibold text-ink-soft hover:text-ink">
-          Descartar
-        </button>
+        <>
+          <button type="button" onClick={onDescartar} className="h-11 rounded-full px-3 text-sm font-semibold hover:underline">Descartar</button>
+          <BotaoMarca type="submit" carregando={salvando}>Salvar</BotaoMarca>
+        </>
       )}
-      <BotaoMarca type="submit" carregando={salvando} disabled={!mudou}>
-        Salvar
-      </BotaoMarca>
     </div>
   );
 }

@@ -186,7 +186,7 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
   avisos parecidos viram um só (episódios do dia, visitas ao quarto do dia, lembretes com o mesmo texto) e a lista é separada por período. Aviso novo no servidor: passar `ator` e `post` a `notificar`, e pôr o prefixo do tipo em `PREFIXOS`.
 - **Salvos** (`/salvos`): fila de leitura. A primeira em capa grande com "Ler agora"; as outras em linha com "Já li" escrito (ícone sozinho não explica). Toda ação tem Desfazer. Busca e ordem só com mais de 8 itens.
 - **Busca** (`/busca`): campo, abas em pílula com a quantidade (aba vazia some) e, em "Tudo", o anime em destaque, mais animes, matérias e, ao lado, álbuns e pessoas. Sem resultado nunca é beco: sugere o nome certo e o que está em alta.
-- **Editar perfil** (`/configuracoes`): formulários em 2/3 e prévia ao vivo em 1/3; a barra de salvar só aparece quando há mudança.
+- **Editar perfil** (`/configuracoes`): o topo do perfil ao vivo, com trocar foto, capa, boneco e moldura ali mesmo (`PalcoEditar`), e abaixo uma seção por vez (`SecoesConta`): menu ao lado no computador, lista que abre no toque no celular. `#hash` abre a seção, e campo recusado abre a dele. As abas Conta e Privacidade usam as mesmas peças. A barra de salvar só aparece quando há mudança.
 - **Telas de conta** (login, cadastro, confirmação, boas-vindas): `AuthMoldura`, sem topo nem rodapé. Convite ao visitante em tela que pede
   conta: `BotoesConta`.
 - **Quarto Otaku:** o palco 3D tem cores próprias e não segue o tema; só a moldura da página segue este guia.
