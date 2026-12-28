@@ -21,9 +21,9 @@ export function textoInicial(nome: string | null, link: string, aPartirDeCentavo
 }
 
 /** Mensagem da situação atual do pedido (painel → "Texto pronto"). */
-export function textoDaSituacao(p: Pedido, link: string, urlMateria?: string | null): string {
+export function textoDaSituacao(p: Pedido, link: string, urlMateria?: string | null, meios = "Pix ou cartão"): string {
   const nota = p.decisionNote ? `${p.decisionNote.trim()} ` : "";
-  const fatura = `A cobrança pode aparecer na fatura como ${MARCA_FATURA} ou ${REDE}.`;
+  const fatura = p.mpPaymentId?.startsWith("pp:") ? "" : `A cobrança pode aparecer na fatura como ${MARCA_FATURA} ou ${REDE}.`;
   switch (p.status) {
     case "aguardando_envio":
       return textoInicial(p.contactName, link);
@@ -32,7 +32,7 @@ export function textoDaSituacao(p: Pedido, link: string, urlMateria?: string | n
     case "ajuste":
       return `${ola(p.contactName)} Revisamos seu texto e precisamos de um ajuste antes de seguir: ${motivos(p.decisionReasons, MOTIVOS_AJUSTE)}. ${nota}É só abrir o mesmo link, corrigir e enviar de novo (vale até ${quandoBR(p.linkExpiresAt)}): ${link}`;
     case "aguardando_pagamento":
-      return `${ola(p.contactName)} Seu texto foi aprovado. O pagamento (${formatarReais(p.priceCents ?? 0)}, Pix ou cartão) está no mesmo link, válido até ${quandoBR(p.mpPrefExpiresAt)}: ${link}. Assim que o pagamento for confirmado, a matéria entra no ar ${p.publishAt ? `em ${quandoBR(p.publishAt)}` : "na hora"}. ${fatura}`;
+      return `${ola(p.contactName)} Seu texto foi aprovado. O pagamento (${formatarReais(p.priceCents ?? 0)}, ${meios}) está no mesmo link, válido até ${quandoBR(p.mpPrefExpiresAt)}: ${link}. Assim que o pagamento for confirmado, a matéria entra no ar ${p.publishAt ? `em ${quandoBR(p.publishAt)}` : "na hora"}. ${fatura}`;
     case "pago":
       return `${ola(p.contactName)} Pagamento confirmado. A matéria será publicada em ${quandoBR(p.publishAt)}. ${fatura}`;
     case "no_ar":

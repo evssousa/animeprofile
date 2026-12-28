@@ -14,6 +14,8 @@ import { absoluteUrl } from "~/lib/site";
 import { clearCache } from "~/server/cache.server";
 import { sanitizePostHtml } from "~/server/content/sanitize.server";
 import { avisarCliente, avisarExtras, avisarProrrogacao, avisarVencimento } from "./avisos.server";
+import { conferirPaypal, paypalEmAnalise } from "./paypal-pedido.server";
+import { paypalConfigurado } from "./paypal.server";
 import { evento, pedidoPorId, sqlData } from "./pedidos.server";
 import type { Pedido } from "./tipos";
 
@@ -50,17 +52,9 @@ async function aplicarOrder(o: Order): Promise<string> {
   await evento(id, "mp_aviso", { orderId: o.id, status: o.status, detalhe: o.status_detail, valor, metodo });
   if (ref.pagamento != null) {
     // Prorrogação ou extras: só o pagamento aprovado importa (estorno fica no histórico para o dono resolver).
-    const tipo = (await tipoDoPagamento(ref.pagamento, id)) ?? "prorrogacao";
-    if (!paga(o)) return `${tipo}: ${o.status}/${o.status_detail ?? ""}`;
+    if (!paga(o)) return `avulso: ${o.status}/${o.status_detail ?? ""}`;
     if (o.currency && o.currency !== "BRL") return erro(id, "moeda diferente de BRL");
-    if (tipo === "extra") {
-      const r = await aplicarExtras(p, ref.pagamento, o.id, valor);
-      if (r === "extras") await avisarExtras(id);
-      return r;
-    }
-    const r = await aplicarProrrogacao(p, ref.pagamento, o.id, valor);
-    if (r === "prorrogado") await avisarProrrogacao(id);
-    return r;
+    return pagamentoAprovado(p, ref.pagamento, { id: o.id, valor, onde: "Mercado Pago", texto: formatarReais(valor) });
   }
   await exec("UPDATE sponsored_orders SET mp_status = ? WHERE id = ?", [`${o.status}/${o.status_detail ?? ""}`.slice(0, 30), id]);
 
@@ -74,22 +68,54 @@ async function aplicarOrder(o: Order): Promise<string> {
   }
   if (paga(o)) {
     if (o.currency && o.currency !== "BRL") return erro(id, "moeda diferente de BRL");
-    if (!p.priceCents || valor < p.priceCents - 1) return erro(id, `valor diferente (pago ${valor}, esperado ${p.priceCents})`);
-    if (["cancelado", "recusado", "encerrado"].includes(p.status) && p.mpPaymentId !== o.id) {
-      // Pagou algo que não vai ao ar: o dono precisa estornar pelo app do Mercado Pago.
-      await erro(id, `pagamento recebido com o pedido ${p.status}: estornar pelo app do Mercado Pago (order ${o.id})`);
-      await sendMail({
-        subject: `[Patrocinado] ESTORNAR: pagamento no pedido #${id} (${p.status})`,
-        text: `Chegou um pagamento de ${formatarReais(valor)} no pedido #${id}, que está ${p.status}. A matéria não será publicada.
-Estorne pelo app do Mercado Pago (order ${o.id}).
-
-${absoluteUrl(`/admin/patrocinado/${id}`)}`,
-      });
-      return "pago em pedido fechado: estornar";
-    }
-    return marcarPago(p, o, valor);
+    return pagamentoAprovado(p, null, { id: o.id, valor, onde: "Mercado Pago", texto: formatarReais(valor) });
   }
   return `registrado (${o.status}/${o.status_detail ?? ""})`;
+}
+
+/** Dinheiro que entrou, de qualquer meio. `id` é o do meio (order do Mercado Pago ou "pp:<ordem do PayPal>") e `valor`, em centavos de real. */
+export interface Recebido {
+  id: string;
+  valor: number;
+  onde: "Mercado Pago" | "PayPal";
+  /** O valor como foi cobrado (pode ser em dólar). */
+  texto: string;
+}
+
+/** Regra única do pagamento aprovado, para os dois meios. `pagamento` = prorrogação ou destaques; null = cobrança da matéria. Idempotente. */
+export async function pagamentoAprovado(p: Pedido, pagamento: number | null, r: Recebido): Promise<string> {
+  if (pagamento != null) {
+    const tipo = (await tipoDoPagamento(pagamento, p.id)) ?? "prorrogacao";
+    const res = tipo === "extra" ? await aplicarExtras(p, pagamento, r.id, r.valor) : await aplicarProrrogacao(p, pagamento, r.id, r.valor);
+    if (res === "extras") await avisarExtras(p.id);
+    if (res === "prorrogado") await avisarProrrogacao(p.id);
+    if (res === "já processado") {
+      const [x] = await query<{ mp_order_id: string | null }>("SELECT mp_order_id FROM sponsored_payments WHERE id = ?", [pagamento]);
+      if (x && x.mp_order_id !== r.id) return pedirEstorno(p.id, r, "essa compra já tinha sido paga");
+    }
+    return res;
+  }
+  if (!p.priceCents || r.valor < p.priceCents - 1) return erro(p.id, `valor diferente (pago ${r.valor}, esperado ${p.priceCents})`);
+  if (["cancelado", "recusado", "encerrado"].includes(p.status) && p.mpPaymentId !== r.id) return pedirEstorno(p.id, r, `o pedido está ${p.status} e a matéria não será publicada`);
+  const res = await marcarPago(p, r, r.valor);
+  if (res === "já processado" && (await pedidoPorId(p.id))?.mpPaymentId !== r.id) return pedirEstorno(p.id, r, "o pedido já estava pago");
+  return res;
+}
+
+/** Entrou dinheiro que não vale nada para o pedido: avisa o dono, uma vez por pagamento, para devolver. */
+async function pedirEstorno(id: number, r: Recebido, motivo: string) {
+  const res = "pago a mais: estornar";
+  const [ja] = await query("SELECT 1 AS n FROM sponsored_events WHERE order_id = ? AND kind = 'estornar' AND CAST(detail AS CHAR) LIKE ? LIMIT 1", [id, `%${r.id}%`]);
+  if (ja) return res;
+  await evento(id, "estornar", { id: r.id, onde: r.onde, valor: r.texto, motivo });
+  await sendMail({
+    subject: `[Patrocinado] ESTORNAR: pagamento no pedido #${id}`,
+    text: `Chegou um pagamento de ${r.texto} no pedido #${id}, mas ${motivo}.
+Estorne pelo ${r.onde} (${r.id.replace(/^pp:/, "")}).
+
+${absoluteUrl(`/admin/patrocinado/${id}`)}`,
+  });
+  return res;
 }
 
 async function erro(id: number, msg: string) {
@@ -98,7 +124,7 @@ async function erro(id: number, msg: string) {
 }
 
 /** Publica a matéria paga. Só age se o pedido estiver esperando pagamento (ou expirou, mas o cliente pagou no limite). */
-export async function marcarPago(p: Pedido, o: Order, valor: number): Promise<string> {
+export async function marcarPago(p: Pedido, o: { id: string }, valor: number): Promise<string> {
   // A API de Orders não traz a tarifa por pagamento: fee_cents fica vazio (a tela Receita da etapa 2 resolve).
   const claim = await exec(
     `UPDATE sponsored_orders SET status = 'pago', mp_payment_id = ?, paid_cents = ?, paid_at = UTC_TIMESTAMP(), closed_at = NULL
@@ -252,6 +278,9 @@ export async function varrer() {
       }
     }
 
+    // 1b. PayPal: volta perdida, pagamento em análise e cobranças que ninguém aprovou.
+    if (paypalConfigurado()) await conferirPaypal();
+
     // 2 e 3. Esperando pagamento: confere na API (aviso perdido) e expira a cobrança vencida.
     const esperando = await query<{ id: number; vencida: number }>(
       `SELECT id, (mp_pref_expires_at < UTC_TIMESTAMP()) AS vencida FROM sponsored_orders
@@ -259,7 +288,7 @@ export async function varrer() {
     );
     for (const o of esperando) {
       const res = await conciliar(o.id).catch((e) => String(e?.message ?? e));
-      if (Number(o.vencida) && !/publicado|agendado|já processado/.test(res)) {
+      if (Number(o.vencida) && !/publicado|agendado|já processado/.test(res) && !(await paypalEmAnalise(o.id))) {
         const r = await exec("UPDATE sponsored_orders SET status = 'expirado', closed_at = UTC_TIMESTAMP() WHERE id = ? AND status = 'aguardando_pagamento'", [o.id]);
         if (r.affected) {
           await evento(o.id, "expirado", { onde: "pagamento" });

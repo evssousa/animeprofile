@@ -6,6 +6,8 @@ import { EXTRAS } from "./config";
 import { exec, iso, json, query } from "./db";
 import { descreverExtras, extrasValidos, horasDaOpcao, ORDEM_EXTRAS, proximaVaga, type Reserva } from "./extras";
 import { cancelarOrder, criarCobrancaExtras } from "./mercadopago.server";
+import type { Moeda } from "./paypal";
+import { abrirCobranca } from "./paypal-pedido.server";
 import { evento, sqlData } from "./pedidos.server";
 import { carregarPrecos } from "./precos.server";
 import { somarExtras, type TabelaPrecos } from "./precos";
@@ -196,7 +198,7 @@ export const aceitaExtras = (p: Pedido) =>
   ["pago", "no_ar"].includes(p.status) && !!p.postId && (!p.liveUntil || Date.parse(p.liveUntil) - Date.now() > 3 * DIA);
 
 /** Cria a cobrança dos extras e devolve o endereço do checkout (ou o erro). */
-export async function iniciarExtras(p: Pedido, itens: ExtraPedido[], tabela: TabelaPrecos): Promise<{ url: string } | { erro: string }> {
+export async function iniciarExtras(p: Pedido, itens: ExtraPedido[], tabela: TabelaPrecos, moeda?: Moeda): Promise<{ url: string } | { erro: string }> {
   if (!aceitaExtras(p)) return { erro: "Esta matéria não aceita extras agora." };
   const ja = (await boostsDoPedido(p.id)).some((b) => b.kind === "botao" && b.status === "agendado");
   const validos = extrasValidos(itens, p.package, tabela).filter((x) => !(x.codigo === "botao" && ja));
@@ -212,13 +214,18 @@ export async function iniciarExtras(p: Pedido, itens: ExtraPedido[], tabela: Tab
     itens: JSON.stringify(json<ExtraPedido[]>(r.itens, [])),
   }));
   const igual = abertas.find((x) => x.itens === chave && x.checkoutUrl && x.expiresAt && Date.parse(x.expiresAt) > Date.now() + 3600_000);
-  if (igual) return { url: igual.checkoutUrl! };
+  if (igual && !moeda) return { url: igual.checkoutUrl! };
   for (const x of abertas) {
     if (x.mpOrderId) await cancelarOrder(x.mpOrderId);
     await exec("UPDATE sponsored_payments SET status = 'cancelado' WHERE id = ? AND status = 'pendente'", [x.id]);
   }
 
   const { insertId } = await exec("INSERT INTO sponsored_payments (order_id, kind, itens, price_cents) VALUES (?, 'extra', ?, ?)", [p.id, chave, total]);
+  if (moeda) {
+    const pp = await abrirCobranca(p, { pagamento: insertId, titulo: `Destaques da matéria patrocinada, pedido ${p.id}`, preco: total, moeda });
+    if ("erro" in pp) await exec("UPDATE sponsored_payments SET status = 'cancelado' WHERE id = ?", [insertId]);
+    return pp;
+  }
   const c = await criarCobrancaExtras(p, insertId, validos, total);
   if ("erro" in c) {
     await exec("UPDATE sponsored_payments SET status = 'cancelado' WHERE id = ?", [insertId]);

@@ -28,7 +28,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última).
 
-1. **PayPal nas publicidades** (pedido do dono em 2026-12-28): segundo meio de pagamento no Anuncie, ao lado do Mercado Pago, para quem só consegue pagar por PayPal. [Plano](plano-paypal-anuncie.md).
+1. **PayPal nas publicidades:** construído em 2026-12-28 e desligado até as chaves entrarem no Coolify. Falta testar no ambiente de testes do PayPal e fazer um pagamento real de valor baixo. [Plano](plano-paypal-anuncie.md).
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.
 
@@ -36,7 +36,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed:** aberto para todos em 2026-12-28. Apagar as publicações de teste da sua conta, se houver.
-- **PayPal:** conta Empresa e as chaves do aplicativo no Coolify (lista em "Depende do dono" no [plano](plano-paypal-anuncie.md)).
+- **PayPal:** conta Empresa, chaves do aplicativo no Coolify e cotação do dólar no painel (lista em "Depende do dono" no [plano](plano-paypal-anuncie.md)).
 - **Preço das molduras da Loja:** vão de 12.000 a 39.000 AP, e um ciclo de 30 dias de check-in rende cerca de 6.000. Sugestão: 3.000 a 12.000. Decidir se baixa.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
 

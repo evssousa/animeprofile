@@ -1,6 +1,20 @@
 # Plano: PayPal no Anuncie
 
-**Status: pedido do dono em 2026-12-28, plano escrito, nada construído.** O Mercado Pago continua como está; o PayPal entra ao lado.
+**Status: construído em 2026-12-28 e desligado até as chaves entrarem no Coolify** (sem elas o botão não aparece). Falta o teste no ambiente
+de testes do PayPal e um pagamento real de valor baixo. O Mercado Pago continua como estava.
+
+**Decisão do dono (2026-12-28):** o preço em dólar soma a tarifa do PayPal. Em real, o preço é o mesmo do Mercado Pago.
+
+## Como ficou
+
+- Tabela `sponsored_paypal` (migration 083): uma linha por cobrança aberta, com moeda, valor, cotação, tarifa e líquido. O id pago entra como
+  `pp:<id>` nas colunas `mp_payment_id` e `mp_order_id`, que são a trava contra pagar duas vezes.
+- Preço em dólar: `emDolar` em `app/patrocinado/paypal.ts`, de 10 em 10 centavos para cima. Cotação, tarifa (6,4% + US$ 0,30) e conversão (4,5%)
+  ficam em `/admin/patrocinado`, cartão PayPal; conferir com a tabela da conta. Sem cotação, só aparece o PayPal em real.
+- O servidor só captura depois de conferir o pedido: cancelado, com outro preço ou já pago não é cobrado.
+- **Diferente do plano:** contestação aberta manda e-mail ao dono e a matéria continua no ar; só sai se o PayPal devolver o dinheiro.
+- A tela Receita não mudou: ela não mostra os pagamentos do Anuncie, que ficam em `/admin/patrocinado`.
+- Testes: `tests/paypal-db.test.ts`, com a API do PayPal simulada.
 
 ## O que muda para o anunciante
 
@@ -33,9 +47,11 @@ aprovação, Termos e Privacidade (hoje citam só o Mercado Pago).
 ## Depende do dono
 
 1. Conta PayPal **Empresa** e um aplicativo em developer.paypal.com: `PAYPAL_CLIENT_ID` e `PAYPAL_CLIENT_SECRET` no Coolify.
-2. Cadastrar o aviso (webhook) `https://animeprofile.com.br/api/patrocinado/paypal` e guardar `PAYPAL_WEBHOOK_ID`.
+2. Cadastrar o aviso (webhook) `https://animeprofile.com.br/api/patrocinado/paypal` e guardar `PAYPAL_WEBHOOK_ID`. Eventos: Checkout order
+   approved; Payment capture completed, pending, declined, denied, refunded e reversed; Customer dispute created.
 3. Na conta, aceitar pagamentos em dólar (senão ficam pendentes até aprovação manual).
-4. Decidir se o preço em dólar cobre a tarifa do PayPal ou se é só a conversão.
+4. Informar a cotação do dólar em `/admin/patrocinado` e atualizar de vez em quando (o painel avisa depois de 30 dias).
+5. Para testar antes: chaves de sandbox e `PAYPAL_AMBIENTE=sandbox`; tirar a variável quando for para valer.
 
 ## Fatias
 

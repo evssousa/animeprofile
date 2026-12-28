@@ -12,6 +12,7 @@ import { boostsDoPedido, type Boost } from "./extras.server";
 import { evento, linkDoPedido, pedidoPorId } from "./pedidos.server";
 import { aPartirDe, diaBR, formatarReais, precoCentavos, quandoBR } from "./precos";
 import { carregarPrecos } from "./precos.server";
+import { paypalConfigurado, PREFIXO_PP, textoDoPago } from "./paypal.server";
 import type { Pedido } from "./tipos";
 
 async function urlDaMateria(p: Pedido) {
@@ -43,7 +44,10 @@ const linhasDeBoosts = (boosts: Boost[]): [string, string][] =>
       b.endsAt ? `${quandoBR(b.startsAt)} → ${quandoBR(b.endsAt)}` : `desde ${quandoBR(b.startsAt)}, enquanto estiver no ar`,
     ]);
 
-const fatura = `No cartão, a cobrança pode aparecer como **${MARCA_FATURA}** ou **${REDE}**. No Pix, o recebedor aparece como o titular da conta do Mercado Pago.`;
+const FATURA_MP = `No cartão, a cobrança pode aparecer como **${MARCA_FATURA}** ou **${REDE}**. No Pix, o recebedor aparece como o titular da conta do Mercado Pago.`;
+/** Como a cobrança aparece para quem pagou; antes de pagar (sem id), vale a do Mercado Pago. */
+const faturaDe = (idPagamento?: string | null) => (idPagamento?.startsWith(PREFIXO_PP) ? "No PayPal, o recebedor aparece com o nome da nossa conta PayPal." : FATURA_MP);
+const meios = () => (paypalConfigurado() ? "Pix, cartão ou PayPal" : "Pix ou cartão");
 
 /** Conteúdo do e-mail para a situação atual (null = situação sem e-mail). */
 export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
@@ -63,7 +67,7 @@ export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
         saudacao,
         paragrafos: [
           `Obrigado pelo interesse em divulgar no ${SITE_NOME}. Separamos um link pessoal para você montar a sua matéria: lá você envia o texto, as imagens e os links, escolhe o pacote, a editoria e o tempo no ar, e vê como ela vai ficar.`,
-          `Depois do envio, nossa redação revisa em até ${RESPOSTA_DIAS_UTEIS} dias úteis. **Você só paga depois da aprovação**, por Pix ou cartão. Se não aprovarmos, nada é cobrado.`,
+          `Depois do envio, nossa redação revisa em até ${RESPOSTA_DIAS_UTEIS} dias úteis. **Você só paga depois da aprovação**, por ${meios()}. Se não aprovarmos, nada é cobrado.`,
           "A matéria é publicada com o selo “Publicidade” e os links marcados como patrocinados, como pedem o CONAR e o Google.",
         ],
         botao: { rotulo: "Montar minha matéria", url: link },
@@ -107,22 +111,22 @@ export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
     case "aguardando_pagamento":
       return {
         assunto: `Sua matéria foi aprovada (pedido #${p.id})`,
-        resumo: "Falta só o pagamento, por Pix ou cartão.",
+        resumo: `Falta só o pagamento, por ${meios()}.`,
         titulo: "Sua matéria foi aprovada",
         saudacao,
         paragrafos: [
-          `Boa notícia: ${titulo} foi aprovada pela nossa redação. Falta só o pagamento, por **Pix ou cartão**, pelo Mercado Pago.`,
+          `Boa notícia: ${titulo} foi aprovada pela nossa redação. Falta só o pagamento, por **${meios()}**.`,
           p.publishAt
             ? `Com o pagamento confirmado, a matéria entra no ar em **${quandoBR(p.publishAt)}**.`
             : "Assim que o pagamento for confirmado, a matéria entra no ar automaticamente.",
         ],
         destaque: formatarReais(p.priceCents ?? 0),
-        botao: { rotulo: "Pagar com Pix ou cartão", url: link },
+        botao: { rotulo: paypalConfigurado() ? "Pagar" : "Pagar com Pix ou cartão", url: link },
         detalhes: detalhesDo(p, [
           ...p.extras.map((x): [string, string] => ["Extra", EXTRAS[x.codigo].nome + (x.codigo === "botao" ? "" : ` ${rotuloOpcao(x.codigo, x.opcao)}`)]),
           ["Pagamento até", quandoBR(p.mpPrefExpiresAt, true)],
         ]),
-        rodape: [fatura],
+        rodape: [FATURA_MP],
       };
     case "pago":
     case "no_ar": {
@@ -142,12 +146,12 @@ export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
           : [`Recebemos o seu pagamento. ${titulo[0].toUpperCase()}${titulo.slice(1)} será publicada em **${quandoBR(p.publishAt)}**, e avisamos quando entrar no ar.`],
         botao: noAr && url ? { rotulo: "Ver a matéria", url } : { rotulo: "Acompanhar o pedido", url: link },
         detalhes: detalhesDo(p, [
-          ["Valor pago", formatarReais(p.paidCents ?? 0)],
+          ["Valor pago", await textoDoPago(p.mpPaymentId, p.paidCents ?? 0)],
           ["Pago em", quandoBR(p.paidAt, true)],
           ...(p.liveUntil ? ([["No ar até", diaBR(p.liveUntil)]] as [string, string][]) : []),
           ...linhasDeBoosts(boosts),
         ]),
-        rodape: ["Este e-mail serve como recibo simples, sem valor fiscal.", fatura],
+        rodape: ["Este e-mail serve como recibo simples, sem valor fiscal.", faturaDe(p.mpPaymentId)],
       };
     }
     case "recusado":
@@ -235,7 +239,7 @@ export async function avisarVencimento(id: number): Promise<void> {
         saudacao: primeiroNome(p) ? `Olá, ${primeiroNome(p)}!` : "Olá!",
         paragrafos: [
           `${p.title ? `“${p.title}”` : "Sua matéria"} fica no ar até **${diaBR(p.liveUntil)}**. Depois disso ela sai do ${SITE_NOME} e do Google.`,
-          "Se quiser mantê-la no ar, é só prorrogar pelo mesmo link, com Pix ou cartão. O endereço da matéria continua o mesmo.",
+          `Se quiser mantê-la no ar, é só prorrogar pelo mesmo link, com ${meios()}. O endereço da matéria continua o mesmo.`,
         ],
         lista: [
           `+6 meses: ${formatarReais(t.prorrogacao["6m"])}`,
@@ -258,8 +262,8 @@ export async function avisarProrrogacao(id: number): Promise<void> {
   try {
     const p = await pedidoPorId(id);
     if (!p) return;
-    const [pg] = await query<{ paid_cents: number; paid_at: string; opcao: string }>(
-      "SELECT paid_cents, paid_at, opcao FROM sponsored_payments WHERE order_id = ? AND kind = 'prorrogacao' AND status = 'pago' ORDER BY paid_at DESC LIMIT 1",
+    const [pg] = await query<{ paid_cents: number; paid_at: string; opcao: string; mp_order_id: string | null }>(
+      "SELECT paid_cents, paid_at, opcao, mp_order_id FROM sponsored_payments WHERE order_id = ? AND kind = 'prorrogacao' AND status = 'pago' ORDER BY paid_at DESC LIMIT 1",
       [id],
     );
     const url = await urlDaMateria(p);
@@ -278,11 +282,11 @@ export async function avisarProrrogacao(id: number): Promise<void> {
           ["Pedido", `#${p.id}`],
           ...(p.title ? ([["Matéria", p.title]] as [string, string][]) : []),
           ["Prorrogação", pg?.opcao === "perm" ? "Tornar permanente" : `+${DURACOES[(pg?.opcao ?? "6m") as "6m"].nome}`],
-          ["Valor pago", formatarReais(Number(pg?.paid_cents ?? 0))],
+          ["Valor pago", await textoDoPago(pg?.mp_order_id, Number(pg?.paid_cents ?? 0))],
           ["Pago em", quandoBR(iso(pg?.paid_at), true)],
           ["No ar até", p.liveUntil ? diaBR(p.liveUntil) : "Permanente"],
         ],
-        rodape: ["Este e-mail serve como recibo simples, sem valor fiscal.", fatura],
+        rodape: ["Este e-mail serve como recibo simples, sem valor fiscal.", faturaDe(pg?.mp_order_id)],
       },
       "prorrogado",
     );
@@ -296,8 +300,8 @@ export async function avisarExtras(id: number): Promise<void> {
   try {
     const p = await pedidoPorId(id);
     if (!p) return;
-    const [pg] = await query<{ id: number; paid_cents: number; paid_at: string }>(
-      "SELECT id, paid_cents, paid_at FROM sponsored_payments WHERE order_id = ? AND kind = 'extra' AND status = 'pago' ORDER BY paid_at DESC, id DESC LIMIT 1",
+    const [pg] = await query<{ id: number; paid_cents: number; paid_at: string; mp_order_id: string | null }>(
+      "SELECT id, paid_cents, paid_at, mp_order_id FROM sponsored_payments WHERE order_id = ? AND kind = 'extra' AND status = 'pago' ORDER BY paid_at DESC, id DESC LIMIT 1",
       [id],
     );
     const boosts = (await boostsDoPedido(id)).filter((b) => b.paymentId === Number(pg?.id));
@@ -316,10 +320,10 @@ export async function avisarExtras(id: number): Promise<void> {
         detalhes: [
           ["Pedido", `#${p.id}`],
           ...linhasDeBoosts(boosts),
-          ["Valor pago", formatarReais(Number(pg?.paid_cents ?? 0))],
+          ["Valor pago", await textoDoPago(pg?.mp_order_id, Number(pg?.paid_cents ?? 0))],
           ["Pago em", quandoBR(iso(pg?.paid_at), true)],
         ],
-        rodape: ["Este e-mail serve como recibo simples, sem valor fiscal.", fatura],
+        rodape: ["Este e-mail serve como recibo simples, sem valor fiscal.", faturaDe(pg?.mp_order_id)],
       },
       "extras",
     );

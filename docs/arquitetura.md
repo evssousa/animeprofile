@@ -221,6 +221,7 @@ Tarefas previstas, vindas do site antigo, sem as dos recursos que saem:
 | `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASSWORD` `MAIL_FROM` | E-mails do site |
 | `TURNSTILE_SITE_KEY` `TURNSTILE_SECRET` | Proteção contra robôs (opcional) |
 | `MERCADO_PAGO_ACCESS_TOKEN` `MERCADO_PAGO_WEBHOOK_SECRET` | Compra de Rubis e Premium |
+| `PAYPAL_CLIENT_ID` `PAYPAL_CLIENT_SECRET` `PAYPAL_WEBHOOK_ID` (`PAYPAL_AMBIENTE=sandbox` para teste) | PayPal no Anuncie |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` + `VITE_FIREBASE_*` | Push |
 | `GEMINI_API_KEY` | Notícias por IA e traduções |
 | `KLIPY_API_KEY` | GIFs |

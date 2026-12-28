@@ -4,6 +4,8 @@
 import { DURACOES } from "./config";
 import { exec, iso, json, query } from "./db";
 import { cancelarOrder, criarCobrancaProrrogacao } from "./mercadopago.server";
+import type { Moeda } from "./paypal";
+import { abrirCobranca } from "./paypal-pedido.server";
 import { evento, sqlData } from "./pedidos.server";
 import type { TabelaPrecos } from "./precos";
 import type { Duracao, ExtraPedido, Pedido } from "./tipos";
@@ -85,19 +87,24 @@ export async function podeProrrogar(p: Pedido): Promise<boolean> {
   return ult?.kind === "vencido";
 }
 
-/** Cria a cobrança de prorrogação e devolve o endereço do checkout (ou erro). */
-export async function iniciarProrrogacao(p: Pedido, opcao: Duracao, tabela: TabelaPrecos): Promise<{ url: string } | { erro: string }> {
+/** Cria a cobrança de prorrogação e devolve o endereço do checkout (ou erro). Com `moeda`, pelo PayPal. */
+export async function iniciarProrrogacao(p: Pedido, opcao: Duracao, tabela: TabelaPrecos, moeda?: Moeda): Promise<{ url: string } | { erro: string }> {
   if (!(await podeProrrogar(p))) return { erro: "Esta matéria não pode ser prorrogada agora." };
   // Cobrança aberta da mesma opção ainda válida: reaproveita.
   const abertas = (await pagamentosDoPedido(p.id)).filter((x) => x.kind === "prorrogacao" && x.status === "pendente");
   const mesma = abertas.find((x) => x.opcao === opcao && x.checkoutUrl && x.expiresAt && Date.parse(x.expiresAt) > Date.now() + 3600_000);
-  if (mesma) return { url: mesma.checkoutUrl! };
+  if (mesma && !moeda) return { url: mesma.checkoutUrl! };
   for (const x of abertas) {
     if (x.mpOrderId) await cancelarOrder(x.mpOrderId);
     await exec("UPDATE sponsored_payments SET status = 'cancelado' WHERE id = ? AND status = 'pendente'", [x.id]);
   }
   const preco = tabela.prorrogacao[opcao];
   const { insertId } = await exec("INSERT INTO sponsored_payments (order_id, kind, opcao, price_cents) VALUES (?, 'prorrogacao', ?, ?)", [p.id, opcao, preco]);
+  if (moeda) {
+    const pp = await abrirCobranca(p, { pagamento: insertId, titulo: `Prorrogação da matéria patrocinada, pedido ${p.id}`, preco, moeda });
+    if ("erro" in pp) await cancelarPendente(insertId);
+    return pp;
+  }
   const c = await criarCobrancaProrrogacao(p, insertId, opcao, preco);
   if ("erro" in c) {
     await exec("UPDATE sponsored_payments SET status = 'cancelado' WHERE id = ?", [insertId]);

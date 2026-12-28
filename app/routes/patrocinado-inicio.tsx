@@ -56,7 +56,7 @@ const PASSOS = [
   "Você recebe o link no e-mail",
   "Monta a matéria: texto, imagens, pacote e data",
   `A redação revisa em até ${RESPOSTA_DIAS_UTEIS} dias úteis`,
-  "Aprovada, você paga por Pix ou cartão e ela entra no ar",
+  "Aprovada, você paga pelo mesmo link e ela entra no ar",
 ];
 
 const link = "font-semibold text-link underline underline-offset-4";
