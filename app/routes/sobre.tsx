@@ -17,18 +17,20 @@ import { seasonAnimes } from "~/server/anime/anime.server";
 import { latestPosts } from "~/server/content/posts.server";
 import { blogMaisLidos } from "~/server/blog/blog.server";
 import { hasDatabase, query } from "~/server/db.server";
+import { perguntaDoDia } from "~/server/feed/pergunta.server";
 import { listQuizzes } from "~/server/quiz/quiz.server";
 import { collectionTeaser } from "~/server/stickers/stickers.server";
 
 const contar = async (sql: string) => (hasDatabase() ? Number((await query<{ n: number }>(sql).catch(() => []))[0]?.n ?? 0) : 0);
 
 export async function loader() {
-  const [temporada, posts, colecao, quizzes, blog, materias, animes] = await Promise.all([
+  const [temporada, posts, colecao, quizzes, blog, pergunta, materias, animes] = await Promise.all([
     seasonAnimes(18),
     latestPosts({}, 8),
     collectionTeaser().catch(() => null),
     listQuizzes({ order: "novos", limit: 24 }).catch(() => []),
     blogMaisLidos(3).catch(() => []),
+    perguntaDoDia().catch(() => null),
     contar("SELECT COUNT(*) AS n FROM posts WHERE status = 'published' AND published_at <= UTC_TIMESTAMP(3)"),
     contar("SELECT COUNT(*) AS n FROM anime_catalog WHERE is_adult = 0"),
   ]);
@@ -37,6 +39,7 @@ export async function loader() {
     noticia: posts.find((p) => p.image)?.image ?? null,
     cartas: (colecao?.vitrine ?? []).map((c) => c.image).slice(-3),
     quiz: quizzes.find((q) => q.kind === "personalidade" && q.arte.rostos.length > 2)?.arte ?? null,
+    pergunta: pergunta?.texto ?? null,
     escritos: blog.map((p) => p.title),
     numeros: { materias, animes, figurinhas: colecao?.stickers ?? 0 },
   };
@@ -82,6 +85,18 @@ const Escritos = ({ posts }: { posts: string[] }) => (
   </div>
 );
 
+/** A pergunta do dia do Feed, com os bonecos do Quarto Otaku embaixo. */
+const Conversa = ({ pergunta }: { pergunta: string }) => (
+  <div aria-hidden className="absolute inset-x-6 inset-y-0 sm:inset-x-8">
+    <p className="relative z-1 mt-2 line-clamp-3 rounded-2xl rounded-bl-md bg-surface px-4 py-3 font-display text-sm font-bold shadow-[0_6px_16px_rgb(0_0_0/.18)]">{pergunta}</p>
+    <div className="absolute inset-x-0 -bottom-10 flex justify-center gap-2">
+      {["duda", "beto", "lia"].map((n) => (
+        <img key={n} src={`/mundo/exemplo/b-${n}.webp`} alt="" loading="lazy" decoding="async" className="h-28 w-auto object-contain" />
+      ))}
+    </div>
+  </div>
+);
+
 const Lugar = ({ to, titulo, texto, cor, children }: { to: string; titulo: string; texto: string; cor: string; children: ReactNode }) => (
   <article className={`relative flex flex-col overflow-clip rounded-3xl ${cor}`}>
     <div className="p-5 pb-4 sm:p-6 sm:pb-4">
@@ -107,12 +122,12 @@ const COMBINADOS: { titulo: string; texto: string }[] = [
 ];
 
 export default function Sobre({ loaderData }: Route.ComponentProps) {
-  const { capas, noticia, cartas, quiz, escritos, numeros: n } = loaderData;
+  const { capas, noticia, cartas, quiz, pergunta, escritos, numeros: n } = loaderData;
   const sis = useSistemas();
   const anuncie = sis("anuncie").visivel;
-  const lugares = 2 + (["blog", "figurinhas", "quiz", "quarto"] as const).filter((x) => sis(x).visivel).length;
-  // 5 cartões: 2 em cima e 3 embaixo; 6: 3 e 3; menos que isso, uma linha só
-  const grade = lugares === 6 ? "xl:grid-cols-3" : lugares === 5 ? "xl:grid-cols-6 xl:*:col-span-2 xl:[&>:nth-child(-n+2)]:col-span-3" : "xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none";
+  const lugares = 2 + (["blog", "feed", "figurinhas", "quiz", "quarto"] as const).filter((x) => sis(x).visivel).length;
+  // 7 cartões: 3 em cima e 4 embaixo; 6: 3 e 3; 5: 2 e 3; menos que isso, uma linha só
+  const grade = lugares === 7 ? "xl:grid-cols-12 xl:*:col-span-3 xl:[&>:nth-child(-n+3)]:col-span-4" : lugares === 6 ? "xl:grid-cols-3" : lugares === 5 ? "xl:grid-cols-6 xl:*:col-span-2 xl:[&>:nth-child(-n+2)]:col-span-3" : "xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none";
   const numeros = [
     { v: n.materias, r: "matérias publicadas" },
     { v: n.animes, r: "animes no catálogo" },
@@ -168,6 +183,11 @@ export default function Sobre({ loaderData }: Route.ComponentProps) {
             {sis("blog").visivel && (
               <Lugar to="/blog" titulo="Blog da comunidade" texto="Opiniões, listas e teorias de quem usa o site. Você também pode publicar." cor="bg-[#dcefe4] dark:bg-[#182a22]">
                 <Escritos posts={escritos} />
+              </Lugar>
+            )}
+            {sis("feed").visivel && (
+              <Lugar to="/feed" titulo="Feed" texto="Uma pergunta por dia e a conversa sobre o que todo mundo está vendo." cor="bg-[#fbe0ea] dark:bg-[#2f1a24]">
+                {pergunta && <Conversa pergunta={pergunta} />}
               </Lugar>
             )}
             {sis("figurinhas").visivel && (

@@ -75,7 +75,9 @@ Visitante lê tudo; publicar, curtir e responder pedem conta. Letra de 11 px ou 
 - O quarto publicado mostra a foto atual; se virar privado, some da publicação.
 - Apagar a publicação ou a conta apaga também as fotos do disco, se nenhuma outra publicação usa a mesma.
 
-## Para abrir
+## Aberto para todos em 2026-12-28
+
+O que foi feito, e que serve de roteiro se precisar fechar e abrir de novo:
 
 1. `/admin/sistemas`: Feed "Para todos". Menu, barra do celular, perfil e avisos seguem o interruptor.
 2. Ligar as 4 missões (`u_feed_1`, `u_feed_10`, `u_pergunta_1`, `u_pergunta_7`) em `/admin/missoes`.

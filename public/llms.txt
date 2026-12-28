@@ -1,6 +1,6 @@
 # Anime Profile
 
-> Comunidade otaku brasileira gamificada: notícias e artigos de anime e mangá, animes, quiz, blog da comunidade, Quarto Otaku e figurinhas colecionáveis.
+> Comunidade otaku brasileira gamificada: notícias e artigos de anime e mangá, animes, quiz, blog da comunidade, feed, Quarto Otaku e figurinhas colecionáveis.
 
 O Anime Profile publica notícias e conteúdo editorial sobre anime, mangá, filmes e games, e oferece uma camada de comunidade com gamificação (XP, missões, conquistas, coleções e ranking). Conteúdo em português do Brasil.
 
@@ -12,6 +12,7 @@ O Anime Profile publica notícias e conteúdo editorial sobre anime, mangá, fil
 - [Animes](/animes): Catálogo de animes, calendário de lançamentos e rankings.
 - [Quiz](/quiz): Testes de personagem e de conhecimento sobre animes, sem precisar de conta.
 - [Blog](/blog): Opiniões, listas, reviews e teorias escritas pelos usuários.
+- [Feed](/feed): Pergunta do dia e conversa curta entre os usuários sobre o que estão assistindo.
 - [Figurinhas](/figurinhas): Álbuns de figurinhas colecionáveis por anime.
 - [Quarto Otaku](/quarto): Quarto em 3D para decorar, com boneco e visitas.
 - [Missões](/missoes): Tarefas diárias e semanais que dão AP Coins e XP.

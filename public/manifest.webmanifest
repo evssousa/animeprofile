@@ -1,7 +1,7 @@
 {
   "name": "Anime Profile",
   "short_name": "AnimeProfile",
-  "description": "Notícias de anime, Otaku TV, quizzes, blog e figurinhas em português.",
+  "description": "Notícias de anime, Otaku TV, quizzes, blog, feed e figurinhas em português.",
   "start_url": "/",
   "scope": "/",
   "id": "/",
