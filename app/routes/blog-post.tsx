@@ -11,7 +11,7 @@ import { Cabecalho } from "~/components/home/Cabecalho";
 import { MobileRow, MobileRowItem } from "~/components/MobileRow";
 import { AcoesMateria, FundoDaCapa, IndiceCelular } from "~/components/news/PartesMateria";
 import { PILULA } from "~/components/news/Pecas";
-import { Comments } from "~/components/post-extras";
+import { Comentarios } from "~/components/comentarios/Comentarios";
 import { Sidebar } from "~/components/sidebar";
 import { textoComAnuncios } from "~/lib/anuncios-no-texto";
 import { blogAuthorUrl, stripMarkdown } from "~/lib/blog";
@@ -21,8 +21,10 @@ import { CONTEINER, PAGINA_SEM_TOPO } from "~/lib/layout";
 import { routePath } from "~/lib/route-path";
 import { seo } from "~/lib/seo";
 import { SITE, absoluteUrl } from "~/lib/site";
-import { blogAuthor, blogComments, getBlogPost, relatedBlogPosts } from "~/server/blog/blog.server";
+import { blogAuthor, getBlogPost, relatedBlogPosts } from "~/server/blog/blog.server";
 import { loadSidebar } from "~/server/sidebar.server";
+import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
+import { recursosAbertos } from "~/server/loja/recursos.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -33,16 +35,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (routePath(request) !== post.url) throw redirect(post.url, 301);
   const now = new Date();
   const [comments, related, side, autor] = await Promise.all([
-    blogComments(post.id),
+    comentariosDaMateria(post.id, await recursosAbertos(request)),
     relatedBlogPosts(post, 4),
     loadSidebar("blog", { now, toc: post.toc, tocTitulo: "Neste post", excludeId: post.id }),
     blogAuthor(post.author.slug),
   ]);
-  const label = <T extends { createdAt: string }>(c: T) => ({ ...c, ago: timeAgo(c.createdAt, now) });
+  const label = <T extends { criadoEm: string }>(c: T) => ({ ...c, ago: timeAgo(c.criadoEm, now) });
   const { contentMd, ...rest } = post;
   return {
     post: { ...rest, html: tirarCapaRepetida(post.html, post.coverUrl).html, description: stripMarkdown(post.excerpt || contentMd || post.html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 158) },
-    comments: comments.map((c) => ({ ...label(c), replies: c.replies.map(label) })),
+    comments: { total: comments.total, raizes: comments.raizes.map((c) => ({ ...label(c), respostas: c.respostas.map(label) })) },
     related,
     side,
     autor: { bio: autor?.bio ?? null, posts: autor?.posts ?? 1 },
@@ -184,7 +186,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
                 Denunciar este post
               </Link>
             </p>
-            <Comments items={comments} />
+            <Comentarios lista={comments} postId={post.id} url={post.url} />
           </div>
           <Sidebar blocks={side} label="Mais do Blog" anuncio />
         </div>

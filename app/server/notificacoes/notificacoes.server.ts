@@ -124,8 +124,9 @@ export async function listarAvisos(userId: string, o: { naoLidas?: boolean; cate
     params.push(o.antesDe.replace("T", " ").replace("Z", ""));
   }
   const rows = await query<Linha>(
-    `SELECT n.id, n.type, n.message, n.link, n.post_id, n.actor_id, n.read_at, n.created_at, p.slug AS post_slug, p.post_type, p.title AS post_title, p.featured_image AS post_image
+    `SELECT n.id, n.type, n.message, n.link, n.post_id, n.actor_id, n.read_at, n.created_at, p.slug AS post_slug, p.post_type, p.title AS post_title, COALESCE(p.featured_image, b.cover_url) AS post_image
        FROM notifications n LEFT JOIN posts p ON p.id = n.post_id AND p.status = 'published'
+       LEFT JOIN blog_posts b ON b.id = n.post_id AND b.status = 'published' AND b.hidden_at IS NULL
       WHERE ${cond.join(" AND ")} ORDER BY n.created_at DESC, n.id DESC LIMIT ?`,
     [...params, limite + 1],
   );

@@ -1,6 +1,7 @@
 // Escrita do blog dos usuários: rascunho, publicar, editar, voltar para rascunho e apagar. Só mexe nos posts do próprio autor: o dono vem
 // do parâmetro `userId` (sessão ou prévia do admin), nunca de um id do formulário. Tudo em transação, com `version` contra duas abas.
 // docs/plano-blog-usuarios.md, passo 12.
+import { apagarComentariosDoPost } from "./comentarios.server";
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { BLOG_SITE_OWNER, CATEGORIAS_BLOG, REGRAS, conferirPost, normalizarTag, qualidade, slugDoTexto, slugDoTitulo, tagsLimpas, textoDoHtml, type Pendencia } from "~/lib/blog-regras";
 import { iso, query, sqlDate, tx, uuidv7 } from "../db.server";
@@ -303,6 +304,7 @@ export async function apagar(userId: string, id: string): Promise<{ ok: boolean 
     if (!atual) return { ok: false };
     for (const t of ["blog_post_categories", "blog_post_tags", "blog_post_comments"]) await conn.query(`DELETE FROM ${t} WHERE blog_post_id = ?`, [id]);
     for (const t of ["blog_post_reactions", "blog_post_bookmarks"]) await conn.query(`DELETE FROM ${t} WHERE post_id = ?`, [id]);
+    await apagarComentariosDoPost(conn, id);
     await conn.query("DELETE FROM blog_posts WHERE id = ?", [id]);
     return { ok: true };
   });

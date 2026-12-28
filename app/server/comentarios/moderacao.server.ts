@@ -1,7 +1,9 @@
-// Moderação dos comentários das matérias (/admin/comentarios). Ocultar é reversível; apagar não. Cada ação grava no admin_log
+// Moderação dos comentários das matérias e do Blog (/admin/comentarios). Ocultar é reversível; apagar não. Cada ação grava no admin_log
 // (sem o texto do comentário) e fecha as denúncias abertas daquele comentário. docs/plano-comentarios-materias.md, fatia 5.
 import { exec, iso, query, sqlDate, tx } from "../db.server";
 import { log } from "../admin/log.server";
+import { blogUrl } from "~/lib/blog";
+import { contarNoBlog } from "../blog/comentarios.server";
 import { postUrl, type PostType } from "../content/posts.server";
 
 export type AbaComentarios = "denunciados" | "ocultos" | "recentes";
@@ -43,7 +45,7 @@ export async function numerosComentarios(agora = new Date()): Promise<NumerosCom
 type Crua = {
   id: string; author_id: string | null; parent_id: string | null; content: string; created_at: string; hidden_at: string | null; deleted_at: string | null;
   hidden_reason: string | null; hidden_by: string | null; likes_count: number; origin: string; username: string | null; display_name: string | null;
-  a_name: string | null; title: string; slug: string; post_type: PostType; sponsor_order_id: number | null;
+  a_name: string | null; title: string; slug: string; post_type: PostType | null; sponsor_order_id: number | null; blog_autor: string | null;
 };
 
 export async function filaComentarios({ aba, busca = "", pagina = 1 }: { aba: AbaComentarios; busca?: string; pagina?: number }): Promise<{ linhas: LinhaModeracao[]; temMais: boolean }> {
@@ -56,12 +58,14 @@ export async function filaComentarios({ aba, busca = "", pagina = 1 }: { aba: Ab
   }
   const rows = await query<Crua>(
     `SELECT c.id, c.author_id, c.parent_id, c.content, c.created_at, c.hidden_at, c.deleted_at, c.hidden_reason, c.hidden_by, c.likes_count, c.origin,
-            pf.username, pf.display_name, a.name AS a_name, p.title, p.slug, p.post_type, p.sponsor_order_id
+            pf.username, pf.display_name, a.name AS a_name, COALESCE(p.title, b.title) AS title, COALESCE(p.slug, b.slug) AS slug, p.post_type, p.sponsor_order_id, ba.slug AS blog_autor
        FROM post_comments c
-       JOIN posts p ON p.id = c.post_id
+       LEFT JOIN posts p ON p.id = c.post_id
+       LEFT JOIN blog_posts b ON b.id = c.post_id
+       LEFT JOIN post_authors ba ON ba.id = b.author_id
        LEFT JOIN profiles pf ON pf.id = c.author_id
        LEFT JOIN post_authors a ON a.id = c.author_id
-      WHERE ${where}
+      WHERE ${where} AND (p.id IS NOT NULL OR b.id IS NOT NULL)
       ORDER BY c.created_at DESC LIMIT ? OFFSET ?`,
     [...params, POR_PAGINA + 1, (Math.max(1, pagina) - 1) * POR_PAGINA],
   );
@@ -86,7 +90,7 @@ export async function filaComentarios({ aba, busca = "", pagina = 1 }: { aba: Ab
       motivoOculto: r.hidden_reason,
       ocultoPor: r.hidden_by,
       autor: { id: r.author_id, nome: r.display_name ?? r.a_name ?? "Conta sem nome", username: r.username },
-      materia: { titulo: r.title, url: `${postUrl(r.post_type, r.slug)}#c-${r.id}`, paga: Boolean(r.sponsor_order_id) },
+      materia: { titulo: r.title, url: `${r.post_type ? postUrl(r.post_type, r.slug) : blogUrl(r.blog_autor ?? "autor", r.slug)}#c-${r.id}`, paga: Boolean(r.sponsor_order_id) },
       denuncias: den.filter((d) => d.target_id === r.id).map((d) => ({ motivo: d.reason, nota: d.note, quando: iso(d.created_at)! })),
     })),
   };
@@ -104,6 +108,7 @@ export async function ocultar(id: string, motivo: string, por: string, agora = n
   if (!m) return { ok: false, erro: "Escreva o motivo." };
   await tx(async (conn) => {
     await exec("UPDATE post_comments SET hidden_at = COALESCE(hidden_at, ?), hidden_reason = ?, hidden_by = ? WHERE id = ?", [sqlDate(agora), m, por.slice(0, 40), id], conn);
+    await contarNoBlog(c.post_id, conn);
     await fechar(id, "resolvida", por, conn);
   });
   await log(c.author_id, "comentario_ocultar", { id, postId: c.post_id }, m);
@@ -114,6 +119,7 @@ export async function reexibir(id: string, por: string): Promise<Resultado> {
   const c = await ler(id);
   if (!c || c.deleted_at) return { ok: false, erro: "Comentário não encontrado." };
   await exec("UPDATE post_comments SET hidden_at = NULL, hidden_reason = NULL, hidden_by = NULL WHERE id = ?", [id]);
+  await contarNoBlog(c.post_id);
   await fechar(id, "descartada", por);
   await log(c.author_id, "comentario_reexibir", { id, postId: c.post_id });
   return { ok: true };
@@ -129,6 +135,7 @@ export async function apagarModeracao(id: string, motivo: string, por: string, a
   await tx(async (conn) => {
     await exec("UPDATE post_comments SET deleted_at = ?, content = '', content_hash = NULL, likes_count = 0, hidden_by = ?, hidden_reason = ? WHERE id = ?", [sqlDate(agora), por.slice(0, 40), m, id], conn);
     await exec("DELETE FROM post_comment_likes WHERE comment_id = ?", [id], conn);
+    await contarNoBlog(c.post_id, conn);
     await fechar(id, "resolvida", por, conn);
   });
   await log(c.author_id, "comentario_apagar", { id, postId: c.post_id }, m);
@@ -142,6 +149,7 @@ export async function descartarDenuncias(id: string, por: string): Promise<Resul
   const r = await fechar(id, "descartada", por);
   if (!r.affected) return { ok: false, erro: "Nenhuma denúncia aberta neste comentário." };
   await exec("UPDATE post_comments SET hidden_at = NULL, hidden_reason = NULL, hidden_by = NULL WHERE id = ? AND hidden_by = 'denuncias'", [id]);
+  await contarNoBlog(c.post_id);
   await log(c.author_id, "comentario_descartar", { id, postId: c.post_id });
   return { ok: true };
 }

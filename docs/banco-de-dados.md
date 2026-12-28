@@ -102,7 +102,7 @@ catálogo (`app/lib/sistemas.ts`; um teste confere que catálogo e migration bat
 
 ## Comentários das matérias (migration 034)
 
-- `post_comments` ganha: `origin` (`old` = veio do site antigo, `site` = escrito aqui; o importador só apaga os `old`), `edited_at`, `deleted_at`
+- `post_comments` ganha: `origin` (`old` = veio do site antigo, `site` = escrito aqui, `blog` = comentário antigo do Blog copiado pela `081`, que também passou a aceitar em `post_id` o id de um `blog_posts`; o importador só apaga os `old`), `edited_at`, `deleted_at`
   (apagado: a linha fica para não quebrar as respostas, o texto vai embora), `hidden_at`/`hidden_reason`/`hidden_by` (ocultado pela equipe ou por
   3 denúncias), `likes_count`, `ip_hash` e `content_hash` (limites e texto repetido; nunca o IP).
 - Denúncias usam `reports` com `target_type = 'post_comment'`; o aviso de resposta usa `notifications` (`comentario_resposta`).

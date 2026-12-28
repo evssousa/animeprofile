@@ -150,7 +150,7 @@ export default function AdminComentarios({ loaderData: d }: Route.ComponentProps
     return `/admin/comentarios?${x.toString()}`;
   };
   const TEXTOS = {
-    ocultar: { titulo: "Ocultar este comentário?", botao: "Ocultar", tom: "primario" as const, texto: "Ele sai da matéria (as respostas ficam). Dá para reexibir depois." },
+    ocultar: { titulo: "Ocultar este comentário?", botao: "Ocultar", tom: "primario" as const, texto: "Ele sai da página (as respostas ficam). Dá para reexibir depois." },
     apagar: { titulo: "Apagar este comentário?", botao: "Apagar comentário", tom: "perigo" as const, texto: "O texto e as curtidas são apagados para sempre. O motivo fica no histórico da equipe." },
   };
   return (

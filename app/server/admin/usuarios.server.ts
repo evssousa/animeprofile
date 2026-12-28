@@ -150,8 +150,8 @@ export async function ficha(id: string): Promise<Ficha | null> {
     [id, id],
   );
   const [a] = await query<Record<keyof Ficha["atividade"], number>>(
-    `SELECT (SELECT COUNT(*) FROM post_comments WHERE author_id = ?) comentarios, (SELECT COUNT(*) FROM blog_posts WHERE author_id = ?) posts_blog,
-            (SELECT COUNT(*) FROM blog_post_comments WHERE author_id = ?) comentarios_blog, (SELECT COUNT(*) FROM post_bookmarks WHERE user_id = ?) salvos,
+    `SELECT (SELECT COUNT(*) FROM post_comments WHERE author_id = ? AND post_id NOT IN (SELECT id FROM blog_posts)) comentarios, (SELECT COUNT(*) FROM blog_posts WHERE author_id = ?) posts_blog,
+            (SELECT COUNT(*) FROM post_comments WHERE author_id = ? AND post_id IN (SELECT id FROM blog_posts)) comentarios_blog, (SELECT COUNT(*) FROM post_bookmarks WHERE user_id = ?) salvos,
             (SELECT COUNT(*) FROM anime_favorites WHERE user_id = ?) animes_favoritos, (SELECT COUNT(*) FROM anime_reviews WHERE user_id = ?) resenhas,
             (SELECT COUNT(*) FROM chat_messages WHERE sender_id = ?) mensagens, (SELECT COUNT(*) FROM chat_participants WHERE user_id = ?) grupos,
             (SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL) notificacoes_nao_lidas`,

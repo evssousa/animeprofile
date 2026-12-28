@@ -1,4 +1,5 @@
 // Privacidade da conta: e-mails de novidades, histórico de consentimentos e documentos aceitos. docs/plano-editar-perfil.md, fatia 6.
+import { apagarComentariosDoPost } from "../blog/comentarios.server";
 import { ehPrivacidade, type Privacidade } from "~/lib/social/relacoes";
 import { SITE } from "~/lib/site";
 import { TERMOS_VERSAO } from "~/lib/legal";
@@ -136,6 +137,7 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
     for (const { id } of posts) {
       for (const t of ["blog_post_categories", "blog_post_tags", "blog_post_comments"]) await conn.query(`DELETE FROM ${t} WHERE blog_post_id = ?`, [id]);
       for (const t of ["blog_post_reactions", "blog_post_bookmarks"]) await conn.query(`DELETE FROM ${t} WHERE post_id = ?`, [id]);
+      await apagarComentariosDoPost(conn, id);
       await conn.query("DELETE FROM blog_posts WHERE id = ?", [id]);
     }
     for (const t of POR_USER_ID) await conn.query(`DELETE FROM ${t} WHERE user_id = ?`, [userId]);

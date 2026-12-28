@@ -1,12 +1,14 @@
 // Blog: Markdown seguro, importação, listas, post promovido, sitemap e RSS (MySQL descartável).
+import { readFileSync } from "node:fs";
 import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { stripMarkdown } from "~/lib/blog";
-import { createPool, query, setPool } from "~/server/db.server";
+import { createPool, exec, query, setPool } from "~/server/db.server";
 import { applySnapshot, type OldSnapshot } from "~/server/content/import-old.server";
 import { markdownToHtml } from "~/server/blog/markdown.server";
-import { blogAuthor, blogAutores, blogCategorias, blogComments, blogMaisLidos, blogTaxonomy, getBlogPost, listBlogPosts, relatedBlogPosts } from "~/server/blog/blog.server";
+import { comentariosDaMateria } from "~/server/comentarios/leitura.server";
+import { blogAuthor, blogAutores, blogCategorias, blogMaisLidos, blogTaxonomy, getBlogPost, listBlogPosts, relatedBlogPosts } from "~/server/blog/blog.server";
 import { blogRss, sitemapBlog } from "~/server/seo/feeds.server";
 import { seedBlog } from "./helpers/blog-seed";
 import { motivoUsernameInvalido } from "~/lib/username";
@@ -84,7 +86,13 @@ describe("importação e leitura", () => {
     const p = await getBlogPost("post-1");
     expect(p).toMatchObject({ url: "/blog/ana/post-1", excerpt: "Um resumo", categories: [{ slug: "opiniao" }], tags: [{ slug: "shonen" }] });
     expect(p!.html).toContain("<h2");
-    expect((await blogComments(p!.id))[0].replies).toHaveLength(1);
+    // A migration 081 leva os comentários antigos para a tabela das matérias; rodar de novo não duplica nem perde a resposta.
+    const sql = readFileSync("db/migrations/081_comentarios_blog.sql", "utf8").replace(/^--.*$/gm, "").split(";").filter((x) => x.trim());
+    for (let i = 0; i < 2; i++) for (const x of sql) await exec(x);
+    const l = await comentariosDaMateria(p!.id);
+    expect(l.total).toBe(2);
+    expect(l.raizes[0].respostas).toHaveLength(1);
+    await exec("UPDATE blog_posts SET comments_count = 5 WHERE slug = 'post-2'"); // a contagem do arquivo, usada na ordem "comentados" abaixo
   });
 
   it("lista com ordem, busca, categoria juntando autores e autor", async () => {

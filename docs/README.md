@@ -28,7 +28,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última). O próximo item sai da lista "Depois da versão 1", quando o dono escolher.
 
-Propostas esperando o sim do dono: prioridade do CSS no carregamento; ligar comentários novos no Blog (hoje só mostra os antigos); marcar como lidos os avisos importados do site antigo.
+Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.
 
 ## Pendências suas
 

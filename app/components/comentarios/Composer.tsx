@@ -10,7 +10,7 @@ export function Composer({
   nome,
   avatar,
   onEnviar,
-  placeholder = "Comente sobre a matéria…",
+  placeholder = "Escreva um comentário…",
   rotuloBotao = "Publicar",
   inicial = "",
   compacto = false,

@@ -280,17 +280,6 @@ export async function getAiAuthor(slug: string) {
   return a ?? null;
 }
 
-// ------------------------------------------------------------------------------------------- comentários
-
-export type CommentItem = {
-  id: string;
-  parentId: string | null;
-  content: string;
-  createdAt: string;
-  author: { name: string; slug: string; avatar: string | null; url: string };
-  post?: { title: string; url: string };
-};
-
 /** Índice da matéria: dá um id a cada subtítulo (h2) do texto e devolve a lista para o "Nesta matéria". */
 export function withToc(html: string) {
   const toc: { id: string; text: string }[] = [];

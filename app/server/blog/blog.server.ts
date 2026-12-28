@@ -4,7 +4,6 @@ import { blogAuthorUrl, blogUrl, type BlogAutorResumo, type BlogCardData } from 
 import { hasDatabase, iso, query } from "../db.server";
 import { readingMinutes } from "../content/sanitize.server";
 import { withToc } from "../content/posts.server";
-import type { CommentItem } from "../content/posts.server";
 
 const VISIBLE_BLOG = "b.status = 'published' AND b.hidden_at IS NULL AND b.published_at IS NOT NULL AND b.published_at <= UTC_TIMESTAMP(3)";
 
@@ -117,26 +116,6 @@ export async function getBlogPost(slug: string): Promise<BlogPostFull | null> {
   ]);
   const { html, toc } = withToc(r.content_html);
   return { ...toCard(r), html, toc, contentMd: r.content_md, updatedAt: iso(r.updated_at) ?? null, categories, tags, promotedArticleSlug: promoted[0]?.slug ?? null };
-}
-
-export type BlogComment = CommentItem & { replies: CommentItem[] };
-
-export async function blogComments(postId: string): Promise<BlogComment[]> {
-  if (!hasDatabase()) return [];
-  const rows = await query<{ id: string; parent_id: string | null; content: string; created_at: string; a_name: string; a_slug: string; a_avatar: string | null }>(
-    `SELECT c.id, c.parent_id, c.content, c.created_at, a.name AS a_name, a.slug AS a_slug, a.avatar_url AS a_avatar
-     FROM blog_post_comments c JOIN post_authors a ON a.id = c.author_id WHERE c.blog_post_id = ? ORDER BY c.created_at`,
-    [postId],
-  );
-  const all: CommentItem[] = rows.map((r) => ({
-    id: r.id,
-    parentId: r.parent_id,
-    content: r.content,
-    createdAt: iso(r.created_at)!,
-    author: { name: r.a_name, slug: r.a_slug, avatar: r.a_avatar, url: blogAuthorUrl(r.a_slug) },
-  }));
-  const roots = all.filter((c) => !c.parentId || !all.some((p) => p.id === c.parentId));
-  return roots.map((r) => ({ ...r, replies: all.filter((c) => c.parentId === r.id) }));
 }
 
 /** Relacionados: tag ou categoria em comum, depois o mesmo autor, depois os recentes. */

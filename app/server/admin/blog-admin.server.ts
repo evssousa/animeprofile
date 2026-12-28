@@ -1,5 +1,6 @@
 // Moderação do blog dos usuários (/admin/blog): lista com abas, números e as ações da equipe (esconder, reexibir, voltar para rascunho,
 // apagar, destacar, tornar artigo). Toda ação grava em blog_moderation_log. docs/plano-blog-usuarios.md, passo 21.
+import { apagarComentariosDoPost } from "../blog/comentarios.server";
 import type { RowDataPacket } from "mysql2/promise";
 import { iso, query, sqlDate, tx, uuidv7 } from "../db.server";
 import { slugDoTexto } from "~/lib/blog-regras";
@@ -124,6 +125,7 @@ export async function apagarComoEquipe(id: string, motivo: string, feitoPor: str
   return comPost(id, async (conn, p) => {
     for (const t of ["blog_post_categories", "blog_post_tags", "blog_post_comments"]) await conn.query(`DELETE FROM ${t} WHERE blog_post_id = ?`, [id]);
     for (const t of ["blog_post_reactions", "blog_post_bookmarks"]) await conn.query(`DELETE FROM ${t} WHERE post_id = ?`, [id]);
+    await apagarComentariosDoPost(conn, id);
     await conn.query("DELETE FROM blog_posts WHERE id = ?", [id]);
     await registrar(conn, id, p.title, "apagar", m, feitoPor);
     return { ok: true as const };

@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-28: **Comentários no Blog** (aprovado pelo dono, migration 081): os posts usam o mesmo sistema das matérias (`post_comments`, com o id do post do Blog em `post_id`): responder, curtir, denunciar, limites e `/admin/comentarios`. Quem escreveu o post recebe aviso no sino (`blog_comment`). Os comentários antigos foram copiados; `blog_post_comments` ficou só como arquivo.
 - 2026-12-28: **Blog refeito e aberto para todos, com escrita** (aprovado pelo dono): lista, post, autor e categoria novos; qualquer conta escreve em `/blog/editor`. Dois defeitos impediam publicar e foram corrigidos: as ações respondiam a tela em vez do JSON (agora `/blog/acao`) e publicar sem ter salvo antes não fazia nada.
   Caminho completo testado no celular e no computador. Conteúdo: post "Pokémon GBA PT-BR" escondido, trecho de download tirado do post do FireRed e imagens dos posts copiadas para `/media/blog/`. O Blog voltou ao Sobre, mídia kit, manifesto e llms.txt.
 - 2026-12-28: **Quizzes de personagem equilibrados** (aprovado pelo dono), só no banco: 6 dos 7 mudaram a ordem das perguntas (a 1ª ficou) e 4 deles também o personagem de algumas respostas. Respondendo ao acaso, cada resultado sai entre 8% e 21% (antes, de 2% a 34%). Ao criar quiz de personagem: repartir as respostas por igual e lembrar que o empate vai para a resposta mais recente.
