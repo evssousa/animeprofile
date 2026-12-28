@@ -146,7 +146,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
       author: p.patrocinio
         ? { "@type": "Organization", name: p.patrocinio.nome }
         : p.author
-        ? { "@type": "Person", name: p.author.name, url: absoluteUrl(p.author.url), ...(p.isAi ? { disambiguatingDescription: "Autor de IA, com revisão da redação" } : {}) }
+        ? { "@type": "Person", name: p.author.name, url: absoluteUrl(p.author.url), ...(p.isAi ? { disambiguatingDescription: "Autor de IA" } : {}) }
         : { "@type": "Organization", name: SITE.name },
       publisher: { "@type": "Organization", name: SITE.name, logo: { "@type": "ImageObject", url: absoluteUrl("/logo-192.png") } },
       keywords: p.tags.map((t) => t.name).join(", ") || undefined,

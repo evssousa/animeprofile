@@ -2,7 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
-- 2026-12-28: **Padrões editoriais, uso de IA:** a frase que prometia revisão humana antes de publicar virou "passa por checagens automáticas antes de ser publicado e pode ser revisado e corrigido pela equipe depois" (aprovado pelo dono). A apresentação padrão dos autores do robô (`routes/taxonomia.tsx`) seguiu o mesmo ajuste.
+- 2026-12-28: **Padrões editoriais, uso de IA:** a frase que prometia revisão humana antes de publicar virou "passa por checagens automáticas antes de ser publicado e pode ser revisado e corrigido pela equipe depois" (aprovado pelo dono). A apresentação padrão dos autores do robô (`routes/taxonomia.tsx`) seguiu o mesmo ajuste, e o schema.org das matérias (`routes/post.tsx`) diz só "Autor de IA".
 - 2026-12-28: **Páginas institucionais refeitas** (aprovadas pelo dono): Sobre e Como instalar viraram rotas próprias (`routes/sobre.tsx`, `routes/como-instalar.tsx`, sem o `.md`), Contato e Anuncie refeitos, e as seis políticas com menu entre elas e o quadro "Em poucas palavras" (`lib/politicas.ts`). Texto legal sem mudança. Peças em `components/institucional/Pecas.tsx`.
 - 2026-12-28: **Cutucar com animação nova** no Quarto Otaku (pedido do dono): um chega de fininho e cutuca duas vezes, o outro pula de susto e reclama, e quem cutucou ri. Ciclo de 2,8 s, os dois no mesmo relógio
   (`TOQUES_CUTUCAR` em `lib/mundo/animacoes.ts`).
