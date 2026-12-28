@@ -6,7 +6,7 @@ import { isImageBytes, MediaError, saveOwnMedia } from "./media-import.server";
 
 export type ResultadoImagem = { ok: true; url: string; width: number; height: number } | { ok: false; erro: string; status: number };
 
-export async function processarImagem(arquivo: FormDataEntryValue | null, pasta: "painel" | "blog", maxBytes: number): Promise<ResultadoImagem> {
+export async function processarImagem(arquivo: FormDataEntryValue | null, pasta: "painel" | "blog" | "feed", maxBytes: number): Promise<ResultadoImagem> {
   const erro = (e: string, status = 400): ResultadoImagem => ({ ok: false, erro: e, status });
   if (!(arquivo instanceof File)) return erro("Escolha uma imagem.");
   if (arquivo.size > maxBytes) return erro(`Imagem muito grande: até ${Math.round(maxBytes / 1024 / 1024)} MB.`, 413);

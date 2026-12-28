@@ -1,9 +1,10 @@
-// Escrever nos comentários das matérias e dos posts do Blog: comentar, editar, apagar e curtir (e reportar). O usuário vem SEMPRE da sessão,
+// Escrever nos comentários das matérias e dos posts do Blog e das publicações do Feed: comentar, editar, apagar e curtir (e reportar). O usuário vem SEMPRE da sessão,
 // nunca do formulário. Texto simples; limites por conta e por IP (hash16, nunca o IP). docs/plano-comentarios-materias.md.
 import { createHash } from "node:crypto";
 import { exec, query, sqlDate, tx, uuidv7, iso } from "../db.server";
 import { VISIBLE, postUrl, type PostType } from "../content/posts.server";
-import { alvoDoBlog, contarNoBlog } from "../blog/comentarios.server";
+import { alvoDoBlog } from "../blog/comentarios.server";
+import { alvoDoFeed, contarComentarios } from "../feed/alvo.server";
 import { notificar } from "../notificacoes/notificacoes.server";
 import { comentarioPorId, type ComentarioItem } from "./leitura.server";
 import { chaveTexto, conferirTexto, MOTIVOS_COMENTARIO, podeEditar, REGRAS_COMENTARIO } from "~/lib/comentarios-regras";
@@ -63,8 +64,9 @@ export async function comentar(
     [postId],
   );
   const blog = materia ? null : await alvoDoBlog(postId);
-  if (!materia && !blog) return { ok: false, erro: "Matéria não encontrada.", codigo: 404 };
-  const alvo = blog ?? { titulo: materia!.title, url: postUrl(materia!.post_type, materia!.slug), autorId: null };
+  const feed = materia || blog ? null : await alvoDoFeed(postId, userId);
+  if (!materia && !blog && !feed) return { ok: false, erro: "Matéria não encontrada.", codigo: 404 };
+  const alvo = blog ?? feed ?? { titulo: materia!.title, url: postUrl(materia!.post_type, materia!.slug), autorId: null };
 
   // Resposta: o pai tem de ser da mesma matéria e estar visível; resposta a uma resposta fica sob a raiz.
   let raizId: string | null = null;
@@ -104,7 +106,7 @@ export async function comentar(
       [id, postId, userId, raizId, t.texto, sqlDate(agora), ipHash, hash],
       conn,
     );
-    if (blog) await contarNoBlog(postId, conn);
+    if (blog || feed) await contarComentarios(postId, conn);
     // Aviso no sino (não para si mesmo, nem para conta excluída ou suspensa). Sem enxurrada: se já há aviso não lido com o mesmo link, não cria outro.
     const avisar = async (para: string, type: string, ancora: string, frase: string) => {
       const [dest] = await query<{ status: string; deletion_requested_at: string | null }>("SELECT status, deletion_requested_at FROM users WHERE id = ?", [para], conn);
@@ -120,6 +122,7 @@ export async function comentar(
     if (raizId && autorDoPai && autorDoPai !== userId) await avisar(autorDoPai, "comentario_resposta", `c-${raizId}`, "respondeu ao seu comentário em");
     // Quem escreveu o post do Blog fica sabendo do comentário (se já recebeu o aviso de resposta, não recebe os dois).
     if (blog && blog.autorId !== userId && blog.autorId !== autorDoPai) await avisar(blog.autorId, "blog_comment", "comentarios", "comentou no seu post");
+    if (feed && feed.autorId !== userId && feed.autorId !== autorDoPai) await avisar(feed.autorId, "feed_comentario", "comentarios", "respondeu à sua publicação");
   });
   const item = await comentarioPorId(id, abertos);
   // Comentário em matéria paga não conta para missões.
@@ -154,7 +157,7 @@ export async function apagar(userId: string, id: string, agora = new Date()): Pr
   await tx(async (conn) => {
     await exec("UPDATE post_comments SET deleted_at = ?, content = '', content_hash = NULL, likes_count = 0 WHERE id = ?", [sqlDate(agora), id], conn);
     await exec("DELETE FROM post_comment_likes WHERE comment_id = ?", [id], conn);
-    await contarNoBlog(c.post_id, conn);
+    await contarComentarios(c.post_id, conn);
   });
   return { ok: true };
 }
@@ -208,7 +211,7 @@ export async function reportar(userId: string, id: string, motivo: string, nota?
       [sqlDate(agora), id],
       conn,
     );
-    if (r.affected) await contarNoBlog(c.post_id, conn);
+    if (r.affected) await contarComentarios(c.post_id, conn);
     return r.affected > 0;
   });
   if (ocultado) await log(c.author_id, "comentario_ocultar_auto", { id, postId: c.post_id }, "Ocultado por denúncias");

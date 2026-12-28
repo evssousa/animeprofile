@@ -277,9 +277,9 @@ export const sairDeTodos = (userId: string) => encerrarTodas(userId);
 export async function exportarDados(userId: string) {
   const um = async <T,>(sql: string) => (await query<T>(sql, [userId]))[0] ?? null;
   const lista = (sql: string) => query<Record<string, unknown>>(sql, [userId]).catch(() => []);
-  const [conta, perfil, carteira, figurinhas, cosmeticos, posts, consentimentos, sessoes, animes, salvosNoticias, salvosBlog, seguindo, seguidores, comentarios, comentariosBlog, checkins, extrato, notificacoes, avatar, bloqueados] = await Promise.all([
+  const [conta, perfil, carteira, figurinhas, cosmeticos, posts, consentimentos, sessoes, animes, salvosNoticias, salvosBlog, seguindo, seguidores, comentarios, comentariosBlog, checkins, extrato, notificacoes, avatar, bloqueados, feed, feedCurtidas] = await Promise.all([
     um("SELECT id, email, email_confirmed_at, status, created_at, last_login_at, terms_version, terms_accepted_at FROM users WHERE id = ?"),
-    um("SELECT username, display_name, bio, personal_bio, avatar_url, cover_url, gender, location, birthdate, show_birthday, links, marketing_opt_in, social_email_opt_in, interact_privacy, created_at FROM profiles WHERE id = ?"),
+    um("SELECT username, display_name, bio, personal_bio, avatar_url, cover_url, gender, location, birthdate, show_birthday, links, marketing_opt_in, social_email_opt_in, interact_privacy, show_moments, created_at FROM profiles WHERE id = ?"),
     um("SELECT ap_coins, rubis, xp, level, streak_days, max_streak_days, premium_until FROM wallets WHERE user_id = ?"),
     lista("SELECT sticker_id, count, stars, favorite, first_obtained_at FROM user_stickers WHERE user_id = ?"),
     lista("SELECT * FROM user_equipped WHERE user_id = ?"),
@@ -291,16 +291,19 @@ export async function exportarDados(userId: string) {
     lista("SELECT post_id, created_at FROM blog_post_bookmarks WHERE user_id = ? ORDER BY created_at DESC"),
     lista("SELECT p.username, f.created_at FROM user_follows f JOIN profiles p ON p.id = f.following_id WHERE f.follower_id = ? ORDER BY f.created_at DESC"),
     lista("SELECT p.username, f.created_at FROM user_follows f JOIN profiles p ON p.id = f.follower_id WHERE f.following_id = ? ORDER BY f.created_at DESC"),
-    lista("SELECT post_id, content, created_at FROM post_comments WHERE author_id = ? AND post_id NOT IN (SELECT id FROM blog_posts) ORDER BY created_at DESC LIMIT 5000"),
+    lista("SELECT post_id, content, created_at FROM post_comments WHERE author_id = ? AND post_id NOT IN (SELECT id FROM blog_posts) AND post_id NOT IN (SELECT id FROM feed_posts) ORDER BY created_at DESC LIMIT 5000"),
     lista("SELECT post_id AS blog_post_id, content, created_at FROM post_comments WHERE author_id = ? AND post_id IN (SELECT id FROM blog_posts) ORDER BY created_at DESC LIMIT 5000"),
     lista("SELECT streak_day, created_at FROM check_ins WHERE user_id = ? ORDER BY created_at DESC LIMIT 2000"),
     lista("SELECT * FROM wallet_ledger WHERE user_id = ? ORDER BY created_at DESC LIMIT 5000"),
     lista("SELECT type, read_at, created_at FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 2000"),
     lista("SELECT created_at FROM avatars WHERE user_id = ?"),
     lista("SELECT p.username, b.created_at FROM user_blocks b JOIN profiles p ON p.id = b.blocked_id WHERE b.blocker_id = ? ORDER BY b.created_at DESC"),
+    lista("SELECT f.id, f.content, f.spoiler, f.anime_id, f.attach_type, f.prompt_day, f.created_at, (SELECT GROUP_CONCAT(i.url) FROM feed_post_images i WHERE i.post_id = f.id) AS fotos FROM feed_posts f WHERE f.author_id = ? AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 5000"),
+    lista("SELECT post_id, created_at FROM feed_likes WHERE user_id = ? ORDER BY created_at DESC LIMIT 5000"),
   ]);
+  const respostasNoFeed = await lista("SELECT c.post_id, c.content, c.created_at FROM post_comments c JOIN feed_posts f ON f.id = c.post_id WHERE c.author_id = ? ORDER BY c.created_at DESC LIMIT 5000");
   return {
-    leia_me: "Cópia dos dados da sua conta no Anime Profile (LGPD). Datas em UTC. Não incluímos senha, tokens nem identificadores técnicos de segurança. Seções: conta, perfil (inclui as redes em `links`), carteira e extrato, figurinhas e itens equipados, blog (seus posts), comentários, salvos, seguidores, seguindo e bloqueados (só @), animes favoritos, check-ins, notificações, avatar, aparelhos (sessões) e consentimentos.",
+    leia_me: "Cópia dos dados da sua conta no Anime Profile (LGPD). Datas em UTC. Não incluímos senha, tokens nem identificadores técnicos de segurança. Seções: conta, perfil (inclui as redes em `links`), carteira e extrato, figurinhas e itens equipados, blog (seus posts), feed (publicações e curtidas), comentários, salvos, seguidores, seguindo e bloqueados (só @), animes favoritos, check-ins, notificações, avatar, aparelhos (sessões) e consentimentos.",
     gerado_em: new Date().toISOString(),
     conta,
     perfil,
@@ -309,7 +312,8 @@ export async function exportarDados(userId: string) {
     figurinhas,
     equipado: cosmeticos,
     blog: posts,
-    comentarios: { noticias: comentarios, blog: comentariosBlog },
+    feed: { publicacoes: feed, curtidas: feedCurtidas },
+    comentarios: { noticias: comentarios, blog: comentariosBlog, feed: respostasNoFeed },
     salvos: { noticias: salvosNoticias, blog: salvosBlog },
     seguindo,
     seguidores,

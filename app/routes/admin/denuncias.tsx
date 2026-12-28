@@ -14,12 +14,13 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 const dh = (s: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
-const TIPO: Record<string, string> = { blog_post: "Post do blog", quarto: "Quarto", post_comment: "Comentário" };
+const TIPO: Record<string, string> = { blog_post: "Post do blog", quarto: "Quarto", post_comment: "Comentário", feed_post: "Publicação do Feed" };
+const ONDE: Record<string, string> = { blog_post: "/admin/blog?aba=denunciados", post_comment: "/admin/comentarios?aba=denunciados", feed_post: "/admin/feed?aba=denunciadas" };
 
 export default function Denuncias({ loaderData: d }: Route.ComponentProps) {
   return (
     <div className="space-y-5">
-      <Cabecalho titulo="Denúncias" desc="Fila aberta. Posts do blog se resolvem em Blog dos usuários e comentários em Comentários, aba Denunciados." />
+      <Cabecalho titulo="Denúncias" desc="Fila aberta. Posts do blog se resolvem em Blog dos usuários comentários em Comentários e publicações em Feed, na aba de denunciados." />
       <div className="grid grid-cols-2 gap-3">
         <Numero rotulo="Abertas" valor={d.linhas.length} />
         <Numero rotulo="Já tratadas" valor={d.resolvidas} />
@@ -28,8 +29,8 @@ export default function Denuncias({ loaderData: d }: Route.ComponentProps) {
         <Tabela
           colunas={[{ rotulo: "Tipo" }, { rotulo: "Motivo" }, { rotulo: "Nota" }, { rotulo: "Quando" }]}
           linhas={d.linhas.map((l) => [
-            l.target_type === "blog_post" || l.target_type === "post_comment" ? (
-              <Link key={l.id} to={l.target_type === "blog_post" ? "/admin/blog?aba=denunciados" : "/admin/comentarios?aba=denunciados"} className="font-semibold underline">
+            ONDE[l.target_type] ? (
+              <Link key={l.id} to={ONDE[l.target_type]} className="font-semibold underline">
                 {TIPO[l.target_type]}
               </Link>
             ) : (

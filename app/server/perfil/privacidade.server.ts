@@ -1,8 +1,10 @@
 // Privacidade da conta: e-mails de novidades, histórico de consentimentos e documentos aceitos. docs/plano-editar-perfil.md, fatia 6.
+import { apagarFotos, esvaziar } from "../feed/escrita.server";
 import { apagarComentariosDoPost } from "../blog/comentarios.server";
 import { ehPrivacidade, type Privacidade } from "~/lib/social/relacoes";
 import { SITE } from "~/lib/site";
 import { TERMOS_VERSAO } from "~/lib/legal";
+import { invalidar } from "../cache.server";
 import { exec, query, tx, uuidv7 } from "../db.server";
 import { registrarEmail } from "../auth/emails.server";
 import { conferirSenha } from "../auth/senha.server";
@@ -35,6 +37,16 @@ export async function lerPrivacidade(userId: string, limite = 6): Promise<DadosP
 export async function lerPrivacidadeInteracao(userId: string): Promise<Privacidade> {
   const [p] = await query<{ interact_privacy: Privacidade }>("SELECT interact_privacy FROM profiles WHERE id = ?", [userId]);
   return ehPrivacidade(p?.interact_privacy) ? p.interact_privacy : "todos";
+}
+
+/** Minhas conquistas aparecem em "Para comemorar hoje", no Feed? */
+export async function lerMostrarMomentos(userId: string): Promise<boolean> {
+  const [p] = await query<{ v: number }>("SELECT show_moments AS v FROM profiles WHERE id = ?", [userId]);
+  return Boolean(Number(p?.v ?? 1));
+}
+export async function definirMostrarMomentos(userId: string, mostrar: boolean): Promise<void> {
+  await exec("UPDATE profiles SET show_moments = ? WHERE id = ?", [mostrar ? 1 : 0, userId]);
+  invalidar("feed:momentos");
 }
 
 /** Quem pode interagir comigo pelo boneco. */
@@ -117,7 +129,7 @@ const POR_USER_ID = [
   "user_taste_prefs", "avatars", "user_stickers", "user_equipped", "user_album_completions", "wishlist", "user_profile_frames", "user_name_colors",
   "user_nick_emblems", "user_cosmetics", "user_slots", "user_custom_emblems", "user_achievements", "user_quest_slots", "quest_progress", "anime_follows", "anime_votes", "anime_reviews",
   "anime_user_status", "tag_follows", "blog_post_reactions", "world_inventory", "places", "place_likes", "chat_participants", "referral_codes",
-  "user_welcome_chests", "email_tokens", "user_lucky_spins", "comeback_state", "user_streaks", "sticker_pulls", "post_comment_likes", "login_attempts",
+  "user_welcome_chests", "email_tokens", "user_lucky_spins", "comeback_state", "user_streaks", "sticker_pulls", "post_comment_likes", "feed_likes", "feed_cheers", "login_attempts",
 ] as const;
 
 /**
@@ -126,7 +138,8 @@ const POR_USER_ID = [
  * Só roda para conta com pedido vencido (ou com `forcar`, usado por testes). Nunca em conta da equipe.
  */
 export async function anonimizarConta(userId: string, { forcar = false } = {}): Promise<boolean> {
-  return tx(async (conn) => {
+  const fotos: string[] = [];
+  const feito = await tx(async (conn) => {
     const [u] = await query<{ status: string; due: number | null }>("SELECT status, (deletion_due_at <= UTC_TIMESTAMP(3)) AS due FROM users WHERE id = ? FOR UPDATE", [userId], conn);
     if (!u || u.status === "excluido") return false;
     if (!forcar && !Number(u.due)) return false;
@@ -140,6 +153,9 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
       await apagarComentariosDoPost(conn, id);
       await conn.query("DELETE FROM blog_posts WHERE id = ?", [id]);
     }
+    for (const { id } of await query<{ id: string }>("SELECT id FROM feed_posts WHERE author_id = ?", [userId], conn)) fotos.push(...(await esvaziar(conn, id, new Date())));
+    await conn.query("DELETE FROM feed_posts WHERE author_id = ?", [userId]);
+    await conn.query("UPDATE feed_posts f JOIN feed_likes l ON l.post_id = f.id AND l.user_id = ? SET f.likes_count = GREATEST(f.likes_count, 1) - 1", [userId]);
     for (const t of POR_USER_ID) await conn.query(`DELETE FROM ${t} WHERE user_id = ?`, [userId]);
     await conn.query("DELETE FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?", [userId, userId]);
     await conn.query("DELETE FROM user_follows WHERE follower_id = ? OR following_id = ?", [userId, userId]);
@@ -161,6 +177,8 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
     await conn.query("INSERT INTO admin_log (admin_id, target_user_id, action, detail) VALUES (NULL, ?, 'exclusao', 'Conta anonimizada após o prazo de 7 dias')", [userId]);
     return true;
   });
+  if (feito) await apagarFotos(fotos);
+  return feito;
 }
 
 /** Tarefa agendada: anonimiza (até 20 por vez) as contas com o prazo vencido. */

@@ -38,7 +38,7 @@ function Faixa({ icone, titulo, texto, acao }: { icone: React.ReactNode; titulo:
   );
 }
 
-export function Comentarios({ lista, postId, url, pago = false }: { lista: ListaComAgo; postId: string; url: string; pago?: boolean }) {
+export function Comentarios({ lista, postId, url, pago = false, nome = ["comentário", "comentários"] }: { lista: ListaComAgo; postId: string; url: string; pago?: boolean; /** Como se chama aqui: um e vários (no Feed são respostas). */ nome?: [string, string] }) {
   const sistema = useSistemas()("comentarios");
   const { logado } = useMarcador();
   const v = useViewer();
@@ -142,7 +142,7 @@ export function Comentarios({ lista, postId, url, pago = false }: { lista: Lista
     <section id="comentarios" aria-labelledby="comentarios-titulo" className="mt-14 scroll-mt-24">
       <h2 id="comentarios-titulo" className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold">
         <MessageCircle className="size-6 text-brand dark:text-glow" aria-hidden />
-        {c.total === 0 ? "Comentários" : c.total === 1 ? "1 comentário" : `${c.total} comentários`}
+        {c.total === 0 ? nome[1][0].toUpperCase() + nome[1].slice(1) : `${c.total} ${nome[c.total === 1 ? 0 : 1]}`}
         {sistema.previa && (
           <span title="Só você vê (Sistemas)" className="rounded-full bg-info-soft px-2 py-0.5 text-[0.7rem] font-bold tracking-[0.06em] text-info uppercase">
             Prévia
@@ -156,7 +156,7 @@ export function Comentarios({ lista, postId, url, pago = false }: { lista: Lista
         </p>
       )}
       {entrada}
-      {c.total === 0 && sistema.visivel && <p className="mt-6 text-ink-soft">Ninguém comentou ainda. Seja o primeiro!</p>}
+      {c.total === 0 && sistema.visivel && <p className="mt-6 text-ink-soft">{nome[0] === "resposta" ? "Ninguém respondeu ainda." : "Ninguém comentou ainda. Seja o primeiro!"}</p>}
       {c.arvore.length > 0 && (
         <>
           <ul className="mt-6 flex flex-col gap-6">{c.arvore.slice(0, visiveis).map(conversa)}</ul>
@@ -164,7 +164,7 @@ export function Comentarios({ lista, postId, url, pago = false }: { lista: Lista
           {c.arvore.length > visiveis && (
             <details className="group mt-6">
               <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 text-[0.9rem] font-bold hover:bg-sunken group-open:hidden">
-                Ver todos os {c.total} comentários
+                Ver {nome[0] === "resposta" ? "todas as" : "todos os"} {c.total} {nome[1]}
               </summary>
               <ul className="flex flex-col gap-6">{c.arvore.slice(visiveis).map(conversa)}</ul>
             </details>

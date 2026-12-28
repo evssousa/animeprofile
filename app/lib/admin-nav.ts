@@ -21,6 +21,7 @@ import {
   Mail,
   Megaphone,
   MessageSquareText,
+  MessagesSquare,
   Newspaper,
   PenLine,
   Puzzle,
@@ -69,7 +70,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { label: "Usuários", href: "/admin/users", icon: Users, desc: "Contas, papéis, saldo, planos e bonificações.", papeis: ADMIN, pronto: true },
       { label: "Denúncias", href: "/admin/denuncias", icon: Flag, desc: "Conteúdos denunciados pela comunidade.", papeis: ["admin", "moderator"], pronto: true },
-      { label: "Comentários", href: "/admin/comentarios", icon: MessageSquareText, desc: "Comentários das matérias: denunciados, ocultos e recentes.", papeis: ADMIN, pronto: true },
+      { label: "Comentários", href: "/admin/comentarios", icon: MessageSquareText, desc: "Comentários das matérias, do Blog e do Feed: denunciados, ocultos e recentes.", papeis: ADMIN, pronto: true },
+      { label: "Feed", href: "/admin/feed", icon: MessagesSquare, desc: "Publicações da comunidade (denunciadas, ocultas e recentes) e as perguntas do dia.", papeis: ADMIN, pronto: true },
       { label: "Blog dos usuários", href: "/admin/blog", icon: BookOpen, desc: "Posts de blog que podem virar artigos oficiais.", papeis: ADMIN, pronto: true },
       { label: "Quarto otaku", href: "/admin/quarto", icon: Sofa, desc: "Mundo otaku: móveis, roupas do boneco, provador, quarto de teste e quartos-modelo.", papeis: ADMIN, pronto: true },
     ],

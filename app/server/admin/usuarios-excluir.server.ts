@@ -14,6 +14,7 @@ const PROTECOES: { motivo: string; sql: string }[] = [
   { motivo: "tem comentários", sql: "SELECT DISTINCT author_id id FROM post_comments WHERE author_id IN (?)" },
   { motivo: "tem comentários no blog", sql: "SELECT DISTINCT author_id id FROM blog_post_comments WHERE author_id IN (?)" },
   { motivo: "tem posts no blog", sql: "SELECT DISTINCT author_id id FROM blog_posts WHERE author_id IN (?)" },
+  { motivo: "tem publicações no Feed", sql: "SELECT DISTINCT author_id id FROM feed_posts WHERE author_id IN (?)" },
   { motivo: "já excluída", sql: "SELECT id FROM users WHERE status = 'excluido' AND id IN (?)" },
 ];
 

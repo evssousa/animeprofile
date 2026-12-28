@@ -1,14 +1,14 @@
 // Barra inferior do celular (abaixo de 1024 px), como a do site antigo: 5 itens, o último abre a gaveta do menu.
 import { Link, useLocation, useNavigate } from "react-router";
 import { Menu } from "lucide-react";
-import { BOTTOM_NAV, isActive } from "~/lib/nav";
+import { BOTTOM_NAV, isActive, VAGAS_BARRA } from "~/lib/nav";
 import { useSistemas } from "./UserMenu";
 
 export function BottomNav() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const sistema = useSistemas();
-  const itens = BOTTOM_NAV.filter((i) => sistema(i.sistema).visivel);
+  const itens = BOTTOM_NAV.filter((i) => sistema(i.sistema).visivel).slice(0, VAGAS_BARRA);
   const item = "relative flex h-full flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold deitado:flex-row deitado:gap-2";
   return (
     <nav aria-label="Navegação rápida" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">

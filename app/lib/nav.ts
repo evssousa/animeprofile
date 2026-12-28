@@ -54,7 +54,7 @@ export const NAV: NavGroup[] = [
   {
     label: "Comunidade",
     items: [
-      { label: "Feed", to: "/feed", icon: MessagesSquare, soon: true, auth: true, sistema: "feed" },
+      { label: "Feed", to: "/feed", icon: MessagesSquare, sistema: "feed" },
       { label: "Blog", to: "/blog", icon: PenSquare, sistema: "blog" },
     ],
   },
@@ -81,13 +81,15 @@ export const NAV: NavGroup[] = [
   },
 ];
 
-/** Barra inferior do celular (abaixo de 1024 px). "Menu" abre a gaveta; quando as contas voltarem, Quiz dá lugar a Perfil. */
+/** Barra inferior do celular (abaixo de 1024 px). "Menu" abre a gaveta; cabem quatro: com o Feed aberto, ele toma o lugar do Quiz (que vira atalho da gaveta). */
 export const BOTTOM_NAV: { label: string; to: string; icon: LucideIcon; also?: string[]; sistema?: SistemaId }[] = [
   { label: "Início", to: "/", icon: Home },
   { label: "News", to: "/noticias", icon: Newspaper, also: ["/artigos"] },
   { label: "Animes", to: "/animes", icon: Tv },
+  { label: "Feed", to: "/feed", icon: MessagesSquare, sistema: "feed" },
   { label: "Quiz", to: "/quiz", icon: Puzzle, sistema: "quiz" },
 ];
+export const VAGAS_BARRA = 4;
 
 /** Atalhos no alto da gaveta do celular (abaixo de 1024 px): o que não cabe na barra de baixo. Saem dos grupos da gaveta para não repetir. */
 export const MENU_ATALHOS: { label: string; to: string; icon: LucideIcon; auth?: true; also?: string[]; sistema?: SistemaId }[] = [
@@ -159,7 +161,7 @@ export const FOOTER_LINKS: NavGroup[] = [
   {
     label: "Comunidade",
     items: [
-      { label: "Feed", to: "/feed", icon: MessagesSquare, auth: true, sistema: "feed" },
+      { label: "Feed", to: "/feed", icon: MessagesSquare, sistema: "feed" },
       { label: "Blog", to: "/blog", icon: PenSquare, sistema: "blog" },
       { label: "Ranking", to: "/ranking", icon: Trophy, sistema: "ranking" },
       { label: "Figurinhas", to: "/figurinhas", icon: Sparkles, sistema: "figurinhas" },

@@ -1,6 +1,8 @@
 # Plano: Feed da comunidade (`/feed`)
 
-**Status: protótipo pronto em 2026-12-28, esperando o sim do dono. Nada construído.**
+**Status: construído em 2026-12-28 (migration 082) e fechado: só o admin vê. Falta a fatia 7, abrir para todos com o sim do dono.**
+
+O que mudou do plano para o que foi feito está em "Como ficou", no fim.
 
 ## Ideia
 
@@ -61,3 +63,20 @@ Visitante lê tudo; publicar, curtir e responder pedem conta. Letra de 11 px ou 
 5. Painel, denúncia, avisos e missões.
 6. Conferência no celular e no computador, com o Feed visível só para o admin.
 7. Abrir para todos, com o sim do dono.
+
+## Como ficou
+
+- API em `/api/feed` (`app/routes/api.feed.ts`), no lugar de `/feed/acao`. Servidor em `app/server/feed/`, telas em `app/components/feed/`.
+- **Conquistas sem tabela:** saem na hora de `user_album_completions`, `check_ins`, `sticker_pulls` e `blog_posts`; só os parabéns são
+  gravados (`feed_cheers`, chave `album:`, `checkin:`, `lendaria:` ou `blog:` mais o id). Desligar fica em Editar perfil, Privacidade
+  (`profiles.show_moments`).
+- A pergunta de cada dia é gravada na primeira visita (`feed_prompt_days`); sem escolha no painel, sai a que está há mais tempo sem uso.
+- Os avisos do Feed (`feed_curtida`, `feed_comentario`, `feed_parabens`) não têm liga e desliga próprio.
+- O quarto publicado mostra a foto atual; se virar privado, some da publicação.
+- Apagar a publicação ou a conta apaga também as fotos do disco, se nenhuma outra publicação usa a mesma.
+
+## Para abrir
+
+1. `/admin/sistemas`: Feed "Para todos". Menu, barra do celular, perfil e avisos seguem o interruptor.
+2. Ligar as 4 missões (`u_feed_1`, `u_feed_10`, `u_pergunta_1`, `u_pergunta_7`) em `/admin/missoes`.
+3. Recolocar o Feed no Sobre, mídia kit, manifesto e llms.txt, e mover para "Abertos para todos" no README.

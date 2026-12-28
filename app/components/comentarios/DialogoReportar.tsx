@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MOTIVOS_COMENTARIO, ROTULO_MOTIVO, type MotivoComentario } from "~/lib/comentarios-regras";
 
-export function DialogoReportar({ aberto, onFechar, onEnviar }: { aberto: boolean; onFechar: () => void; onEnviar: (motivo: MotivoComentario, nota: string) => Promise<string | null> }) {
+export function DialogoReportar({ aberto, onFechar, onEnviar, titulo = "Reportar comentário" }: { titulo?: string; aberto: boolean; onFechar: () => void; onEnviar: (motivo: MotivoComentario, nota: string) => Promise<string | null> }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [motivo, setMotivo] = useState<MotivoComentario | "">("");
   const [nota, setNota] = useState("");
@@ -31,7 +31,7 @@ export function DialogoReportar({ aberto, onFechar, onEnviar }: { aberto: boolea
 
   return (
     <dialog ref={ref} onClose={onFechar} aria-labelledby="rep-titulo" className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/60">
-      <h2 id="rep-titulo" className="text-[1.1rem] font-extrabold">Reportar comentário</h2>
+      <h2 id="rep-titulo" className="text-[1.1rem] font-extrabold">{titulo}</h2>
       <fieldset className="mt-3 flex flex-col gap-2">
         <legend className="sr-only">Motivo</legend>
         {MOTIVOS_COMENTARIO.map((m) => (

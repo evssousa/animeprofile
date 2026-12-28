@@ -3,6 +3,7 @@
 import { filtrarVisual, type Recurso } from "~/lib/loja/recursos";
 import { lerAbertura } from "../auth/abertura.server";
 import { hasDatabase, iso, query } from "../db.server";
+import { semBloqueio } from "../social/bloqueio.server";
 import { sistemasPublicos } from "../sistemas/sistemas.server";
 import { visuaisDe, type VisualConta } from "../loja/visual.server";
 import { autorExibido, montarArvore, type AutorExibido, type EstadoComentario, type LinhaAutor } from "~/lib/comentarios-regras";
@@ -19,7 +20,9 @@ export type ComentarioItem = {
 };
 export type ListaComentarios = { total: number; raizes: (ComentarioItem & { respostas: ComentarioItem[] })[] };
 
-type Linha = LinhaAutor & {
+/** Autor com as datas que `regraPerfilPublico` olha (colunas de COLUNAS_AUTOR). */
+export type LinhaDoAutor = LinhaAutor & { deletion_requested_at: string | null; released_at: string | null };
+type Linha = LinhaDoAutor & {
   id: string;
   author_id: string | null;
   parent_id: string | null;
@@ -29,8 +32,6 @@ type Linha = LinhaAutor & {
   deleted_at: string | null;
   hidden_at: string | null;
   likes_count: number;
-  deletion_requested_at: string | null;
-  released_at: string | null;
 };
 
 export const COLUNAS_AUTOR = `u.status, pf.username, pf.display_name, pf.avatar_url, w.level, a.name AS a_name, a.slug AS a_slug, a.avatar_url AS a_avatar,
@@ -46,22 +47,22 @@ export async function regraPerfilPublico(): Promise<(l: LinhaAutor & { deletion_
 }
 
 /** Moldura, cor, emblemas, título e estilo. Sem visual equipado, o autor fica como estava. */
-function comVisualDe(a: AutorExibido, v?: VisualConta): AutorExibido {
+export function comVisualDe(a: AutorExibido, v?: VisualConta): AutorExibido {
   if (!v || (!v.moldura && !v.cor && !v.emblema && !v.titulo && !v.comentario && !v.especiais.length)) return a;
   return { ...a, visual: { moldura: v.moldura, cor: v.cor, emblema: v.emblema, titulo: v.titulo, comentario: v.comentario, especiais: v.especiais } };
 }
 
 export const estadoDe = (r: { deleted_at: string | null; hidden_at: string | null }): EstadoComentario => (r.deleted_at ? "apagado" : r.hidden_at ? "oculto" : "ok");
 
-/** `abertos`: recursos da Loja que quem pede enxerga (`recursosAbertos(request)`); vazio = sem visual nos autores. */
-export async function comentariosDaMateria(postId: string, abertos: ReadonlySet<Recurso> = new Set()): Promise<ListaComentarios> {
+/** `abertos`: recursos da Loja que quem pede enxerga (`recursosAbertos(request)`); vazio = sem visual nos autores. `leitor`: tira quem está bloqueado. */
+export async function comentariosDaMateria(postId: string, abertos: ReadonlySet<Recurso> = new Set(), leitor: string | null = null): Promise<ListaComentarios> {
   if (!hasDatabase()) return { total: 0, raizes: [] };
   const [rows, perfilPublico] = await Promise.all([
     query<Linha>(
       `SELECT c.id, c.parent_id, c.content, c.created_at, c.edited_at, c.deleted_at, c.hidden_at, c.likes_count, c.author_id, ${COLUNAS_AUTOR}
          FROM post_comments c ${JOINS_AUTOR}
-        WHERE c.post_id = ? ORDER BY c.created_at LIMIT 500`,
-      [postId],
+        WHERE c.post_id = ? ${leitor ? `AND ${semBloqueio("c.author_id")}` : ""} ORDER BY c.created_at LIMIT 500`,
+      leitor ? [postId, leitor, leitor] : [postId],
     ),
     regraPerfilPublico(),
   ]);

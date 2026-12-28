@@ -11,6 +11,12 @@ export async function haBloqueio(a: string, b: string): Promise<boolean> {
   return Boolean(r);
 }
 
+/** Todos com bloqueio em qualquer sentido (para filtrar uma lista que já está na memória). */
+export async function bloqueiosDe(userId: string): Promise<Set<string>> {
+  const l = await query<{ id: string }>("SELECT blocked_id AS id FROM user_blocks WHERE blocker_id = ? UNION SELECT blocker_id AS id FROM user_blocks WHERE blocked_id = ?", [userId, userId]);
+  return new Set(l.map((x) => x.id));
+}
+
 export async function bloquear(euId: string, outroId: string): Promise<void> {
   if (euId === outroId) return;
   await tx(async (conn) => {

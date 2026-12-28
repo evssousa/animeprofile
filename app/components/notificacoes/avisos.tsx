@@ -1,6 +1,6 @@
 // Peças dos avisos (janela do sino e /notificacoes): a imagem de quem ou do que o aviso trata, o texto, o prêmio e o que dá para resolver ali.
 import { Link } from "react-router";
-import { Bell, BookImage, CalendarDays, Clapperboard, Coins, Flame, Gift, Handshake, HeartHandshake, MessageCircle, Newspaper, Sofa, Star, Target, Trophy, Tv, UserPlus, type LucideIcon } from "lucide-react";
+import { Bell, BookImage, CalendarDays, Clapperboard, Coins, Flame, Gift, Handshake, Heart, HeartHandshake, MessageCircle, Newspaper, PartyPopper, Sofa, Star, Target, Trophy, Tv, UserPlus, type LucideIcon } from "lucide-react";
 import { nf } from "~/components/economia/checkin/util";
 import { Moeda } from "~/components/recompensas/Bau";
 import { BotaoSeguir } from "~/components/social/BotaoSeguir";
@@ -10,6 +10,7 @@ import { partes, quandoFoi, separarPremio, textoDoGrupo, type Aviso, type Grupo 
 const VERDE = "#23925a", ROXO = "#7a4be0", AZUL = "#2f6fd6", ROSA = "#d1457f", LARANJA = "#d86a14", VERMELHO = "#c2352b", CINZA = "#6b5f60";
 const VISUAIS: [string, LucideIcon, string][] = [
   ["comentario_", MessageCircle, AZUL], ["post_comment", MessageCircle, AZUL], ["blog_comment", MessageCircle, AZUL],
+  ["feed_curtida", Heart, VERMELHO], ["feed_parabens", PartyPopper, LARANJA], ["feed_", MessageCircle, AZUL],
   ["seguiu:", UserPlus, ROXO], ["follow", UserPlus, ROXO], ["amigos:", HeartHandshake, ROSA], ["community_welcome", Handshake, ROSA],
   ["quarto_risco", Flame, LARANJA], ["quarto_laco", HeartHandshake, ROSA], ["quarto_marco", Flame, LARANJA], ["quarto_", Sofa, ROXO], ["room_", Sofa, ROXO],
   ["anime_release", Tv, ROSA], ["anime_new_video", Clapperboard, ROSA], ["otaku_tv", Clapperboard, ROSA], ["article_", Newspaper, AZUL],

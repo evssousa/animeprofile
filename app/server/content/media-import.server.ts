@@ -2,7 +2,7 @@
 // Nomes aceitos: figurinhas/<24 hex do sha256>[-w400].<ext> e <bucket>/<caminho> das imagens do Storage do site antigo
 // (post-images, profile-media, images, feed-images). O nome nunca é reaproveitado (cache de 1 ano em /media).
 import { randomUUID } from "node:crypto";
-import { access, mkdir, rename, writeFile } from "node:fs/promises";
+import { access, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { mediaDir } from "../../../server-paths.mjs";
 
@@ -46,7 +46,7 @@ const OWN_KEY = /^[a-f0-9]{24}$/;
  * no robô; do conteúdo, no painel), então repetir não duplica. Devolve o endereço público da imagem principal.
  */
 /** `grande` (opcional): cópia em resolução maior, `<key>-g.webp`, só para as artes do Instagram e dos vídeos (o site usa a principal). */
-export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil" | "mundo" | "blog" | "patrocinado", key: string, main: Buffer, thumb?: Buffer, grande?: Buffer): Promise<string> {
+export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil" | "mundo" | "blog" | "patrocinado" | "feed", key: string, main: Buffer, thumb?: Buffer, grande?: Buffer): Promise<string> {
   if (!OWN_KEY.test(key)) throw new MediaError("chave inválida");
   for (const b of [main, thumb, grande].filter((x): x is Buffer => !!x)) {
     if (b.length > MAX_MEDIA_BYTES) throw new MediaError("arquivo grande demais");
@@ -61,9 +61,23 @@ export async function saveOwnMedia(pasta: "robo" | "painel" | "perfil" | "mundo"
     const target = join(dir, name);
     const tmp = `${target}.${randomUUID()}.tmp`;
     await writeFile(tmp, bytes);
-    await rename(tmp, target);
+    // O nome sai do conteúdo: se o arquivo já existe e está em uso (Windows recusa a troca), o que está lá serve.
+    await rename(tmp, target).catch(async (e) => {
+      await rm(tmp, { force: true });
+      await access(target).catch(() => Promise.reject(e));
+    });
   }
   return `/media/${pasta}/${key}.webp`;
+}
+
+/** Apaga do disco uma imagem própria de `pasta` e as versões menores dela. Endereço de outra pasta ou fora do padrão: não faz nada. */
+export async function apagarMidia(pasta: "feed", url: string) {
+  const key = new RegExp(`^/media/${pasta}/([a-f0-9]{24})\\.webp$`).exec(url)?.[1];
+  if (!key) return;
+  const nomes = [`${key}.webp`, `${key}-640.webp`, `${key}-g.webp`];
+  // As menores ficam em _mini/<largura>/<caminho>.webp (miniaturas.mjs).
+  const caminhos = nomes.flatMap((n) => [join(pasta, n), ...["320", "640", "960"].map((l) => join("_mini", l, pasta, `${n}.webp`))]);
+  await Promise.all(caminhos.map((c) => rm(join(mediaDir(), c), { force: true }).catch((e) => console.error(`[media] não apaguei ${c}: ${(e as Error).message}`))));
 }
 
 /** Arquivo 3D do mundo otaku: /media/mundo/<24 hex>.glb (nome pelo conteúdo). Confere só a mágica "glTF"; o resto

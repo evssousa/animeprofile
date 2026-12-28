@@ -28,14 +28,16 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última).
 
-1. **Feed** (escolhido pelo dono em 2026-12-28): [plano](plano-feed.md) e protótipo prontos; construir depois do sim.
+1. **Feed:** construído em 2026-12-28 e visível só para o admin. Falta abrir para todos, com o sim do dono: passos em "Para abrir" no [plano](plano-feed.md).
+2. **PayPal nas publicidades** (pedido do dono em 2026-12-28): segundo meio de pagamento no Anuncie, ao lado do Mercado Pago, para quem só consegue pagar por PayPal. [Plano](plano-paypal-anuncie.md).
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.
 
 ## Pendências suas
 
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
-- **Feed:** aprovar o protótipo ou pedir mudanças.
+- **Feed:** usar em `/feed` com a conta de admin e dizer se pode abrir para todos.
+- **PayPal:** conta Empresa e as chaves do aplicativo no Coolify (lista em "Depende do dono" no [plano](plano-paypal-anuncie.md)).
 - **Preço das molduras da Loja:** vão de 12.000 a 39.000 AP, e um ciclo de 30 dias de check-in rende cerca de 6.000. Sugestão: 3.000 a 12.000. Decidir se baixa.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
 
@@ -70,7 +72,7 @@ Recurso novo pede missão nova ([plano-missoes.md](plano-missoes.md)): uma linha
   [personalização](plano-loja-personalizacao.md) · [missões](plano-missoes.md) · [ranking](plano-ranking.md) · [Rubis em AP](plano-rubis-em-ap.md)
 - Quarto Otaku: [ampliação de 25/12](plano-quarto-otaku-2.md) · [base](plano-quarto-otaku.md) · [visual do QG](plano-quarto-visual-qg.md) · [voxel chibi](plano-quarto-voxel-chibi.md) ·
   [social](plano-quarto-otaku-social.md) · [laços e loja](plano-quarto-lacos-loja.md) · [amizades](plano-quarto-amizades-retorno.md)
-- Em andamento: [Feed](plano-feed.md)
+- Em andamento: [Feed](plano-feed.md) · [PayPal no Anuncie](plano-paypal-anuncie.md)
 - Conteúdo: [quiz, blog e figurinhas](plano-quiz-blog-figurinhas.md) · [blog dos usuários](plano-blog-usuarios.md) ·
   [comentários](plano-comentarios-materias.md) · [robô de notícias](plano-robo-noticias.md) · [Otaku TV](plano-otaku-tv.md) ·
   [favoritar animes](plano-animes-favoritos-seguir.md)

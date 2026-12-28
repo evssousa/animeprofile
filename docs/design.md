@@ -197,6 +197,8 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 - **Telas de conta** (login, cadastro, confirmação, boas-vindas): `AuthMoldura`, sem topo nem rodapé. Convite ao visitante em tela que pede
   conta: `BotoesConta`.
 - **Quarto Otaku:** o palco 3D tem cores próprias e não segue o tema; só a moldura da página segue este guia.
+- **Feed (`/feed`):** faixa vermelha da pergunta com três figurinhas em leque, caixa de publicar que só abre as opções ao tocar, cartões de
+  canto 24 px e lateral de 300 px que some no celular. Peças em `components/feed/`; as respostas são os `Comentarios` com `nome={["resposta", "respostas"]}`.
 
 ## Imagens grandes
 

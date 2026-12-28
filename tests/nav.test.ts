@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { BOTTOM_NAV, HEADER_LINKS, MENU_ATALHOS, NAV, isActive } from "~/lib/nav";
 import { podeVer } from "~/lib/papeis";
 
-const ACCOUNT_PENDING = ["/feed", "/missoes", "/ranking", "/login"];
+const ACCOUNT_PENDING = ["/missoes", "/ranking", "/login"];
 
 describe("nav", () => {
   it("isActive", () => {
@@ -25,13 +25,13 @@ describe("nav", () => {
 describe("menus só para quem está logado", () => {
   const publicos = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.auth) })).filter((g) => g.items.length > 0);
 
-  it("visitante também vê Coleção e Recompensas (decisão de 2026-12-24); Feed e Equipe são de logado", () => {
+  it("visitante também vê Coleção e Recompensas (decisão de 2026-12-24); o Feed é público e só a Equipe é de logado", () => {
     expect(publicos.map((g) => g.label)).toEqual(["Descobrir", "Comunidade", "Coleção", "Recompensas"]);
-    expect(publicos[1].items.map((i) => i.label)).toEqual(["Blog"]);
+    expect(publicos[1].items.map((i) => i.label)).toEqual(["Feed", "Blog"]);
     const logado = NAV.flatMap((g) => g.items).filter((i) => i.auth);
-    for (const esperado of ["Feed", "Administração"]) expect(logado.map((i) => i.label)).toContain(esperado);
+    expect(logado.map((i) => i.label)).toContain("Administração");
     expect(logado.map((i) => i.label)).not.toContain("Blog");
-    for (const aberto of ["Missões", "Ranking", "Figurinhas", "Quarto Otaku"]) expect(logado.map((i) => i.label)).not.toContain(aberto);
+    for (const aberto of ["Feed", "Missões", "Ranking", "Figurinhas", "Quarto Otaku"]) expect(logado.map((i) => i.label)).not.toContain(aberto);
   });
 
   it("o grupo Equipe é o último e só para admin ou moderador", () => {

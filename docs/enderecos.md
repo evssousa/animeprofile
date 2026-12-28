@@ -16,7 +16,7 @@ favoritos dos usuários. Levantado em 2026-11-12 nas 138 rotas do site antigo.
 | Perfil público | `/u/:username` |
 | Economia e coleção | `/check-in`, `/missoes`, `/conquistas`, `/ranking`, `/loja`, `/premium`, `/rubi`, `/pagamentos`, `/figurinhas`, `/figurinhas/:slug` |
 | Indicações | `/convidar`, `/indicacoes`, `/convite/:code`, `/w/:code` |
-| Social | `/feed`, `/feed/post/:id`, `/mensagens`, `/explorar`, `/quarto`, `/otaku-tv` |
+| Social | `/feed`, `/feed/post/:id`, `/mensagens`, `/quarto`, `/otaku-tv` |
 | Outros | `/reportar-bug` |
 | Admin | `/admin/*` (as telas dos recursos que saíram não voltam) |
 | Arquivos especiais | `/sitemap.xml` e os sitemaps por tipo (já no ar: static, news, articles, taxonomy; animes, quiz, blog e users entram com cada área), `/rss.xml` (novo), `/robots.txt`, `/firebase-messaging-sw.js` (mesmo nome: os celulares com notificação ativa continuam recebendo) |

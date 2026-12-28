@@ -1141,3 +1141,11 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - O papel é lido a cada pedido (tirar vale na hora). O dono da matéria vem sempre da sessão; matéria alheia responde como inexistente.
 - O autor publica, agenda e despublica sem aprovação (confirmado pelo dono em 2026-12-18). Pode criar tag, mas não categoria (categoria vira página do site).
 - Matéria criada ali tem `origin = 'autor'`: aparece como "Autor" no filtro de origem de `/admin/posts` e não muda quem assina os artigos da IA "com opinião" (que seguem o último post do painel).
+
+## Feed da comunidade (2026-12-28)
+
+- Entra sem enquete, GIF, repost, comunidades e sem as publicações do site antigo.
+- Uma peça por publicação (fotos, figurinha ou quarto); o servidor confere que é da pessoa. Spoiler sai do servidor sem o conteúdo.
+- As respostas são os comentários de sempre: mesmas regras, denúncias e painel.
+- 3 denúncias de contas diferentes ocultam até a equipe olhar, como nos comentários.
+- Página da publicação fora do Google; a do Feed só entra com 5 publicações ou mais.

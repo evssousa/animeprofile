@@ -37,6 +37,8 @@ export async function contadoresBarraPainel(papeis: readonly string[]): Promise<
     const pedidos = await contar("SELECT COUNT(*) AS n FROM sponsored_orders WHERE status = 'em_analise' OR (origin = 'site' AND email_confirmed_at IS NOT NULL AND status = 'aguardando_envio')");
     if (pedidos > 0) valor["/admin/patrocinado"] = { tipo: "acao", n: pedidos, texto: `${pedidos} pedidos para analisar` };
     if (comentarios > 0) valor["/admin/comentarios"] = { tipo: "acao", n: comentarios, texto: `${comentarios} denunciados` };
+    const feed = await contar("SELECT COUNT(DISTINCT target_id) AS n FROM reports WHERE target_type = 'feed_post' AND status = 'aberta'");
+    if (feed > 0) valor["/admin/feed"] = { tipo: "acao", n: feed, texto: `${feed} denunciadas` };
     if (fontes > 0) valor["/admin/ai-news"] = { tipo: "alerta", texto: `${fontes} fontes com falha` };
     else if (rascunhos > 0) valor["/admin/ai-news"] = { tipo: "neutro", n: rascunhos, texto: `${rascunhos} rascunhos para revisar` };
     if (tarefas > 0) valor["/admin/agendamentos"] = { tipo: "alerta", texto: "tarefa com erro nas últimas 24 h" };

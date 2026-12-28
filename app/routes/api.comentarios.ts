@@ -19,7 +19,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const u = await exigirUsuario(request);
   const post = id.safeParse(new URL(request.url).searchParams.get("post"));
   if (!post.success) return json({ ok: false, erro: "Matéria inválida." }, 400);
-  const [lista, eu] = await Promise.all([comentariosDaMateria(post.data, await recursosAbertos(request)), estadoDoLeitor(u.userId, post.data)]);
+  const [lista, eu] = await Promise.all([comentariosDaMateria(post.data, await recursosAbertos(request), u.userId), estadoDoLeitor(u.userId, post.data)]);
   return json({ ok: true, lista, eu });
 }
 
