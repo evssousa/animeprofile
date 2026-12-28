@@ -1,10 +1,12 @@
 // Um quiz (/quiz/:slug). O gabarito nunca vai à página: a action confere cada resposta e calcula o resultado.
 import { AdSlot } from "~/components/ads/AdSlot";
-import { data } from "react-router";
+import { Link, data } from "react-router";
+import { ArrowLeft } from "lucide-react";
 import { isbot } from "isbot";
 import type { Route } from "./+types/quiz";
-import { QuizCard, QuizPlayer } from "~/components/quiz";
-import { QUIZ_KIND_INFO, parseChallenge, quizPath } from "~/lib/quiz";
+import { QuizCard } from "~/components/quiz/Cartao";
+import { QuizPlayer } from "~/components/quiz/Jogo";
+import { QUIZ_KIND_INFO, nomeResultado, parseChallenge, quizPath } from "~/lib/quiz";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { clientIp, ipHash, sameOrigin } from "~/server/http.server";
@@ -92,22 +94,27 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 export default function QuizPage({ loaderData }: Route.ComponentProps) {
   const { quiz, more, challenge, shared } = loaderData;
   return (
-    <div className={`${PAGINA} grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]`}>
-      <main className="flex flex-col gap-5">
-        <h1 className="font-display text-3xl leading-tight font-bold md:text-4xl">{quiz.title}</h1>
-        {shared && <p className="rounded-xl bg-brand-soft px-4 py-3 font-semibold">Alguém tirou “{shared.title}” neste quiz. E você?</p>}
+    <div className={`${PAGINA} flex flex-col gap-10 sm:gap-14`}>
+      <div>
+        <Link to="/quiz" className="mb-3 inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink-soft hover:text-ink">
+          <ArrowLeft className="size-4" aria-hidden /> Todos os quizzes
+        </Link>
+        {shared && <p className="mb-4 rounded-2xl bg-brand-soft px-4 py-3 font-semibold">Quem mandou este quiz tirou {nomeResultado(shared.title)}. E você?</p>}
         <QuizPlayer key={quiz.id} quiz={quiz} challenge={challenge} next={more[0] ?? null} />
-      </main>
-      <aside aria-label="Mais quizzes" className="flex flex-col gap-4 lg:sticky lg:top-[92px] lg:self-start">
-        <h2 className="font-display text-xl font-bold">Continue jogando</h2>
-        <div className="grid gap-4">
-          {more.slice(0, 4).map((q) => (
-            <QuizCard key={q.id} quiz={q} />
-          ))}
-        </div>
-        <AdSlot slot="sidebar" className="hidden lg:block" />
-        <AdSlot slot="list" className="lg:hidden" />
-      </aside>
+      </div>
+      {more.length > 0 && (
+        <section aria-labelledby="mais">
+          <h2 id="mais" className="font-display text-[1.6rem] leading-tight font-bold sm:text-3xl">
+            Continue jogando
+          </h2>
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {more.slice(0, 3).map((q) => (
+              <QuizCard key={q.id} quiz={q} />
+            ))}
+          </div>
+        </section>
+      )}
+      <AdSlot slot="list" />
     </div>
   );
 }

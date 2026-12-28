@@ -6,6 +6,7 @@ import { z } from "zod";
 import { slugify } from "~/lib/post-editor";
 import type { PublicQuiz, QuizFinish, QuizKind } from "~/lib/quiz";
 import { faltaParaPublicar, normalizeQuizData, quizOutcome, quizProblems, type QuizData } from "~/lib/quiz-regras";
+import { arteDoQuiz } from "~/server/quiz/rules.server";
 import { clearCache } from "../cache.server";
 import { hasDatabase, iso, query, tx } from "../db.server";
 
@@ -208,6 +209,8 @@ export async function quizParaTestar(id: string): Promise<PublicQuiz | null> {
     plays: 0,
     publishedAt: null,
     updatedAt: null,
+    arte: arteDoQuiz(q.row.kind, q.data, null, q.row.cover_url),
+    resultados: [],
     questions: q.data.questions.map((x) => ({ id: x.id, text: x.text, ...(x.image ? { image: x.image } : {}), options: x.options.map((o) => ({ id: o.id, text: o.text, ...(o.image ? { image: o.image } : {}) })) })),
   };
 }
@@ -229,6 +232,7 @@ export async function finalizarTeste(id: string, respostas: unknown): Promise<Qu
     score: o.score,
     total: o.total,
     sharePct: null,
+    ...(q.row.kind === "personalidade" ? { todos: q.data.results.map((r) => ({ id: r.id, title: r.title, ...(r.image ? { image: r.image } : {}), pct: null })) } : {}),
     ...(q.row.kind === "conhecimento"
       ? {
           review: q.data.questions.map((x, i) => ({

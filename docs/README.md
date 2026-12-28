@@ -21,14 +21,14 @@ Site principal, com contas. **Leia só este arquivo ao começar:** ele diz o que
 Legenda: ✅ feito · 🔄 em andamento · ⏳ falta
 
 **Abertos para todos (conferido em 2026-12-24):** Figurinhas, Quarto Otaku, Missões, Ranking, Seguir e amigos, Check-in, Meu Perfil,
-Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Salvos.
-**Fechados:** Quiz, Blog, Feed, Mensagens, Premium, Indicações.
+Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Salvos, Quiz (2026-12-28).
+**Fechados:** Blog, Feed, Mensagens, Premium, Indicações.
 
 ## Próximos passos
 
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última). O próximo item sai da lista "Depois da versão 1", quando o dono escolher.
 
-Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blog; marcar como lidos os avisos importados do site antigo.
+Propostas esperando o sim do dono: prioridade do CSS no carregamento; Blog; equilibrar os resultados dos quizzes de personagem (respostas ao acaso concentram em poucos); marcar como lidos os avisos importados do site antigo.
 
 ## Pendências suas
 
@@ -40,7 +40,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blo
 
 Congelado: só entra em Próximos passos quando as 8 metas estiverem prontas, ou se o dono trocar por algo da lista acima.
 
-- Abrir Quiz e Blog (e recolocá-los em Sobre, mídia kit, home, manifesto e llms.txt). Antes do Blog: visual dele (fatia 12) e as 3 imagens quebradas em posts da comunidade.
+- Abrir o Blog (e recolocá-lo em Sobre, mídia kit, home, manifesto e llms.txt). Antes: visual dele (fatia 12) e as 3 imagens quebradas em posts da comunidade.
 - Outros sistemas fechados: Feed, Mensagens, Premium com Rubis, Indicações.
 - Loja de personalização: capas, efeito do nome, aura, fundo e outros ([plano](plano-loja-personalizacao.md), a partir da fatia 10).
 - Turnstile no cadastro (barra robôs). Entrar com Google: não vamos fazer (decisão do dono, 2026-12-24).

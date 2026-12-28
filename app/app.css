@@ -888,6 +888,16 @@ body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
   .palco-foto { filter: drop-shadow(0 16px 14px rgb(96 70 40 / 0.2)); }
 }
 
+/* Quiz: o palco na cor do anime (--cor). A claridade é fixa (0,47 no máximo), então o texto branco passa do contraste mínimo em qualquer cor. Igual nos dois temas. */
+@layer components {
+  .quiz-palco { --cor: #c0392b; color: #fff; background: #3a1518; background: radial-gradient(120% 130% at 85% 0%, oklch(from var(--cor) 0.47 min(c, 0.13) h), oklch(from var(--cor) 0.31 min(c, 0.085) h) 52%, oklch(from var(--cor) 0.21 min(c, 0.05) h)); }
+  .quiz-entra { animation: quizEntra 0.32s ease-out both; }
+  .quiz-revela { animation: quizRevela 0.75s cubic-bezier(0.2, 1.2, 0.35, 1) both; }
+  @media (prefers-reduced-motion: reduce) { .quiz-entra, .quiz-revela { animation: none; } }
+}
+@keyframes quizEntra { from { opacity: 0; transform: translateY(14px); } }
+@keyframes quizRevela { from { opacity: 0; transform: perspective(900px) rotateY(80deg) scale(0.86); } }
+
 /* Recompensas (check-in e missões): a cena do baú, o botão dourado, a cartela e a trilha. Cores fixas: a cena é igual nos dois temas. */
 @layer components {
   .cena { position: relative; overflow: hidden; border-radius: 28px; isolation: isolate; color: #fff; background: radial-gradient(90% 60% at 50% 56%, #a5332a 0, #5e1a1c 42%, #2a0d14 78%, #1a0910); }

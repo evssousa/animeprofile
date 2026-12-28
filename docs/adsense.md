@@ -24,7 +24,7 @@ Regra: dentro do conteúdo ou na barra lateral, nunca em cima de botões, do pla
 | **Personagem** | fim da barra lateral (computador) |
 | **Calendário** | depois dos dias |
 | **Quiz** (lista) | depois da grade |
-| **Quiz** (jogo) | só na lateral ("Continue jogando", computador) ou abaixo dela (celular), longe dos botões do jogo |
+| **Quiz** (jogo) | só depois de "Continue jogando", no fim da página, longe dos botões do jogo |
 | **Figurinhas** (lista e álbum) | depois da grade |
 | **Blog** (lista, autor, categoria/tag) | depois da lista e na barra lateral |
 | **Blog** (post) | meio do texto, fim do post e barra lateral |

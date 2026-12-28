@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import type { Route } from "./+types/sobre";
 import { BOTAO_MARCA, BOTAO_SECUNDARIO, CARTAO } from "~/components/base";
 import { Abertura, BotaoCopiar, Titulo } from "~/components/institucional/Pecas";
+import { Leque } from "~/components/quiz/Arte";
 import { ICONES_REDES } from "~/components/layout/Footer";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { mini } from "~/lib/images";
@@ -15,15 +16,17 @@ import { SITE } from "~/lib/site";
 import { seasonAnimes } from "~/server/anime/anime.server";
 import { latestPosts } from "~/server/content/posts.server";
 import { hasDatabase, query } from "~/server/db.server";
+import { listQuizzes } from "~/server/quiz/quiz.server";
 import { collectionTeaser } from "~/server/stickers/stickers.server";
 
 const contar = async (sql: string) => (hasDatabase() ? Number((await query<{ n: number }>(sql).catch(() => []))[0]?.n ?? 0) : 0);
 
 export async function loader() {
-  const [temporada, posts, colecao, materias, animes] = await Promise.all([
+  const [temporada, posts, colecao, quizzes, materias, animes] = await Promise.all([
     seasonAnimes(18),
     latestPosts({}, 8),
     collectionTeaser().catch(() => null),
+    listQuizzes({ order: "novos", limit: 24 }).catch(() => []),
     contar("SELECT COUNT(*) AS n FROM posts WHERE status = 'published' AND published_at <= UTC_TIMESTAMP(3)"),
     contar("SELECT COUNT(*) AS n FROM anime_catalog WHERE is_adult = 0"),
   ]);
@@ -31,6 +34,7 @@ export async function loader() {
     capas: temporada.items.flatMap((a) => (a.cover ? [a.cover] : [])),
     noticia: posts.find((p) => p.image)?.image ?? null,
     cartas: (colecao?.vitrine ?? []).map((c) => c.image).slice(-3),
+    quiz: quizzes.find((q) => q.kind === "personalidade" && q.arte.rostos.length > 2)?.arte ?? null,
     numeros: { materias, animes, figurinhas: colecao?.stickers ?? 0 },
   };
 }
@@ -89,9 +93,10 @@ const COMBINADOS: { titulo: string; texto: string }[] = [
 ];
 
 export default function Sobre({ loaderData }: Route.ComponentProps) {
-  const { capas, noticia, cartas, numeros: n } = loaderData;
+  const { capas, noticia, cartas, quiz, numeros: n } = loaderData;
   const sis = useSistemas();
   const anuncie = sis("anuncie").visivel;
+  const cinco = (["figurinhas", "quiz", "quarto"] as const).every((x) => sis(x).visivel); // 2 cartões em cima e 3 embaixo
   const numeros = [
     { v: n.materias, r: "matérias publicadas" },
     { v: n.animes, r: "animes no catálogo" },
@@ -135,7 +140,7 @@ export default function Sobre({ loaderData }: Route.ComponentProps) {
           <Titulo id="o-que-tem" texto="Ler é livre. A conta, também gratuita, serve para guardar o que é seu.">
             O que tem por aqui
           </Titulo>
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+          <div className={`mt-5 grid grid-cols-1 gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4 sm:max-xl:[&>:last-child:nth-child(odd)]:col-span-2 ${cinco ? "xl:grid-cols-6 xl:*:col-span-2 xl:[&>:nth-child(-n+2)]:col-span-3" : "xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none"}`}>
             <Lugar to="/noticias" titulo="Notícias e artigos" texto="Estreias, trailers, mangá e guias para saber por onde começar." cor="bg-[#fbe4e0] dark:bg-[#2e1a1a]">
               {noticia && <img src={mini(noticia, 640)} alt="" loading="lazy" decoding="async" className="absolute inset-x-5 top-0 h-full w-[calc(100%-2.5rem)] rounded-t-2xl object-cover sm:inset-x-6 sm:w-[calc(100%-3rem)]" />}
             </Lugar>
@@ -149,6 +154,15 @@ export default function Sobre({ loaderData }: Route.ComponentProps) {
                 {cartas.map((c, i) => (
                   <img key={c} src={c} alt="" loading="lazy" decoding="async" className={`absolute top-2 left-1/2 aspect-[3/4] w-30 rounded-xl object-cover shadow-[0_8px_20px_rgb(0_0_0/.35)] ${leque[cartas.length === 1 ? 1 : i]}`} />
                 ))}
+              </Lugar>
+            )}
+            {sis("quiz").visivel && (
+              <Lugar to="/quiz" titulo="Quiz" texto="Descubra que personagem você seria e teste o que sabe." cor="bg-[#e6e3f7] dark:bg-[#211f38]">
+                {quiz && (
+                  <div className="absolute inset-0 flex justify-center pt-3">
+                    <Leque rostos={quiz.rostos} className="h-38" />
+                  </div>
+                )}
               </Lugar>
             )}
             {sis("quarto").visivel && (

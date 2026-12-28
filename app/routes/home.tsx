@@ -9,7 +9,7 @@ import { SEASON_PT, brDay } from "~/lib/anime";
 import { seo } from "~/lib/seo";
 import { SITE } from "~/lib/site";
 import type { SistemaId } from "~/lib/sistemas";
-import { QuizCard } from "~/components/quiz";
+import { QuizCard } from "~/components/quiz/Cartao";
 import { BlogTile } from "~/components/blog";
 import { MobileRow, MobileRowItem } from "~/components/MobileRow";
 import { Cabecalho } from "~/components/home/Cabecalho";

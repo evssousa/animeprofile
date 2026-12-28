@@ -2,6 +2,10 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-28: Quiz aberto para todos
+
+Muda, só para o Quiz, a decisão de 2026-12-24 de deixá-lo fechado. Motivo: o visual foi refeito e as perguntas corrigidas. O Blog continua fechado.
+
 ## 2026-12-24: sem entrar com Google
 
 O dono decidiu não fazer o login com Google. Quem usava no site antigo cria senha em "Esqueceu sua senha?".

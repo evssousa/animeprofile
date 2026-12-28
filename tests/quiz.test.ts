@@ -2,9 +2,9 @@
 import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
-import { parseChallenge } from "~/lib/quiz";
+import { nomeResultado, parseChallenge, quizShareText } from "~/lib/quiz";
 import { createPool, query, setPool } from "~/server/db.server";
-import { normalizeQuizData, quizOutcome, quizProblems, resultShare } from "~/server/quiz/rules.server";
+import { arteDoQuiz, normalizeQuizData, quizOutcome, quizProblems, resultShare } from "~/server/quiz/rules.server";
 import { QuizError, checkAnswer, finishQuiz, getPublicQuiz, importQuizzes, listQuizzes, quizCounts } from "~/server/quiz/quiz.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
@@ -63,6 +63,18 @@ describe("regras", () => {
     expect(resultShare([], "x")).toBeNull();
     expect(resultShare([{ result_id: "a", plays: 1 }, { result_id: "b", plays: 3 }], "b")).toBe(75);
   });
+  it("nome do resultado e texto de compartilhar", () => {
+    expect(["Você é o Zoro!", "Você é a Noelle Silva!", "Você é o/a Luffy!", "Seu poder seria o Haki!", "Você seria um usuário de Chakra!", "Mestre de Bleach!"].map(nomeResultado)).toEqual(["Zoro", "Noelle Silva", "Luffy", "Haki", "Chakra", "Mestre de Bleach"]);
+    expect(quizShareText({ title: "Q", kind: "personalidade" }, { title: "Você é o Zoro!" }, null, 8)).toBe('Fiz o quiz "Q" e deu: Você é o Zoro! Qual é o seu?');
+  });
+  it("arte: resultados na personalidade, anime no conhecimento, capa só na falta de tudo", () => {
+    const img = (n: number) => `https://x.com/${n}.jpg`;
+    const pers = normalizeQuizData({ ...personalidade, results: [1, 2, 3].map((n) => ({ id: `r${n}`, title: "T", description: "", image: img(n) })) });
+    expect(arteDoQuiz("personalidade", pers, null, null)).toEqual({ cor: null, rostos: [img(1), img(2), img(3)] });
+    const anime = { cor: "#aabbcc", capa: img(9), personagens: JSON.stringify([{ image: img(4) }, { image: img(5) }, { image: img(6) }]) };
+    expect(arteDoQuiz("conhecimento", normalizeQuizData(conhecimento), anime, null)).toEqual({ cor: "#aabbcc", rostos: [img(9), img(4), img(5)] });
+    expect(arteDoQuiz("conhecimento", normalizeQuizData(conhecimento), { cor: "red;}", capa: null, personagens: "{quebrado" }, "/media/c.webp")).toEqual({ cor: null, rostos: ["/media/c.webp"] });
+  });
   it("desafio", () => {
     expect(parseChallenge("7-10", "Ana<b>")).toEqual({ score: 7, total: 10, from: "Anab" });
     expect(parseChallenge("11-10", null)).toBeNull();
@@ -80,6 +92,10 @@ describe("banco", () => {
     const pub = await getPublicQuiz("teste-geral");
     expect(JSON.stringify(pub)).not.toMatch(/correct|explain|minScore|Mestre/);
     expect(await checkAnswer("teste-geral", 0, "b1")).toEqual({ correta: "a1", explicacao: "Porque sim." });
+    const pers = await getPublicQuiz("qual-voce-seria");
+    expect(pers?.resultados).toEqual([{ title: "Resultado 1" }, { title: "Resultado 2" }]);
+    expect(JSON.stringify(pers)).not.toMatch(/"r1"|"result"/);
+    expect(pub?.resultados).toEqual([]);
     await expect(checkAnswer("teste-geral", 9, "a1")).rejects.toBeInstanceOf(QuizError);
     await expect(checkAnswer("qual-voce-seria", 0, "a1")).rejects.toBeInstanceOf(QuizError);
   });
@@ -88,6 +104,10 @@ describe("banco", () => {
     const f = await finishQuiz("teste-geral", ["a1", "a2", "a3"], { ipHash: "ip1", bot: false });
     expect(f).toMatchObject({ score: 3, total: 3, result: { id: "bom" } });
     expect(f.review).toHaveLength(3);
+    expect(f.proxima).toBeUndefined();
+    expect((await finishQuiz("teste-geral", ["a1", "b2", "b3"], { ipHash: null, bot: true })).proxima).toEqual({ title: "Mestre", faltam: 2 });
+    const p = await finishQuiz("qual-voce-seria", ["a1", "a2", "a3"], { ipHash: null, bot: true });
+    expect(p.todos?.map((r) => r.pct)).toEqual([null, null]);
     await finishQuiz("teste-geral", ["a1", "a2", "a3"], { ipHash: "ip1", bot: false });
     await finishQuiz("teste-geral", ["a1", "a2", "a3"], { ipHash: "ip2", bot: true });
     const [row] = await query<{ plays_new: number }>("SELECT plays_new FROM quizzes WHERE slug = 'teste-geral'");

@@ -4,7 +4,7 @@ import type { PoolConnection } from "mysql2/promise";
 import type { PublicQuiz, QuizCardData, QuizFinish, QuizKind } from "~/lib/quiz";
 import { hasDatabase, iso, query, tx } from "../db.server";
 import { toSqlDate, upsert } from "../content/import-old.server";
-import { normalizeQuizData, publicQuiz, quizOutcome, quizProblems, resultShare, type QuizData } from "./rules.server";
+import { MIN_PARTIDAS_PCT, arteDoQuiz, normalizeQuizData, publicQuiz, quizOutcome, quizProblems, resultShare, type QuizData } from "./rules.server";
 
 type QuizRow = {
   id: string;
@@ -19,11 +19,16 @@ type QuizRow = {
   plays_new: number;
   published_at: string | null;
   updated_at: string | null;
+  anime_cor: string | null;
+  anime_capa: string | null;
+  anime_personagens: unknown;
 };
 
 const VISIBLE = "status = 'published' AND published_at IS NOT NULL AND published_at <= UTC_TIMESTAMP(3)";
 
-const toCard = (r: Pick<QuizRow, "id" | "slug" | "title" | "description" | "cover_url" | "kind" | "questions_count" | "plays_old" | "plays_new" | "published_at">): QuizCardData => ({
+const animeDe = (r: QuizRow) => ({ cor: r.anime_cor, capa: r.anime_capa, personagens: r.anime_personagens });
+
+const toCard = (r: QuizRow): QuizCardData => ({
   id: r.id,
   slug: r.slug,
   title: r.title,
@@ -33,9 +38,13 @@ const toCard = (r: Pick<QuizRow, "id" | "slug" | "title" | "description" | "cove
   plays: Number(r.plays_old) + Number(r.plays_new),
   questions: Number(r.questions_count),
   publishedAt: iso(r.published_at) ?? null,
+  arte: arteDoQuiz(r.kind, normalizeQuizData(r.data), animeDe(r), r.cover_url),
 });
 
-const CARD_COLS = "id, slug, title, description, cover_url, kind, questions_count, plays_old, plays_new, published_at";
+const CARD_COLS = `id, slug, title, description, cover_url, kind, data, questions_count, plays_old, plays_new, published_at,
+  (SELECT cover_color FROM anime_catalog a WHERE a.anilist_id = quizzes.anilist_id) AS anime_cor,
+  (SELECT cover_url FROM anime_catalog a WHERE a.anilist_id = quizzes.anilist_id) AS anime_capa,
+  (SELECT characters FROM anime_catalog a WHERE a.anilist_id = quizzes.anilist_id) AS anime_personagens`;
 
 /** Quizzes publicados. Ordem: mais novos (padrão) ou mais jogados. */
 export async function listQuizzes({ kind, order = "novos", limit = 100 }: { kind?: QuizKind; order?: "novos" | "jogados"; limit?: number } = {}) {
@@ -62,14 +71,14 @@ export async function quizCounts() {
 
 async function getRow(slug: string): Promise<QuizRow | null> {
   if (!hasDatabase()) return null;
-  const [row] = await query<QuizRow>(`SELECT ${CARD_COLS}, data, updated_at FROM quizzes WHERE ${VISIBLE} AND slug = ? LIMIT 1`, [slug]);
+  const [row] = await query<QuizRow>(`SELECT ${CARD_COLS}, updated_at FROM quizzes WHERE ${VISIBLE} AND slug = ? LIMIT 1`, [slug]);
   return row ?? null;
 }
 
 /** Versão pública do quiz (sem gabarito), ou null se não existe. */
 export async function getPublicQuiz(slug: string): Promise<PublicQuiz | null> {
   const row = await getRow(slug);
-  return row ? publicQuiz(row, iso) : null;
+  return row ? publicQuiz({ ...row, anime: animeDe(row) }, iso) : null;
 }
 
 /** Outros quizzes: primeiro os do mesmo tipo, depois os demais, os mais novos antes. */
@@ -132,13 +141,19 @@ export async function finishQuiz(slug: string, answers: unknown, opts: { ipHash:
   }
 
   const counts = await query<{ result_id: string; plays: number }>("SELECT result_id, plays_old + plays_new AS plays FROM quiz_result_counts WHERE quiz_id = ?", [row.id]);
+  const partidas = counts.reduce((s, c) => s + Number(c.plays), 0);
+  const pct = (resultId: string) => (partidas >= MIN_PARTIDAS_PCT ? (resultShare(counts, resultId) ?? 0) : null);
   const finish: QuizFinish = {
     result: { id: outcome.result.id, title: outcome.result.title, description: outcome.result.description, ...(outcome.result.image ? { image: outcome.result.image } : {}) },
     score: outcome.score,
     total: outcome.total,
-    sharePct: resultShare(counts, outcome.result.id),
+    sharePct: pct(outcome.result.id),
   };
-  if (row.kind === "conhecimento") {
+  if (row.kind === "personalidade") {
+    finish.todos = data.results.map((r) => ({ id: r.id, title: r.title, ...(r.image ? { image: r.image } : {}), pct: pct(r.id) }));
+  } else {
+    const proxima = data.results.filter((r) => (r.minScore ?? 0) > (outcome.score ?? 0)).sort((a, b) => (a.minScore ?? 0) - (b.minScore ?? 0))[0];
+    if (proxima) finish.proxima = { title: proxima.title, faltam: (proxima.minScore ?? 0) - (outcome.score ?? 0) };
     finish.review = data.questions.map((q, i) => ({
       questionId: q.id,
       escolhida: q.options.find((o) => o.id === answers[i])?.id ?? null,

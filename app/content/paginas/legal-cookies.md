@@ -37,6 +37,7 @@ Permitem exibir **anúncios do Google AdSense** de acordo com os seus interesses
 | ap_logado | Cookie | Essencial | Avisar ao navegador que há uma sessão aberta (não guarda dados pessoais) | 7 dias (equipe) ou 60 dias |
 | ap-theme | localStorage | Essencial | Preferência de tema claro/escuro | Persistente |
 | ap-cookie-consent | localStorage | Essencial | Registrar suas escolhas de cookies (Estatística e Anúncios) | 12 meses |
+| ap-quiz | localStorage | Essencial | Lembrar, neste aparelho, o resultado dos quizzes que você fez | Persistente |
 | ap-nao-medir | localStorage | Essencial | Marca que este navegador não deve ser medido (usado pela equipe) | Persistente |
 | _ga, _ga_* | Cookie (Google Analytics 4) | Estatística | Medição de audiência (páginas vistas, sessões, aparelho) pelo Google Analytics 4, provedor Google LLC. Só com a sua permissão em Estatística. O IP não é guardado; dados guardados por 14 meses. | Até 2 anos |
 | __gads, __gpi, IDE | Cookie (Google AdSense) | Anúncios | Exibição e, com consentimento, personalização de anúncios — provedor Google LLC. Quem está logado na equipe do site não vê anúncios. | Até 13 meses |
