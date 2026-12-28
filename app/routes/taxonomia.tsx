@@ -35,7 +35,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     const a = await getAiAuthor(slug);
     if (!a) throw data(null, { status: 404 });
     filter = { authorId: a.id };
-    head = { label: "Autor da redação", title: a.name, intro: a.bio ?? "Autor de IA da redação do Anime Profile. Todo texto passa por revisão humana.", avatar: a.avatar_url };
+    head = { label: "Autor da redação", title: a.name, intro: a.bio ?? "Autor de IA da redação do Anime Profile. Os textos passam por checagens automáticas e podem ser corrigidos pela equipe.", avatar: a.avatar_url };
   }
 
   // Matéria paga aparece na categoria e na tag; na página de autor, não (ela não tem autor).
