@@ -24,7 +24,7 @@ function useCopiar(url: string) {
 }
 
 /** Compartilhar e salvar, em ícones. */
-export function AcoesMateria({ postId, url, title }: { postId: string; url: string; title: string }) {
+export function AcoesMateria({ postId, url, title }: { /** Sem ele (Blog), fica só o compartilhar. */ postId?: string; url: string; title: string }) {
   const { copiado, copiar } = useCopiar(url);
   return (
     <div className="flex shrink-0 gap-2">
@@ -35,7 +35,7 @@ export function AcoesMateria({ postId, url, title }: { postId: string; url: stri
         {copiado ? <Check className="size-5 text-link" aria-hidden /> : <Link2 className="size-5" aria-hidden />}
       </button>
       <Compartilhar url={url} title={title} />
-      <BotaoSalvar postId={postId} />
+      {postId && <BotaoSalvar postId={postId} />}
     </div>
   );
 }
@@ -78,12 +78,12 @@ export function Compartilhar({ url, title }: { url: string; title: string }) {
 }
 
 /** "Nesta matéria" recolhido, antes do texto (no computador o índice fica na lateral). */
-export function IndiceCelular({ itens }: { itens: { id: string; text: string }[] }) {
+export function IndiceCelular({ itens, titulo = "Nesta matéria" }: { titulo?: string; itens: { id: string; text: string }[] }) {
   if (itens.length < 2) return null;
   return (
     <details className="group rounded-2xl bg-sunken px-4 lg:hidden">
       <summary className="flex min-h-12.5 cursor-pointer list-none items-center gap-2.5 font-semibold [&::-webkit-details-marker]:hidden">
-        <List className="size-5" aria-hidden /> Nesta matéria <ChevronRight className="ml-auto size-5 transition-transform group-open:rotate-90" aria-hidden />
+        <List className="size-5" aria-hidden /> {titulo} <ChevronRight className="ml-auto size-5 transition-transform group-open:rotate-90" aria-hidden />
       </summary>
       <ol className="pb-2.5">
         {itens.map((t) => (

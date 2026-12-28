@@ -6,7 +6,7 @@ import { stripMarkdown } from "~/lib/blog";
 import { createPool, query, setPool } from "~/server/db.server";
 import { applySnapshot, type OldSnapshot } from "~/server/content/import-old.server";
 import { markdownToHtml } from "~/server/blog/markdown.server";
-import { blogAuthor, blogComments, blogSidebar, blogTaxonomy, getBlogPost, listBlogPosts, relatedBlogPosts } from "~/server/blog/blog.server";
+import { blogAuthor, blogAutores, blogCategorias, blogComments, blogMaisLidos, blogTaxonomy, getBlogPost, listBlogPosts, relatedBlogPosts } from "~/server/blog/blog.server";
 import { blogRss, sitemapBlog } from "~/server/seo/feeds.server";
 import { seedBlog } from "./helpers/blog-seed";
 import { motivoUsernameInvalido } from "~/lib/username";
@@ -99,7 +99,10 @@ describe("importação e leitura", () => {
     expect(await blogTaxonomy("tag", "nao-existe")).toBeNull();
     expect((await blogAuthor("ana"))?.categories[0]).toMatchObject({ slug: "opiniao", total: 1 });
     expect(await blogAuthor("ninguem")).toBeNull();
-    expect((await blogSidebar()).mostRead[0].slug).toBe("post-3");
+    expect((await blogMaisLidos())[0].slug).toBe("post-3");
+    expect((await blogAutores())[0]).toMatchObject({ slug: "ana", total: 2 });
+    expect((await blogCategorias()).map((c) => c.slug)).toEqual(["opiniao"]); // só as de 2 posts ou mais
+    expect((await blogAuthor("ana"))?.posts).toBe(2);
     const p1 = (await getBlogPost("post-1"))!;
     expect((await relatedBlogPosts(p1, 3))[0].slug).toBe("post-3");
   });

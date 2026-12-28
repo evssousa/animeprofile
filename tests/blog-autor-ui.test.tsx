@@ -15,7 +15,7 @@ const post: PostEditavel = {
 
 describe("EditorBlog", () => {
   it("rascunho novo: botão Publicar, checklist e categorias", () => {
-    const h = render(<EditorBlog username="ana" acao="/blog/editor" imagemUrl="/blog/imagem" voltarHref="/blog/dashboard" editorHref="/blog/editor" inicial={null} />);
+    const h = render(<EditorBlog username="ana" acao="/blog/acao" imagemUrl="/blog/imagem" voltarHref="/blog/dashboard" editorHref="/blog/editor" inicial={null} />);
     expect(h).toContain("Publicar");
     expect(h).toContain("Para publicar");
     expect(h).toContain("Adicionar capa");
@@ -23,7 +23,7 @@ describe("EditorBlog", () => {
     expect(h).not.toContain("Endereço"); // o cartão de endereço só existe com o post salvo
   });
   it("post publicado: Salvar alterações, endereço e ações", () => {
-    const h = render(<EditorBlog username="ana" acao="/blog/editor" imagemUrl="/blog/imagem" voltarHref="/blog/dashboard" editorHref="/blog/editor" inicial={post} />);
+    const h = render(<EditorBlog username="ana" acao="/blog/acao" imagemUrl="/blog/imagem" voltarHref="/blog/dashboard" editorHref="/blog/editor" inicial={post} />);
     expect(h).toContain("Salvar alterações");
     expect(h).toContain("/blog/ana/um-titulo-bom");
     expect(h).toContain("Voltar para rascunho");
@@ -38,7 +38,7 @@ describe("MeuBlog", () => {
     id: "22222222-0000-4000-8000-000000000001", titulo: "Meu post", slug: "meu-post", capaUrl: null, status: "published", publishedAt: "2026-12-01T10:00:00.000Z", updatedAt: "2026-12-01T10:00:00.000Z",
     hiddenAt: null, hiddenReason: null, leituras: 1200, curtidas: 7, comentarios: 2, promovido: false, version: 1, ...extra,
   });
-  const base = { username: "ana", baseHref: "/blog/dashboard", editorHref: "/blog/editor", acao: "/blog/dashboard", agora: "2026-12-03T10:00:00.000Z" };
+  const base = { username: "ana", baseHref: "/blog/dashboard", editorHref: "/blog/editor", acao: "/blog/acao", agora: "2026-12-03T10:00:00.000Z" };
   it("lista com números, Editar e Ver", () => {
     const h = render(<MeuBlog {...base} numeros={{ publicados: 1, rascunhos: 2, escondidos: 0, leituras: 1200, curtidas: 7, seguidores: 3, publicadosHoje: 0 }} aba="publicados" posts={[p()]} />);
     expect(h).toContain("Meu blog");
@@ -56,5 +56,14 @@ describe("MeuBlog", () => {
   it("lista vazia convida a escrever", () => {
     const h = render(<MeuBlog {...base} numeros={{ publicados: 0, rascunhos: 0, escondidos: 0, leituras: 0, curtidas: 0, seguidores: 0, publicadosHoje: 0 }} aba="publicados" posts={[]} />);
     expect(h).toContain("Escrever o primeiro post");
+  });
+});
+
+describe("ações de quem escreve", () => {
+  it("vão para uma rota sem página, que responde JSON (rota com componente responde o HTML da tela)", async () => {
+    const rota = await import("~/routes/blog-acao");
+    expect(rota).toHaveProperty("action");
+    expect(rota).not.toHaveProperty("default");
+    for (const r of [await import("~/routes/blog-editor"), await import("~/routes/blog-dashboard")]) expect(r).not.toHaveProperty("action");
   });
 });

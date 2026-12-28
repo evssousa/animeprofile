@@ -13,11 +13,7 @@ export type BlockKind =
   | "maisLidasMes"
   | "assuntos"
   | "assuntosRelacionados"
-  | "blogDestaquesSemana"
-  | "blogMaisLidos"
-  | "blogMaisComentados"
-  | "blogTags"
-  | "blogAutores";
+  | "blogMaisLidos";
 
 export type SideBlockSpec = { block: BlockKind; limit?: number; sticky?: boolean; mobile?: "show" | "hide" };
 
@@ -38,15 +34,10 @@ export const SIDEBAR_PRESETS: Record<SidebarPage, SideBlockSpec[]> = {
     { block: "assuntosRelacionados", limit: 12, sticky: true },
   ],
   blog: [
-    { block: "blogDestaquesSemana", limit: 5 },
-    { block: "blogMaisLidos", limit: 5 },
-    { block: "blogMaisComentados", limit: 5, mobile: "hide" },
-    { block: "blogTags", limit: 12, mobile: "hide" },
-    { block: "blogAutores", limit: 5, mobile: "hide" },
+    { block: "indice", sticky: true, mobile: "hide" },
+    { block: "blogMaisLidos", limit: 5, sticky: true, mobile: "hide" },
   ],
 };
-
-export type SideLink = { to: string; text: string };
 
 type Common = { key: BlockKind; sticky?: boolean; mobile?: "show" | "hide" };
 
@@ -54,8 +45,7 @@ export type SideBlockData = Common &
   (
     | { kind: "publi"; post: PostCard }
     | { kind: "posts"; title: string; items: PostCard[] }
-    | { kind: "toc"; items: { id: string; text: string }[] }
+    | { kind: "toc"; title?: string; items: { id: string; text: string }[] }
     | { kind: "tags"; title: string; items: { name: string; slug: string }[]; hrefBase: string }
-    | { kind: "blog"; title: string; items: BlogCardData[]; more?: SideLink; meta?: string[] }
-    | { kind: "authors"; title: string; items: { name: string; slug: string; avatarUrl: string | null; total: number }[] }
+    | { kind: "blog"; title: string; items: BlogCardData[] }
   );

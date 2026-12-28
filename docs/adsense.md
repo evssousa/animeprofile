@@ -26,7 +26,7 @@ Regra: dentro do conteúdo ou na barra lateral, nunca em cima de botões, do pla
 | **Quiz** (lista) | depois da grade |
 | **Quiz** (jogo) | só depois de "Continue jogando", no fim da página, longe dos botões do jogo |
 | **Figurinhas** (lista e álbum) | depois da grade |
-| **Blog** (lista, autor, categoria/tag) | depois da lista e na barra lateral |
+| **Blog** (lista, autor, categoria/tag) | depois da grade |
 | **Blog** (post) | meio do texto, fim do post e barra lateral |
 | **Otaku TV** (matérias, trailers, músicas) | depois da grade de vídeos (a Otaku TV passou a ter a mesma largura e margens laterais das outras páginas, 1328 px) |
 

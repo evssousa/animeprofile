@@ -7,7 +7,7 @@ import { useMarcador } from "~/lib/use-marcador";
 import { MOTIVOS_DENUNCIA, ROTULO_DENUNCIA, type EstadoLeitor } from "~/lib/blog-regras";
 
 const pilula = (ativo: boolean) =>
-  `inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[0.9rem] font-semibold transition-colors motion-reduce:transition-none ${ativo ? "border-brand/30 bg-brand-soft text-brand dark:text-glow" : "border-line bg-surface hover:bg-sunken"}`;
+  `inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[0.9rem] font-semibold transition-colors motion-reduce:transition-none ${ativo ? "border-brand/30 bg-brand-soft text-brand dark:text-glow" : "border-transparent bg-sunken hover:text-link"}`;
 
 export function BarraAcoes({ postId, autor, postHref }: { postId: string; autor: { nome: string; slug: string }; postHref: string }) {
   const { logado } = useMarcador();
@@ -81,10 +81,10 @@ export function BarraAcoes({ postId, autor, postHref }: { postId: string; autor:
   }
 
   return (
-    <div className="mt-8" aria-label="Ações do post">
+    <div role="group" aria-label="Ações do post">
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" aria-pressed={estado.curtiu} onClick={() => void alternar("curtir", "curtiu")} className={pilula(estado.curtiu)}>
-          <Heart className={`size-4 ${estado.curtiu ? "fill-current" : ""}`} aria-hidden /> Curtir · {estado.curtidas.toLocaleString("pt-BR")}
+          <Heart className={`size-4 ${estado.curtiu ? "fill-current" : ""}`} aria-hidden /> {estado.curtiu ? "Curtido" : "Curtir"} <span className="tabular-nums">{estado.curtidas.toLocaleString("pt-BR")}</span>
         </button>
         <button type="button" aria-pressed={estado.salvou} onClick={() => void alternar("salvar", "salvou")} className={pilula(estado.salvou)}>
           <Bookmark className={`size-4 ${estado.salvou ? "fill-current" : ""}`} aria-hidden /> {estado.salvou ? "Salvo" : "Salvar"}

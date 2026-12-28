@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Eye, ExternalLink, Heart, MessageCircle, PenLine, PenSquare } from "lucide-react";
 import { Aviso, Botao, Confirmar, Vazio } from "~/components/admin/ui";
+import { BOTAO_MARCA } from "~/components/base";
 import { PageHeader } from "~/components/PageHeader";
 import { blogAuthorUrl, blogUrl } from "~/lib/blog";
 import { timeAgo } from "~/lib/format";
@@ -60,13 +61,13 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
 
   return (
     <>
-      <PageHeader label="Blog da comunidade" title="Meu blog" intro="Seus posts, rascunhos e números.">
+      <PageHeader label="Blog da comunidade" title="Meu blog" intro="O que você publicou, os rascunhos e quantas pessoas leram.">
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Link to={editorHref} className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110">
+          <Link to={editorHref} className={BOTAO_MARCA}>
             <PenSquare className="size-4" aria-hidden /> Escrever post
           </Link>
           {username && (
-            <Link to={blogAuthorUrl(username)} className="text-ink-soft underline">
+            <Link to={blogAuthorUrl(username)} className="inline-flex min-h-11 items-center font-semibold text-link hover:underline">
               Ver meu blog público
             </Link>
           )}
@@ -81,8 +82,8 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
             ["Curtidas", numeros.curtidas],
             ["Seguidores", numeros.seguidores],
           ].map(([rotulo, valor]) => (
-            <div key={rotulo as string} className="rounded-[18px] border border-line bg-surface p-4">
-              <dd className="text-[1.6rem] leading-none font-extrabold tabular-nums">{n(valor as number)}</dd>
+            <div key={rotulo as string} className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
+              <dd className="font-display text-3xl leading-none font-bold tabular-nums">{n(valor as number)}</dd>
               <dt className="mt-1.5 text-[0.8rem] text-ink-soft">{rotulo}</dt>
             </div>
           ))}
@@ -94,7 +95,7 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
               key={a.id}
               to={a.id === "publicados" ? baseHref : `${baseHref}?aba=${a.id}`}
               aria-current={a.id === aba ? "page" : undefined}
-              className={`rounded-full px-4 py-2 text-[0.85rem] font-semibold ${a.id === aba ? "bg-ink text-paper" : "border border-line bg-surface hover:bg-sunken"}`}
+              className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${a.id === aba ? "bg-gradient-brand" : "bg-sunken hover:text-link"}`}
             >
               {a.rotulo} <span className={a.id === "escondidos" && a.id !== aba ? "font-bold text-brand dark:text-glow" : "opacity-60"}>{a.total}</span>
             </Link>
@@ -108,7 +109,7 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
         )}
 
         {posts.length === 0 ? (
-          <div className="mt-6 rounded-[18px] border border-line bg-surface">
+          <div className="mt-6 rounded-3xl border border-line bg-surface">
             <Vazio
               icone={PenSquare}
               titulo={aba === "publicados" ? "Você ainda não publicou nenhum post" : aba === "rascunhos" ? "Nenhum rascunho" : "Nenhum post escondido"}
@@ -125,17 +126,17 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
         ) : (
           <ul className="mt-6 flex flex-col gap-4">
             {posts.map((p) => (
-              <li key={p.id} className="rounded-[18px] border border-line bg-surface p-3 sm:p-4">
+              <li key={p.id} className="rounded-3xl border border-line bg-surface p-3 shadow-card sm:p-4">
                 <div className="flex gap-4 sm:gap-5">
                   {p.capaUrl ? (
-                    <img src={p.capaUrl} alt="" loading="lazy" className="aspect-[4/3] w-28 shrink-0 rounded-xl object-cover sm:w-44" />
+                    <img src={p.capaUrl} alt="" loading="lazy" className="aspect-[4/3] w-28 shrink-0 rounded-2xl object-cover sm:w-44" />
                   ) : (
                     <span className="grid aspect-[4/3] w-28 shrink-0 place-items-center rounded-xl bg-sunken text-2xl font-extrabold text-ink-soft/60 sm:w-44" aria-hidden>
                       {p.titulo.trim()[0]?.toUpperCase() ?? "B"}
                     </span>
                   )}
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    <h3 className="line-clamp-2 text-[1.05rem] leading-snug font-extrabold sm:text-[1.2rem]">{p.titulo}</h3>
+                    <h3 className="line-clamp-2 font-sans text-[1.05rem] leading-snug font-semibold sm:text-lg">{p.titulo}</h3>
                     <p className="text-[0.82rem] text-ink-soft">{quando(p)}</p>
                     {p.status === "published" && (
                       <span className="flex items-center gap-3 text-[0.8rem] text-ink-soft">
@@ -151,11 +152,11 @@ export function MeuBlog({ username, numeros, aba, posts, baseHref, editorHref, a
                       </span>
                     )}
                     <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-                      <Link to={`${editorHref}?id=${p.id}`} className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-line px-3 text-[0.85rem] font-semibold hover:bg-sunken sm:h-10">
+                      <Link to={`${editorHref}?id=${p.id}`} className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line px-4 text-[0.85rem] font-semibold hover:bg-sunken sm:h-10">
                         <PenLine className="size-4" aria-hidden /> Editar
                       </Link>
                       {p.status === "published" && !p.hiddenAt && username && (
-                        <Link to={blogUrl(username, p.slug)} className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-line px-3 text-[0.85rem] font-semibold hover:bg-sunken sm:h-10">
+                        <Link to={blogUrl(username, p.slug)} className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line px-4 text-[0.85rem] font-semibold hover:bg-sunken sm:h-10">
                           <ExternalLink className="size-4" aria-hidden /> Ver
                         </Link>
                       )}

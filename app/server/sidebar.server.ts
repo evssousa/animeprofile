@@ -1,7 +1,7 @@
 // Monta os blocos da barra lateral de cada página (docs/plano-sidebars.md). Consultas iguais para todo mundo passam por
 // cache em memória de 5 a 10 min; a matéria aberta é tirada em JS depois (assim o cache serve todas as matérias).
 import { SIDEBAR_PRESETS, type SideBlockData, type SideBlockSpec, type SidebarPage } from "~/lib/sidebar";
-import { blogBestOfWeek, blogMostCommented, blogSidebar } from "./blog/blog.server";
+import { blogMaisLidos } from "./blog/blog.server";
 import { cached } from "./cache.server";
 import {
   mostRead,
@@ -22,6 +22,8 @@ export type SidebarContext = {
   /** Matéria aberta: nunca aparece nas listas da lateral. */
   excludeId?: string;
   toc?: { id: string; text: string }[];
+  /** Título do índice, quando a página não é uma matéria. */
+  tocTitulo?: string;
   categoryId?: string;
   tagId?: string;
 };
@@ -37,7 +39,7 @@ async function build(spec: SideBlockSpec, ctx: SidebarContext): Promise<SideBloc
     case "destaque":
       return null; // o destaque pago é sorteado na rota
     case "indice":
-      return ctx.toc && ctx.toc.length > 1 ? { ...common, kind: "toc", items: ctx.toc } : null;
+      return ctx.toc && ctx.toc.length > 1 ? { ...common, kind: "toc", title: ctx.tocTitulo, items: ctx.toc } : null;
     case "maisLidasMes": {
       const lidas = await cached(`lidas:${typeKey}`, FIVE, async () => {
         const month = await mostReadSince(30, limit + 1, ctx.type);
@@ -59,25 +61,9 @@ async function build(spec: SideBlockSpec, ctx: SidebarContext): Promise<SideBloc
       );
       return items.length ? { ...common, kind: "tags", title: ctx.categoryId ? "Assuntos em alta aqui" : "Assuntos relacionados", items, hrefBase: "/tag/" } : null;
     }
-    case "blogDestaquesSemana": {
-      const items = await cached("blog-semana", FIVE, () => blogBestOfWeek(limit));
-      return items.length ? { ...common, kind: "blog", title: "Destaques da semana", items } : null;
-    }
     case "blogMaisLidos": {
-      const side = await cached("blog-sidebar", FIVE, () => blogSidebar());
-      return side.mostRead.length ? { ...common, kind: "blog", title: "Mais lidos", items: side.mostRead.slice(0, limit) } : null;
-    }
-    case "blogMaisComentados": {
-      const items = await cached("blog-comentados", FIVE, () => blogMostCommented(limit));
-      return items.length ? { ...common, kind: "blog", title: "Mais comentados", items, meta: items.map((p) => (p.comments === 1 ? "1 comentário" : `${p.comments} comentários`)) } : null;
-    }
-    case "blogTags": {
-      const side = await cached("blog-sidebar", FIVE, () => blogSidebar());
-      return side.tags.length ? { ...common, kind: "tags", title: "Tags em alta", items: side.tags.slice(0, limit), hrefBase: "/blog/tag/" } : null;
-    }
-    case "blogAutores": {
-      const side = await cached("blog-sidebar", FIVE, () => blogSidebar());
-      return side.authors.length ? { ...common, kind: "authors", title: "Quem mais escreve", items: side.authors.slice(0, limit) } : null;
+      const items = without(await cached("blog-lidos", FIVE, () => blogMaisLidos(limit + 1)), ctx.excludeId).slice(0, limit);
+      return items.length ? { ...common, kind: "blog", title: "Mais lidos do Blog", items } : null;
     }
   }
 }

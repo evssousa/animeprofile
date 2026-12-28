@@ -49,6 +49,7 @@ export default [
   route("api/blog/leitor", "routes/api.blog-leitor.ts"),
   route("api/comentarios", "routes/api.comentarios.ts"),
   route("blog/imagem", "routes/blog-imagem.ts"),
+  route("blog/acao", "routes/blog-acao.ts"),
   route("blog/editor", "routes/blog-editor.tsx"),
   route("blog/dashboard", "routes/blog-dashboard.tsx"),
   route("blog/:username/:slug", "routes/blog-post.tsx"),

@@ -41,7 +41,7 @@ Definidas em `app/app.css` e usadas como classes (`bg-paper`, `text-ink-soft`...
 - **Vermelho como texto é sempre `text-brand dark:text-glow`.** Sozinho, `brand` reprova no escuro (3,8:1) e `glow` reprova no claro (2:1).
   No hover: `hover:text-brand dark:hover:text-glow`.
 - **`night` é exceção:** só sob vídeo, capa ou figurinha, em peça pequena sobre imagem (nota, emblema, título de perfil), na janela de
-  interação do quarto, no kit de mídia e no cabeçalho do post do Blog (fechado; muda na fatia 12). Nunca em cartão comum.
+  interação do quarto e no kit de mídia. Nunca em cartão comum.
 - **Gradiente e brilho:** `bg-gradient-brand` já define a cor do texto. `text-gradient-brand` é para um trecho do título ou um número.
   `shadow-card` e `shadow-glow` trocam o `box-shadow` inteiro: não combine com `ring-*` no mesmo elemento.
 - **Hover neutro:** `hover-soft`, nunca `hover:bg-white/5` nem `text-white` fora de fundo escuro fixo (some no tema claro).
@@ -187,6 +187,8 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 - **Salvos** (`/salvos`): fila de leitura. A primeira em capa grande com "Ler agora"; as outras em linha com "Já li" escrito (ícone sozinho não explica). Toda ação tem Desfazer. Busca e ordem só com mais de 8 itens.
 - **Quiz** (`components/quiz/`): palco na cor do anime (`.quiz-palco`, `--cor`), igual nos dois temas. A lista abre com um quiz já em jogo (troca todo dia) e separa os dois tipos em seções. O desenho do cartão sai dos dados (`arteDoQuiz`): retratos dos resultados em leque, ou o pôster com a folha de respostas; a capa enviada só serve ao link compartilhado. Quiz novo precisa do anime ligado (conhecimento) ou de foto em cada resultado (personalidade).
   O resultado de cada um fica no aparelho (`ap-quiz`). Porcentagem por resultado só a partir de 50 partidas.
+- **Blog** (`/blog`, peças em `components/blog.tsx` e `components/blog/`): destaque é a escolha da equipe ou o post mais novo; a grade não repete. Sem barra lateral na lista; no post, só o índice e "Mais lidos do Blog". Imagem quebrada some.
+  Escrever (`EditorBlog`): Publicar fica sempre ativo e, se faltar algo, diz o quê e leva à lista. Sem login, `EntrarParaEscrever`. As ações vão para `/blog/acao`, rota sem página: rota com componente responde HTML, não JSON.
 - **Busca** (`/busca`): campo, abas em pílula com a quantidade (aba vazia some) e, em "Tudo", o anime em destaque, mais animes, matérias e, ao lado, álbuns e pessoas. Sem resultado nunca é beco: sugere o nome certo e o que está em alta.
 - **Editar perfil** (`/configuracoes`): o topo do perfil ao vivo, com trocar foto, capa, boneco e moldura ali mesmo (`PalcoEditar`), e abaixo uma seção por vez (`SecoesConta`): menu ao lado no computador, lista que abre no toque no celular. `#hash` abre a seção, e campo recusado abre a dele. As abas Conta e Privacidade usam as mesmas peças. A barra de salvar só aparece quando há mudança.
 - **Institucionais** (peças em `components/institucional/Pecas.tsx`): Sobre e Anuncie abrem com `Abertura` (texto de um lado, cena do outro). Sobre usa capas, figurinhas e números do banco. Contato usa `SecoesConta`: um assunto por vez, com o que resolve na hora antes do e-mail.

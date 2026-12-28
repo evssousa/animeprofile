@@ -4,22 +4,14 @@ import { AdSlot } from "~/components/ads/AdSlot";
 import { mini } from "~/lib/images";
 import { Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import type { BlogCardData } from "~/lib/blog";
-import type { SideBlockData, SideLink } from "~/lib/sidebar";
+import type { SideBlockData } from "~/lib/sidebar";
 import { ListaNumerada, PILULA } from "./news/Pecas";
 import { PostOverlay } from "./posts";
 
-function SideCard({ title, more, children }: { title: string; more?: SideLink; children: React.ReactNode }) {
+function SideCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-3xl border border-line bg-surface p-4.5 shadow-card">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-xl font-bold">{title}</h2>
-        {more && (
-          <Link to={more.to} className="shrink-0 py-1.5 text-[0.85rem] font-bold text-link hover:underline">
-            {more.text}
-          </Link>
-        )}
-      </div>
+      <h2 className="font-display text-xl font-bold">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -33,27 +25,8 @@ export function Avatar({ src, name, size = "size-9" }: { src: string | null; nam
   );
 }
 
-function BlogItem({ post, index, meta }: { post: BlogCardData; index?: number; meta?: string }) {
-  return (
-    <li className="group relative flex min-h-[4.5rem] items-center gap-3">
-      {index !== undefined && <span className="w-6 shrink-0 text-[1.4rem] leading-none font-display font-bold text-brand/70 dark:text-glow/60">{index}</span>}
-      {post.coverUrl ? (
-        <img src={mini(post.coverUrl, 320)} alt="" loading="lazy" className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover" />
-      ) : (
-        <span className="aspect-[4/3] w-20 shrink-0 rounded-lg bg-[linear-gradient(135deg,#2b2b2b,#0d0d0d)]" aria-hidden />
-      )}
-      <div className="min-w-0">
-        <Link to={post.url} className="line-clamp-2 text-[0.88rem] leading-snug font-semibold after:absolute after:inset-0 group-hover:underline">
-          {post.title}
-        </Link>
-        <p className="mt-1 text-[0.78rem] text-ink-soft">{meta ?? `@${post.author.slug}`}</p>
-      </div>
-    </li>
-  );
-}
-
 /** Índice da matéria: a seção que está sendo lida fica marcada. */
-function Indice({ itens }: { itens: { id: string; text: string }[] }) {
+function Indice({ itens, titulo = "Nesta matéria" }: { titulo?: string; itens: { id: string; text: string }[] }) {
   const [atual, setAtual] = useState(itens[0]?.id);
   useEffect(() => {
     const io = new IntersectionObserver((e) => e.forEach((x) => x.isIntersecting && setAtual(x.target.id)), { rootMargin: "-80px 0px -65% 0px" });
@@ -66,7 +39,7 @@ function Indice({ itens }: { itens: { id: string; text: string }[] }) {
   return (
     <nav aria-labelledby="indice">
       <h2 id="indice" className="font-display text-xl font-bold">
-        Nesta matéria
+        {titulo}
       </h2>
       <ol className="mt-3">
         {itens.map((t) => (
@@ -94,9 +67,7 @@ function Block({ b }: { b: SideBlockData }) {
         </SideCard>
       );
     case "toc":
-      return (
-        <Indice itens={b.items} />
-      );
+      return <Indice itens={b.items} titulo={b.title} />;
     case "tags":
       return (
         <SideCard title={b.title}>
@@ -111,27 +82,17 @@ function Block({ b }: { b: SideBlockData }) {
       );
     case "blog":
       return (
-        <SideCard title={b.title} more={b.more}>
-          <ul className="flex flex-col gap-4">
-            {b.items.map((p, i) => (
-              <BlogItem key={p.id} post={p} meta={b.meta?.[i]} />
-            ))}
-          </ul>
-        </SideCard>
-      );
-    case "authors":
-      return (
         <SideCard title={b.title}>
-          <ul className="flex flex-col gap-3">
-            {b.items.map((a) => (
-              <li key={a.slug}>
-                <Link to={`/blog/u/${a.slug}`} className="flex items-center gap-3 hover:underline">
-                  <Avatar src={a.avatarUrl} name={a.name} />
-                  <span className="min-w-0 flex-1 truncate text-[0.92rem] font-semibold">{a.name}</span>
-                  <span className="text-[0.8rem] text-ink-soft">
-                    {a.total} {a.total === 1 ? "post" : "posts"}
-                  </span>
-                </Link>
+          <ul className="-mt-2 -mb-2.5 divide-y divide-line">
+            {b.items.map((p) => (
+              <li key={p.id} className="group relative flex items-center gap-3 py-3">
+                <Avatar src={p.author.avatarUrl && mini(p.author.avatarUrl, 320)} name={p.author.name} size="size-10" />
+                <div className="min-w-0">
+                  <Link to={p.url} className="line-clamp-2 text-sm leading-snug font-semibold after:absolute after:inset-0 group-hover:underline">
+                    {p.title}
+                  </Link>
+                  <p className="mt-0.5 truncate text-xs text-ink-soft">{p.author.name}</p>
+                </div>
               </li>
             ))}
           </ul>

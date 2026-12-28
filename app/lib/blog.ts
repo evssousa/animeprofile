@@ -16,6 +16,9 @@ export type BlogCardData = {
   author: { slug: string; name: string; avatarUrl: string | null; url: string };
 };
 
+/** Quem escreve no blog, com quantos posts publicados. */
+export type BlogAutorResumo = { slug: string; name: string; avatarUrl: string | null; url: string; total: number };
+
 export const blogUrl = (username: string, slug: string) => `/blog/${username}/${slug}`;
 export const blogAuthorUrl = (username: string) => `/blog/u/${username}`;
 

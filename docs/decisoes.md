@@ -2,9 +2,13 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-28: Blog aberto para todos
+
+Muda, só para o Blog, a decisão de 2026-12-24 de deixá-lo fechado. Quem tem conta já pode publicar, sem aprovação antes: valem as regras do editor (150 palavras, categoria, 3 por dia) e a moderação em `/admin/blog`. Links para baixar jogos ou emuladores não são aceitos (direitos autorais e AdSense).
+
 ## 2026-12-28: Quiz aberto para todos
 
-Muda, só para o Quiz, a decisão de 2026-12-24 de deixá-lo fechado. Motivo: o visual foi refeito e as perguntas corrigidas. O Blog continua fechado.
+Muda, só para o Quiz, a decisão de 2026-12-24 de deixá-lo fechado. Motivo: o visual foi refeito e as perguntas corrigidas. O Blog abriu no mesmo dia (acima).
 
 ## 2026-12-24: sem entrar com Google
 

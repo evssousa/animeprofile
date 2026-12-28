@@ -1,20 +1,19 @@
 // Lista do blog da comunidade (/blog). Busca ?q=, ordem ?ordem=populares|comentados, paginação ?pagina=N.
-import { AdSlot } from "~/components/ads/AdSlot";
 import { Form, Link } from "react-router";
-import { PenSquare, Rss, Search } from "lucide-react";
+import { PenLine, Search } from "lucide-react";
 import type { Route } from "./+types/blog-list";
-import { BlogRow } from "~/components/blog";
+import { BOTAO_MARCA } from "~/components/base";
+import { BlogDestaque, BlogVazio, GradeBlog, QuemEscreve } from "~/components/blog";
+import { ConviteBlog, FiltrosBlog, ORDENS } from "~/components/blog/Partes";
 import { PageHeader } from "~/components/PageHeader";
 import { Pagination } from "~/components/posts";
-import { Sidebar } from "~/components/sidebar";
+import { PAGINA_SEM_TOPO } from "~/lib/layout";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
-import { blogFeatured, listBlogPosts, type BlogOrder } from "~/server/blog/blog.server";
-import { loadSidebar } from "~/server/sidebar.server";
+import { blogAutores, blogCategorias, blogFeatured, listBlogPosts, type BlogOrder } from "~/server/blog/blog.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
-import { PAGINA_SEM_TOPO } from "~/lib/layout";
 
-const ORDER_LABEL: Record<BlogOrder, string> = { recentes: "Mais recentes", populares: "Mais curtidos", comentados: "Mais comentados" };
+const POR_PAGINA = 12;
 
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "blog");
@@ -23,22 +22,32 @@ export async function loader({ request }: Route.LoaderArgs) {
   const order: BlogOrder = o === "populares" || o === "comentados" ? o : "recentes";
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
   const page = Math.max(1, Number(url.searchParams.get("pagina")) || 1);
-  const [list, side, featured] = await Promise.all([listBlogPosts({ order, q }, page), loadSidebar("blog", { now: new Date() }), page === 1 && !q ? blogFeatured() : null]);
-  return { list, side, order, q, featured, now: new Date().toISOString() };
+  // Destaque: a escolha da equipe ou o post mais novo. Fica fora da grade em todas as páginas de "Mais recentes", para nada se repetir.
+  const comDestaque = order === "recentes" && !q;
+  const abertura = comDestaque && page === 1;
+  const [escolhido, novos, autores, categorias] = await Promise.all([
+    comDestaque ? blogFeatured() : null,
+    comDestaque ? listBlogPosts({}, 1, 1).then((r) => r.items) : [],
+    abertura ? blogAutores(4) : [],
+    blogCategorias(),
+  ]);
+  const destaque = escolhido ?? novos[0] ?? null;
+  const list = await listBlogPosts({ order, q, excludeIds: destaque ? [destaque.id] : undefined }, page, POR_PAGINA);
+  return { list, order, q, destaque: abertura ? destaque : null, selo: escolhido ? "Escolha da equipe" : "Novo no Blog", autores, categorias };
 }
 
 export const links: Route.LinksFunction = () => [{ rel: "alternate", type: "application/rss+xml", title: "Blog do Anime Profile", href: "/blog/rss.xml" }];
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
   return seo({
-    title: "Blog dos usuários",
-    description: "Posts da comunidade otaku: opiniões, listas e textos pessoais.",
-    path: "/blog",
+    title: d && d.list.page > 1 ? `Blog da comunidade: página ${d.list.page}` : "Blog da comunidade",
+    description: "Opiniões, receitas, listas e histórias escritas por quem usa o Anime Profile.",
+    path: d && d.list.page > 1 ? `/blog?pagina=${d.list.page}` : "/blog",
     noindex: Boolean(d?.q),
     jsonLd: {
       "@context": "https://schema.org",
       "@graph": [
-        { "@type": "CollectionPage", name: "Blog dos usuários", url: absoluteUrl("/blog"), inLanguage: "pt-BR" },
+        { "@type": "CollectionPage", name: "Blog da comunidade", url: absoluteUrl("/blog"), inLanguage: "pt-BR" },
         { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Início", item: absoluteUrl("/") }, { "@type": "ListItem", position: 2, name: "Blog", item: absoluteUrl("/blog") }] },
       ],
     },
@@ -46,62 +55,55 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 }
 
 export default function BlogList({ loaderData }: Route.ComponentProps) {
-  const { list, side, order, q, featured, now } = loaderData;
-  const href = (o: BlogOrder) => (o === "recentes" ? "/blog" : `/blog?ordem=${o}`);
+  const { list, order, q, destaque, selo, autores, categorias } = loaderData;
+  const posts = list.items;
   return (
     <>
-      <PageHeader label="Blog da comunidade" title="Onde a sua voz ganha vida" intro="Opiniões, listas e textos pessoais de quem vive o universo otaku.">
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          {/* só aparecem para quem está logado (o HTML é igual para todos; o CSS mostra com data-logado) */}
-          <Link to="/blog/editor" className="hidden h-11 items-center gap-2 rounded-[10px] bg-brand px-5 font-bold text-brand-ink hover:brightness-110 logado:inline-flex!">
-            <PenSquare className="size-4" aria-hidden /> Escrever post
+      <PageHeader
+        label="Blog da comunidade"
+        title="Escrito por quem"
+        destaque="vive anime"
+        intro="Opiniões, receitas, listas e histórias de quem usa o Anime Profile."
+        lado={
+          <Form method="get" role="search" className="relative">
+            {order !== "recentes" && <input type="hidden" name="ordem" value={order} />}
+            <label>
+              <span className="sr-only">Buscar no Blog</span>
+              <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-soft" aria-hidden />
+              <input type="search" name="q" defaultValue={q} placeholder="Buscar post ou autor" className="h-12 w-full rounded-full border border-line bg-surface pr-4 pl-12 text-base focus:border-ink-soft focus:outline-none" />
+            </label>
+          </Form>
+        }
+      >
+        {/* só para quem está logado (o HTML é igual para todos; o CSS mostra com data-logado) */}
+        <div className="mt-6 hidden flex-wrap items-center gap-x-5 gap-y-3 logado:flex">
+          <Link to="/blog/editor" className={BOTAO_MARCA}>
+            <PenLine className="size-4" aria-hidden /> Escrever post
           </Link>
-          <Link to="/blog/dashboard" className="hidden text-ink-soft underline logado:inline!">
+          <Link to="/blog/dashboard" className="inline-flex min-h-11 items-center font-semibold text-link hover:underline">
             Meu blog
           </Link>
-          <a href="/blog/rss.xml" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-[0.88rem] font-semibold text-ink hover:bg-sunken">
-            <Rss className="size-4" aria-hidden /> RSS do blog
-          </a>
         </div>
       </PageHeader>
-      <div className={`${PAGINA_SEM_TOPO} grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px]`}>
-        <section aria-label="Posts" className="flex min-w-0 flex-col gap-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <nav aria-label="Ordem" className="flex flex-wrap gap-2">
-              {(Object.keys(ORDER_LABEL) as BlogOrder[]).map((o) => (
-                <Link key={o} to={href(o)} aria-current={o === order ? "page" : undefined} className={`rounded-full px-4 py-2 text-[0.85rem] font-semibold ${o === order ? "bg-ink text-paper" : "border border-line bg-surface hover:bg-sunken"}`}>
-                  {ORDER_LABEL[o]}
-                </Link>
-              ))}
-            </nav>
-            <Form method="get" role="search" className="relative w-full sm:w-64">
-              {order !== "recentes" && <input type="hidden" name="ordem" value={order} />}
-              <label>
-                <span className="sr-only">Buscar no blog</span>
-                <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
-                <input type="search" name="q" defaultValue={q} placeholder="Buscar no blog" className="h-11 w-full rounded-[10px] border border-line bg-surface pr-4 pl-10 focus:border-ink-soft focus:outline-none" />
-              </label>
-            </Form>
+      <div className={`${PAGINA_SEM_TOPO} flex flex-col gap-7 sm:gap-9`}>
+        {destaque && (
+          <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <BlogDestaque post={destaque} selo={selo} className="-mx-4 min-h-[min(100vw,430px)] sm:mx-0 sm:min-h-[460px] sm:rounded-[28px]" />
+            {autores.length > 0 && <QuemEscreve autores={autores} />}
           </div>
-          {featured && (
-            <section aria-label="Escolhido da equipe" className="flex flex-col gap-3">
-              <p className="text-[0.85rem] font-bold text-brand dark:text-glow">Escolhido da equipe</p>
-              <BlogRow post={featured} now={now} />
-            </section>
-          )}
-          {list.items.length ? (
-            <div className="flex flex-col gap-4">
-              {list.items.map((p) => (
-                <BlogRow key={p.id} post={p} now={now} />
-              ))}
-            </div>
-          ) : (
-            <p className="rounded-2xl border border-line bg-surface p-8 text-center text-ink-soft">{q ? `Nenhum post encontrado para “${q}”.` : "Ainda não há posts publicados."}</p>
-          )}
-          {list.items.length > 0 && <AdSlot slot="list" />}
-          <Pagination page={list.page} pages={list.pages} basePath="/blog" query={{ ...(order !== "recentes" ? { ordem: order } : {}), ...(q ? { q } : {}) }} />
-        </section>
-        <Sidebar blocks={side} label="Mais do blog" anuncio />
+        )}
+        <FiltrosBlog atual={order === "recentes" ? "/blog" : `/blog?ordem=${order}`} fixos={ORDENS} categorias={categorias} />
+        {q && (
+          <p className="text-ink-soft">
+            {list.total === 0 ? "Nenhum post encontrado" : list.total === 1 ? "1 post" : `${list.total} posts`} para “{q}”.{" "}
+            <Link to="/blog" className="font-semibold text-link underline underline-offset-4">
+              Limpar a busca
+            </Link>
+          </p>
+        )}
+        {posts.length > 0 ? <GradeBlog posts={posts} /> : !q && !destaque && <BlogVazio>Ainda não há posts publicados.</BlogVazio>}
+        <Pagination page={list.page} pages={list.pages} basePath="/blog" query={{ ...(order !== "recentes" ? { ordem: order } : {}), ...(q ? { q } : {}) }} />
+        <ConviteBlog />
       </div>
     </>
   );

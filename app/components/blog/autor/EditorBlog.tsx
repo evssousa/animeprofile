@@ -17,7 +17,7 @@ type Resp = { ok: boolean; id?: string; version?: number; slug?: string; status?
 
 export type EditorBlogProps = {
   username: string | null;
-  /** Endereço que recebe as ações (a própria rota do editor). */
+  /** Endereço que recebe as ações (`/blog/acao`, com `?como=<id>` na prévia). */
   acao: string;
   /** Endereço do envio de imagens (na prévia leva `?como=<id>`). */
   imagemUrl: string;
@@ -28,7 +28,7 @@ export type EditorBlogProps = {
 };
 
 const campoCls = "w-full resize-none bg-transparent focus:outline-none";
-const chip = (ativo: boolean) => `rounded-full px-3.5 py-2 text-[0.85rem] font-semibold transition-colors motion-reduce:transition-none ${ativo ? "bg-ink text-paper" : "border border-line bg-surface hover:bg-sunken"}`;
+const chip = (ativo: boolean) => `rounded-full px-3.5 py-2 text-[0.85rem] font-semibold transition-colors motion-reduce:transition-none ${ativo ? "border border-brand bg-brand text-white" : "border border-line bg-surface hover:bg-sunken"}`;
 
 function useAutoAltura(valor: string) {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -72,6 +72,10 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
 
   const pendencias = useMemo(() => conferirPost({ titulo, resumo, html, categoria, tags, capaUrl }), [titulo, resumo, html, categoria, tags, capaUrl]);
   const bloqueios = pendencias.filter((p) => p.bloqueia);
+  const completo = bloqueios.length === 0;
+  useEffect(() => {
+    if (completo) setAviso((a) => (a?.tom === "info" ? null : a)); // o "Falta para publicar" some quando nada mais falta
+  }, [completo]);
   const palavras = useMemo(() => contarPalavras(html), [html]);
   const nota = useMemo(() => qualidade(html, resumo, capaUrl), [html, resumo, capaUrl]);
 
@@ -98,11 +102,15 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
     const r = await enviar("salvar", { version: d.version == null ? "" : String(d.version), dados: JSON.stringify({ id: d.id, titulo: d.titulo, resumo: d.resumo, html: d.html, categoria: d.categoria, tags: d.tags, capaUrl: d.capaUrl }) });
     salvandoRef.current = false;
     if (r.ok && r.id) {
+      const atual = refDados.current;
+      const mudou = (["titulo", "resumo", "html", "categoria", "tags", "capaUrl"] as const).some((k) => atual[k] !== d[k]);
+      // Na hora, sem esperar a tela redesenhar: publicar e voltar para rascunho leem daqui logo depois de salvar.
+      refDados.current = { ...atual, id: r.id, version: r.version ?? null };
       setId(r.id);
       setVersion(r.version ?? null);
       setSlug(r.slug ?? "");
       setStatus(r.status ?? "draft");
-      setEstado("salvo");
+      setEstado(mudou ? "sujo" : "salvo"); // o que foi digitado enquanto salvava ainda não foi
       setSalvoEm(Date.now());
       setAviso(null);
       if (!d.id) window.history.replaceState(null, "", `${editorHref}?id=${r.id}`);
@@ -189,7 +197,11 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
   }
 
   async function publicar() {
-    if (bloqueios.length) return;
+    if (bloqueios.length) {
+      setAviso({ tom: "info", texto: `Falta para publicar: ${bloqueios.map((b) => b.texto).join(" ")}` });
+      document.getElementById("para-publicar")?.scrollIntoView({ block: "center" });
+      return;
+    }
     if (!(await salvar())) return;
     const d = refDados.current;
     if (!d.id || d.version == null) return;
@@ -234,7 +246,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
   }
 
   const textoEstado =
-    estado === "salvando" ? "Salvando…" : estado === "erro" ? "Não foi possível salvar." : estado === "sujo" ? (publicado ? "Publicado · alterações não salvas" : "Rascunho · alterações não salvas") : salvoEm ? `${publicado ? "Publicado" : "Rascunho"} · salvo ${Math.max(0, Math.round((agora - salvoEm) / 60000)) < 1 ? "agora" : `há ${Math.round((agora - salvoEm) / 60000)} min`}` : "Rascunho novo";
+    estado === "salvando" ? "Salvando…" : estado === "erro" ? "Não foi possível salvar." : estado === "sujo" ? (publicado ? "Publicado, com alterações não salvas" : "Rascunho, com alterações não salvas") : salvoEm ? `${publicado ? "Publicado" : "Rascunho"}, salvo ${Math.max(0, Math.round((agora - salvoEm) / 60000)) < 1 ? "agora" : `há ${Math.round((agora - salvoEm) / 60000)} min`}` : "Rascunho novo";
   const faltaTexto = bloqueios[0]?.texto;
   const dica = nota >= 70 ? "Boa nota. Nada a acrescentar." : !/<h[23][\s>]/i.test(html) ? "Um intertítulo (H2) deixa o texto mais fácil de ler: +15." : !capaUrl ? "Uma capa deixa o post mais chamativo: +15." : !resumo.trim() ? "Escreva um resumo: +10." : palavras < 400 ? "Textos com 400 palavras ou mais pontuam mais." : "Mais um link para outra página do site ajuda: +10.";
 
@@ -260,12 +272,12 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
             <span className="hidden sm:inline">Pré-visualizar</span>
           </Botao>
           {publicado ? (
-            <Botao variante="primario" onClick={() => void salvar()} disabled={estado === "salvando" || bloqueios.length > 0} title={faltaTexto ? `Falta: ${faltaTexto}` : undefined}>
+            <Botao variante="primario" onClick={() => void salvar()} disabled={estado === "salvando"} title={faltaTexto ? `Falta: ${faltaTexto}` : undefined}>
               <span className="sm:hidden">Salvar</span>
               <span className="hidden sm:inline">Salvar alterações</span>
             </Botao>
           ) : (
-            <Botao variante="primario" onClick={() => void publicar()} disabled={estado === "salvando" || bloqueios.length > 0} title={faltaTexto ? `Falta: ${faltaTexto}` : undefined}>
+            <Botao variante="primario" onClick={() => void publicar()} disabled={estado === "salvando"} title={faltaTexto ? `Falta: ${faltaTexto}` : undefined}>
               Publicar
             </Botao>
           )}
@@ -309,14 +321,14 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
             className="relative"
           >
             {capaUrl ? (
-              <div className="relative aspect-[16/9] overflow-hidden rounded-[18px] border border-line bg-sunken">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-line bg-sunken">
                 <img src={capaUrl} alt="Capa do post" className="size-full object-cover" />
                 {enviandoCapa && <div className="absolute inset-0 bg-ink/40" aria-hidden />}
                 <div className="absolute top-3 right-3 flex gap-2">
-                  <button type="button" onClick={() => arquivoCapa.current?.click()} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/90 px-3 text-[0.82rem] font-bold text-ink">
+                  <button type="button" onClick={() => arquivoCapa.current?.click()} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/90 px-3 text-[0.82rem] font-bold text-[#17171b]">
                     <RefreshCw className="size-3.5" aria-hidden /> Trocar
                   </button>
-                  <button type="button" onClick={() => setCapaUrl(null)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/90 px-3 text-[0.82rem] font-bold text-ink">
+                  <button type="button" onClick={() => setCapaUrl(null)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/90 px-3 text-[0.82rem] font-bold text-[#17171b]">
                     <X className="size-3.5" aria-hidden /> Tirar
                   </button>
                 </div>
@@ -325,11 +337,11 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
               <button
                 type="button"
                 onClick={() => arquivoCapa.current?.click()}
-                className={`flex aspect-[16/9] w-full flex-col items-center justify-center gap-1.5 rounded-[18px] border-2 border-dashed bg-sunken text-center transition-colors hover:border-ink-soft motion-reduce:transition-none ${arrastando ? "border-brand" : "border-line"}`}
+                className={`flex aspect-[16/9] w-full flex-col items-center justify-center gap-1.5 rounded-3xl border-2 border-dashed bg-sunken text-center transition-colors hover:border-ink-soft motion-reduce:transition-none ${arrastando ? "border-brand" : "border-line"}`}
               >
                 <ImagePlus className="size-8 text-ink-soft" aria-hidden />
                 <span className="text-[0.95rem] font-bold">{enviandoCapa ? "Enviando…" : "Adicionar capa"}</span>
-                <span className="text-[0.8rem] text-ink-soft">JPG, PNG ou WebP até 5 MB · melhor com 1280 px de largura</span>
+                <span className="text-[0.8rem] text-ink-soft">JPG, PNG ou WebP até 5 MB, melhor com 1280 px de largura</span>
               </button>
             )}
             <input
@@ -387,7 +399,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
 
         {/* lateral */}
         <aside aria-label="Opções do post" className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-[132px] lg:self-start">
-          <section id="para-publicar" className="rounded-[18px] border border-line bg-surface p-5">
+          <section id="para-publicar" className="scroll-mt-40 rounded-2xl border border-line bg-surface p-5 shadow-card">
             <h2 className="text-[0.95rem] font-extrabold">Para publicar</h2>
             <ul className="mt-3 flex flex-col gap-2 text-[0.88rem]">
               {itens.map((i) => (
@@ -409,7 +421,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
             </div>
           </section>
 
-          <section className="rounded-[18px] border border-line bg-surface p-5">
+          <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
             <h2 className="text-[0.95rem] font-extrabold" id="blog-categoria-titulo">
               Categoria
             </h2>
@@ -422,7 +434,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
             </div>
           </section>
 
-          <section className="rounded-[18px] border border-line bg-surface p-5">
+          <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
             <div className="flex items-baseline justify-between">
               <h2 className="text-[0.95rem] font-extrabold">Tags</h2>
               <span className={`text-[0.75rem] tabular-nums ${tags.length >= REGRAS.tagsMax ? "font-bold text-warn" : "text-ink-soft"}`}>
@@ -467,7 +479,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
           </section>
 
           {id && (
-            <section className="rounded-[18px] border border-line bg-surface p-5">
+            <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
               <h2 className="text-[0.95rem] font-extrabold">{publicado ? "Endereço" : "Rascunho"}</h2>
               {publicado && username && (
                 <p className="mt-2 text-[0.85rem] [overflow-wrap:anywhere]">
@@ -517,7 +529,7 @@ export function EditorBlog({ username, acao, imagemUrl, voltarHref, editorHref, 
           </Botao>
         </div>
         <article className="mx-auto max-w-[760px] px-4 py-10 sm:px-8">
-          {capaUrl && <img src={capaUrl} alt="" className="mb-8 aspect-[16/9] w-full rounded-[18px] object-cover" />}
+          {capaUrl && <img src={capaUrl} alt="" className="mb-8 aspect-[16/9] w-full rounded-3xl object-cover" />}
           <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-[-0.035em] text-balance sm:text-[2.6rem]">{titulo || "Sem título"}</h1>
           {resumo && <p className="mt-4 text-lg leading-relaxed text-ink-soft">{resumo}</p>}
           <div className="prose-ap mt-8 max-w-none" dangerouslySetInnerHTML={{ __html: html }} />

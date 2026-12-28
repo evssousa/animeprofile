@@ -1,6 +1,6 @@
 // Blog da comunidade (só leitura): listas, post, autor, categoria, tag, lateral e dados dos feeds.
 // Só aparece o que está publicado e com data já passada.
-import { blogAuthorUrl, blogUrl, type BlogCardData } from "~/lib/blog";
+import { blogAuthorUrl, blogUrl, type BlogAutorResumo, type BlogCardData } from "~/lib/blog";
 import { hasDatabase, iso, query } from "../db.server";
 import { readingMinutes } from "../content/sanitize.server";
 import { withToc } from "../content/posts.server";
@@ -161,7 +161,7 @@ export async function blogAuthor(username: string) {
     [username],
   );
   if (!a) return null;
-  const [categories, tags] = await Promise.all([
+  const [categories, tags, [numeros]] = await Promise.all([
     query<{ name: string; slug: string; total: number }>(
       `SELECT c.name, c.slug, COUNT(*) AS total FROM blog_posts b JOIN blog_post_categories x ON x.blog_post_id = b.id JOIN blog_categories c ON c.id = x.category_id
        WHERE ${VISIBLE_BLOG} AND b.author_id = ? GROUP BY c.slug, c.name ORDER BY total DESC, c.name`,
@@ -172,8 +172,9 @@ export async function blogAuthor(username: string) {
        WHERE ${VISIBLE_BLOG} AND b.author_id = ? GROUP BY t.slug, t.name ORDER BY total DESC, t.name LIMIT 30`,
       [a.id],
     ),
+    query<{ posts: number; leituras: number }>(`SELECT COUNT(*) AS posts, COALESCE(SUM(b.views_count), 0) AS leituras FROM blog_posts b WHERE ${VISIBLE_BLOG} AND b.author_id = ?`, [a.id]),
   ]);
-  return { ...a, categories, tags };
+  return { ...a, categories, tags, posts: Number(numeros?.posts ?? 0), leituras: Number(numeros?.leituras ?? 0) };
 }
 
 /** Categoria ou tag pelo slug (junta as de autores diferentes). null se não há post visível. */
@@ -189,19 +190,32 @@ export async function blogTaxonomy(kind: "categoria" | "tag", slug: string) {
   return { name: rows[0].name, total: rows.reduce((s, r) => s + Number(r.n), 0) };
 }
 
-export async function blogSidebar() {
-  if (!hasDatabase()) return { mostRead: [] as BlogCardData[], tags: [] as { name: string; slug: string; total: number }[], authors: [] as { name: string; slug: string; avatarUrl: string | null; total: number }[] };
-  const [mostRead, tags, authors] = await Promise.all([
-    query<CardRow>(`SELECT ${CARD_COLS} ${FROM} WHERE ${VISIBLE_BLOG} ORDER BY b.views_count DESC, b.published_at DESC LIMIT 5`),
-    query<{ name: string; slug: string; total: number }>(
-      `SELECT MIN(t.name) AS name, t.slug, COUNT(*) AS total FROM blog_tags t JOIN blog_post_tags x ON x.tag_id = t.id JOIN blog_posts b ON b.id = x.blog_post_id
-       WHERE ${VISIBLE_BLOG} GROUP BY t.slug ORDER BY total DESC, t.slug LIMIT 12`,
-    ),
-    query<{ name: string; slug: string; avatar_url: string | null; total: number }>(
-      `SELECT a.name, a.slug, a.avatar_url, COUNT(*) AS total ${FROM} WHERE ${VISIBLE_BLOG} GROUP BY a.id ORDER BY total DESC, a.name LIMIT 5`,
-    ),
-  ]);
-  return { mostRead: mostRead.map(toCard), tags, authors: authors.map((a) => ({ name: a.name, slug: a.slug, avatarUrl: a.avatar_url, total: Number(a.total) })) };
+/** Os mais lidos de sempre (lateral do post). */
+export async function blogMaisLidos(limit = 5) {
+  if (!hasDatabase()) return [];
+  const rows = await query<CardRow>(`SELECT ${CARD_COLS} ${FROM} WHERE ${VISIBLE_BLOG} ORDER BY b.views_count DESC, b.published_at DESC LIMIT ?`, [limit]);
+  return rows.map(toCard);
+}
+
+/** Quem mais publicou, para "Quem escreve por aqui". */
+export async function blogAutores(limit = 4): Promise<BlogAutorResumo[]> {
+  if (!hasDatabase()) return [];
+  const rows = await query<{ name: string; slug: string; avatar_url: string | null; total: number }>(
+    `SELECT a.name, a.slug, a.avatar_url, COUNT(*) AS total ${FROM} WHERE ${VISIBLE_BLOG} GROUP BY a.id ORDER BY total DESC, a.name LIMIT ?`,
+    [limit],
+  );
+  return rows.map((a) => ({ name: a.name, slug: a.slug, avatarUrl: a.avatar_url, url: blogAuthorUrl(a.slug), total: Number(a.total) }));
+}
+
+/** Categorias com 2 posts ou mais (cada autor cria as dele; as de um post só viravam uma lista sem fim). */
+export async function blogCategorias(limit = 8) {
+  if (!hasDatabase()) return [];
+  const rows = await query<{ name: string; slug: string }>(
+    `SELECT MIN(c.name) AS name, c.slug ${FROM} JOIN blog_post_categories x ON x.blog_post_id = b.id JOIN blog_categories c ON c.id = x.category_id
+     WHERE ${VISIBLE_BLOG} GROUP BY c.slug HAVING COUNT(DISTINCT b.id) >= 2 ORDER BY COUNT(DISTINCT b.id) DESC, c.slug LIMIT ?`,
+    [limit],
+  );
+  return rows.map((r) => ({ ...r, name: r.name.charAt(0).toUpperCase() + r.name.slice(1) }));
 }
 
 /** Para a home: os mais recentes que têm capa. */
@@ -244,26 +258,3 @@ export async function blogForSitemap() {
 
 // A importação do blog do site antigo (importBlog) saiu: ela apagava todo post que não veio do retrato, e agora os usuários escrevem aqui.
 // docs/plano-blog-usuarios.md, passo 1.
-
-// ------------------------------------------------------------------------------------- barras laterais
-
-/** Destaques da semana: posts dos últimos 7 dias, pela nota de qualidade e leituras. Vazio se não houve post. */
-export async function blogBestOfWeek(limit = 5) {
-  if (!hasDatabase()) return [];
-  const rows = await query<CardRow>(
-    `SELECT ${CARD_COLS} ${FROM} WHERE ${VISIBLE_BLOG} AND b.published_at > UTC_TIMESTAMP(3) - INTERVAL 7 DAY
-     ORDER BY b.quality_score DESC, b.views_count DESC, b.published_at DESC LIMIT ?`,
-    [limit],
-  );
-  return rows.map(toCard);
-}
-
-/** Mais comentados de sempre (com poucos posts, a janela de 7 dias ficaria quase sempre vazia). */
-export async function blogMostCommented(limit = 5) {
-  if (!hasDatabase()) return [];
-  const rows = await query<CardRow>(
-    `SELECT ${CARD_COLS} ${FROM} WHERE ${VISIBLE_BLOG} AND b.comments_count > 0 ORDER BY b.comments_count DESC, b.published_at DESC LIMIT ?`,
-    [limit],
-  );
-  return rows.map(toCard);
-}

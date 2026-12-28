@@ -9,11 +9,11 @@ import { Cena } from "~/components/recompensas/Bau";
 import { PACOTES, proximoTipo } from "~/lib/economia/pacotes";
 import type { SeuDiaDados } from "~/routes/api.eu-dia";
 
-export function FaixaFim({ titulo, texto }: { titulo?: string; texto?: string }) {
+export function FaixaFim({ titulo, texto, pacote = true }: { titulo?: string; texto?: string; /** O pacotinho ao lado do convite. */ pacote?: boolean }) {
   const sistema = useSistemas();
   return (
     <>
-      <Convite cadastro={sistema("cadastro").visivel} figurinhas={sistema("figurinhas").visivel} titulo={titulo} texto={texto} />
+      <Convite cadastro={sistema("cadastro").visivel} figurinhas={pacote && sistema("figurinhas").visivel} titulo={titulo} texto={texto} />
       <FaixaLogado />
     </>
   );

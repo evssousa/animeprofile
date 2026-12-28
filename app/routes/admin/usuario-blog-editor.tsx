@@ -6,7 +6,6 @@ import { FaixaPrevia } from "~/components/admin/FaixaPrevia";
 import { EditorBlog } from "~/components/blog/autor/EditorBlog";
 import { adminMeta } from "~/lib/admin-meta";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { executarAcaoBlog } from "~/server/blog/autoria-acoes.server";
 import { carregarParaEditar } from "~/server/blog/autoria.server";
 import { usuarioParaPrevia } from "~/server/mundo/usuario.server";
 
@@ -22,20 +21,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   return { alvo, inicial };
 }
 
-export async function action({ request, params }: Route.ActionArgs) {
-  await requireAdmin(request);
-  const alvo = await usuarioParaPrevia(params.id);
-  if (!alvo) throw data("Usuário não encontrado", { status: 404 });
-  console.log(`[blog] admin agiu no editor de ${alvo.id}`);
-  return Response.json(await executarAcaoBlog(alvo.id, await request.formData()), { headers: { "Cache-Control": "no-store" } });
-}
-
 export default function UsuarioBlogEditor({ loaderData: d }: Route.ComponentProps) {
   const base = `/admin/users/${d.alvo.id}`;
   return (
     <div className="flex flex-col gap-4">
       <FaixaPrevia usuario={d.alvo} atual="blog" />
-      <EditorBlog key={d.inicial?.id ?? "novo"} username={d.alvo.username} acao={`${base}/blog/editor`} imagemUrl={`/blog/imagem?como=${d.alvo.id}`} voltarHref={`${base}/blog`} editorHref={`${base}/blog/editor`} inicial={d.inicial} />
+      <EditorBlog key={d.inicial?.id ?? "novo"} username={d.alvo.username} acao={`/blog/acao?como=${d.alvo.id}`} imagemUrl={`/blog/imagem?como=${d.alvo.id}`} voltarHref={`${base}/blog`} editorHref={`${base}/blog/editor`} inicial={d.inicial} />
     </div>
   );
 }
