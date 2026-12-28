@@ -187,6 +187,9 @@ Mesmas cores e formas. As peças ficam em `app/components/admin/ui.tsx`:
 - **Salvos** (`/salvos`): fila de leitura. A primeira em capa grande com "Ler agora"; as outras em linha com "Já li" escrito (ícone sozinho não explica). Toda ação tem Desfazer. Busca e ordem só com mais de 8 itens.
 - **Busca** (`/busca`): campo, abas em pílula com a quantidade (aba vazia some) e, em "Tudo", o anime em destaque, mais animes, matérias e, ao lado, álbuns e pessoas. Sem resultado nunca é beco: sugere o nome certo e o que está em alta.
 - **Editar perfil** (`/configuracoes`): o topo do perfil ao vivo, com trocar foto, capa, boneco e moldura ali mesmo (`PalcoEditar`), e abaixo uma seção por vez (`SecoesConta`): menu ao lado no computador, lista que abre no toque no celular. `#hash` abre a seção, e campo recusado abre a dele. As abas Conta e Privacidade usam as mesmas peças. A barra de salvar só aparece quando há mudança.
+- **Institucionais** (peças em `components/institucional/Pecas.tsx`): Sobre e Anuncie abrem com `Abertura` (texto de um lado, cena do outro). Sobre usa capas, figurinhas e números do banco. Contato usa `SecoesConta`: um assunto por vez, com o que resolve na hora antes do e-mail.
+  Como instalar mostra um aparelho por vez, com o desenho de onde tocar. Anuncie: preço, passos, destaques, regras e o resto em `Sanfona` (os `#ids` são usados em outras páginas).
+  **Políticas** (`pagina.tsx`, `lib/politicas.ts`): menu das seis com o índice da aberta e o quadro "Em poucas palavras", que nunca diz algo que o texto completo não diga. Tabela vira ficha no celular.
 - **Telas de conta** (login, cadastro, confirmação, boas-vindas): `AuthMoldura`, sem topo nem rodapé. Convite ao visitante em tela que pede
   conta: `BotoesConta`.
 - **Quarto Otaku:** o palco 3D tem cores próprias e não segue o tema; só a moldura da página segue este guia.

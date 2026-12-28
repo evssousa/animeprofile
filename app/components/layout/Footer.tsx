@@ -38,7 +38,7 @@ const XIcone: Icone = (p) => (
     <path d="M4 4l16 16M20 4L4 20" />
   </svg>
 );
-const ICONES: Record<string, Icone> = { Instagram, "X (Twitter)": XIcone, TikTok: Music2 };
+export const ICONES_REDES: Record<string, Icone> = { Instagram, "X (Twitter)": XIcone, TikTok: Music2 };
 
 /** O rodapé é igual para todos: sem os itens só de logado (e sem grupos que ficam vazios). */
 const publico = <T extends { items: { auth?: true; sistema?: SistemaId }[] }>(groups: T[], aberto: (id?: SistemaId) => { visivel: boolean; previa: boolean }) =>
@@ -54,7 +54,7 @@ export function Footer() {
           <p className="mt-4 max-w-sm text-sm text-ink-soft">Notícias, coleção de figurinhas e comunidade para quem vive anime, mangá e cultura otaku.</p>
           <ul className="mt-5 flex gap-3">
             {SOCIAL.map((s) => {
-              const Icone = ICONES[s.label] ?? Instagram;
+              const Icone = ICONES_REDES[s.label] ?? Instagram;
               return (
                 <li key={s.href}>
                   <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="grid size-11 place-items-center rounded-full border border-line bg-surface transition hover:border-brand/50 hover:text-link">

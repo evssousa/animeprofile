@@ -44,7 +44,7 @@ export function PacotesPatrocinado({ precos, variante = "tela" }: { precos: Tabe
         <span>Tempo no ar:</span>
         {(Object.keys(DURACOES) as Duracao[]).map((d) => (
           <span key={d}>
-            {DURACOES[d].nome} · <strong className="text-ink">{precos.duracoes[d] ? `+ ${formatarReais(precos.duracoes[d])}` : "incluído"}</strong>
+            {DURACOES[d].nome}, <strong className="text-ink">{precos.duracoes[d] ? `+ ${formatarReais(precos.duracoes[d])}` : "incluído"}</strong>
           </span>
         ))}
       </div>

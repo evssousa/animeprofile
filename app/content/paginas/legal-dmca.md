@@ -3,6 +3,7 @@ title: Direitos autorais e DMCA
 description: Como notificar violações de direitos autorais ou marcas no Anime Profile: denúncia no próprio conteúdo e contranotificação.
 intro: Como reportar conteúdo que infringe direitos autorais ou marcas.
 updated: 2026-11-12
+toc: true
 ---
 
 **É titular de uma obra usada sem autorização?** Use o botão *Denunciar* (🚩) no próprio conteúdo, selecionando o motivo **“Violação de direitos autorais (DMCA)”**. Analisamos toda notificação válida e removemos conteúdos infratores o quanto antes.

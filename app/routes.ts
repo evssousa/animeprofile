@@ -4,8 +4,6 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
 // Páginas de texto em Markdown (app/content/paginas/<slug>.md, com "/" virando "-").
 const TEXT_PAGES = [
-  "sobre",
-  "como-instalar",
   "legal/termos",
   "legal/privacidade",
   "legal/cookies",
@@ -61,6 +59,8 @@ export default [
   route("animes/personagem/:id", "routes/personagem.tsx"),
   route("animes/:id", "routes/anime.tsx"),
   ...TEXT_PAGES.map((path) => route(path, "routes/pagina.tsx", { id: `pagina-${path}` })),
+  route("sobre", "routes/sobre.tsx"),
+  route("como-instalar", "routes/como-instalar.tsx"),
   route("contato", "routes/contato.tsx"),
   route("anuncie", "routes/anuncie.tsx"),
   // Pedido pelo próprio site: nome + e-mail → link pessoal por e-mail (noindex, fora do sitemap).

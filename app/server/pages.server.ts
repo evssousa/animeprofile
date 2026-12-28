@@ -49,6 +49,14 @@ function parse(slug: string, raw: string): Page {
     toc.push({ id, text });
     return `<h2 id="${id}">${inner}</h2>`;
   });
+  // Cada célula leva o nome da coluna: no celular a tabela vira fichas (app.css).
+  html = html.replace(/<table>[\s\S]*?<\/table>/g, (tabela) => {
+    const colunas = [...tabela.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((c) => c[1].replace(/<[^>]+>/g, "").replace(/"/g, "&quot;"));
+    return tabela.replace(/<tr>[\s\S]*?<\/tr>/g, (linha) => {
+      let i = 0;
+      return linha.replace(/<td/g, () => `<td data-coluna="${colunas[i++] ?? ""}"`);
+    });
+  });
   html = html.replace(/<table>/g, '<div class="table-wrap" role="region" tabindex="0" aria-label="Tabela"><table>').replace(/<\/table>/g, "</table></div>");
   // Links externos abrem em outra aba.
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noreferrer"');

@@ -3,6 +3,7 @@ title: Proteção a menores
 description: Compromissos do Anime Profile com o ECA e a LGPD: idade mínima, autorização dos responsáveis e canais de denúncia.
 intro: Compromissos do Anime Profile com o Estatuto da Criança e do Adolescente (Lei 8.069/1990) e a LGPD.
 updated: 2026-11-12
+toc: true
 ---
 
 ## 1. Idade mínima

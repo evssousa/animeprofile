@@ -26,14 +26,13 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 ## Próximos passos
 
-Melhorar o layout das páginas, uma por vez, na linguagem do check-in, das missões e do ranking (pedido do dono em 2026-12-25; protótipo antes quando o visual for novo):
-
-1. Páginas institucionais (protótipo primeiro)
+A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última). O próximo item sai da lista "Depois da versão 1", quando o dono escolher.
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blog; marcar como lidos os avisos importados do site antigo.
 
 ## Pendências suas
 
+- **Padrões editoriais, frase a conferir:** o texto diz que tudo feito com IA é revisado por pessoas antes de publicar; confirmar ou trocar a frase.
 - **Escolher o que vem agora** na lista "Depois da versão 1".
 - **Preço das molduras da Loja:** vão de 12.000 a 39.000 AP, e um ciclo de 30 dias de check-in rende cerca de 6.000. Sugestão: 3.000 a 12.000. Decidir se baixa.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
