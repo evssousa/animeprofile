@@ -2,7 +2,7 @@
 title: Padrões editoriais
 description: Política editorial do Anime Profile: verificação de fontes, correções, uso de inteligência artificial, direitos autorais e conflitos de interesse.
 intro: Como produzimos, verificamos e corrigimos o que é publicado no Anime Profile, das notícias aos posts da comunidade.
-updated: 2026-12-14
+updated: 2026-12-28
 toc: true
 ---
 
@@ -18,7 +18,7 @@ Traduções e adaptações do exterior mantêm a atribuição do veículo origin
 
 ## 3. Uso de inteligência artificial
 
-Utilizamos ferramentas de IA para ajudar na apuração, redação inicial e verificação de fatos em algumas matérias. **Todo conteúdo produzido com auxílio de IA é revisado por equipe humana** antes da publicação.
+Utilizamos ferramentas de IA para ajudar na apuração, redação inicial e verificação de fatos em algumas matérias. O conteúdo produzido com auxílio de IA **passa por checagens automáticas** antes de ser publicado e pode ser revisado e corrigido pela equipe depois.
 
 Posts em que a IA participou da redação são identificados por um *autor de IA nomeado* (com página própria) e sinalizados no schema.org estruturado (disambiguatingDescription). A IA **não substitui** o julgamento editorial: pauta, tom, ética e correções permanecem sob responsabilidade humana.
 

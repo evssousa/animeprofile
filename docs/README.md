@@ -32,7 +32,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento, Quiz e Blo
 
 ## Pendências suas
 
-- **Padrões editoriais, frase a conferir:** o texto diz que tudo feito com IA é revisado por pessoas antes de publicar; confirmar ou trocar a frase.
+- **Página dos autores de IA:** a apresentação padrão (`routes/taxonomia.tsx`) ainda diz "Todo texto passa por revisão humana", o mesmo caso da frase já trocada nos Padrões editoriais. Decidir se troca.
 - **Escolher o que vem agora** na lista "Depois da versão 1".
 - **Preço das molduras da Loja:** vão de 12.000 a 39.000 AP, e um ciclo de 30 dias de check-in rende cerca de 6.000. Sugestão: 3.000 a 12.000. Decidir se baixa.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
