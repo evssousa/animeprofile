@@ -2,6 +2,8 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-28: **Cutucar com animação nova** no Quarto Otaku (pedido do dono): um chega de fininho e cutuca duas vezes, o outro pula de susto e reclama, e quem cutucou ri. Ciclo de 2,8 s, os dois no mesmo relógio
+  (`TOQUES_CUTUCAR` em `lib/mundo/animacoes.ts`).
 - 2026-12-27: **Editar perfil refeito** (pedido do dono, protótipo aprovado): topo do perfil ao vivo, uma seção por vez, favoritos em capas que trocam de lugar no toque e redes só com o usuário.
   Conta e Privacidade no mesmo visual; saiu o "Google em breve". O que cada campo grava não mudou.
 - 2026-12-27: **Capa da matéria volta para trás do título** (pedido do dono), como no site antigo, e não se repete no texto. A legenda da foto retirada vai para o fim da matéria.

@@ -1,6 +1,6 @@
 // Interações entre bonecos (docs/plano-quarto-otaku-social.md): regras de envio, textos e as animações em par.
 import { describe, expect, it } from "vitest";
-import { ANIMACOES_PAR, pose } from "~/lib/mundo/animacoes";
+import { ANIMACOES_PAR, CICLO_CUTUCAR, olhosFechados, pose, TOQUES_CUTUCAR } from "~/lib/mundo/animacoes";
 import { conferirEnvio, frase, INTERACOES, interacaoPorId, LIMITE_DIA, LIMITE_PAR_DIA, RAPIDAS, TIPOS_INTERACAO } from "~/lib/mundo/interacoes";
 
 const c = (noDia = 0, paraEla = 0) => ({ noDia, paraEla });
@@ -50,5 +50,22 @@ describe("animações em par", () => {
   it("reverência inclina o tronco no meio do ciclo e volta no começo", () => {
     expect(pose("reverencia", 1.2).rot.tronco![0]).toBeGreaterThan(0.5);
     expect(pose("reverencia", 0).rot.tronco![0]).toBeCloseTo(0, 5);
+  });
+
+  it("cutucar: o braço chega no toque, o outro pula logo depois e os dois recomeçam sem tranco", () => {
+    const [, t2] = TOQUES_CUTUCAR;
+    expect(pose("cutucar", t2).rot.braco_d![0]).toBeLessThan(-1.4);
+    expect(pose("cutucado", t2 - 0.02).pos[1]).toBeLessThan(0.02);
+    expect(pose("cutucado", t2 + 0.15).pos[1]).toBeGreaterThan(0.12);
+    expect(olhosFechados("cutucar", 2)).toBe(true);
+    expect(olhosFechados("cutucar", t2)).toBe(false);
+    for (const a of ["cutucar", "cutucado"] as const) {
+      // quadro a quadro (60 por segundo), inclusive na virada do ciclo: nenhum osso salta
+      for (let t = 0; t < CICLO_CUTUCAR * 1.1; t += 1 / 60) {
+        const [p, q] = [pose(a, t), pose(a, t + 1 / 60)];
+        for (const o of Object.keys(p.rot) as (keyof typeof p.rot)[]) for (const e of [0, 1, 2]) expect(Math.abs(p.rot[o]![e] - q.rot[o]![e]), `${a} ${o} ${t.toFixed(2)}`).toBeLessThan(0.5);
+        for (const e of [0, 1, 2]) expect(Math.abs(p.pos[e] - q.pos[e])).toBeLessThan(0.05);
+      }
+    }
   });
 });

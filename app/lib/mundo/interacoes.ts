@@ -25,7 +25,7 @@ export const INTERACOES = [
   { id: "oi", rotulo: "Dar oi", verbo: "te deu um oi", onomatopeia: "YO!", anims: ["oi", "oi"], distancia: 1.1, icone: "Hand", cor: "bg-info-soft text-info", efeito: "nenhum" },
   { id: "abraco", rotulo: "Abraço", verbo: "te deu um abraço", onomatopeia: "GYUU!", anims: ["abracar", "abracar"], distancia: 0.52, icone: "HeartHandshake", cor: "bg-brand-soft text-brand dark:text-glow", efeito: "coracoes" },
   { id: "toca_aqui", rotulo: "Toca aqui", verbo: "bateu um toca aqui com você", onomatopeia: "PAH!", anims: ["toca_aqui", "toca_aqui"], distancia: 0.66, icone: "Hand", cor: "bg-coin-soft text-coin", efeito: "estrelas" },
-  { id: "cutucar", rotulo: "Cutucar", verbo: "te cutucou", onomatopeia: "POKE!", anims: ["cutucar", "cutucado"], distancia: 0.7, icone: "Pointer", cor: "bg-ok-soft text-ok", efeito: "nenhum" },
+  { id: "cutucar", rotulo: "Cutucar", verbo: "te cutucou", onomatopeia: "POKE!", anims: ["cutucar", "cutucado"], distancia: 0.94, icone: "Pointer", cor: "bg-ok-soft text-ok", efeito: "nenhum" },
   { id: "danca", rotulo: "Dançar juntos", verbo: "dançou com você", onomatopeia: "YAY!", anims: ["dancar", "dancar"], distancia: 1.0, icone: "Music", cor: "bg-info-soft text-info", efeito: "notas" },
   { id: "coracao", rotulo: "Coração", verbo: "te mandou um coração", onomatopeia: "DOKI DOKI", anims: ["coracao", "coracao"], distancia: 1.05, icone: "Heart", cor: "bg-brand-soft text-brand dark:text-glow", efeito: "coracoes" },
   { id: "reverencia", rotulo: "Reverência", verbo: "fez uma reverência para você", onomatopeia: "ARIGATÔ!", anims: ["reverencia", "reverencia"], distancia: 1.05, icone: "Sparkles", cor: "bg-coin-soft text-coin", efeito: "estrelas" },

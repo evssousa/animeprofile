@@ -121,7 +121,7 @@ export default function Avatar({ look, itens, anim = "parado", manequim = false,
       }
       e.piscando = Math.max(0, e.piscando - passo);
     }
-    const fechado = olhosFechados(anim) || e.piscando > 0;
+    const fechado = olhosFechados(anim, e.t) || e.piscando > 0;
     const alvo = fechado ? texFechado : texAberto;
     if (rosto.current && matRosto.map !== alvo) matRosto.map = alvo;
   });
