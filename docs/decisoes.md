@@ -2,6 +2,19 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-29: Mensagens (plano)
+
+Pedido do dono: depois do Feed, fazer as Mensagens. [Plano](plano-mensagens.md). O que o plano propõe (o dono confirma pelas perguntas em aberto):
+
+- **Conversa de duas pessoas; grupos antigos só para leitura.** Por quê: grupo aberto com menores de 18 pede moderação própria.
+- **Só amigos começam conversa, por padrão; pedidos são opção de cada um.** Por quê: era o padrão do antigo, que não o conferia no servidor.
+- **Sem foto, áudio, vídeo, "online" e "visto".** Por quê: maior risco num site com menores, e expõe a rotina da pessoa.
+- **A equipe só lê a cópia do trecho denunciado, e cada leitura fica registrada.** Por quê: é conversa particular.
+- **Consulta periódica, não SSE.** Por quê: uso pequeno, VPS de 1 núcleo, e o contador do topo aproveita a consulta do sino.
+- **Reaproveitar as tabelas `chat_*`.** Por quê: o histórico já está nelas.
+- **Contas de teste escolhidas no painel.** Por quê: o "Para mim" só deixa entrar o admin, e conversa precisa de dois.
+- **Sem missão nova** (exceção à regra das missões). Por quê: prêmio por mandar mensagem vira spam.
+
 ## 2026-12-29: vídeo longo de matéria explicativa (plano)
 
 Pedido do dono: nem todo vídeo é lista; há matéria de cultura otaku e curiosidades. [Plano](plano-video-tema.md). O que o plano propõe:

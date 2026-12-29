@@ -28,14 +28,16 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última).
 
-1. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
-2. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** fatia 0 aprovada (2026-12-29) e fatia 1 feita: `/admin/divulgacao` dá o link de cada peça e mostra entradas, contas e custo (migration 085). Fatia 2 feita (feed e story finais entregues ao dono para publicar e testar). Fatia 3 feita: Reel `quarto-r1` sem narração (Reels levam só texto e sons, decisão do dono). O dono não quer as peças no painel (ficam no computador), então caíram as fatias 4, 6 e 7. Próxima, se ele pedir: fatia 5 (peças de figurinhas, baú e site); em aberto, a seção "Comece por aqui" em `/links`. [Plano](plano-divulgacao-instagram.md).
-3. **Vídeo longo de matéria explicativa (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, a prévia do visual. [Plano](plano-video-tema.md).
+1. **Mensagens (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, o protótipo para o dono aprovar. [Plano](plano-mensagens.md).
+2. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
+3. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** fatia 0 aprovada (2026-12-29) e fatia 1 feita: `/admin/divulgacao` dá o link de cada peça e mostra entradas, contas e custo (migration 085). Fatia 2 feita (feed e story finais entregues ao dono para publicar e testar). Fatia 3 feita: Reel `quarto-r1` sem narração (Reels levam só texto e sons, decisão do dono). O dono não quer as peças no painel (ficam no computador), então caíram as fatias 4, 6 e 7. Próxima, se ele pedir: fatia 5 (peças de figurinhas, baú e site); em aberto, a seção "Comece por aqui" em `/links`. [Plano](plano-divulgacao-instagram.md).
+4. **Vídeo longo de matéria explicativa (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, a prévia do visual. [Plano](plano-video-tema.md).
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.
 
 ## Pendências suas
 
+- **Mensagens:** aprovar o protótipo, quando ficar pronto, e responder às 3 perguntas do [plano](plano-mensagens.md) (quem pode começar conversa, grupos, o que a equipe lê).
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.
 - **Stripe:** perguntar ao suporte se aceitam matéria patrocinada e fazer um pagamento real de valor baixo.
@@ -48,7 +50,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 
 Congelado: só entra em Próximos passos quando as 8 metas estiverem prontas, ou se o dono trocar por algo da lista acima.
 
-- Outros sistemas fechados: Mensagens, Premium com Rubis, Indicações.
+- Outros sistemas fechados: Premium com Rubis, Indicações.
 - Loja de personalização: capas, efeito do nome, aura, fundo e outros ([plano](plano-loja-personalizacao.md), a partir da fatia 10).
 - Turnstile no cadastro (barra robôs). Entrar com Google: não vamos fazer (decisão do dono, 2026-12-24).
 - Quarto Otaku: mural de recados.
@@ -75,7 +77,7 @@ Recurso novo pede missão nova ([plano-missoes.md](plano-missoes.md)): uma linha
   [personalização](plano-loja-personalizacao.md) · [missões](plano-missoes.md) · [ranking](plano-ranking.md) · [Rubis em AP](plano-rubis-em-ap.md)
 - Quarto Otaku: [ampliação de 25/12](plano-quarto-otaku-2.md) · [base](plano-quarto-otaku.md) · [visual do QG](plano-quarto-visual-qg.md) · [voxel chibi](plano-quarto-voxel-chibi.md) ·
   [social](plano-quarto-otaku-social.md) · [laços e loja](plano-quarto-lacos-loja.md) · [amizades](plano-quarto-amizades-retorno.md)
-- Em andamento: [cartão internacional no Anuncie](plano-stripe-anuncie.md) · [divulgação paga no Instagram](plano-divulgacao-instagram.md) ·
+- Em andamento: [Mensagens](plano-mensagens.md) · [cartão internacional no Anuncie](plano-stripe-anuncie.md) · [divulgação paga no Instagram](plano-divulgacao-instagram.md) ·
   [vídeo de matéria explicativa](plano-video-tema.md)
 - Conteúdo: [quiz, blog e figurinhas](plano-quiz-blog-figurinhas.md) · [blog dos usuários](plano-blog-usuarios.md) ·
   [comentários](plano-comentarios-materias.md) · [robô de notícias](plano-robo-noticias.md) · [Otaku TV](plano-otaku-tv.md) ·
