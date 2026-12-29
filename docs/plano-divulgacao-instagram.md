@@ -309,6 +309,9 @@ Todas as peças podem receber verba, como o dono pediu, mas **em rodadas de trê
     #quartootaku"
 
 ### Fatia 4: painel completo
+**Cancelada pelo dono em 2026-12-29:** as peças ficam no computador (`scripts/divulgacao/saida/`), sem galeria nem envio pelo painel. Com isso
+caem também a fatia 6 (publicar pelo painel) e a 7 (variação no painel). O painel segue só com link, gasto e resultado. Do que estava aqui, só o
+passo 15 (bio) não depende disso e fica em aberto.
 14. Galeria, tela da peça, envio dos arquivos para `/media/divulgacao/` (seguir a validação dos envios de `uploads.server.ts` e de `adicionarVideo`;
     vídeo até 80 MB), legenda, link, aprovar, gasto e área segura.
 15. Em `/links`, seção "Comece por aqui" no topo com Quarto, Figurinhas e Check-in (os que estiverem ligados), com `utm_campaign=bio`.
