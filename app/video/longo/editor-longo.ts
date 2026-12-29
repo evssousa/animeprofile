@@ -64,6 +64,9 @@ const porVirgula = (v: string | null | undefined) =>
     .map((x) => x.trim().toUpperCase())
     .filter(Boolean);
 
+/** Caminho de uma imagem de capa enviada pelo painel. */
+export const CAPA_PROPRIA = /^\/media\/video\/longos\/capas\/l\d+\/[a-f0-9]{8,16}\.jpg$/;
+
 /**
  * Aplica os campos do formulário do editor ao roteiro salvo. Campo ausente = mantém o que havia (o formulário pode mandar só
  * uma parte). Cena com fala vazia é removida (mínimo 1 por bloco).
@@ -120,6 +123,9 @@ export function aplicarFormulario(r: RoteiroLongo, get: (k: string) => string | 
   const escolha = /^(?:(\d+):)?(\d+)$/.exec(get("mini_arte") ?? "");
   const arte = escolha ? Number(escolha[2]) : Number.NaN;
   const arteItem = escolha?.[1] != null ? Number(escolha[1]) : undefined;
+  // Imagem enviada pelo dono: vale até escolher outra da lista.
+  const enviada = get("mini_arte") ?? "";
+  const propria = CAPA_PROPRIA.test(enviada) ? enviada : Number.isInteger(arte) ? undefined : r.miniatura.propria;
   // Lista sem ranking: o item mais forte (número da matéria), que a prévia promete.
   const forte = tem("lista_forte") && get("lista_forte") !== "" ? Number(get("lista_forte")) : Number.NaN;
   const lista = r.lista && !r.lista.ranking && Number.isInteger(forte) && r.blocos.some((b) => b.materia === forte) ? { ...r.lista, maisForte: forte } : r.lista;
@@ -140,6 +146,7 @@ export function aplicarFormulario(r: RoteiroLongo, get: (k: string) => string | 
       a: miniA,
       destaqueA: Number.isInteger(dA) && dA >= 0 && dA < miniA.length ? dA : Math.min(r.miniatura.destaqueA, Math.max(0, miniA.length - 1)),
       b: tem("mini_b") ? palavras(get("mini_b")).slice(0, 4) : r.miniatura.b,
+      ...(propria ? { propria } : {}),
       ...(Number.isInteger(arte) && arte >= 0 && arte < 8
         ? { arte, ...(arteItem != null ? { arteItem } : {}) }
         : { ...(r.miniatura.arte != null ? { arte: r.miniatura.arte } : {}), ...(r.miniatura.arteItem != null ? { arteItem: r.miniatura.arteItem } : {}) }),

@@ -92,6 +92,17 @@ assert.deepEqual(opcoesArte(null, ["a"]), ["a"]);
 assert.equal(arteEscolhida(["x", "y"], 1), "y");
 assert.equal(arteEscolhida(["x", "y"], 3), "x", "fora do alcance: a 1ª");
 assert.equal(arteEscolhida([], 0), undefined);
+// Imagem enviada pelo painel: vale até escolher outra da lista, e caminho de fora é ignorado.
+{
+  const base = { blocos: [], previas: [], youtube: { titulos: [], resumo: "" }, gancho: { fala: "" }, miniatura: { a: ["A"], destaqueA: 0, b: ["B"] } } as unknown as Parameters<typeof aplicarFormulario>[0];
+  const com = (v: string | null, r = base) => aplicarFormulario(r, (k) => (k === "mini_arte" ? v : null));
+  const minha = "/media/video/longos/capas/l3/0123456789ab.jpg";
+  const salvo = com(minha);
+  assert.equal(salvo.miniatura.propria, minha);
+  assert.equal(com(null, salvo).miniatura.propria, minha, "campo ausente mantém");
+  assert.equal(com("2:1", salvo).miniatura.propria, undefined, "escolher da lista tira a enviada");
+  assert.equal(com("/media/../x.jpg").miniatura.propria, undefined);
+}
 assert.equal(aplicarFormulario(r, (k) => (k === "mini_arte" ? "2" : null)).miniatura.arte, 2);
 assert.equal(aplicarFormulario({ ...r, miniatura: { ...r.miniatura, arte: 1 } }, () => null).miniatura.arte, 1, "sem o campo: mantém");
 assert.equal(aplicarFormulario(r, (k) => (k === "mini_arte" ? "9" : null)).miniatura.arte, undefined, "inválido: ignora");

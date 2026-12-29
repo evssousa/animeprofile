@@ -63,6 +63,8 @@ function onde(f: FiltrosPosts, comStatus = true): { sql: string; params: unknown
 
 export type LinhaPost = {
   id: string;
+  /** Número da matéria (o que o vídeo longo usa). */
+  num: number;
   slug: string;
   titulo: string;
   status: "draft" | "published" | "scheduled";
@@ -110,8 +112,8 @@ export async function listarPosts(f: FiltrosPosts): Promise<ListaPosts> {
   const total = Number(cont?.n ?? 0);
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const pagina = Math.min(f.pagina, paginas);
-  const rows = await query<{ id: string; slug: string; title: string; status: string; post_type: string; featured_image: string | null; published_at: string | null; created_at: string; views_count: number; classe: string; autor: string | null; categoria: string | null; sponsor_order_id: number | null }>(
-    `SELECT p.id, p.slug, p.title, p.status, p.post_type, p.featured_image, p.published_at, p.created_at, p.views_count, p.sponsor_order_id, ${CLASSE} AS classe, a.name AS autor,
+  const rows = await query<{ id: string; num: number; slug: string; title: string; status: string; post_type: string; featured_image: string | null; published_at: string | null; created_at: string; views_count: number; classe: string; autor: string | null; categoria: string | null; sponsor_order_id: number | null }>(
+    `SELECT p.id, p.num, p.slug, p.title, p.status, p.post_type, p.featured_image, p.published_at, p.created_at, p.views_count, p.sponsor_order_id, ${CLASSE} AS classe, a.name AS autor,
             (SELECT c.name FROM post_categories pc JOIN categories c ON c.id = pc.category_id WHERE pc.post_id = p.id ORDER BY c.name LIMIT 1) AS categoria
      FROM posts p LEFT JOIN post_authors a ON a.id = p.author_id WHERE ${w.sql} ORDER BY ${ORDEM_SQL[f.ordem]} LIMIT ? OFFSET ?`,
     [...w.params, POR_PAGINA, (pagina - 1) * POR_PAGINA],
@@ -129,6 +131,7 @@ export async function listarPosts(f: FiltrosPosts): Promise<ListaPosts> {
     autores: autores.map((a) => ({ id: a.id, nome: a.name })),
     itens: rows.map((r) => ({
       id: r.id,
+      num: Number(r.num),
       slug: r.slug,
       titulo: r.title,
       status: r.status === "published" || r.status === "scheduled" ? r.status : "draft",

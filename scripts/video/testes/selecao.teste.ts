@@ -69,4 +69,12 @@ const itens = itensDoCorpo(corpo);
 assert.deepEqual(itens.map((i) => i.jogo), ["Hades II", "Celeste", "Balatro"]);
 assert.equal(itens[1].texto, "Difícil.\nBonito.");
 assert.deepEqual(itensDoCorpo(corpo.slice(0, 5)), [], "menos de 3 itens não é lista");
+// Artigo de indicações com introdução, opinião dos fãs, o intertítulo que abre a lista e perguntas no fim: só os animes entram.
+{
+  const h2 = (text: string) => ({ type: "h2" as const, text });
+  const p = { type: "p" as const, text: "Um parágrafo." };
+  const animes = ["Naruto", "Fairy Tail", "ONE PIECE", "My Hero Academia", "Fire Force", "Wistoria: Wand and Sword", "Demon Slayer: Kimetsu no Yaiba", "MASHLE", "Bleach"];
+  const artigo = [p, h2("Sobre Black Clover"), p, h2("O que dizem os fãs"), p, h2("Animes que você vai gostar se curtiu Black Clover"), ...animes.flatMap((a) => [h2(a), p]), h2("Perguntas frequentes"), { type: "h3" as const, text: "Quantos episódios?" }, p];
+  assert.deepEqual(itensDoCorpo(artigo).map((i) => i.titulo), animes);
+}
 console.log("ok");

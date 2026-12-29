@@ -1,7 +1,7 @@
 // Lista de posts: a do painel (/admin/posts, todos) e a do autor no site (/publicacoes, só as publicações dessa conta).
 import { useState, type ReactNode } from "react";
 import { Form, Link, useSubmit } from "react-router";
-import { ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ExternalLink, Pencil, Plus, Trash2, X, Clapperboard } from "lucide-react";
 import { Pagination } from "~/components/posts";
 import { Abas, Aviso, Botao, Cabecalho, Cartao, Confirmar, FiltrosCelular, Selo, Vazio } from "~/components/admin/ui";
 import type { FiltrosPosts, LinhaPost, ListaPosts, OrigemPost, StatusLista } from "~/server/admin/posts.server";
@@ -40,6 +40,11 @@ function Linha({ p, base, doAutor, marcado, onMarcar }: { p: LinhaPost; base: st
       <Link to={`${base}/${p.id}`} aria-label={`Editar “${p.titulo}”`} title="Editar" className="grid size-11 shrink-0 place-items-center sm:size-9 rounded-full text-ink-soft hover:bg-sunken hover:text-ink">
         <Pencil className="size-4" aria-hidden />
       </Link>
+      {!doAutor && p.status === "published" && !p.patrocinada && (
+        <Link to={`/admin/videos/youtube/novo?tipo=lista&post=${p.num}`} aria-label={`Criar vídeo longo de “${p.titulo}”`} title="Criar vídeo longo" className="grid size-11 shrink-0 place-items-center sm:size-9 rounded-full text-ink-soft hover:bg-sunken hover:text-ink">
+          <Clapperboard className="size-4" aria-hidden />
+        </Link>
+      )}
       {p.status === "published" && (
         <a href={p.url} target="_blank" rel="noreferrer" aria-label={`Abrir “${p.titulo}” no site`} title="Ver no site" className="grid size-11 shrink-0 place-items-center sm:size-9 rounded-full text-ink-soft hover:bg-sunken hover:text-ink">
           <ExternalLink className="size-4" aria-hidden />

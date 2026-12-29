@@ -48,11 +48,18 @@ export async function loader({ request }: Route.LoaderArgs) {
     };
   }
   const artigos = await artigosParaLista({ orcamentoMs: 12_000 }).catch(() => [] as ArtigoParaLista[]);
-  const sugestao = await listaMaisLida().catch(() => null);
+  // Veio do botão dos Posts: o artigo entra na lista mesmo antigo, pouco lido ou sendo notícia.
   const pedido = Number(url.searchParams.get("post")) || null;
+  let semItens: string | null = null;
+  if (pedido && !artigos.some((a) => a.id === pedido)) {
+    const p = await previaDaLista(pedido).catch(() => null);
+    if (p) artigos.unshift({ id: pedido, title: p.titulo, views: 0, itens: p.itens.length, trailers: p.itens.filter((i) => i.appid).length });
+    else semItens = "Essa matéria não vira vídeo de lista: ela precisa de pelo menos 3 intertítulos com texto embaixo (introdução e perguntas frequentes não contam). Os outros artigos continuam abaixo.";
+  }
+  const sugestao = await listaMaisLida().catch(() => null);
   const escolhido = pedido && artigos.some((a) => a.id === pedido) ? pedido : sugestao?.postId ?? artigos[0]?.id ?? null;
   const previa = escolhido ? await previaDaLista(escolhido).catch(() => null) : null;
-  return { ...base, tipo: "lista" as const, artigos, sugestaoId: sugestao?.postId ?? null, escolhido, previa };
+  return { ...base, tipo: "lista" as const, artigos, sugestaoId: sugestao?.postId ?? null, escolhido, previa, semItens };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -121,6 +128,8 @@ export default function VideosYoutubeNovo({ loaderData: d }: Route.ComponentProp
           </Link>
         ))}
       </div>
+
+      {d.tipo === "lista" && d.semItens && <Notice tone="warn">{d.semItens}</Notice>}
 
       {d.tipo === "resumo" ? <EscolherResumo d={d} enviando={enviando} substituiId={d.substitui?.id} /> : <EscolherLista d={d} nav={nav} enviando={enviando} substituiId={d.substitui?.id} sub={sub} />}
     </div>
@@ -237,7 +246,7 @@ function EscolherLista({ d, nav, enviando, substituiId, sub }: { d: ListaData; n
             >
               <span className="text-sm text-ink">{a.title}</span>
               <span className="font-semibold text-[11px] text-ink-soft">
-                {a.views.toLocaleString("pt-BR")} visitas · {a.trailers} de {a.itens} itens com trailer{a.trailers < 3 ? " · envie seus vídeos depois" : ""}
+                {a.views ? `${a.views.toLocaleString("pt-BR")} visitas · ` : ""}{a.trailers} de {a.itens} itens com trailer{a.trailers < 3 ? " · envie seus vídeos depois" : ""}
                 {a.id === d.sugestaoId && <span className="ml-2 font-bold text-brand dark:text-glow">Sugestão</span>}
               </span>
             </Link>

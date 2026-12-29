@@ -85,7 +85,7 @@ export async function previaDaLista(postId: number): Promise<{ titulo: string; f
   const todos = itensDoCorpo(e.corpo, limparLinks);
   if (todos.length < 3) return null;
   const formato = formatoDaLista(todos.map((i) => i.titulo));
-  const itens = itensParaOVideo(todos, formato.ordem, 7);
+  const itens = itensParaOVideo(todos, formato.ordem);
   const appids = await Promise.all(itens.map((i) => appidNaSteam(i.jogo)));
   return { titulo: e.titulo, formato, itens: itens.map((i, k) => ({ titulo: i.titulo, jogo: i.jogo, appid: appids[k] })) };
 }
@@ -113,7 +113,7 @@ export async function artigosParaLista(o: { dias?: number; excluir?: number[]; l
     if (Date.now() > fim) break;
     const todos = await itensDaLista(l.id).catch(() => []);
     if (todos.length < 3) continue;
-    const itens = itensParaOVideo(todos, formatoDaLista(todos.map((i) => i.titulo)).ordem, 7);
+    const itens = itensParaOVideo(todos, formatoDaLista(todos.map((i) => i.titulo)).ordem);
     const achou = await Promise.all(itens.map((i) => temJogoNaSteam(i.jogo)));
     const trailers = achou.filter(Boolean).length;
     if (trailers >= (o.minTrailers ?? 0)) out.push({ id: l.id, title: l.title, views: Number(l.v ?? 0), itens: itens.length, trailers });

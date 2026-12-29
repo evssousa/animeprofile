@@ -90,7 +90,7 @@ export interface RoteiroLongo {
   youtube: { titulos: string[]; resumo: string };
   /** Palavras das miniaturas: A (até 8 palavras, uma em destaque) e B (até 4 ao lado do "#1"). `arte` = qual das
    *  candidatas do bloco nº 1 vai no fundo (0 = arte grande da Steam; 1..3 = screenshots; ver `opcoesArte`). */
-  miniatura: { a: string[]; destaqueA: number; b: string[]; arte?: number; /** Item de onde sai a arte (sem ele, o prometido). */ arteItem?: number; /** Ajuste do tamanho da letra (1 = automático). */ escalaA?: number; escalaB?: number };
+  miniatura: { a: string[]; destaqueA: number; b: string[]; arte?: number; /** Item de onde sai a arte (sem ele, o prometido). */ arteItem?: number; /** Imagem enviada pelo dono (/media/…): vale no lugar de `arte`. */ propria?: string; /** Ajuste do tamanho da letra (1 = automático). */ escalaA?: number; escalaB?: number };
 }
 
 /** Estilo "programa de TV" (docs/video-formato-tv.md). */
@@ -108,7 +108,7 @@ export const LIMITES_LONGO = {
   tituloCurto: 34,
   cenas: [2, 4] as const,
   cartoesPorBloco: 2,
-  /** Lista: 5 a 7 itens de 30–35 s (~4 min). */
+  /** Lista: 3 a 12 itens de 30–35 s (~2 a 7 min). */
   palavrasBlocoLista: [60, 90] as const,
   palavrasBlocoListaAceito: [38, 100] as const,
 };
@@ -175,7 +175,7 @@ export const contem = (texto: string, frase: string) => {
   const f = semAcento(frase).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(^|[^a-z0-9])${f}($|[^a-z0-9])`).test(semAcento(texto));
 };
-const NUMEROS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+const NUMEROS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze"];
 /** "Número três." (parte de voz separada antes do bloco). */
 export const rotuloDaPosicao = (n: number) => `Número ${NUMEROS[n] ?? n}.`;
 

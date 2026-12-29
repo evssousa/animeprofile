@@ -23,7 +23,7 @@ export interface ArtigoParaLista {
   id: number;
   title: string;
   views: number;
-  /** Itens que entram no vídeo (até 7) e quantos deles têm o jogo na Steam (trailer). */
+  /** Itens que entram no vídeo (até 12) e quantos deles têm o jogo na Steam (trailer). */
   itens: number;
   trailers: number;
 }
@@ -108,17 +108,32 @@ export function jogoDoIntertitulo(t: string): string {
     .trim();
 }
 
-/** Itens de um artigo-lista: os intertítulos h2 (ou h3, se não houver h2) e os parágrafos de cada um. Menos de 3 → []. */
+/** Quantos itens um vídeo de lista leva no máximo, e o mínimo para virar vídeo. */
+export const MAX_ITENS_LISTA = 12;
+
+/** Intertítulos que fazem parte da matéria mas não são itens da lista (introdução, opinião, perguntas, fecho). */
+const NAO_E_ITEM = /^(sobre\b|o que (é|são|dizem|acham|os f[ãa]s)|perguntas (frequentes|comuns)|faq\b|d[úu]vidas\b|conclus[ãa]o|considera[çc][õo]es finais|introdu[çc][ãa]o|onde (assistir|ler|ver)\b|(veja|leia) (tamb[ée]m|mais)|fontes?$|resumo$)/i;
+
+/**
+ * Itens de um artigo-lista: os intertítulos h2 (ou h3, se não houver h2) e os parágrafos de cada um. Menos de 3 → [].
+ * Ficam de fora: o que vem antes de um intertítulo que só abre a lista ("Animes que você vai gostar…", sem texto próprio), os
+ * intertítulos de introdução e fecho e, numa lista numerada, os que não têm número.
+ */
 export function itensDoCorpo(corpo: Block[], limparTexto: (t: string) => string = (t) => t): ItemLista[] {
   const nivel = corpo.some((b) => b.type === "h2") ? "h2" : "h3";
-  const itens: (ItemLista & { ps: string[] })[] = [];
+  const partes: (ItemLista & { ps: string[] })[] = [];
   for (const b of corpo) {
     if (b.type === nivel) {
       const titulo = limparTexto(b.text).trim();
-      itens.push({ titulo, jogo: jogoDoIntertitulo(titulo), texto: "", ps: [] });
-    } else if ((b.type === "p" || b.type === "quote") && itens.length) itens[itens.length - 1].ps.push(limparTexto(b.text));
+      partes.push({ titulo, jogo: jogoDoIntertitulo(titulo), texto: "", ps: [] });
+    } else if ((b.type === "p" || b.type === "quote") && partes.length) partes[partes.length - 1].ps.push(limparTexto(b.text));
   }
-  const bons = itens.filter((i) => i.jogo.length >= 2 && i.ps.length);
+  const ehItem = (i: (typeof partes)[number]) => i.jogo.length >= 2 && i.ps.length > 0 && !NAO_E_ITEM.test(i.titulo);
+  // Abertura da lista: o último intertítulo sem texto que tem no máximo 3 partes antes e 3 itens ou mais depois.
+  const abre = partes.reduce((achado, p, k) => (!p.ps.length && k <= 3 && partes.slice(k + 1).filter(ehItem).length >= 3 ? k : achado), -1);
+  let bons = partes.slice(abre + 1).filter(ehItem);
+  const numerados = bons.filter((i) => numeroDoIntertitulo(i.titulo) != null);
+  if (numerados.length >= 3) bons = numerados;
   return bons.length >= 3 ? bons.map(({ ps, ...i }) => ({ ...i, texto: ps.slice(0, 2).join("\n").slice(0, 1200) })) : [];
 }
 
@@ -143,9 +158,9 @@ export function formatoDaLista(intertitulos: string[]): { ranking: boolean; orde
 }
 
 /**
- * Os itens que entram no vídeo (no máximo `max`), na ordem do artigo. Na contagem regressiva ficam os ÚLTIMOS (de 10 a 1,
- * entram 7 a 1: o nº 1 nunca fica de fora).
+ * Os itens que entram no vídeo (no máximo `max`), na ordem do artigo. Na contagem regressiva ficam os ÚLTIMOS (de 15 a 1,
+ * entram 12 a 1: o nº 1 nunca fica de fora).
  */
-export function itensParaOVideo<T>(itens: T[], ordem: "crescente" | "decrescente", max = 7): T[] {
+export function itensParaOVideo<T>(itens: T[], ordem: "crescente" | "decrescente", max = MAX_ITENS_LISTA): T[] {
   return ordem === "decrescente" ? itens.slice(-max) : itens.slice(0, max);
 }

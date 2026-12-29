@@ -183,16 +183,16 @@ export async function criarLongo(o: { origem: "auto" | "manual"; n?: number; per
 }
 
 /**
- * Cria um Artigo-lista a partir de uma matéria com intertítulos (3 a 7 itens). O trailer de cada item vem do
+ * Cria um Artigo-lista a partir de uma matéria com intertítulos (3 a 12 itens). O trailer de cada item vem do
  * catálogo de animes, pelo nome exato (sem achar, o item sai só com as imagens).
  */
 export async function criarLista(postId: number, origem: "auto" | "manual" = "manual", substitui?: number): Promise<{ id: number } | { erro: string }> {
   if (!hasDatabase()) return { erro: "sem banco" };
   const { itensDaLista } = await import("./site.server");
   const todos = await itensDaLista(postId);
-  // Contagem regressiva (10..1): entram os últimos 7, para o nº 1 nunca ficar de fora.
+  // Contagem regressiva (10..1): entram os últimos 12, para o nº 1 nunca ficar de fora.
   const { formatoDaLista, itensParaOVideo } = await import("./selecao");
-  const lista = itensParaOVideo(todos, formatoDaLista(todos.map((i) => i.titulo)).ordem, 7);
+  const lista = itensParaOVideo(todos, formatoDaLista(todos.map((i) => i.titulo)).ordem);
   if (lista.length < 3) return { erro: "essa matéria não tem pelo menos 3 itens (intertítulos com texto)" };
   const { steamGame } = await import("../fontes/steam.server");
   const itens: ItemLongo[] = [];
@@ -336,6 +336,7 @@ export async function excluirLongo(id: number): Promise<{ ok: boolean; aviso?: s
   if (!r.affected) return { ok: false };
   await rm(dirTrabalho(id), { recursive: true, force: true }).catch(() => undefined);
   await rm(dirEnvios(id), { recursive: true, force: true }).catch(() => undefined);
+  await rm(dirCapas(id), { recursive: true, force: true }).catch(() => undefined);
   for (const f of [l.video, ...l.covers]) if (f) await rm(absMedia(f), { force: true }).catch(() => undefined);
   // Vídeos curtos do longo: fora da fila do TikTok (o que não saiu) e excluídos (arquivos apagados).
   const { descartar } = await import("../fila.server");
@@ -514,13 +515,43 @@ export async function opcoesArteDoLongo(l: Longo): Promise<OpcaoArte[]> {
   if (!l.script?.blocos.length) return [];
   const um = indiceNumeroUm(l.script);
   const ordem = [um, ...l.script.blocos.map((_, i) => i).filter((i) => i !== um)];
-  const out: OpcaoArte[] = [];
+  // As enviadas pelo dono vêm primeiro, a mais nova na frente.
+  const out: OpcaoArte[] = (await capasEnviadas(l.id)).map((src) => ({ valor: src, src, rotulo: "Sua imagem" }));
   for (const i of ordem) {
     const b = l.script.blocos[i];
     const srcs = await artesDoBloco(l, b).catch(() => [] as string[]);
     srcs.forEach((src, k) => out.push({ valor: `${itemDoBlocoNum(b)}:${k}`, src, rotulo: b.jogo ?? b.titulo_curto }));
   }
   return out;
+}
+
+// ---- Imagem de capa enviada pelo dono (fundo das miniaturas, com as palavras por cima).
+const MAX_CAPA_BYTES = 15 * 1024 * 1024;
+const dirCapas = (id: number) => join(dirLongos(), "capas", `l${id}`);
+
+export async function capasEnviadas(id: number): Promise<string[]> {
+  const nomes = (await readdir(dirCapas(id)).catch(() => [] as string[])).filter((n) => n.endsWith(".jpg"));
+  const datas = await Promise.all(nomes.map(async (n) => ({ n, t: (await stat(join(dirCapas(id), n)).catch(() => null))?.mtimeMs ?? 0 })));
+  return datas.sort((a, b) => b.t - a.t).map((x) => `/media/video/longos/capas/l${id}/${x.n}`);
+}
+
+export async function enviarCapa(id: number, file: File): Promise<{ src: string } | { erro: string }> {
+  if (!(await obterLongo(id))) return { erro: "Vídeo não encontrado." };
+  if (file.size > MAX_CAPA_BYTES) return { erro: "Imagem maior que 15 MB." };
+  try {
+    const sharp = (await import("sharp")).default;
+    const original = Buffer.from(await file.arrayBuffer());
+    const { width = 0, height = 0 } = await sharp(original).metadata();
+    if (Math.max(width, height) < 640) return { erro: "Imagem muito pequena: use pelo menos 1280 × 720." };
+    // Corta no formato da miniatura (16:9), pelo centro.
+    const jpg = await sharp(original).rotate().resize(1920, 1080, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer();
+    const nome = `${createHash("sha1").update(jpg).digest("hex").slice(0, 12)}.jpg`;
+    await mkdir(dirCapas(id), { recursive: true });
+    await writeFile(join(dirCapas(id), nome), jpg);
+    return { src: `/media/video/longos/capas/l${id}/${nome}` };
+  } catch {
+    return { erro: "Não consegui ler essa imagem. Use JPG, PNG ou WebP." };
+  }
 }
 
 // ---- Prévia da voz: grava as falas no mesmo cache da montagem (o que for ouvido aqui não gasta de novo).

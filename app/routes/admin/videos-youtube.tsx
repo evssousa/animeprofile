@@ -178,7 +178,7 @@ export default function VideosYoutube({ loaderData: d }: Route.ComponentProps) {
           <div className="flex flex-col gap-2 border rounded-xl border-line bg-surface p-4">
             <h3 className="font-display text-2xl font-bold text-ink">Lista de um artigo</h3>
             <p className="text-sm text-ink-soft">Um artigo-lista do site vira vídeo, item por item.</p>
-            <p className="font-semibold text-[11px] uppercase text-ink-soft">~4 min · 3 a 7 itens</p>
+            <p className="font-semibold text-[11px] uppercase text-ink-soft">~4 a 7 min · 3 a 12 itens</p>
             <Link to="/admin/videos/youtube/novo?tipo=lista" aria-disabled={indo === "lista"} className={cx(botaoNormal, "mt-1 w-full", indo === "lista" && "pointer-events-none opacity-60")}>
               {indo === "lista" ? "Buscando os artigos…" : "Escolher o artigo →"}
             </Link>

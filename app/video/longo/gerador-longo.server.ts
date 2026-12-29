@@ -20,7 +20,8 @@ import { VIDEO } from "../config";
 import { caminhoFfmpeg, rodar } from "../gerador.server";
 import { jpgKenBurns, jpgMosaico, miniaturas, pngCartaoH, pngPalavraGigante, pngCartaoNumero, pngFundoGrade, pngHud, pngPainelDividido, pngPreviaTexto, pngsTrilho, pngTelaFinal, pngVinhetaEscura, pngVinhetaTexto } from "../render/quadros-h.server";
 import { faladosPorGrupo, falasComId } from "./cortes";
-import { arteEscolhida, indiceDaArte, opcoesArte } from "./editor-longo";
+import { mediaDir } from "../../../server-paths.mjs";
+import { arteEscolhida, CAPA_PROPRIA, indiceDaArte, opcoesArte } from "./editor-longo";
 import { mostraRanking, textoDaPrevia, type RoteiroLongo } from "./roteiro-longo";
 import { faixaDaEdicao } from "./faixas-musica.server";
 import { textoYoutube } from "./youtube-texto";
@@ -407,7 +408,9 @@ export async function miniaturasDoLongo(r: RoteiroLongo, mat: (rel?: string) => 
   const um = r.blocos[indiceDaArte(r)];
   const opcoes = opcoesArte(um?.materiais?.arte, um?.materiais?.imagens ?? []).filter((x) => existsSync(mat(x)));
   const escolhida = arteEscolhida(opcoes, r.miniatura.arte);
-  const arte = escolhida ? await readFile(mat(escolhida)) : await readFile(fundo);
+  // A imagem enviada pelo dono passa na frente; se o arquivo sumiu, segue a arte da lista.
+  const propria = r.miniatura.propria && CAPA_PROPRIA.test(r.miniatura.propria) ? join(mediaDir(), r.miniatura.propria.slice("/media/".length)) : null;
+  const arte = await readFile(propria && existsSync(propria) ? propria : escolhida ? mat(escolhida) : fundo);
   // Lista sem ranking: chip "LISTA" e, no lugar do "#1" da miniatura B, quantos itens a lista tem.
   const chip = r.tipo === "resumo" ? `RESUMO #${r.edicao}` : mostraRanking(r) ? `TOP ${r.blocos.length}` : "LISTA";
   return miniaturas({ arte, a: r.miniatura.a, destaqueA: r.miniatura.destaqueA, b: r.miniatura.b, escalaA: r.miniatura.escalaA, escalaB: r.miniatura.escalaB, chip, numero: mostraRanking(r) ? "#1" : String(r.blocos.length) });

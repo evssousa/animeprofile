@@ -19,9 +19,10 @@ assert.deepEqual(formatoDaLista(["1. A", "2. B", "3. C"]), { ranking: true, orde
 assert.deepEqual(formatoDaLista(["Hades", "Celeste", "Dead Cells"]), { ranking: false, ordem: "crescente" });
 assert.deepEqual(formatoDaLista(["1. A", "Celeste", "3. C"]), { ranking: false, ordem: "crescente" }, "numeração incompleta não é ranking");
 assert.deepEqual(formatoDaLista(["1. A", "3. B", "2. C"]), { ranking: false, ordem: "crescente" }, "fora de ordem não é ranking");
-// 10..1: entram os últimos 7 (o nº 1 nunca sai); 1..10: os primeiros 7.
-assert.deepEqual(itensParaOVideo([10, 9, 8, 7, 6, 5, 4, 3, 2, 1], "decrescente"), [7, 6, 5, 4, 3, 2, 1]);
-assert.deepEqual(itensParaOVideo([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "crescente"), [1, 2, 3, 4, 5, 6, 7]);
+// Lista maior que 12: de 15..1 entram os últimos 12 (o nº 1 nunca sai); de 1..15, os primeiros 12.
+const quinze = Array.from({ length: 15 }, (_, i) => i + 1);
+assert.deepEqual(itensParaOVideo([...quinze].reverse(), "decrescente"), [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+assert.deepEqual(itensParaOVideo(quinze, "crescente"), quinze.slice(0, 12));
 
 // Roteiro de mentira com 5 itens.
 const mat = (k: number): MateriaLonga => ({ titulo: `Item ${k}`, excerpt: "", secao: "artigos", texto: `Texto do jogo ${k}.`, url: "https://respawnou.com.br/artigos/top", jogo: `Jogo ${k}`, appid: null, fatos: {} });

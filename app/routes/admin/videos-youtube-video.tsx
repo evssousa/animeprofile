@@ -32,6 +32,7 @@ import {
   gerarRoteiroDoLongo,
   lerPreviaLongo,
   pedirPreviaLongo,
+  enviarCapa,
   previaMiniaturas,
   regravarFala,
   reabrirLongo,
@@ -94,6 +95,12 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (intent === "roteiro") {
     void gerarRoteiroDoLongo(id);
     return voltar("ok=roteiro");
+  }
+  if (intent === "enviar_capa") {
+    const arq = f.get("capa");
+    if (!(arq instanceof File) || !arq.size) return { falhaMini: "Escolha uma imagem." };
+    const s = await enviarCapa(id, arq);
+    return "src" in s ? { enviada: s.src } : { falhaMini: s.erro };
   }
   // Pedidos dos botões da miniatura (não salvam nem recarregam a página).
   if (intent === "ver_miniatura") {
@@ -836,7 +843,7 @@ function AberturaEFinal({ r, previa, busy }: { r: RoteiroLongo; previa: Previa; 
 /** Arte de fundo (de qualquer item) e palavras das miniaturas A e B; o destaque é por toque na palavra. */
 function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) {
   const prometido = r.blocos[indiceDoAlvo(r)];
-  const salvo = `${r.miniatura.arteItem ?? prometido?.materia ?? (prometido?.posicao ?? 1) - 1}:${r.miniatura.arte ?? 0}`;
+  const salvo = r.miniatura.propria ?? `${r.miniatura.arteItem ?? prometido?.materia ?? (prometido?.posicao ?? 1) - 1}:${r.miniatura.arte ?? 0}`;
   const [arte, setArte] = useState(salvo);
   const [a, setA] = useState(r.miniatura.a.join(" "));
   const [b, setB] = useState(r.miniatura.b.join(" "));
@@ -845,6 +852,18 @@ function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) 
   const [escalaB, setEscalaB] = useState(r.miniatura.escalaB ?? 1);
   const sugestoes = useFetcher<{ chamadas?: Chamada[]; falhaMini?: string }>();
   const real = useFetcher<{ imagens?: string[]; falhaMini?: string }>();
+  const envio = useFetcher<{ enviada?: string; falhaMini?: string }>();
+  // Chegou a imagem enviada: já fica escolhida.
+  useEffect(() => {
+    if (envio.data?.enviada) setArte(envio.data.enviada);
+  }, [envio.data]);
+  const enviar = (arquivo?: File) => {
+    if (!arquivo) return;
+    const fd = new FormData();
+    fd.set("intent", "enviar_capa");
+    fd.set("capa", arquivo);
+    void envio.submit(fd, { method: "post", encType: "multipart/form-data" });
+  };
   const pedir = (f: typeof real | typeof sugestoes, intent: string, botaoClicado: HTMLButtonElement) => {
     const fd = new FormData(botaoClicado.form!);
     fd.set("intent", intent);
@@ -863,9 +882,26 @@ function CamposMiniatura({ r, artes }: { r: RoteiroLongo; artes: OpcaoArte[] }) 
   const ajusteB = ajustarTitulo(separar(b, 4), escalaB, { linhas: 3, larguraMax: 780, max: 200 });
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <label className={cx(botaoNormal, "relative inline-flex min-h-11 cursor-pointer items-center self-start focus-within:ring-2 focus-within:ring-brand")}>
+          {envio.state !== "idle" ? "Enviando a imagem…" : "Enviar outra imagem de fundo"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={envio.state !== "idle"}
+            className="sr-only"
+            onChange={(e) => {
+              enviar(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <p className="text-xs text-ink-soft">De preferência deitada, 1280 × 720 ou maior, sem texto: as palavras entram por cima.</p>
+        {envio.data?.falhaMini && <p role="alert" className="text-xs text-warn">{envio.data.falhaMini}</p>}
+      </div>
       {escolhida && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-[0.8rem] font-bold text-ink-soft">Imagem de fundo ({artes.length} opções)</legend>
+          <legend className="mb-1 text-[0.8rem] font-bold text-ink-soft">Imagem de fundo ({artes.length} {artes.length === 1 ? "opção" : "opções"})</legend>
           <input type="hidden" name="mini_arte" value={escolhida.valor} />
           <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-4">
             {artes.map((o) => (
