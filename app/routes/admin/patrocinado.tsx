@@ -342,7 +342,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
         </details>
       </Cartao>
 
-      <Cartao titulo="Cartão internacional" dica="Pela Stripe, para cartão emitido fora do Brasil. Mesmo preço, em real; o banco de quem paga converte.">
+      <Cartao titulo="Cartão internacional" dica="Pela Stripe, para cartão emitido fora do Brasil. O preço é em real; o cliente pode pagar na moeda dele e você recebe em real.">
         <div className="flex flex-col gap-2">
           {!d.stripe.pronta ? (
             <Aviso>Desligado: falta STRIPE_SECRET_KEY no Coolify. O botão não aparece para o cliente.</Aviso>

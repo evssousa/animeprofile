@@ -7,7 +7,7 @@ import { Opcao, rotulo } from "./form-ui";
 /** Como a pessoa paga prorrogação e destaques. */
 export type Meio = "mp" | "stripe";
 
-const EXPLICA = "Para cartão emitido fora do Brasil. A cobrança é em real e o seu banco faz a conversão.";
+const EXPLICA = "Para cartão emitido fora do Brasil. Na página de pagamento, o valor aparece na moeda do seu país ou em real.";
 
 export function BotaoStripe() {
   const ocupado = useNavigation().state !== "idle";

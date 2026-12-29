@@ -142,6 +142,7 @@ describe("cobrança da matéria", () => {
     expect(s).toMatchObject({ ref: `anp-${id}`, valor: 1990, moeda: "brl" });
     expect(s.corpo.get("success_url")).toContain("?stripe={CHECKOUT_SESSION_ID}");
     expect(s.corpo.get("customer_email")).toBe("cliente@exemplo.com");
+    expect(s.corpo.get("branding_settings[icon][url]")).toMatch(/^https:.*\/logo-192\.png$/);
     expect(r).toBe("pago");
     const p = await pedido(id);
     expect(p).toMatchObject({ status: "no_ar", paidCents: 1990, mpPaymentId: `st:pi_${s.id}` });

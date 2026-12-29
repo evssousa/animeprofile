@@ -11,7 +11,7 @@ o tipo da conta. O contrato dele também proíbe cobrar a mais de quem paga por 
 
 - Com o pedido aprovado, a página do link pessoal mostra "Pagar com cartão internacional", além do Mercado Pago. Vale também para
   prorrogação e destaques.
-- **Cobrança em real, com o mesmo preço.** O banco de quem paga converte. Não há cotação para atualizar nem acréscimo; a tarifa sai do que
+- **Cobrança em real, com o mesmo preço.** A Stripe oferece o valor na moeda do comprador (R$ 19,90 ou US$ 3,65 no teste de 2026-12-29). Não há cotação para atualizar nem acréscimo; a tarifa sai do que
   o dono recebe (a tabela de 2026-12 diz 3,99% + R$ 0,39, mais 2% em cartão internacional: R$ 19,90 rendem perto de R$ 18,30).
 - Página de pagamento hospedada pela Stripe (Checkout, `POST /v1/checkout/sessions`), sem SDK, com a versão da API fixa em `stripe.server.ts`.
 - Tabela `sponsored_stripe` (migration 084): uma linha por página aberta. O pagamento entra como `st:<pi_...>` em `mp_payment_id` e `mp_order_id`,
@@ -32,7 +32,13 @@ o tipo da conta. O contrato dele também proíbe cobrar a mais de quem paga por 
 4. Aviso (webhook) `https://animeprofile.com.br/api/patrocinado/stripe`, eventos `checkout.session.completed`, `charge.refunded`,
    `charge.dispute.created` e `charge.dispute.closed`; o segredo (`whsec_...`) vai em `STRIPE_WEBHOOK_SECRET`. Teste e verdade têm segredos diferentes.
 
+## Conferido na Stripe de verdade, modo de teste (2026-12-29)
+
+Conta pessoa física, Brasil, cobrança e repasse ativos, fatura REDE KEST. A página abre com a marca do Anime Profile (`branding_settings`; a conta é dividida
+com outros sites). Aviso de teste cadastrado; o antigo, de `/api/public/payments/webhook`, é do site velho e não serve mais.
+
 ## Falta
 
-- Teste com a chave de teste (cartão 4242 4242 4242 4242) e um pagamento real de valor baixo.
+- `STRIPE_WEBHOOK_SECRET` no Coolify (o dono copia do painel da Stripe).
+- Pagamento de teste pelo dono, com um pedido e o cartão 4242 4242 4242 4242, e um pagamento real de valor baixo.
 - Confirmar com a Stripe que matéria patrocinada é aceita: não está na lista de atividades restritas, mas ela também não cita o caso.

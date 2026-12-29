@@ -1,9 +1,9 @@
 // Stripe Checkout, sem SDK: só fetch. Serve para cartão emitido fora do Brasil. A cobrança é em real, com o mesmo preço do Mercado
-// Pago, e o banco da pessoa converte. Aqui fica a conversa com a Stripe; a regra do pedido está em stripe-pedido.server.ts.
+// Pago; a Stripe oferece o valor na moeda da pessoa. Aqui fica a conversa com a Stripe; a regra do pedido está em stripe-pedido.server.ts.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { absoluteUrl } from "~/lib/site";
 import { isAdmin } from "~/server/admin/auth.server";
-import { ROTA_PEDIDO } from "./config";
+import { ROTA_PEDIDO, SITE_NOME } from "./config";
 import { formatarReais } from "./precos";
 
 const API = "https://api.stripe.com/v1";
@@ -83,6 +83,8 @@ export async function criarSessao(o: { ref: string; titulo: string; centavos: nu
       payment_intent_data: { description: o.titulo, metadata: { ref: o.ref } },
       customer_email: o.email,
       locale: "auto",
+      // A conta da Stripe é a mesma dos outros sites: sem isto, a página mostraria a marca que está no painel dela.
+      branding_settings: { display_name: SITE_NOME, icon: { type: "url", url: absoluteUrl("/logo-192.png") }, button_color: "#c2352b", background_color: "#ffffff", border_style: "rounded" },
       success_url: `${volta}?stripe={CHECKOUT_SESSION_ID}`,
       cancel_url: `${volta}?stripe=cancelou`,
     },
