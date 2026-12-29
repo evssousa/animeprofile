@@ -1,0 +1,237 @@
+// Mensagens com banco de verdade (docs/plano-mensagens.md, fatia 1): a migration sobre o histórico antigo, privacidade, pedidos,
+// bloqueio, apagar, limpar e limites. Nomes inventados.
+import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import mysql from "mysql2/promise";
+import { createDB } from "mysql-memory-server";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { migrate } from "../db/migrate.mjs";
+import { createPool, exec, query, setPool } from "~/server/db.server";
+import { apagarMensagem, enviar, limparConversa, marcarLida, responderPedido, silenciar } from "~/server/mensagens/escrita.server";
+import { contarMensagens, lerConversa, listar, novidades } from "~/server/mensagens/leitura.server";
+
+let server: Awaited<ReturnType<typeof createDB>>;
+let config: mysql.ConnectionOptions;
+const U: Record<string, string> = {};
+/** O histórico antigo, gravado antes da 086. */
+const antigo: Record<string, string> = {};
+
+async function conta(nome: string, extra: { privacidade?: string; dias?: number; status?: string } = {}) {
+  const id = (U[nome] = randomUUID());
+  await exec("INSERT INTO users (id, email, status, origin, released_at, terms_version, email_confirmed_at, created_at) VALUES (?, ?, ?, 'novo', NOW(3), '1', NOW(3), NOW(3) - INTERVAL ? DAY)", [
+    id, `${nome}-${id.slice(0, 6)}@example.com`, extra.status ?? "ativo", extra.dias ?? 30,
+  ]);
+  await exec("INSERT INTO profiles (id, username, display_name, dm_privacy) VALUES (?, ?, ?, ?)", [id, `${nome}_${id.slice(0, 6)}`, nome, extra.privacidade ?? null]);
+  return id;
+}
+const segue = (a: string, b: string) => exec("INSERT IGNORE INTO user_follows (follower_id, following_id) VALUES (?, ?)", [U[a], U[b]]);
+const amigos = async (a: string, b: string) => {
+  await segue(a, b);
+  await segue(b, a);
+};
+/** Envia e exige que dê certo. */
+async function manda(de: string, para: string, texto: string, extra: { envio?: string; responde?: string; agora?: Date } = {}) {
+  const r = await enviar(U[de], { para: U[para], texto, envio: extra.envio, responde: extra.responde }, extra.agora);
+  if (!r.ok) throw new Error(r.erro);
+  return r;
+}
+
+beforeAll(async () => {
+  server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
+  config = { host: "127.0.0.1", port: server.port, user: server.username, database: server.dbName, charset: "utf8mb4", timezone: "Z" };
+  const c = await mysql.createConnection({ ...config, multipleStatements: true });
+  // Segura a 086 para gravar o histórico no formato antigo antes dela.
+  await c.query("CREATE TABLE schema_migrations (version VARCHAR(50) NOT NULL PRIMARY KEY, applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+  await c.query("INSERT INTO schema_migrations (version) VALUES ('086_mensagens')");
+  await migrate(config, () => {});
+  setPool(createPool({ ...config, connectionLimit: 6 }));
+  for (const n of ["velha", "velho", "solo", "fa", "grupo3"]) await conta(n);
+  await amigos("velha", "velho");
+  const fio = async (nome: string, pessoas: string[], grupo: boolean, quando: string, falas: [string, string][]) => {
+    const id = (antigo[nome] = randomUUID());
+    await exec("INSERT INTO chat_threads (id, is_group, last_message_at) VALUES (?, ?, ?)", [id, grupo ? 1 : 0, quando]);
+    for (const p of pessoas) await exec("INSERT INTO chat_participants (thread_id, user_id, role) VALUES (?, ?, 'member')", [id, U[p]]);
+    for (const [i, [quem, texto]] of falas.entries()) {
+      await exec("INSERT INTO chat_messages (id, thread_id, sender_id, kind, content, created_at) VALUES (?, ?, ?, 'text', ?, ?)", [randomUUID(), id, U[quem] ?? randomUUID(), texto, `2026-05-0${i + 1} 10:00:00`]);
+    }
+  };
+  await fio("conversa", ["velha", "velho"], false, "2026-05-03 10:00:00", [["velha", "um"], ["velho", "dois"], ["velha", "tres"]]);
+  await fio("repetida", ["velha", "velho"], false, "2026-04-01 10:00:00", [["velho", "conversa antiga"]]);
+  await fio("sozinho", ["solo", "fa"], false, "2026-05-01 10:00:00", [["solo", "ninguem respondeu"]]);
+  await fio("vazia", ["velha", "solo"], false, "2026-05-01 10:00:00", []);
+  await fio("grupo", ["velha", "velho", "grupo3"], true, "2026-05-01 10:00:00", [["grupo3", "oi grupo"]]);
+  await fio("sumiu", ["velha"], false, "2026-05-01 10:00:00", [["ninguem", "conta removida"]]);
+  await c.query(readFileSync("db/migrations/086_mensagens.sql", "utf8"));
+  await c.end();
+}, 180_000);
+afterAll(async () => {
+  await server?.stop();
+});
+
+describe("a migration sobre o histórico antigo", () => {
+  const fio = async (n: string) => (await query<{ pair_key: string | null; status: string; requested_by: string | null; last_seq: number }>("SELECT pair_key, status, requested_by, last_seq FROM chat_threads WHERE id = ?", [antigo[n]]))[0];
+  it("numera, marca como lido e dá a chave do par à conversa mais recente", async () => {
+    expect(await fio("conversa")).toMatchObject({ status: "aceita", last_seq: 3 });
+    expect((await fio("conversa")).pair_key).toBe([U.velha, U.velho].sort().join(":"));
+    expect((await fio("repetida")).pair_key).toBeNull();
+    expect((await fio("grupo")).pair_key).toBeNull();
+    expect(await contarMensagens(U.velha)).toBe(0);
+    const l = await lerConversa(U.velha, antigo.conversa);
+    expect(l?.mensagens.map((m) => m.texto)).toEqual(["um", "dois", "tres"]);
+    expect(l?.podeEscrever).toBe(true);
+  });
+  it("só um escreveu e não são amigos: vira pedido", async () => {
+    expect(await fio("sozinho")).toMatchObject({ status: "pedido", requested_by: U.solo });
+    expect((await listar(U.fa)).pedidos.map((p) => p.id)).toEqual([antigo.sozinho]);
+  });
+  it("grupo e conversa vazia não entram na lista; repetida e conta removida são só leitura", async () => {
+    const ids = (await listar(U.velha)).conversas.map((c) => c.id);
+    expect(ids).toContain(antigo.conversa);
+    expect(ids).toContain(antigo.repetida);
+    expect(ids).not.toContain(antigo.grupo);
+    expect(ids).not.toContain(antigo.vazia);
+    expect((await lerConversa(U.velha, antigo.repetida))?.podeEscrever).toBe(false);
+    const sumiu = await lerConversa(U.velha, antigo.sumiu);
+    expect(sumiu?.pessoa.nome).toBe("Conta removida");
+    expect(sumiu?.podeEscrever).toBe(false);
+    expect((await enviar(U.velha, { conversa: antigo.repetida, texto: "oi" })).ok).toBe(false);
+    expect(await lerConversa(U.velha, antigo.grupo)).toBeNull();
+  });
+});
+
+describe("conversar", () => {
+  beforeEach(async () => {
+    for (const t of ["chat_messages", "chat_participants", "chat_threads", "user_follows", "user_blocks"]) await exec(`DELETE FROM ${t}`);
+    await exec("DELETE FROM profiles");
+    await exec("DELETE FROM users");
+    await conta("ana");
+    await conta("beto");
+    await conta("carla");
+    await amigos("ana", "beto");
+  });
+
+  it("amigos conversam, a contagem sobe e some ao ler", async () => {
+    const { conversa } = await manda("ana", "beto", "oi, tudo bem?");
+    expect(await contarMensagens(U.beto)).toBe(1);
+    expect((await listar(U.beto)).conversas[0]).toMatchObject({ id: conversa, novas: 1, minha: false, trecho: "oi, tudo bem?" });
+    await marcarLida(U.beto, conversa);
+    expect(await contarMensagens(U.beto)).toBe(0);
+    await manda("beto", "ana", "tudo, e você?");
+    expect((await lerConversa(U.ana, conversa))?.mensagens.map((m) => [m.seq, m.minha])).toEqual([[1, true], [2, false]]);
+  });
+
+  it("quem não participa recebe 404 em tudo", async () => {
+    const { conversa, mensagem } = await manda("ana", "beto", "segredo nosso");
+    expect(await lerConversa(U.carla, conversa)).toBeNull();
+    expect(await novidades(U.carla, conversa, 0)).toBeNull();
+    for (const r of [await enviar(U.carla, { conversa, texto: "oi" }), await apagarMensagem(U.carla, conversa, mensagem), await limparConversa(U.carla, conversa), await silenciar(U.carla, conversa, true), await marcarLida(U.carla, conversa), await responderPedido(U.carla, conversa, true)]) {
+      expect(r).toMatchObject({ ok: false, codigo: 404 });
+    }
+    // Citar de outra conversa não traz nada.
+    await amigos("carla", "ana");
+    const outra = await manda("carla", "ana", "oi", { responde: mensagem });
+    expect((await lerConversa(U.carla, outra.conversa))?.mensagens[0].resposta).toBeNull();
+  });
+
+  it("privacidade: só amigos, pedidos e ninguém", async () => {
+    expect(await enviar(U.carla, { para: U.ana, texto: "oi" })).toMatchObject({ ok: false, codigo: 403 });
+    await exec("UPDATE profiles SET dm_privacy = 'none' WHERE id = ?", [U.beto]);
+    expect(await enviar(U.ana, { para: U.beto, texto: "oi" })).toMatchObject({ ok: false, codigo: 403 });
+    await exec("UPDATE profiles SET dm_privacy = 'everyone' WHERE id = ?", [U.ana]);
+    expect((await enviar(U.carla, { para: U.ana, texto: "veja https://a.com" })).ok).toBe(false);
+    const { conversa } = await manda("carla", "ana", "oi, posso falar com você?");
+    expect((await listar(U.ana)).pedidos.map((p) => p.id)).toEqual([conversa]);
+    expect((await listar(U.carla)).conversas[0].situacao).toBe("enviado");
+    expect(await enviar(U.carla, { conversa, texto: "e aí?" })).toMatchObject({ ok: false, codigo: 403 });
+    expect((await responderPedido(U.carla, conversa, true)).ok).toBe(false);
+    expect((await responderPedido(U.ana, conversa, true)).ok).toBe(true);
+    await manda("carla", "ana", "que bom");
+  });
+
+  it("responder a um pedido é aceitar", async () => {
+    await exec("UPDATE profiles SET dm_privacy = 'everyone' WHERE id = ?", [U.ana]);
+    const { conversa } = await manda("carla", "ana", "oi");
+    await manda("ana", "carla", "oi, pode falar");
+    expect((await lerConversa(U.carla, conversa))?.situacao).toBe("aceita");
+  });
+
+  it("recusar não é contado a quem pediu, e ela não pede de novo", async () => {
+    await exec("UPDATE profiles SET dm_privacy = 'everyone' WHERE id = ?", [U.ana]);
+    const { conversa } = await manda("carla", "ana", "oi, posso falar com você?");
+    const antes = JSON.stringify([await lerConversa(U.carla, conversa), await listar(U.carla)]);
+    expect((await responderPedido(U.ana, conversa, false)).ok).toBe(true);
+    expect(JSON.stringify([await lerConversa(U.carla, conversa), await listar(U.carla)])).toBe(antes);
+    expect(await lerConversa(U.ana, conversa)).toBeNull();
+    expect((await listar(U.ana)).pedidos).toEqual([]);
+    expect(await contarMensagens(U.ana)).toBe(0);
+    const de_novo = await enviar(U.carla, { para: U.ana, texto: "por favor" });
+    expect(de_novo).toMatchObject({ ok: false, codigo: 403 });
+  });
+
+  it("bloqueio: some da lista de quem bloqueou e trava o envio dos dois", async () => {
+    const { conversa } = await manda("ana", "beto", "oi");
+    await exec("INSERT INTO user_blocks (blocker_id, blocked_id) VALUES (?, ?)", [U.ana, U.beto]);
+    expect((await listar(U.ana)).conversas).toEqual([]);
+    expect((await listar(U.beto)).conversas).toHaveLength(1);
+    expect((await lerConversa(U.beto, conversa))?.podeEscrever).toBe(false);
+    for (const [de, para] of [["beto", "ana"], ["ana", "beto"]]) expect(await enviar(U[de], { para: U[para], texto: "oi?" })).toMatchObject({ ok: false, codigo: 403 });
+    expect(await contarMensagens(U.ana)).toBe(0);
+  });
+
+  it("os dois começando juntos viram uma conversa só, e repetir o envio não duplica", async () => {
+    const [a, b] = await Promise.all([manda("ana", "beto", "primeiro"), manda("beto", "ana", "segundo")]);
+    expect(a.conversa).toBe(b.conversa);
+    expect((await lerConversa(U.ana, a.conversa))?.mensagens.map((m) => m.seq)).toEqual([1, 2]);
+    const envio = randomUUID();
+    const um = await manda("ana", "beto", "uma vez", { envio });
+    const dois = await manda("ana", "beto", "uma vez", { envio });
+    expect(dois.mensagem).toBe(um.mensagem);
+    expect((await lerConversa(U.ana, a.conversa))?.mensagens).toHaveLength(3);
+  });
+
+  it("apagar some para os dois, inclusive na citação; limpar some só para quem limpou", async () => {
+    const { conversa, mensagem } = await manda("ana", "beto", "apague isto");
+    await manda("beto", "ana", "respondendo", { responde: mensagem });
+    expect((await apagarMensagem(U.beto, conversa, mensagem)).ok).toBe(false);
+    const rev = (await lerConversa(U.beto, conversa))!.rev;
+    expect((await apagarMensagem(U.ana, conversa, mensagem)).ok).toBe(true);
+    const n = await novidades(U.beto, conversa, rev);
+    expect(n && "mensagens" in n && n.mensagens).toMatchObject([{ id: mensagem, apagada: true, texto: null }]);
+    expect((await lerConversa(U.beto, conversa))?.mensagens[1].resposta).toMatchObject({ texto: null });
+    expect((await query("SELECT 1 AS x FROM chat_messages WHERE content = 'apague isto'"))).toEqual([]);
+
+    await limparConversa(U.ana, conversa);
+    expect((await listar(U.ana)).conversas).toEqual([]);
+    expect((await lerConversa(U.beto, conversa))?.mensagens).toHaveLength(2);
+    const { mensagem: nova } = await manda("beto", "ana", "voltei");
+    expect((await lerConversa(U.ana, conversa))?.mensagens.map((m) => m.id)).toEqual([nova]);
+  });
+
+  it("silenciada não conta no ícone", async () => {
+    const { conversa } = await manda("ana", "beto", "oi");
+    await silenciar(U.beto, conversa, true);
+    expect(await contarMensagens(U.beto)).toBe(0);
+    expect((await listar(U.beto)).conversas[0]).toMatchObject({ silenciada: true, novas: 1 });
+  });
+
+  it("limites: ritmo, conta nova, texto repetido e bloqueio da equipe", async () => {
+    const agora = new Date();
+    for (let i = 0; i < 20; i++) await manda("ana", "beto", `mensagem ${i}`, { agora });
+    expect(await enviar(U.ana, { para: U.beto, texto: "a vigésima primeira" }, agora)).toMatchObject({ ok: false, codigo: 429 });
+
+    await conta("novata", { dias: 0 });
+    for (const n of ["d1", "d2", "d3", "d4"]) {
+      await conta(n);
+      await amigos("novata", n);
+    }
+    for (const n of ["d1", "d2", "d3"]) await manda("novata", n, `oi ${n}`);
+    expect(await enviar(U.novata, { para: U.d4, texto: "oi" })).toMatchObject({ ok: false, codigo: 429 });
+
+    for (const n of ["d1", "d2", "d3", "d4"]) await amigos("carla", n);
+    for (const n of ["d1", "d2", "d3"]) await manda("carla", n, "compre agora o meu produto");
+    expect(await enviar(U.carla, { para: U.d4, texto: "compre agora o meu produto" })).toMatchObject({ ok: false, codigo: 429 });
+
+    await exec("UPDATE profiles SET dm_blocked_until = NOW(3) + INTERVAL 1 DAY WHERE id = ?", [U.beto]);
+    expect(await enviar(U.beto, { para: U.ana, texto: "oi" })).toMatchObject({ ok: false, codigo: 403 });
+  });
+});

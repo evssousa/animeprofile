@@ -1,6 +1,6 @@
 # Plano: Mensagens (`/mensagens`)
 
-Pedido do dono em 2026-12-29. **Status: planejado, nada construído. Começa pela fatia 0 (protótipo) e só segue com o sim do dono.**
+Pedido do dono em 2026-12-29. **Status: protótipo aprovado e fatia 1 (banco e regras) feita em 2026-12-29. Nada aparece no site. Próxima: fatia 2 (telas).**
 
 ## Objetivo
 
@@ -53,7 +53,8 @@ Editar perfil, Privacidade, "Quem pode começar uma conversa comigo" (`dm_privac
 - A opção vale para **começar**. Conversa aceita continua até alguém bloquear, mesmo que deixem de se seguir.
 - Quem começa uma conversa com alguém que já tinha mandado pedido para ele aceita o pedido automaticamente.
 - **Pedido:** uma única mensagem, até 300 caracteres, sem link, figurinha ou anime. Quem recebe vê em "Pedidos" e escolhe Aceitar, Recusar ou
-  Bloquear. Quem mandou vê só "Pedido enviado", nunca que foi recusado. Recusado: o texto é apagado e a pessoa não pode pedir de novo.
+  Bloquear. Quem mandou vê só "Pedido enviado", nunca que foi recusado. Recusado: some para quem recusou e a pessoa não pode pedir de novo. O texto não é apagado na hora, senão quem
+  mandou descobriria a recusa; a limpeza de 30 dias (fatia 6) o apaga, como um pedido sem resposta.
   Sem resposta em 30 dias: apagado pela limpeza diária (os importados não).
 - **Bloqueio:** para quem bloqueou, a conversa some da lista (volta ao desbloquear). Para o bloqueado, ela fica legível e o campo vira "Não dá
   para enviar mensagem nesta conversa agora.". O mesmo texto vale para conta suspensa ou saindo, para ninguém descobrir o motivo.
@@ -336,8 +337,10 @@ comentários, Feed e Blog não têm. A fatia 4 acrescenta `menor` a `MOTIVOS_COM
 
 0. **Protótipo para o dono aprovar.** Uma página HTML solta, fora do repositório, com dados inventados, que funciona de verdade no toque: lista (com
    pedidos), conversa, menu do balão, figurinha, pedido recebido, "só amigos", lista vazia, denúncia. Em 390 e 1440 px, escuro e claro. **Parar e esperar o sim.**
-   Protótipo entregue ao dono em 2026-12-29 (o dono aprovou as três recomendações ao pedir o protótipo), esperando aprovação.
+   Protótipo entregue ao dono em 2026-12-29 (o dono aprovou as três recomendações ao pedir o protótipo) e aprovado.
 1. **Banco e regras.** Contagem na produção, migration 086, `lib/mensagens.ts`, leitura e escrita, com testes. Nada aparece no site.
+   Feita em 2026-12-29. A 086 foi conferida na MariaDB 11.8.9 em cópias temporárias das tabelas (338 mensagens numeradas). Ficaram para as
+   fatias donas: contas de teste (2), figurinha e anime (5), denúncia (4), limpeza e exclusão de conta (6).
 2. **Telas.** Rotas, contas de teste, lista, conversa, envio, consulta periódica, teclado do iPhone, contador do topo, botão no perfil.
 3. **Pedidos e privacidade.** Opção em Editar perfil, pedidos, bloqueio na conversa, silenciar, apagar, "Nova mensagem".
 4. **Denúncia e painel.** Trecho, `/admin/mensagens`, impedir de enviar, motivo "menor" nos outros lugares.

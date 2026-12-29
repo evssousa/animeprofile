@@ -28,7 +28,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última).
 
-1. **Mensagens (pedido do dono, 2026-12-29):** protótipo (fatia 0) entregue, esperando o dono aprovar para começar o banco e as regras. [Plano](plano-mensagens.md).
+1. **Mensagens (pedido do dono, 2026-12-29):** protótipo aprovado e fatia 1 (banco e regras, migration 086) feita; nada aparece no site. Próxima: fatia 2, as telas, visíveis só para contas de teste. [Plano](plano-mensagens.md).
 2. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
 3. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** fatia 0 aprovada (2026-12-29) e fatia 1 feita: `/admin/divulgacao` dá o link de cada peça e mostra entradas, contas e custo (migration 085). Fatia 2 feita (feed e story finais entregues ao dono para publicar e testar). Fatia 3 feita: Reel `quarto-r1` sem narração (Reels levam só texto e sons, decisão do dono). O dono não quer as peças no painel (ficam no computador), então caíram as fatias 4, 6 e 7. Próxima, se ele pedir: fatia 5 (peças de figurinhas, baú e site); em aberto, a seção "Comece por aqui" em `/links`. [Plano](plano-divulgacao-instagram.md).
 4. **Vídeo longo de matéria explicativa (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, a prévia do visual. [Plano](plano-video-tema.md).
@@ -37,7 +37,6 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 
 ## Pendências suas
 
-- **Mensagens:** aprovar o protótipo ([plano](plano-mensagens.md)).
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.
 - **Stripe:** perguntar ao suporte se aceitam matéria patrocinada e fazer um pagamento real de valor baixo.

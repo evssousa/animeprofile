@@ -1,0 +1,100 @@
+// Ler as Mensagens: lista, conversa por página, novidades desde uma revisão e a contagem do topo.
+import { REGRAS_MENSAGENS, type Conversa, type ItemLista, type Mensagem } from "~/lib/mensagens";
+import { iso, query } from "../db.server";
+import { haBloqueio, semBloqueio } from "../social/bloqueio.server";
+import { contaDisponivel, lerOutro, minhaConversa, outroDe, pessoaDe, situacaoDe, type MinhaConversa } from "./comum.server";
+
+type LinhaLista = {
+  id: string; status: string; requested_by: string | null; last_seq: number; last_read_seq: number; muted_until: string | null; em: string;
+  content: string | null; deleted_at: string | null; sender_id: string | null; username: string | null; display_name: string | null; avatar_url: string | null;
+};
+
+/** As conversas e, à parte, os pedidos que esperam resposta. Quem eu bloqueei some (volta ao desbloquear). */
+export async function listar(eu: string): Promise<{ conversas: ItemLista[]; pedidos: ItemLista[] }> {
+  const linhas = await query<LinhaLista>(
+    `SELECT t.id, t.status, t.requested_by, t.last_seq, p.last_read_seq, p.muted_until, t.last_message_at AS em,
+       m.content, m.deleted_at, m.sender_id, pr.username, pr.display_name, pr.avatar_url
+     FROM chat_participants p
+     JOIN chat_threads t ON t.id = p.thread_id AND t.is_group = 0 AND t.last_seq > p.cleared_seq
+     LEFT JOIN chat_messages m ON m.thread_id = t.id AND m.seq = t.last_seq
+     LEFT JOIN chat_participants o ON o.thread_id = t.id AND o.user_id <> p.user_id
+     LEFT JOIN profiles pr ON pr.id = o.user_id
+     WHERE p.user_id = ? AND (t.status <> 'recusada' OR t.requested_by = p.user_id)
+       AND (o.user_id IS NULL OR NOT EXISTS (SELECT 1 FROM user_blocks b WHERE b.blocker_id = p.user_id AND b.blocked_id = o.user_id))
+     ORDER BY t.last_message_at DESC, t.id DESC LIMIT 200`,
+    [eu],
+  );
+  const itens = linhas.map((l): ItemLista => ({
+    id: l.id,
+    pessoa: pessoaDe(l),
+    situacao: situacaoDe(l, eu),
+    trecho: l.deleted_at ? "Mensagem apagada" : (l.content ?? "").replace(/\s+/g, " ").slice(0, 90),
+    minha: l.sender_id === eu,
+    em: iso(l.em)!,
+    novas: Math.max(0, Number(l.last_seq) - Number(l.last_read_seq)),
+    silenciada: Boolean(l.muted_until),
+  }));
+  return { conversas: itens.filter((i) => i.situacao !== "recebido"), pedidos: itens.filter((i) => i.situacao === "recebido") };
+}
+
+/** O número do ícone no topo: conversas com novidade (fora as silenciadas) mais pedidos esperando. */
+export async function contarMensagens(eu: string): Promise<number> {
+  const [r] = await query<{ n: number }>(
+    `SELECT COUNT(*) n FROM chat_participants p
+     JOIN chat_threads t ON t.id = p.thread_id AND t.is_group = 0 AND t.last_seq > p.cleared_seq
+     LEFT JOIN chat_participants o ON o.thread_id = t.id AND o.user_id <> p.user_id
+     WHERE p.user_id = ? AND t.status <> 'recusada' AND (o.user_id IS NULL OR ${semBloqueio("o.user_id")})
+       AND ((t.status = 'pedido' AND t.requested_by <> p.user_id) OR (t.status = 'aceita' AND t.last_seq > p.last_read_seq AND p.muted_until IS NULL))`,
+    [eu, eu, eu],
+  );
+  return Number(r?.n ?? 0);
+}
+
+type LinhaMsg = {
+  id: string; seq: number; sender_id: string; content: string | null; deleted_at: string | null; created_at: string; client_id: string | null;
+  r_id: string | null; r_sender: string | null; r_content: string | null; r_deleted: string | null; r_seq: number | null;
+};
+const COLUNAS = `m.id, m.seq, m.sender_id, m.content, m.deleted_at, m.created_at, m.client_id,
+  r.id AS r_id, r.sender_id AS r_sender, r.content AS r_content, r.deleted_at AS r_deleted, r.seq AS r_seq
+  FROM chat_messages m LEFT JOIN chat_messages r ON r.id = m.reply_to_id AND r.thread_id = m.thread_id`;
+
+const paraMensagem = (eu: string, limpo: number) => (l: LinhaMsg): Mensagem => ({
+  id: l.id,
+  seq: Number(l.seq),
+  minha: l.sender_id === eu,
+  texto: l.deleted_at ? null : l.content,
+  apagada: Boolean(l.deleted_at),
+  em: iso(l.created_at)!,
+  envio: l.sender_id === eu ? l.client_id : null,
+  // Citação de algo que eu apaguei da minha vista não volta por aqui.
+  resposta: l.r_id && Number(l.r_seq) > limpo && !l.deleted_at ? { id: l.r_id, minha: l.r_sender === eu, texto: l.r_deleted ? null : (l.r_content ?? "").slice(0, 120) } : null,
+});
+
+async function cabecalho(eu: string, c: MinhaConversa): Promise<Omit<Conversa, "mensagens" | "temAntes">> {
+  const id = await outroDe(eu, c.id);
+  const o = id ? await lerOutro(id) : undefined;
+  const situacao = situacaoDe(c, eu);
+  const podeEscrever = situacao === "aceita" && Boolean(c.pair_key) && contaDisponivel(o) && !(await haBloqueio(eu, o.id));
+  return { id: c.id, pessoa: pessoaDe(o), situacao, podeEscrever, silenciada: Boolean(c.muted_until), rev: Number(c.rev) };
+}
+
+/** Uma página da conversa (as 40 mais novas, ou as 40 antes de `antes`). null: não existe ou não é minha. */
+export async function lerConversa(eu: string, id: string, antes?: number): Promise<Conversa | null> {
+  const c = await minhaConversa(eu, id);
+  if (!c || (c.status === "recusada" && c.requested_by !== eu)) return null;
+  const linhas = await query<LinhaMsg>(
+    `SELECT ${COLUNAS} WHERE m.thread_id = ? AND m.seq > ?${antes ? " AND m.seq < ?" : ""} ORDER BY m.seq DESC LIMIT ${REGRAS_MENSAGENS.porPagina + 1}`,
+    antes ? [id, c.cleared_seq, antes] : [id, c.cleared_seq],
+  );
+  const temAntes = linhas.length > REGRAS_MENSAGENS.porPagina;
+  return { ...(await cabecalho(eu, c)), mensagens: linhas.slice(0, REGRAS_MENSAGENS.porPagina).reverse().map(paraMensagem(eu, Number(c.cleared_seq))), temAntes };
+}
+
+/** Consulta periódica: sem nada novo custa uma leitura só. */
+export async function novidades(eu: string, id: string, desde: number): Promise<{ rev: number } | (Omit<Conversa, "temAntes">) | null> {
+  const c = await minhaConversa(eu, id);
+  if (!c || (c.status === "recusada" && c.requested_by !== eu)) return null;
+  if (Number(c.rev) <= desde) return { rev: Number(c.rev) };
+  const linhas = await query<LinhaMsg>(`SELECT ${COLUNAS} WHERE m.thread_id = ? AND m.rev > ? AND m.seq > ? ORDER BY m.seq LIMIT 200`, [id, desde, c.cleared_seq]);
+  return { ...(await cabecalho(eu, c)), mensagens: linhas.map(paraMensagem(eu, Number(c.cleared_seq))) };
+}
