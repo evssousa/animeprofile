@@ -1,6 +1,6 @@
 # Plano: cartão internacional (Stripe) no Anuncie
 
-**Status: construído em 2026-12-28 e desligado até a chave entrar no Coolify.** Substitui o PayPal, construído no mesmo dia e retirado
+**Status: ligado para todos em 2026-12-29, com chave restrita (`rk_live_`).** Substitui o PayPal, construído no mesmo dia e retirado
 sem nunca ter sido ligado. O Mercado Pago continua como estava (Pix e cartão).
 
 **Por que não o PayPal:** a conta Empresa pede CNPJ, a conta do dono é Pessoal (não libera as chaves de verdade) e o PayPal Brasil não troca
@@ -37,8 +37,12 @@ o tipo da conta. O contrato dele também proíbe cobrar a mais de quem paga por 
 Conta pessoa física, Brasil, cobrança e repasse ativos, fatura REDE KEST. A página abre com a marca do Anime Profile (`branding_settings`; a conta é dividida
 com outros sites). Aviso de teste cadastrado; o antigo, de `/api/public/payments/webhook`, é do site velho e não serve mais.
 
+Pagamento de teste do dono (pedido 12, R$ 1,00): aviso entregue, matéria publicada em segundos, cobrança do Mercado Pago cancelada, e-mail
+enviado e estorno reconhecido. Chave restrita com gravação em Checkout Sessions e Webhook Endpoints e leitura em PaymentIntents, Charges, Disputes
+e Balance. Aviso do modo real cadastrado.
+
 ## Falta
 
-- `STRIPE_WEBHOOK_SECRET` no Coolify (o dono copia do painel da Stripe).
-- Pagamento de teste pelo dono, com um pedido e o cartão 4242 4242 4242 4242, e um pagamento real de valor baixo.
+- Trocar `STRIPE_WEBHOOK_SECRET` pelo segredo do aviso real. Até lá os avisos reais são recusados e a confirmação vem pela volta do cliente ou pela varredura.
+- Um pagamento real de valor baixo, de preferência com cartão de fora.
 - Confirmar com a Stripe que matéria patrocinada é aceita: não está na lista de atividades restritas, mas ela também não cita o caso.
