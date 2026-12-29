@@ -26,8 +26,8 @@ o tipo da conta. O contrato dele também proíbe cobrar a mais de quem paga por 
 
 ## Depende do dono
 
-1. Conta em stripe.com/br como pessoa física, com o campo CNPJ vazio, e a verificação concluída (pagamentos e repasses ativos).
-2. Nome na fatura: `ANIMEPROFILE`.
+1. Conta da Stripe: o dono já tem uma; conferir se está como pessoa física (CNPJ vazio) e com pagamentos e repasses ativos.
+2. Nome na fatura: `REDE KEST` (decisão do dono, 2026-12-28), nos dois campos de Dados públicos da Stripe.
 3. Coolify: `STRIPE_SECRET_KEY`. Primeiro a de teste (`sk_test_`), depois a de verdade (`sk_live_`).
 4. Aviso (webhook) `https://animeprofile.com.br/api/patrocinado/stripe`, eventos `checkout.session.completed`, `charge.refunded`,
    `charge.dispute.created` e `charge.dispute.closed`; o segredo (`whsec_...`) vai em `STRIPE_WEBHOOK_SECRET`. Teste e verdade têm segredos diferentes.

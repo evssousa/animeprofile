@@ -1,6 +1,7 @@
 // Cartão internacional (Stripe) na página do pedido: o botão da cobrança da matéria e a escolha do meio na prorrogação e nos destaques.
 import { Form, useNavigation } from "react-router";
 import { BOTAO_SECUNDARIO } from "~/components/base";
+import { REDE } from "~/patrocinado/config";
 import { Opcao, rotulo } from "./form-ui";
 
 /** Como a pessoa paga prorrogação e destaques. */
@@ -19,7 +20,7 @@ export function BotaoStripe() {
           Pay with an international card
         </span>
       </button>
-      <p className="text-sm text-ink-soft">{EXPLICA} Pagamento seguro pela Stripe.</p>
+      <p className="text-sm text-ink-soft">{EXPLICA} Pagamento seguro pela Stripe. Na fatura, aparece como {REDE}.</p>
     </Form>
   );
 }

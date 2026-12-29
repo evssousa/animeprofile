@@ -46,7 +46,7 @@ const linhasDeBoosts = (boosts: Boost[]): [string, string][] =>
 
 const FATURA_MP = `No cartão, a cobrança pode aparecer como **${MARCA_FATURA}** ou **${REDE}**. No Pix, o recebedor aparece como o titular da conta do Mercado Pago.`;
 /** Como a cobrança aparece para quem pagou; antes de pagar (sem id), vale a do Mercado Pago. */
-const faturaDe = (idPagamento?: string | null) => (idPagamento?.startsWith(PREFIXO_ST) ? "Na fatura do cartão, a cobrança aparece com o nome da nossa conta na Stripe." : FATURA_MP);
+const faturaDe = (idPagamento?: string | null) => (idPagamento?.startsWith(PREFIXO_ST) ? `Na fatura do cartão, a cobrança aparece como **${REDE}**.` : FATURA_MP);
 const meios = () => (stripeAberta() ? "Pix, cartão ou cartão internacional" : "Pix ou cartão");
 
 /** Conteúdo do e-mail para a situação atual (null = situação sem e-mail). */

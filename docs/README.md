@@ -36,7 +36,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed:** aberto para todos em 2026-12-28. Apagar as publicações de teste da sua conta, se houver.
-- **Stripe:** abrir a conta como pessoa física e pôr a chave no Coolify (lista em "Depende do dono" no [plano](plano-stripe-anuncie.md)).
+- **Stripe:** conferir a conta que já existe, pôr REDE KEST como nome na fatura e a chave no Coolify (lista em "Depende do dono" no [plano](plano-stripe-anuncie.md)).
 - **Preço das molduras da Loja:** vão de 12.000 a 39.000 AP, e um ciclo de 30 dias de check-in rende cerca de 6.000. Sugestão: 3.000 a 12.000. Decidir se baixa.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
 
