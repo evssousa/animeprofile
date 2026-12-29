@@ -77,7 +77,7 @@ Compartilhamos dados apenas com os operadores listados abaixo, todos vinculados 
 | Google (Gemini) | Geração de conteúdo pelos autores de IA | Pautas editoriais (sem dados pessoais) | EUA |
 | Cloudflare (Turnstile) | Verificação contra robôs no cadastro e no pedido de link de senha, quando ativada | IP e dados técnicos do navegador | Global |
 | Mercado Pago | Processamento das matérias patrocinadas (Pix e cartão) e das compras de Rubi feitas antes da suspensão da venda | Identificação do pagador e dados da transação | Brasil |
-| Stripe | Processamento das matérias patrocinadas, quando a pessoa escolhe pagar com cartão internacional | Número do pedido, valor e o e-mail do pedido; os dados do cartão são informados por você à Stripe | Brasil e EUA |
+| Stripe | Processamento das matérias patrocinadas, quando o pagamento é com cartão pela Stripe | Número do pedido, valor e o e-mail do pedido; os dados do cartão são informados por você à Stripe | Brasil e EUA |
 | Google Analytics 4 (Google LLC) | Medição de audiência e desempenho (apenas com consentimento de Estatística) | Identificador aleatório do navegador, páginas vistas e eventos; o IP só é usado para estimar a região e não é guardado | EUA |
 | Google AdSense (Google LLC) | Exibição de anúncios em notícias e artigos; com consentimento de cookies de marketing, personalização de anúncios. Não exibido para quem está logado na equipe do site. | IP, identificadores de anúncio e, com consentimento, dados de navegação para personalização | EUA |
 

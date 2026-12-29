@@ -51,7 +51,7 @@ export const KIT = {
     "Quando estão ligados, os banners do site são do Google AdSense: o Google escolhe e vende esses anúncios. Não vendemos espaço de banner direto nem mudamos onde eles aparecem.",
   passoPedirPeloSite: "Você pede o link em animeprofile.com.br/anuncie/pedir",
   passoPedirPorEmail: "Você escreve para a gente e recebe o seu link pessoal",
-  passos: ["No link pessoal você envia o texto e as imagens e escolhe o pacote", "Aprovado, você paga por Pix ou cartão e a matéria entra no ar"],
+  passos: ["No link pessoal você envia o texto e as imagens e escolhe o pacote", "Aprovado, você paga por {meios} e a matéria entra no ar"],
   corpoEmail: [
     "Olá, equipe Anime Profile.",
     "",

@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-29: **Formas de pagamento no painel** (pedido do dono): em `/admin/patrocinado`, Pix e cartão (Mercado Pago) e cartão internacional (Stripe) ligam e desligam separados (`sponsored_meios`, `patrocinado/meios*.ts`). Sempre sobra pelo menos uma que funcione; desligar vale só para pagamento novo, e páginas, e-mails e textos prontos citam só o que está ligado.
 - 2026-12-29: **Stripe ligada no Anuncie para todos**, depois do pagamento e do estorno de teste (pedido 12). Página de pagamento com a marca do Anime Profile; comprador de fora escolhe a moeda dele ou real.
 - 2026-12-28: **Stripe no lugar do PayPal no Anuncie** (pedido do dono, migration 084): cartão emitido fora do Brasil, em real e com o mesmo preço. O PayPal saiu sem nunca ter sido ligado, porque a conta que libera as chaves pede CNPJ. Desligada até a chave entrar no Coolify.
 - 2026-12-28: **PayPal no Anuncie construído** (matéria, prorrogação e destaques), em real ou dólar, com a tarifa somada no preço em dólar. Desligado até as chaves entrarem no Coolify. A regra do pagamento aprovado virou uma só para os dois meios, e pagar um pedido já pago agora manda o e-mail de estorno também no Mercado Pago.

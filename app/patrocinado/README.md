@@ -67,6 +67,8 @@ site, ajuste esses dois pontos à tabela e ao armazenamento de imagens dele.
     do checkout e a varredura publicam.
     **Stripe** (opcional, `stripe*.ts`, cartão emitido fora do Brasil): `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` (webhook em
     `/api/patrocinado/stripe`). Sem a chave nada aparece; com chave de teste, só o admin vê.
+    **Quais aparecem para o cliente:** painel, cartão Formas de pagamento (`meios.server.ts`, `system_config.sponsored_meios`; sem registro, as duas). Com só a Stripe,
+    aprovar não cria cobrança no Mercado Pago; religado, a página do pedido cria a que faltar (`completarCobranca`). Testes: `tests/meios-db.test.ts`.
 11. **E-mail:** `app/lib/mail.server.ts` + variáveis `SMTP_*` do Zoho (usuário `admin@animeprofile.com.br`, senha de
     aplicativo própria do site, `MAIL_FROM` com o `contato@` do site).
 12. **Textos legais:** termos (`/conteudo-patrocinado`), política editorial, Anuncie, e a linha "faz parte da Rede Kest" no

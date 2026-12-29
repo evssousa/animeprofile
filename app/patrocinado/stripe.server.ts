@@ -2,7 +2,6 @@
 // Pago; a Stripe oferece o valor na moeda da pessoa. Aqui fica a conversa com a Stripe; a regra do pedido está em stripe-pedido.server.ts.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { absoluteUrl } from "~/lib/site";
-import { isAdmin } from "~/server/admin/auth.server";
 import { ROTA_PEDIDO, SITE_NOME } from "./config";
 import { formatarReais } from "./precos";
 
@@ -14,10 +13,8 @@ const chave = () => env("STRIPE_SECRET_KEY");
 export const stripeConfigurada = () => Boolean(chave());
 export const stripeAvisoConfigurado = () => Boolean(env("STRIPE_WEBHOOK_SECRET"));
 export const stripeDeTeste = () => /^[sr]k_test_/.test(chave());
-/** À venda para todo mundo: só com a chave de verdade. */
+/** Funciona para todo mundo: só com a chave de verdade. Se está ligada no painel, quem diz é meios.server.ts. */
 export const stripeAberta = () => stripeConfigurada() && !stripeDeTeste();
-/** Com a chave de teste, só o admin vê e usa: pagamento de mentira também publica a matéria. */
-export const stripePara = async (request: Request) => stripeAberta() || (stripeDeTeste() && (await isAdmin(request)));
 
 // ---------------------------------------------------------------- API
 

@@ -1,5 +1,6 @@
 // Painel → Publicidade (docs/plano-anuncie.md, Tela 5): números, novo pedido, fila por situação, preços e modelos de
 // resposta, a chave dos pedidos pelo site e o mídia kit (interruptor e números informados à mão).
+import { useState } from "react";
 import { Form, Link, useNavigation, data } from "react-router";
 import type { Route } from "./+types/patrocinado";
 import { CAMPO } from "~/components/admin/campos";
@@ -15,6 +16,8 @@ import { avisarCliente } from "~/patrocinado/avisos.server";
 import { DURACOES, EXTRAS, PACOTES, PACOTES_A_VENDA, ROTA_INICIO } from "~/patrocinado/config";
 import { agendaDosExtras, proximasVagas } from "~/patrocinado/extras.server";
 import { mpConfigurado } from "~/patrocinado/mercadopago.server";
+import { nomesDosMeios, type Meios } from "~/patrocinado/meios";
+import { definirMeios, meiosAtivos, meiosMarcados } from "~/patrocinado/meios.server";
 import { stripeAvisoConfigurado, stripeConfigurada, stripeDeTeste } from "~/patrocinado/stripe.server";
 import { assinaturaHtml, comAssinatura, modeloHtml, modelosDeResposta } from "~/patrocinado/modelos";
 import { contagens, criarPedido, listarPedidos, recebidoNoMes } from "~/patrocinado/pedidos.server";
@@ -40,7 +43,7 @@ const ABAS: { id: string; rotulo: string; status: Status[] }[] = [
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const aba = ABAS.find((a) => a.id === new URL(request.url).searchParams.get("aba")) ?? ABAS[0];
-  const [pedidos, cont, mes, precos, ligado, aberto, hoje, kit, manual, agenda, vagas] = await Promise.all([
+  const [pedidos, cont, mes, precos, ligado, aberto, hoje, kit, manual, agenda, vagas, marcados, ativos] = await Promise.all([
     listarPedidos(aba.status, 100),
     contagens(),
     recebidoNoMes(),
@@ -52,12 +55,16 @@ export async function loader({ request }: Route.LoaderArgs) {
     lerManual(),
     agendaDosExtras().catch(() => []),
     proximasVagas().catch((): Partial<Record<ExtraCodigo, string | null>> => ({})),
+    meiosMarcados(),
+    meiosAtivos(),
   ]);
   return {
     aba: aba.id,
     cont,
     recebido: mes.bruto,
     mp: mpConfigurado(),
+    marcados,
+    ativos,
     mail: mailConfigured(),
     stripe: { pronta: stripeConfigurada(), aviso: stripeAvisoConfigurado(), teste: stripeDeTeste() },
     precos,
@@ -66,7 +73,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     vagas,
     kit: { ativo: kit, manual, hoje: todayInBrazil() },
     site: { ligado, aberto, pedidos: hoje.pedidos, abertos: hoje.abertos, barrados: contadoresSite().barrados },
-    modelos: modelosDeResposta(SITE.url, precos, aberto ? `${SITE.url}${ROTA_INICIO}` : undefined, kit ? `${SITE.url}/midia-kit` : undefined).map((m) => ({ ...m, html: modeloHtml(m.texto, SITE.url, SITE.email) })),
+    modelos: modelosDeResposta(SITE.url, precos, aberto ? `${SITE.url}${ROTA_INICIO}` : undefined, kit ? `${SITE.url}/midia-kit` : undefined, nomesDosMeios(ativos)).map((m) => ({ ...m, html: modeloHtml(m.texto, SITE.url, SITE.email) })),
     assinatura: assinaturaHtml(SITE.url, SITE.email),
     pedidos: pedidos.map((p) => ({
       id: p.id,
@@ -92,6 +99,13 @@ export async function action({ request }: Route.ActionArgs) {
     const ligar = f.get("ligado") === "1";
     await definirSelfservice(ligar);
     return { ok: ligar ? "Pedidos pelo site ligados." : "Pedidos pelo site desligados: a página mostra só o caminho por e-mail." };
+  }
+
+  if (intent === "meios") {
+    const m = { mp: f.get("mp") === "1", stripe: f.get("stripe") === "1" };
+    const erro = await definirMeios(m);
+    if (erro) return data({ erro }, { status: 400 });
+    return { ok: `Formas de pagamento salvas. O cliente vê agora: ${nomesDosMeios(await meiosAtivos())}.` };
   }
 
   if (intent === "kit-ativo") {
@@ -150,11 +164,57 @@ export async function action({ request }: Route.ActionArgs) {
   // Marcada por padrão: o dono costuma responder o e-mail de quem pediu e colar o texto ele mesmo.
   const enviado = str("sem_email") !== "1" && mailConfigured();
   if (enviado) await avisarCliente(r.id);
-  return { criado: { id: r.id, url: r.url, email: comAssinatura(textoInicial(nome || null, r.url, aPartirDe(await carregarPrecos())), SITE.url, SITE.email), enviado } };
+  return { criado: { id: r.id, url: r.url, email: comAssinatura(textoInicial(nome || null, r.url, aPartirDe(await carregarPrecos()), nomesDosMeios(await meiosAtivos())), SITE.url, SITE.email), enviado } };
 }
 
 const reais = (c: number) => (c / 100).toFixed(2).replace(".", ",");
 const rotulo = "flex min-w-0 flex-col gap-1 text-[0.8rem] font-semibold";
+
+/** Os dois interruptores: o que está marcado aqui é o que o cliente vê. */
+function FormasDePagamento({ d, ocupado }: { d: Route.ComponentProps["loaderData"]; ocupado: boolean }) {
+  const [m, setM] = useState<Meios>(d.marcados);
+  const itens: { id: keyof Meios; nome: string; texto: string; aviso: string | null }[] = [
+    { id: "mp", nome: "Pix e cartão (Mercado Pago)", texto: "Para quem está no Brasil.", aviso: d.mp ? null : "Falta MERCADO_PAGO_ACCESS_TOKEN no Coolify: mesmo ligado, não aparece para o cliente." },
+    {
+      id: "stripe",
+      nome: "Cartão internacional (Stripe)",
+      texto: "Para cartão emitido fora do Brasil; também aceita cartão brasileiro. O preço é em real, o cliente pode pagar na moeda dele e você recebe em real.",
+      aviso: !d.stripe.pronta
+        ? "Falta STRIPE_SECRET_KEY no Coolify: mesmo ligado, não aparece para o cliente."
+        : d.stripe.teste
+          ? "Chave de teste: só aparece para você, com a conta de admin aberta. Nenhum pagamento é de verdade, mas a matéria é publicada."
+          : d.stripe.aviso
+            ? null
+            : "Falta STRIPE_WEBHOOK_SECRET no Coolify. Sem ele, qualquer um pode mandar avisos ao site; a situação ainda é sempre conferida na Stripe.",
+    },
+  ];
+  return (
+    <Cartao titulo="Formas de pagamento" dica="O que o cliente pode usar para pagar a matéria, a prorrogação e os destaques. Pode ser uma ou as duas.">
+      <Form method="post" className="flex flex-col gap-3">
+        <input type="hidden" name="intent" value="meios" />
+        {itens.map((i) => (
+          <div key={i.id} className="flex flex-col gap-2 rounded-xl border border-line p-3">
+            <label className="flex min-h-11 items-start gap-3">
+              <input type="checkbox" name={i.id} value="1" checked={m[i.id]} onChange={(e) => setM({ ...m, [i.id]: e.target.checked })} className="mt-1 size-4 shrink-0 accent-[var(--brand)]" />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[0.9rem] font-semibold">{i.nome}</span>
+                <span className="text-[0.8rem] text-ink-soft">{i.texto}</span>
+              </span>
+            </label>
+            {i.aviso && <Aviso>{i.aviso}</Aviso>}
+          </div>
+        ))}
+        <p className="text-[0.8rem] text-ink-soft">Desligar vale para pagamentos novos. Se alguém já estava com a página de pagamento aberta e pagar, o pagamento entra normalmente.</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Botao type="submit" ocupado={ocupado} disabled={!m.mp && !m.stripe}>
+            Salvar
+          </Botao>
+          {!m.mp && !m.stripe && <p className="text-[0.8rem] font-semibold text-warn">Deixe pelo menos uma ligada.</p>}
+        </div>
+      </Form>
+    </Cartao>
+  );
+}
 
 export default function Publicidade({ loaderData: d, actionData }: Route.ComponentProps) {
   const ocupado = useNavigation().state !== "idle";
@@ -184,8 +244,8 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
         }
       />
 
-      {!d.mp && (
-        <Aviso>Mercado Pago não configurado (MERCADO_PAGO_ACCESS_TOKEN no Coolify). Dá para criar links e analisar, mas ainda não aprovar.</Aviso>
+      {!d.ativos.mp && !d.ativos.stripe && (
+        <Aviso>Nenhuma forma de pagamento funcionando. Dá para criar links e analisar, mas ainda não aprovar. Veja o cartão Formas de pagamento.</Aviso>
       )}
       {!d.mail && <Aviso>E-mails automáticos desligados (variáveis SMTP_* no Coolify). Use o texto pronto de cada pedido.</Aviso>}
       {erro && <Aviso tom="erro">{erro}</Aviso>}
@@ -342,18 +402,7 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
         </details>
       </Cartao>
 
-      <Cartao titulo="Cartão internacional" dica="Pela Stripe, para cartão emitido fora do Brasil. O preço é em real; o cliente pode pagar na moeda dele e você recebe em real.">
-        <div className="flex flex-col gap-2">
-          {!d.stripe.pronta ? (
-            <Aviso>Desligado: falta STRIPE_SECRET_KEY no Coolify. O botão não aparece para o cliente.</Aviso>
-          ) : d.stripe.teste ? (
-            <Aviso>Chave de teste: o botão só aparece para você, com a conta de admin aberta. Nenhum pagamento é de verdade, mas a matéria é publicada.</Aviso>
-          ) : (
-            <p className="text-[0.85rem]">Ligado para todos os clientes.</p>
-          )}
-          {d.stripe.pronta && !d.stripe.aviso && <Aviso>Falta STRIPE_WEBHOOK_SECRET no Coolify. Sem ele, qualquer um pode mandar avisos ao site; a situação ainda é sempre conferida na Stripe.</Aviso>}
-        </div>
-      </Cartao>
+      <FormasDePagamento d={d} ocupado={ocupado} />
 
       <Cartao titulo="Agenda dos destaques" dica="Ativos e agendados nas próximas 2 semanas.">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

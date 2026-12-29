@@ -12,7 +12,9 @@ import { boostsDoPedido, type Boost } from "./extras.server";
 import { evento, linkDoPedido, pedidoPorId } from "./pedidos.server";
 import { aPartirDe, diaBR, formatarReais, precoCentavos, quandoBR } from "./precos";
 import { carregarPrecos } from "./precos.server";
-import { PREFIXO_ST, stripeAberta, textoDoPago } from "./stripe.server";
+import { nomesDosMeios, soStripe } from "./meios";
+import { meiosAtivos } from "./meios.server";
+import { PREFIXO_ST, textoDoPago } from "./stripe.server";
 import type { Pedido } from "./tipos";
 
 async function urlDaMateria(p: Pedido) {
@@ -45,9 +47,9 @@ const linhasDeBoosts = (boosts: Boost[]): [string, string][] =>
     ]);
 
 const FATURA_MP = `No cartão, a cobrança pode aparecer como **${MARCA_FATURA}** ou **${REDE}**. No Pix, o recebedor aparece como o titular da conta do Mercado Pago.`;
-/** Como a cobrança aparece para quem pagou; antes de pagar (sem id), vale a do Mercado Pago. */
-const faturaDe = (idPagamento?: string | null) => (idPagamento?.startsWith(PREFIXO_ST) ? `Na fatura do cartão, a cobrança aparece como **${REDE}**.` : FATURA_MP);
-const meios = () => (stripeAberta() ? "Pix, cartão ou cartão internacional" : "Pix ou cartão");
+const FATURA_ST = `Na fatura do cartão, a cobrança aparece como **${REDE}**.`;
+/** Como a cobrança aparece para quem pagou. */
+const faturaDe = (idPagamento?: string | null) => (idPagamento?.startsWith(PREFIXO_ST) ? FATURA_ST : FATURA_MP);
 
 /** Conteúdo do e-mail para a situação atual (null = situação sem e-mail). */
 export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
@@ -57,6 +59,8 @@ export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
   const titulo = p.title ? `“${p.title}”` : "sua matéria";
   const nota = p.decisionNote?.trim();
   const tabela = await carregarPrecos();
+  const ativos = await meiosAtivos();
+  const meios = nomesDosMeios(ativos);
 
   switch (p.status) {
     case "aguardando_envio":
@@ -67,7 +71,7 @@ export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
         saudacao,
         paragrafos: [
           `Obrigado pelo interesse em divulgar no ${SITE_NOME}. Separamos um link pessoal para você montar a sua matéria: lá você envia o texto, as imagens e os links, escolhe o pacote, a editoria e o tempo no ar, e vê como ela vai ficar.`,
-          `Depois do envio, nossa redação revisa em até ${RESPOSTA_DIAS_UTEIS} dias úteis. **Você só paga depois da aprovação**, por ${meios()}. Se não aprovarmos, nada é cobrado.`,
+          `Depois do envio, nossa redação revisa em até ${RESPOSTA_DIAS_UTEIS} dias úteis. **Você só paga depois da aprovação**, por ${meios}. Se não aprovarmos, nada é cobrado.`,
           "A matéria é publicada com o selo “Publicidade” e os links marcados como patrocinados, como pedem o CONAR e o Google.",
         ],
         botao: { rotulo: "Montar minha matéria", url: link },
@@ -111,22 +115,22 @@ export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
     case "aguardando_pagamento":
       return {
         assunto: `Sua matéria foi aprovada (pedido #${p.id})`,
-        resumo: `Falta só o pagamento, por ${meios()}.`,
+        resumo: `Falta só o pagamento, por ${meios}.`,
         titulo: "Sua matéria foi aprovada",
         saudacao,
         paragrafos: [
-          `Boa notícia: ${titulo} foi aprovada pela nossa redação. Falta só o pagamento, por **${meios()}**.`,
+          `Boa notícia: ${titulo} foi aprovada pela nossa redação. Falta só o pagamento, por **${meios}**.`,
           p.publishAt
             ? `Com o pagamento confirmado, a matéria entra no ar em **${quandoBR(p.publishAt)}**.`
             : "Assim que o pagamento for confirmado, a matéria entra no ar automaticamente.",
         ],
         destaque: formatarReais(p.priceCents ?? 0),
-        botao: { rotulo: stripeAberta() ? "Pagar" : "Pagar com Pix ou cartão", url: link },
+        botao: { rotulo: ativos.stripe ? "Pagar" : "Pagar com Pix ou cartão", url: link },
         detalhes: detalhesDo(p, [
           ...p.extras.map((x): [string, string] => ["Extra", EXTRAS[x.codigo].nome + (x.codigo === "botao" ? "" : ` ${rotuloOpcao(x.codigo, x.opcao)}`)]),
           ["Pagamento até", quandoBR(p.mpPrefExpiresAt, true)],
         ]),
-        rodape: [FATURA_MP],
+        rodape: [soStripe(ativos) ? FATURA_ST : FATURA_MP],
       };
     case "pago":
     case "no_ar": {
@@ -229,6 +233,7 @@ export async function avisarVencimento(id: number): Promise<void> {
     const p = await pedidoPorId(id);
     if (!p?.liveUntil) return;
     const t = await carregarPrecos();
+    const meios = nomesDosMeios(await meiosAtivos());
     const url = await urlDaMateria(p);
     await enviarAoCliente(
       p,
@@ -239,7 +244,7 @@ export async function avisarVencimento(id: number): Promise<void> {
         saudacao: primeiroNome(p) ? `Olá, ${primeiroNome(p)}!` : "Olá!",
         paragrafos: [
           `${p.title ? `“${p.title}”` : "Sua matéria"} fica no ar até **${diaBR(p.liveUntil)}**. Depois disso ela sai do ${SITE_NOME} e do Google.`,
-          `Se quiser mantê-la no ar, é só prorrogar pelo mesmo link, com ${meios()}. O endereço da matéria continua o mesmo.`,
+          `Se quiser mantê-la no ar, é só prorrogar pelo mesmo link, com ${meios}. O endereço da matéria continua o mesmo.`,
         ],
         lista: [
           `+6 meses: ${formatarReais(t.prorrogacao["6m"])}`,

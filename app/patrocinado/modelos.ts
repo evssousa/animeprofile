@@ -13,7 +13,7 @@ export interface Modelo {
 }
 
 /** `pedir` = endereço do pedido pelo site, quando ele está aberto; sem ele, o modelo pede para responder o e-mail. */
-export function modelosDeResposta(siteUrl: string, precos: TabelaPrecos, pedir?: string, midiaKit?: string): Modelo[] {
+export function modelosDeResposta(siteUrl: string, precos: TabelaPrecos, pedir?: string, midiaKit?: string, meios = "Pix ou cartão"): Modelo[] {
   const comecar = pedir ? `peça o seu link pessoal com nome e e-mail: ${pedir}` : "responda este e-mail que mandamos o seu link pessoal";
   const aPartirDe = formatarReais(menorPreco(precos));
   const { pequena, maior } = precos.pacotes;
@@ -30,7 +30,7 @@ export function modelosDeResposta(siteUrl: string, precos: TabelaPrecos, pedir?:
 
 ${tabela}
 
-Todas ficam 6 meses no ar, com link para você e o selo "Publicidade". Você só paga depois que o texto for aprovado, por Pix ou cartão: se não aprovarmos, não custa nada.
+Todas ficam 6 meses no ar, com link para você e o selo "Publicidade". Você só paga depois que o texto for aprovado, por ${meios}: se não aprovarmos, não custa nada.
 
 Para começar, ${comecar}. É por ele que você envia o texto e as imagens. A revisão sai em até ${RESPOSTA_DIAS_UTEIS} dias úteis. As regras estão aqui: ${termos}
 

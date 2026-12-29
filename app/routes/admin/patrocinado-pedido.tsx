@@ -14,9 +14,10 @@ import { DURACOES, EDITORIAS, EXTRAS, MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PACOTES } 
 import { rotuloOpcao } from "~/patrocinado/extras";
 import { adiarExtra, boostsDoPedido, cancelarExtra, estadoDoBoost } from "~/patrocinado/extras.server";
 import { urlAdmin } from "~/patrocinado/enderecos";
-import { mpConfigurado } from "~/patrocinado/mercadopago.server";
 import { cobrancasStripe, conferirStripe } from "~/patrocinado/stripe-pedido.server";
-import { stripeAberta, stripeConfigurada } from "~/patrocinado/stripe.server";
+import { nomesDosMeios } from "~/patrocinado/meios";
+import { meiosAtivos } from "~/patrocinado/meios.server";
+import { stripeConfigurada } from "~/patrocinado/stripe.server";
 import { cancelar, decidir, eventosDo, linkDoPedido, pedidoPorId, reabrir, type Acao } from "~/patrocinado/pedidos.server";
 import { contarPalavras, diaBR, formatarReais, lerReais, precoCentavos, quandoBR } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
@@ -54,6 +55,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const post = posts[0];
   const urlMateria = post?.status === "published" ? `/${post.post_type === "article" ? "artigos" : "noticias"}/${post.slug}` : null;
   const link = linkDoPedido(p.token);
+  const meios = await meiosAtivos();
   // Só o que a tela usa (o token fica no link, que o dono precisa copiar).
   const { token: _token, ...pedido } = p;
   return {
@@ -69,9 +71,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     temRascunho: Boolean(post),
     urlMateria,
     despublicada: post?.status === "archived" && (p.status === "pago" || p.status === "no_ar"),
-    texto: comAssinatura(textoDaSituacao(p, link, urlMateria, stripeAberta() ? "Pix, cartão ou cartão internacional" : undefined), SITE.url, SITE.email),
+    texto: comAssinatura(textoDaSituacao(p, link, urlMateria, nomesDosMeios(meios)), SITE.url, SITE.email),
     tabela: p.package && p.duration ? precoCentavos(p.package, p.duration, precos, p.extras) : null,
-    mp: mpConfigurado(),
+    meios,
     mail: mailConfigured(),
     feito: new URL(request.url).searchParams.get("ok"),
   };
@@ -123,9 +125,9 @@ export async function action({ request, params }: Route.ActionArgs) {
   else if (intent === "despublicar" || intent === "republicar") erro = await despublicar(id, intent === "despublicar");
   else if (intent === "varrer") await varrer();
   else if (intent === "conferir") {
-    const res = await conciliar(id).catch((e) => `erro: ${(e as Error).message}`);
+    const res = !pedido.mpPreferenceId ? null : await conciliar(id).catch((e) => `erro: ${(e as Error).message}`);
     const st = stripeConfigurada() ? await conferirStripe(id) : [];
-    return data({ erro: null, info: `Conferência: ${res}.${st.length ? ` Stripe: ${st.join(", ")}.` : ""}` });
+    return data({ erro: null, info: `Conferência: ${[res && `Mercado Pago: ${res}`, st.length && `Stripe: ${st.join(", ")}`].filter(Boolean).join(". ") || "o cliente ainda não abriu nenhum pagamento"}.` });
   } else if (intent === "extra_adiar" || intent === "extra_cancelar") {
     const boost = Number(f.get("boost"));
     erro = intent === "extra_adiar" ? await adiarExtra(boost, pedido) : await cancelarExtra(boost, pedido);
@@ -348,10 +350,14 @@ function Situacao({ d }: { d: D }) {
 
       {p.status === "em_analise" && <Decisao d={d} ocupado={ocupado} />}
 
-      {(p.status === "aguardando_pagamento" || p.status === "expirado") && p.mpInitPoint && (
+      {(p.status === "aguardando_pagamento" || (p.status === "expirado" && (p.mpInitPoint || d.stripe.length > 0))) && (
         <Cartao titulo="Pagamento">
-          <Copiar valor={p.mpInitPoint} rotulo="Copiar link do pagamento" />
-          <Form method="post" className="mt-3">
+          {p.mpInitPoint && d.meios.mp && (
+            <div className="mb-3">
+              <Copiar valor={p.mpInitPoint} rotulo="Copiar link do Pix e cartão" />
+            </div>
+          )}
+          <Form method="post">
             <input type="hidden" name="intent" value="conferir" />
             <Botao type="submit" disabled={ocupado} className="w-full">
               Conferir pagamento agora
@@ -470,6 +476,7 @@ function Situacao({ d }: { d: D }) {
 }
 
 function Decisao({ d, ocupado }: { d: D; ocupado: boolean }) {
+  const pagavel = d.meios.mp || d.meios.stripe;
   const [valor, setValor] = useState("");
   const [confirmar, setConfirmar] = useState<{ form: HTMLFormElement; titulo: string; texto: string; botao: string } | null>(null);
   const aprovado = useRef(false);
@@ -523,8 +530,8 @@ function Decisao({ d, ocupado }: { d: D; ocupado: boolean }) {
             <p className="text-[0.9rem]">
               Será cobrado: <strong>{combinado ? formatarReais(combinado) : "valor inválido"}</strong>
             </p>
-            {!d.mp && <p className="text-[0.8rem] text-warn">Mercado Pago não configurado: ainda não dá para aprovar.</p>}
-            <Botao type="submit" variante="primario" disabled={ocupado || !d.mp}>
+            {!pagavel && <p className="text-[0.8rem] text-warn">Nenhuma forma de pagamento funcionando: ainda não dá para aprovar.</p>}
+            <Botao type="submit" variante="primario" disabled={ocupado || !pagavel}>
               Aprovar e gerar pagamento
             </Botao>
           </Form>

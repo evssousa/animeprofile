@@ -8,6 +8,7 @@ import { checar } from "./checagem";
 import { extrasValidos } from "./extras";
 import { MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PRAZO_LINK_DIAS, PRAZO_PAGAMENTO_DIAS, ROTA_PEDIDO, SECAO_DESTINO, SECAO_VITRINE } from "./config";
 import { exec, iso, json, query } from "./db";
+import { meiosAtivos } from "./meios.server";
 import { cancelarOrder, criarPreferencia } from "./mercadopago.server";
 import { precoCentavos, somarExtras } from "./precos";
 import { carregarPrecos } from "./precos.server";
@@ -245,6 +246,26 @@ export async function removerImagem(p: Pedido, file: string): Promise<string | n
   return null;
 }
 
+/** Cobrança do pedido aprovado. Com o Mercado Pago desligado no painel só o prazo é gravado: a Stripe abre a página dela no clique. */
+async function novaCobranca(p: Pedido): Promise<{ id: string | null; initPoint: string | null; expira: Date } | { erro: string }> {
+  const m = await meiosAtivos();
+  return m.stripe && !m.mp ? { id: null, initPoint: null, expira: new Date(Date.now() + PRAZO_PAGAMENTO_MS) } : criarPreferencia(p);
+}
+
+/** Aprovado com o Mercado Pago desligado e religado depois: cria a cobrança que falta, com prazo novo. */
+export async function completarCobranca(p: Pedido): Promise<void> {
+  if (p.status !== "aguardando_pagamento" || p.mpPreferenceId || !p.mpPrefExpiresAt || Date.parse(p.mpPrefExpiresAt) < Date.now()) return;
+  const pref = await criarPreferencia(p);
+  if ("erro" in pref) return evento(p.id, "erro", { onde: "criar cobrança", msg: pref.erro });
+  const r = await exec(
+    `UPDATE sponsored_orders SET mp_preference_id = ?, mp_init_point = ?, mp_pref_expires_at = ?
+     WHERE id = ? AND status = 'aguardando_pagamento' AND mp_preference_id IS NULL`,
+    [pref.id, pref.initPoint, sqlData(pref.expira), p.id],
+  );
+  // Outra visita criou antes, ou o pedido foi pago: esta sobra.
+  if (!r.affected) await cancelarOrder(pref.id);
+}
+
 export type Acao = "aprovar" | "ajuste" | "recusar";
 
 /** Decisão do dono. Devolve uma mensagem de erro (ou null quando deu certo). */
@@ -263,7 +284,7 @@ export async function decidir(
     const tabela = await carregarPrecos();
     const extras = extrasValidos(p.extras, p.package, tabela).filter((x) => !o.extrasMantidos || o.extrasMantidos.includes(x.codigo));
     const preco = o.valorCentavos ?? precoCentavos(p.package, p.duration, tabela, extras);
-    const pref = await criarPreferencia({ ...p, extras, priceCents: preco });
+    const pref = await novaCobranca({ ...p, extras, priceCents: preco });
     if ("erro" in pref) return pref.erro;
     const r = await exec(
       `UPDATE sponsored_orders SET status = 'aguardando_pagamento', price_cents = ?, extras = ?, mp_preference_id = ?, mp_init_point = ?, mp_pref_expires_at = ?,
@@ -330,7 +351,7 @@ export async function reabrir(id: number): Promise<string | null> {
   if (p.priceCents && p.decidedAt && !p.decisionReasons.length) {
     // Estava aprovado e o pagamento venceu: nova cobrança (a antiga é cancelada).
     if (p.mpPreferenceId) await cancelarOrder(p.mpPreferenceId);
-    const pref = await criarPreferencia(p);
+    const pref = await novaCobranca(p);
     if ("erro" in pref) return pref.erro;
     await exec(
       `UPDATE sponsored_orders SET status = 'aguardando_pagamento', mp_preference_id = ?, mp_init_point = ?, mp_pref_expires_at = ?, closed_at = NULL

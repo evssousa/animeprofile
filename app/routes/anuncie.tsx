@@ -14,17 +14,18 @@ import { NUNCA, SEMPRE } from "~/midia-kit/config";
 import { kitAtivo } from "~/midia-kit/manual.server";
 import { mailtoKit, mesAnoBR, todayInBrazil } from "~/midia-kit/regras";
 import { autoatendimentoAberto } from "~/patrocinado/autoatendimento.server";
-import { EXTRAS, FRASE_FATURA, PRECO_LANCAMENTO, RESPOSTA_DIAS_UTEIS } from "~/patrocinado/config";
+import { EXTRAS, PRECO_LANCAMENTO, RESPOSTA_DIAS_UTEIS } from "~/patrocinado/config";
 import { aPartirDe, CODIGOS_EXTRA, formatarReais } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
-import { stripeAberta } from "~/patrocinado/stripe.server";
+import { fraseFatura, meiosCurto, meiosNaPagina } from "~/patrocinado/meios";
+import { meiosAtivos } from "~/patrocinado/meios.server";
 import { hasDatabase } from "~/server/db.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   await portaoSistema(request, "anuncie");
   const precos = await carregarPrecos();
-  return { stripe: stripeAberta(), precos, aPartir: aPartirDe(precos), aberto: hasDatabase() && (await autoatendimentoAberto()), kit: (await kitAtivo()) ? mesAnoBR(todayInBrazil()) : null };
+  return { meios: await meiosAtivos(), precos, aPartir: aPartirDe(precos), aberto: hasDatabase() && (await autoatendimentoAberto()), kit: (await kitAtivo()) ? mesAnoBR(todayInBrazil()) : null };
 }
 
 export const meta = ({ loaderData }: Route.MetaArgs) =>
@@ -86,7 +87,7 @@ const Regras = ({ titulo, itens, sim }: { titulo: string; itens: string[]; sim: 
 );
 
 export default function Anuncie({ loaderData }: Route.ComponentProps) {
-  const { stripe, precos, aPartir, aberto, kit } = loaderData;
+  const { meios, precos, aPartir, aberto, kit } = loaderData;
   const destaques = CODIGOS_EXTRA.filter((c) => precos.extrasAtivos[c]);
   // Com o pedido pelo site aberto, os botões levam para o formulário; senão, para o e-mail.
   const pedir = aberto ? "/anuncie/pedir" : porEmail;
@@ -98,7 +99,7 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
       : { t: "Escreva para nós", d: <>Conte o que quer divulgar em <a href={porEmail} className="font-semibold break-words text-link underline underline-offset-3">{SITE.email}</a>, com o assunto “Publicidade”. Mandamos o seu link pessoal em até {RESPOSTA_DIAS_UTEIS} dias úteis.</> },
     { t: "Monte a matéria", d: <>Pelo link: texto, imagens, links, pacote, editoria (Notícias ou Artigos) e data.</> },
     { t: "A redação revisa", d: <>Em até {RESPOSTA_DIAS_UTEIS} dias úteis ela aprova, pede um ajuste ou recusa.</> },
-    { t: "Pague e publique", d: <>Só com a matéria aprovada aparece o pagamento, por Pix ou cartão{stripe ? ", inclusive de fora do Brasil" : ""}. Confirmado, ela entra no ar na hora ou na data que você escolheu.</> },
+    { t: "Pague e publique", d: <>Só com a matéria aprovada aparece o pagamento, por {meiosCurto(meios)}{meios.stripe ? ", inclusive de fora do Brasil" : ""}. Confirmado, ela entra no ar na hora ou na data que você escolheu.</> },
   ];
   return (
     <>
@@ -237,7 +238,7 @@ export default function Anuncie({ loaderData }: Route.ComponentProps) {
                   </ul>
                 ),
               },
-              { id: "pagamento", titulo: "Pagamento", conteudo: <p>Pix ou cartão à vista, pelo Mercado Pago{stripe ? ", ou cartão emitido fora do Brasil, pela Stripe" : ""}, só depois da aprovação. O cartão não passa pelo nosso site. {FRASE_FATURA}</p> },
+              { id: "pagamento", titulo: "Pagamento", conteudo: <p>À vista, por {meios.mp && meios.stripe ? "Pix ou cartão, pelo Mercado Pago, ou cartão emitido fora do Brasil, pela Stripe" : meiosNaPagina(meios)}, só depois da aprovação. O cartão não passa pelo nosso site. {fraseFatura(meios)}</p> },
               {
                 id: "tempo-no-ar", titulo: "Tempo no ar",
                 conteudo: (

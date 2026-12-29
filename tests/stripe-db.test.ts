@@ -4,12 +4,13 @@ import { createHmac } from "node:crypto";
 import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { migrate } from "../db/migrate.mjs";
+import { meiosPara } from "~/patrocinado/meios.server";
 import { cancelar, criarPedido, eventosDo, pedidoPorId } from "~/patrocinado/pedidos.server";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { iniciarProrrogacao, pagamentosDoPedido } from "~/patrocinado/prorrogacao.server";
 import { pagamentoAprovado, varrer } from "~/patrocinado/publicar.server";
 import { cobrancasStripe, conferirStripe, iniciarStripe, processarStripe } from "~/patrocinado/stripe-pedido.server";
-import { assinaturaValida, formulario, stripeAberta, stripeDeTeste, stripePara, textoDoPago } from "~/patrocinado/stripe.server";
+import { assinaturaValida, formulario, stripeAberta, stripeDeTeste, textoDoPago } from "~/patrocinado/stripe.server";
 import { action as aviso } from "~/routes/api.patrocinado-stripe";
 import { createPool, exec, setPool } from "~/server/db.server";
 
@@ -112,9 +113,9 @@ describe("chaves e assinatura", () => {
     expect(stripeAberta()).toBe(true);
     process.env.STRIPE_SECRET_KEY = "sk_test_x";
     expect([stripeAberta(), stripeDeTeste()]).toEqual([false, true]);
-    expect(await stripePara(new Request("http://localhost/"))).toBe(false);
+    expect((await meiosPara(new Request("http://localhost/"))).stripe).toBe(false);
     delete process.env.STRIPE_SECRET_KEY;
-    expect(await stripePara(new Request("http://localhost/"))).toBe(false);
+    expect((await meiosPara(new Request("http://localhost/"))).stripe).toBe(false);
   });
 
   it("confere o HMAC e o horário", () => {

@@ -8,6 +8,7 @@ import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO } from "~/components/base";
 import { PAGINA } from "~/lib/layout";
 import { SITE } from "~/lib/site";
 import { MARCA_FATURA, REDE, RESPOSTA_DIAS_UTEIS } from "~/patrocinado/config";
+import { meiosCurto, meiosNaPagina, type Meios } from "~/patrocinado/meios";
 import type { TabelaPrecos } from "~/patrocinado/precos";
 import { ARQUIVO, ASSUNTO, KIT, NUNCA, PARCERIAS_ATIVAS, ROTA_KIT, SEMPRE } from "../config";
 import { ESTE_SITE, REDE_KEST } from "../rede";
@@ -43,13 +44,13 @@ function Cabeca({ n, children }: { n: string; children: string }) {
 
 const Sub = ({ children }: { children: ReactNode }) => <h3 className={`text-xs font-bold tracking-wider uppercase ${ACC}`}>{children}</h3>;
 
-export function MidiaKit({ dados, precos, pdf, stripe, pedirPeloSite }: { dados: DadosKit; precos: TabelaPrecos; pdf: boolean; stripe: boolean; pedirPeloSite: boolean }) {
+export function MidiaKit({ dados, precos, pdf, meios, pedirPeloSite }: { dados: DadosKit; precos: TabelaPrecos; pdf: boolean; meios: Meios; pedirPeloSite: boolean }) {
   const url = `${SITE.url}${ROTA_KIT}`;
   const link = useCopiar(url, "Copiar link");
   const email = useCopiar(SITE.email, "Copiar e-mail");
   const escrever = mailtoKit(SITE.email, ASSUNTO, KIT.corpoEmail);
   const v = dados.visitas;
-  const passos = [pedirPeloSite ? KIT.passoPedirPeloSite : KIT.passoPedirPorEmail, ...KIT.passos];
+  const passos = [pedirPeloSite ? KIT.passoPedirPeloSite : KIT.passoPedirPorEmail, ...KIT.passos.map((t) => t.replace("{meios}", meiosCurto(meios)))];
 
   function baixarPdf() {
     const antes = document.title;
@@ -202,7 +203,7 @@ export function MidiaKit({ dados, precos, pdf, stripe, pedirPeloSite }: { dados:
           <section id="formatos" className={sec}>
             <Cabeca n="04">Formatos e preços</Cabeca>
             <PacotesPatrocinado precos={precos} variante="kit" />
-            <p className="text-[0.95rem]">Você só paga depois da aprovação. {stripe ? "Pix ou cartão, inclusive de fora do Brasil." : "Pix ou cartão, pelo Mercado Pago."} Se não aprovarmos, nada é cobrado.</p>
+            <p className="text-[0.95rem]">Você só paga depois da aprovação, por {meiosNaPagina(meios)}. Se não aprovarmos, nada é cobrado.</p>
             {PARCERIAS_ATIVAS && (
               <ul className="flex flex-col gap-1.5 text-[0.95rem]">
                 {KIT.parcerias.map((p) => (

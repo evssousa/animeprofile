@@ -10,7 +10,7 @@ import "~/midia-kit/ui/midia-kit.css";
 import { autoatendimentoAberto } from "~/patrocinado/autoatendimento.server";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { getViewer, hasRole } from "~/server/auth/viewer.server";
-import { stripeAberta } from "~/patrocinado/stripe.server";
+import { meiosAtivos } from "~/patrocinado/meios.server";
 import { hasDatabase } from "~/server/db.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
@@ -23,7 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!ativo && !hasRole(await getViewer(request), "admin")) throw redirect("/anuncie", { status: 302, headers: SEM_CACHE });
   const [dados, precos, aberto] = await Promise.all([dadosKit(), carregarPrecos(), hasDatabase() ? autoatendimentoAberto() : false]);
   return data(
-    { dados, precos, stripe: stripeAberta(), pedirPeloSite: aberto, pdf: new URL(request.url).searchParams.get("pdf") === "1", previa: !ativo },
+    { dados, precos, meios: await meiosAtivos(), pedirPeloSite: aberto, pdf: new URL(request.url).searchParams.get("pdf") === "1", previa: !ativo },
     { headers: ativo && acesso === "todos" ? { "Cache-Control": "public, max-age=600" } : SEM_CACHE },
   );
 }
@@ -42,7 +42,7 @@ export default function MidiaKitRota({ loaderData }: Route.ComponentProps) {
           Mídia kit desligado: só você vê esta página; o público é mandado para o /anuncie. Ligue em Painel → Publicidade → Mídia kit.
         </p>
       )}
-      <MidiaKit dados={loaderData.dados} precos={loaderData.precos} pdf={loaderData.pdf} stripe={loaderData.stripe} pedirPeloSite={loaderData.pedirPeloSite} />
+      <MidiaKit dados={loaderData.dados} precos={loaderData.precos} pdf={loaderData.pdf} meios={loaderData.meios} pedirPeloSite={loaderData.pedirPeloSite} />
     </>
   );
 }

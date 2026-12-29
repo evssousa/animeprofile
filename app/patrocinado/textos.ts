@@ -12,11 +12,11 @@ const motivos = (codes: string[], lista = [...MOTIVOS_AJUSTE, ...MOTIVOS_RECUSA]
     .map((t) => t!.replace(/\.$/, ""))
     .join("; ");
 
-export function textoInicial(nome: string | null, link: string, aPartirDeCentavos = aPartirDe()) {
+export function textoInicial(nome: string | null, link: string, aPartirDeCentavos = aPartirDe(), meios = "Pix ou cartão") {
   return [
     `${ola(nome)} Obrigado pelo contato. O ${SITE_NOME} publica conteúdo de parceiros como publicidade: a matéria sai marcada como "Publicidade" e os links como patrocinados, a partir de ${formatarReais(aPartirDeCentavos)}.`,
     `Envie o texto, as imagens e os links por este link pessoal (vale ${PRAZO_LINK_DIAS} dias): ${link}. Lá estão os pacotes, o tempo no ar, as regras e as perguntas frequentes.`,
-    "Você só paga depois que aprovarmos o texto, por Pix ou cartão. Se não aprovarmos, nada é cobrado.",
+    `Você só paga depois que aprovarmos o texto, por ${meios}. Se não aprovarmos, nada é cobrado.`,
   ].join("\n\n");
 }
 
@@ -26,7 +26,7 @@ export function textoDaSituacao(p: Pedido, link: string, urlMateria?: string | n
   const fatura = p.mpPaymentId?.startsWith("st:") ? `A cobrança aparece na fatura como ${REDE}.` : `A cobrança pode aparecer na fatura como ${MARCA_FATURA} ou ${REDE}.`;
   switch (p.status) {
     case "aguardando_envio":
-      return textoInicial(p.contactName, link);
+      return textoInicial(p.contactName, link, undefined, meios);
     case "em_analise":
       return `${ola(p.contactName)} Recebemos o seu texto e vamos revisar em até 2 dias úteis. Você acompanha tudo pelo mesmo link: ${link}`;
     case "ajuste":

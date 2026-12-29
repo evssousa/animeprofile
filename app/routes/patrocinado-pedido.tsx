@@ -7,7 +7,7 @@ import type { Route } from "./+types/patrocinado-pedido";
 import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO, BotaoMarca, Cartao, Eyebrow, Pilula } from "~/components/base";
 import { PageHeader } from "~/components/PageHeader";
 import { ExtrasPedido, type ItemCatalogo } from "~/components/patrocinado/ExtrasPedido";
-import { BotaoStripe, EscolhaMeio, type Meio } from "~/components/patrocinado/MeioPagamento";
+import { BotaoStripe, EscolhaMeio, useMeio } from "~/components/patrocinado/MeioPagamento";
 import { Faixa, Grupo, inputCls, Opcao, rotulo } from "~/components/patrocinado/form-ui";
 import { CONTEINER, PAGINA_SEM_TOPO } from "~/lib/layout";
 import { apagarImagem, guardarImagem, urlCliente } from "~/patrocinado/arquivos.server";
@@ -20,7 +20,6 @@ import {
   DURACOES,
   EDITORIAS,
   EXTRAS,
-  FRASE_FATURA,
   MAX_ENVIO_BYTES,
   MOTIVOS_AJUSTE,
   MOTIVOS_RECUSA,
@@ -37,8 +36,9 @@ import { errosDoBotao, extrasValidos, rotuloOpcao } from "~/patrocinado/extras";
 import { aceitaExtras, boostsDoPedido, estadoDoBoost, iniciarExtras, proximasVagas } from "~/patrocinado/extras.server";
 import { corpoDoPedido, idDaImagem, idsNoTexto } from "~/patrocinado/formato";
 import { acharCobranca, iniciarStripe, processarStripe } from "~/patrocinado/stripe-pedido.server";
-import { stripePara } from "~/patrocinado/stripe.server";
-import { adicionarImagem, pedidoPorToken, removerImagem, salvarEnvio } from "~/patrocinado/pedidos.server";
+import { fraseFatura, fraseFaturaPaga, meiosNaPagina, type Meios } from "~/patrocinado/meios";
+import { meiosPara } from "~/patrocinado/meios.server";
+import { adicionarImagem, completarCobranca, pedidoPorToken, removerImagem, salvarEnvio } from "~/patrocinado/pedidos.server";
 import { diaBR, formatarReais, precoCentavos, quandoBR, type TabelaPrecos } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { iniciarProrrogacao, podeProrrogar } from "~/patrocinado/prorrogacao.server";
@@ -117,6 +117,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     await conciliarPagamentosAvulsos(p.id).catch((e) => console.error("[patrocinado] volta da prorrogação:", e));
     p = await carregar(params.token);
   }
+  const meios = await meiosPara(request);
+  if (meios.mp && p.status === "aguardando_pagamento" && !p.mpPreferenceId) {
+    await completarCobranca(p).catch((e) => console.error("[patrocinado] completar cobrança:", e));
+    p = await carregar(params.token);
+  }
   let urlMateria: string | null = null;
   let despublicada = false;
   if (p.postId && (p.status === "no_ar" || p.status === "pago")) {
@@ -150,9 +155,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       motivos: p.decisionReasons.map((c) => [...MOTIVOS_AJUSTE, ...MOTIVOS_RECUSA].find((m) => m.code === c)?.text).filter(Boolean) as string[],
       nota: p.decisionNote,
       preco: p.priceCents,
-      pagarUrl: p.status === "aguardando_pagamento" ? p.mpInitPoint : null,
+      pagarUrl: p.status === "aguardando_pagamento" && meios.mp ? p.mpInitPoint : null,
       pagarAte: p.mpPrefExpiresAt,
-      stripe: await stripePara(request),
+      meios,
+      fatura: fraseFaturaPaga(p.mpPaymentId),
       avisoStripe,
       liveUntil: p.liveUntil,
       closedAt: p.closedAt,
@@ -189,7 +195,8 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   // Como pagar: cartão internacional (Stripe) ou, sem escolha, Mercado Pago.
   const stripe = str("intent") === "stripe" || str("meio") === "stripe" || str("meio_prorrogar") === "stripe";
-  if (stripe && !(await stripePara(request))) return resposta(["O cartão internacional não está disponível agora. Escolha Pix ou cartão."], 400);
+  if (["stripe", "prorrogar", "extras"].includes(str("intent")) && !(await meiosPara(request))[stripe ? "stripe" : "mp"])
+    return resposta(["Esta forma de pagamento não está disponível agora. Veja abaixo como pagar."], 400);
 
   if (str("intent") === "stripe") {
     const r = await iniciarStripe(p);
@@ -352,7 +359,7 @@ export default function PedidoPatrocinado({ loaderData: d, actionData }: Route.C
 
         {formulario ? <Formulario d={d} erros={actionData?.erros ?? []} /> : <Situacao d={d} erros={actionData?.erros ?? []} />}
 
-        <Perguntas />
+        <Perguntas meios={d.meios} />
       </div>
     </div>
   );
@@ -413,22 +420,22 @@ function Situacao({ d, erros }: { d: D; erros: string[] }) {
         <Eyebrow>Aprovado</Eyebrow>
         <p className="font-display text-5xl font-bold tabular-nums sm:text-6xl">{formatarReais(d.preco ?? 0)}</p>
         {d.pagarUrl ? (
-          <a href={d.pagarUrl} className={`${BOTAO_MARCA_QUADRADO} min-h-14 w-full text-base`}>
-            Pagar com Pix ou cartão
-          </a>
+          <>
+            <a href={d.pagarUrl} className={`${BOTAO_MARCA_QUADRADO} min-h-14 w-full text-base`}>
+              Pagar com Pix ou cartão
+            </a>
+            <p className="text-sm text-ink-soft">Pagamento seguro pelo Mercado Pago. O cartão não passa pelo nosso site. {fraseFatura(d.meios)}</p>
+          </>
         ) : (
-          <p className="text-sm text-warn">O pagamento está sendo preparado. Recarregue a página em alguns minutos.</p>
+          (d.meios.mp || !d.meios.stripe) && <p className="text-sm text-warn">O pagamento por Pix ou cartão está sendo preparado. Recarregue a página em alguns minutos.</p>
         )}
-        <p className="text-sm text-ink-soft">
-          Pagamento seguro pelo Mercado Pago. O cartão não passa pelo nosso site.{d.pagarAte ? ` Este pagamento vale até ${quandoBR(d.pagarAte)}.` : ""}
-        </p>
-        <p className="text-sm text-ink-soft">{FRASE_FATURA}</p>
         {erros.map((e) => (
           <p key={e} role="alert" className="text-sm font-semibold text-warn">
             {e}
           </p>
         ))}
-        {d.stripe && <BotaoStripe />}
+        {d.meios.stripe && <BotaoStripe unico={!d.meios.mp} />}
+        {d.pagarAte && <p className="text-sm text-ink-soft">Você pode pagar até {quandoBR(d.pagarAte)}.</p>}
         <Enviado d={d} />
       </Cartao>
     );
@@ -436,7 +443,7 @@ function Situacao({ d, erros }: { d: D; erros: string[] }) {
     return (
       <Faixa tom="ok" titulo="Pagamento confirmado">
         <p>{d.publishAt ? `A matéria será publicada em ${quandoBR(d.publishAt)}.` : "A matéria entra no ar em instantes."}</p>
-        <p className="text-sm text-ink-soft">{FRASE_FATURA}</p>
+        <p className="text-sm text-ink-soft">{d.fatura}</p>
         <EscolhaComentarios d={d} />
         <SeusDestaques d={d} erros={erros} />
       </Faixa>
@@ -556,8 +563,8 @@ function SeusDestaques({ d, erros }: { d: D; erros: string[] }) {
               {e}
             </p>
           ))}
-          <ExtrasPedido modo="depois" catalogo={d.catalogo} vagas={d.vagas} agora={d.agora} pacote={d.pacote ?? "pequena"} capaLargura={null} jaTemBotao={d.jaTemBotao} stripe={d.stripe} />
-          <p className="text-xs text-ink-soft">{FRASE_FATURA}</p>
+          <ExtrasPedido modo="depois" catalogo={d.catalogo} vagas={d.vagas} agora={d.agora} pacote={d.pacote ?? "pequena"} capaLargura={null} jaTemBotao={d.jaTemBotao} meios={d.meios} />
+          <p className="text-xs text-ink-soft">{fraseFatura(d.meios)}</p>
         </>
       )}
     </div>
@@ -567,7 +574,7 @@ function SeusDestaques({ d, erros }: { d: D; erros: string[] }) {
 /** Opções de prorrogação (cada uma leva ao pagamento, no meio escolhido). */
 function Prorrogar({ d, erros }: { d: D; erros: string[] }) {
   const ocupado = useNavigation().state !== "idle";
-  const [meio, setMeio] = useState<Meio>("mp");
+  const [meio, setMeio] = useMeio(d.meios);
   const opcoes: [Duracao, string][] = [
     ["6m", "+6 meses"],
     ["12m", "+12 meses"],
@@ -579,14 +586,14 @@ function Prorrogar({ d, erros }: { d: D; erros: string[] }) {
       <p className="text-sm text-ink-soft">
         {d.status === "encerrado"
           ? "A matéria volta ao ar no mesmo endereço assim que o pagamento for confirmado."
-          : `O tempo novo é somado ao prazo atual.${d.stripe ? "" : " Pix ou cartão, pelo Mercado Pago."}`}
+          : `O tempo novo é somado ao prazo atual.${d.meios.mp && d.meios.stripe ? "" : ` Pagamento por ${meiosNaPagina(d.meios)}.`}`}
       </p>
       {erros.map((e) => (
         <p key={e} role="alert" className="text-sm font-semibold text-warn">
           {e}
         </p>
       ))}
-      <EscolhaMeio nome="meio_prorrogar" stripe={d.stripe} valor={meio} onChange={setMeio} />
+      <EscolhaMeio nome="meio_prorrogar" meios={d.meios} valor={meio} onChange={setMeio} />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {opcoes.map(([k, nome]) => (
           <Form key={k} method="post">
@@ -600,7 +607,7 @@ function Prorrogar({ d, erros }: { d: D; erros: string[] }) {
           </Form>
         ))}
       </div>
-      {meio === "mp" && <p className="text-xs text-ink-soft">{FRASE_FATURA}</p>}
+      <p className="text-xs text-ink-soft">{fraseFatura({ mp: meio === "mp", stripe: meio === "stripe" })}</p>
     </div>
   );
 }
@@ -909,7 +916,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
           <div className="border-t border-dashed border-line" />
           <p className="text-sm text-ink-soft">Total</p>
           <p className="font-display text-5xl font-bold tabular-nums">{formatarReais(total)}</p>
-          <p className="text-sm text-ink-soft">Você só paga depois da aprovação, por {d.stripe ? "Pix ou cartão, inclusive de fora do Brasil" : "Pix ou cartão, pelo Mercado Pago"}. Se não aprovarmos, nada é cobrado.</p>
+          <p className="text-sm text-ink-soft">Você só paga depois da aprovação, por {meiosNaPagina(d.meios)}. Se não aprovarmos, nada é cobrado.</p>
           <BotaoMarca type="submit" quadrado carregando={enviando} disabled={enviandoImg > 0} className="min-h-14 w-full text-base">
             {enviando ? "Enviando…" : "Enviar para análise"}
           </BotaoMarca>
@@ -919,7 +926,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
   );
 }
 
-const FAQ: [string, string][] = [
+const faq = (meios: Meios): [string, string][] => [
   ["Quando eu pago?", "Só depois da aprovação. Se não aprovarmos, nada é cobrado."],
   [
     "Como a matéria aparece?",
@@ -933,17 +940,17 @@ const FAQ: [string, string][] = [
   ["Quanto tempo fica no ar?", "6 meses incluídos, 12 meses ou permanente. Ao vencer, sai do site e do Google."],
   ["Posso pedir reembolso?", "Depois de publicada, não. Antes da publicação agendada, responda o e-mail."],
   ["Vou receber número de visitas?", "Não enviamos relatório de visitas."],
-  ["Como aparece na fatura?", FRASE_FATURA],
+  ["Como aparece na fatura?", fraseFatura(meios)],
 ];
 
-function Perguntas() {
+function Perguntas({ meios }: { meios: Meios }) {
   return (
     <section aria-labelledby="duvidas" className="flex max-w-[720px] flex-col gap-4">
       <h2 id="duvidas" className="font-display text-2xl font-bold">
         Perguntas frequentes
       </h2>
       <div className="divide-y divide-line rounded-2xl border border-line bg-surface">
-        {FAQ.map(([q, a]) => (
+        {faq(meios).map(([q, a]) => (
           <details key={q} className="group">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-semibold">
               {q}

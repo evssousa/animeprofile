@@ -41,6 +41,10 @@ Pagamento de teste do dono (pedido 12, R$ 1,00): aviso entregue, matéria public
 enviado e estorno reconhecido. Chave restrita com gravação em Checkout Sessions e Webhook Endpoints e leitura em PaymentIntents, Charges, Disputes
 e Balance. Aviso do modo real cadastrado e conferido com um evento real.
 
+## Ligar e desligar
+
+No painel, Publicidade, cartão Formas de pagamento: Mercado Pago e Stripe separados. Só com a Stripe, o botão vira "Pagar com cartão" e serve também para cartão do Brasil.
+
 ## Falta
 
 - Um pagamento real de valor baixo, de preferência com cartão de fora.

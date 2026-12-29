@@ -6,7 +6,8 @@ import { BOTAO_MARCA_QUADRADO } from "~/components/base";
 import { CAPA_MIN_DESTAQUE, EXTRAS } from "~/patrocinado/config";
 import { formatarReais, quandoBR } from "~/patrocinado/precos";
 import type { ExtraCodigo, ExtraPedido, Pacote } from "~/patrocinado/tipos";
-import { EscolhaMeio, type Meio } from "./MeioPagamento";
+import type { Meios } from "~/patrocinado/meios";
+import { EscolhaMeio, useMeio } from "./MeioPagamento";
 import { inputCls, Opcao } from "./form-ui";
 
 export interface ItemCatalogo {
@@ -26,8 +27,8 @@ interface Props {
   capaLargura: number | null;
   modo: "envio" | "depois";
   jaTemBotao?: boolean;
-  /** Só na compra posterior: cartão internacional disponível. */
-  stripe?: boolean;
+  /** Só na compra posterior: formas de pagamento ligadas. */
+  meios?: Meios;
   /** Controlado pelo formulário de envio; na compra posterior o componente guarda a própria seleção. */
   selecionados?: ExtraPedido[];
   onChange?: (e: ExtraPedido[]) => void;
@@ -171,7 +172,8 @@ const TEXTO = "Apareça mais por pouco tempo. Os espaços são poucos e sempre l
 /** No envio: só a lista, dentro do formulário principal. Na compra posterior: formulário próprio com o botão de pagar. */
 export function ExtrasPedido(props: Props) {
   const [interno, setInterno] = useState<ExtraPedido[]>([]);
-  const [meio, setMeio] = useState<Meio>("mp");
+  const meios = props.meios ?? { mp: true, stripe: false };
+  const [meio, setMeio] = useMeio(meios);
   const ocupado = useNavigation().state !== "idle";
   const sel = props.selecionados ?? interno;
   const set = props.onChange ?? setInterno;
@@ -190,7 +192,7 @@ export function ExtrasPedido(props: Props) {
       <input type="hidden" name="intent" value="extras" />
       <p className="text-sm text-ink-soft">{TEXTO}</p>
       <Lista {...props} sel={sel} set={set} />
-      <EscolhaMeio nome="meio" stripe={props.stripe ?? false} valor={meio} onChange={setMeio} />
+      <EscolhaMeio nome="meio" meios={meios} valor={meio} onChange={setMeio} />
       <button disabled={!sel.length || ocupado} className={`${BOTAO_MARCA_QUADRADO} min-h-14 w-full text-base`}>
         {ocupado ? "Abrindo o pagamento…" : `Pagar destaques: ${formatarReais(total)}`}
       </button>
