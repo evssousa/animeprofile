@@ -27,10 +27,11 @@ export function Header() {
   const navigate = useNavigate();
   const oculto = useTopoEscondido();
   // Login faz parte do sistema Meu Perfil: com ele desligado para todos, "Entrar" some (o admin entra digitando /login).
-  const loginAberto = useSistemas()("perfil").visivel;
+  const sistema = useSistemas();
+  const loginAberto = sistema("perfil").visivel;
   useEffect(registrarApp, []);
   return (
-    <header className={`sticky deitado:static top-0 z-30 border-b border-line bg-paper/95 text-ink backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 ${oculto ? "max-lg:-translate-y-full" : ""}`}>
+    <header data-mensagens={sistema("mensagens").visivel || undefined} className={`group/topo sticky deitado:static top-0 z-30 border-b border-line bg-paper/95 text-ink backdrop-blur-md motion-safe:transition-transform motion-safe:duration-200 ${oculto ? "max-lg:-translate-y-full" : ""}`}>
       <div className="flex h-[60px] items-center gap-3 lg:h-[72px] px-4 sm:gap-5 sm:px-6 lg:px-5">
         {pathname !== "/" && (
           <button type="button" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} className="-ml-2 hidden size-11 place-items-center rounded-full hover-soft app:grid lg:app:hidden">

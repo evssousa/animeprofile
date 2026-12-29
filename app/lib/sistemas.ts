@@ -117,7 +117,7 @@ export const SISTEMAS: Sistema[] = [
   { id: "ranking", nome: "Ranking", icone: Trophy, grupo: "Recompensas", desc: "Ranking de XP, check-in e poder da coleção, por semana, mês ou geral.", conta: "sim",
     rotas: ["/ranking"], arquivos: ["routes/ranking.tsx"], requer: ["checkin"], telaExiste: true, padrao: DESLIGADO },
   { id: "mensagens", nome: "Mensagens", icone: MessageCircle, grupo: "Comunidade", desc: "Conversas entre membros.", conta: "sim",
-    rotas: ["/mensagens"], arquivos: ["routes/contas-em-breve.tsx"], requer: ["perfil"], telaExiste: false, padrao: DESLIGADO },
+    rotas: ["/mensagens", "/api/mensagens"], arquivos: ["routes/mensagens.tsx", "routes/mensagens-vazio.tsx", "routes/mensagens-conversa.tsx", "routes/api.mensagens.ts"], requer: ["perfil", "amigos"], telaExiste: true, padrao: DESLIGADO },
   { id: "amigos", nome: "Seguir e amigos", icone: Users, grupo: "Comunidade", desc: "Seguir pessoas, fazer amigos, listas e bloqueio.", conta: "sim",
     rotas: ["/api/eu/seguir", "/api/perfil"], arquivos: ["routes/api.eu-seguir.ts", "routes/api.perfil-seguidores.ts"], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
   { id: "checkin", nome: "Check-in", icone: CalendarCheck, grupo: "Recompensas", desc: "Resgate diário, sequência e baú.", conta: "sim",

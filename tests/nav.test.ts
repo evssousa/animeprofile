@@ -56,7 +56,7 @@ describe("menu do usuário", () => {
     const { USER_MENU_ITENS } = await import("~/lib/nav");
     const todos = USER_MENU_ITENS;
     expect(todos.map((i) => i.label)).toEqual([
-      "Administração", "Criar publicação", "Meu perfil", "Meu avatar", "Meu blog", "Salvos", "Editar perfil", "Privacidade e dados",
+      "Administração", "Criar publicação", "Meu perfil", "Mensagens", "Meu avatar", "Meu blog", "Salvos", "Editar perfil", "Privacidade e dados",
       "Notificações", "Loja", "Premium", "Pagamentos", "Indicações", "Reportar um problema",
     ]);
     expect(todos.find((i) => i.label === "Reportar um problema")?.to).toBe("/contato");

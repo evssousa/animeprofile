@@ -13,7 +13,7 @@ import { SeloPrevia } from "./SeloPrevia";
 import type { PainelEquipe } from "~/routes/api.eu";
 import type { EconomiaTopo } from "~/server/economia-topo.server";
 
-export type Estado = { fase: "carregando" } | { fase: "pronto"; nome: string; inicial: string; papeis: string[]; username?: string | null; avatar?: string | null; painel?: PainelEquipe; economia?: EconomiaTopo; sistemasAdmin?: SistemaId[] } | { fase: "erro" };
+export type Estado = { fase: "carregando" } | { fase: "pronto"; nome: string; inicial: string; papeis: string[]; username?: string | null; avatar?: string | null; painel?: PainelEquipe; economia?: EconomiaTopo; sistemasAdmin?: SistemaId[]; mensagens?: number } | { fase: "erro" };
 
 // Uma consulta só para o topo e a gaveta.
 let estado: Estado = { fase: "carregando" };
@@ -44,10 +44,10 @@ function consultar() {
 function buscar() {
   fetch("/api/eu", { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-    .then((j: { logado: boolean; nome?: string; inicial?: string; username?: string | null; avatar?: string | null; papeis?: string[]; painel?: PainelEquipe; economia?: EconomiaTopo; sistemasAdmin?: SistemaId[] }) => {
+    .then((j: { logado: boolean; nome?: string; inicial?: string; username?: string | null; avatar?: string | null; papeis?: string[]; painel?: PainelEquipe; economia?: EconomiaTopo; sistemasAdmin?: SistemaId[]; mensagens?: number }) => {
       if (j.logado) {
         setPapeisAttr(j.papeis ?? []); // confirma os papéis no <html> (o menu lateral acompanha)
-        publicar({ fase: "pronto", nome: j.nome ?? "Conta", inicial: j.inicial ?? "?", papeis: j.papeis ?? [], username: j.username, avatar: j.avatar, painel: j.painel, economia: j.economia, sistemasAdmin: j.sistemasAdmin });
+        publicar({ fase: "pronto", nome: j.nome ?? "Conta", inicial: j.inicial ?? "?", papeis: j.papeis ?? [], username: j.username, avatar: j.avatar, painel: j.painel, economia: j.economia, sistemasAdmin: j.sistemasAdmin, mensagens: j.mensagens });
       } else {
         clearSessionHint(); // sessão vencida: volta ao "Entrar"
         publicar({ fase: "erro" });

@@ -1,8 +1,8 @@
 // Ler as Mensagens: lista, conversa por página, novidades desde uma revisão e a contagem do topo.
-import { REGRAS_MENSAGENS, type Conversa, type ItemLista, type Mensagem } from "~/lib/mensagens";
+import { NAO_DA_AGORA, privacidadeDe, quemPode, REGRAS_MENSAGENS, type Comeco, type Conversa, type ItemLista, type Mensagem } from "~/lib/mensagens";
 import { iso, query } from "../db.server";
 import { haBloqueio, semBloqueio } from "../social/bloqueio.server";
-import { contaDisponivel, lerOutro, minhaConversa, outroDe, pessoaDe, situacaoDe, type MinhaConversa } from "./comum.server";
+import { contaDisponivel, lerOutro, minhaConversa, outroDe, pessoaDe, publicoDeTeste, situacaoDe, type MinhaConversa } from "./comum.server";
 
 type LinhaLista = {
   id: string; status: string; requested_by: string | null; last_seq: number; last_read_seq: number; muted_until: string | null; em: string;
@@ -74,7 +74,8 @@ async function cabecalho(eu: string, c: MinhaConversa): Promise<Omit<Conversa, "
   const id = await outroDe(eu, c.id);
   const o = id ? await lerOutro(id) : undefined;
   const situacao = situacaoDe(c, eu);
-  const podeEscrever = situacao === "aceita" && Boolean(c.pair_key) && contaDisponivel(o) && !(await haBloqueio(eu, o.id));
+  const publico = await publicoDeTeste();
+  const podeEscrever = situacao === "aceita" && Boolean(c.pair_key) && contaDisponivel(o) && !(await haBloqueio(eu, o.id)) && (!publico || (publico.has(eu) && publico.has(o.id)));
   return { id: c.id, pessoa: pessoaDe(o), situacao, podeEscrever, silenciada: Boolean(c.muted_until), rev: Number(c.rev) };
 }
 
@@ -97,4 +98,37 @@ export async function novidades(eu: string, id: string, desde: number): Promise<
   if (Number(c.rev) <= desde) return { rev: Number(c.rev) };
   const linhas = await query<LinhaMsg>(`SELECT ${COLUNAS} WHERE m.thread_id = ? AND m.rev > ? AND m.seq > ? ORDER BY m.seq LIMIT 200`, [id, desde, c.cleared_seq]);
   return { ...(await cabecalho(eu, c)), mensagens: linhas.map(paraMensagem(eu, Number(c.cleared_seq))) };
+}
+
+/** A foto do boneco de uma conta (cenas de conversa vazia). */
+export async function bonecoDe(userId: string): Promise<string | null> {
+  const [r] = await query<{ body_url: string | null }>("SELECT body_url FROM avatars WHERE user_id = ?", [userId]);
+  return r?.body_url ?? null;
+}
+
+/** /mensagens/com/:username: a conversa que já existe, ou o que dá para fazer. null: a pessoa não existe (ou sou eu). */
+export async function comecar(eu: string, username: string): Promise<Comeco | null> {
+  const [alvo] = await query<{ id: string }>("SELECT id FROM profiles WHERE username = ?", [username.toLowerCase()]);
+  if (!alvo || alvo.id === eu) return null;
+  const [fio] = await query<{ id: string }>("SELECT id FROM chat_threads WHERE pair_key = ?", [[eu, alvo.id].sort().join(":")]);
+  if (fio) {
+    const c = await minhaConversa(eu, fio.id);
+    if (c && c.last_seq > c.cleared_seq && (c.status !== "recusada" || c.requested_by === eu)) return { conversa: fio.id };
+  }
+  const o = await lerOutro(alvo.id);
+  if (!contaDisponivel(o)) return null;
+  const pessoa = pessoaDe(o);
+  const [laco] = await query<{ sigo: number; segue: number }>(
+    `SELECT EXISTS(SELECT 1 FROM user_follows WHERE follower_id = ? AND following_id = ?) AS sigo,
+       EXISTS(SELECT 1 FROM user_follows WHERE follower_id = ? AND following_id = ?) AS segue`,
+    [eu, o.id, o.id, eu],
+  );
+  const publico = await publicoDeTeste();
+  const boneco = await bonecoDe(o.id);
+  if (await haBloqueio(eu, o.id)) return { pessoa, boneco, pode: "nao", motivo: NAO_DA_AGORA, seguir: false };
+  if (publico && !(publico.has(eu) && publico.has(o.id))) return { pessoa, boneco, pode: "nao", motivo: `${pessoa.nome} ainda não tem as Mensagens.`, seguir: false };
+  const privacidade = privacidadeDe(o.dm_privacy);
+  const pode = quemPode(privacidade, { euSigo: Boolean(Number(laco.sigo)), meSegue: Boolean(Number(laco.segue)) });
+  const motivo = pode !== "nao" ? null : privacidade === "none" ? `${pessoa.nome} não está recebendo conversas novas.` : `${pessoa.nome} só recebe mensagens de amigos. Sigam um ao outro para conversar.`;
+  return { pessoa, boneco, pode, motivo, seguir: pode === "nao" && privacidade !== "none" };
 }

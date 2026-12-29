@@ -6,7 +6,7 @@ import { conferirMensagem, NAO_DA_AGORA, privacidadeDe, quemPode, REGRAS_MENSAGE
 import { podeComentar, type MotivoNegado } from "../comentarios/escrita.server";
 import { exec, iso, query, sqlDate, tx, uuidv7 } from "../db.server";
 import { haBloqueio } from "../social/bloqueio.server";
-import { contaDisponivel, lerOutro, minhaConversa, outroDe } from "./comum.server";
+import { publicoDeTeste, contaDisponivel, lerOutro, minhaConversa, outroDe } from "./comum.server";
 
 export type FalhaMensagem = { ok: false; erro: string; codigo: 400 | 403 | 404 | 429; motivo?: MotivoNegado };
 const erro = (e: string, codigo: FalhaMensagem["codigo"] = 400): FalhaMensagem => ({ ok: false, erro: e, codigo });
@@ -78,6 +78,8 @@ async function gravar(conn: PoolConnection, g: Gravar): Promise<{ ok: true; conv
   const o = await lerOutro(para, conn);
   if (!contaDisponivel(o)) parar(g.daConversa ? NAO_DA_AGORA : NAO_ACHEI, g.daConversa ? 403 : 404);
   if (await haBloqueio(eu, para)) parar(NAO_DA_AGORA, 403);
+  const publico = await publicoDeTeste();
+  if (publico && !(publico.has(eu) && publico.has(para))) parar(NAO_DA_AGORA, 403);
 
   let status = fio?.status ?? "";
   let pedidoPor = fio?.requested_by ?? null;

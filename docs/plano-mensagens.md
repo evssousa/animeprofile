@@ -1,6 +1,6 @@
 # Plano: Mensagens (`/mensagens`)
 
-Pedido do dono em 2026-12-29. **Status: protótipo aprovado e fatia 1 (banco e regras) feita em 2026-12-29. Nada aparece no site. Próxima: fatia 2 (telas).**
+Pedido do dono em 2026-12-29. **Status: fatias 1 (banco e regras) e 2 (telas) feitas em 2026-12-29. Visível só com o sistema em "Para mim" (dono e contas de teste). Próxima: fatia 3 (pedidos e privacidade).**
 
 ## Objetivo
 
@@ -342,6 +342,9 @@ comentários, Feed e Blog não têm. A fatia 4 acrescenta `menor` a `MOTIVOS_COM
    Feita em 2026-12-29. A 086 foi conferida na MariaDB 11.8.9 em cópias temporárias das tabelas (338 mensagens numeradas). Ficaram para as
    fatias donas: contas de teste (2), figurinha e anime (5), denúncia (4), limpeza e exclusão de conta (6).
 2. **Telas.** Rotas, contas de teste, lista, conversa, envio, consulta periódica, teclado do iPhone, contador do topo, botão no perfil.
+   Feita em 2026-12-29, conferida no navegador em 320, 390 e 1366 px. O balão já tem Responder e Copiar. O painel `/admin/mensagens` nasceu só
+   com as contas de teste. Abaixo de 412 px, com o ícone de Mensagens, o topo mostra só o desenho do logo (o nome não cabia). Ficaram: telas de
+   pedido e "Nova mensagem" (3); moldura e emblemas na lista, e o menu dos três pontinhos (3 e 5). Teclado do iPhone só se confere num iPhone.
 3. **Pedidos e privacidade.** Opção em Editar perfil, pedidos, bloqueio na conversa, silenciar, apagar, "Nova mensagem".
 4. **Denúncia e painel.** Trecho, `/admin/mensagens`, impedir de enviar, motivo "menor" nos outros lugares.
 5. **Figurinha, anime e histórico.** Anexos, mensagens e grupos antigos.

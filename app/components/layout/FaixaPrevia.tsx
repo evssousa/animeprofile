@@ -10,7 +10,8 @@ export function FaixaPrevia() {
   const { pathname } = useLocation();
   const sistema = useSistemas();
   const id = sistemaDaRota(pathname);
-  if (!id || !sistema(id).previa) return null;
+  // Mensagens tem o selo "Prévia" no título (as contas de teste também a veem).
+  if (!id || id === "mensagens" || !sistema(id).previa) return null;
   const nome = sistemaPorId(id).nome;
   return (
     <div className={`${CONTEINER} pt-4`}>

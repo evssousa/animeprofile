@@ -4,6 +4,7 @@ import { contaDoAdmin } from "../auth/conta-admin.server";
 import { cached, clearCache } from "../cache.server";
 import { query } from "../db.server";
 import { lerSistemas } from "../sistemas/sistemas.server";
+import { contasDeTeste } from "../mensagens/teste.server";
 
 export type Missao = {
   id: number;
@@ -48,6 +49,7 @@ export async function abertoParaConta(userId: string, sistema: SistemaId | null)
     const e = (await lerSistemas())[sistema];
     if (e.todos) return true;
     if (!e.admin) return false;
+    if (sistema === "mensagens" && (await contasDeTeste()).includes(userId)) return true;
     return (await contaDoAdmin())?.userId === userId;
   } catch {
     return false;

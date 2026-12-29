@@ -1,9 +1,10 @@
 // "…" do perfil de outra pessoa: remover seguidor, bloquear e desbloquear.
 import { useEffect, useRef, useState } from "react";
-import { Ban, MoreHorizontal, UserMinus } from "lucide-react";
+import { Ban, MessageCircle, MoreHorizontal, UserMinus } from "lucide-react";
+import { Link } from "react-router";
 import type { VinculoVisto } from "./use-relacao";
 
-export function MenuPerfilMais({ v, username }: { v: VinculoVisto; username: string }) {
+export function MenuPerfilMais({ v, username, mensagem = false }: { v: VinculoVisto; username: string; /** Telas estreitas (abaixo de 360 px): o botão Mensagem vira o primeiro item. */ mensagem?: boolean }) {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -26,6 +27,11 @@ export function MenuPerfilMais({ v, username }: { v: VinculoVisto; username: str
       </button>
       {aberto && (
         <div role="menu" className="absolute top-full right-0 z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-line bg-surface py-1 shadow-card">
+          {mensagem && (
+            <Link to={`/mensagens/com/${username}`} role="menuitem" className={`${item} min-[360px]:hidden`}>
+              <MessageCircle className="size-4" aria-hidden /> Mensagem
+            </Link>
+          )}
           {v.estado?.meSegue && (
             <button type="button" role="menuitem" className={item} onClick={() => (setAberto(false), void v.agir("remover"))}>
               <UserMinus className="size-4" aria-hidden /> Remover seguidor

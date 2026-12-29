@@ -1,6 +1,17 @@
 // O que leitura e escrita das Mensagens compartilham. Tudo parte do usuário da sessão e confere chat_participants.
 import type { Pessoa } from "~/lib/mensagens";
+import { contaDoAdmin } from "../auth/conta-admin.server";
 import { query, type Executor } from "../db.server";
+import { lerSistemas } from "../sistemas/sistemas.server";
+import { contasDeTeste } from "./teste.server";
+
+/** Com o sistema em "Para mim": quem pode conversar (o dono e as contas de teste). null = sem restrição. */
+export async function publicoDeTeste(): Promise<Set<string> | null> {
+  const e = (await lerSistemas()).mensagens;
+  if (e.todos || !e.admin) return null;
+  const dono = (await contaDoAdmin().catch(() => null))?.userId;
+  return new Set([...(await contasDeTeste()), ...(dono ? [dono] : [])]);
+}
 
 export type MinhaConversa = {
   id: string;

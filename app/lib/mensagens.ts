@@ -60,4 +60,45 @@ export type Conversa = {
   mensagens: Mensagem[];
   temAntes: boolean;
 };
+/** /mensagens/com/:username: já há conversa, ou o que dá para fazer com esta pessoa. */
+export type Comeco = { conversa: string } | { pessoa: Pessoa; boneco: string | null; pode: "direto" | "pedido" | "nao"; motivo: string | null; seguir: boolean };
+
+const FUSO = "America/Sao_Paulo";
+const diaDe = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: FUSO });
+export const horaDe = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" });
+/** "Hoje", "Ontem" ou "12 de novembro" (com o ano, se for outro). */
+export function diaLongo(iso: string, agora: number): string {
+  const d = new Date(iso);
+  if (diaDe(d) === diaDe(new Date(agora))) return "Hoje";
+  if (diaDe(d) === diaDe(new Date(agora - 86_400_000))) return "Ontem";
+  const outroAno = diaDe(d).slice(0, 4) !== diaDe(new Date(agora)).slice(0, 4);
+  return d.toLocaleDateString("pt-BR", { timeZone: FUSO, day: "numeric", month: "long", ...(outroAno ? { year: "numeric" } : {}) });
+}
+/** Na lista: "14:20", "ontem" ou "12/11". */
+export function quandoCurto(iso: string, agora: number): string {
+  const dia = diaLongo(iso, agora);
+  if (dia === "Hoje") return horaDe(iso);
+  if (dia === "Ontem") return "ontem";
+  return new Date(iso).toLocaleDateString("pt-BR", { timeZone: FUSO, day: "2-digit", month: "2-digit" });
+}
+
+/** Junta as falas seguidas da mesma pessoa (até 5 minutos) e marca onde muda o dia. */
+export function agrupar<T extends { em: string; minha: boolean }>(lista: T[], agora: number) {
+  const junto = (a: T | undefined, b: T | undefined) => Boolean(a && b && a.minha === b.minha && diaDe(new Date(a.em)) === diaDe(new Date(b.em)) && Math.abs(Date.parse(b.em) - Date.parse(a.em)) <= 300_000);
+  return lista.map((m, i) => ({
+    m,
+    dia: !lista[i - 1] || diaDe(new Date(lista[i - 1]!.em)) !== diaDe(new Date(m.em)) ? diaLongo(m.em, agora) : null,
+    primeiro: !junto(lista[i - 1], m),
+    ultimo: !junto(m, lista[i + 1]),
+  }));
+}
+
+/** O texto em pedaços: só http e https viram link. */
+export function partesDoTexto(texto: string): { texto: string; link: boolean }[] {
+  return texto
+    .split(/(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])/)
+    .map((t, i) => ({ texto: t, link: i % 2 === 1 }))
+    .filter((p) => p.texto);
+}
+
 export const NAO_DA_AGORA = "Não dá para enviar mensagem nesta conversa agora.";

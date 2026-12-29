@@ -67,6 +67,10 @@ export function shouldRevalidate({ formMethod, defaultShouldRevalidate }: { form
 export function Layout({ children }: { children: React.ReactNode }) {
   // O painel (/admin), o login (/login) e a criação/recuperação de senha são páginas à parte: sem topo, menu, aviso, rodapé nem barra de baixo do site.
   const inAdmin = /^\/(admin|login|esqueci-senha|redefinir-senha|cadastro|confirmar-conta|boas-vindas|aceite)(\/|$)/.test(useLocation().pathname);
+  // Mensagens: sem rodapé; com uma conversa aberta no celular, também sem topo, barra de baixo e avisos (a conversa ocupa a tela).
+  const caminho = useLocation().pathname;
+  const emMensagens = /^\/mensagens(\/|$)/.test(caminho);
+  const soNoComputador = /^\/mensagens\/./.test(caminho) ? "max-lg:hidden" : "contents";
   return (
     <html lang="pt-BR" data-theme="dark" suppressHydrationWarning>
       <head>
@@ -97,16 +101,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <div className="flex flex-1">
               <SideNav />
               <div className="flex min-w-0 flex-1 flex-col overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
-                <Header />
+                <div className={soNoComputador}>
+                  <Header />
+                </div>
                 <main id="conteudo" className="flex-1">
                   {children}
                 </main>
-                <Footer />
+                {!emMensagens && <Footer />}
               </div>
             </div>
-            <BottomNav />
-            <VoltarTopo />
-            <AvisoMissao />
+            <div className={soNoComputador}>
+              <BottomNav />
+              <AvisoMissao />
+            </div>
+            {!emMensagens && <VoltarTopo />}
           </>
         )}
         <ScrollRestoration />

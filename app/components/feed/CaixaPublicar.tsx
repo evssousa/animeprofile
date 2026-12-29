@@ -18,8 +18,8 @@ const MOTIVO: Record<MotivoNegado, { texto: string; to?: string; botao?: string 
   suspenso: { texto: "Sua conta não pode publicar agora." },
 };
 /** O que falta na conta para escrever, com o caminho para resolver. */
-export function FaltaNaConta({ motivo, claro = false }: { motivo: MotivoNegado; claro?: boolean }) {
-  const m = MOTIVO[motivo];
+export function FaltaNaConta({ motivo, claro = false, textos }: { motivo: MotivoNegado; claro?: boolean; textos?: Partial<Record<MotivoNegado, string>> }) {
+  const m = { ...MOTIVO[motivo], ...(textos?.[motivo] ? { texto: textos[motivo] } : {}) };
   return (
     <p className={`flex flex-wrap items-center gap-x-4 gap-y-1 font-semibold ${claro ? "text-white" : ""}`}>
       {m.texto}

@@ -11,8 +11,9 @@ function arquivos(dir: string): string[] {
     return /\.tsx$/.test(n) ? [p] : [];
   });
 }
-// Exceções com motivo: rodapé e abas do anime (faixas próprias), coluna de leitura da prévia do editor do blog.
-const EXCECOES = ["layout/Footer.tsx", "AnimeTabs.tsx", "layout/Pagina.tsx", "blog/autor/EditorBlog.tsx"];
+// Exceções com motivo: rodapé e abas do anime (faixas próprias), coluna de leitura da prévia do editor do blog e coluna das mensagens
+// (dentro do cartão da conversa, não é a largura da página).
+const EXCECOES = ["layout/Footer.tsx", "AnimeTabs.tsx", "layout/Pagina.tsx", "blog/autor/EditorBlog.tsx", "mensagens/TelaConversa.tsx"];
 
 const LARGURA = String.raw`max-w-\[(1328|1100|1180|900|760|720|640)px\]`;
 const ASPAS = String.raw`[^"\x60\n]*`;

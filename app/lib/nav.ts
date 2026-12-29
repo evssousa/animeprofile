@@ -122,6 +122,7 @@ export const USER_MENU: UserMenuBloco[] = [
     titulo: "Seu espaço",
     itens: [
       { label: "Meu perfil", to: "/perfil", icon: User, sistema: "perfil" },
+      { label: "Mensagens", to: "/mensagens", icon: MessageCircle, sistema: "mensagens" },
       { label: "Meu avatar", to: "/quarto/avatar", icon: Shirt, sistema: "quarto" },
       { label: "Meu blog", to: "/blog/dashboard", icon: PenSquare, sistema: "blog" },
       { label: "Salvos", to: "/salvos", icon: Bookmark, sistema: "salvos" },

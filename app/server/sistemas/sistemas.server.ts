@@ -5,6 +5,8 @@
 import { data } from "react-router";
 import { SISTEMA_IDS, ehSistemaId, padroes, proximoEstado, sistemaPorId, type EstadoSistema, type SistemaId } from "~/lib/sistemas";
 import { isAdmin, temCookieAdmin } from "../admin/auth.server";
+import { lerSessao } from "../auth/sessao.server";
+import { contasDeTeste } from "../mensagens/teste.server";
 import { log } from "../admin/log.server";
 import { cached, clearCache } from "../cache.server";
 import { exec, iso, json, query } from "../db.server";
@@ -90,6 +92,11 @@ async function liberado(request: Request, id: SistemaId): Promise<"todos" | "adm
   const estado = (await lerSistemas())[id];
   if (estado.todos) return "todos"; // sem ler cookie nem sessão
   if (estado.admin && temCookieAdmin(request) && (await isAdmin(request))) return "admin";
+  // Mensagens precisa de dois para testar: as contas de teste entram na prévia (e só nela).
+  if (estado.admin && id === "mensagens") {
+    const s = await lerSessao(request).catch(() => null);
+    if (s && (await contasDeTeste()).includes(s.userId)) return "admin";
+  }
   return null;
 }
 

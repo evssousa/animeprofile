@@ -21,8 +21,11 @@ function utmDaUrl(): string | undefined {
   return partes.some(Boolean) ? partes.join("|") : undefined;
 }
 
+/** Nas Mensagens o endereço leva o id da conversa ou o @ da pessoa: o contador só fica sabendo da seção. */
+const semDado = (p: string) => (p.startsWith("/mensagens/") ? "/mensagens" : p);
+
 export function VisitBeacon() {
-  const { pathname } = useLocation();
+  const pathname = semDado(useLocation().pathname);
   const primeiro = useRef(true);
 
   useEffect(() => {
@@ -65,7 +68,7 @@ export function VisitBeacon() {
   // voltar pelo histórico com a página restaurada da memória: conta de novo (sem origem)
   useEffect(() => {
     const aoMostrar = (e: PageTransitionEvent) => {
-      if (e.persisted && !/^\/(admin|api|pedido-patrocinado)(\/|$)/.test(location.pathname)) enviar({ p: location.pathname, f: 0 });
+      if (e.persisted && !/^\/(admin|api|pedido-patrocinado)(\/|$)/.test(location.pathname)) enviar({ p: semDado(location.pathname), f: 0 });
     };
     window.addEventListener("pageshow", aoMostrar);
     return () => window.removeEventListener("pageshow", aoMostrar);

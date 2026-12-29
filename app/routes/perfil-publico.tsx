@@ -2,7 +2,7 @@
 // Visual do protótipo aprovado em 2026-12-25 (docs/design.md, "Perfil").
 import { lazy, Suspense, useState } from "react";
 import { data, Link } from "react-router";
-import { Eye, ImagePlus, Pencil } from "lucide-react";
+import { Eye, ImagePlus, MessageCircle, Pencil } from "lucide-react";
 import type { Route } from "./+types/perfil-publico";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
 import { Rosto } from "~/components/mundo/social/apoio";
@@ -115,6 +115,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   const vinculo = useRelacao(social && v.fase !== "carregando" && !souDono ? p.username : null);
   const vivo = vinculo.estado; // contagens frescas depois de seguir
   const comBotao = social && !souDono && v.fase !== "carregando";
+  const comMensagem = comBotao && vinculo.logado && !vinculo.bloqueio && sistema("mensagens").visivel;
   const comCartao = dono && sistema("loja").visivel && sistema("p-cartao").visivel;
   const corpo = temQuarto ? (corpoNovo ?? quarto!.corpo) : null;
   /** Abre a aba e leva a tela até ela (vindo do topo ou de uma seção). */
@@ -161,6 +162,11 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
         acoes={
           <>
             {comBotao && <BotaoSeguir largo v={vinculo} username={p.username} nome={p.nome} />}
+            {comMensagem && (
+              <Link to={`/mensagens/com/${p.username}`} aria-label="Mandar mensagem" title="Mensagem" className={`${ACAO_REDONDA} max-[359px]:hidden lg:flex lg:w-auto lg:gap-2 lg:px-5 lg:font-semibold lg:whitespace-nowrap`}>
+                <MessageCircle className="size-[18px]" aria-hidden /> <span className="max-lg:hidden">Mensagem</span>
+              </Link>
+            )}
             {dono && (
               <>
                 <Link to="/configuracoes" className={`${ACAO} max-lg:flex-1`}><Pencil className="size-[18px]" aria-hidden /> Editar perfil</Link>
@@ -168,7 +174,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
               </>
             )}
             <BotaoCompartilhar titulo={`${p.nome} no Anime Profile`} aoCartao={comCartao ? () => setCartao(true) : undefined} />
-            {comBotao && <MenuPerfilMais v={vinculo} username={p.username} />}
+            {comBotao && <MenuPerfilMais v={vinculo} username={p.username} mensagem={comMensagem} />}
           </>
         }
       />

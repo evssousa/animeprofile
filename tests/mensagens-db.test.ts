@@ -7,8 +7,10 @@ import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
+import { clearCache } from "~/server/cache.server";
+import { gravarContasDeTeste } from "~/server/mensagens/teste.server";
 import { apagarMensagem, enviar, limparConversa, marcarLida, responderPedido, silenciar } from "~/server/mensagens/escrita.server";
-import { contarMensagens, lerConversa, listar, novidades } from "~/server/mensagens/leitura.server";
+import { comecar, contarMensagens, lerConversa, listar, novidades } from "~/server/mensagens/leitura.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 let config: mysql.ConnectionOptions;
@@ -233,5 +235,38 @@ describe("conversar", () => {
 
     await exec("UPDATE profiles SET dm_blocked_until = NOW(3) + INTERVAL 1 DAY WHERE id = ?", [U.beto]);
     expect(await enviar(U.beto, { para: U.ana, texto: "oi" })).toMatchObject({ ok: false, codigo: 403 });
+  });
+});
+
+describe("começar pelo perfil e prévia com contas de teste", () => {
+  beforeEach(async () => {
+    for (const t of ["chat_messages", "chat_participants", "chat_threads", "user_follows", "user_blocks", "profiles", "users"]) await exec(`DELETE FROM ${t}`);
+    await exec("DELETE FROM system_config WHERE name IN ('teste.mensagens', 'sistema.mensagens')");
+    clearCache();
+    for (const n of ["ana", "beto", "carla"]) await conta(n);
+    await amigos("ana", "beto");
+  });
+  const arroba = (n: string) => `${n}_${U[n].slice(0, 6)}`;
+
+  it("leva à conversa que existe, mostra o começo ou diz por que não dá", async () => {
+    expect(await comecar(U.ana, arroba("ana"))).toBeNull();
+    expect(await comecar(U.ana, "ninguem_aqui")).toBeNull();
+    expect(await comecar(U.ana, arroba("beto"))).toMatchObject({ pode: "direto", motivo: null });
+    expect(await comecar(U.ana, arroba("carla"))).toMatchObject({ pode: "nao", seguir: true });
+    const { conversa } = await manda("ana", "beto", "oi");
+    expect(await comecar(U.ana, arroba("beto"))).toEqual({ conversa });
+  });
+
+  it("em Para mim, só as contas de teste conversam", async () => {
+    const { conversa } = await manda("ana", "beto", "antes");
+    await exec(`INSERT INTO system_config (name, value) VALUES ('sistema.mensagens', '{"admin":true,"todos":false}')`);
+    await gravarContasDeTeste([U.ana]);
+    expect(await enviar(U.ana, { conversa, texto: "oi" })).toMatchObject({ ok: false, codigo: 403 });
+    expect((await lerConversa(U.ana, conversa))?.podeEscrever).toBe(false);
+    expect(await comecar(U.ana, arroba("carla"))).toMatchObject({ pode: "nao", seguir: false });
+    await gravarContasDeTeste([U.ana, U.beto]);
+    expect((await enviar(U.ana, { conversa, texto: "agora sim" })).ok).toBe(true);
+    await exec("DELETE FROM system_config WHERE name IN ('teste.mensagens', 'sistema.mensagens')");
+    clearCache();
   });
 });

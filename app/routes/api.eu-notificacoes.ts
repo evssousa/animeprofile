@@ -6,6 +6,8 @@ import type { Route } from "./+types/api.eu-notificacoes";
 import { ehCategoria } from "~/lib/notificacoes";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { sameOrigin } from "~/server/http.server";
+import { contarMensagens } from "~/server/mensagens/leitura.server";
+import { abertoParaConta } from "~/server/missoes/catalogo.server";
 import { contarNaoLidas, listarAvisos, marcarLidas } from "~/server/notificacoes/notificacoes.server";
 
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
@@ -14,7 +16,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   const u = await obterUsuarioLogado(request);
   if (!u) return Response.json({ logado: false }, { headers });
   const q = new URL(request.url).searchParams;
-  if (q.get("contagem")) return Response.json({ logado: true, naoLidas: await contarNaoLidas(u.userId) }, { headers });
+  if (q.get("contagem")) {
+    const mensagens = (await abertoParaConta(u.userId, "mensagens")) ? await contarMensagens(u.userId).catch(() => undefined) : undefined;
+    return Response.json({ logado: true, naoLidas: await contarNaoLidas(u.userId), mensagens }, { headers });
+  }
   const tipo = q.get("tipo");
   const r = await listarAvisos(u.userId, { naoLidas: q.get("naoLidas") === "1", categoria: ehCategoria(tipo) ? tipo : null, antesDe: q.get("antesDe") ?? undefined, limite: Number(q.get("limite")) || 30 });
   return Response.json({ logado: true, naoLidas: await contarNaoLidas(u.userId), ...r }, { headers });

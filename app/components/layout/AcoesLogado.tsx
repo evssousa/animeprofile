@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { Bell } from "lucide-react";
+import { definirContagem, useContagemMensagens } from "~/components/mensagens/contagem";
 import { ItemAviso, marcarNoServidor } from "~/components/notificacoes/avisos";
 import { HEADER_ACOES } from "~/lib/nav";
 import { agrupar, type Aviso, type Grupo } from "~/lib/notificacoes";
@@ -33,7 +34,10 @@ function Sino() {
       if (document.visibilityState !== "visible") return;
       fetch("/api/eu/notificacoes?contagem=1", { credentials: "same-origin" })
         .then((r) => (r.ok ? r.json() : null))
-        .then((j: { naoLidas?: number } | null) => typeof j?.naoLidas === "number" && setNaoLidas(j.naoLidas))
+        .then((j: { naoLidas?: number; mensagens?: number } | null) => {
+          if (typeof j?.naoLidas === "number") setNaoLidas(j.naoLidas);
+          if (typeof j?.mensagens === "number") definirContagem(j.mensagens);
+        })
         .catch(() => {});
     };
     const t = setInterval(atualizar, 60_000);
@@ -149,6 +153,23 @@ function Sino() {
   );
 }
 
+/** O ícone de Mensagens com o mesmo selo do sino: conversas com novidade mais pedidos. */
+function IconeMensagens({ a, previa }: { a: (typeof HEADER_ACOES)[number]; previa: boolean }) {
+  const v = useViewer();
+  const total = useContagemMensagens(v.fase === "pronto" ? (v.mensagens ?? 0) : 0);
+  const rotulo = total > 0 ? `${a.label} (${total} não lidas)` : a.label;
+  return (
+    <Link to={a.to!} aria-label={rotulo} title={a.label} className={`${botao} relative`}>
+      <a.icon className="size-5" aria-hidden />
+      {total > 0 ? (
+        <span aria-hidden className="absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[0.7rem] font-bold text-white ring-2 ring-paper">
+          {total > 9 ? "9+" : total}
+        </span>
+      ) : previa && <PontoPrevia />}
+    </Link>
+  );
+}
+
 export function AcoesLogado() {
   const { logado } = useMarcador();
   const sistema = useSistemas();
@@ -157,10 +178,7 @@ export function AcoesLogado() {
     <div className="flex items-center gap-0.5 sm:gap-1">
       {HEADER_ACOES.filter((a) => sistema(a.sistema).visivel).map((a) =>
         a.to ? (
-          <Link key={a.id} to={a.to} aria-label={a.label} title={a.label} className={`${botao} relative`}>
-            <a.icon className="size-5" aria-hidden />
-            {sistema(a.sistema).previa && <PontoPrevia />}
-          </Link>
+          <IconeMensagens key={a.id} a={a} previa={sistema(a.sistema).previa} />
         ) : (
           <Sino key={a.id} />
         ),
