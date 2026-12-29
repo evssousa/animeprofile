@@ -336,6 +336,7 @@ comentários, Feed e Blog não têm. A fatia 4 acrescenta `menor` a `MOTIVOS_COM
 
 0. **Protótipo para o dono aprovar.** Uma página HTML solta, fora do repositório, com dados inventados, que funciona de verdade no toque: lista (com
    pedidos), conversa, menu do balão, figurinha, pedido recebido, "só amigos", lista vazia, denúncia. Em 390 e 1440 px, escuro e claro. **Parar e esperar o sim.**
+   Protótipo entregue ao dono em 2026-12-29 (o dono aprovou as três recomendações ao pedir o protótipo), esperando aprovação.
 1. **Banco e regras.** Contagem na produção, migration 086, `lib/mensagens.ts`, leitura e escrita, com testes. Nada aparece no site.
 2. **Telas.** Rotas, contas de teste, lista, conversa, envio, consulta periódica, teclado do iPhone, contador do topo, botão no perfil.
 3. **Pedidos e privacidade.** Opção em Editar perfil, pedidos, bloqueio na conversa, silenciar, apagar, "Nova mensagem".
