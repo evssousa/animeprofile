@@ -2,6 +2,16 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-29: divulgação paga no Instagram (plano)
+
+Pedido do dono: Reels, feed e stories sobre os sistemas, todos com verba, para trazer cadastros. [Plano](plano-divulgacao-instagram.md). O que o plano
+propõe (o dono confirma pelas perguntas em aberto):
+
+- **Quarto Otaku primeiro.** Por quê: a arte é toda nossa, e anúncio com personagem de anime pode ser recusado. Figurinhas só de verso.
+- **Módulo próprio, fora da fila das notícias.** Por quê: `social_posts` e `video_jobs` exigem uma matéria.
+- **Peças geradas no computador; o painel guarda, mostra, publica e mede.** Por quê: a VPS tem 1 núcleo e não tem Chrome.
+- **Medir antes de gastar, sem cookie e sem pixel da Meta:** o código da peça vai no `utm_campaign` e segue até a conta criada.
+
 ## 2026-12-28: Blog aberto para todos
 
 Muda, só para o Blog, a decisão de 2026-12-24 de deixá-lo fechado. Quem tem conta já pode publicar, sem aprovação antes: valem as regras do editor (150 palavras, categoria, 3 por dia) e a moderação em `/admin/blog`. Links para baixar jogos ou emuladores não são aceitos (direitos autorais e AdSense).

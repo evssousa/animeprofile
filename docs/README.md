@@ -29,6 +29,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última).
 
 1. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
+2. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** planejada, nada construído. Começa pela fatia 0, o protótipo de três peças do Quarto Otaku e da tela do painel. [Plano](plano-divulgacao-instagram.md).
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.
 
@@ -37,6 +38,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.
 - **Stripe:** perguntar ao suporte se aceitam matéria patrocinada e fazer um pagamento real de valor baixo.
+- **Divulgação no Instagram:** responder às 5 perguntas do [plano](plano-divulgacao-instagram.md) (visual, verba, limites do cadastro, privacidade e figurinhas) e aprovar o protótipo.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
 
 ## Depois da versão 1
@@ -70,7 +72,7 @@ Recurso novo pede missão nova ([plano-missoes.md](plano-missoes.md)): uma linha
   [personalização](plano-loja-personalizacao.md) · [missões](plano-missoes.md) · [ranking](plano-ranking.md) · [Rubis em AP](plano-rubis-em-ap.md)
 - Quarto Otaku: [ampliação de 25/12](plano-quarto-otaku-2.md) · [base](plano-quarto-otaku.md) · [visual do QG](plano-quarto-visual-qg.md) · [voxel chibi](plano-quarto-voxel-chibi.md) ·
   [social](plano-quarto-otaku-social.md) · [laços e loja](plano-quarto-lacos-loja.md) · [amizades](plano-quarto-amizades-retorno.md)
-- Em andamento: [cartão internacional no Anuncie](plano-stripe-anuncie.md)
+- Em andamento: [cartão internacional no Anuncie](plano-stripe-anuncie.md) · [divulgação paga no Instagram](plano-divulgacao-instagram.md)
 - Conteúdo: [quiz, blog e figurinhas](plano-quiz-blog-figurinhas.md) · [blog dos usuários](plano-blog-usuarios.md) ·
   [comentários](plano-comentarios-materias.md) · [robô de notícias](plano-robo-noticias.md) · [Otaku TV](plano-otaku-tv.md) ·
   [favoritar animes](plano-animes-favoritos-seguir.md)
