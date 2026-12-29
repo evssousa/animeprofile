@@ -1,0 +1,15 @@
+@font-face { font-family: Outfit; src: url("../../public/fonts/outfit-latin-var.woff2"); font-weight: 100 900; }
+@font-face { font-family: Inter; src: url("../../public/fonts/inter-latin-var.woff2"); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: var(--h); overflow: hidden; position: relative; color: #2a1f1c; font-family: Inter, sans-serif;
+  background: radial-gradient(120% 90% at 50% 34%, #fffdf8 0%, #f6efe1 58%, #e8dcc6 100%); }
+img { position: absolute; display: block; }
+.sombra { filter: drop-shadow(0 26px 22px rgb(96 70 40 / .22)); }
+.marca { position: absolute; left: 72px; display: flex; align-items: center; gap: 16px; font: 800 34px Outfit, sans-serif; z-index: 3; }
+.marca img { position: static; width: 52px; height: 52px; border-radius: 15px; }
+h1 { position: absolute; left: 72px; font: 800 104px/1.08 Outfit, sans-serif; letter-spacing: -2px; z-index: 3; }
+h1 b { display: inline-block; font-weight: 800; color: #fff; background: #c2352b; border-radius: 14px; padding: 0 20px 6px; transform: rotate(-2deg); }
+.apoio { position: absolute; left: 72px; font-weight: 600; font-size: 40px; z-index: 3; }
+.pilula { position: absolute; left: 72px; height: 96px; border-radius: 48px; padding: 0 46px; display: flex; align-items: center; gap: 18px;
+  background: #2a1f1c; color: #fffdf8; font-weight: 700; font-size: 42px; z-index: 3; box-shadow: 0 18px 30px rgb(96 70 40 / .25); }
+.endereco { position: absolute; left: 72px; font-weight: 600; font-size: 34px; z-index: 3; }

@@ -2,6 +2,15 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-29: vídeo longo de matéria explicativa (plano)
+
+Pedido do dono: nem todo vídeo é lista; há matéria de cultura otaku e curiosidades. [Plano](plano-video-tema.md). O que o plano propõe:
+
+- **Tipo novo (`tema`), separado da Lista.** Por quê: a Lista fala número, promete item e descarta seções como "O que é…".
+- **O painel sugere o formato e o dono troca.** Por quê: título e categoria acertam a maioria, não todos.
+- **Imagens da própria matéria e cenas voxel nossas, feitas uma vez no computador.** Por quê: direitos, e a VPS não tem Chrome.
+- **Nada de visual novo sem prévia aprovada** (fatia 0).
+
 ## 2026-12-29: divulgação paga no Instagram (plano)
 
 Pedido do dono: Reels, feed e stories sobre os sistemas, todos com verba, para trazer cadastros. [Plano](plano-divulgacao-instagram.md). O que o plano

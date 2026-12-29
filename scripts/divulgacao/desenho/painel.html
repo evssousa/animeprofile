@@ -1,0 +1,79 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>
+@font-face{font-family:Outfit;src:url("../../../public/fonts/outfit-latin-var.woff2");font-weight:100 900}
+@font-face{font-family:Inter;src:url("../../../public/fonts/inter-latin-var.woff2");font-weight:100 900}
+:root{--bg:#faf8f8;--sf:#fff;--sk:#f3f0f0;--ink:#1a1314;--soft:#5f5354;--line:#e5dede;--brand:#c2352b;--bsoft:#fbedec;--ok:#1f7a4d;--oks:#e8f5ee;--warn:#8a5a00;--warns:#fdf3dc}
+.escuro{--bg:#101010;--sf:#181818;--sk:#262626;--ink:#f5f5f5;--soft:#a4a4a4;--line:#2e2e2e;--brand:#c94a40;--bsoft:#2c1917;--ok:#4cc98f;--oks:#15291f;--warn:#f0b04a;--warns:#2e2412}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,sans-serif;display:flex;align-items:stretch}
+h1,h2,.num{font-family:Outfit,sans-serif;letter-spacing:-.4px}h1{font-size:28px;line-height:1.2}h2{font-size:17.6px}
+aside{width:236px;flex:none;background:var(--sf);border-right:1px solid var(--line);padding:20px 12px}
+aside small{display:block;margin:18px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+aside p{padding:8px 10px;border-radius:10px;font-weight:600;color:var(--soft)}aside p.on{background:var(--bsoft);color:var(--brand)}
+main{flex:1;min-width:0;padding:28px 32px 40px;display:flex;flex-direction:column;gap:20px;max-width:1204px}
+.soft{color:var(--soft)}.card{background:var(--sf);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgb(0 0 0/.05)}
+.rot{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.faixa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.faixa>div{padding:16px}.faixa>div+div{border-left:1px solid var(--line)}
+.num{font-size:32px;font-weight:700}.num.dest{color:var(--brand);font-size:40px;line-height:1.2}
+.pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pill{min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--sf);font-weight:600;color:var(--soft)}
+.pill.on{border-color:var(--brand);background:var(--bsoft);color:var(--brand)}
+.gal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:start}
+.peca .img{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--sk)}.peca img{display:block;width:100%}
+.fmt{position:absolute;right:8px;top:8px;background:rgb(0 0 0/.68);color:#fff;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700;text-transform:uppercase}
+.vaz{display:grid;place-items:center;color:var(--soft);font-weight:600;border:1.5px dashed var(--line)}
+.peca b{display:block;margin:8px 0 4px;font-family:Outfit;font-size:15px}
+.selo{display:inline-block;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--sk);color:var(--soft)}
+.selo.ok{background:var(--oks);color:var(--ok)}.selo.av{background:var(--warns);color:var(--warn)}.selo.br{background:var(--bsoft);color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:right;padding:8px 10px}td{text-align:right;padding:11px 10px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.sec{padding:20px}.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--sf);font-weight:700}
+.btn.pri{background:linear-gradient(135deg,#d8433a,#a92a22);border:0;color:#fff}.btn.off{opacity:.45}
+.duas{display:grid;grid-template-columns:360px minmax(0,640px);gap:28px;align-items:start}.col{display:flex;flex-direction:column;gap:14px}
+.previa{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}.previa img{display:block;width:100%}
+.zona{position:absolute;left:0;right:0;background:rgb(220 30 30/.25)}
+.campo{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;overflow-wrap:anywhere}
+.lin{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}.entre{justify-content:space-between}
+.sw{width:38px;height:22px;border-radius:99px;background:var(--brand);position:relative}.sw::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.nota{font-size:12px;color:var(--soft)}.topo{display:none}
+@media(max-width:700px){
+ body{display:block}aside{display:none}.topo{display:flex;justify-content:space-between;padding:14px 16px;background:var(--sf);border-bottom:1px solid var(--line);font-weight:700}
+ main{padding:18px 16px 28px}.faixa{grid-template-columns:repeat(2,minmax(0,1fr))}.faixa>div:nth-child(3){border-left:0}.faixa>div:nth-child(n+3){border-top:1px solid var(--line)}
+ .gal{grid-template-columns:repeat(2,minmax(0,1fr))}.esc{display:none}.duas{grid-template-columns:minmax(0,1fr)}.previa{width:68%;margin:0 auto}
+}
+</style>
+<body>
+<div class="topo"><span>Painel</span><span>Menu</span></div>
+<aside><h2>Anime Profile</h2><small>Conteúdo</small><p>Posts</p><p>Editorial</p><small>Redes sociais</small><p>Instagram</p><p>Vídeos</p><p class="on">Divulgação</p><small>Comunidade</small><p>Usuários</p><p>Patrocinados</p></aside>
+<main id="lista">
+ <div><h1>Divulgação</h1><p class="soft">Peças prontas para impulsionar e quantas contas cada uma trouxe.</p></div>
+ <div class="pills"><span class="pill on">7 dias</span><span class="pill">28 dias</span><span class="pill">Tudo</span><span class="nota">Números de exemplo, só para o desenho</span></div>
+ <div class="card faixa"><div><p class="rot">Entradas</p><p class="num">412</p></div><div><p class="rot">Contas criadas</p><p class="num dest">31</p></div><div><p class="rot">Usaram o site</p><p class="num">22</p></div><div><p class="rot">Custo por conta</p><p class="num">R$ 4,84</p></div></div>
+ <div class="pills"><span class="pill on">Todas</span><span class="pill">Reels</span><span class="pill">Feed</span><span class="pill">Stories</span><span class="pill">Sistema: todos</span></div>
+ <div class="gal" id="gal"></div>
+ <div class="card sec"><h2>Resultado por peça</h2><table>
+  <tr class="rot"><th>Peça</th><th class="esc">Entradas</th><th>Contas</th><th class="esc">Usaram</th><th>Por conta</th></tr>
+  <tr><td>Esse quarto está vazio<br><span class="nota">Reel</span></td><td class="esc">236</td><td>19</td><td class="esc">14</td><td>R$ 3,95</td></tr>
+  <tr><td>O quarto que você sempre quis<br><span class="nota">Feed</span></td><td class="esc">131</td><td>10</td><td class="esc">7</td><td>R$ 5,00</td></tr>
+  <tr><td>Tem um quarto te esperando<br><span class="nota">Story</span></td><td class="esc">45</td><td>2</td><td class="esc">1</td><td><span class="selo">Poucos dados</span></td></tr>
+ </table></div>
+</main>
+<main id="peca" hidden>
+ <div><p class="nota">Divulgação / Feed</p><h1>O quarto que você sempre quis</h1><p class="lin" style="margin-top:6px"><span class="selo br">Para aprovar</span><span class="nota">quarto-f1, 1080 × 1350</span></p></div>
+ <div class="duas">
+  <div class="col"><div class="previa"><img src="../saida/quarto-f1.jpg" alt=""><i class="zona" style="top:0;height:5.3%"></i><i class="zona" style="bottom:0;height:5.3%"></i></div>
+   <div class="lin entre" style="margin:0"><b>Ver área segura</b><span class="sw"></span></div></div>
+  <div class="col">
+   <div class="card sec"><h2>Baixar</h2><div class="lin"><span class="btn">Imagem em JPG</span></div></div>
+   <div class="card sec"><div class="lin entre" style="margin:0 0 10px"><h2>Legenda</h2><span class="nota">209 de 2.200</span></div>
+    <p class="campo">Sem reforma, sem bagunça e sem limite de pôster. No Anime Profile você monta o seu quarto otaku em 3D e visita o dos outros. Os primeiros móveis e as roupas do boneco são grátis. #quartootaku</p><div class="lin"><span class="btn">Copiar legenda</span></div></div>
+   <div class="card sec"><h2>Link do anúncio</h2><p class="campo" style="margin-top:10px">animeprofile.com.br/quarto?utm_source=instagram&amp;utm_medium=pago&amp;utm_campaign=quarto-f1</p><div class="lin"><span class="btn">Copiar link</span></div></div>
+   <div class="card sec"><h2>Publicar</h2><div class="lin"><span class="btn pri">Aprovar</span><span class="btn off">Publicar no Instagram</span></div><p class="nota" style="margin-top:8px">O botão de publicar libera depois de aprovar.</p></div>
+   <div class="card sec"><h2>Quanto gastei</h2><div class="lin"><span class="campo" style="min-width:160px">R$ 0,00</span><span class="btn">Somar</span></div></div>
+   <div class="card sec"><h2>Resultado</h2><p class="soft" style="margin-top:8px">Ainda sem entradas. Os números aparecem depois que o anúncio começar a rodar.</p></div>
+  </div>
+ </div>
+</main>
+<script>
+const q=new URLSearchParams(location.search);if(q.get("tema")==="escuro")document.documentElement.classList.add("escuro");
+if(q.get("tela")==="peca"){lista.remove();peca.hidden=false}else peca.remove();
+const P=[["Reel","Esse quarto está vazio","quarto-r1-cena2.jpg","ok","Pronta",19,"9/16"],["Feed","O quarto que você sempre quis","quarto-f1.jpg","br","Para aprovar",10,"4/5"],["Story","Tem um quarto te esperando","quarto-s1.jpg","av","No ar",2,"9/16"],["Reel","Rasga",0,"","Falta arquivo",0,"9/16"],["Feed","Seu primeiro pacote",0,"","Falta arquivo",0,"4/5"],["Reel","Um baú por dia",0,"","Falta arquivo",0,"9/16"],["Story","Rasga aqui",0,"","Falta arquivo",0,"9/16"],["Feed","Um baú por dia, todo dia",0,"","Falta arquivo",0,"4/5"],["Feed","Sua vida otaku num só lugar",0,"","Falta arquivo",0,"4/5"],["Story","O que tem no baú?",0,"","Falta arquivo",0,"9/16"]];
+const g=document.getElementById("gal");if(g)g.innerHTML=P.map(([f,n,i,t,e,c,r])=>`<div class="peca"><div class="img ${i?"":"vaz"}" style="aspect-ratio:${r}">${i?`<img src="../saida/${i}" alt="">`:"Sem arquivo"}<span class="fmt">${f}</span></div><b>${n}</b><span class="selo ${t}">${e}</span> <span class="nota">${c} contas</span></div>`).join("");
+</script>
