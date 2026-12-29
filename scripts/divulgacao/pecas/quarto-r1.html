@@ -2,22 +2,25 @@
 <html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="../base.css">
 <style>:root{--h:1920px}
   h1,.marca,.endereco-r{position:absolute}
-  .endereco-r{left:72px;top:634px;height:88px;border-radius:44px;padding:0 40px;display:flex;align-items:center;background:#2a1f1c;color:#fffdf8;font-weight:700;font-size:42px;z-index:3}
+  .endereco-r{left:72px;top:694px;height:88px;border-radius:44px;padding:0 40px;display:flex;align-items:center;background:#2a1f1c;color:#fffdf8;font-weight:700;font-size:42px;z-index:3}
+  .apoio-r{left:72px;top:620px;max-width:864px;font-weight:600;font-size:40px;line-height:1.25;position:absolute;z-index:3}
   .obj{transform-origin:50% 100%;will-change:transform}
 </style><body>
 <div class="marca" style="top:270px"><img src="../../../public/logo-192.png" alt=""><span>Anime Profile</span></div>
 <h1 id="h1" style="top:360px"></h1>
+<p class="apoio-r" id="apoio"></p>
 <p class="endereco-r" id="end">animeprofile.com.br</p>
 <div id="palco"></div>
 <script>
 // A peça é uma função do tempo: desenha(t) monta o quadro daquele instante. reel.mjs chama quadro a quadro.
 const FRASES = ["Esse quarto<br>está <b>vazio</b>", "Decore do<br>seu <b>jeito</b>", "Monte o seu<br><b>boneco</b>", "Chame os<br><b>amigos</b>", "Crie o seu,<br>é <b>grátis</b>"];
+const APOIOS = ["No Anime Profile, ele é só seu.", "Escolha os móveis e as cores.", "Cabelo, roupa e acessórios.", "Eles visitam você e dançam junto.", "Seu quarto otaku no Anime Profile."];
 const BONECOS = ["ana", "lia", "caio", "duda", "rafa"], R = "../saida/reel/";
 const palco = document.getElementById("palco"), imgs = {};
 const poe = (nome, estilo, sombra = true) => { const i = new Image(); i.src = R + nome + ".webp"; i.style.cssText = estilo + ";display:none"; i.className = "obj" + (sombra ? " sombra" : ""); palco.append(i); return (imgs[nome] = i); };
-for (let n = 0; n <= 12; n++) poe("q" + n, "width:1040px;left:20px;top:740px");
-for (const n of ["q-cheio", "q-cor1", "q-cor2"]) poe(n, "width:1040px;left:20px;top:740px");
-for (const n of BONECOS) poe("b-" + n, "height:880px;top:700px");
+for (let n = 0; n <= 12; n++) poe("q" + n, "width:1040px;left:20px;top:800px");
+for (const n of ["q-cheio", "q-cor1", "q-cor2"]) poe(n, "width:1040px;left:20px;top:800px");
+for (const n of BONECOS) poe("b-" + n, "height:880px;top:730px");
 for (let i = 0; i < 24; i++) poe("d" + i, "width:1000px;left:40px;top:700px", false);
 // O amigo que chega no fim da dança.
 const amigo = new Image(); amigo.src = R + "b-caio.webp"; amigo.className = "obj sombra"; amigo.style.cssText = "height:500px;top:1250px;z-index:2;display:none"; palco.append(amigo);
@@ -31,6 +34,7 @@ window.desenha = (t, cenas) => {
   if (volta) { c = 0; u = 0; }
   const h = document.getElementById("h1"); h.innerHTML = FRASES[c];
   const e = c === 0 ? 1 : suave(u / 0.3); h.style.opacity = e; h.style.transform = "translateY(" + (1 - e) * 40 + "px)";
+  const a = document.getElementById("apoio"); a.textContent = APOIOS[c]; a.style.opacity = c === 0 ? 1 : suave((u - 0.12) / 0.3);
   document.getElementById("end").style.display = c === 4 ? "flex" : "none";
   for (const i of palco.children) i.style.display = "none";
   const s = passo(u), mostra = (i, tf = "") => { i.style.display = "block"; i.style.transform = tf; };

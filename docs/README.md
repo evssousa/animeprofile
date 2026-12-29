@@ -29,7 +29,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última).
 
 1. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
-2. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** fatia 0 aprovada (2026-12-29) e fatia 1 feita: `/admin/divulgacao` dá o link de cada peça e mostra entradas, contas e custo (migration 085). Fatia 2 feita (feed e story finais entregues ao dono para publicar e testar). Fatia 3: rascunho do Reel `quarto-r1` entregue, esperando aprovação para gerar a voz final. Depois: fatia 4 (baixar e enviar as peças pelo painel). [Plano](plano-divulgacao-instagram.md).
+2. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** fatia 0 aprovada (2026-12-29) e fatia 1 feita: `/admin/divulgacao` dá o link de cada peça e mostra entradas, contas e custo (migration 085). Fatia 2 feita (feed e story finais entregues ao dono para publicar e testar). Fatia 3 feita: Reel `quarto-r1` sem narração (Reels levam só texto e sons, decisão do dono). Próxima: fatia 4 (baixar e enviar as peças pelo painel). [Plano](plano-divulgacao-instagram.md).
 3. **Vídeo longo de matéria explicativa (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, a prévia do visual. [Plano](plano-video-tema.md).
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.
@@ -39,7 +39,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.
 - **Stripe:** perguntar ao suporte se aceitam matéria patrocinada e fazer um pagamento real de valor baixo.
-- **Reel do quarto:** assistir o rascunho e aprovar o ritmo (ou dizer o que mudar).
+- **Divulgação:** publicar o Reel, o feed e o story do quarto.
 - **Divulgação no Instagram:** responder, no [plano](plano-divulgacao-instagram.md), sobre a verba (antes de gastar). Limites do cadastro subidos e frase de privacidade publicada em 2026-12-29; ao fim da campanha, voltar os limites (3 e 6 por rede, 30 por hora, 100 contas por dia).
 - **Vídeo de matéria explicativa:** responder às 3 perguntas do [plano](plano-video-tema.md) (nome na tela, fundo das cenas, fotos da matéria) e aprovar a prévia.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).

@@ -301,8 +301,12 @@ Todas as peças podem receber verba, como o dono pediu, mas **em rodadas de trê
 
 ### Fatia 3: primeiro Reel
 13. Gerar `quarto-r1` com voz de rascunho e mostrar ao dono. Aprovado o ritmo, gerar a voz final uma vez, montar e exportar com a capa.
-    **Rascunho entregue em 2026-12-29** (17,3 s, voz do Windows), esperando o dono aprovar. Diferença do roteiro: o boneco já está no quarto no
-    primeiro quadro (o site sempre mostra o morador).
+    **Feita em 2026-12-29, sem narração** (decisão do dono: só texto e sons, desde que dê para entender). Cada cena ganhou uma linha de apoio e o
+    tempo é o de leitura (16,6 s). O boneco já está no quarto no primeiro quadro (o site sempre mostra o morador). **Vale para os próximos Reels:
+    nada de dublagem**; a coluna "Narração" da seção 3 serve só de guia para o texto.
+    Legenda: "Todo quarto começa vazio. O seu pode ter a escrivaninha dos sonhos, a estante cheia e até uma máquina de cápsulas. Monte o quarto,
+    vista o seu boneco e receba os amigos no Anime Profile. Criar conta é grátis. Qual seria o primeiro móvel do seu? #animebrasil #otakubr
+    #quartootaku"
 
 ### Fatia 4: painel completo
 14. Galeria, tela da peça, envio dos arquivos para `/media/divulgacao/` (seguir a validação dos envios de `uploads.server.ts` e de `adicionarVideo`;
