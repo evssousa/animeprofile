@@ -2,12 +2,14 @@
 // A tela sempre responde "confira seu e-mail": não revela quem já tem conta.
 import { createHash, randomBytes } from "node:crypto";
 import { dominioBloqueado, dominioDe, emailCanonico, validarCadastro, type ErrosCadastro } from "~/lib/cadastro";
+import { pecaDe } from "~/lib/divulgacao/catalogo";
 import { TERMOS_VERSAO } from "~/lib/legal";
 import { safeRedirect } from "~/lib/safe-redirect";
 import { SITE } from "~/lib/site";
 import { chaveUsername, sugerirUsername } from "~/lib/username";
 import { isAdmin, temCookieAdmin } from "../admin/auth.server";
 import { exec, query, tx, uuidv7 } from "../db.server";
+import { contarPedido } from "../divulgacao/resultados.server";
 import { lerConfig } from "../economia/config.server";
 import { clientIp } from "../http.server";
 import { lerSistemas } from "../sistemas/sistemas.server";
@@ -53,6 +55,8 @@ export type PedidoCadastro = {
   turnstile: string;
   ref: string;
   redirect: string;
+  /** Código da peça de divulgação por onde a pessoa chegou (só os do catálogo são guardados). */
+  campanha?: string;
 };
 
 export type ResultadoPedido =
@@ -140,11 +144,13 @@ export async function pedirCadastro(request: Request, p: PedidoCadastro): Promis
   const token = randomBytes(32).toString("base64url");
   const ref = p.ref.trim().toUpperCase();
   const redirect = p.redirect ? safeRedirect(p.redirect, "") : "";
+  const campanha = pecaDe(p.campanha)?.codigo ?? null;
   await exec(
-    `INSERT INTO signup_requests (id, token_hash, email, email_canon, username, password_hash, marketing, ref_code, redirect, ip_hash, terms_version, expires_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?, UTC_TIMESTAMP(3) + INTERVAL 24 HOUR)`,
-    [id, sha(token), email, canon, username, passwordHash, marketing ? 1 : 0, /^[A-Z0-9]{4,12}$/.test(ref) ? ref : null, redirect.slice(0, 200) || null, hash16(ip), TERMOS_VERSAO],
+    `INSERT INTO signup_requests (id, token_hash, email, email_canon, username, password_hash, marketing, ref_code, redirect, ip_hash, terms_version, campaign, expires_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?, UTC_TIMESTAMP(3) + INTERVAL 24 HOUR)`,
+    [id, sha(token), email, canon, username, passwordHash, marketing ? 1 : 0, /^[A-Z0-9]{4,12}$/.test(ref) ? ref : null, redirect.slice(0, 200) || null, hash16(ip), TERMOS_VERSAO, campanha],
   );
+  if (campanha) await contarPedido(campanha);
   await registrarTentativa(ip, canon, true, "cadastro");
   return (await enviarLink(id, email, username, token)) ? { estado: "enviado" } : { estado: "erro_email" };
 }
@@ -171,7 +177,7 @@ export type EstadoLink =
 
 type Pedido = {
   id: string; email: string; email_canon: string; username: string; password_hash: string; marketing: number;
-  ref_code: string | null; redirect: string | null; ip_hash: string; terms_version: string; used_at: string | null; expires_at: string;
+  ref_code: string | null; redirect: string | null; ip_hash: string; terms_version: string; campaign: string | null; used_at: string | null; expires_at: string;
 };
 
 const lerPedido = async (token: string, conn?: Parameters<typeof query>[2]) =>
@@ -207,9 +213,9 @@ export async function confirmarPedido(request: Request, token: string): Promise<
 
     const id = uuidv7();
     await exec(
-      `INSERT INTO users (id, email, email_canon, email_confirmed_at, password_hash, status, terms_version, terms_accepted_at, origin, signup_ip_hash, released_at)
-       VALUES (?,?,?, UTC_TIMESTAMP(3), ?, 'ativo', ?, UTC_TIMESTAMP(3), 'novo', ?, UTC_TIMESTAMP(3))`,
-      [id, p.email, p.email_canon, p.password_hash, p.terms_version, p.ip_hash], conn,
+      `INSERT INTO users (id, email, email_canon, email_confirmed_at, password_hash, status, terms_version, terms_accepted_at, origin, signup_ip_hash, released_at, signup_campaign)
+       VALUES (?,?,?, UTC_TIMESTAMP(3), ?, 'ativo', ?, UTC_TIMESTAMP(3), 'novo', ?, UTC_TIMESTAMP(3), ?)`,
+      [id, p.email, p.email_canon, p.password_hash, p.terms_version, p.ip_hash, p.campaign], conn,
     );
     let username = p.username;
     for (let i = 0; ; i++) {

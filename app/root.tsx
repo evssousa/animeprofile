@@ -32,8 +32,11 @@ import { FaixaPrevia } from "./components/layout/FaixaPrevia";
 import { sistemasPublicos } from "./server/sistemas/sistemas.server";
 import { VisitBeacon } from "./visitas/client/VisitBeacon";
 import { PAGINA } from "~/lib/layout";
+import { guardarCampanha } from "~/lib/campanha";
 
 const TEM_GA = Boolean(gaIdValido(GA_MEASUREMENT_ID));
+// Antes de a pessoa navegar: guarda de qual anúncio ela veio (só na memória).
+guardarCampanha();
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.png", type: "image/png" },

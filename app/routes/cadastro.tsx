@@ -11,6 +11,7 @@ import { Honeypot, Notice, PasswordField, SubmitButton, TextField } from "~/comp
 import { Turnstile } from "~/components/Turnstile";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { dominioDe, sugerirDominio, usernameDoEmail, type ErrosCadastro } from "~/lib/cadastro";
+import { campanhaAtual } from "~/lib/campanha";
 import { safeRedirect } from "~/lib/safe-redirect";
 import { SITE } from "~/lib/site";
 import { isAdmin, temCookieAdmin } from "~/server/admin/auth.server";
@@ -67,6 +68,7 @@ export async function action({ request }: Route.ActionArgs) {
     turnstile: campo("cf-turnstile-response", 4000),
     ref: campo("ref", 20),
     redirect: campo("redirect", 300),
+    campanha: campo("campanha", 40),
   });
   return data({
     ...vazio,
@@ -152,6 +154,9 @@ function Formulario({ loaderData, actionData, busy, redirecionar, codigo }: Pick
   const [username, setUsername] = useState("");
   const [senha, setSenha] = useState("");
   const [t, setT] = useState(loaderData.t);
+  // Preenchido depois de abrir: o HTML do servidor sai vazio.
+  const [campanha, setCampanha] = useState("");
+  useEffect(() => setCampanha(campanhaAtual() ?? ""), []);
   const [conferencia, setConferencia] = useState<{ u: string; ok?: boolean; motivo?: string; sugestao?: string } | null>(null);
   const avisoRef = useRef<HTMLDivElement>(null);
   const aviso = actionData ? AVISOS[actionData.estado] : undefined;
@@ -223,6 +228,7 @@ function Formulario({ loaderData, actionData, busy, redirecionar, codigo }: Pick
         <input type="hidden" name="t" value={t} />
         <input type="hidden" name="ref" value={codigo} />
         <input type="hidden" name="redirect" value={redirecionar} />
+        <input type="hidden" name="campanha" value={campanha} />
         <div>
           <TextField
             label="E-mail" name="email" type="email" icon={Mail} autoComplete="email" placeholder="voce@email.com" maxLength={255} error={erros.email}

@@ -275,6 +275,7 @@ Todas as peças podem receber verba, como o dono pediu, mas **em rodadas de trê
 4. Mostrar as imagens ao dono. **Parar até o sim.**
 
 ### Fatia 1: medir e deixar o cadastro pronto (antes de gastar um real)
+**Feita em 2026-12-29, menos os passos 9 e 10** (esperam o sim do dono). O teste virou `tests/divulgacao-db.test.ts`; a tela também já soma o gasto e copia o link.
 5. Migration 085: `signup_requests.campaign VARCHAR(40) NULL`; `users.signup_campaign VARCHAR(40) NULL` com índice `(signup_campaign, created_at)`;
    `campaign_signups (day, code, requests)`, chave `(day, code)`; `promo_pieces (code PK, files JSON, caption TEXT NULL, status, spend_cents INT UNSIGNED
    DEFAULT 0, permalink, media_id, container_id, error, published_at, updated_at)`. Só colunas e tabelas novas.

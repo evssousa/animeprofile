@@ -25,6 +25,7 @@ import {
   Newspaper,
   PenLine,
   Puzzle,
+  Rocket,
   ShieldAlert,
   SlidersHorizontal,
   Sofa,
@@ -63,6 +64,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { label: "Instagram", href: "/admin/instagram", icon: ImageIcon, desc: "Posts, carrosséis e Stories das matérias: conta, fila e prévias.", papeis: ADMIN, pronto: true },
       { label: "Vídeos", href: "/admin/videos", icon: Clapperboard, desc: "Reels, Shorts e vídeos do YouTube feitos das matérias.", papeis: ADMIN, pronto: true },
+      { label: "Divulgação", href: "/admin/divulgacao", icon: Rocket, desc: "Anúncios no Instagram: o link de cada peça e quantas contas ela trouxe.", papeis: ADMIN, pronto: true },
     ],
   },
   {
