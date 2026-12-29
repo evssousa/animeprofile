@@ -1,22 +1,54 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="../base.css">
-<style>:root{--h:1920px}</style><body>
-<style>section{display:none}</style>
+<style>:root{--h:1920px}
+  h1,.marca,.endereco-r{position:absolute}
+  .endereco-r{left:72px;top:634px;height:88px;border-radius:44px;padding:0 40px;display:flex;align-items:center;background:#2a1f1c;color:#fffdf8;font-weight:700;font-size:42px;z-index:3}
+  .obj{transform-origin:50% 100%;will-change:transform}
+</style><body>
 <div class="marca" style="top:270px"><img src="../../../public/logo-192.png" alt=""><span>Anime Profile</span></div>
-<section id="c1"><h1 style="top:360px">Esse quarto<br>está <b>vazio</b></h1>
- <img class="sombra" src="../saida/quarto-0.png" style="width:1040px;left:20px;top:720px"></section>
-<section id="c2"><h1 style="top:360px">Decore do<br>seu <b>jeito</b></h1>
- <img class="sombra" src="../saida/quarto-12.png" style="width:1040px;left:20px;top:720px"></section>
-<section id="c3"><h1 style="top:360px">Monte o seu<br><b>boneco</b></h1>
- <img class="sombra" src="../saida/b-duda.webp" style="height:860px;left:325px;top:740px">
- <img src="../saida/b-beto.webp" style="height:330px;left:80px;top:1270px;opacity:.55">
- <img src="../saida/b-caio.webp" style="height:330px;left:835px;top:1270px;opacity:.55"></section>
-<section id="c4"><h1 style="top:360px">Chame os<br><b>amigos</b></h1>
- <img class="sombra" src="../saida/quarto-cheio.png" style="width:1500px;left:-210px;top:700px">
- <img class="sombra" src="../saida/b-rafa.webp" style="height:330px;left:230px;top:1180px;transform:rotate(-6deg)">
- <img class="sombra" src="../saida/b-beto.webp" style="height:330px;left:520px;top:1040px;transform:rotate(5deg)">
- <img class="sombra" src="../saida/b-duda.webp" style="height:330px;left:800px;top:1200px"></section>
-<section id="c5"><h1 style="top:360px">Crie o seu,<br>é <b>grátis</b></h1>
- <p class="endereco" style="top:630px">animeprofile.com.br</p>
- <img class="sombra" src="../saida/quarto-cheio.png" style="width:1040px;left:20px;top:720px"></section>
-<script>document.getElementById("c"+(new URLSearchParams(location.search).get("cena")||1)).style.display="block"</script>
+<h1 id="h1" style="top:360px"></h1>
+<p class="endereco-r" id="end">animeprofile.com.br</p>
+<div id="palco"></div>
+<script>
+// A peça é uma função do tempo: desenha(t) monta o quadro daquele instante. reel.mjs chama quadro a quadro.
+const FRASES = ["Esse quarto<br>está <b>vazio</b>", "Decore do<br>seu <b>jeito</b>", "Monte o seu<br><b>boneco</b>", "Chame os<br><b>amigos</b>", "Crie o seu,<br>é <b>grátis</b>"];
+const BONECOS = ["ana", "lia", "caio", "duda", "rafa"], R = "../saida/reel/";
+const palco = document.getElementById("palco"), imgs = {};
+const poe = (nome, estilo, sombra = true) => { const i = new Image(); i.src = R + nome + ".webp"; i.style.cssText = estilo + ";display:none"; i.className = "obj" + (sombra ? " sombra" : ""); palco.append(i); return (imgs[nome] = i); };
+for (let n = 0; n <= 12; n++) poe("q" + n, "width:1040px;left:20px;top:740px");
+for (const n of ["q-cheio", "q-cor1", "q-cor2"]) poe(n, "width:1040px;left:20px;top:740px");
+for (const n of BONECOS) poe("b-" + n, "height:880px;top:700px");
+for (let i = 0; i < 24; i++) poe("d" + i, "width:1000px;left:40px;top:700px", false);
+// O amigo que chega no fim da dança.
+const amigo = new Image(); amigo.src = R + "b-caio.webp"; amigo.className = "obj sombra"; amigo.style.cssText = "height:500px;top:1250px;z-index:2;display:none"; palco.append(amigo);
+const suave = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+const passo = (t) => Math.floor(t * 12) / 12; // os objetos andam em 12 quadros por segundo, como stop-motion
+window.pronto = () => Promise.all([...document.images].map((i) => i.decode()));
+window.desenha = (t, cenas) => {
+  let c = 0; while (c < 4 && t >= cenas[c + 1]) c++;
+  const ini = cenas[c], dur = cenas[c + 1] - ini;
+  let u = t - ini; const volta = t >= cenas[5] - 0.3; // o fim volta ao primeiro quadro, para o vídeo emendar
+  if (volta) { c = 0; u = 0; }
+  const h = document.getElementById("h1"); h.innerHTML = FRASES[c];
+  const e = c === 0 ? 1 : suave(u / 0.3); h.style.opacity = e; h.style.transform = "translateY(" + (1 - e) * 40 + "px)";
+  document.getElementById("end").style.display = c === 4 ? "flex" : "none";
+  for (const i of palco.children) i.style.display = "none";
+  const s = passo(u), mostra = (i, tf = "") => { i.style.display = "block"; i.style.transform = tf; };
+  const queda = (s0) => { if (c === 0) return ""; const k = Math.min(1, (s - s0) / 0.25); return "translateY(" + -60 * (1 - suave(k)) + "px) scale(" + (1 + 0.06 * (1 - k)) + "," + (1 - 0.06 * (1 - k)) + ")"; };
+  if (c === 0) mostra(imgs.q0);
+  if (c === 1) {
+    const cada = (dur * 0.74) / 12, n = Math.min(12, 1 + Math.floor(u / cada)), k = u / dur;
+    const nome = k >= 0.92 ? "q-cor2" : k >= 0.84 ? "q-cor1" : k >= 0.76 ? "q-cheio" : "q" + n;
+    const desde = k >= 0.76 ? u - dur * (k >= 0.92 ? 0.92 : k >= 0.84 ? 0.84 : 0.76) : u - (n - 1) * cada;
+    const pulo = 1 + 0.025 * Math.max(0, 1 - passo(desde) / 0.17);
+    mostra(imgs[nome], "scale(" + pulo + ")");
+  }
+  if (c === 2) { const n = Math.min(4, Math.floor(u / (dur / 5))), i = imgs["b-" + BONECOS[n]]; i.style.left = (1080 - i.naturalWidth * (880 / i.naturalHeight)) / 2 + "px"; mostra(i, queda(n * (dur / 5))); }
+  if (c === 3) {
+    mostra(imgs["d" + (Math.floor(u * 12) % 24)], queda(0));
+    const k = suave((s - dur * 0.35) / 0.5);
+    if (u > dur * 0.35) { amigo.style.left = 1100 - 340 * k + "px"; mostra(amigo, "rotate(" + (Math.floor(u * 4) % 2 ? 5 : -5) + "deg)"); }
+  }
+  if (c === 4) mostra(imgs["q-cheio"], queda(0));
+};
+</script>
