@@ -14,8 +14,8 @@ import { absoluteUrl } from "~/lib/site";
 import { clearCache } from "~/server/cache.server";
 import { sanitizePostHtml } from "~/server/content/sanitize.server";
 import { avisarCliente, avisarExtras, avisarProrrogacao, avisarVencimento } from "./avisos.server";
-import { conferirPaypal, paypalEmAnalise } from "./paypal-pedido.server";
-import { paypalConfigurado } from "./paypal.server";
+import { conferirStripe, fecharAbertas } from "./stripe-pedido.server";
+import { stripeConfigurada } from "./stripe.server";
 import { evento, pedidoPorId, sqlData } from "./pedidos.server";
 import type { Pedido } from "./tipos";
 
@@ -73,12 +73,12 @@ async function aplicarOrder(o: Order): Promise<string> {
   return `registrado (${o.status}/${o.status_detail ?? ""})`;
 }
 
-/** Dinheiro que entrou, de qualquer meio. `id` é o do meio (order do Mercado Pago ou "pp:<ordem do PayPal>") e `valor`, em centavos de real. */
+/** Dinheiro que entrou, de qualquer meio. `id` é o do meio (order do Mercado Pago ou "st:<pagamento da Stripe>") e `valor`, em centavos de real. */
 export interface Recebido {
   id: string;
   valor: number;
-  onde: "Mercado Pago" | "PayPal";
-  /** O valor como foi cobrado (pode ser em dólar). */
+  onde: "Mercado Pago" | "Stripe";
+  /** O valor por extenso, para o histórico e os e-mails. */
   texto: string;
 }
 
@@ -87,6 +87,7 @@ export async function pagamentoAprovado(p: Pedido, pagamento: number | null, r: 
   if (pagamento != null) {
     const tipo = (await tipoDoPagamento(pagamento, p.id)) ?? "prorrogacao";
     const res = tipo === "extra" ? await aplicarExtras(p, pagamento, r.id, r.valor) : await aplicarProrrogacao(p, pagamento, r.id, r.valor);
+    if (res === "extras" || res === "prorrogado") await fecharAbertas(p.id, pagamento, r.id);
     if (res === "extras") await avisarExtras(p.id);
     if (res === "prorrogado") await avisarProrrogacao(p.id);
     if (res === "já processado") {
@@ -99,6 +100,8 @@ export async function pagamentoAprovado(p: Pedido, pagamento: number | null, r: 
   if (["cancelado", "recusado", "encerrado"].includes(p.status) && p.mpPaymentId !== r.id) return pedirEstorno(p.id, r, `o pedido está ${p.status} e a matéria não será publicada`);
   const res = await marcarPago(p, r, r.valor);
   if (res === "já processado" && (await pedidoPorId(p.id))?.mpPaymentId !== r.id) return pedirEstorno(p.id, r, "o pedido já estava pago");
+  // Pago: nenhuma outra página de pagamento da matéria pode continuar aberta.
+  await fecharAbertas(p.id, null, r.id);
   return res;
 }
 
@@ -111,7 +114,7 @@ async function pedirEstorno(id: number, r: Recebido, motivo: string) {
   await sendMail({
     subject: `[Patrocinado] ESTORNAR: pagamento no pedido #${id}`,
     text: `Chegou um pagamento de ${r.texto} no pedido #${id}, mas ${motivo}.
-Estorne pelo ${r.onde} (${r.id.replace(/^pp:/, "")}).
+Estorne pelo ${r.onde} (${r.id.replace(/^st:/, "")}).
 
 ${absoluteUrl(`/admin/patrocinado/${id}`)}`,
   });
@@ -278,8 +281,8 @@ export async function varrer() {
       }
     }
 
-    // 1b. PayPal: volta perdida, pagamento em análise e cobranças que ninguém aprovou.
-    if (paypalConfigurado()) await conferirPaypal();
+    // 1b. Stripe: volta perdida e páginas de pagamento que venceram.
+    if (stripeConfigurada()) await conferirStripe();
 
     // 2 e 3. Esperando pagamento: confere na API (aviso perdido) e expira a cobrança vencida.
     const esperando = await query<{ id: number; vencida: number }>(
@@ -288,7 +291,7 @@ export async function varrer() {
     );
     for (const o of esperando) {
       const res = await conciliar(o.id).catch((e) => String(e?.message ?? e));
-      if (Number(o.vencida) && !/publicado|agendado|já processado/.test(res) && !(await paypalEmAnalise(o.id))) {
+      if (Number(o.vencida) && !/publicado|agendado|já processado/.test(res)) {
         const r = await exec("UPDATE sponsored_orders SET status = 'expirado', closed_at = UTC_TIMESTAMP() WHERE id = ? AND status = 'aguardando_pagamento'", [o.id]);
         if (r.affected) {
           await evento(o.id, "expirado", { onde: "pagamento" });

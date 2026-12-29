@@ -52,7 +52,7 @@ describe("catálogo", () => {
       ["/", null], ["/noticias", null], ["/quarto/avatar", "quarto"], ["/api/eu/colecao", "figurinhas"], ["/api/eu", null],
       ["/api/salvar", "salvos"], ["/api/blog/leitor", "blog"], ["/check-in/", "checkin"], ["/configuracoes?aba=privacidade", null],
       ["/api/public/payments/webhook", null], ["/loja", "loja"], ["/loja/x", "loja"], ["/pagamentos", "premium"], ["/rubi", "premium"], ["/notificacoes", null], ["/api/comentarios", "comentarios"], ["/noticias/x", null],
-      ["/anuncie/pedir", "anuncie"], ["/midia-kit", "anuncie"], ["/pedido-patrocinado/abc", null], ["/api/patrocinado/mp", null], ["/api/patrocinado/paypal", null],
+      ["/anuncie/pedir", "anuncie"], ["/midia-kit", "anuncie"], ["/pedido-patrocinado/abc", null], ["/api/patrocinado/mp", null], ["/api/patrocinado/stripe", null],
     ];
     for (const [p, id] of casos) expect([p, sistemaDaRota(p)]).toEqual([p, id]);
   });

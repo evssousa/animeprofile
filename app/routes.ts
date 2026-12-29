@@ -76,7 +76,7 @@ export default [
   route("pedido-patrocinado/:token", "routes/patrocinado-pedido.tsx"),
   route("pedido-patrocinado/:token/imagem/:file", "routes/patrocinado-imagem.ts"),
   route("api/patrocinado/mp", "routes/api.patrocinado-mp.ts"),
-  route("api/patrocinado/paypal", "routes/api.patrocinado-paypal.ts"),
+  route("api/patrocinado/stripe", "routes/api.patrocinado-stripe.ts"),
   // Autores: escrever notícias e artigos sem entrar no painel (papel "author").
   route("publicacoes", "routes/publicacoes.tsx"),
   route("publicacoes/imagem", "routes/admin/posts-imagem.ts", { id: "publicacoes-imagem" }),

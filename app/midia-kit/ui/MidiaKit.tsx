@@ -43,7 +43,7 @@ function Cabeca({ n, children }: { n: string; children: string }) {
 
 const Sub = ({ children }: { children: ReactNode }) => <h3 className={`text-xs font-bold tracking-wider uppercase ${ACC}`}>{children}</h3>;
 
-export function MidiaKit({ dados, precos, pdf, paypal, pedirPeloSite }: { dados: DadosKit; precos: TabelaPrecos; pdf: boolean; paypal: boolean; pedirPeloSite: boolean }) {
+export function MidiaKit({ dados, precos, pdf, stripe, pedirPeloSite }: { dados: DadosKit; precos: TabelaPrecos; pdf: boolean; stripe: boolean; pedirPeloSite: boolean }) {
   const url = `${SITE.url}${ROTA_KIT}`;
   const link = useCopiar(url, "Copiar link");
   const email = useCopiar(SITE.email, "Copiar e-mail");
@@ -202,7 +202,7 @@ export function MidiaKit({ dados, precos, pdf, paypal, pedirPeloSite }: { dados:
           <section id="formatos" className={sec}>
             <Cabeca n="04">Formatos e preços</Cabeca>
             <PacotesPatrocinado precos={precos} variante="kit" />
-            <p className="text-[0.95rem]">Você só paga depois da aprovação. {paypal ? "Pix, cartão ou PayPal." : "Pix ou cartão, pelo Mercado Pago."} Se não aprovarmos, nada é cobrado.</p>
+            <p className="text-[0.95rem]">Você só paga depois da aprovação. {stripe ? "Pix ou cartão, inclusive de fora do Brasil." : "Pix ou cartão, pelo Mercado Pago."} Se não aprovarmos, nada é cobrado.</p>
             {PARCERIAS_ATIVAS && (
               <ul className="flex flex-col gap-1.5 text-[0.95rem]">
                 {KIT.parcerias.map((p) => (

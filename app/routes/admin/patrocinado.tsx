@@ -15,8 +15,7 @@ import { avisarCliente } from "~/patrocinado/avisos.server";
 import { DURACOES, EXTRAS, PACOTES, PACOTES_A_VENDA, ROTA_INICIO } from "~/patrocinado/config";
 import { agendaDosExtras, proximasVagas } from "~/patrocinado/extras.server";
 import { mpConfigurado } from "~/patrocinado/mercadopago.server";
-import { cotacaoVelha, emDolar, formatarMoeda, PAYPAL_PADRAO } from "~/patrocinado/paypal";
-import { configPaypal, paypalAvisoConfigurado, paypalConfigurado, paypalDeTeste, salvarConfigPaypal } from "~/patrocinado/paypal.server";
+import { stripeAvisoConfigurado, stripeConfigurada, stripeDeTeste } from "~/patrocinado/stripe.server";
 import { assinaturaHtml, comAssinatura, modeloHtml, modelosDeResposta } from "~/patrocinado/modelos";
 import { contagens, criarPedido, listarPedidos, recebidoNoMes } from "~/patrocinado/pedidos.server";
 import { aPartirDe, CODIGOS_EXTRA, formatarReais, lerReais, precoCentavos, quandoBR, TABELA_PADRAO, type TabelaPrecos } from "~/patrocinado/precos";
@@ -41,7 +40,7 @@ const ABAS: { id: string; rotulo: string; status: Status[] }[] = [
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const aba = ABAS.find((a) => a.id === new URL(request.url).searchParams.get("aba")) ?? ABAS[0];
-  const [pedidos, cont, mes, precos, ligado, aberto, hoje, kit, manual, paypal, agenda, vagas] = await Promise.all([
+  const [pedidos, cont, mes, precos, ligado, aberto, hoje, kit, manual, agenda, vagas] = await Promise.all([
     listarPedidos(aba.status, 100),
     contagens(),
     recebidoNoMes(),
@@ -51,7 +50,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     contagemSiteHoje().catch(() => ({ pedidos: 0, abertos: 0 })),
     kitAtivo(),
     lerManual(),
-    configPaypal(),
     agendaDosExtras().catch(() => []),
     proximasVagas().catch((): Partial<Record<ExtraCodigo, string | null>> => ({})),
   ]);
@@ -61,7 +59,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     recebido: mes.bruto,
     mp: mpConfigurado(),
     mail: mailConfigured(),
-    paypal: { ...paypal, pronto: paypalConfigurado(), aviso: paypalAvisoConfigurado(), teste: paypalDeTeste(), velha: cotacaoVelha(paypal) },
+    stripe: { pronta: stripeConfigurada(), aviso: stripeAvisoConfigurado(), teste: stripeDeTeste() },
     precos,
     agora: new Date().toISOString(),
     agenda: agenda.map((b) => ({ id: b.id, orderId: b.orderId, kind: b.kind, startsAt: b.startsAt, endsAt: b.endsAt, anunciante: b.anunciante ?? b.titulo ?? `#${b.orderId}` })),
@@ -113,12 +111,6 @@ export async function action({ request }: Route.ActionArgs) {
     await salvarManual({ instagram: item("instagram"), indexadas: item("indexadas") });
     limparCacheKit();
     return { ok: "Números do mídia kit salvos." };
-  }
-
-  if (intent === "paypal") {
-    const n = (k: string) => (str(k) ? Number(str(k).replace(",", ".")) : NaN);
-    const falha = await salvarConfigPaypal({ cotacao: n("cotacao"), em: todayInBrazil(), pct: n("pct"), fixo: Math.round(n("fixo") * 100), conversao: n("conversao") });
-    return falha ? data({ erro: falha }, { status: 400 }) : { ok: "PayPal salvo. O preço em dólar já usa a cotação nova; cobranças abertas mantêm o valor." };
   }
 
   if (intent === "precos" || intent === "precos_padrao") {
@@ -350,37 +342,17 @@ export default function Publicidade({ loaderData: d, actionData }: Route.Compone
         </details>
       </Cartao>
 
-      <Cartao titulo="PayPal" dica="Segunda forma de pagamento. Em dólar, o preço já soma a tarifa e a conversão, para você receber perto do valor em reais.">
-        <div className="mb-4 flex flex-col gap-2">
-          {!d.paypal.pronto && <Aviso>Desligado: faltam PAYPAL_CLIENT_ID e PAYPAL_CLIENT_SECRET no Coolify. O botão não aparece para o cliente.</Aviso>}
-          {d.paypal.pronto && !d.paypal.aviso && <Aviso>Falta PAYPAL_WEBHOOK_ID no Coolify. Os pagamentos funcionam, mas contestações não chegam aqui.</Aviso>}
-          {d.paypal.teste && <Aviso>Ambiente de testes (PAYPAL_AMBIENTE=sandbox): nenhum pagamento é de verdade.</Aviso>}
-          {!d.paypal.cotacao ? <Aviso>Informe a cotação do dólar para oferecer o PayPal em dólar. Sem ela, só em real.</Aviso> : d.paypal.velha && <Aviso>A cotação do dólar tem mais de 30 dias. Atualize abaixo.</Aviso>}
+      <Cartao titulo="Cartão internacional" dica="Pela Stripe, para cartão emitido fora do Brasil. Mesmo preço, em real; o banco de quem paga converte.">
+        <div className="flex flex-col gap-2">
+          {!d.stripe.pronta ? (
+            <Aviso>Desligado: falta STRIPE_SECRET_KEY no Coolify. O botão não aparece para o cliente.</Aviso>
+          ) : d.stripe.teste ? (
+            <Aviso>Chave de teste: o botão só aparece para você, com a conta de admin aberta. Nenhum pagamento é de verdade, mas a matéria é publicada.</Aviso>
+          ) : (
+            <p className="text-[0.85rem]">Ligado para todos os clientes.</p>
+          )}
+          {d.stripe.pronta && !d.stripe.aviso && <Aviso>Falta STRIPE_WEBHOOK_SECRET no Coolify. Sem ele, qualquer um pode mandar avisos ao site; a situação ainda é sempre conferida na Stripe.</Aviso>}
         </div>
-        <Form key={JSON.stringify(d.paypal)} method="post" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <input type="hidden" name="intent" value="paypal" />
-          {(
-            [
-              ["cotacao", "Dólar hoje (R$)", d.paypal.cotacao],
-              ["pct", `Tarifa em % (padrão ${String(PAYPAL_PADRAO.pct).replace(".", ",")})`, d.paypal.pct],
-              ["fixo", `Tarifa fixa em US$ (padrão ${reais(PAYPAL_PADRAO.fixo)})`, d.paypal.fixo / 100],
-              ["conversao", `Conversão em % (padrão ${String(PAYPAL_PADRAO.conversao).replace(".", ",")})`, d.paypal.conversao],
-            ] as [string, string, number | null][]
-          ).map(([nome, texto, v]) => (
-            <label key={nome} className={rotulo}>
-              {texto}
-              <input name={nome} defaultValue={v == null ? "" : String(v).replace(".", ",")} inputMode="decimal" required className={CAMPO} />
-            </label>
-          ))}
-          <Botao type="submit" ocupado={ocupado} className="sm:justify-self-start">
-            Salvar
-          </Botao>
-        </Form>
-        {d.paypal.cotacao && (
-          <p className="mt-3 text-[0.85rem] text-ink-soft">
-            {PACOTES_A_VENDA.map((k) => `${PACOTES[k].nome}: ${formatarReais(d.precos.pacotes[k])} ou ${formatarMoeda(emDolar(d.precos.pacotes[k], d.paypal) ?? 0, "USD")}`).join("; ")}.
-          </p>
-        )}
       </Cartao>
 
       <Cartao titulo="Agenda dos destaques" dica="Ativos e agendados nas próximas 2 semanas.">

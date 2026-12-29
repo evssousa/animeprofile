@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-28: **Stripe no lugar do PayPal no Anuncie** (pedido do dono, migration 084): cartão emitido fora do Brasil, em real e com o mesmo preço. O PayPal saiu sem nunca ter sido ligado, porque a conta que libera as chaves pede CNPJ. Desligada até a chave entrar no Coolify.
 - 2026-12-28: **PayPal no Anuncie construído** (matéria, prorrogação e destaques), em real ou dólar, com a tarifa somada no preço em dólar. Desligado até as chaves entrarem no Coolify. A regra do pagamento aprovado virou uma só para os dois meios, e pagar um pedido já pago agora manda o e-mail de estorno também no Mercado Pago.
 - 2026-12-28: **Feed aberto para todos**, com as 4 missões ligadas (`u_feed_1`, `u_feed_10`, `u_pergunta_1`, `u_pergunta_7`). Entrou no Sobre (cartão com a pergunta do dia), no mídia kit, no `llms.txt` e no manifesto. Fica fora do sitemap: a página só é indexável com 5 publicações ou mais.
 - 2026-12-28: **Feed construído, ainda fechado** (protótipo aprovado pelo dono, migration 082, [plano](plano-feed.md)): publicar texto, fotos, figurinha, quarto e anime, com spoiler; pergunta do dia (60 no banco), curtir, responder (`post_comments`), denunciar, bloquear, "Para comemorar" e o painel `/admin/feed`. `/explorar` e `/membros` levam a `/feed`. Na barra do celular, o Feed aberto toma o lugar do Quiz.

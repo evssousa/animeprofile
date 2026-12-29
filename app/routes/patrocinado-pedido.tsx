@@ -7,7 +7,7 @@ import type { Route } from "./+types/patrocinado-pedido";
 import { BOTAO_MARCA_QUADRADO, BOTAO_SECUNDARIO, BotaoMarca, Cartao, Eyebrow, Pilula } from "~/components/base";
 import { PageHeader } from "~/components/PageHeader";
 import { ExtrasPedido, type ItemCatalogo } from "~/components/patrocinado/ExtrasPedido";
-import { BotoesPaypal, EscolhaMeio } from "~/components/patrocinado/MeioPagamento";
+import { BotaoStripe, EscolhaMeio, type Meio } from "~/components/patrocinado/MeioPagamento";
 import { Faixa, Grupo, inputCls, Opcao, rotulo } from "~/components/patrocinado/form-ui";
 import { CONTEINER, PAGINA_SEM_TOPO } from "~/lib/layout";
 import { apagarImagem, guardarImagem, urlCliente } from "~/patrocinado/arquivos.server";
@@ -36,9 +36,8 @@ import { CampoMateria, type CampoMateriaRef } from "~/patrocinado/editor/CampoMa
 import { errosDoBotao, extrasValidos, rotuloOpcao } from "~/patrocinado/extras";
 import { aceitaExtras, boostsDoPedido, estadoDoBoost, iniciarExtras, proximasVagas } from "~/patrocinado/extras.server";
 import { corpoDoPedido, idDaImagem, idsNoTexto } from "~/patrocinado/formato";
-import { precoNoMeio, type Meio, type Moeda } from "~/patrocinado/paypal";
-import { acharCobranca, iniciarPaypal, paypalEmAnalise, processarPaypal } from "~/patrocinado/paypal-pedido.server";
-import { paypalParaTela } from "~/patrocinado/paypal.server";
+import { acharCobranca, iniciarStripe, processarStripe } from "~/patrocinado/stripe-pedido.server";
+import { stripePara } from "~/patrocinado/stripe.server";
 import { adicionarImagem, pedidoPorToken, removerImagem, salvarEnvio } from "~/patrocinado/pedidos.server";
 import { diaBR, formatarReais, precoCentavos, quandoBR, type TabelaPrecos } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
@@ -97,20 +96,20 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     await confirmarAbertura(p).catch((e) => console.error("[patrocinado] confirmar abertura:", e));
     p = await carregar(params.token);
   }
-  // Volta do PayPal: é aqui que o pagamento aprovado é cobrado. A ordem precisa ser deste pedido.
+  // Volta da Stripe: confere a sessão, que precisa ser deste pedido.
   const busca = new URL(request.url).searchParams;
-  let avisoPaypal: keyof typeof AVISO_PAYPAL | null = busca.get("paypal") === "cancelou" ? "cancelou" : null;
-  const ordem = busca.get("token");
-  if (busca.get("paypal") === "volta" && ordem && (await acharCobranca({ ordem }))?.pedido === p.id) {
-    const r = await processarPaypal(ordem).catch((e) => {
-      console.error("[patrocinado] volta do PayPal:", e);
-      return "erro" as const;
+  const sessao = busca.get("stripe");
+  let avisoStripe: keyof typeof AVISO_STRIPE | null = sessao === "cancelou" ? "cancelou" : null;
+  if (sessao && !avisoStripe && (await acharCobranca({ sessao }))?.pedido === p.id) {
+    const r = await processarStripe(sessao).catch((e) => {
+      console.error("[patrocinado] volta da Stripe:", e);
+      return "desconhecido" as const;
     });
-    if (r === "analise" || r === "recusado" || r === "nao_cobrado" || r === "erro") avisoPaypal = r;
+    if (r === "aberto" || r === "desconhecido") avisoStripe = "confirmando";
     p = await carregar(params.token);
   }
   // Volta do Mercado Pago (o link de retorno chega com parâmetros): confere a order na hora para já mostrar "confirmado".
-  const voltou = busca.size > 0 && !busca.has("paypal");
+  const voltou = busca.size > 0 && !busca.has("stripe");
   if (voltou && p.status === "aguardando_pagamento") {
     await conciliar(p.id).catch((e) => console.error("[patrocinado] volta do checkout:", e));
     p = await carregar(params.token);
@@ -153,9 +152,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       preco: p.priceCents,
       pagarUrl: p.status === "aguardando_pagamento" ? p.mpInitPoint : null,
       pagarAte: p.mpPrefExpiresAt,
-      paypal: await paypalParaTela(),
-      avisoPaypal,
-      emAnalisePaypal: p.status === "aguardando_pagamento" && (await paypalEmAnalise(p.id)),
+      stripe: await stripePara(request),
+      avisoStripe,
       liveUntil: p.liveUntil,
       closedAt: p.closedAt,
       urlMateria,
@@ -189,13 +187,12 @@ export async function action({ request, params }: Route.ActionArgs) {
   const f = await request.formData();
   const str = (k: string) => String(f.get(k) ?? "").trim();
 
-  // Como pagar: vazio = Mercado Pago; BRL ou USD = PayPal nessa moeda.
-  const escolha = str("moeda") || str("meio");
-  const moeda: Moeda | undefined = escolha === "BRL" || escolha === "USD" ? escolha : undefined;
+  // Como pagar: cartão internacional (Stripe) ou, sem escolha, Mercado Pago.
+  const stripe = str("intent") === "stripe" || str("meio") === "stripe" || str("meio_prorrogar") === "stripe";
+  if (stripe && !(await stripePara(request))) return resposta(["O cartão internacional não está disponível agora. Escolha Pix ou cartão."], 400);
 
-  if (str("intent") === "paypal") {
-    if (!moeda) return resposta(["Escolha a moeda do PayPal."], 400);
-    const r = await iniciarPaypal(p, moeda);
+  if (str("intent") === "stripe") {
+    const r = await iniciarStripe(p);
     if ("erro" in r) return resposta([r.erro], 400);
     return redirect(r.url);
   }
@@ -204,7 +201,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (str("intent") === "prorrogar") {
     const opcao = str("opcao") as Duracao;
     if (!Object.hasOwn(DURACOES, opcao)) return resposta(["Opção de prorrogação inválida."], 400);
-    const r = await iniciarProrrogacao(p, opcao, await carregarPrecos(), moeda);
+    const r = await iniciarProrrogacao(p, opcao, await carregarPrecos(), stripe);
     if ("erro" in r) return resposta([r.erro], 400);
     return redirect(r.url);
   }
@@ -224,7 +221,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     const itens = extrasValidos(marcados, p.package, tabela);
     const botao = marcados.find((e) => e.codigo === "botao");
     if (botao && !itens.some((e) => e.codigo === "botao") && errosDoBotao(botao).length) return resposta(errosDoBotao(botao), 400);
-    const r = await iniciarExtras(p, itens, tabela, moeda);
+    const r = await iniciarExtras(p, itens, tabela, stripe);
     if ("erro" in r) return resposta([r.erro], 400);
     return redirect(r.url);
   }
@@ -298,12 +295,9 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 type D = Route.ComponentProps["loaderData"];
 
-const AVISO_PAYPAL = {
-  cancelou: "Você saiu do PayPal sem pagar. Nada foi cobrado.",
-  recusado: "O PayPal recusou o pagamento e nada foi cobrado. Tente de novo com outro cartão ou saldo, ou escolha outra forma.",
-  analise: "O PayPal está analisando o seu pagamento. Assim que ele liberar, a gente segue e avisa por e-mail.",
-  nao_cobrado: "Este pagamento não foi cobrado: o pedido já está pago ou mudou. Confira a situação abaixo.",
-  erro: "Não conseguimos confirmar com o PayPal agora. Se o pagamento passou, ele é confirmado sozinho em alguns minutos.",
+const AVISO_STRIPE = {
+  cancelou: "Você saiu do pagamento sem pagar. Nada foi cobrado.",
+  confirmando: "Ainda não recebemos a confirmação do pagamento. Se ele passou, é confirmado sozinho em alguns minutos. Não pague de novo.",
 } as const;
 
 const ETAPAS = ["Envio", "Análise", "Pagamento", "No ar"];
@@ -330,7 +324,7 @@ export default function PedidoPatrocinado({ loaderData: d, actionData }: Route.C
 
       <div className={`${CONTEINER} flex flex-col gap-8 pb-16`}>
         {etapa >= 0 && (
-          <ol className="grid grid-cols-4 gap-2" aria-label="Etapas do pedido">
+          <ol className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-4" aria-label="Etapas do pedido">
             {ETAPAS.map((e, i) => {
               const feito = i < etapa || (i === 3 && d.status === "no_ar");
               const atual = i === etapa && !feito;
@@ -350,9 +344,9 @@ export default function PedidoPatrocinado({ loaderData: d, actionData }: Route.C
           </ol>
         )}
 
-        {d.avisoPaypal && (
+        {d.avisoStripe && (
           <p role="status" className="max-w-[720px] rounded-2xl border border-warn/40 bg-warn-soft p-4 text-sm font-semibold">
-            {AVISO_PAYPAL[d.avisoPaypal]}
+            {AVISO_STRIPE[d.avisoStripe]}
           </p>
         )}
 
@@ -413,18 +407,11 @@ function Situacao({ d, erros }: { d: D; erros: string[] }) {
         <Enviado d={d} />
       </Cartao>
     );
-  if (d.emAnalisePaypal)
-    return (
-      <Faixa tom="aviso" titulo="Pagamento em análise">
-        <p>O PayPal recebeu o seu pagamento e ainda está analisando. Quando ele liberar, a matéria segue sozinha e você recebe um e-mail. Não pague de novo.</p>
-        <Enviado d={d} />
-      </Faixa>
-    );
   if (d.status === "aguardando_pagamento")
     return (
       <Cartao className="flex max-w-[720px] flex-col gap-4 !border-brand">
         <Eyebrow>Aprovado</Eyebrow>
-        <p className="font-display text-6xl font-bold tabular-nums">{formatarReais(d.preco ?? 0)}</p>
+        <p className="font-display text-5xl font-bold tabular-nums sm:text-6xl">{formatarReais(d.preco ?? 0)}</p>
         {d.pagarUrl ? (
           <a href={d.pagarUrl} className={`${BOTAO_MARCA_QUADRADO} min-h-14 w-full text-base`}>
             Pagar com Pix ou cartão
@@ -441,7 +428,7 @@ function Situacao({ d, erros }: { d: D; erros: string[] }) {
             {e}
           </p>
         ))}
-        {d.paypal && <BotoesPaypal centavos={d.preco ?? 0} cfg={d.paypal} />}
+        {d.stripe && <BotaoStripe />}
         <Enviado d={d} />
       </Cartao>
     );
@@ -569,7 +556,7 @@ function SeusDestaques({ d, erros }: { d: D; erros: string[] }) {
               {e}
             </p>
           ))}
-          <ExtrasPedido modo="depois" catalogo={d.catalogo} vagas={d.vagas} agora={d.agora} pacote={d.pacote ?? "pequena"} capaLargura={null} jaTemBotao={d.jaTemBotao} paypal={d.paypal} />
+          <ExtrasPedido modo="depois" catalogo={d.catalogo} vagas={d.vagas} agora={d.agora} pacote={d.pacote ?? "pequena"} capaLargura={null} jaTemBotao={d.jaTemBotao} stripe={d.stripe} />
           <p className="text-xs text-ink-soft">{FRASE_FATURA}</p>
         </>
       )}
@@ -592,14 +579,14 @@ function Prorrogar({ d, erros }: { d: D; erros: string[] }) {
       <p className="text-sm text-ink-soft">
         {d.status === "encerrado"
           ? "A matéria volta ao ar no mesmo endereço assim que o pagamento for confirmado."
-          : `O tempo novo é somado ao prazo atual.${d.paypal ? "" : " Pix ou cartão, pelo Mercado Pago."}`}
+          : `O tempo novo é somado ao prazo atual.${d.stripe ? "" : " Pix ou cartão, pelo Mercado Pago."}`}
       </p>
       {erros.map((e) => (
         <p key={e} role="alert" className="text-sm font-semibold text-warn">
           {e}
         </p>
       ))}
-      <EscolhaMeio nome="meio_prorrogar" cfg={d.paypal} valor={meio} onChange={setMeio} />
+      <EscolhaMeio nome="meio_prorrogar" stripe={d.stripe} valor={meio} onChange={setMeio} />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {opcoes.map(([k, nome]) => (
           <Form key={k} method="post">
@@ -608,7 +595,7 @@ function Prorrogar({ d, erros }: { d: D; erros: string[] }) {
             <input type="hidden" name="meio" value={meio} />
             <button disabled={ocupado} className={`${BOTAO_SECUNDARIO} w-full flex-col !gap-0`}>
               <span className="text-xs text-ink-soft">{nome}</span>
-              <span className="font-display text-2xl tabular-nums">{precoNoMeio(d.precos.prorrogacao[k], meio, d.paypal)}</span>
+              <span className="font-display text-2xl tabular-nums">{formatarReais(d.precos.prorrogacao[k])}</span>
             </button>
           </Form>
         ))}
@@ -922,7 +909,7 @@ function Formulario({ d, erros }: { d: D; erros: string[] }) {
           <div className="border-t border-dashed border-line" />
           <p className="text-sm text-ink-soft">Total</p>
           <p className="font-display text-5xl font-bold tabular-nums">{formatarReais(total)}</p>
-          <p className="text-sm text-ink-soft">Você só paga depois da aprovação, por {d.paypal ? "Pix, cartão ou PayPal" : "Pix ou cartão, pelo Mercado Pago"}. Se não aprovarmos, nada é cobrado.</p>
+          <p className="text-sm text-ink-soft">Você só paga depois da aprovação, por {d.stripe ? "Pix ou cartão, inclusive de fora do Brasil" : "Pix ou cartão, pelo Mercado Pago"}. Se não aprovarmos, nada é cobrado.</p>
           <BotaoMarca type="submit" quadrado carregando={enviando} disabled={enviandoImg > 0} className="min-h-14 w-full text-base">
             {enviando ? "Enviando…" : "Enviar para análise"}
           </BotaoMarca>

@@ -65,8 +65,8 @@ site, ajuste esses dois pontos à tabela e ao armazenamento de imagens dele.
     `MERCADO_PAGO_ACCESS_TOKEN` e `MERCADO_PAGO_WEBHOOK_SECRET` (só Runtime). A order não leva endereço de aviso: sem a
     aplicação do site com o webhook certo, o aviso vai para outro site (que ignora pelo prefixo) e só a conferência na volta
     do checkout e a varredura publicam.
-    **PayPal** (opcional, `paypal*.ts`): `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID` (webhook em
-    `/api/patrocinado/paypal`) e, para teste, `PAYPAL_AMBIENTE=sandbox`. Sem as duas primeiras, nada do PayPal aparece.
+    **Stripe** (opcional, `stripe*.ts`, cartão emitido fora do Brasil): `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` (webhook em
+    `/api/patrocinado/stripe`). Sem a chave nada aparece; com chave de teste, só o admin vê.
 11. **E-mail:** `app/lib/mail.server.ts` + variáveis `SMTP_*` do Zoho (usuário `admin@animeprofile.com.br`, senha de
     aplicativo própria do site, `MAIL_FROM` com o `contato@` do site).
 12. **Textos legais:** termos (`/conteudo-patrocinado`), política editorial, Anuncie, e a linha "faz parte da Rede Kest" no
@@ -77,7 +77,7 @@ site, ajuste esses dois pontos à tabela e ao armazenamento de imagens dele.
 
 ## Regras que não podem quebrar
 
-- Pagamento aprovado, de qualquer meio, passa por `pagamentoAprovado` (`publicar.server.ts`). O PayPal só cobra na captura, feita pelo servidor depois de conferir o pedido.
+- Pagamento aprovado, de qualquer meio, passa por `pagamentoAprovado` (`publicar.server.ts`). A Stripe cobra na hora: `fecharAbertas` fecha as páginas de pagamento que sobraram.
 - O cliente nunca paga antes da aprovação; cancelar o pedido cancela a order no Mercado Pago.
 - Nunca confiar no corpo do aviso: sempre consultar `GET /v1/orders/{id}`; order de outro prefixo é ignorada com 200.
 - Link pago vencido nunca fica no ar (condição de "publicada" + varredura).

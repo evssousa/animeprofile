@@ -12,7 +12,7 @@ import { boostsDoPedido, type Boost } from "./extras.server";
 import { evento, linkDoPedido, pedidoPorId } from "./pedidos.server";
 import { aPartirDe, diaBR, formatarReais, precoCentavos, quandoBR } from "./precos";
 import { carregarPrecos } from "./precos.server";
-import { paypalConfigurado, PREFIXO_PP, textoDoPago } from "./paypal.server";
+import { PREFIXO_ST, stripeAberta, textoDoPago } from "./stripe.server";
 import type { Pedido } from "./tipos";
 
 async function urlDaMateria(p: Pedido) {
@@ -46,8 +46,8 @@ const linhasDeBoosts = (boosts: Boost[]): [string, string][] =>
 
 const FATURA_MP = `No cartão, a cobrança pode aparecer como **${MARCA_FATURA}** ou **${REDE}**. No Pix, o recebedor aparece como o titular da conta do Mercado Pago.`;
 /** Como a cobrança aparece para quem pagou; antes de pagar (sem id), vale a do Mercado Pago. */
-const faturaDe = (idPagamento?: string | null) => (idPagamento?.startsWith(PREFIXO_PP) ? "No PayPal, o recebedor aparece com o nome da nossa conta PayPal." : FATURA_MP);
-const meios = () => (paypalConfigurado() ? "Pix, cartão ou PayPal" : "Pix ou cartão");
+const faturaDe = (idPagamento?: string | null) => (idPagamento?.startsWith(PREFIXO_ST) ? "Na fatura do cartão, a cobrança aparece com o nome da nossa conta na Stripe." : FATURA_MP);
+const meios = () => (stripeAberta() ? "Pix, cartão ou cartão internacional" : "Pix ou cartão");
 
 /** Conteúdo do e-mail para a situação atual (null = situação sem e-mail). */
 export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
@@ -121,7 +121,7 @@ export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
             : "Assim que o pagamento for confirmado, a matéria entra no ar automaticamente.",
         ],
         destaque: formatarReais(p.priceCents ?? 0),
-        botao: { rotulo: paypalConfigurado() ? "Pagar" : "Pagar com Pix ou cartão", url: link },
+        botao: { rotulo: stripeAberta() ? "Pagar" : "Pagar com Pix ou cartão", url: link },
         detalhes: detalhesDo(p, [
           ...p.extras.map((x): [string, string] => ["Extra", EXTRAS[x.codigo].nome + (x.codigo === "botao" ? "" : ` ${rotuloOpcao(x.codigo, x.opcao)}`)]),
           ["Pagamento até", quandoBR(p.mpPrefExpiresAt, true)],
@@ -146,7 +146,7 @@ export async function emailDaSituacao(p: Pedido): Promise<Email | null> {
           : [`Recebemos o seu pagamento. ${titulo[0].toUpperCase()}${titulo.slice(1)} será publicada em **${quandoBR(p.publishAt)}**, e avisamos quando entrar no ar.`],
         botao: noAr && url ? { rotulo: "Ver a matéria", url } : { rotulo: "Acompanhar o pedido", url: link },
         detalhes: detalhesDo(p, [
-          ["Valor pago", await textoDoPago(p.mpPaymentId, p.paidCents ?? 0)],
+          ["Valor pago", textoDoPago(p.mpPaymentId, p.paidCents ?? 0)],
           ["Pago em", quandoBR(p.paidAt, true)],
           ...(p.liveUntil ? ([["No ar até", diaBR(p.liveUntil)]] as [string, string][]) : []),
           ...linhasDeBoosts(boosts),
@@ -282,7 +282,7 @@ export async function avisarProrrogacao(id: number): Promise<void> {
           ["Pedido", `#${p.id}`],
           ...(p.title ? ([["Matéria", p.title]] as [string, string][]) : []),
           ["Prorrogação", pg?.opcao === "perm" ? "Tornar permanente" : `+${DURACOES[(pg?.opcao ?? "6m") as "6m"].nome}`],
-          ["Valor pago", await textoDoPago(pg?.mp_order_id, Number(pg?.paid_cents ?? 0))],
+          ["Valor pago", textoDoPago(pg?.mp_order_id, Number(pg?.paid_cents ?? 0))],
           ["Pago em", quandoBR(iso(pg?.paid_at), true)],
           ["No ar até", p.liveUntil ? diaBR(p.liveUntil) : "Permanente"],
         ],
@@ -320,7 +320,7 @@ export async function avisarExtras(id: number): Promise<void> {
         detalhes: [
           ["Pedido", `#${p.id}`],
           ...linhasDeBoosts(boosts),
-          ["Valor pago", await textoDoPago(pg?.mp_order_id, Number(pg?.paid_cents ?? 0))],
+          ["Valor pago", textoDoPago(pg?.mp_order_id, Number(pg?.paid_cents ?? 0))],
           ["Pago em", quandoBR(iso(pg?.paid_at), true)],
         ],
         rodape: ["Este e-mail serve como recibo simples, sem valor fiscal.", faturaDe(pg?.mp_order_id)],

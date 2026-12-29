@@ -23,7 +23,7 @@ export function textoInicial(nome: string | null, link: string, aPartirDeCentavo
 /** Mensagem da situação atual do pedido (painel → "Texto pronto"). */
 export function textoDaSituacao(p: Pedido, link: string, urlMateria?: string | null, meios = "Pix ou cartão"): string {
   const nota = p.decisionNote ? `${p.decisionNote.trim()} ` : "";
-  const fatura = p.mpPaymentId?.startsWith("pp:") ? "" : `A cobrança pode aparecer na fatura como ${MARCA_FATURA} ou ${REDE}.`;
+  const fatura = p.mpPaymentId?.startsWith("st:") ? "" : `A cobrança pode aparecer na fatura como ${MARCA_FATURA} ou ${REDE}.`;
   switch (p.status) {
     case "aguardando_envio":
       return textoInicial(p.contactName, link);

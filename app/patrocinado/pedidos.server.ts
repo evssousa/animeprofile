@@ -12,6 +12,7 @@ import { cancelarOrder, criarPreferencia } from "./mercadopago.server";
 import { precoCentavos, somarExtras } from "./precos";
 import { carregarPrecos } from "./precos.server";
 import { apagarRascunho, montarRascunho } from "./rascunho.server";
+import { fecharAbertas } from "./stripe-pedido.server";
 import type { Duracao, Evento, ExtraPedido, FichaJogo, ImagemPedido, ItemChecagem, LeadPedido, LinkPedido, Origem, Pacote, Pedido, Status } from "./tipos";
 
 interface Linha {
@@ -316,6 +317,7 @@ export async function cancelar(id: number): Promise<string | null> {
   if (!r.affected) return "Pedido pago ou já encerrado não pode ser cancelado (use \"Encerrar de vez\").";
   // A cobrança aberta no Mercado Pago também é cancelada (senão o cliente ainda conseguiria pagar).
   const mpCancelado = p.mpPreferenceId ? await cancelarOrder(p.mpPreferenceId) : null;
+  await fecharAbertas(id);
   await evento(id, "cancelado", { cobranca_cancelada: mpCancelado });
   await limpar(p);
   return null;

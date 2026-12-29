@@ -15,9 +15,8 @@ import { rotuloOpcao } from "~/patrocinado/extras";
 import { adiarExtra, boostsDoPedido, cancelarExtra, estadoDoBoost } from "~/patrocinado/extras.server";
 import { urlAdmin } from "~/patrocinado/enderecos";
 import { mpConfigurado } from "~/patrocinado/mercadopago.server";
-import { formatarMoeda } from "~/patrocinado/paypal";
-import { cobrancasPaypal, conferirPaypal } from "~/patrocinado/paypal-pedido.server";
-import { paypalConfigurado } from "~/patrocinado/paypal.server";
+import { cobrancasStripe, conferirStripe } from "~/patrocinado/stripe-pedido.server";
+import { stripeAberta, stripeConfigurada } from "~/patrocinado/stripe.server";
 import { cancelar, decidir, eventosDo, linkDoPedido, pedidoPorId, reabrir, type Acao } from "~/patrocinado/pedidos.server";
 import { contarPalavras, diaBR, formatarReais, lerReais, precoCentavos, quandoBR } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
@@ -44,13 +43,13 @@ async function carregar(id: string): Promise<Pedido> {
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
   const p = await carregar(params.id);
-  const [eventos, posts, precos, comentarios, boosts, paypal] = await Promise.all([
+  const [eventos, posts, precos, comentarios, boosts, stripe] = await Promise.all([
     eventosDo(p.id),
     p.postId ? query<{ post_type: string; slug: string; status: string }>("SELECT post_type, slug, status FROM posts WHERE id = ?", [p.postId]) : Promise.resolve([]),
     carregarPrecos(),
     comentariosDoPedido(p.id),
     boostsDoPedido(p.id).catch(() => []),
-    cobrancasPaypal(p.id),
+    cobrancasStripe(p.id),
   ]);
   const post = posts[0];
   const urlMateria = post?.status === "published" ? `/${post.post_type === "article" ? "artigos" : "noticias"}/${post.slug}` : null;
@@ -63,14 +62,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     html: p.submissions ? blocosParaHtml(montarCorpo(p, (f) => urlAdmin(p.id, f))) : "",
     eventos,
     comentarios,
-    paypal,
+    stripe,
     precos,
     boosts: boosts.map((b) => ({ ...b, estado: estadoDoBoost(b) })),
     link,
     temRascunho: Boolean(post),
     urlMateria,
     despublicada: post?.status === "archived" && (p.status === "pago" || p.status === "no_ar"),
-    texto: comAssinatura(textoDaSituacao(p, link, urlMateria, paypalConfigurado() ? "Pix, cartão ou PayPal" : undefined), SITE.url, SITE.email),
+    texto: comAssinatura(textoDaSituacao(p, link, urlMateria, stripeAberta() ? "Pix, cartão ou cartão internacional" : undefined), SITE.url, SITE.email),
     tabela: p.package && p.duration ? precoCentavos(p.package, p.duration, precos, p.extras) : null,
     mp: mpConfigurado(),
     mail: mailConfigured(),
@@ -89,7 +88,7 @@ const FEITO: Record<string, string> = {
   despublicar: "Matéria despublicada. O pedido continua valendo; é só republicar quando quiser.",
   republicar: "Matéria de volta ao ar.",
   extra_adiar: "Destaque adiado para a próxima vaga livre (a partir de 24 h).",
-  extra_cancelar: "Destaque cancelado. O estorno, se houver, é pelo app do Mercado Pago ou pelo PayPal.",
+  extra_cancelar: "Destaque cancelado. O estorno, se houver, é pelo app do Mercado Pago ou pelo painel da Stripe.",
   comentarios_travar: "Comentários fechados e travados.",
   comentarios_destravar: "Comentários destravados: o anunciante pode abrir de novo.",
   antecipar: "Fim antecipado: a matéria já saiu do site. A varredura (a cada 30 min) encerra o pedido e avisa o cliente.",
@@ -125,8 +124,8 @@ export async function action({ request, params }: Route.ActionArgs) {
   else if (intent === "varrer") await varrer();
   else if (intent === "conferir") {
     const res = await conciliar(id).catch((e) => `erro: ${(e as Error).message}`);
-    const pp = paypalConfigurado() ? await conferirPaypal(id) : [];
-    return data({ erro: null, info: `Conferência: ${res}.${pp.length ? ` PayPal: ${pp.map((x) => x.replace("_", " ")).join(", ")}.` : ""}` });
+    const st = stripeConfigurada() ? await conferirStripe(id) : [];
+    return data({ erro: null, info: `Conferência: ${res}.${st.length ? ` Stripe: ${st.join(", ")}.` : ""}` });
   } else if (intent === "extra_adiar" || intent === "extra_cancelar") {
     const boost = Number(f.get("boost"));
     erro = intent === "extra_adiar" ? await adiarExtra(boost, pedido) : await cancelarExtra(boost, pedido);
@@ -239,7 +238,7 @@ function Conteudo({ d }: { d: D }) {
   );
 }
 
-const SITUACAO_PAYPAL = { criada: "não pago", analise: "em análise", paga: "pago", recusada: "recusado", estornada: "estornado", expirada: "não pago" } as const;
+const SITUACAO_STRIPE = { aberta: "não pago", paga: "pago", estornada: "estornado", fechada: "não pago" } as const;
 
 function Dado({ termo, children }: { termo: string; children: ReactNode }) {
   return (
@@ -361,20 +360,20 @@ function Situacao({ d }: { d: D }) {
         </Cartao>
       )}
 
-      {d.paypal.length > 0 && (
-        <Cartao titulo="PayPal" dica="Cada vez que o cliente abriu o PayPal.">
+      {d.stripe.length > 0 && (
+        <Cartao titulo="Cartão internacional" dica="Cada vez que o cliente abriu o pagamento da Stripe.">
           <ul className="flex flex-col divide-y divide-line text-[0.85rem]">
-            {d.paypal.map((c) => (
+            {d.stripe.map((c) => (
               <li key={c.id} className="flex flex-col gap-1 py-2">
                 <span className="flex items-center justify-between gap-2">
-                  <strong className="tabular-nums">{formatarMoeda(c.valor, c.moeda)}</strong>
-                  <Selo tom={c.status === "paga" ? "ok" : c.status === "analise" ? "aviso" : "neutro"}>{SITUACAO_PAYPAL[c.status]}</Selo>
+                  <strong className="tabular-nums">{formatarReais(c.valor)}</strong>
+                  <Selo tom={c.status === "paga" ? "ok" : "neutro"}>{SITUACAO_STRIPE[c.status]}</Selo>
                 </span>
                 <span className="text-ink-soft">
                   {quandoBR(c.criadaEm)}, {c.pagamento == null ? "matéria" : "prorrogação ou destaque"}
-                  {c.liquido != null && `, líquido ${formatarMoeda(c.liquido, c.moeda)}`}
+                  {c.liquido != null && `, líquido ${formatarReais(c.liquido)}`}
                 </span>
-                <span className="text-[0.75rem] break-all text-ink-soft">{c.id}</span>
+                <span className="text-[0.75rem] break-all text-ink-soft">{c.intent ?? c.id}</span>
               </li>
             ))}
           </ul>
@@ -415,7 +414,7 @@ function Situacao({ d }: { d: D }) {
                 {(b.estado === "ativo" || b.estado === "agendado") && (
                   <div className="flex flex-col gap-2">
                     {b.endsAt && <AcaoDestaque intent="extra_adiar" boost={b.id} botao="Adiar" titulo="Adiar este destaque?" texto="Ele vai para a próxima vaga livre, a partir de 24 h, com a mesma duração." ocupado={ocupado} />}
-                    <AcaoDestaque intent="extra_cancelar" boost={b.id} botao="Cancelar destaque" titulo="Cancelar este destaque?" texto="O estorno, se houver, é pelo app do Mercado Pago ou pelo PayPal." ocupado={ocupado} />
+                    <AcaoDestaque intent="extra_cancelar" boost={b.id} botao="Cancelar destaque" titulo="Cancelar este destaque?" texto="O estorno, se houver, é pelo app do Mercado Pago ou pelo painel da Stripe." ocupado={ocupado} />
                   </div>
                 )}
               </li>

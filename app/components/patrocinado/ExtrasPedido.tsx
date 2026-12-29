@@ -6,8 +6,7 @@ import { BOTAO_MARCA_QUADRADO } from "~/components/base";
 import { CAPA_MIN_DESTAQUE, EXTRAS } from "~/patrocinado/config";
 import { formatarReais, quandoBR } from "~/patrocinado/precos";
 import type { ExtraCodigo, ExtraPedido, Pacote } from "~/patrocinado/tipos";
-import { precoNoMeio, type ConfigPaypal, type Meio } from "~/patrocinado/paypal";
-import { EscolhaMeio } from "./MeioPagamento";
+import { EscolhaMeio, type Meio } from "./MeioPagamento";
 import { inputCls, Opcao } from "./form-ui";
 
 export interface ItemCatalogo {
@@ -27,8 +26,8 @@ interface Props {
   capaLargura: number | null;
   modo: "envio" | "depois";
   jaTemBotao?: boolean;
-  /** Só na compra posterior: PayPal disponível. */
-  paypal?: ConfigPaypal | null;
+  /** Só na compra posterior: cartão internacional disponível. */
+  stripe?: boolean;
   /** Controlado pelo formulário de envio; na compra posterior o componente guarda a própria seleção. */
   selecionados?: ExtraPedido[];
   onChange?: (e: ExtraPedido[]) => void;
@@ -191,9 +190,9 @@ export function ExtrasPedido(props: Props) {
       <input type="hidden" name="intent" value="extras" />
       <p className="text-sm text-ink-soft">{TEXTO}</p>
       <Lista {...props} sel={sel} set={set} />
-      <EscolhaMeio nome="meio" cfg={props.paypal ?? null} valor={meio} onChange={setMeio} />
+      <EscolhaMeio nome="meio" stripe={props.stripe ?? false} valor={meio} onChange={setMeio} />
       <button disabled={!sel.length || ocupado} className={`${BOTAO_MARCA_QUADRADO} min-h-14 w-full text-base`}>
-        {ocupado ? "Abrindo o pagamento…" : `Pagar destaques: ${precoNoMeio(total, sel.length ? meio : "mp", props.paypal ?? null)}`}
+        {ocupado ? "Abrindo o pagamento…" : `Pagar destaques: ${formatarReais(total)}`}
       </button>
     </Form>
   );
