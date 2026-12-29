@@ -2,6 +2,7 @@
 
 O que já foi feito, mais recente no topo. **Só consulta:** o que falta está no [README.md](README.md). Procure por palavra em vez de ler inteiro.
 
+- 2026-12-29: **Molduras da Loja mais baratas** (aprovado pelo dono), só no banco: as 15 vendidas em AP foram de 15.000-37.500 para 3.000-12.000, na mesma ordem. Antes (AP): Folhas da Primavera 15000; Doces Corações 17000; Neve de Inverno 18000; Soneca do Gatinho 19000; Hora da Festa 20000; Lua & Nuvens 21000; Brilho Estelar 22000; Borboletas Lilás 23000; Outono Encantado 24000; Jardim de Vagalumes 24000; Sakura Carmesim 25000; Chapéu de Palha 25000; Café Doce 25000; Relâmpago Gélido 30000; Venom Sombrio 37500.
 - 2026-12-29: **Formas de pagamento no painel** (pedido do dono): em `/admin/patrocinado`, Pix e cartão (Mercado Pago) e cartão internacional (Stripe) ligam e desligam separados (`sponsored_meios`, `patrocinado/meios*.ts`). Sempre sobra pelo menos uma que funcione; desligar vale só para pagamento novo, e páginas, e-mails e textos prontos citam só o que está ligado.
 - 2026-12-29: **Stripe ligada no Anuncie para todos**, depois do pagamento e do estorno de teste (pedido 12). Página de pagamento com a marca do Anime Profile; comprador de fora escolhe a moeda dele ou real.
 - 2026-12-28: **Stripe no lugar do PayPal no Anuncie** (pedido do dono, migration 084): cartão emitido fora do Brasil, em real e com o mesmo preço. O PayPal saiu sem nunca ter sido ligado, porque a conta que libera as chaves pede CNPJ. Desligada até a chave entrar no Coolify.
