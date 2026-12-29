@@ -29,7 +29,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última).
 
 1. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
-2. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** fatia 0 aprovada (2026-12-29) e fatia 1 feita: `/admin/divulgacao` dá o link de cada peça e mostra entradas, contas e custo (migration 085). Próxima: fatia 2 (feed e story finais, para publicar e testar). [Plano](plano-divulgacao-instagram.md).
+2. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** fatia 0 aprovada (2026-12-29) e fatia 1 feita: `/admin/divulgacao` dá o link de cada peça e mostra entradas, contas e custo (migration 085). Fatia 2 feita (feed e story finais entregues ao dono para publicar e testar). Próxima: fatia 3 (Reel `quarto-r1`). [Plano](plano-divulgacao-instagram.md).
 3. **Vídeo longo de matéria explicativa (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, a prévia do visual. [Plano](plano-video-tema.md).
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.

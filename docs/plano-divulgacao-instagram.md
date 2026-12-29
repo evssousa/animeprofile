@@ -295,6 +295,9 @@ Todas as peças podem receber verba, como o dono pediu, mas **em rodadas de trê
 
 ### Fatia 2: menor pacote publicável
 12. Recapturar quarto e bonecos em 2× e finalizar `quarto-f1` e `quarto-s1`. Entregar arquivos, legenda e link. **O dono já pode publicar e testar.**
+    **Feita em 2026-12-29.** Arquivos em `scripts/divulgacao/saida/` (fora do git). Link: o botão "Copiar link" de cada peça no painel.
+    Legenda do `quarto-f1`: "Monte o seu quarto otaku: escolha os móveis, vista o seu boneco e receba a visita dos amigos. Os primeiros móveis
+    são grátis. Crie a sua conta pelo botão do anúncio ou pelo link da bio. #quartootaku #otaku #animebrasil"
 
 ### Fatia 3: primeiro Reel
 13. Gerar `quarto-r1` com voz de rascunho e mostrar ao dono. Aprovado o ritmo, gerar a voz final uma vez, montar e exportar com a capa.
