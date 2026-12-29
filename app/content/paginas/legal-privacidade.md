@@ -2,7 +2,7 @@
 title: Política de Privacidade
 description: Política de Privacidade do Anime Profile, de acordo com a LGPD: quais dados coletamos, bases legais, operadores, prazos e como exercer seus direitos.
 intro: Como tratamos seus dados pessoais de acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018).
-updated: 2026-12-24
+updated: 2026-12-29
 toc: true
 ---
 
@@ -16,7 +16,7 @@ toc: true
 
 ### 2.1 Dados de cadastro
 
-No cadastro coletamos **e-mail**, **nome de usuário** e **senha** (armazenada apenas em *hash* criptográfico), além da **declaração de que você tem 16 anos ou mais**. Nome de exibição, foto, capa, biografia e aniversário são opcionais e ficam em Editar perfil. Para evitar contas falsas, guardamos por 30 dias um código calculado a partir do IP do cadastro (não o IP).
+No cadastro coletamos **e-mail**, **nome de usuário** e **senha** (armazenada apenas em *hash* criptográfico), além da **declaração de que você tem 16 anos ou mais**. Nome de exibição, foto, capa, biografia e aniversário são opcionais e ficam em Editar perfil. Para evitar contas falsas, guardamos por 30 dias um código calculado a partir do IP do cadastro (não o IP). Se você chegou por um anúncio nosso, guardamos o código desse anúncio com o seu cadastro, só para saber qual divulgação funcionou.
 
 ### 2.2 Autenticação social
 

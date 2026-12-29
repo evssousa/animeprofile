@@ -290,6 +290,7 @@ Todas as peças podem receber verba, como o dono pediu, mas **em rodadas de trê
    Conferir o limite diário de envio do e-mail do site e se Turnstile já está ligado.
 10. Com o sim do dono, uma frase na Política de Privacidade: "Se você chegou por um anúncio nosso, guardamos o código desse anúncio com o seu
     cadastro, só para saber qual divulgação funcionou."
+   (Passos 9 e 10 feitos em 2026-12-29. Depois da campanha, voltar os limites para 3 e 6 por rede, 30 por hora e 100 contas por dia.)
 11. Testes, `npm run build`, push, conferir a migration no deploy e fazer um cadastro real com o link de teste.
 
 ### Fatia 2: menor pacote publicável
