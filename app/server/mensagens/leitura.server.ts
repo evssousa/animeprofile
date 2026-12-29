@@ -1,5 +1,6 @@
 // Ler as Mensagens: lista, conversa por página, novidades desde uma revisão e a contagem do topo.
-import { NAO_DA_AGORA, privacidadeDe, quemPode, REGRAS_MENSAGENS, type Comeco, type Conversa, type ItemLista, type Mensagem } from "~/lib/mensagens";
+import { NAO_DA_AGORA, privacidadeDe, quemPode, REGRAS_MENSAGENS, type Comeco, type Conversa, type ItemLista, type Mensagem, type PessoaBusca } from "~/lib/mensagens";
+import { lerAbertura } from "../auth/abertura.server";
 import { iso, query } from "../db.server";
 import { haBloqueio, semBloqueio } from "../social/bloqueio.server";
 import { contaDisponivel, lerOutro, minhaConversa, outroDe, pessoaDe, publicoDeTeste, situacaoDe, type MinhaConversa } from "./comum.server";
@@ -76,7 +77,8 @@ async function cabecalho(eu: string, c: MinhaConversa): Promise<Omit<Conversa, "
   const situacao = situacaoDe(c, eu);
   const publico = await publicoDeTeste();
   const podeEscrever = situacao === "aceita" && Boolean(c.pair_key) && contaDisponivel(o) && !(await haBloqueio(eu, o.id)) && (!publico || (publico.has(eu) && publico.has(o.id)));
-  return { id: c.id, pessoa: pessoaDe(o), situacao, podeEscrever, silenciada: Boolean(c.muted_until), rev: Number(c.rev) };
+  const [meuBloqueio] = id ? await query("SELECT 1 AS x FROM user_blocks WHERE blocker_id = ? AND blocked_id = ?", [eu, id]) : [];
+  return { id: c.id, pessoa: pessoaDe(o), situacao, podeEscrever, bloqueada: Boolean(meuBloqueio), silenciada: Boolean(c.muted_until), rev: Number(c.rev) };
 }
 
 /** Uma página da conversa (as 40 mais novas, ou as 40 antes de `antes`). null: não existe ou não é minha. */
@@ -113,7 +115,8 @@ export async function comecar(eu: string, username: string): Promise<Comeco | nu
   const [fio] = await query<{ id: string }>("SELECT id FROM chat_threads WHERE pair_key = ?", [[eu, alvo.id].sort().join(":")]);
   if (fio) {
     const c = await minhaConversa(eu, fio.id);
-    if (c && c.last_seq > c.cleared_seq && (c.status !== "recusada" || c.requested_by === eu)) return { conversa: fio.id };
+    // Conversa aceita ou pedido meu continuam valendo mesmo depois de "Apagar conversa"; pedido recebido, só se ainda está à vista.
+    if (c && (c.status === "aceita" || c.requested_by === eu || (c.status === "pedido" && c.last_seq > c.cleared_seq))) return { conversa: fio.id };
   }
   const o = await lerOutro(alvo.id);
   if (!contaDisponivel(o)) return null;
@@ -131,4 +134,34 @@ export async function comecar(eu: string, username: string): Promise<Comeco | nu
   const pode = quemPode(privacidade, { euSigo: Boolean(Number(laco.sigo)), meSegue: Boolean(Number(laco.segue)) });
   const motivo = pode !== "nao" ? null : privacidade === "none" ? `${pessoa.nome} não está recebendo conversas novas.` : `${pessoa.nome} só recebe mensagens de amigos. Sigam um ao outro para conversar.`;
   return { pessoa, boneco, pode, motivo, seguir: pode === "nao" && privacidade !== "none" };
+}
+
+const curinga = (q: string) => q.replace(/[%_\\]/g, (c) => `\\${c}`);
+
+/** "Nova mensagem": os amigos (com conversa recente primeiro) e, ao digitar 2 letras ou mais, outras pessoas. */
+export async function pessoasPara(eu: string, qBruto: string): Promise<PessoaBusca[]> {
+  const q = qBruto.trim().replace(/^@/, "").replace(/\s+/g, " ").slice(0, 60);
+  const publico = await publicoDeTeste();
+  if (publico && !publico.has(eu)) return [];
+  const soLiberadas = (await lerAbertura()) === "lista" ? "AND u.released_at IS NOT NULL" : "";
+  const filtro = q ? "AND (p.username LIKE ? OR p.display_name LIKE ?)" : "";
+  const comQ = q ? [`${curinga(q)}%`, `%${curinga(q)}%`] : [];
+  const soTeste = publico ? `AND u.id IN (${[...publico].map(() => "?").join(",")})` : "";
+  const base = `SELECT u.id, p.username, p.display_name, p.avatar_url FROM profiles p JOIN users u ON u.id = p.id
+    WHERE p.username IS NOT NULL AND u.status = 'ativo' AND u.deletion_requested_at IS NULL AND u.id <> ? AND ${semBloqueio("u.id")} ${soLiberadas} ${filtro} ${soTeste}`;
+  const params = [eu, eu, eu, ...comQ, ...(publico ?? [])];
+  const amigo = "EXISTS(SELECT 1 FROM user_follows a WHERE a.follower_id = ? AND a.following_id = u.id) AND EXISTS(SELECT 1 FROM user_follows b WHERE b.follower_id = u.id AND b.following_id = ?)";
+  type Linha = { id: string; username: string; display_name: string | null; avatar_url: string | null };
+  const amigos = await query<Linha>(`${base} AND ${amigo} ORDER BY p.username LIMIT 500`, [...params, eu, eu]);
+  const outros = q.length >= 2 ? await query<Linha>(`${base} AND NOT (${amigo}) ORDER BY (p.username = ?) DESC, p.username LIMIT 10`, [...params, eu, eu, q]) : [];
+  const recentes = await query<{ id: string; em: string }>(
+    `SELECT o.user_id AS id, t.last_message_at AS em FROM chat_participants p
+     JOIN chat_threads t ON t.id = p.thread_id AND t.is_group = 0 AND t.last_seq > p.cleared_seq
+     JOIN chat_participants o ON o.thread_id = t.id AND o.user_id <> p.user_id WHERE p.user_id = ?`,
+    [eu],
+  );
+  const quando = new Map(recentes.map((r) => [r.id, Date.parse(iso(r.em)!)]));
+  amigos.sort((a, b) => (quando.get(b.id) ?? 0) - (quando.get(a.id) ?? 0));
+  const linha = (eAmigo: boolean) => (l: Linha): PessoaBusca => ({ ...pessoaDe(l), amigo: eAmigo });
+  return [...amigos.map(linha(true)), ...outros.map(linha(false))];
 }

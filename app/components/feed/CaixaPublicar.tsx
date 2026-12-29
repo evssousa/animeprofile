@@ -49,7 +49,7 @@ async function encolher(f: File): Promise<Blob> {
 
 type AnimeEscolhido = { id: number; titulo: string; capa: string | null };
 
-function Janela({ titulo, onFechar, children }: { titulo: string; onFechar: () => void; children: ReactNode }) {
+export function Janela({ titulo, onFechar, children }: { titulo: string; onFechar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => void (ref.current && !ref.current.open && ref.current.showModal()), []);
   return (

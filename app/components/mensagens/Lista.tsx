@@ -1,35 +1,65 @@
-// A lista de conversas: foto, nome, a última mensagem, quando e quantas não li.
-import { BellOff } from "lucide-react";
-import { Link, NavLink } from "react-router";
+// A lista de conversas (foto, nome, última mensagem, quando e quantas não li), a faixa de pedidos e o botão "Nova mensagem".
+import { useState } from "react";
+import { ArrowLeft, BellOff, ChevronRight, SquarePen } from "lucide-react";
+import { NavLink } from "react-router";
+import { NovaMensagem } from "./NovaMensagem";
 import type { ListaMensagens } from "./tipos";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { BOTAO_MARCA } from "~/components/base";
 import { quandoCurto, type ItemLista } from "~/lib/mensagens";
 
 export function Lista({ conversas, pedidos, agora, previa }: ListaMensagens & { agora: number; previa: boolean }) {
-  // Pedidos vêm primeiro, marcados; a tela própria deles entra na próxima etapa.
-  const itens = [...pedidos, ...conversas];
+  const [verPedidos, setVerPedidos] = useState(false);
+  const [escrevendo, setEscrevendo] = useState(false);
+  const nosPedidos = verPedidos && pedidos.length > 0;
   return (
     <>
-      <div className="px-4 pt-6 pb-3 lg:pt-5">
-        <p className="text-xs font-bold tracking-[0.14em] text-link uppercase">Comunidade</p>
-        <h1 className="flex flex-wrap items-center gap-2 font-display text-3xl font-bold tracking-tight lg:text-2xl">
-          Mensagens
-          {previa && <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-bold tracking-normal text-info">Prévia</span>}
-        </h1>
-        <p className="mt-1 text-sm text-ink-soft">Suas conversas, só entre vocês.</p>
-      </div>
-      {itens.length === 0 ? (
+      {nosPedidos ? (
+        <div className="px-4 pt-4 pb-2">
+          <button type="button" onClick={() => setVerPedidos(false)} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold hover-soft">
+            <ArrowLeft className="size-4" aria-hidden /> Conversas
+          </button>
+          <h1 className="font-display text-2xl font-bold">Pedidos</h1>
+          <p className="mt-1 text-sm text-ink-soft">Quem mandou só vai saber se você aceitar.</p>
+        </div>
+      ) : (
+        <div className="flex items-start gap-3 px-4 pt-6 pb-3 lg:pt-5">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold tracking-[0.14em] text-link uppercase">Comunidade</p>
+            <h1 className="flex flex-wrap items-center gap-2 font-display text-3xl font-bold tracking-tight lg:text-2xl">
+              Mensagens
+              {previa && <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-bold tracking-normal text-info">Prévia</span>}
+            </h1>
+            <p className="mt-1 text-sm text-ink-soft">Suas conversas, só entre vocês.</p>
+          </div>
+          <button type="button" onClick={() => setEscrevendo(true)} aria-label="Nova mensagem" className="grid size-11 shrink-0 place-items-center rounded-full bg-sunken hover:text-link">
+            <SquarePen className="size-5" aria-hidden />
+          </button>
+        </div>
+      )}
+
+      {!nosPedidos && pedidos.length > 0 && (
+        <button type="button" onClick={() => setVerPedidos(true)} className="mx-3 mb-2 flex min-h-14 w-[calc(100%-1.5rem)] items-center gap-3 rounded-[18px] bg-brand-soft px-3 text-left">
+          <span className="flex -space-x-2" aria-hidden>
+            {pedidos.slice(0, 3).map((p) => <AvatarMoldura key={p.id} src={p.pessoa.avatar} nome={p.pessoa.nome} tamanho={28} />)}
+          </span>
+          <span className="min-w-0 flex-1 font-semibold">{pedidos.length} {pedidos.length === 1 ? "pedido de conversa" : "pedidos de conversa"}</span>
+          <ChevronRight className="size-5 shrink-0" aria-hidden />
+        </button>
+      )}
+
+      {!nosPedidos && conversas.length === 0 && pedidos.length === 0 ? (
         <div className="grid justify-items-center gap-2 px-6 py-10 text-center">
           <h2 className="font-display text-lg font-bold">Nenhuma conversa ainda</h2>
-          <p className="max-w-xs text-ink-soft">Abra o perfil de um amigo e toque em Mensagem.</p>
-          <Link to="/busca" className={`${BOTAO_MARCA} mt-2`}>Encontrar pessoas</Link>
+          <p className="max-w-xs text-ink-soft">Escolha um amigo e mande a primeira mensagem.</p>
+          <button type="button" onClick={() => setEscrevendo(true)} className={`${BOTAO_MARCA} mt-2`}>Nova mensagem</button>
         </div>
       ) : (
         <ul className="px-2 pb-4">
-          {itens.map((i) => <li key={i.id}><LinhaConversa i={i} agora={agora} /></li>)}
+          {(nosPedidos ? pedidos : conversas).map((i) => <li key={i.id}><LinhaConversa i={i} agora={agora} /></li>)}
         </ul>
       )}
+      {escrevendo && <NovaMensagem onFechar={() => setEscrevendo(false)} />}
     </>
   );
 }
@@ -46,7 +76,7 @@ function LinhaConversa({ i, agora }: { i: ItemLista; agora: number }) {
         </span>
         <span className="flex items-center gap-2">
           <span className={`min-w-0 flex-1 truncate text-sm ${nova ? "font-semibold text-ink" : "text-ink-soft"}`}>
-            {i.situacao === "recebido" ? "Pedido: " : i.minha ? "Você: " : ""}{i.trecho}
+            {i.minha ? "Você: " : ""}{i.trecho}
           </span>
           {i.silenciada ? (
             <BellOff className="size-4 shrink-0 text-ink-soft" aria-label="Silenciada" />

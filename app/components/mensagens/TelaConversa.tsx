@@ -1,13 +1,15 @@
 // A conversa aberta: cabeçalho, mensagens e o campo de escrever. No celular ocupa a tela toda; no computador, a coluna da direita.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router";
-import { ArrowDown, ArrowLeft, CircleAlert, Copy, Reply, Send, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, CircleAlert, Copy, Reply, Send, Trash2, X } from "lucide-react";
 import { Cena } from "./Cena";
+import { MenuConversa } from "./MenuConversa";
 import type { ContextoMensagens } from "./tipos";
 import { useAreaVisivel } from "./usar-area-visivel";
 import { useConversa, type Pendente } from "./usar-conversa";
 import { BotaoSeguir } from "~/components/social/BotaoSeguir";
 import { useRelacao } from "~/components/social/use-relacao";
+import { BOTAO_MARCA } from "~/components/base";
 import { FaltaNaConta } from "~/components/feed/CaixaPublicar";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { agrupar, horaDe, NAO_DA_AGORA, partesDoTexto, REGRAS_MENSAGENS, type Citacao, type Comeco, type Conversa, type Mensagem } from "~/lib/mensagens";
@@ -34,6 +36,8 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
   const [aberta, setAberta] = useState<string | null>(null);
   const [nova, setNova] = useState(false);
   const [agora, setAgora] = useState(agoraInicial);
+  const [erro, setErro] = useState<string | null>(null);
+  const [agindo, setAgindo] = useState(false);
   const tela = useRef<HTMLDivElement>(null);
   const rolagem = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
@@ -73,7 +77,15 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
     t.style.height = `${Math.min(t.scrollHeight + 2, 132)}px`;
   }, [texto]);
 
-  const podeEscrever = c.conversa ? c.conversa.podeEscrever || c.conversa.situacao === "recebido" : comeco!.pode !== "nao";
+  const podeEscrever = c.conversa ? c.conversa.podeEscrever : comeco!.pode !== "nao";
+  const recebido = c.conversa?.situacao === "recebido";
+  const fazer = async (acao: () => Promise<string | null>) => {
+    setAgindo(true);
+    setErro(null);
+    setErro(await acao());
+    setAgindo(false);
+  };
+  const bloquear = () => window.confirm(`Bloquear ${pessoa.nome}? Vocês deixam de se seguir e não trocam mais mensagens.`) && void fazer(() => c.bloquear(true));
   const max = comeco?.pode === "pedido" ? REGRAS_MENSAGENS.maxPedido : REGRAS_MENSAGENS.max;
   const mandar = () => {
     const t = texto.trim();
@@ -115,6 +127,17 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
             {pessoa.username && <span className="block truncate text-xs text-ink-soft">@{pessoa.username}</span>}
           </span>
         </Perfil>
+        {c.conversa && (
+          <MenuConversa
+            username={pessoa.username}
+            recebido={recebido}
+            silenciada={c.conversa.silenciada}
+            bloqueada={c.conversa.bloqueada}
+            aoSilenciar={() => void fazer(() => c.silenciar(!c.conversa!.silenciada))}
+            aoApagar={() => window.confirm("Apagar esta conversa? Ela some só para você: a outra pessoa continua vendo.") && void fazer(c.limpar)}
+            aoBloquear={() => (c.conversa!.bloqueada ? void fazer(() => c.bloquear(false)) : bloquear())}
+          />
+        )}
       </header>
       {c.semRede && <p role="status" className="shrink-0 bg-warn-soft px-4 py-1.5 text-center text-sm font-semibold text-warn">Sem conexão. Tentando de novo.</p>}
 
@@ -148,7 +171,8 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
               {agrupar(mensagens, agora).map(({ m, dia, primeiro, ultimo }) => (
                 <div key={m.id}>
                   {dia && <p className="mx-auto my-4 w-fit rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft" suppressHydrationWarning>{dia}</p>}
-                  <Balao m={m} nome={primeiroNome} primeiro={primeiro} ultimo={ultimo} aberta={aberta === m.id} aoTocar={() => setAberta((a) => (a === m.id ? null : m.id))} aoIr={irPara}
+                  <Balao m={m} nome={primeiroNome} comLink={c.conversa?.situacao === "aceita"}
+                    aoApagar={m.minha ? () => window.confirm("Apagar esta mensagem para vocês dois?") && void fazer(() => c.apagar(m.id)) : null} primeiro={primeiro} ultimo={ultimo} aberta={aberta === m.id} aoTocar={() => setAberta((a) => (a === m.id ? null : m.id))} aoIr={irPara}
                     aoResponder={c.conversa?.podeEscrever ? () => (setResposta({ id: m.id, minha: m.minha, texto: m.texto }), setAberta(null), campo.current?.focus()) : null} />
                 </div>
               ))}
@@ -165,15 +189,25 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
 
       <div className="shrink-0 border-t border-line bg-surface px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] group-data-[teclado=1]/tela:pb-2.5 lg:px-6 lg:pb-3">
         <div className="mx-auto max-w-[720px]">
-          {c.falta ? (
+          {erro && <p role="alert" className="pb-2 text-center text-sm font-semibold text-link">{erro}</p>}
+          {recebido ? (
+            <div className="grid gap-2 py-1 text-center">
+              <p className="text-sm text-ink-soft text-pretty">{primeiroNome} quer conversar com você e só vai saber se você aceitar.</p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" disabled={agindo} onClick={() => void fazer(c.aceitar)} className={BOTAO_MARCA}>Aceitar</button>
+                <button type="button" disabled={agindo} onClick={() => void fazer(c.recusar)} className="min-h-11 rounded-full border border-line px-5 font-semibold hover:bg-sunken">Recusar</button>
+                <button type="button" disabled={agindo} onClick={bloquear} className="min-h-11 rounded-full px-3 font-semibold text-brand dark:text-glow">Bloquear</button>
+              </div>
+            </div>
+          ) : c.falta ? (
             <FaltaNaConta motivo={c.falta} textos={FALTA} />
           ) : c.conversa?.situacao === "enviado" ? (
             <p className="py-2 text-center text-sm text-ink-soft">Pedido enviado. Você pode escrever de novo quando {primeiroNome} aceitar.</p>
           ) : !podeEscrever ? (
-            <p className="py-2 text-center text-sm text-ink-soft">{comeco?.motivo ?? NAO_DA_AGORA}</p>
+            // No começo, o motivo já está na cena do meio.
+            <p className="py-2 text-center text-sm text-ink-soft">{comeco ? "Ainda não dá para escrever aqui." : NAO_DA_AGORA}</p>
           ) : (
             <>
-              {c.conversa?.situacao === "recebido" && <p className="pb-2 text-center text-sm text-ink-soft">{primeiroNome} quer conversar com você. Se responder, o pedido fica aceito.</p>}
               {resposta && (
                 <div className="mb-2 flex items-center gap-2 border-l-[3px] border-brand pl-2.5">
                   <p className="min-w-0 flex-1 text-sm"><b className="block">{resposta.minha ? "Você" : primeiroNome}</b><span className="block truncate text-ink-soft">{resposta.texto}</span></p>
@@ -215,9 +249,10 @@ function Seguir({ username, nome }: { username: string; nome: string }) {
   return <BotaoSeguir v={v} username={username} nome={nome} />;
 }
 
-const Texto = ({ t }: { t: string }) => (
+// Link só vira link em conversa aceita.
+const Texto = ({ t, comLink }: { t: string; comLink: boolean }) => (
   <>
-    {partesDoTexto(t).map((p, i) => (p.link ? <a key={i} href={p.texto} target="_blank" rel="nofollow ugc noopener noreferrer" className="underline" onClick={(e) => e.stopPropagation()}>{p.texto}</a> : p.texto))}
+    {partesDoTexto(t).map((p, i) => (p.link && comLink ? <a key={i} href={p.texto} target="_blank" rel="nofollow ugc noopener noreferrer" className="underline" onClick={(e) => e.stopPropagation()}>{p.texto}</a> : p.texto))}
   </>
 );
 
@@ -225,7 +260,7 @@ const bolha = "max-w-[78%] rounded-[20px] px-3.5 py-2.5 text-left text-base lead
 const corDe = (minha: boolean, ultimo: boolean) => (minha ? `bg-brand text-white ${ultimo ? "rounded-br-md" : ""}` : `bg-sunken text-ink ${ultimo ? "rounded-bl-md" : ""}`);
 const acao = "inline-flex min-h-10 items-center gap-1.5 rounded-full bg-sunken px-3.5 text-sm font-semibold hover:text-link";
 
-function Balao({ m, nome, primeiro, ultimo, aberta, aoTocar, aoResponder, aoIr }: { m: Mensagem; nome: string; primeiro: boolean; ultimo: boolean; aberta: boolean; aoTocar: () => void; aoResponder: (() => void) | null; aoIr: (id: string) => void }) {
+function Balao({ m, nome, comLink, primeiro, ultimo, aberta, aoTocar, aoResponder, aoApagar, aoIr }: { m: Mensagem; nome: string; comLink: boolean; aoApagar: (() => void) | null; primeiro: boolean; ultimo: boolean; aberta: boolean; aoTocar: () => void; aoResponder: (() => void) | null; aoIr: (id: string) => void }) {
   const lado = m.minha ? "items-end" : "items-start";
   return (
     <div id={`m-${m.id}`} tabIndex={-1} className={`flex flex-col rounded-2xl focus:bg-brand-soft focus:outline-none ${lado} ${primeiro ? "mt-3.5" : "mt-[3px]"}`}>
@@ -247,13 +282,14 @@ function Balao({ m, nome, primeiro, ultimo, aberta, aoTocar, aoResponder, aoIr }
               <span className="line-clamp-1">{m.resposta.texto ?? "Mensagem apagada"}</span>
             </button>
           )}
-          <Texto t={m.texto ?? ""} />
+          <Texto t={m.texto ?? ""} comLink={comLink} />
         </div>
       )}
       {aberta && !m.apagada && (
         <div className="mt-1.5 flex gap-1.5">
           {aoResponder && <button type="button" onClick={aoResponder} className={acao}><Reply className="size-4" aria-hidden /> Responder</button>}
           <button type="button" onClick={() => (void navigator.clipboard?.writeText(m.texto ?? ""), aoTocar())} className={acao}><Copy className="size-4" aria-hidden /> Copiar</button>
+          {aoApagar && <button type="button" onClick={aoApagar} className={acao}><Trash2 className="size-4" aria-hidden /> Apagar</button>}
         </div>
       )}
       {(ultimo || aberta) && <p className="mt-1 px-1 text-xs text-ink-soft" suppressHydrationWarning>{horaDe(m.em)}</p>}

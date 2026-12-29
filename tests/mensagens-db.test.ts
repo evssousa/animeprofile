@@ -9,8 +9,9 @@ import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { clearCache } from "~/server/cache.server";
 import { gravarContasDeTeste } from "~/server/mensagens/teste.server";
+import { definirPrivacidadeMensagens, lerPrivacidadeMensagens } from "~/server/perfil/privacidade.server";
 import { apagarMensagem, enviar, limparConversa, marcarLida, responderPedido, silenciar } from "~/server/mensagens/escrita.server";
-import { comecar, contarMensagens, lerConversa, listar, novidades } from "~/server/mensagens/leitura.server";
+import { comecar, contarMensagens, lerConversa, listar, novidades, pessoasPara } from "~/server/mensagens/leitura.server";
 
 let server: Awaited<ReturnType<typeof createDB>>;
 let config: mysql.ConnectionOptions;
@@ -239,6 +240,31 @@ describe("conversar", () => {
 });
 
 describe("começar pelo perfil e prévia com contas de teste", () => {
+  it("nova mensagem: amigos primeiro, outras pessoas só ao digitar, bloqueados nunca", async () => {
+    for (const n of ["busca_eu", "busca_amiga", "busca_outra", "busca_bloq"]) await conta(n);
+    await amigos("busca_eu", "busca_amiga");
+    await exec("INSERT INTO user_blocks (blocker_id, blocked_id) VALUES (?, ?)", [U.busca_bloq, U.busca_eu]);
+    expect((await pessoasPara(U.busca_eu!, "")).map((p) => [p.nome, p.amigo])).toEqual([["busca_amiga", true]]);
+    expect((await pessoasPara(U.busca_eu!, "@busca")).map((p) => [p.nome, p.amigo])).toEqual([["busca_amiga", true], ["busca_outra", false]]);
+    expect(await pessoasPara(U.busca_eu!, "%")).toEqual([]);
+  });
+
+  it("apagar a conversa não muda o que já foi aceito, e a escolha de privacidade é guardada", async () => {
+    await conta("limpa_a");
+    await conta("limpa_b");
+    await amigos("limpa_a", "limpa_b");
+    const r = await manda("limpa_a", "limpa_b", "oi");
+    await limparConversa(U.limpa_a!, r.conversa);
+    await exec("DELETE FROM user_follows WHERE follower_id = ?", [U.limpa_b]);
+    const [p] = await query<{ username: string }>("SELECT username FROM profiles WHERE id = ?", [U.limpa_b]);
+    expect(await comecar(U.limpa_a!, p!.username)).toEqual({ conversa: r.conversa });
+
+    expect(await lerPrivacidadeMensagens(U.limpa_a!)).toBe("mutuals");
+    expect(await definirPrivacidadeMensagens(U.limpa_a!, "qualquer")).toBe(false);
+    expect(await definirPrivacidadeMensagens(U.limpa_a!, "everyone")).toBe(true);
+    expect(await lerPrivacidadeMensagens(U.limpa_a!)).toBe("everyone");
+  });
+
   beforeEach(async () => {
     for (const t of ["chat_messages", "chat_participants", "chat_threads", "user_follows", "user_blocks", "profiles", "users"]) await exec(`DELETE FROM ${t}`);
     await exec("DELETE FROM system_config WHERE name IN ('teste.mensagens', 'sistema.mensagens')");

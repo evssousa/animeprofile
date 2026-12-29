@@ -14,7 +14,7 @@ export default function NadaAberto() {
   const { boneco } = useOutletContext<ContextoMensagens>();
   return (
     <div className="grid flex-1 place-items-center p-8">
-      <Cena bonecos={[boneco, null]} titulo="Suas conversas" texto="Escolha uma conversa ao lado. Para começar outra, abra o perfil de um amigo e toque em Mensagem." />
+      <Cena bonecos={[boneco, null]} titulo="Suas conversas" texto="Escolha uma conversa ao lado, ou toque no lápis para começar outra." />
     </div>
   );
 }

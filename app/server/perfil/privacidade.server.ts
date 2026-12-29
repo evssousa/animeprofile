@@ -1,6 +1,7 @@
 // Privacidade da conta: e-mails de novidades, histórico de consentimentos e documentos aceitos. docs/plano-editar-perfil.md, fatia 6.
 import { apagarFotos, esvaziar } from "../feed/escrita.server";
 import { apagarComentariosDoPost } from "../blog/comentarios.server";
+import { PRIVACIDADES, privacidadeDe, type Privacidade as PrivacidadeMensagens } from "~/lib/mensagens";
 import { ehPrivacidade, type Privacidade } from "~/lib/social/relacoes";
 import { SITE } from "~/lib/site";
 import { TERMOS_VERSAO } from "~/lib/legal";
@@ -37,6 +38,17 @@ export async function lerPrivacidade(userId: string, limite = 6): Promise<DadosP
 export async function lerPrivacidadeInteracao(userId: string): Promise<Privacidade> {
   const [p] = await query<{ interact_privacy: Privacidade }>("SELECT interact_privacy FROM profiles WHERE id = ?", [userId]);
   return ehPrivacidade(p?.interact_privacy) ? p.interact_privacy : "todos";
+}
+
+/** Quem pode começar uma conversa comigo nas Mensagens. */
+export async function lerPrivacidadeMensagens(userId: string): Promise<PrivacidadeMensagens> {
+  const [p] = await query<{ v: string | null }>("SELECT dm_privacy AS v FROM profiles WHERE id = ?", [userId]);
+  return privacidadeDe(p?.v);
+}
+export async function definirPrivacidadeMensagens(userId: string, valor: unknown): Promise<boolean> {
+  if (!PRIVACIDADES.includes(valor as PrivacidadeMensagens)) return false;
+  await exec("UPDATE profiles SET dm_privacy = ? WHERE id = ?", [valor, userId]);
+  return true;
 }
 
 /** Minhas conquistas aparecem em "Para comemorar hoje", no Feed? */

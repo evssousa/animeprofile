@@ -1,7 +1,7 @@
 // Editar perfil e conta (/configuracoes?aba=perfil|conta|privacidade). Só para quem está logado. Foto e capa vão por /configuracoes/foto.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useBlocker, useFetcher, useNavigation, useSearchParams } from "react-router";
-import { Ban, Cake, CheckCircle2, Cookie, Crown, Download, FileText, KeyRound, Link2, LogOut, Mail, MapPin, MessageCircle, Monitor, PartyPopper, ShieldCheck, Smartphone, Smile, Sparkles, Trash2, UserRound, Users, XCircle } from "lucide-react";
+import { Ban, Cake, CheckCircle2, Cookie, Crown, Download, FileText, KeyRound, Link2, LogOut, Mail, MapPin, MessageCircle, MessagesSquare, Monitor, PartyPopper, ShieldCheck, Smartphone, Smile, Sparkles, Trash2, UserRound, Users, XCircle } from "lucide-react";
 import type { Route } from "./+types/configuracoes";
 import { PageHeader } from "~/components/PageHeader";
 import { Pagina } from "~/components/layout/Pagina";
@@ -32,8 +32,9 @@ import { contaPorUsername } from "~/server/social/seguir.server";
 import { definirEmailSocial, lerEmailSocial } from "~/server/social/email-social.server";
 import { Barra } from "~/components/base";
 import { ACAO } from "~/components/perfil/CabecalhoPerfil";
-import { cancelarExclusao, definirMarketing, definirMostrarMomentos, definirPrivacidadeInteracao, lerMostrarMomentos, lerPrivacidadeInteracao, lerExclusao, lerPrivacidade, pedirExclusao, type Exclusao } from "~/server/perfil/privacidade.server";
+import { cancelarExclusao, definirMarketing, definirMostrarMomentos, definirPrivacidadeInteracao, definirPrivacidadeMensagens, lerMostrarMomentos, lerPrivacidadeInteracao, lerPrivacidadeMensagens, lerExclusao, lerPrivacidade, pedirExclusao, type Exclusao } from "~/server/perfil/privacidade.server";
 import { nomeProposito } from "~/lib/legal";
+import { ESCOLHAS_PRIVACIDADE, PRIVACIDADES as PRIVACIDADES_MENSAGENS, type Privacidade as PrivacidadeMensagens } from "~/lib/mensagens";
 import { CookiesAparelho } from "~/components/conta/CookiesAparelho";
 import { listarAparelhos, pedirTrocaEmail, sairDoAparelho, sairDosOutros } from "~/server/perfil/conta.server";
 import { enviarLinkSenha } from "~/server/auth/emails.server";
@@ -76,6 +77,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const social = aba === "privacidade" && (await abertoParaConta(u.userId, "amigos"))
     ? { interacao: await lerPrivacidadeInteracao(u.userId), bloqueados: await bloqueados(u.userId) }
     : null;
+  const mensagens = aba === "privacidade" && (await abertoParaConta(u.userId, "mensagens")) ? await lerPrivacidadeMensagens(u.userId) : null;
   const momentos = aba === "privacidade" && (await abertoParaConta(u.userId, "feed")) ? await lerMostrarMomentos(u.userId) : null;
   // Avisos por e-mail: só para quem enxerga o quarto.
   const avisosEmail = aba === "privacidade" && (await abertoParaConta(u.userId, "quarto")) ? await lerEmailSocial(u.userId) : null;
@@ -85,7 +87,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     : [new Set<never>(), null];
   const bruto = abertos.size ? ((await visuaisDe([u.userId]).catch(() => null))?.[u.userId] ?? null) : null;
   const palco = { visual: bruto ? filtrarVisual(bruto, abertos) : null, boneco: quarto?.corpo ?? null, retrato: quarto?.retrato ?? null, montar: quarto && !quarto.corpo ? quarto.boneco : null };
-  return { p, aba, aparelhos, privacidade, exclusao, social, momentos, avisosEmail, palco };
+  return { p, aba, aparelhos, privacidade, exclusao, social, mensagens, momentos, avisosEmail, palco };
 }
 
 type Resp = { intent: string; ok: boolean; campo?: string; erro?: string; msg?: string };
@@ -144,6 +146,10 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
   }
   if (intent === "privacidade-interacao") {
     const ok = await definirPrivacidadeInteracao(u.userId, f.get("valor"));
+    return ok ? { intent, ok: true } : { intent, ok: false, erro: "Escolha inválida." };
+  }
+  if (intent === "privacidade-mensagens") {
+    const ok = await definirPrivacidadeMensagens(u.userId, f.get("valor"));
     return ok ? { intent, ok: true } : { intent, ok: false, erro: "Escolha inválida." };
   }
   if (intent === "mostrar-momentos") {
@@ -528,6 +534,31 @@ function CartaoInteracao({ inicial }: { inicial: Privacidade }) {
   );
 }
 
+function CartaoMensagens({ inicial }: { inicial: PrivacidadeMensagens }) {
+  const f = useFetcher();
+  const atual = (f.formData?.get("valor") as PrivacidadeMensagens | undefined) ?? inicial;
+  return (
+    <div className="space-y-3">
+      <div role="radiogroup" aria-label="Quem pode começar uma conversa comigo" className="grid gap-2">
+        {PRIVACIDADES_MENSAGENS.map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={atual === v}
+            onClick={() => f.submit({ intent: "privacidade-mensagens", valor: v }, { method: "post" })}
+            className={`rounded-2xl border p-3 text-left ${atual === v ? "border-brand bg-brand-soft" : "border-line hover:bg-sunken"}`}
+          >
+            <span className="block font-semibold">{ESCOLHAS_PRIVACIDADE[v].nome}</span>
+            <span className="block text-sm text-ink-soft">{ESCOLHAS_PRIVACIDADE[v].efeito}</span>
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-ink-soft">Vale para começar. Conversas que já existem continuam até alguém bloquear.</p>
+    </div>
+  );
+}
+
 function CartaoMomentos({ inicial }: { inicial: boolean }) {
   const f = useFetcher();
   const enviado = f.formData ? f.formData.get("aceito") === "1" : null;
@@ -620,12 +651,13 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
   );
 }
 
-function AbaPrivacidade({ p, d, exclusao, social, momentos, avisosEmail, r }: { momentos: boolean | null; p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; social: { interacao: Privacidade; bloqueados: Bloqueado[] } | null; avisosEmail: boolean | null; r?: Resp }) {
+function AbaPrivacidade({ p, d, exclusao, social, mensagens, momentos, avisosEmail, r }: { mensagens: PrivacidadeMensagens | null; momentos: boolean | null; p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; social: { interacao: Privacidade; bloqueados: Bloqueado[] } | null; avisosEmail: boolean | null; r?: Resp }) {
   const itens: ItemSecao[] = [
     ...(social ? [
       { id: "interacao", titulo: "Quem pode interagir", icone: Users, resumo: ROTULO_PRIVACIDADE[social.interacao], descricao: "Vale para as interações do boneco no Quarto Otaku.", conteudo: <CartaoInteracao inicial={social.interacao} /> },
       { id: "bloqueados", titulo: "Pessoas bloqueadas", icone: Ban, resumo: social.bloqueados.length ? `${social.bloqueados.length} ${social.bloqueados.length === 1 ? "pessoa" : "pessoas"}` : "Ninguém", conteudo: <ListaBloqueados itens={social.bloqueados} /> },
     ] : []),
+    ...(mensagens ? [{ id: "mensagens", titulo: "Mensagens", icone: MessagesSquare, resumo: ESCOLHAS_PRIVACIDADE[mensagens].nome, descricao: "Quem pode começar uma conversa comigo.", conteudo: <CartaoMensagens inicial={mensagens} /> }] : []),
     ...(momentos !== null ? [{ id: "conquistas", titulo: "Conquistas no Feed", icone: PartyPopper, resumo: momentos ? "Aparecem para todos" : "Só você sabe", conteudo: <CartaoMomentos inicial={momentos} /> }] : []),
     {
       id: "emails", titulo: "E-mails", icone: Mail, resumo: [d.marketing && "Novidades", avisosEmail && "Quarto e amigos"].filter(Boolean).join(", ") || "Só os essenciais", descricao: "Os avisos de segurança da conta chegam sempre.",
@@ -696,7 +728,7 @@ function AbaPrivacidade({ p, d, exclusao, social, momentos, avisosEmail, r }: { 
 }
 
 export default function Configuracoes({ loaderData, actionData }: Route.ComponentProps) {
-  const { p, aba, aparelhos, privacidade, exclusao, social, momentos, avisosEmail, palco } = loaderData;
+  const { p, aba, aparelhos, privacidade, exclusao, social, mensagens, momentos, avisosEmail, palco } = loaderData;
   const [, setSp] = useSearchParams();
   const r = actionData && "intent" in actionData ? actionData : undefined;
   return (
@@ -707,7 +739,7 @@ export default function Configuracoes({ loaderData, actionData }: Route.Componen
         <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} tabIndex={-1}>
           {aba === "perfil" && <AbaPerfil p={p} palco={palco} r={r} />}
           {aba === "conta" && <AbaConta p={p} aparelhos={aparelhos} r={r} />}
-          {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} exclusao={exclusao} social={social} momentos={momentos} avisosEmail={avisosEmail} r={r} />}
+          {aba === "privacidade" && privacidade && <AbaPrivacidade p={p} d={privacidade} exclusao={exclusao} social={social} mensagens={mensagens} momentos={momentos} avisosEmail={avisosEmail} r={r} />}
         </div>
       </Pagina>
     </>

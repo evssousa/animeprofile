@@ -1,6 +1,6 @@
 # Plano: Mensagens (`/mensagens`)
 
-Pedido do dono em 2026-12-29. **Status: fatias 1 (banco e regras) e 2 (telas) feitas em 2026-12-29. Visível só com o sistema em "Para mim" (dono e contas de teste). Próxima: fatia 3 (pedidos e privacidade).**
+Pedido do dono em 2026-12-29. **Status: fatias 1 (banco e regras), 2 (telas) e 3 (pedidos e privacidade) feitas em 2026-12-29. Visível só com o sistema em "Para mim" (dono e contas de teste). Próxima: fatia 4 (denúncia e painel).**
 
 ## Objetivo
 
@@ -346,6 +346,8 @@ comentários, Feed e Blog não têm. A fatia 4 acrescenta `menor` a `MOTIVOS_COM
    com as contas de teste. Abaixo de 412 px, com o ícone de Mensagens, o topo mostra só o desenho do logo (o nome não cabia). Ficaram: telas de
    pedido e "Nova mensagem" (3); moldura e emblemas na lista, e o menu dos três pontinhos (3 e 5). Teclado do iPhone só se confere num iPhone.
 3. **Pedidos e privacidade.** Opção em Editar perfil, pedidos, bloqueio na conversa, silenciar, apagar, "Nova mensagem".
+   Feita em 2026-12-29, conferida no navegador em 320, 390 e 1366 px. Recebendo um pedido, a resposta é só Aceitar, Recusar ou Bloquear.
+   Moldura e emblemas na lista passaram para a fatia 5. O item "Denunciar" do menu e do balão entra na fatia 4.
 4. **Denúncia e painel.** Trecho, `/admin/mensagens`, impedir de enviar, motivo "menor" nos outros lugares.
 5. **Figurinha, anime e histórico.** Anexos, mensagens e grupos antigos.
 6. **Dados e textos.** Baixar, excluir, limpeza diária, textos legais prontos (sem publicar).

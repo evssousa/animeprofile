@@ -21,6 +21,13 @@ export const PRIVACIDADES = ["mutuals", "everyone", "none"] as const;
 export type Privacidade = (typeof PRIVACIDADES)[number];
 export const privacidadeDe = (v: string | null | undefined): Privacidade => (v === "everyone" || v === "none" ? v : "mutuals");
 
+/** Os textos da escolha em Editar perfil. */
+export const ESCOLHAS_PRIVACIDADE: Record<Privacidade, { nome: string; efeito: string }> = {
+  mutuals: { nome: "Só amigos", efeito: "Só quem você segue e também segue você." },
+  everyone: { nome: "Amigos e pedidos", efeito: "Amigos, e quem você segue, falam direto. Os outros mandam um pedido e você decide." },
+  none: { nome: "Ninguém", efeito: "Ninguém começa uma conversa com você. Você ainda pode começar." },
+};
+
 /** Como `eu` pode COMEÇAR uma conversa com a outra pessoa, que escolheu `privacidade`. */
 export function quemPode(privacidade: Privacidade, r: { euSigo: boolean; meSegue: boolean }): "direto" | "pedido" | "nao" {
   if (privacidade === "none") return "nao";
@@ -55,11 +62,15 @@ export type Conversa = {
   situacao: Situacao;
   /** Por que não dá para escrever (nunca diz se foi bloqueio, suspensão ou saída). */
   podeEscrever: boolean;
+  /** Fui eu que bloqueei (para oferecer o Desbloquear). */
+  bloqueada: boolean;
   silenciada: boolean;
   rev: number;
   mensagens: Mensagem[];
   temAntes: boolean;
 };
+/** Uma linha da janela "Nova mensagem". */
+export type PessoaBusca = Pessoa & { amigo: boolean };
 /** /mensagens/com/:username: já há conversa, ou o que dá para fazer com esta pessoa. */
 export type Comeco = { conversa: string } | { pessoa: Pessoa; boneco: string | null; pode: "direto" | "pedido" | "nao"; motivo: string | null; seguir: boolean };
 
