@@ -39,10 +39,9 @@ com outros sites). Aviso de teste cadastrado; o antigo, de `/api/public/payments
 
 Pagamento de teste do dono (pedido 12, R$ 1,00): aviso entregue, matéria publicada em segundos, cobrança do Mercado Pago cancelada, e-mail
 enviado e estorno reconhecido. Chave restrita com gravação em Checkout Sessions e Webhook Endpoints e leitura em PaymentIntents, Charges, Disputes
-e Balance. Aviso do modo real cadastrado.
+e Balance. Aviso do modo real cadastrado e conferido com um evento real.
 
 ## Falta
 
-- Trocar `STRIPE_WEBHOOK_SECRET` pelo segredo do aviso real. Até lá os avisos reais são recusados e a confirmação vem pela volta do cliente ou pela varredura.
 - Um pagamento real de valor baixo, de preferência com cartão de fora.
 - Confirmar com a Stripe que matéria patrocinada é aceita: não está na lista de atividades restritas, mas ela também não cita o caso.

@@ -28,7 +28,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última).
 
-1. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta o segredo do aviso real e um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
+1. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.
 
@@ -36,7 +36,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.
-- **Stripe:** trocar `STRIPE_WEBHOOK_SECRET` pelo segredo do aviso real, perguntar ao suporte se aceitam matéria patrocinada e fazer um pagamento real de valor baixo.
+- **Stripe:** perguntar ao suporte se aceitam matéria patrocinada e fazer um pagamento real de valor baixo.
 - **Preço das molduras da Loja:** vão de 12.000 a 39.000 AP, e um ciclo de 30 dias de check-in rende cerca de 6.000. Sugestão: 3.000 a 12.000. Decidir se baixa.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).
 
