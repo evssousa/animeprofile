@@ -2,6 +2,11 @@
 
 Mais recente no topo. Cada decisão diz o que foi decidido, quando e por quê.
 
+## 2026-12-30: Reels com narração
+
+- **Os Reels de divulgação passam a ter narração do ElevenLabs, com trilha e efeitos bem abaixo da voz.** Por quê: o dono achou o efeito sonoro
+  alto demais. Substitui o "nada de dublagem" de 2026-12-29. A legenda avisa que a voz é sintética.
+
 ## 2026-12-29: Mensagens (plano)
 
 Pedido do dono: depois do Feed, fazer as Mensagens. [Plano](plano-mensagens.md). O que o plano propõe (o dono confirma pelas perguntas em aberto):

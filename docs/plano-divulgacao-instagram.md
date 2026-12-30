@@ -302,8 +302,8 @@ Todas as peças podem receber verba, como o dono pediu, mas **em rodadas de trê
 ### Fatia 3: primeiro Reel
 13. Gerar `quarto-r1` com voz de rascunho e mostrar ao dono. Aprovado o ritmo, gerar a voz final uma vez, montar e exportar com a capa.
     **Feita em 2026-12-29, sem narração** (decisão do dono: só texto e sons, desde que dê para entender). Cada cena ganhou uma linha de apoio e o
-    tempo é o de leitura (16,6 s). O boneco já está no quarto no primeiro quadro (o site sempre mostra o morador). **Vale para os próximos Reels:
-    nada de dublagem**; a coluna "Narração" da seção 3 serve só de guia para o texto.
+    tempo é o de leitura (16,6 s). O boneco já está no quarto no primeiro quadro (o site sempre mostra o morador). A regra "nada de dublagem" **foi
+    revista pelo dono em 2026-12-30** (fatia 5b); neste Reel a coluna "Narração" da seção 3 serve só de guia para o texto.
     Legenda: "Todo quarto começa vazio. O seu pode ter a escrivaninha dos sonhos, a estante cheia e até uma máquina de cápsulas. Monte o quarto,
     vista o seu boneco e receba os amigos no Anime Profile. Criar conta é grátis. Qual seria o primeiro móvel do seu? #animebrasil #otakubr
     #quartootaku"
@@ -322,9 +322,12 @@ passo 15 (bio) não depende disso e fica em aberto.
 
 ### Fatia 5b: peças fixadas do site inteiro (2026-12-30, pedido do dono)
 Três posts (`site-f1` em 6 imagens, `site-f2`, `site-f3`) e três Reels (`site-r1` a `site-r3`), sobre o site todo, com o quarto como só um dos
-itens. Mesmo visual A e as mesmas regras: sem personagem, capa ou nome de anime, sem narração, trilha própria.
+itens. Mesmo visual A e as mesmas regras: sem personagem, capa ou nome de anime, trilha própria.
+**Reels com narração do ElevenLabs** (dono, 2026-12-30: o efeito sonoro estava alto demais). A voz fica na frente, a trilha cerca de 20 dB
+abaixo e os efeitos são só um toque baixo por cena. As legendas dos Reels terminam com "Narração gerada por voz sintética."
 - `objetos.mjs` fotografa baú, pacotinho e medalhas dos componentes reais e empacota as cenas da Loja; `gerar-site.mjs` faz os posts;
-  `reel-site.mjs <1|2|3>` os Reels (com `folha`, só a conferência). Arquivos, legendas e links em `saida/fixados/` (fora do git).
+  `reel-site.mjs <1|2|3>` os Reels (com `folha`, só a conferência; com `som`, só troca o áudio). Texto falado mudou: gerar a voz
+  de novo em `saida/voz/reel-N.mp3` e trocar os tempos em `pecas/voz.js`, que mandam na duração das cenas. Arquivos, legendas e links em `saida/fixados/` (fora do git).
 - Desenhos em `pecas/site.js`, `site-posts.html` e `site-reels.html`. Sistema novo ou desligado: trocar a cena e gerar de novo.
 
 ### Fatia 6: publicar pelo painel

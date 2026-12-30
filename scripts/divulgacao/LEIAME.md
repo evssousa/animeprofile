@@ -9,4 +9,4 @@ Reel: `capturar-reel.mjs <estado.json>`, depois `aparar-reel.mjs` e `reel.mjs` (
 3. `gerar.mjs`: feed, story e roteiro do Reel em `saida/` (fora do git).
 4. `desenho/fotos.mjs`: imagens do desenho da tela do painel (números inventados).
 
-Peças do site inteiro (`site-*`): `npm run build`, `objetos.mjs`, `gerar-site.mjs` e `reel-site.mjs <1|2|3>`; saem em `saida/fixados/`.
+Peças do site inteiro (`site-*`): `npm run build`, `objetos.mjs`, `gerar-site.mjs` e `reel-site.mjs <1|2|3>`; saem em `saida/fixados/`. A narração dos Reels fica em `saida/voz/reel-N.mp3` (ElevenLabs) e os tempos em `pecas/voz.js`; `reel-site.mjs N som` refaz só o áudio.

@@ -3,7 +3,7 @@
 .palco{position:absolute;inset:0;overflow:hidden}.marca{top:270px}h1{top:352px}.apoio{top:604px;width:864px}.pil{position:absolute;left:72px}
 .aba{height:92px;border-radius:24px 24px 0 0;padding:0 28px;display:flex;align-items:center;gap:18px;font:600 32px Inter;background:#fffdf9;color:#2a1f1c;box-shadow:0 -6px 24px rgb(0 0 0/.35);width:560px}
 .bar{height:26px;border-radius:13px;background:rgb(150 120 110/.35);width:864px;overflow:hidden}.bar i{display:block;height:100%;border-radius:13px;background:linear-gradient(90deg,#ffbe3b,#ffe08a)}
-canvas{position:absolute;inset:0;z-index:2}</style><body><script src="../saida/obj/cenas.js"></script><script src="site.js"></script><script>
+canvas{position:absolute;inset:0;z-index:2}</style><body><script src="../saida/obj/cenas.js"></script><script src="site.js"></script><script src="voz.js"></script><script>
 // ?r=1|2|3. Cada Reel é uma lista de cenas; desenha(t) monta o quadro daquele instante (reel-site.mjs chama quadro a quadro).
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), suave = (x) => 1 - (1 - cl(x)) ** 3, r = +(new URLSearchParams(location.search).get("r") || 1);
 const passo = (t) => Math.floor(t * 12 + 1e-6) / 12; // objetos em 12 quadros por segundo, texto liso
@@ -57,7 +57,8 @@ const REELS = {
   [2.6, "noite", "E exiba suas<br><b>medalhas</b>", "Cada conquista fica no perfil.", (p) => { const c = monta(p, perfil(), "left:130px;top:760px"), m = [...c.querySelectorAll(".med")]; return (u) => m.forEach((e, i) => { const k = suave((passo(u) - 0.2 - i * 0.28) / 0.25); e.style.opacity = u > 0.2 + i * 0.28 ? 1 : 0; e.style.transform = `scale(${2.6 - 1.6 * k})`; }); }],
   [3.8, "noite", "Qual efeito é<br>a <b>sua</b> cara?", "Conta nos comentários e crie o seu perfil.", (p) => { const c = monta(p, perfil(), "left:130px;top:830px"), e = efeito(p, c, 540, 1080, 120), l = monta(p, `<span class="pil">animeprofile.com.br</span>`, "left:0;top:694px;z-index:5"); return (u) => { e("energia", u - 0.2); fim(p, u, l); }; }],
 ]};
-const L = REELS[r], ini = [0]; L.forEach((c, i) => ini.push(+(ini[i] + c[0]).toFixed(4)));
+const L = REELS[r], ini = [0]; L.forEach((c, i) => { c[0] = VOZ[r][i][2]; }); // quem manda no tempo é a narração
+L.forEach((c, i) => ini.push(+(ini[i] + c[0]).toFixed(4)));
 const P = L.map(([, cor, h, ap, f]) => { const d = document.createElement("div"); d.className = "palco " + cor; d.innerHTML = `<div class="marca"><img src="${LOGO}"><span>Anime Profile</span></div><h1 style="z-index:4">${h}</h1><p class="apoio" style="z-index:4">${ap}</p>`; document.body.append(d); const g = f(d); let b; if (r === 2) b = monta(d, `<div class="bar"><i></i></div>`, "left:72px;top:216px").querySelector("i"); return { d, g, b, h: d.querySelector("h1"), a: d.querySelector(".apoio") }; });
 window.ini = ini; window.pronto = () => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]);
 window.desenha = (t) => { let c = 0; while (c < L.length - 1 && t >= ini[c + 1] - 1e-6) c++; const u = t - ini[c], q = P[c], fixo = c === 0 || (L[c][2] === L[c - 1][2]);
