@@ -1181,3 +1181,8 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - As respostas são os comentários de sempre: mesmas regras, denúncias e painel.
 - 3 denúncias de contas diferentes ocultam até a equipe olhar, como nos comentários.
 - Página da publicação fora do Google; a do Feed só entra com 5 publicações ou mais.
+
+## Cenas de visita na Loja (2026-12-30)
+
+- 21 animações com desenho próprio; só a animação, sem marca que fica no perfil (decisão do dono).
+- 9 à venda no lançamento e 12 em 3 levas de 15 em 15 dias, para a Loja ter novidade.

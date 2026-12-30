@@ -5,9 +5,11 @@ import { X } from "lucide-react";
 import { BOTAO_BRANCO } from "~/components/home/SeuDia";
 import { Cena } from "~/components/recompensas/Bau";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
+import { CenaVisita } from "~/components/visual/CenaVisita";
 import { ComentarioExemplo } from "~/components/visual/ComentarioExemplo";
 import { NomeVisual } from "~/components/visual/NomeVisual";
 import { TituloPerfil } from "~/components/visual/TituloPerfil";
+import { ehCena } from "~/lib/visual-registro";
 import { SO_POSSE } from "~/lib/loja/regras";
 import { CartaoMini, ChuvaMini, type Pessoa } from "./Amostra";
 import { nomeRaridade } from "./ItemVitrine";
@@ -50,9 +52,10 @@ export function Espelho({ pessoa, visual, prova, acoes, logado }: { pessoa: Pess
         </div>
       ) : (
         <div className="relative mx-auto max-w-[400px] overflow-hidden rounded-3xl bg-surface text-ink shadow-[0_22px_50px_rgb(0_0_0/0.42)]">
+          <div data-cena>
           <div className={`h-[84px] lg:h-26 ${pessoa.capa ? "bg-sunken" : "bg-[linear-gradient(120deg,#7d2a4a,#3a2740_60%,#1d2747)]"}`}>{pessoa.capa && <img src={pessoa.capa} alt="" className="size-full object-cover" />}</div>
           <div className="px-4.5 pb-4.5">
-            <div className={visual.moldura ? "-mt-[62px]" : "-mt-[46px] ml-1"}>
+            <div data-foto-perfil className={`w-fit ${visual.moldura ? "-mt-[62px]" : "-mt-[46px] ml-1"}`}>
               <AvatarMoldura src={pessoa.avatar} nome={pessoa.nome} tamanho={88} moldura={visual.moldura} fotoClassName={visual.moldura ? "" : "ring-4 ring-surface"} />
             </div>
             <div className={visual.moldura ? "" : "mt-3"}>
@@ -64,7 +67,8 @@ export function Espelho({ pessoa, visual, prova, acoes, logado }: { pessoa: Pess
               <ComentarioExemplo avatar={pessoa.avatar} nome={pessoa.nome} visual={visual} estilo={visual.comentario} />
             </div>
           </div>
-          {visual.visita && <ChuvaMini chave={visual.visita.chave} queda={460} />}
+          </div>
+          {ehCena(visual.visita?.chave) ? <CenaVisita key={visual.visita.chave} chave={visual.visita.chave} onde="caixa" /> : visual.visita && <ChuvaMini chave={visual.visita.chave} queda={460} />}
         </div>
       )}
       {prova && item ? (

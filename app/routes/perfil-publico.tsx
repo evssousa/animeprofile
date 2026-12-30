@@ -141,8 +141,9 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
   const resto = !top.length && !dono ? outros.slice(8) : outros;
 
   return (
-    <div className={`${PAGINA} max-lg:!pt-0`}>
-      {visual?.visita && <EfeitoVisita key={p.username} chave={visual.visita.chave} />}
+    <>
+    {visual?.visita && <EfeitoVisita key={p.username} chave={visual.visita.chave} />}
+    <div data-cena className={`${PAGINA} max-lg:!pt-0`}>
       {souDono && comoVisitante && <AvisoVisitante onVoltar={() => setComoVisitante(false)} />}
       <CabecalhoPerfil
         p={vivo ? { ...p, seguidores: vivo.seguidores, seguindo: vivo.seguindo } : p}
@@ -217,5 +218,6 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
         {!(dono && novo) && <div className="mt-4 lg:mt-6"><FaixaFim titulo="Monte o seu perfil também" texto="Crie a conta e ganhe um quarto, um boneco e figurinhas grátis para começar." /></div>}
       </div>
     </div>
+    </>
   );
 }

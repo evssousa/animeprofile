@@ -28,11 +28,11 @@ export function ConfirmarCompra({ linha, pessoa, saldo, desconto, enviando, resp
     <dialog ref={ref} onClose={aoFechar} onCancel={(e) => enviando && e.preventDefault()} onClick={(e) => e.target === ref.current && !enviando && aoFechar()} aria-labelledby="comprar-titulo" className="m-auto w-[calc(100%-1.5rem)] max-w-[400px] overflow-hidden rounded-[28px] bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/65">
       {item && (
         <>
-          <Cena className="grid h-44 place-items-center !rounded-none deitado:hidden">
+          <Cena className="relative grid h-44 place-items-center !rounded-none deitado:hidden">
             {item.tipo === "moldura" ? (
               <span className="scale-150"><Amostra item={item} pessoa={pessoa} /></span>
             ) : item.tipo === "visita" ? (
-              <Amostra item={item} pessoa={pessoa} />
+              <Amostra item={item} pessoa={pessoa} tocando />
             ) : item.tipo === "cartao" ? (
               <span className="w-28"><Amostra item={item} pessoa={pessoa} /></span>
             ) : (

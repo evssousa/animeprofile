@@ -1,7 +1,7 @@
 // Registro dos valores visuais: as chaves semeadas nas migrations existem no código e a validação de chave.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FORMAS_COMENTARIO, TONS_TITULO, VISITAS, chaveValida, ehModeloCartao, ehTomTitulo, ehVisita } from "~/lib/visual-registro";
+import { CENAS, FORMAS_COMENTARIO, QUEDAS, TONS_TITULO, chaveValida, ehModeloCartao, ehTomTitulo, ehVisita } from "~/lib/visual-registro";
 
 describe("efeitos de visita", () => {
   it("toda chave semeada na migration 044 existe no registro", () => {
@@ -9,13 +9,26 @@ describe("efeitos de visita", () => {
     const chaves = [...sql.matchAll(/\('visita','([^']+)','[^']+','\w+',\d+,'coins',NULL,'([^']+)'/g)].map((m) => m[2]);
     expect(chaves.length).toBe(4);
     for (const c of chaves) expect([c, ehVisita(c)]).toEqual([c, true]);
-    expect(new Set(chaves).size).toBe(Object.keys(VISITAS).length);
+    expect(new Set(chaves).size).toBe(Object.keys(QUEDAS).length);
   });
   it("cada efeito tem ao menos uma cor em #rrggbb", () => {
-    for (const v of Object.values(VISITAS)) {
+    for (const v of Object.values(QUEDAS)) {
       expect(v.cores.length).toBeGreaterThan(0);
       for (const c of v.cores) expect(c).toMatch(/^#[0-9a-f]{6}$/);
     }
+  });
+});
+
+describe("cenas de visita", () => {
+  it("a migration 090 traz as 21 cenas, com chave e nome do registro, em 4 levas", () => {
+    const sql = readFileSync(`${__dirname}/../db/migrations/090_cenas_de_visita.sql`, "utf8");
+    const itens = [...sql.matchAll(/\('visita','([^']+)','([^']+)','comum',(\d+),'coins',NULL,'([^']+)',NULL,NULL,\d+,(NULL|'[^']+'),NULL\)/g)].map((m) => ({ id: m[1], nome: m[2], preco: Number(m[3]), chave: m[4], de: m[5] }));
+    expect(itens.map((i) => i.chave).sort()).toEqual(Object.keys(CENAS).sort());
+    for (const i of itens) expect([i.id, i.nome]).toEqual([i.chave, CENAS[i.chave as keyof typeof CENAS].nome]);
+    for (const i of itens) expect(i.preco >= 3000 && i.preco <= 5000).toBe(true);
+    const levas = new Map<string, number>();
+    for (const i of itens) levas.set(i.de, (levas.get(i.de) ?? 0) + 1);
+    expect([...levas.values()].sort()).toEqual([4, 4, 4, 9]);
   });
 });
 

@@ -60,7 +60,7 @@ export function ItemVitrine({ linha, pessoa, provando, aoProvar }: { linha: Linh
       <button type="button" onClick={aoProvar} aria-pressed={provando} className="group block w-full rounded-[20px]">
         <span className={`relative grid place-items-center overflow-hidden rounded-[20px] ${CAIXA[item.tipo] ?? "h-24 bg-sunken"}`}>
           {r && <span aria-hidden className={`absolute inset-0 ${r.luz}`} />}
-          <Amostra item={item} pessoa={pessoa} />
+          <Amostra item={item} pessoa={pessoa} tocando={provando} />
           {r && (
             <svg viewBox="0 0 24 24" fillRule="evenodd" role="img" aria-label={r.nome} className={`absolute right-2 bottom-2 z-20 size-4 fill-current ${r.cor}`}>
               <path d={SIMBOLO[item.raridade!]} />

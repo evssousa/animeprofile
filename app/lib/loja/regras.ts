@@ -1,7 +1,7 @@
 // Regras da Loja de perfil que não precisam de banco (docs/plano-loja-coins.md). Puro: serve ao servidor e ao navegador.
 import type { Config } from "~/lib/economia/config-chaves";
 import { premiumAtivo } from "~/lib/economia/regras";
-import { chaveValida } from "../visual-registro";
+import { CENAS, chaveValida, ehCena } from "../visual-registro";
 import { RECURSOS, type Recurso } from "./recursos";
 
 /** Um tipo de item por recurso de personalização (mesmos nomes). */
@@ -32,8 +32,8 @@ export type ItemLoja = {
 export const SO_POSSE: readonly TipoLoja[] = ["favoritos", "cartao"];
 
 /** Grupos da vitrine, os mesmos três em toda aba: simples, o "de destaque" (animadas / coloridas / animados) e de recompensa. */
-export type Grupo = "simples" | "destaque" | "recompensa" | "elegante" | "quadrinho" | "neon" | "animado";
-export const GRUPOS: Grupo[] = ["simples", "destaque", "elegante", "quadrinho", "neon", "animado", "recompensa"];
+export type Grupo = "simples" | "destaque" | "recompensa" | "elegante" | "quadrinho" | "neon" | "animado" | "luta" | "magia" | "aventura";
+export const GRUPOS: Grupo[] = ["luta", "magia", "aventura", "simples", "destaque", "elegante", "quadrinho", "neon", "animado", "recompensa"];
 const grupos = (destaque: string): Partial<Record<Grupo, string>> => ({ simples: "Simples", destaque, recompensa: "De recompensa" });
 /** Os estilos de comentário se dividem por jeito (e não só simples/destaque): o grupo vem da forma. */
 export const GRUPO_DA_FORMA: Record<string, Grupo> = {
@@ -45,7 +45,7 @@ export const GRUPO_DA_FORMA: Record<string, Grupo> = {
 export const ROTULO_GRUPO: Record<TipoLoja, Partial<Record<Grupo, string>>> = {
   moldura: grupos("Animadas"), cor: { simples: "Uma cor", destaque: "Degradês", recompensa: "De recompensa" }, emblema: grupos("Animados"),
   titulo: { simples: "Do dia a dia", destaque: "Raros", recompensa: "De recompensa" }, capa: grupos("Estampadas"), efeito: grupos("Intensos"), comentario: { simples: "Simples", elegante: "Elegantes", quadrinho: "Mangá e anime", neon: "Neon", animado: "Animados", recompensa: "De recompensa" },
-  aura: grupos("Pulsantes"), fundo: grupos("Temáticos"), modelo: grupos("Especiais"), visita: grupos("Sazonais"),
+  aura: grupos("Pulsantes"), fundo: grupos("Temáticos"), modelo: grupos("Especiais"), visita: { luta: "Luta", magia: "Magia", aventura: "Aventura", destaque: "Da época", simples: "Simples", recompensa: "De recompensa" },
   fonte: grupos("Especiais"), favoritos: grupos("Grandes"), status: grupos("Raros"), pilula: grupos("Especiais"), curtida: grupos("Especiais"),
   assinatura: grupos("Especiais"), marca: grupos("Especiais"), cartao: grupos("Especiais"),
 };
@@ -54,6 +54,7 @@ export const ROTULO_GRUPO: Record<TipoLoja, Partial<Record<Grupo, string>>> = {
 export function grupoDe(i: Pick<ItemLoja, "tipo" | "categoria" | "nivel" | "visual">): Grupo {
   if (i.nivel != null || i.categoria === "evento") return "recompensa";
   if (i.tipo === "comentario") return GRUPO_DA_FORMA[i.visual.chave ?? ""] ?? "simples";
+  if (i.tipo === "visita" && ehCena(i.visual.chave)) return CENAS[i.visual.chave].tipo;
   if (i.tipo === "moldura") return i.categoria === "animada" || /\.(gif|apng)(\?|$)/i.test(i.visual.imagem ?? "") ? "destaque" : "simples";
   if (i.tipo === "cor") return i.categoria === "especial" || i.visual.cor?.startsWith("linear-gradient") ? "destaque" : "simples";
   // emblema e os tipos novos: "especial" (ou "animada") é o grupo de destaque

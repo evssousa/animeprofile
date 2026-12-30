@@ -65,7 +65,7 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
         {imagem && (aoTocarBoneco ? <button type="button" onClick={aoTocarBoneco} aria-label={`Boneco de ${p.nome}: ver o quarto`} className={ondeBoneco}>{imagem}</button> : <span className={ondeBoneco}>{imagem}</span>)}
       </div>
       <div className="relative grid grid-cols-1 gap-3.5 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-7 lg:gap-y-0 lg:px-8">
-        <div className="relative z-[1] -mt-[76px] w-fit lg:row-span-4 lg:-mt-[86px]">
+        <div data-foto-perfil className="relative z-[1] -mt-[76px] w-fit lg:row-span-4 lg:-mt-[86px]">
           {visual?.moldura ? (
             <>
               <span className="lg:hidden"><AvatarMoldura src={p.avatar} nome={p.nome} tamanho={108} moldura={visual.moldura} fotoClassName="ring-4 ring-paper" selo={selo} /></span>
@@ -74,9 +74,9 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
           ) : (
             <div className="relative size-[108px] lg:size-[168px]">
               {p.avatar ? (
-                <img src={p.avatar} alt="" className="size-full rounded-full border-4 border-paper bg-sunken object-cover lg:border-[6px]" />
+                <img data-foto src={p.avatar} alt="" className="size-full rounded-full border-4 border-paper bg-sunken object-cover lg:border-[6px]" />
               ) : (
-                <span aria-hidden className="grid size-full place-items-center rounded-full border-4 border-paper bg-gradient-brand font-display text-[2.75rem] font-bold lg:border-[6px] lg:text-[4.25rem]">{p.nome[0]?.toUpperCase()}</span>
+                <span data-foto aria-hidden className="grid size-full place-items-center rounded-full border-4 border-paper bg-gradient-brand font-display text-[2.75rem] font-bold lg:border-[6px] lg:text-[4.25rem]">{p.nome[0]?.toUpperCase()}</span>
               )}
               {selo}
             </div>

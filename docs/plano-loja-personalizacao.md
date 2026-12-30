@@ -373,7 +373,16 @@ O componente põe `data-paleta={chave}` e as 8 variáveis `--p-*` em `style` (va
 `estrelinhas` `radial-gradient(1px 1px at 20% 30%,color-mix(in oklab,var(--ink) 25%,transparent),transparent),radial-gradient(1px 1px at 70% 80%,color-mix(in oklab,var(--ink) 20%,transparent),transparent)` / `90px 90px`.
 Aplicado num invólucro do perfil inteiro (atrás dos cartões, que continuam `bg-surface`).
 
-### Efeitos de visita (`VISITAS`: `petalas`, `neve`, `estrelas`, `confete`)
+### Cenas de visita (`CENAS`, 21 chaves, 2026-12-30)
+Animação de 2 a 4 s por cima do perfil, uma vez por abertura. Aprovada pelo dono em protótipo; ele pediu só a animação, sem marca que fica no perfil.
+- **Itens:** migration 090, `kind = 'visita'`, 3.000 a 5.000 AP. 9 à venda já e 3 levas de 4 por `available_from`: 15/01, 29/01 e 12/02/2027, à meia-noite de Brasília. Na Loja, as seções são Luta, Magia e Aventura (`CENAS[chave].tipo`).
+- **Código:** `components/visual/CenaVisita.tsx` (perfil, espelho e cartão) e `components/visual/cenas/` (`motor.ts`, `base.ts`, `pecas.ts` e os desenhos por tipo). Canvas; o pacote (20 KB) só baixa quando há uma cena.
+- **Marcas no HTML:** treme `[data-cena]`; reage `[data-foto-perfil]`; a foto é `[data-foto]`; `[data-moldura]` abre mais espaço para a moldura.
+- **Cuidados:** no máximo 3 golpes por segundo (não pisca). Com "reduzir movimento", nada no perfil e quadro parado na Loja. Aparelho lento desenha com menos pontos.
+- **Cena nova:** chave em `CENAS`, desenho no arquivo do tipo, item em migration. `tests/cenas-visita.test.ts` cobra o par e roda o desenho inteiro em 3 telas.
+- **Regra:** pode lembrar golpes de anime, nunca usar nome, símbolo ou personagem.
+
+### Efeitos que caem (`QUEDAS`: `petalas`, `neve`, `estrelas`, `confete`)
 Componente `EfeitoVisita`: só no navegador (`useEffect`), uma vez por abertura do perfil, 18 partículas `<span aria-hidden>` numa camada
 `fixed inset-0 z-40 pointer-events-none overflow-hidden`, posições e atrasos de uma semente fixa (sem `Math.random` no SSR), queda 3,5–5 s
 com balanço lateral (`@keyframes ap-cair`), removida aos 6 s. Não roda com `prefers-reduced-motion: reduce` (não renderiza), nem com a aba em

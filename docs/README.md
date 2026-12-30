@@ -39,7 +39,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 
 - [x] (2026-12-30) **Topo:** tirar o botão "Instalar app" e deixá-lo só no menu que abre; ocupa espaço.
 - [x] (2026-12-30) **Foto e capa:** encaixe ao enviar, com zoom e escolha do trecho que aparece.
-- [ ] **Loja:** mais efeitos inspirados no que aparece nos animes (raios, teias e outros), com desenho e nomes próprios.
+- [x] (2026-12-30) **Loja:** 21 cenas animadas ao abrir o perfil, com desenho e nomes próprios. 9 à venda já; outras 12 entram sozinhas em 15/01, 29/01 e 12/02/2027 (4 por vez). [Detalhes](plano-loja-personalizacao.md).
 - [x] (2026-12-30) **Pessoas:** janela de boas-vindas depois do cadastro, bloco na página inicial e página Pessoas no menu Comunidade. [Plano](plano-pessoas.md).
 - [x] (2026-12-30) **Perfil, coluna ao lado de "Sobre mim":** conquistas, gosto em animes e Nakamas, na medida do texto. [Plano](plano-coluna-perfil.md).
 - [ ] **Conquistas novas:** ninguém ganha desde 2026-11-14; religar o sistema (proposta, espera o sim do dono).
@@ -54,6 +54,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 
 ## Pendências suas
 
+- **Loja, efeitos novos:** abrir num celular de verdade e ver se algum trava.
 - **Mensagens:** mandar um GIF, testar num celular (se for iPhone, ver se o campo fica acima do teclado) e pedir o acesso de produção em partner.klipy.com.
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.

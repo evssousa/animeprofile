@@ -1,11 +1,12 @@
 // Como cada tipo de item aparece na vitrine da Loja: sempre com a foto e o nome da própria pessoa.
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { ComentarioExemplo } from "~/components/visual/ComentarioExemplo";
+import { CenaAmostra } from "~/components/visual/CenaVisita";
 import { FormaParticula } from "~/components/visual/EfeitoVisita";
 import { EmblemaNick } from "~/components/visual/EmblemaNick";
 import { TituloPerfil } from "~/components/visual/TituloPerfil";
 import { estiloCor } from "~/lib/visual";
-import { ehModeloCartao, ehVisita, type ChaveCartao } from "~/lib/visual-registro";
+import { ehCena, ehModeloCartao, ehQueda, type ChaveCartao } from "~/lib/visual-registro";
 import type { ItemLoja } from "~/lib/loja/regras";
 import { montarVisual } from "./tipos";
 
@@ -13,7 +14,7 @@ export type Pessoa = { nome: string; username: string | null; avatar: string | n
 
 /** O efeito caindo dentro de uma caixa (que precisa de `relative`). */
 export function ChuvaMini({ chave, total = 14, queda = 420 }: { chave: string; total?: number; queda?: number }) {
-  if (!ehVisita(chave)) return null;
+  if (!ehQueda(chave)) return null;
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
       {Array.from({ length: total }, (_, i) => (
@@ -62,7 +63,8 @@ export function CartaoMini({ chave, pessoa, grande = false }: { chave: string; p
   );
 }
 
-export function Amostra({ item, pessoa }: { item: ItemLoja; pessoa: Pessoa }) {
+/** `tocando`: a cena de visita se anima (item em prova ou na janela de compra). */
+export function Amostra({ item, pessoa, tocando = false }: { item: ItemLoja; pessoa: Pessoa; tocando?: boolean }) {
   const v = item.visual;
   if (item.tipo === "moldura") {
     return (
@@ -77,6 +79,7 @@ export function Amostra({ item, pessoa }: { item: ItemLoja; pessoa: Pessoa }) {
   }
   if (item.tipo === "titulo" && v.chave) return <span className="flex w-full min-w-0 justify-center px-1"><TituloPerfil texto={item.nome} tom={v.chave} raro={item.categoria === "especial"} className="py-1 max-[359px]:px-1.5 max-[359px]:text-[11px]" /></span>;
   if (item.tipo === "comentario" && v.chave && v.tom) return <span className="block w-full"><ComentarioExemplo avatar={pessoa.avatar} nome={pessoa.nome} estilo={{ forma: v.chave, cor: v.tom, corClara: v.corClara ?? null }} /></span>;
+  if (item.tipo === "visita" && ehCena(v.chave)) return <CenaAmostra chave={v.chave} avatar={pessoa.avatar} nome={pessoa.nome} tocando={tocando} />;
   if (item.tipo === "visita" && v.chave) return <ChuvaMini chave={v.chave} total={16} queda={180} />;
   if (item.tipo === "cartao" && v.chave) return <CartaoMini chave={v.chave} pessoa={pessoa} />;
   return <EmblemaNick icone={v.icone ?? ""} tom={v.tom} nome={item.nome} tamanho={40} animado={v.animado} />;

@@ -3,12 +3,31 @@
 import type { TipoLoja } from "./loja/regras";
 
 /** Efeitos que caem ao abrir o perfil: nome para a Loja e as cores usadas por cada forma de partícula. */
-export const VISITAS = {
+export const QUEDAS = {
   petalas: { nome: "Pétalas", cores: ["#f9a8d4", "#f472b6", "#fbcfe8"] },
   neve: { nome: "Neve", cores: ["#ffffff", "#e0f2fe"] },
   estrelas: { nome: "Estrelas", cores: ["#fde68a", "#fcd34d", "#fef3c7"] },
   confete: { nome: "Confete", cores: ["#f472b6", "#60a5fa", "#fbbf24", "#34d399"] },
 } as const;
+export type ChaveQueda = keyof typeof QUEDAS;
+export const ehQueda = (c: unknown): c is ChaveQueda => typeof c === "string" && Object.hasOwn(QUEDAS, c);
+
+/** Cenas: animação de 2 a 4 s por cima do perfil. O desenho de cada chave fica em components/visual/cenas/. O tipo é a seção na Loja. */
+export const CENAS = {
+  trovao: { nome: "Trovão Azul", tipo: "luta" }, corte: { nome: "Corte da Lua", tipo: "luta" }, energia: { nome: "Força Total", tipo: "luta" },
+  impacto: { nome: "Impacto", tipo: "luta" }, clones: { nome: "Mil Cópias", tipo: "luta" }, dragao: { nome: "Dragão de Chamas", tipo: "luta" },
+  sombras: { nome: "Exército das Sombras", tipo: "luta" }, gigante: { nome: "Mão do Gigante", tipo: "luta" },
+  arcano: { nome: "Círculo Arcano", tipo: "magia" }, geada: { nome: "Geada", tipo: "magia" }, buraco: { nome: "Buraco Negro", tipo: "magia" },
+  transforma: { nome: "Transformação", tipo: "magia" }, tempo: { nome: "Tempo Parado", tipo: "magia" },
+  teia: { nome: "Teia na Tela", tipo: "aventura" }, onda: { nome: "Maré Alta", tipo: "aventura" }, corvos: { nome: "Revoada", tipo: "aventura" },
+  saque: { nome: "Saque Final", tipo: "aventura" }, cometa: { nome: "Cometa do Crepúsculo", tipo: "aventura" }, bosque: { nome: "Espíritos do Bosque", tipo: "aventura" },
+  alvo: { nome: "Alvo Travado", tipo: "aventura" }, tesouro: { nome: "Chuva de Tesouro", tipo: "aventura" },
+} as const;
+export type ChaveCena = keyof typeof CENAS;
+export const ehCena = (c: unknown): c is ChaveCena => typeof c === "string" && Object.hasOwn(CENAS, c);
+
+/** Tudo que pode aparecer ao abrir o perfil. */
+export const VISITAS = { ...QUEDAS, ...CENAS };
 export type ChaveVisita = keyof typeof VISITAS;
 export const ehVisita = (c: unknown): c is ChaveVisita => typeof c === "string" && Object.hasOwn(VISITAS, c);
 
