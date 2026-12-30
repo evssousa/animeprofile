@@ -8,7 +8,7 @@ import { juntarSugestoes, type Sugestao } from "~/lib/social/sugestoes";
 import { createPool, exec, setPool } from "~/server/db.server";
 import { bloquear } from "~/server/social/bloqueio.server";
 import { definirNasSugestoes } from "~/server/perfil/privacidade.server";
-import { animesParaEscolher, pessoasDaChegada, pessoasParaConhecer } from "~/server/social/chegada.server";
+import { animesParaEscolher, pessoasDaChegada, pessoasParaConhecer, procurarPessoas } from "~/server/social/chegada.server";
 import { recemChegados, sugestoesPara } from "~/server/social/sugestoes.server";
 
 const s = (id: string, motivo: string): Sugestao => ({ id, motivo, nome: id, username: id, retrato: null });
@@ -108,6 +108,20 @@ describe("chegada", () => {
     await segue(eu, nova);
     const depois = await pessoasParaConhecer(eu);
     expect([...depois.combinam, ...depois.novos].some((p) => p.username === "nova_p")).toBe(false);
+  });
+
+  it("procurar por nome ou @: com a relação certa, sem mim, sem bloqueados e com quem saiu das sugestões", async () => {
+    await exec("INSERT INTO system_config (name, value) VALUES ('contas.abertura', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify({ modo: "todos" })]);
+    await exec("UPDATE system_config SET value = ? WHERE name = 'sistema.perfil'", [JSON.stringify({ admin: true, todos: true })]);
+    const [eu, sigo, amiga, fora, chato] = [await conta("zeca_eu"), await conta("zeca_sigo"), await conta("zeca_amiga"), await conta("zeca_fora"), await conta("zeca_chato")];
+    await segue(eu, sigo);
+    await segue(eu, amiga);
+    await segue(amiga, eu);
+    await definirNasSugestoes(fora, false);
+    await bloquear(eu, chato);
+    const r = await procurarPessoas(eu, "@zeca");
+    expect(r.map((p) => [p.username, p.relacao, p.motivo]).sort()).toEqual([["zeca_amiga", "amigos", "@zeca_amiga"], ["zeca_fora", "nenhuma", "@zeca_fora"], ["zeca_sigo", "seguindo", "@zeca_sigo"]]);
+    expect(await procurarPessoas(eu, "z")).toEqual([]);
   });
 
   it("animes para escolher: um por obra, sem adulto e sem capa vazia", async () => {

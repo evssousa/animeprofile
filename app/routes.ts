@@ -94,6 +94,7 @@ export default [
   route("sair", "routes/sair.ts"),
   route("aceite", "routes/aceite.tsx"),
   route("perfil", "routes/perfil.ts"),
+  route("pessoas", "routes/pessoas.tsx"),
   route("salvos", "routes/salvos.tsx"),
   route("check-in", "routes/check-in.tsx"),
   route("missoes", "routes/missoes.tsx"),

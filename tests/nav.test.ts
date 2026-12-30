@@ -27,7 +27,7 @@ describe("menus só para quem está logado", () => {
 
   it("visitante também vê Coleção e Recompensas (decisão de 2026-12-24); o Feed é público e só a Equipe é de logado", () => {
     expect(publicos.map((g) => g.label)).toEqual(["Descobrir", "Comunidade", "Coleção", "Recompensas"]);
-    expect(publicos[1].items.map((i) => i.label)).toEqual(["Feed", "Blog"]);
+    expect(publicos[1].items.map((i) => i.label)).toEqual(["Feed", "Blog", "Pessoas"]);
     const logado = NAV.flatMap((g) => g.items).filter((i) => i.auth);
     expect(logado.map((i) => i.label)).toContain("Administração");
     expect(logado.map((i) => i.label)).not.toContain("Blog");

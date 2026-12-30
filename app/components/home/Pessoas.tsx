@@ -40,7 +40,7 @@ export function Pessoas() {
   const aba = abas.some((a) => a.chave === escolhida) ? escolhida : (abas[0]?.chave ?? "combinam");
   return (
     <section ref={secao} tabIndex={-1} aria-labelledby="h-pessoas" className="hidden outline-none logado:block">
-      <Cabecalho id="h-pessoas" titulo="Pessoas para conhecer" longo />
+      <Cabecalho id="h-pessoas" titulo="Pessoas para conhecer" longo to="/pessoas" link="Ver mais" />
       {abas.length > 1 && (
         <div role="group" aria-label="Quem mostrar" className="mb-4 flex flex-wrap gap-1.5">
           {abas.map((a) => (

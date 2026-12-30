@@ -62,7 +62,7 @@ export function recemChegados(eu: string): Promise<Sugestao[]> {
   );
 }
 
-export async function sugestoesPara(eu: string): Promise<Sugestao[]> {
+export async function sugestoesPara(eu: string, max?: number): Promise<Sugestao[]> {
   const mutuos = "SELECT f.following_id AS id FROM user_follows f JOIN user_follows v ON v.follower_id = f.following_id AND v.following_id = f.follower_id WHERE f.follower_id = ?";
   const fontes = await Promise.all([
     fonte(eu, "SELECT follower_id AS id, NULL AS extra, created_at AS ordem FROM user_follows WHERE following_id = ?", [eu], () => "Te segue", false),
@@ -86,5 +86,5 @@ export async function sugestoesPara(eu: string): Promise<Sugestao[]> {
       () => "Quarto ativo",
     ),
   ]);
-  return juntarSugestoes(fontes);
+  return juntarSugestoes(fontes, max);
 }

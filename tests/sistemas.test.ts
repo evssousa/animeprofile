@@ -50,7 +50,7 @@ describe("catálogo", () => {
       ["/quiz/x", "quiz"], ["/quiz.data", "quiz"], ["/quiz/x.data", "quiz"], ["/quartos", "quarto"], ["/u/ana/quarto", "perfil"], ["/api/eu/quarto", "quarto"], ["/blog/u/ana", "blog"],
       ["/admin/blog", null], ["/admin", null], ["/contato", null], ["/u/ana", "perfil"], ["/conquistas", "missoes"],
       ["/", null], ["/noticias", null], ["/quarto/avatar", "quarto"], ["/api/eu/colecao", "figurinhas"], ["/api/eu", null],
-      ["/api/salvar", "salvos"], ["/api/blog/leitor", "blog"], ["/check-in/", "checkin"], ["/configuracoes?aba=privacidade", null],
+      ["/api/salvar", "salvos"], ["/pessoas", "amigos"], ["/api/eu/pessoas", "amigos"], ["/api/blog/leitor", "blog"], ["/check-in/", "checkin"], ["/configuracoes?aba=privacidade", null],
       ["/api/public/payments/webhook", null], ["/loja", "loja"], ["/loja/x", "loja"], ["/pagamentos", "premium"], ["/rubi", "premium"], ["/notificacoes", null], ["/api/comentarios", "comentarios"], ["/noticias/x", null],
       ["/anuncie/pedir", "anuncie"], ["/midia-kit", "anuncie"], ["/pedido-patrocinado/abc", null], ["/api/patrocinado/mp", null], ["/api/patrocinado/stripe", null],
     ];

@@ -119,7 +119,7 @@ export const SISTEMAS: Sistema[] = [
   { id: "mensagens", nome: "Mensagens", icone: MessageCircle, grupo: "Comunidade", desc: "Conversas entre membros.", conta: "sim",
     rotas: ["/mensagens", "/api/mensagens"], arquivos: ["routes/mensagens.tsx", "routes/mensagens-vazio.tsx", "routes/mensagens-conversa.tsx", "routes/api.mensagens.ts"], requer: ["perfil", "amigos"], telaExiste: true, padrao: DESLIGADO },
   { id: "amigos", nome: "Seguir e amigos", icone: Users, grupo: "Comunidade", desc: "Seguir pessoas, fazer amigos, listas e bloqueio.", conta: "sim",
-    rotas: ["/api/eu/seguir", "/api/perfil"], arquivos: ["routes/api.eu-seguir.ts", "routes/api.perfil-seguidores.ts"], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
+    rotas: ["/pessoas", "/api/eu/pessoas", "/api/eu/seguir", "/api/perfil"], arquivos: ["routes/pessoas.tsx", "routes/api.eu-pessoas.ts", "routes/api.eu-seguir.ts", "routes/api.perfil-seguidores.ts"], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
   { id: "checkin", nome: "Check-in", icone: CalendarCheck, grupo: "Recompensas", desc: "Resgate diário, sequência e baú.", conta: "sim",
     rotas: ["/check-in"], arquivos: ["routes/check-in.tsx"], telaExiste: true, padrao: LIGADO },
   { id: "perfil", nome: "Meu Perfil", icone: User, grupo: "Seu espaço", desc: "Página pública /u/, a faixa do dono e o login (botões Entrar).", conta: "sim",
