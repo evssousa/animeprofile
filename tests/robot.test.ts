@@ -185,6 +185,26 @@ describe("mídia", () => {
     expect(m.trailer).toBe("https://www.youtube.com/embed/aaaaaaaaaaa");
     expect(m.videos).toEqual(["https://www.youtube.com/embed/bbbbbbbbbbb"]);
   });
+  it("não pula a primeira imagem de nenhuma fonte (a arte da notícia costuma ser ela)", () => {
+    const html = '<img data-src="https://ovicio.com.br/u/arte-724x1024-1.webp" width="724" src="https://ovicio.com.br/u/arte-724x1024-1.webp">';
+    expect(extractMedia({ html, rawHtml: html, imageLimit: 3 }).images).toEqual(["https://ovicio.com.br/u/arte-724x1024-1.webp"]);
+  });
+  it("separa foto de autor de imagem da matéria que só tem a palavra no nome", () => {
+    const fica = ["https://a.com/2026/Avatar-Seven-Havens-Poster.jpg", "https://a.com/iconic-scene.jpg"];
+    const sai = ["https://a.com/avatars/x.jpg", "https://a.com/u/joao-avatar.png", "https://secure.gravatar.com/avatar/abc?s=60", "https://a.com/icon-share.png", "https://a.com/site-logo.png"];
+    const html = [...fica, ...sai].map((u) => `<img src="${u}" alt="Avatar: poster">`).join("") + '<img class="avatar photo" src="https://a.com/p.jpg">';
+    expect(extractMedia({ html, imageLimit: 10 }).images).toEqual(fica);
+  });
+  it("tira do texto só a imagem que repete a capa", async () => {
+    const { imageHash, withoutCoverCopies } = await import("~/server/robot/media.server");
+    const desenho = (cor: string, x: number, w: number, h: number) =>
+      sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" width="${w}" height="${h}"><rect width="160" height="90" fill="#fff"/><circle cx="${x}" cy="45" r="30" fill="${cor}"/><rect x="${160 - x}" y="10" width="20" height="60" fill="#333"/></svg>`)).jpeg().toBuffer();
+    const arquivos: Record<string, Buffer> = { capa: await desenho("#c00", 40, 1200, 675), menor: await desenho("#c00", 40, 1024, 576), outra: await desenho("#c00", 120, 1024, 576) };
+    const hash = async (u: string) => (arquivos[u] ? imageHash(arquivos[u]) : null);
+    const capa = { url: "capa", w: 1200, h: 675 };
+    const lista = [capa, { url: "menor", w: 1024, h: 576 }, { url: "outra", w: 1024, h: 576 }, { url: "vertical", w: 724, h: 1024 }, { url: "sem-resposta", w: 1200, h: 675 }];
+    expect((await withoutCoverCopies(capa, lista, hash)).map((p) => p.url)).toEqual(["outra", "vertical", "sem-resposta"]);
+  });
   it("mede PNG e escolhe a capa grande", async () => {
     const png = await sharp({ create: { width: 640, height: 480, channels: 3, background: "#fff" } }).png().toBuffer();
     expect(imageSizeFromBytes(png)).toEqual({ w: 640, h: 480 });

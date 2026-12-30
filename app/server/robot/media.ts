@@ -68,6 +68,9 @@ const YT_ONE = [
   /(?:https?:)?\/\/(?:www\.|m\.)?youtube\.com\/v\/([A-Za-z0-9_-]{11})/i,
 ];
 
+// Peças do site e foto de quem escreveu. Palavras inteiras do endereço: "iconic-scene.jpg" e "Avatar-The-Last-Airbender.jpg" são da matéria.
+const NOT_ARTICLE_IMAGE = /(?:^|[\/_.-])(?:sprites?|icons?|logo|placeholder|1x1|pixel)(?=[\/_.\-?\d]|$)|author|byline|headshot|mugshot|gravatar|\/avatars?\/|(?:[\/_-])avatar[-_]?\d*\.\w+(?:[?#]|$)/i;
+
 /** Trailer, vídeos extras e imagens do corpo de uma página já lida (sem rede). */
 export function extractMedia(opts: { html?: string; rawHtml?: string; links?: string[]; candidateVideo?: string | null; excludeImage?: string | null; imageLimit?: number }): ExtractedMedia {
   const out: ExtractedMedia = { images: [], videos: [] };
@@ -95,16 +98,11 @@ export function extractMedia(opts: { html?: string; rawHtml?: string; links?: st
 
   const seen = new Set<string>();
   if (opts.excludeImage) seen.add(opts.excludeImage);
-  let skipFirst = hay.includes("ovicio.com.br"); // nessa fonte a 1ª imagem repete a capa
   for (const m of (opts.html ?? "").matchAll(/<img[^>]+src=["']([^"']+)["'][^>]*>/gi)) {
     const u = m[1];
     if (!u || seen.has(u) || !/^https?:/i.test(u)) continue;
-    if (/(sprite|icon|logo|avatar|author|byline|headshot|mugshot|placeholder|1x1|pixel)/i.test(u) || isEmojiUrl(u)) continue;
-    if (/\b(?:alt|class)=["'][^"']*(author|avatar|byline)/i.test(m[0])) continue; // foto de quem escreveu
-    if (skipFirst) {
-      skipFirst = false;
-      continue;
-    }
+    if (NOT_ARTICLE_IMAGE.test(u) || isEmojiUrl(u)) continue;
+    if (/\b(?:alt|class)=["'][^"']*(author|byline)|\bclass=["'][^"']*avatar/i.test(m[0])) continue; // foto de quem escreveu
     seen.add(u);
     out.images.push(u);
     if (out.images.length >= limit) break;
@@ -159,6 +157,15 @@ export function wordpressOriginalUrl(url: string): string | null {
 export function isLargerSameImage(thumb: { w: number; h: number }, original: { w: number; h: number }): boolean {
   return original.w > thumb.w && Math.abs(original.w / original.h / (thumb.w / thumb.h) - 1) < 0.02;
 }
+
+/** Distância (0 a 64) entre duas impressões digitais de imagem; até 6 é a mesma figura em outro tamanho ou compressão. */
+export function hashDistance(a: bigint, b: bigint): number {
+  let x = a ^ b;
+  let n = 0;
+  for (; x; x &= x - 1n) n++;
+  return n;
+}
+export const SAME_IMAGE_MAX_DISTANCE = 6;
 
 /** Capa: a primeira com ≥ 1200 px de largura; senão a primeira que passou. */
 export function pickCover<T extends { w: number }>(probed: T[]): T | undefined {

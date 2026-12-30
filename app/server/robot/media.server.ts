@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { saveRobotMedia } from "../content/media-import.server";
-import { COVER_MIN_W, MIN_IMG_H, MIN_IMG_W, extractMedia, imageSizeFromBytes, isLargerSameImage, pickCover, wordpressOriginalUrl } from "./media";
+import { COVER_MIN_W, MIN_IMG_H, MIN_IMG_W, SAME_IMAGE_MAX_DISTANCE, extractMedia, hashDistance, imageSizeFromBytes, isLargerSameImage, pickCover, wordpressOriginalUrl } from "./media";
 import { botFetch, readLimited } from "./net.server";
 
 const MAIN_WIDTH = 1280;
@@ -35,6 +35,42 @@ export async function probeImageSize(url: string): Promise<{ w: number; h: numbe
   }
 }
 
+/** Impressão digital da imagem (dHash 8×8): figuras iguais dão números quase iguais, mesmo em outro tamanho. */
+export async function imageHash(bytes: Buffer): Promise<bigint> {
+  const px = await sharp(bytes).greyscale().resize(9, 8, { fit: "fill" }).raw().toBuffer();
+  let h = 0n;
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) h = (h << 1n) | (px[y * 9 + x] > px[y * 9 + x + 1] ? 1n : 0n);
+  return h;
+}
+
+async function hashFromUrl(url: string): Promise<bigint | null> {
+  try {
+    const res = await botFetch(url, { headers: { Accept: "image/*" }, timeoutMs: 15_000 });
+    const bytes = res?.ok ? await readLimited(res, MAX_SOURCE_BYTES) : null;
+    return bytes ? await imageHash(bytes) : null;
+  } catch {
+    return null;
+  }
+}
+
+type Medida = { url: string; w: number; h: number };
+
+/** Tira do texto a imagem que repete a capa (o mesmo arquivo, ou a mesma figura em outro tamanho). Na dúvida, a imagem fica. */
+export async function withoutCoverCopies(cover: Medida, images: Medida[], hash: (url: string) => Promise<bigint | null> = hashFromUrl): Promise<Medida[]> {
+  let doCover: bigint | null | undefined;
+  const out: Medida[] = [];
+  for (const p of images) {
+    if (p.url === cover.url) continue;
+    if (Math.abs(p.w / p.h / (cover.w / cover.h) - 1) < 0.08) {
+      doCover ??= await hash(cover.url);
+      const h = doCover === null ? null : await hash(p.url);
+      if (h !== null && doCover !== null && hashDistance(h, doCover) <= SAME_IMAGE_MAX_DISTANCE) continue;
+    }
+    out.push(p);
+  }
+  return out;
+}
+
 /**
  * Junta a imagem do RSS, o og:image e as do corpo, mede cada uma e escolhe a capa (de preferência ≥ 1200 px).
  * Sem nenhuma imagem utilizável o candidato é descartado ANTES de chamar o Gemini.
@@ -48,7 +84,7 @@ export async function collectAndValidateMedia(opts: {
   scrapedLinks?: string[];
   bodyImageLimit: number;
 }): Promise<MediaResult> {
-  const media = extractMedia({ html: opts.scrapedHtml, rawHtml: opts.scrapedRawHtml, links: opts.scrapedLinks, candidateVideo: opts.candidateVideoUrl, excludeImage: opts.candidateImageUrl, imageLimit: opts.bodyImageLimit });
+  const media = extractMedia({ html: opts.scrapedHtml, rawHtml: opts.scrapedRawHtml, links: opts.scrapedLinks, candidateVideo: opts.candidateVideoUrl, excludeImage: opts.candidateImageUrl, imageLimit: opts.bodyImageLimit + 1 }); // uma a mais: a que repete a capa sai depois
   const urls = new Set<string>();
   if (opts.candidateImageUrl) urls.add(opts.candidateImageUrl);
   if (opts.ogImage) urls.add(opts.ogImage);
@@ -71,7 +107,7 @@ export async function collectAndValidateMedia(opts: {
   const cover = pickCover(probed);
   if (!cover) return { ok: false, reason: "sem imagem utilizável na fonte" };
   const body = new Set(media.images.map((u) => trocadas.get(u) ?? u));
-  let bodyImages = probed.filter((p) => body.has(p.url)).slice(0, opts.bodyImageLimit).map((p) => p.url);
+  let bodyImages = (await withoutCoverCopies(cover, probed.filter((p) => body.has(p.url)))).slice(0, opts.bodyImageLimit).map((p) => p.url);
   if (!bodyImages.length) bodyImages = [cover.url];
   return { ok: true, cover: cover.url, coverW: cover.w, coverH: cover.h, bodyImages, trailer: media.trailer, videos: media.videos };
 }
