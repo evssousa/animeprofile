@@ -5,13 +5,15 @@
 .cel.livre{background:#e0483c;border-color:#e0483c}
 .ld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:158px;border-radius:26px;font:700 29px Outfit;background:#fffdf9;box-shadow:0 14px 26px rgb(96 70 40/.13)}
 </style><body><script src="site.js"></script><script>
-// ?p=f1&s=1..6 (carrossel), ?p=f2, ?p=f3
+// Carrosséis: ?p=f1&s=1..6, ?p=f2&s=1..6, ?p=f3&s=1..4
 const q = new URLSearchParams(location.search), p = q.get("p"), s = +(q.get("s") || 1), B = document.body;
 const base = (cor, h, ap, topo = 160) => { B.className = cor; B.insertAdjacentHTML("beforeend", `<div class="marca" style="top:72px"><img src="${LOGO}"><span>Anime Profile</span></div><h1 style="top:${topo}px">${h}</h1>${ap ? `<p class="apoio" style="top:${topo + 248}px;width:936px">${ap}</p>` : ""}`); };
 const poe = (html, estilo) => monta(B, html, estilo);
-const conta = () => poe(`<span style="font:700 34px Inter;color:var(--apoio)">${s} de 6</span>`, "right:72px;top:80px");
+const conta = () => poe(`<span style="font:700 34px Inter;color:var(--apoio)">${s} de ${p === "f3" ? 4 : 6}</span>`, "right:72px;top:80px");
+if (s > 1) conta();
+const sombra = (html, estilo) => poe(html, estilo).classList.add("sombra"), alto = (n, h, x, y) => sombra(img(RE + "b-" + n + ".webp", 0, `width:auto;height:${h}px`), `left:${x}px;top:${y}px`);
+const arrasta = (t = "Arrasta") => poe(`<span class="pil">${t} ${ic("seta", 40)}</span>`, "right:72px;top:1194px;z-index:5"), site = () => poe(`<span class="pil">animeprofile.com.br</span>`, "left:72px;top:1194px;z-index:5");
 if (p === "f1") {
-  if (s > 1) conta();
   if (s === 1) {
     base("", "Tudo de anime<br>num <b>só</b> lugar", "E a conta é grátis.");
     const it = [["jornal", "Notícias", "#c2352b"], ["agenda", "Calendário", "#2f6fd6"], ["tv", "Otaku TV", "#7a4be0"], ["lista", "Listas", "#2f8f6b"], ["quiz", "Quiz", "#d1457f"], ["cartas", "Figurinhas", "#e08a12"], ["bau", "Check-in", "#a5281f"], ["alvo", "Missões", "#2f8f6b"], ["taca", "Ranking", "#c87a10"], ["raio", "Efeitos", "#2f6fd6"], ["casa", "Quarto", "#7a4be0"], ["gente", "Amigos", "#d1457f"]];
@@ -27,19 +29,29 @@ if (p === "f1") {
   if (s === 6) { base("vinho", "A conta é<br><b>grátis</b>", "Conta nova já começa com 9 figurinhas.", 200); ["caio", "ana", "lia"].forEach((n, i) => { poe(img(RE + "b-" + n + ".webp", 0, "width:auto;height:" + [560, 640, 560][i] + "px"), `left:${[110, 392, 700][i]}px;top:${[600, 540, 600][i]}px`).classList.add("sombra"); }); poe(`<span class="pil">animeprofile.com.br</span>`, "left:72px;top:1194px"); }
 }
 if (p === "f2") {
-  base("vinho", "Seu primeiro<br>dia <b>aqui</b>", "");
-  const lin = (n, y, t, d, o) => { poe(`<div class="cartao" style="width:936px;height:250px"></div>`, `left:72px;top:${y}px`); poe(`<span class="passo">${n}</span>`, `left:104px;top:${y + 83}px`); poe(`<div style="font:800 52px/1.1 Outfit;color:#2a1f1c">${t}</div><div class="fino" style="margin-top:10px;font-size:32px;line-height:1.3">${d}</div>`, `left:220px;top:${y}px;width:480px;height:250px;display:flex;flex-direction:column;justify-content:center`); o(y); };
-  lin(1, 440, "Crie a conta", "Só e-mail, @ e senha. É grátis.", (y) => poe(img(RE + "b-lia.webp", 0, "width:auto;height:320px"), `left:770px;top:${y - 82}px`).classList.add("sombra"));
-  lin(2, 720, "Rasgue o pacote", "9 figurinhas de presente.", (y) => { for (let i = 0; i < 3; i++) poe(verso(), `left:${690 + i * 62}px;top:${y - 30}px;transform:rotate(${(i - 1) * 13 + 8}deg) scale(.68);--luz:${-40 + i * 40}%`); poe(img(OB + "pacote.webp", 160, "transform:rotate(-9deg)"), `left:690px;top:${y + 12}px`); });
-  lin(3, 1000, "Volte amanhã", "Tem outro baú e novas missões.", (y) => poe(img(OB + "bau-aberto.webp", 310), `left:690px;top:${y - 30}px`).classList.add("sombra"));
-  poe(`<span style="font:700 38px Inter;color:#ffdcd2">Grátis em animeprofile.com.br</span>`, "left:72px;top:1276px;transform:translateY(-8px)");
+  const passo = (n) => poe(`<span class="passo" style="width:120px;height:120px;font-size:70px">${n}</span>`, "right:72px;top:172px");
+  if (s === 1) { base("vinho", "Seu primeiro<br>dia <b>aqui</b>", "Quatro passos, e a conta é grátis."); alto("lia", 700, 72, 500); sombra(img(OB + "pacote.webp", 270, "transform:rotate(9deg)"), "left:700px;top:500px"); sombra(img(OB + "bau-aberto.webp", 520), "left:480px;top:730px"); arrasta(); }
+  if (s === 2) { base("", "Crie a <b>conta</b>", "", 172); passo(1); poe(`<p class="apoio" style="position:static;width:760px">É grátis, e só pede três coisas.</p>`, "left:72px;top:312px");
+    poe(`<div class="cartao" style="width:936px;padding:48px">${[["E-mail", "voce@email.com"], ["Seu @", "@lia"], ["Senha", "••••••••••"]].map(([r, v]) => `<div class="fino" style="font-weight:600;margin-bottom:12px;font-size:32px">${r}</div><div style="height:104px;border-radius:22px;background:#f4ece0;display:flex;align-items:center;padding:0 32px;font:600 38px Inter;margin-bottom:30px">${v}</div>`).join("")}<div style="height:112px;border-radius:24px;background:#c2352b;color:#fff;display:grid;place-items:center;font:800 44px Outfit;margin-top:44px">Criar conta</div></div>`, "left:72px;top:424px");
+    poe(`<p class="apoio" style="position:static;width:936px">Para quem tem 16 anos ou mais.</p>`, "left:72px;top:1246px"); }
+  if (s === 3) { base("noite", "Rasgue o<br><b>pacote</b>", "9 figurinhas de presente para começar."); passo(2); for (let i = 0; i < 9; i++) poe(verso(), `left:${425 + (i - 4) * 86}px;top:${600 + (i - 4) ** 2 * 8}px;transform:rotate(${(i - 4) * 8.5}deg) scale(1.18);--luz:${-70 + ((i * 47) % 130)}%`); sombra(img(OB + "pacote.webp", 400, "transform:rotate(-4deg)"), "left:340px;top:740px"); }
+  if (s === 4) { base("vinho", "Pegue o <b>baú</b><br>do dia", "Vem com moedas do site, para gastar na Loja."); passo(3); sombra(img(OB + "bau-aberto.webp", 820), "left:130px;top:510px"); }
+  if (s === 5) { base("", "Monte o seu<br><b>boneco</b>", "Cabelo, roupa e acessórios do seu jeito."); passo(4); ["rafa", "duda", "caio", "ana", "lia"].forEach((n, i) => { const h = [560, 560, 640, 640, 740][i]; const e = poe(img(RE + "b-" + n + ".webp", 0, `width:auto;height:${h}px`), `left:${[190, 890, 340, 740, 540][i]}px;top:${[1090, 1090, 1180, 1180, 1280][i] - h}px;transform:translateX(-50%)`); e.classList.add("sombra"); }); }
+  if (s === 6) { base("vinho", "Amanhã tem<br><b>mais</b>", "Outro baú e novas missões, todo dia."); poe(missoes(), "left:110px;top:500px"); document.querySelectorAll(".cx").forEach((e, i) => marcar(e, i < 3)); sombra(img(OB + "bau-fechado.webp", 380), "left:640px;top:990px"); site(); }
 }
 if (p === "f3") {
-  base("noite", "Bingo do<br><b>otaku</b>", ""); poe(img(RE + "b-caio.webp", 0, "width:auto;height:380px"), "left:770px;top:62px").classList.add("sombra");
-  poe(`<span class="apoio" style="position:static">Quantos você marca?</span>`, "left:72px;top:398px;width:936px");
-  const c = ["Só mais um episódio, às 3h", "Pulou a abertura e se arrependeu", "Tem uma lista que só cresce", "Chorou por personagem secundário", "Já fez alguém assistir junto", "Fugiu de spoiler a semana toda", "Defende um anime que ninguém viu", "Sabe a abertura de cor, em japonês inventado", "Esperou anos pela próxima temporada"];
-  poe(`<div style="display:grid;grid-template-columns:repeat(3,300px);gap:18px">${c.map((t, i) => `<div class="cel ${i % 4 === 0 ? "livre" : ""}">${t}</div>`).join("")}</div>`, "left:72px;top:470px");
-  poe(`<div style="display:flex;align-items:center;gap:22px;font:700 38px/1.25 Inter;color:#f8f4f2">Fez uma linha? Seu lugar é no Anime Profile.</div>`, "left:72px;top:1236px;width:936px");
+  if (s === 1) {
+    base("noite", "Bingo do<br><b>otaku</b>", ""); alto("caio", 380, 770, 62);
+    poe(`<span class="apoio" style="position:static">Quantos você marca?</span>`, "left:72px;top:398px;width:660px");
+    const c = ["Só mais um episódio, às 3h", "Pulou a abertura e se arrependeu", "Tem uma lista que só cresce", "Chorou por personagem secundário", "Já fez alguém assistir junto", "Fugiu de spoiler a semana toda", "Defende um anime que ninguém viu", "Sabe a abertura de cor, em japonês inventado", "Esperou anos pela próxima temporada"];
+    poe(`<div style="display:grid;grid-template-columns:repeat(3,300px);gap:18px">${c.map((t, i) => `<div class="cel ${i % 4 === 0 ? "livre" : ""}">${t}</div>`).join("")}</div>`, "left:72px;top:470px");
+    poe(`<div style="display:flex;align-items:center;justify-content:space-between;font:700 38px/1.25 Inter;color:#f8f4f2">Conta aí e arrasta para o resultado ${ic("seta", 52)}</div>`, "left:72px;top:1242px;width:936px");
+  }
+  if (s === 2) { base("noite", "Quantos você<br><b>marcou</b>?", "");
+    [["0 a 3", "Só olhando", "Diz que assiste de vez em quando. Sei.", "lia", "#cfc8c4"], ["4 a 6", "Otaku assumido", "O próximo episódio já está na agenda.", "ana", "#ffb330"], ["7 a 9", "Cartela cheia", "Dormir é só o intervalo entre episódios.", "caio", "#ff6b5e"]].forEach(([n, t, d, b, cor], i) => { const y = 450 + i * 286; poe(`<div class="cel" style="width:936px;height:256px"></div>`, `left:72px;top:${y}px`); poe(`<div style="font:800 76px/1 Outfit;color:${cor}">${n}</div><div style="font:800 46px/1.15 Outfit;color:#f8f4f2;margin-top:14px">${t}</div><div style="font:500 33px/1.3 Inter;color:#d5cecc;margin-top:8px">${d}</div>`, `left:116px;top:${y}px;width:620px;height:256px;display:flex;flex-direction:column;justify-content:center`); alto(b, 270, 800, y - 28); }); }
+  if (s === 3) { base("", "Aqui tem lugar<br>para <b>isso</b>", "Cada mania tem um canto no site.");
+    [["Tem uma lista que só cresce", "Listas", "Indicações para a fila crescer mais.", "lista", "#2f8f6b"], ["Esperou anos pela temporada", "Calendário", "Veja o dia de cada episódio.", "agenda", "#2f6fd6"], ["Já fez alguém assistir junto", "Amigos", "Converse e visite o quarto de cada um.", "gente", "#d1457f"]].forEach(([q2, t, d, i, cor], n) => poe(`<div class="cartao" style="width:936px;height:236px;padding:0 40px;display:flex;align-items:center;gap:36px"><span style="width:150px;height:150px;border-radius:34px;background:${cor};display:grid;place-items:center;flex:none">${ic(i, 84, "#fff")}</span><div><div class="fino" style="font-size:30px">${q2}</div><div style="font:800 54px/1.15 Outfit">${t}</div><div class="fino" style="font-size:33px;margin-top:6px">${d}</div></div></div>`, `left:72px;top:${500 + n * 266}px`)); }
+  if (s === 4) { base("vinho", "Manda para quem<br>faz <b>bingo</b>", "E criem a conta juntos. É grátis."); ["ana", "caio"].forEach((n, i) => alto(n, 680, [200, 580][i], 490)); site(); }
 }
 function cena(chave, x, y, r, t) { const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350; cv.style.cssText = "position:absolute;inset:0;z-index:2"; B.append(cv); addEventListener("load", () => { const c = cv.getContext("2d"), k = 2.5, i = document.querySelector(".foto img"), f = Cenas.CENAS_DESENHO[chave]; c.scale(k, k); Cenas.pintar(f, c, 432, 540, t > 0 ? f.pico * t : f.pico, { x: x / k, y: y / k, r: (r + 20) / k, rf: r / k, foto: { img: i, letra: "L" }, papel: "#231a1d", v: 1 }); }); }
 </script><script src="../saida/obj/cenas.js"></script>

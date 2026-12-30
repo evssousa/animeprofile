@@ -321,7 +321,7 @@ passo 15 (bio) não depende disso e fica em aberto.
     A ordem pode mudar conforme o resultado do Quarto.
 
 ### Fatia 5b: peças fixadas do site inteiro (2026-12-30, pedido do dono)
-Três posts (`site-f1` em 6 imagens, `site-f2`, `site-f3`) e três Reels (`site-r1` a `site-r3`), sobre o site todo, com o quarto como só um dos
+Três posts (todos carrosséis, pedido do dono: `site-f1` e `site-f2` com 6 imagens, `site-f3` com 4) e três Reels (`site-r1` a `site-r3`), sobre o site todo, com o quarto como só um dos
 itens. Mesmo visual A e as mesmas regras: sem personagem, capa ou nome de anime, trilha própria.
 **Reels com narração do ElevenLabs** (dono, 2026-12-30: o efeito sonoro estava alto demais). A voz fica na frente, a trilha cerca de 20 dB
 abaixo e os efeitos são só um toque baixo por cena. As legendas dos Reels terminam com "Narração gerada por voz sintética."
