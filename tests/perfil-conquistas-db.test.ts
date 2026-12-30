@@ -33,7 +33,7 @@ describe("conquistas no perfil", () => {
   it("esconde saldo, gasto, clã e secretas; mostra as mais raras primeiro", async () => {
     await conquista("leitor", "comum", "posts_read");
     await conquista("fundador", "lendario", "event_founders_legacy");
-    for (const [s, t] of [["ap", "total_coins_earned"], ["rubi", "rubis_spent"], ["cla", "joined_clan"], ["cla2", "clan_loyalty_days"]]) await conquista(s, "epico", t);
+    for (const [s, t] of [["ap", "total_coins_earned"], ["rubi", "rubis_spent"], ["cla", "joined_clan"], ["cla2", "clan_loyalty_days"], ["concurso", "room_contest_wins"]]) await conquista(s, "epico", t);
     await conquista("secreta", "epico", "konami", 1);
     await conquista("nao-tenho", "raro", "posts_read", 0, false);
     expect((await conquistasDoPerfil(eu)).map((c) => c.nome)).toEqual(["fundador", "leitor"]);

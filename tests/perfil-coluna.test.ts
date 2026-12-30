@@ -1,12 +1,16 @@
 // Coluna do perfil: ordem das conquistas, gosto em animes e quem fica ao lado do texto. docs/plano-coluna-perfil.md.
 import { describe, expect, it } from "vitest";
 import { alturaDoTexto, alturaSobre, repartirBlocos, TETO_MINIMO, tetoDoTexto } from "~/lib/perfil/coluna";
-import { gostoEmAnimes, ordenarConquistas, type ConquistaPerfil } from "~/lib/perfil/conquistas";
+import { gostoEmAnimes, ordenarConquistas, sistemaDaConquista, type ConquistaPerfil } from "~/lib/perfil/conquistas";
 
-const c = (id: string, raridade: ConquistaPerfil["raridade"]): ConquistaPerfil => ({ id, raridade, nome: id, texto: "", icone: null, imagem: null });
+const c = (id: string, raridade: ConquistaPerfil["raridade"]): ConquistaPerfil => ({ id, raridade, nome: id, texto: "", icone: null, imagem: null, sistema: null });
 const blocos = [{ bloco: "conquistas" as const, altura: 180 }, { bloco: "gosto" as const, altura: 200 }, { bloco: "nakamas" as const, altura: 204 }];
 
 describe("coluna do perfil", () => {
+  it("cada conquista sabe o sistema dela", () => {
+    const casos = [["blog_posts_promoted", "blog"], ["event_feed_poster_legacy", "feed"], ["room_items_placed", "quarto"], ["stickers_collected", "figurinhas"], ["sticker_evolution", "figurinhas"], ["streak_days", "checkin"], ["posts_read", null], ["level_reached", null], [null, null]] as const;
+    for (const [tipo, sistema] of casos) expect(sistemaDaConquista(tipo), String(tipo)).toBe(sistema);
+  });
   it("escolhidas na ordem do dono, depois as mais raras; escolhida que sumiu não atrapalha", () => {
     const todas = [c("a", "comum"), c("b", "lendario"), c("c", "raro"), c("d", "raro")];
     expect(ordenarConquistas(todas, []).map((x) => x.id)).toEqual(["b", "c", "d", "a"]);

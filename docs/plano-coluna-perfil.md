@@ -18,7 +18,9 @@ toda. Texto mais alto que a coluna para na altura dela, com "Ler mais" (no celul
 toda e o dono vê o convite para escrever.
 
 ## Conquistas que não aparecem
-As de saldo e gasto (AP Coins, Rubis, vendas), porque não são públicos; as secretas; e as de clã, que não existe mais
+**As de sistema desligado** em `/admin/sistemas` (pedido do dono, 2026-12-30): cada tipo tem o seu (`sistemaDaConquista`) e volta sozinho
+quando o sistema liga. Missões desligado esconde todas. Sempre fora: as de saldo e gasto (AP Coins, Rubis, vendas), porque não são públicos; as secretas; e as de coisas
+do site antigo que não existem aqui (clãs, concurso de quartos, plantas, pets, ajuda e conjuntos do quarto)
 (`TIPOS_OCULTOS` em `lib/perfil/conquistas.ts` e `is_secret`).
 
 ## Falta

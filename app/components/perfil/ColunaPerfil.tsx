@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Link } from "react-router";
 import { Cake, CalendarDays, ChevronDown, MapPin, UserRound, type LucideIcon } from "lucide-react";
 import { Cabecalho } from "~/components/home/Cabecalho";
+import { useSistemas } from "~/components/layout/UserMenu";
 import { NakamasPerfil } from "~/components/mundo/social/NakamasPerfil";
 import { alturaDoTexto, alturaSobre, FOLGA, repartirBlocos, TETO_CELULAR, tetoDoTexto, type AlturaBloco, type Bloco } from "~/lib/perfil/coluna";
 import type { ConquistaPerfil, Gosto } from "~/lib/perfil/conquistas";
@@ -129,8 +130,11 @@ const ConviteSobre = () => (
 
 export function ColunaPerfil({ p, conquistas, gosto, nakamas, retratoDono, dono, visitanteComConta }: { p: PerfilPublico; conquistas: ConquistaPerfil[]; gosto: Gosto | null; /** null = Quarto Otaku fechado. */ nakamas: Nakama[] | null; retratoDono: string | null; dono: boolean; visitanteComConta: boolean }) {
   const lado = useRef<HTMLDivElement>(null);
-  const [medalhas, setMedalhas] = useState(conquistas);
-  useEffect(() => setMedalhas(conquistas), [conquistas]);
+  const sistema = useSistemas();
+  const [todas, setTodas] = useState(conquistas);
+  useEffect(() => setTodas(conquistas), [conquistas]);
+  // Conquista de sistema desligado não aparece; "Missões" é o dono das conquistas em geral.
+  const medalhas = sistema("missoes").visivel ? todas.filter((c) => sistema(c.sistema ?? undefined).visivel) : [];
   const iguais = useIguais(p.animes, visitanteComConta && !!gosto);
   const dados = dadosDe(p);
   const alturas: AlturaBloco[] = [
@@ -139,7 +143,7 @@ export function ColunaPerfil({ p, conquistas, gosto, nakamas, retratoDono, dono,
     ...(nakamas && (dono || nakamas.length) ? [{ bloco: "nakamas" as const, altura: nakamas.length ? 56 + nakamas.length * 74 : 110 }] : []),
   ];
   const desenhar = (b: Bloco, larga = false): ReactNode =>
-    b === "conquistas" ? <Conquistas key={b} todas={medalhas} nome={p.nome} dono={dono} larga={larga} onMudar={setMedalhas} />
+    b === "conquistas" ? <Conquistas key={b} todas={medalhas} nome={p.nome} dono={dono} larga={larga} onMudar={setTodas} />
     : b === "gosto" ? <GostoEmAnimes key={b} gosto={gosto!} iguais={iguais} larga={larga} />
     : <NakamasPerfil key={b} nakamas={nakamas ?? []} retratoDono={retratoDono} nomeDono={p.nome} dono={dono} largo={larga} />;
   /** Dois por linha; o que sobra sozinho usa a linha toda. */

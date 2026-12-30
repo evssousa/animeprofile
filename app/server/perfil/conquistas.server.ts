@@ -1,6 +1,6 @@
 // Conquistas e gosto em animes no perfil público (dados iguais para todos; não lê a sessão). docs/plano-coluna-perfil.md.
 import { genrePt } from "~/lib/anime";
-import { gostoEmAnimes, MAX_CONQUISTAS, ordenarConquistas, TIPOS_OCULTOS, type ConquistaPerfil, type Gosto } from "~/lib/perfil/conquistas";
+import { gostoEmAnimes, MAX_CONQUISTAS, ordenarConquistas, sistemaDaConquista, TIPOS_OCULTOS, type ConquistaPerfil, type Gosto } from "~/lib/perfil/conquistas";
 import { RARITIES, type Rarity } from "~/lib/stickers";
 import { exec, json, query } from "../db.server";
 
@@ -13,8 +13,8 @@ async function fixadas(userId: string): Promise<string[]> {
 /** As conquistas que podem aparecer: escolhidas primeiro, depois as mais raras. */
 export async function conquistasDoPerfil(userId: string): Promise<ConquistaPerfil[]> {
   const [linhas, ids] = await Promise.all([
-    query<{ id: string; name: string; description: string | null; rarity: string; icon: string | null; image_url: string | null }>(
-      `SELECT a.id, a.name, a.description, a.rarity, a.icon, a.image_url
+    query<{ id: string; name: string; description: string | null; rarity: string; icon: string | null; image_url: string | null; requirement_type: string | null }>(
+      `SELECT a.id, a.name, a.description, a.rarity, a.icon, a.image_url, a.requirement_type
          FROM user_achievements ua JOIN achievements a ON a.id = ua.achievement_id
         WHERE ua.user_id = ? AND a.is_secret = 0 AND (a.requirement_type IS NULL OR a.requirement_type NOT IN (${TIPOS_OCULTOS.map(() => "?").join(",")}))
         ORDER BY ua.earned_at DESC, a.id`,
@@ -26,7 +26,7 @@ export async function conquistasDoPerfil(userId: string): Promise<ConquistaPerfi
   const todas = linhas.flatMap((l): ConquistaPerfil[] => {
     if (vistas.has(l.id)) return [];
     vistas.add(l.id);
-    return [{ id: l.id, nome: l.name, texto: l.description?.trim() ?? "", raridade: (RARITIES as readonly string[]).includes(l.rarity) ? (l.rarity as Rarity) : "comum", icone: l.icon, imagem: l.image_url }];
+    return [{ id: l.id, nome: l.name, texto: l.description?.trim() ?? "", raridade: (RARITIES as readonly string[]).includes(l.rarity) ? (l.rarity as Rarity) : "comum", icone: l.icon, imagem: l.image_url, sistema: sistemaDaConquista(l.requirement_type) }];
   });
   return ordenarConquistas(todas, ids);
 }
