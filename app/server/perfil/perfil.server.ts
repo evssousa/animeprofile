@@ -1,5 +1,6 @@
 // Perfil dos usuários: página pública, edição (nome, @, bio, fotos), senha e exportação dos dados.
 // docs/plano-fechar-menus-e-abrir-usuarios.md, fatia 7.
+import { exportarMensagens } from "../mensagens/dados.server";
 import { RARITIES, type Rarity } from "~/lib/stickers";
 import { premiumLigado } from "../economia/premium.server";
 import { contagens } from "../social/seguir.server";
@@ -279,7 +280,7 @@ export async function exportarDados(userId: string) {
   const lista = (sql: string) => query<Record<string, unknown>>(sql, [userId]).catch(() => []);
   const [conta, perfil, carteira, figurinhas, cosmeticos, posts, consentimentos, sessoes, animes, salvosNoticias, salvosBlog, seguindo, seguidores, comentarios, comentariosBlog, checkins, extrato, notificacoes, avatar, bloqueados, feed, feedCurtidas] = await Promise.all([
     um("SELECT id, email, email_confirmed_at, status, created_at, last_login_at, terms_version, terms_accepted_at, signup_campaign FROM users WHERE id = ?"),
-    um("SELECT username, display_name, bio, personal_bio, avatar_url, cover_url, gender, location, birthdate, show_birthday, links, marketing_opt_in, social_email_opt_in, interact_privacy, show_moments, created_at FROM profiles WHERE id = ?"),
+    um("SELECT username, display_name, bio, personal_bio, avatar_url, cover_url, gender, location, birthdate, show_birthday, links, marketing_opt_in, social_email_opt_in, interact_privacy, dm_privacy, dm_blocked_until, show_moments, created_at FROM profiles WHERE id = ?"),
     um("SELECT ap_coins, rubis, xp, level, streak_days, max_streak_days, premium_until FROM wallets WHERE user_id = ?"),
     lista("SELECT sticker_id, count, stars, favorite, first_obtained_at FROM user_stickers WHERE user_id = ?"),
     lista("SELECT * FROM user_equipped WHERE user_id = ?"),
@@ -302,8 +303,10 @@ export async function exportarDados(userId: string) {
     lista("SELECT post_id, created_at FROM feed_likes WHERE user_id = ? ORDER BY created_at DESC LIMIT 5000"),
   ]);
   const respostasNoFeed = await lista("SELECT c.post_id, c.content, c.created_at FROM post_comments c JOIN feed_posts f ON f.id = c.post_id WHERE c.author_id = ? ORDER BY c.created_at DESC LIMIT 5000");
+  const mensagens = await exportarMensagens(userId);
   return {
-    leia_me: "Cópia dos dados da sua conta no Anime Profile (LGPD). Datas em UTC. Não incluímos senha, tokens nem identificadores técnicos de segurança. Seções: conta, perfil (inclui as redes em `links`), carteira e extrato, figurinhas e itens equipados, blog (seus posts), feed (publicações e curtidas), comentários, salvos, seguidores, seguindo e bloqueados (só @), animes favoritos, check-ins, notificações, avatar, aparelhos (sessões) e consentimentos.",
+    mensagens,
+    leia_me: "Cópia dos dados da sua conta no Anime Profile (LGPD). Datas em UTC. Não incluímos senha, tokens nem identificadores técnicos de segurança. Seções: conta, perfil (inclui as redes em `links`), carteira e extrato, figurinhas e itens equipados, blog (seus posts), feed (publicações e curtidas), comentários, salvos, seguidores, seguindo e bloqueados (só @), animes favoritos, check-ins, notificações, avatar, aparelhos (sessões), consentimentos e mensagens (só o que você enviou; do outro lado, apenas o @).",
     gerado_em: new Date().toISOString(),
     conta,
     perfil,

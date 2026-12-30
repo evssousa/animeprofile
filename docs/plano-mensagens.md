@@ -1,6 +1,6 @@
 # Plano: Mensagens (`/mensagens`)
 
-Pedido do dono em 2026-12-29. **Status: fatias 1 (banco e regras), 2 (telas) e 3 (pedidos e privacidade), 4 (denúncia e painel) e 5 (figurinha, anime e histórico) feitas em 2026-12-29. Visível só com o sistema em "Para mim" (dono e contas de teste). Próxima: fatia 6 (dados e textos).**
+Pedido do dono em 2026-12-29. **Status: fatias 1 (banco e regras), 2 (telas) e 3 (pedidos e privacidade), 4 (denúncia e painel) 5 (figurinha, anime e histórico) e 6 (dados e textos) feitas em 2026-12-29. Visível só com o sistema em "Para mim" (dono e contas de teste). Próxima: fatia 7 (conferência e teste do dono).**
 
 ## Objetivo
 
@@ -404,3 +404,11 @@ Grupos novos; aviso no celular (push); uma linha "você tem mensagens não lidas
    Pedidos. **Recomendo (a):** há menores de 18 no site, e quem veio do antigo já está assim. O preço é um começo mais parado.
 2. **E os grupos?** (a) Agora só conversa de duas pessoas, com os grupos antigos para leitura; (b) grupos já na primeira versão. **Recomendo (a).**
 3. **Tudo bem a equipe só ler o trecho denunciado, sem foto nas mensagens?** **Recomendo que sim** nos dois: protege as pessoas e você.
+
+## Notas da fatia 6 (2026-12-29)
+
+- **Baixar meus dados** traz a seção `mensagens`: cada conversa com o @ da outra pessoa (ou o nome do grupo), o que a própria pessoa enviou e os votos dela.
+- **Excluir a conta:** os pedidos sem resposta (mandados ou recebidos) ficam recusados; somem as mensagens, os votos e o texto das enquetes dela; a conversa de quem ficou não guarda linha vazia.
+- **Limpeza diária** (tarefa `limpeza`): pedido parado ou recusado há 30 dias perde o texto e some das duas listas (os importados ficam); o que todos apagaram sai do banco; 6 meses depois de encerrada, a denúncia perde o trecho e a observação.
+- **Textos legais:** prontos em [textos-mensagens.md](textos-mensagens.md), sem publicar. Entram no envio da fatia 8.
+- Em Editar perfil, as frases sobre mensagens aparecem só para quem já tem as Mensagens abertas.

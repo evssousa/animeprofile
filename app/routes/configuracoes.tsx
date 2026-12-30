@@ -598,7 +598,7 @@ function CartaoAvisosEmail({ inicial }: { inicial: boolean }) {
   );
 }
 
-function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
+function ExcluirConta({ exclusao, r, comMensagens }: { comMensagens: boolean; exclusao: Exclusao; r?: Resp }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const busy = useNavigation().state === "submitting";
   const [frase, setFrase] = useState("");
@@ -630,7 +630,7 @@ function ExcluirConta({ exclusao, r }: { exclusao: Exclusao; r?: Resp }) {
           <input type="hidden" name="intent" value="excluir-conta" />
           <h2 id="excluir-titulo" className="font-display text-lg font-bold">Excluir minha conta</h2>
           <ul className="space-y-2 text-sm">
-            {["Seu perfil sai do ar na hora.", "Em 7 dias seus dados pessoais são apagados e não dá para voltar atrás.", "Suas publicações são apagadas. Seus comentários ficam como “Conta excluída”.", "AP Coins, Rubis, figurinhas e itens se perdem.", "Registros que a lei manda guardar (compras e consentimentos) ficam pelo prazo legal, sem seus dados pessoais."].map((t) => (
+            {["Seu perfil sai do ar na hora.", "Em 7 dias seus dados pessoais são apagados e não dá para voltar atrás.", "Suas publicações são apagadas. Seus comentários ficam como “Conta excluída”.", ...(comMensagens ? ["As mensagens que você mandou são apagadas. A outra pessoa fica com o que ela escreveu."] : []), "AP Coins, Rubis, figurinhas e itens se perdem.", "Registros que a lei manda guardar (compras e consentimentos) ficam pelo prazo legal, sem seus dados pessoais."].map((t) => (
               <li key={t} className="flex gap-2"><XCircle className="mt-0.5 size-4 shrink-0 text-brand dark:text-glow" aria-hidden /> {t}</li>
             ))}
           </ul>
@@ -673,7 +673,7 @@ function AbaPrivacidade({ p, d, exclusao, social, mensagens, momentos, avisosEma
       id: "seus-dados", titulo: "Seus dados", icone: Download, resumo: "Baixar uma cópia", descricao: "Uma cópia do que guardamos da sua conta, em JSON (LGPD).",
       conteudo: (
         <>
-          <p className="text-sm text-ink-soft">Vem dentro: conta e perfil, carteira e extrato, figurinhas, seus posts e comentários, salvos, quem você segue, quem segue você e quem você bloqueou, animes favoritos, check-ins, notificações, aparelhos e consentimentos. Nunca a senha.</p>
+          <p className="text-sm text-ink-soft">Vem dentro: conta e perfil, carteira e extrato, figurinhas, seus posts e comentários, salvos, quem você segue, quem segue você e quem você bloqueou, animes favoritos, check-ins, notificações, aparelhos e consentimentos.{mensagens ? " Das mensagens, só o que você enviou." : ""} Nunca a senha.</p>
           <a href="/configuracoes/dados" className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-4 font-bold hover:bg-sunken">
             <Download className="size-4" aria-hidden /> Baixar meus dados
           </a>
@@ -722,7 +722,7 @@ function AbaPrivacidade({ p, d, exclusao, social, mensagens, momentos, avisosEma
         </>
       ),
     },
-    { id: "excluir-conta", titulo: exclusao ? "Exclusão pedida" : "Excluir conta", icone: Trash2, perigo: true, resumo: exclusao ? `Será excluída em ${dataBr(exclusao.venceEm)}` : "Com 7 dias para desistir", descricao: exclusao ? undefined : "Você tem 7 dias para desistir.", conteudo: <ExcluirConta exclusao={exclusao} r={r} /> },
+    { id: "excluir-conta", titulo: exclusao ? "Exclusão pedida" : "Excluir conta", icone: Trash2, perigo: true, resumo: exclusao ? `Será excluída em ${dataBr(exclusao.venceEm)}` : "Com 7 dias para desistir", descricao: exclusao ? undefined : "Você tem 7 dias para desistir.", conteudo: <ExcluirConta exclusao={exclusao} r={r} comMensagens={mensagens !== null} /> },
   ];
   return <SecoesConta rotulo="Seções de privacidade" itens={itens} inicial={exclusao ? "excluir-conta" : undefined} />;
 }

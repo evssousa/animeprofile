@@ -1,6 +1,7 @@
 // Privacidade da conta: e-mails de novidades, histórico de consentimentos e documentos aceitos. docs/plano-editar-perfil.md, fatia 6.
 import { apagarFotos, esvaziar } from "../feed/escrita.server";
 import { apagarComentariosDoPost } from "../blog/comentarios.server";
+import { apagarMensagensDaConta } from "../mensagens/dados.server";
 import { PRIVACIDADES, privacidadeDe, type Privacidade as PrivacidadeMensagens } from "~/lib/mensagens";
 import { ehPrivacidade, type Privacidade } from "~/lib/social/relacoes";
 import { SITE } from "~/lib/site";
@@ -168,13 +169,13 @@ export async function anonimizarConta(userId: string, { forcar = false } = {}): 
     for (const { id } of await query<{ id: string }>("SELECT id FROM feed_posts WHERE author_id = ?", [userId], conn)) fotos.push(...(await esvaziar(conn, id, new Date())));
     await conn.query("DELETE FROM feed_posts WHERE author_id = ?", [userId]);
     await conn.query("UPDATE feed_posts f JOIN feed_likes l ON l.post_id = f.id AND l.user_id = ? SET f.likes_count = GREATEST(f.likes_count, 1) - 1", [userId]);
+    await apagarMensagensDaConta(userId, conn); // antes do laço, que tira a conta dos participantes
     for (const t of POR_USER_ID) await conn.query(`DELETE FROM ${t} WHERE user_id = ?`, [userId]);
     await conn.query("DELETE FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?", [userId, userId]);
     await conn.query("DELETE FROM user_follows WHERE follower_id = ? OR following_id = ?", [userId, userId]);
     await conn.query("DELETE FROM blog_author_followers WHERE reader_id = ? OR author_id = ?", [userId, userId]);
     // A matéria mostrava o autor pela cópia em post_authors: nome, @ e foto também saem dali (o slug precisa continuar único).
     await conn.query("UPDATE post_authors SET name = 'Conta excluída', slug = CONCAT('excluido-', LEFT(id, 13)), avatar_url = NULL, bio = NULL WHERE id = ? AND kind = 'user'", [userId]);
-    await conn.query("DELETE FROM chat_messages WHERE sender_id = ?", [userId]);
     await conn.query("DELETE FROM referrals WHERE referred_user_id = ? OR referrer_user_id = ?", [userId, userId]);
     await conn.query(
       `UPDATE profiles SET username = NULL, display_name = 'Conta excluída', avatar_url = NULL, cover_url = NULL, background_url = NULL, bio = NULL, personal_bio = NULL,

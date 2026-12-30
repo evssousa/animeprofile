@@ -9,6 +9,7 @@ import { conferirVideos, rebuildPostVideos } from "../tv/tv.server";
 import { exec } from "../db.server";
 import { limparAntigas } from "../notificacoes/notificacoes.server";
 import { limparVisitas } from "~/visitas/server/limpeza.server";
+import { limparMensagens } from "../mensagens/limpeza.server";
 import { runRobot } from "../robot/run.server";
 import { processarFila } from "../robot/artigos/pedidos.server";
 import { processarFilaQuiz } from "../robot/quizzes/pedidos-quiz.server";
@@ -43,6 +44,7 @@ export const JOBS: Job[] = [
       const cands = await exec("DELETE FROM ai_news_candidates WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 30 DAY AND status NOT IN ('published', 'draft')");
       const usage = await exec("DELETE FROM ai_news_usage WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 60 DAY");
       const visitas = await limparVisitas();
+      const mensagens = await limparMensagens();
       const orfas = await exec("DELETE r FROM post_revisions r LEFT JOIN posts p ON p.id = r.post_id WHERE p.id IS NULL");
       const sessoes = await exec("DELETE FROM sessions WHERE expires_at < UTC_TIMESTAMP(3)");
       const tentativas = await exec("DELETE FROM login_attempts WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 30 DAY");
@@ -56,7 +58,7 @@ export const JOBS: Job[] = [
       const missoesEventos = await exec("DELETE FROM mission_events WHERE day_key < ? AND (dedupe_key IS NULL OR dedupe_key LIKE 'd:%')", [diaCorte(35)]);
       const missoesProgresso = await exec("DELETE FROM mission_progress WHERE period_key < ? AND period_key REGEXP '^[0-9]{4}-'", [diaCorte(180)]);
       const runs = await exec("DELETE FROM ai_news_runs WHERE started_at < UTC_TIMESTAMP(3) - INTERVAL 60 DAY");
-      return { pedidosCadastroApagados: pedidosCadastro.affected, execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, avisosApagados: avisos, historicoConfigApagado: configAntiga.affected, missoesEventosApagados: missoesEventos.affected, missoesProgressoApagado: missoesProgresso.affected, ...visitas };
+      return { pedidosCadastroApagados: pedidosCadastro.affected, execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, avisosApagados: avisos, historicoConfigApagado: configAntiga.affected, missoesEventosApagados: missoesEventos.affected, missoesProgressoApagado: missoesProgresso.affected, ...mensagens, ...visitas };
     },
   },
   {

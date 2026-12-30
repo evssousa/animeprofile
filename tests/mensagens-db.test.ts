@@ -9,6 +9,9 @@ import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { clearCache } from "~/server/cache.server";
 import { gravarContasDeTeste } from "~/server/mensagens/teste.server";
+import { limparMensagens } from "~/server/mensagens/limpeza.server";
+import { exportarDados } from "~/server/perfil/perfil.server";
+import { anonimizarConta } from "~/server/perfil/privacidade.server";
 import { lerGrupo, listarGrupos } from "~/server/mensagens/grupos.server";
 import { decidir, denunciar, filaDenuncias, numerosMensagens, verTrecho } from "~/server/mensagens/moderacao.server";
 import { definirPrivacidadeMensagens, lerPrivacidadeMensagens } from "~/server/perfil/privacidade.server";
@@ -325,6 +328,76 @@ describe("figurinha, anime e histórico", () => {
     const lido = (await lerGrupo(U.gru_a!, g))!;
     expect(lido.pessoas).toBe(3);
     expect(lido.mensagens.map((m) => m.anexo?.tipo ?? m.enquete?.opcoes.map((o) => o.votos) ?? m.texto)).toEqual(["oi grupo", [0, 1], "gif"]);
+  });
+});
+
+describe("dados, exclusão de conta e limpeza", () => {
+  it("baixar traz só o que a pessoa enviou; excluir apaga sem deixar linha vazia", async () => {
+    for (const n of ["dad_a", "dad_b"]) await conta(n);
+    await amigos("dad_a", "dad_b");
+    await manda("dad_a", "dad_b", "frase minha");
+    const r = await manda("dad_b", "dad_a", "frase de outra pessoa");
+    const dados = await exportarDados(U.dad_a!);
+    expect(JSON.stringify(dados.mensagens)).toContain("frase minha");
+    expect(JSON.stringify(dados)).not.toContain("frase de outra pessoa");
+    expect(dados.mensagens.conversas[0]!).toMatchObject({ com: expect.stringContaining("dad_b") });
+
+    expect(await anonimizarConta(U.dad_b!, { forcar: true })).toBe(true);
+    const lista = (await listar(U.dad_a!)).conversas;
+    expect(lista.map((c) => [c.pessoa.nome, c.trecho, c.novas])).toEqual([["Conta removida", "frase minha", 0]]);
+    const c = (await lerConversa(U.dad_a!, r.conversa))!;
+    expect(c.podeEscrever).toBe(false);
+    expect(c.mensagens.map((m) => m.texto)).toEqual(["frase minha"]);
+  });
+
+  it("excluir a conta recusa o pedido que ela tinha mandado", async () => {
+    await conta("exc_alvo", { privacidade: "everyone" });
+    await conta("exc_quem");
+    const r = await manda("exc_quem", "exc_alvo", "oi, posso falar?");
+    expect((await listar(U.exc_alvo!)).pedidos.length).toBe(1);
+    await anonimizarConta(U.exc_quem!, { forcar: true });
+    expect((await listar(U.exc_alvo!)).pedidos).toEqual([]);
+    expect(await query("SELECT status FROM chat_threads WHERE id = ?", [r.conversa])).toMatchObject([{ status: "recusada" }]);
+  });
+
+  it("pedido vencido e recusado ficam iguais para quem pediu; o que os dois apagaram sai do banco", async () => {
+    await conta("lim_alvo", { privacidade: "everyone" });
+    await conta("lim_ignorado", { privacidade: "everyone" });
+    for (const n of ["lim_recusado", "lim_x", "lim_y"]) await conta(n);
+    await amigos("lim_x", "lim_y");
+    const a = await manda("lim_ignorado", "lim_alvo", "oi um");
+    const b = await manda("lim_recusado", "lim_alvo", "oi dois");
+    await responderPedido(U.lim_alvo!, b.conversa, false);
+    const xy = await manda("lim_x", "lim_y", "apagar de vez");
+    await limparConversa(U.lim_x!, xy.conversa);
+    await limparMensagens();
+    expect((await query("SELECT 1 FROM chat_messages WHERE thread_id = ?", [xy.conversa])).length).toBe(1);
+    await limparConversa(U.lim_y!, xy.conversa);
+    await exec("UPDATE chat_threads SET last_message_at = UTC_TIMESTAMP(3) - INTERVAL 31 DAY WHERE id IN (?, ?)", [a.conversa, b.conversa]);
+    await limparMensagens();
+    for (const id of [a.conversa, b.conversa, xy.conversa]) expect(await query("SELECT 1 FROM chat_messages WHERE thread_id = ?", [id])).toEqual([]);
+    for (const [quem, id] of [["lim_ignorado", a.conversa], ["lim_recusado", b.conversa]] as const) {
+      expect((await lerConversa(U[quem]!, id))!).toMatchObject({ situacao: "enviado", mensagens: [] });
+      expect((await enviar(U[quem]!, { conversa: id, texto: "de novo" })).ok).toBe(false);
+    }
+    expect((await listar(U.lim_alvo!)).pedidos).toEqual([]);
+    // Quem recebeu ainda pode puxar a conversa, e a mensagem aparece para os dois.
+    const volta = await manda("lim_alvo", "lim_ignorado", "agora sim");
+    expect((await lerConversa(U.lim_ignorado!, volta.conversa))!.mensagens.map((m) => m.texto)).toEqual(["agora sim"]);
+  });
+
+  it("o trecho denunciado some 6 meses depois de encerrada", async () => {
+    for (const n of ["tre_a", "tre_b"]) await conta(n);
+    await amigos("tre_a", "tre_b");
+    const r = await manda("tre_b", "tre_a", "frase denunciada");
+    await denunciar(U.tre_a!, r.conversa, r.mensagem, "spam", "nota");
+    const id = (await filaDenuncias(true)).at(-1)!.id;
+    await decidir(id, "descartar", "nada demais");
+    await limparMensagens();
+    expect(await verTrecho(id)).not.toBeNull();
+    await exec("UPDATE reports SET resolved_at = UTC_TIMESTAMP(3) - INTERVAL 7 MONTH WHERE id = ?", [id]);
+    await limparMensagens();
+    expect(await verTrecho(id)).toBeNull();
   });
 });
 
