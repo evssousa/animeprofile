@@ -7,8 +7,8 @@ import type { ContextoMensagens } from "./tipos";
 import type { MotivoNegado } from "~/server/comentarios/escrita.server";
 import type { Citacao, Comeco, Conversa, Mensagem } from "~/lib/mensagens";
 
-/** O que vai junto: uma figurinha minha ou um anime. `rotulo` é o nome para mostrar na tela. */
-export type Junto = { tipo: "figurinha" | "anime"; id: string; rotulo: string; imagem: string | null };
+/** O que vai junto: um GIF (`id` é o endereço dele) ou um anime. `rotulo` é o nome para mostrar na tela. */
+export type Junto = { tipo: "gif" | "anime"; id: string; previa?: string; rotulo: string; imagem: string | null };
 export type Pendente = { envio: string; texto: string; resposta: Citacao | null; junto: Junto | null; falhou: string | null };
 type Comecando = Extract<Comeco, { pessoa: unknown }>;
 
@@ -109,6 +109,7 @@ export function useConversa(inicial: Conversa | null, comeco: Comecando | null, 
       f.set("envio", p.envio);
       if (p.resposta) f.set("responde", p.resposta.id);
       if (p.junto) f.set(p.junto.tipo, p.junto.id);
+      if (p.junto?.previa) f.set("gifPrevia", p.junto.previa);
       const j = await fetch("/api/mensagens", { method: "POST", body: f, credentials: "same-origin" }).then((r) => r.json()).catch(() => null);
       if (!j?.ok) {
         if (j?.motivo) setFalta(j.motivo);
@@ -168,10 +169,10 @@ export function useConversa(inicial: Conversa | null, comeco: Comecando | null, 
   const silenciar = (sim: boolean) => agir({ intent: "silenciar", sim: sim ? "1" : "0" }, (c) => ({ ...c, silenciada: sim }));
   const apagar = (mensagem: string) =>
     agir({ intent: "apagar", mensagem }, (c) => ({ ...c, mensagens: semCitacaoApagada(c.mensagens.map((m) => (m.id === mensagem ? { ...m, texto: null, apagada: true, resposta: null } : m))) }));
-  const denunciar = async (mensagem: string, d: { motivo: string; nota: string; bloquear: boolean }) => {
+  const denunciar = async (d: { motivo: string; nota: string; bloquear: boolean }) => {
     const c = atual.current;
     if (!c) return null;
-    const erro = await postar("/api/mensagens", { intent: "denunciar", conversa: c.id, mensagem, motivo: d.motivo, nota: d.nota, bloquear: d.bloquear ? "1" : "0" });
+    const erro = await postar("/api/mensagens", { intent: "denunciar", conversa: c.id, motivo: d.motivo, nota: d.nota, bloquear: d.bloquear ? "1" : "0" });
     if (!erro && d.bloquear) {
       void ctx.atualizarLista();
       navigate("/mensagens", { replace: true });

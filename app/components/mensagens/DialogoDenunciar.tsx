@@ -1,4 +1,4 @@
-// Janela "Denunciar mensagem": o que vai junto, o motivo, uma nota opcional e "Bloquear também" (marcada).
+// Janela "Denunciar" (a pessoa): o que vai junto, o motivo, uma nota opcional e "Bloquear também" (marcada).
 import { useState } from "react";
 import { BOTAO_MARCA } from "~/components/base";
 import { Janela } from "~/components/feed/CaixaPublicar";
@@ -21,9 +21,9 @@ export function DialogoDenunciar({ nome, podeBloquear, onFechar, onEnviar }: Pro
     else onFechar();
   };
   return (
-    <Janela titulo="Denunciar mensagem" onFechar={onFechar}>
+    <Janela titulo={`Denunciar ${nome}`} onFechar={onFechar}>
       <div className="min-h-0 overflow-y-auto">
-        <p className="mt-2 text-sm text-ink-soft text-pretty">Vai junto uma cópia da mensagem, com até 5 antes e 5 depois. A equipe lê só esse trecho.</p>
+        <p className="mt-2 text-sm text-ink-soft text-pretty">Vai junto uma cópia das últimas 20 mensagens desta conversa. A equipe lê só essa cópia.</p>
         <fieldset className="mt-3">
           <legend className="sr-only">Motivo</legend>
           {MOTIVOS_MENSAGEM.map((m) => (

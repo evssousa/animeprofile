@@ -414,3 +414,8 @@ Grupos novos; aviso no celular (push); uma linha "você tem mensagens não lidas
 - Em Editar perfil, as frases sobre mensagens aparecem só para quem já tem as Mensagens abertas.
 
 **Grupos antigos retirados (pedido do dono, 2026-12-29):** a lista "Grupos antigos" e a tela `/mensagens/grupo/:id` saíram. Em 2026-12-30, a pedido do dono, as 57 mensagens, a enquete e os 4 votos de grupo foram apagados do banco de produção; restam só os 2 registros dos grupos, vazios. Onde este plano fala em grupo só para leitura, vale esta nota.
+
+## Mudanças do teste do dono (2026-12-30)
+
+- **Sem figurinha no envio.** No lugar entra GIF, buscado no Klipy direto do navegador (os termos deles não permitem passar pelo nosso servidor sem autorização por escrito). O servidor só guarda endereço `static*.klipy.com`. A opção só aparece com `KLIPY_API_KEY` no servidor.
+- **Denúncia é da pessoa, não da mensagem** (três pontinhos, "Denunciar usuário"). Vai junto a cópia das últimas 20 mensagens da conversa. Onde este plano fala em denunciar mensagem ou em "5 antes e 5 depois", vale esta nota.

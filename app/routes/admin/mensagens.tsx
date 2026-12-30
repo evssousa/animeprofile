@@ -86,8 +86,8 @@ function Cartaozinho({ d, onDecidir }: { d: Denuncia; onDecidir: (decisao: Decis
       {f.data?.trecho ? (
         <ol className="mt-3 flex flex-col gap-1.5 rounded-xl bg-sunken p-3" aria-label="Trecho denunciado">
           {f.data.trecho.map((t, i) => (
-            <li key={i} className={`rounded-lg px-2 py-1.5 text-[0.9rem] [overflow-wrap:anywhere] ${t.alvo ? "border border-brand bg-brand-soft" : ""}`}>
-              <span className="text-[0.75rem] text-ink-soft">{t.denunciado ? "Conta denunciada" : "Quem denunciou"}, {quando(t.quando)}{t.alvo ? ", a mensagem denunciada" : ""}</span>
+            <li key={i} className="rounded-lg px-2 py-1.5 text-[0.9rem] [overflow-wrap:anywhere]">
+              <span className="text-[0.75rem] text-ink-soft">{t.denunciado ? "Conta denunciada" : "Quem denunciou"}, {quando(t.quando)}</span>
               <span className={`block whitespace-pre-line ${t.texto === null ? "text-ink-soft italic" : ""}`}>{t.texto ?? "Mensagem apagada"}</span>
             </li>
           ))}

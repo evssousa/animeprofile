@@ -1,4 +1,4 @@
-// O que vai junto da mensagem: figurinha, anime e, no histórico antigo, GIF. Uma ida ao banco por tipo, para a página inteira.
+// O que vai junto da mensagem: GIF, anime e figurinha (esta não se manda mais; aparecem as que já foram). Uma ida ao banco por tipo, para a página inteira.
 import type { Anexo } from "~/lib/mensagens";
 import { albumPath, type Rarity } from "~/lib/stickers";
 import { query } from "../db.server";

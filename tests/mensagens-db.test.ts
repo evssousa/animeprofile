@@ -244,29 +244,23 @@ describe("conversar", () => {
 });
 
 describe("denunciar", () => {
-  it("manda só o trecho, uma vez por mensagem, e a equipe decide", async () => {
+  it("denuncia a pessoa com as últimas 20 mensagens, uma aberta por vez, e a equipe decide", async () => {
     for (const n of ["den_a", "den_b", "den_c"]) await conta(n);
     await amigos("den_a", "den_b");
-    const ids: string[] = [];
-    let conversa = "";
-    for (let i = 1; i <= 14; i++) {
-      const r = await manda(i % 2 ? "den_b" : "den_a", i % 2 ? "den_a" : "den_b", `fala ${i}`);
-      ids.push(r.mensagem);
-      conversa = r.conversa;
-    }
-    // Terceiro, a própria mensagem e motivo inventado não passam.
-    expect(await denunciar(U.den_c!, conversa, ids[6]!, "spam")).toMatchObject({ ok: false, codigo: 404 });
-    expect(await denunciar(U.den_a!, conversa, ids[7]!, "spam")).toMatchObject({ ok: false, codigo: 404 });
-    expect(await denunciar(U.den_a!, conversa, ids[6]!, "xyz")).toMatchObject({ ok: false });
+    let conversa = (await manda("den_a", "den_b", "fala 1")).conversa;
+    expect(await denunciar(U.den_a!, conversa, "spam")).toMatchObject({ ok: false, codigo: 404 }); // a outra pessoa ainda não escreveu
+    for (let i = 2; i <= 24; i++) await manda(i % 2 ? "den_a" : "den_b", i % 2 ? "den_b" : "den_a", `fala ${i}`, { agora: new Date(Date.now() + i * 4000) });
+    expect(await denunciar(U.den_c!, conversa, "spam")).toMatchObject({ ok: false, codigo: 404 });
+    expect(await denunciar(U.den_a!, conversa, "xyz")).toMatchObject({ ok: false });
 
-    expect(await denunciar(U.den_a!, conversa, ids[6]!, "menor", "nota")).toEqual({ ok: true, outro: U.den_b });
-    expect((await denunciar(U.den_a!, conversa, ids[6]!, "menor")).ok).toBe(true);
+    expect(await denunciar(U.den_a!, conversa, "menor", "nota")).toEqual({ ok: true, outro: U.den_b });
+    expect((await denunciar(U.den_a!, conversa, "menor")).ok).toBe(true);
     const fila = await filaDenuncias(true);
     expect(fila).toHaveLength(1);
     expect(fila[0]).toMatchObject({ motivo: "menor", nota: "nota", temTrecho: true, denunciado: { id: U.den_b, total: 1 } });
     const trecho = (await verTrecho(fila[0]!.id))!;
-    expect(trecho.map((t) => t.texto)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `fala ${i}`));
-    expect(trecho.find((t) => t.alvo)).toMatchObject({ texto: "fala 7", denunciado: true });
+    expect(trecho.map((t) => t.texto)).toEqual(Array.from({ length: 20 }, (_, i) => `fala ${i + 5}`));
+    expect(trecho.at(-1)).toMatchObject({ texto: "fala 24", denunciado: true });
     const [reg] = await query<{ detail: string | object }>("SELECT detail FROM admin_log WHERE action = 'mensagem_denuncia_ver'");
     expect(JSON.stringify(reg!.detail)).not.toContain("fala");
 
@@ -275,6 +269,10 @@ describe("denunciar", () => {
     expect((await decidir(fila[0]!.id, "descartar", "de novo")).ok).toBe(false);
     expect((await numerosMensagens()).abertas).toBe(0);
     expect((await filaDenuncias(false))[0]).toMatchObject({ situacao: "resolvida" });
+    // Depois de resolvida, denunciar de novo reabre.
+    expect((await denunciar(U.den_a!, conversa, "spam")).ok).toBe(true);
+    expect((await filaDenuncias(true))[0]).toMatchObject({ motivo: "spam", nota: null, situacao: "aberta" });
+    expect((await decidir(fila[0]!.id, "descartar", "nada novo")).ok).toBe(true);
     expect(await enviar(U.den_b!, { conversa, texto: "oi" })).toMatchObject({ ok: false, codigo: 403 });
   });
 });
@@ -284,28 +282,26 @@ describe("figurinha, anime e histórico", () => {
     for (const n of ["anx_a", "anx_b", "anx_fa"]) await conta(n);
     await conta("anx_c", { privacidade: "everyone" });
     await amigos("anx_a", "anx_b");
-    await exec("INSERT INTO sticker_catalog (id, name, rarity, thumb_url, created_at, updated_at) VALUES ('fig-teste', 'Carta Inventada', 'raro', '/x.webp', NOW(3), NOW(3))");
-    await exec("INSERT INTO user_stickers (user_id, sticker_id, count) VALUES (?, 'fig-teste', 1)", [U.anx_a]);
     await exec("INSERT INTO anime_catalog (anilist_id, title, is_adult) VALUES (990001, 'Anime Inventado', 0), (990002, 'Restrito', 1)");
 
-    expect((await enviar(U.anx_b!, { para: U.anx_a, texto: "", figurinha: "fig-teste" })).ok).toBe(false);
+    expect((await enviar(U.anx_a!, { para: U.anx_b, texto: "", gif: "https://example.com/a.gif" })).ok).toBe(false);
     expect((await enviar(U.anx_a!, { para: U.anx_b, texto: "", anime: 990002 })).ok).toBe(false);
     expect((await enviar(U.anx_fa!, { para: U.anx_c, texto: "oi", anime: 990001 })).ok).toBe(false);
 
-    const r = await enviar(U.anx_a!, { para: U.anx_b, texto: "", figurinha: "fig-teste" });
+    const r = await enviar(U.anx_a!, { para: U.anx_b, texto: "", gif: "https://static.klipy.com/a.webp", gifPrevia: "https://static.klipy.com/a-p.webp" });
     if (!r.ok) throw new Error(r.erro);
     await manda("anx_a", "anx_b", "olha esse");
     const s = await enviar(U.anx_a!, { conversa: r.conversa, texto: "", anime: 990001, responde: r.mensagem });
     if (!s.ok) throw new Error(s.erro);
     const c = (await lerConversa(U.anx_b!, r.conversa))!;
-    expect(c.mensagens[0]!.anexo).toMatchObject({ tipo: "figurinha", nome: "Carta Inventada" });
+    expect(c.mensagens[0]!.anexo).toMatchObject({ tipo: "gif", url: "https://static.klipy.com/a.webp", previa: "https://static.klipy.com/a-p.webp" });
     expect(c.mensagens[2]!.anexo).toMatchObject({ tipo: "anime", url: "/animes/990001" });
-    expect(c.mensagens[2]!.resposta!.texto).toBe("Figurinha");
+    expect(c.mensagens[2]!.resposta!.texto).toBe("GIF");
     expect((await listar(U.anx_b!)).conversas[0]!.trecho).toBe("Anime");
 
-    await denunciar(U.anx_b!, r.conversa, s.mensagem, "spam");
+    await denunciar(U.anx_b!, r.conversa, "spam");
     const fila = await filaDenuncias(true);
-    expect((await verTrecho(fila.at(-1)!.id))!.map((t) => t.texto)).toEqual(["[Figurinha]", "olha esse", "[Anime]"]);
+    expect((await verTrecho(fila.at(-1)!.id))!.map((t) => t.texto)).toEqual(["[GIF]", "olha esse", "[Anime]"]);
     await apagarMensagem(U.anx_a!, r.conversa, r.mensagem);
     expect((await lerConversa(U.anx_b!, r.conversa))!.mensagens[0]!.anexo).toBeNull();
   });
@@ -371,7 +367,7 @@ describe("dados, exclusão de conta e limpeza", () => {
     for (const n of ["tre_a", "tre_b"]) await conta(n);
     await amigos("tre_a", "tre_b");
     const r = await manda("tre_b", "tre_a", "frase denunciada");
-    await denunciar(U.tre_a!, r.conversa, r.mensagem, "spam", "nota");
+    await denunciar(U.tre_a!, r.conversa, "spam", "nota");
     const id = (await filaDenuncias(true)).at(-1)!.id;
     await decidir(id, "descartar", "nada demais");
     await limparMensagens();

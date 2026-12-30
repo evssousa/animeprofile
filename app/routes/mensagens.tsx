@@ -20,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const u = await obterUsuarioLogado(request);
   if (!u) throw redirect("/login?redirect=/mensagens");
   const [lista, contagem, pode, boneco] = await Promise.all([listar(u.userId, await recursosAbertos(request)), contarMensagens(u.userId), podeComentar(u.userId), bonecoDe(u.userId)]);
-  return { ...lista, contagem, falta: pode.ok ? null : pode.motivo, boneco, previa: acesso === "admin", agora: Date.now() };
+  return { ...lista, contagem, falta: pode.ok ? null : pode.motivo, boneco, previa: acesso === "admin", gifChave: process.env.KLIPY_API_KEY || null, agora: Date.now() };
 }
 
 // Trocar de conversa não recarrega a lista: o navegador a atualiza sozinho.
@@ -54,7 +54,7 @@ export default function Mensagens({ loaderData: d }: Route.ComponentProps) {
     };
   }, [atualizarLista, d.contagem]);
 
-  const contexto: ContextoMensagens = { atualizarLista, falta: d.falta, boneco: d.boneco, agora };
+  const contexto: ContextoMensagens = { atualizarLista, falta: d.falta, boneco: d.boneco, agora, gifChave: d.gifChave };
   return (
     <div className={`${CONTEINER} max-lg:!px-0 lg:py-4`}>
       <div className="lg:grid lg:h-[calc(100dvh-var(--altura-topo)-32px)] lg:min-h-[420px] lg:grid-cols-[300px_minmax(0,1fr)] lg:overflow-hidden lg:rounded-3xl lg:border lg:border-line lg:bg-surface lg:shadow-card xl:grid-cols-[340px_minmax(0,1fr)]">

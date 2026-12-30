@@ -45,7 +45,7 @@ export function MenuConversa({ username, recebido, silenciada, bloqueada, aoSile
           )}
           {aoDenunciar && (
             <button type="button" role="menuitem" className={`${item} text-brand dark:text-glow`} onClick={fazer(aoDenunciar)}>
-              <Flag className="size-4" aria-hidden /> Denunciar
+              <Flag className="size-4" aria-hidden /> Denunciar usuário
             </button>
           )}
           {username && (
