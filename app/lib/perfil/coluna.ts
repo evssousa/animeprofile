@@ -1,6 +1,6 @@
 // Quem fica ao lado de "Sobre mim" e quem desce: conta por alto a altura do texto, para a coluna não sobrar vazia.
 // Serve ao HTML do servidor (sem medir a tela); no navegador, `SobreMim` acerta a altura exata. docs/plano-coluna-perfil.md.
-export type Bloco = "conquistas" | "gosto" | "nakamas";
+export type Bloco = "conquistas" | "emblemas" | "gosto" | "nakamas";
 export type AlturaBloco = { bloco: Bloco; altura: number };
 
 const TITULO = 56;

@@ -10,7 +10,7 @@ import { alturaDoTexto, alturaSobre, FOLGA, repartirBlocos, TETO_CELULAR, tetoDo
 import type { ConquistaPerfil, Gosto } from "~/lib/perfil/conquistas";
 import type { Nakama } from "~/server/mundo/nakamas.server";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
-import { Conquistas } from "./Conquistas";
+import { Conquistas, EmblemasEspeciais } from "./Conquistas";
 
 type Anime = PerfilPublico["animes"][number];
 type Dado = [LucideIcon, string];
@@ -134,21 +134,28 @@ export function ColunaPerfil({ p, conquistas, gosto, nakamas, retratoDono, dono,
   const [todas, setTodas] = useState(conquistas);
   useEffect(() => setTodas(conquistas), [conquistas]);
   // Conquista de sistema desligado não aparece; "Missões" é o dono das conquistas em geral.
-  const medalhas = sistema("missoes").visivel ? todas.filter((c) => sistema(c.sistema ?? undefined).visivel) : [];
+  const visiveis = sistema("missoes").visivel ? todas.filter((c) => sistema(c.sistema ?? undefined).visivel) : [];
+  // As que têm imagem própria (de evento) ficam à parte das medalhas.
+  const medalhas = visiveis.filter((c) => !c.imagem);
+  const emblemas = visiveis.filter((c) => c.imagem);
   const iguais = useIguais(p.animes, visitanteComConta && !!gosto);
   const dados = dadosDe(p);
   const alturas: AlturaBloco[] = [
     ...(medalhas.length ? [{ bloco: "conquistas" as const, altura: 180 }] : []),
+    ...(emblemas.length ? [{ bloco: "emblemas" as const, altura: emblemas.length <= 2 ? 40 + emblemas.length * 112 : 196 }] : []),
     ...(gosto ? [{ bloco: "gosto" as const, altura: 56 + gosto.generos.length * 48 }] : []),
     ...(nakamas && (dono || nakamas.length) ? [{ bloco: "nakamas" as const, altura: nakamas.length ? 56 + nakamas.length * 74 : 110 }] : []),
   ];
   const desenhar = (b: Bloco, larga = false): ReactNode =>
     b === "conquistas" ? <Conquistas key={b} todas={medalhas} nome={p.nome} dono={dono} larga={larga} onMudar={setTodas} />
+    : b === "emblemas" ? <EmblemasEspeciais key={b} todos={emblemas} nome={p.nome} larga={larga} />
     : b === "gosto" ? <GostoEmAnimes key={b} gosto={gosto!} iguais={iguais} larga={larga} />
     : <NakamasPerfil key={b} nakamas={nakamas ?? []} retratoDono={retratoDono} nomeDono={p.nome} dono={dono} largo={larga} />;
   /** Dois por linha; o que sobra sozinho usa a linha toda. */
   const emPares = (lista: Bloco[]): ReactNode =>
-    lista.length === 0 ? null : lista.length === 2 ? <div className={DUPLA}>{lista.map((b) => desenhar(b))}</div> : <>{desenhar(lista[0], true)}{emPares(lista.slice(1))}</>;
+    lista.length === 0 ? null
+    : lista.length % 2 ? <>{desenhar(lista[0], true)}{emPares(lista.slice(1))}</>
+    : <><div className={DUPLA}>{lista.slice(0, 2).map((b) => desenhar(b))}</div>{emPares(lista.slice(2))}</>;
 
   const todos = alturas.map((a) => a.bloco);
   if (!p.sobreHtml)

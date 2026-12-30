@@ -8,6 +8,8 @@ têm conquistas, nem três favoritos, nem seguidores.
 ## O que aparece
 - **Conquistas** (`components/perfil/Conquistas.tsx`): 4 medalhas (as escolhidas pelo dono ou as mais raras), "Ver as N" com a lista
   completa. O dono escolhe até 4 (`profiles.pinned_achievements`, migration 089; `POST /api/eu/perfil`).
+- **Emblemas especiais** (pedido do dono, 2026-12-30): as conquistas que têm imagem própria (de evento) ficam num bloco à parte, fora das
+  medalhas e da escolha das 4.
 - **Gosto em animes:** os 3 gêneros mais presentes nos favoritos, com no mínimo 3 animes. Quem visita com conta vê também quantos
   favoritos tem iguais (`GET /api/eu/perfil`, comparado no navegador porque o perfil é cacheável).
 - **Nakamas:** como antes; some com o Quarto Otaku fechado.

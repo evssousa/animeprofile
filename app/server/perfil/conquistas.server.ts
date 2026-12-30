@@ -35,7 +35,7 @@ export async function conquistasDoPerfil(userId: string): Promise<ConquistaPerfi
 export async function fixarConquistas(userId: string, pedidas: string[]): Promise<{ ok: true; conquistas: ConquistaPerfil[] } | { ok: false; erro: string }> {
   const ids = [...new Set(pedidas)];
   if (ids.length > MAX_CONQUISTAS) return { ok: false, erro: `Escolha no máximo ${MAX_CONQUISTAS}.` };
-  const minhas = new Set((await conquistasDoPerfil(userId)).map((c) => c.id));
+  const minhas = new Set((await conquistasDoPerfil(userId)).filter((c) => !c.imagem).map((c) => c.id)); // emblema com imagem tem bloco próprio
   if (ids.some((id) => !minhas.has(id))) return { ok: false, erro: "Você ainda não tem uma dessas conquistas." };
   await exec("UPDATE profiles SET pinned_achievements = ? WHERE id = ?", [ids.length ? JSON.stringify(ids) : null, userId]);
   return { ok: true, conquistas: await conquistasDoPerfil(userId) };

@@ -1,5 +1,5 @@
-// Conquistas no perfil: as medalhas em destaque, a lista completa e, para o dono, a escolha das 4 que aparecem. docs/plano-coluna-perfil.md.
-import { useEffect, useId, useRef, useState } from "react";
+// Conquistas no perfil: as medalhas em destaque, a lista completa e, para o dono, a escolha das 4 que aparecem; e os emblemas especiais. docs/plano-coluna-perfil.md.
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Album, Anchor, Award, BookOpen, Calendar, Check, ChevronRight, Crown, Eye, Feather, Flame, Footprints, Ghost, Gift, HandHeart, Heart, MessageCircle, PartyPopper, PawPrint, Pencil, Share2, Shield, Sofa, Sparkles, Sprout, Star, Stars, Sun, Trophy, Users, X, Zap, type LucideIcon } from "lucide-react";
 import { Cabecalho, LINK_SECAO } from "~/components/home/Cabecalho";
 import { MAX_CONQUISTAS, type ConquistaPerfil } from "~/lib/perfil/conquistas";
@@ -41,7 +41,7 @@ export function Medalha({ c, className = "" }: { c: Pick<ConquistaPerfil, "rarid
   );
 }
 
-function Janela({ todas, escolher, nome, onSalvo, onFechar }: { todas: ConquistaPerfil[]; /** O dono marca as que aparecem. */ escolher: boolean; nome: string; onSalvo: (c: ConquistaPerfil[]) => void; onFechar: () => void }) {
+function Janela({ todas, escolher, titulo, onSalvo, onFechar }: { todas: ConquistaPerfil[]; /** O dono marca as que aparecem. */ escolher: boolean; titulo: string; onSalvo: (c: ConquistaPerfil[]) => void; onFechar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [marcadas, setMarcadas] = useState(() => todas.slice(0, MAX_CONQUISTAS).map((c) => c.id));
   const [aviso, setAviso] = useState<string | null>(null);
@@ -64,7 +64,7 @@ function Janela({ todas, escolher, nome, onSalvo, onFechar }: { todas: Conquista
     <dialog ref={ref} onClose={onFechar} onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()} aria-labelledby="h-janela-conquistas" className="m-auto w-[min(35rem,100vw)] max-w-none rounded-[26px] bg-surface p-0 text-ink shadow-card backdrop:bg-black/65 max-sm:mb-0 max-sm:rounded-b-none">
       <div className="flex max-h-[85dvh] flex-col">
         <div className="flex items-center justify-between gap-3 pt-4 pr-3 pb-2 pl-5">
-          <h2 id="h-janela-conquistas" className="min-w-0 font-display text-2xl leading-tight font-bold [overflow-wrap:anywhere]">{escolher ? `Escolha até ${MAX_CONQUISTAS} conquistas` : `Conquistas de ${nome}`}</h2>
+          <h2 id="h-janela-conquistas" className="min-w-0 font-display text-2xl leading-tight font-bold [overflow-wrap:anywhere]">{escolher ? `Escolha até ${MAX_CONQUISTAS} conquistas` : titulo}</h2>
           <button type="button" onClick={() => ref.current?.close()} aria-label="Fechar" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-sunken"><X className="size-5" aria-hidden /></button>
         </div>
         <ul className="divide-y divide-line overflow-y-auto overscroll-contain px-5 pb-4">
@@ -106,6 +106,9 @@ function Janela({ todas, escolher, nome, onSalvo, onFechar }: { todas: Conquista
   );
 }
 
+/** Na linha inteira: uma coluna para cada, até 8, para não sobrar vazio na ponta. */
+const colunas = (n: number) => ({ "--n": `repeat(${Math.min(8, n)}, minmax(0, 1fr))` }) as CSSProperties;
+
 /** `larga`: a linha inteira é dela (até 8 medalhas; com 4 ou menos, a descrição vai ao lado). */
 export function Conquistas({ todas, nome, dono, larga = false, onMudar }: { todas: ConquistaPerfil[]; nome: string; dono: boolean; larga?: boolean; onMudar: (c: ConquistaPerfil[]) => void }) {
   const [aberta, setAberta] = useState(false);
@@ -116,12 +119,12 @@ export function Conquistas({ todas, nome, dono, larga = false, onMudar }: { toda
       <Cabecalho id="h-conquistas" titulo="Conquistas">
         {todas.length > MAX_CONQUISTAS ? <button type="button" onClick={() => setAberta(true)} className={LINK_SECAO}>{escolher ? "Escolher" : `Ver as ${todas.length}`} <ChevronRight className="size-4" aria-hidden /></button> : <span className="min-h-11" aria-hidden />}
       </Cabecalho>
-      <ul className={`grid grid-cols-4 gap-x-2 gap-y-4 max-[359px]:grid-cols-2 ${larga && !comTexto ? "lg:grid-cols-8" : ""} ${comTexto ? "lg:gap-x-6" : ""}`}>
+      <ul className={`grid grid-cols-4 gap-x-2 gap-y-4 max-[359px]:grid-cols-2 ${larga && !comTexto ? "lg:grid-cols-(--n)" : ""} ${comTexto ? "lg:gap-x-6" : ""}`} style={colunas(todas.length)}>
         {todas.slice(0, larga ? 8 : MAX_CONQUISTAS).map((c, i) => (
           <li key={c.id} className={i >= MAX_CONQUISTAS ? "max-lg:hidden" : ""}>
             <button type="button" onClick={() => setAberta(true)} title={c.texto} aria-label={`${c.nome}, ${RARITY_LABEL[c.raridade].toLowerCase()}. ${c.texto}`} className={`group grid w-full content-start justify-items-center gap-2 rounded-2xl text-center ${comTexto ? "lg:flex lg:items-center lg:gap-4 lg:text-left" : ""}`}>
               <Medalha c={c} className="w-[min(100%,82px)] shrink-0 transition-transform group-hover:scale-106 group-hover:-rotate-6 motion-reduce:transform-none" />
-              <span className="min-w-0 max-w-full text-[0.82rem] leading-tight font-semibold text-balance [overflow-wrap:anywhere] lg:text-sm">
+              <span className="min-w-0 max-w-full text-[0.82rem] leading-tight font-semibold text-balance hyphens-auto [overflow-wrap:anywhere] min-[360px]:max-sm:text-xs lg:text-sm">
                 {c.nome.replace(/-/g, "-\u2060")}
                 {comTexto && <span className="mt-1 line-clamp-3 font-normal text-ink-soft max-lg:hidden">{c.texto}</span>}
               </span>
@@ -129,7 +132,35 @@ export function Conquistas({ todas, nome, dono, larga = false, onMudar }: { toda
           </li>
         ))}
       </ul>
-      {aberta && <Janela todas={todas} escolher={escolher} nome={nome} onSalvo={onMudar} onFechar={() => setAberta(false)} />}
+      {aberta && <Janela todas={todas} escolher={escolher} titulo={`Conquistas de ${nome}`} onSalvo={onMudar} onFechar={() => setAberta(false)} />}
+    </section>
+  );
+}
+
+/** Emblemas de evento, que têm imagem própria: à parte das medalhas. Até 2 vão com o texto ao lado; com mais, em grade. */
+export function EmblemasEspeciais({ todos, nome, larga = false }: { todos: ConquistaPerfil[]; nome: string; larga?: boolean }) {
+  const [aberta, setAberta] = useState(false);
+  const poucos = todos.length <= 2;
+  const cabem = larga ? 8 : 4;
+  return (
+    <section aria-labelledby="h-emblemas" className="min-w-0">
+      <Cabecalho longo id="h-emblemas" titulo="Emblemas especiais">
+        {todos.length > 4 ? <button type="button" onClick={() => setAberta(true)} className={LINK_SECAO}>Ver os {todos.length} <ChevronRight className="size-4" aria-hidden /></button> : <span className="min-h-11" aria-hidden />}
+      </Cabecalho>
+      <ul className={poucos ? `grid grid-cols-1 gap-4 ${larga ? "lg:grid-cols-2 lg:gap-14" : ""}` : `grid grid-cols-4 gap-x-2 gap-y-4 max-[359px]:grid-cols-2 ${larga ? "lg:grid-cols-(--n)" : ""}`} style={colunas(todos.length)}>
+        {todos.slice(0, cabem).map((c, i) => (
+          <li key={c.id} className={i >= 4 ? "max-lg:hidden" : ""}>
+            <button type="button" onClick={() => setAberta(true)} title={c.texto} aria-label={`${c.nome}. ${c.texto}`} className={`group w-full rounded-2xl ${poucos ? "flex items-center gap-4 text-left" : "grid content-start justify-items-center gap-2 text-center"}`}>
+              <Medalha c={c} className={`shrink-0 transition-transform group-hover:scale-106 group-hover:-rotate-6 motion-reduce:transform-none ${poucos ? "w-24" : "w-[min(100%,96px)]"}`} />
+              <span className="min-w-0 max-w-full">
+                <span className={`block font-semibold text-balance [overflow-wrap:anywhere] ${poucos ? "font-display text-[1.12rem] leading-tight font-bold" : "text-[0.82rem] leading-tight hyphens-auto min-[360px]:max-sm:text-xs lg:text-sm"}`}>{c.nome}</span>
+                {poucos && <span className="mt-1 line-clamp-3 text-sm leading-snug text-ink-soft">{c.texto}</span>}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {aberta && <Janela todas={todos} escolher={false} titulo={`Emblemas especiais de ${nome}`} onSalvo={() => {}} onFechar={() => setAberta(false)} />}
     </section>
   );
 }
