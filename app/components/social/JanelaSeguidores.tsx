@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { X } from "lucide-react";
 import { Esqueleto } from "~/components/base";
-import { Rosto } from "~/components/mundo/social/apoio";
+import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
+import { NomeVisual } from "~/components/visual/NomeVisual";
 import type { AbaLista, PessoaListada } from "~/server/social/seguir.server";
 import { BotaoSeguir } from "./BotaoSeguir";
-import { ChipRelacao } from "./ChipRelacao";
 import { useRelacao } from "./use-relacao";
 
 const ABAS: { chave: AbaLista; rotulo: string }[] = [
@@ -21,13 +21,12 @@ function Linha({ p, onIr }: { p: PessoaListada; onIr: () => void }) {
   return (
     <li className="flex items-center gap-3 py-2.5">
       <Link to={`/u/${p.username}`} onClick={onIr} className="flex min-w-0 flex-1 items-center gap-3">
-        <Rosto url={p.retrato} nome={p.nome} />
+        <AvatarMoldura src={p.retrato} nome={p.nome} tamanho={44} moldura={p.visual?.moldura} />
         <span className="min-w-0">
-          <span className="block truncate text-[0.88rem] font-bold">{p.nome}</span>
+          <span className="flex min-w-0 text-[0.95rem] font-bold"><NomeVisual nome={p.nome} visual={p.visual} tamanhoEmblema={15} /></span>
           <span className="block truncate text-[0.72rem] text-ink-soft">@{p.username}</span>
         </span>
       </Link>
-      <ChipRelacao relacao={v.relacao} className="hidden sm:inline-flex" />
       <BotaoSeguir v={v} username={p.username} nome={p.nome} compacto />
     </li>
   );

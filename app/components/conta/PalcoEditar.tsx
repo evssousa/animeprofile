@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Camera, Eye, ImagePlus, Loader2, Palette, Shirt, Trash2 } from "lucide-react";
 import { ACAO, ACAO_REDONDA, CabecalhoPerfil, type DadosTopo } from "~/components/perfil/CabecalhoPerfil";
 import type { VisualConta } from "~/server/loja/visual.server";
+import { EncaixarImagem } from "./EncaixarImagem";
 import type { useEnviarFoto } from "./useEnviarFoto";
 
 type Envio = ReturnType<typeof useEnviarFoto>;
@@ -14,7 +15,10 @@ const giro = <Loader2 className="size-4 animate-spin motion-reduce:animate-none"
 export function PalcoEditar({ p, visual, boneco, foto, capa, comBoneco, comLoja, link }: { /** Endereço da página pública (null: ainda sem @). */ link: string | null; p: DadosTopo; visual: VisualConta | null; boneco: string | null; foto: Envio; capa: Envio; comBoneco: boolean; comLoja: boolean }) {
   const [aviso, setAviso] = useState<string | null>(null);
   const campo = (e: Envio) => (
-    <input ref={e.input} type="file" accept={TIPOS} hidden onChange={(ev) => { setAviso(e.enviar(ev.target.files?.[0] ?? null)); ev.target.value = ""; }} />
+    <>
+      <input ref={e.input} type="file" accept={TIPOS} hidden onChange={(ev) => { setAviso(e.escolhida(ev.target.files?.[0] ?? null)); ev.target.value = ""; }} />
+      {e.encaixando && <EncaixarImagem arquivo={e.encaixando} tipo={e.tipo} onFechar={e.desistir} onUsar={e.usar} />}
+    </>
   );
   const erro = aviso ?? foto.erro ?? capa.erro;
   return (
@@ -32,7 +36,7 @@ export function PalcoEditar({ p, visual, boneco, foto, capa, comBoneco, comLoja,
             <button type="button" disabled={capa.enviando} onClick={capa.escolher} className={`${SOBRE} px-4`}>
               {capa.enviando ? giro : <ImagePlus className="size-4" aria-hidden />} {capa.url ? "Trocar capa" : "Escolher capa"}
             </button>
-            {capa.url && <button type="button" disabled={capa.enviando} onClick={() => setAviso(capa.enviar(null, true))} aria-label="Remover capa" title="Remover capa" className={`${SOBRE} w-10`}><Trash2 className="size-4" aria-hidden /></button>}
+            {capa.url && <button type="button" disabled={capa.enviando} onClick={() => (setAviso(null), capa.remover())} aria-label="Remover capa" title="Remover capa" className={`${SOBRE} w-10`}><Trash2 className="size-4" aria-hidden /></button>}
           </div>
         }
         naFoto={

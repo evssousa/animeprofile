@@ -1,5 +1,5 @@
 // Topo do perfil: a capa com o boneco em pé na borda e, fora da imagem, a foto com o nível, o nome, a bio, os números e as ações.
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
 import { Crown } from "lucide-react";
 import type { PerfilPublico } from "~/server/perfil/perfil.server";
@@ -18,6 +18,13 @@ export const ACAO_REDONDA = "grid size-[46px] shrink-0 place-items-center rounde
 /** O que o topo usa do perfil (o Editar perfil monta com o que está no formulário). */
 export type DadosTopo = Pick<PerfilPublico, "username" | "nome" | "bio" | "avatar" | "capa" | "nivel" | "premium" | "redes">;
 type Numeros = Pick<PerfilPublico, "seguidores" | "seguindo" | "figurinhas">;
+
+/** No computador o nome fica sempre em uma linha: a letra diminui conforme a largura estimada do nome (em `em`) e dos emblemas. */
+function caberNaLinha(nome: string, visual?: VisualConta | null): CSSProperties {
+  const letras = [...nome].reduce((n, l) => n + (/[\p{Lu}mw@%&]/u.test(l) ? 0.72 : /[\x20-\u024f]/.test(l) ? 0.52 : 1.05), 0.2);
+  const emblemas = (visual?.emblema ? 1 : 0) + (visual?.especiais.length ?? 0);
+  return { ["--letras" as string]: letras.toFixed(2), ["--emblemas" as string]: `${emblemas ? emblemas * 38 + 8 : 0}px` } as CSSProperties;
+}
 
 type Props = {
   p: DadosTopo & Partial<Numeros>; totalPosts: number; visual?: VisualConta | null;
@@ -57,7 +64,7 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
         {sobreCapa}
         {imagem && (aoTocarBoneco ? <button type="button" onClick={aoTocarBoneco} aria-label={`Boneco de ${p.nome}: ver o quarto`} className={ondeBoneco}>{imagem}</button> : <span className={ondeBoneco}>{imagem}</span>)}
       </div>
-      <div className="relative grid grid-cols-1 gap-3.5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-start lg:gap-x-7 lg:gap-y-0 lg:px-8">
+      <div className="relative grid grid-cols-1 gap-3.5 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-7 lg:gap-y-0 lg:px-8">
         <div className="relative z-[1] -mt-[76px] w-fit lg:row-span-4 lg:-mt-[86px]">
           {visual?.moldura ? (
             <>
@@ -76,10 +83,12 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
           )}
           {naFoto}
         </div>
-        <div className="min-w-0 lg:pt-4.5">
+        {/* No computador os botões ficam à direita do nome; se os dois não couberem na linha, descem para baixo dele. No celular, vão para o fim. */}
+        <div className="contents lg:@container lg:flex lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-7">
+        <div className="max-w-full min-w-0 lg:pt-4.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <Nome className="min-w-0 font-display text-[2rem] leading-[1.05] font-bold [overflow-wrap:anywhere] max-[359px]:text-[1.75rem] lg:text-[2.75rem]">
-              {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={24} /> : p.nome}
+            <Nome className="min-w-0 font-display text-[2rem] leading-[1.05] font-bold [overflow-wrap:anywhere] max-[359px]:text-[1.75rem] lg:text-[clamp(1.25rem,calc((100cqi_-_var(--emblemas))/var(--letras)),2.75rem)]" style={caberNaLinha(p.nome, visual)}>
+              {visual && (visual.cor || visual.emblema || visual.especiais.length) ? <NomeVisual nome={p.nome} visual={visual} tamanhoEmblema={24} quebrar /> : p.nome}
             </Nome>
             {visual?.titulo && <TituloPerfil {...visual.titulo} />}
             {p.premium && (
@@ -113,9 +122,11 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
             )}
           </div>
         </div>
+        <div className="flex gap-2 max-lg:order-last lg:pt-4.5">{acoes}</div>
+        </div>
         {/* Em linha própria: a largura dos botões não quebra a bio. */}
-        {p.bio && <p className="-mt-1 max-w-[72ch] text-pretty whitespace-pre-line [overflow-wrap:anywhere] lg:col-span-2 lg:col-start-2 lg:mt-2.5 lg:text-[1.06rem]">{p.bio}</p>}
-        {numeros.length > 0 && <dl className="flex flex-wrap gap-x-5.5 gap-y-1.5 max-[359px]:gap-x-3 lg:col-span-2 lg:col-start-2 lg:mt-4 lg:gap-x-7.5">
+        {p.bio && <p className="-mt-1 max-w-[72ch] text-pretty whitespace-pre-line [overflow-wrap:anywhere] lg:col-start-2 lg:mt-3.5 lg:text-[1.06rem]">{p.bio}</p>}
+        {numeros.length > 0 && <dl className="flex flex-wrap gap-x-5.5 gap-y-1.5 max-[359px]:gap-x-3 lg:col-start-2 lg:mt-4 lg:gap-x-7.5">
           {numeros.map((n) => {
             const c = (
               <>
@@ -126,8 +137,7 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
             return <div key={n.rotulo}>{n.ir ? <button type="button" onClick={n.ir} className="min-h-[30px] hover:underline">{c}</button> : n.to ? <Link to={n.to} className="inline-block min-h-[30px] hover:underline">{c}</Link> : c}</div>;
           })}
         </dl>}
-        {emComum && <div className="lg:col-span-2 lg:col-start-2 lg:mt-3.5">{emComum}</div>}
-        <div className="flex gap-2 lg:col-start-3 lg:row-start-1 lg:pt-6.5">{acoes}</div>
+        {emComum && <div className="lg:col-start-2 lg:mt-3.5">{emComum}</div>}
       </div>
     </Caixa>
   );

@@ -1,5 +1,6 @@
 // Perfil dos usuários: página pública, edição (nome, @, bio, fotos), senha e exportação dos dados.
 // docs/plano-fechar-menus-e-abrir-usuarios.md, fatia 7.
+import { emPixels, textoDoCorte, type Corte } from "~/lib/encaixe";
 import { exportarMensagens } from "../mensagens/dados.server";
 import { RARITIES, type Rarity } from "~/lib/stickers";
 import { premiumLigado } from "../economia/premium.server";
@@ -235,7 +236,7 @@ export async function salvarPerfil(userId: string, d: DadosPerfil): Promise<Resu
   return { ok: true };
 }
 
-export async function salvarFoto(userId: string, tipo: "avatar" | "capa", arquivo: FormDataEntryValue | null): Promise<{ ok: true; url: string | null } | { ok: false; erro: string }> {
+export async function salvarFoto(userId: string, tipo: "avatar" | "capa", arquivo: FormDataEntryValue | null, /** O pedaço escolhido no encaixe; sem ele, vale o meio da imagem. */ corte: Corte | null = null): Promise<{ ok: true; url: string | null } | { ok: false; erro: string }> {
   if (arquivo === "remover") {
     await exec(`UPDATE profiles SET ${tipo === "avatar" ? "avatar_url" : "cover_url"} = NULL, edited_at = UTC_TIMESTAMP(3) WHERE id = ?`, [userId]);
     return { ok: true, url: null };
@@ -247,9 +248,12 @@ export async function salvarFoto(userId: string, tipo: "avatar" | "capa", arquiv
   try {
     const meta = await sharp(bytes).metadata();
     if ((meta.pages ?? 1) > 1) return { ok: false, erro: "Imagem animada não é aceita. Use JPG, PNG ou WebP." };
-    const img = sharp(bytes).rotate();
+    // Foto de celular vem deitada com um aviso de rotação: o corte vale para ela já em pé, como a pessoa viu.
+    const deitada = (meta.orientation ?? 1) >= 5;
+    const [largura, altura] = deitada ? [meta.height!, meta.width!] : [meta.width!, meta.height!];
+    const img = corte ? sharp(bytes).rotate().extract(emPixels(corte, largura, altura)) : sharp(bytes).rotate();
     const webp = await (tipo === "avatar" ? img.resize(512, 512, { fit: "cover", position: "centre" }) : img.resize({ width: 1600, withoutEnlargement: true })).webp({ quality: 82 }).toBuffer();
-    const url = await saveOwnMedia("perfil", createHash("sha1").update(bytes).update(tipo).digest("hex").slice(0, 24), webp);
+    const url = await saveOwnMedia("perfil", createHash("sha1").update(bytes).update(tipo).update(corte ? textoDoCorte(corte) : "").digest("hex").slice(0, 24), webp);
     await exec(`UPDATE profiles SET ${tipo === "avatar" ? "avatar_url" : "cover_url"} = ?, edited_at = UTC_TIMESTAMP(3) WHERE id = ?`, [url, userId]);
     await registrarPerfilCompleto(userId);
     return { ok: true, url };

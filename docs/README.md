@@ -38,12 +38,13 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 ### Pedidos do dono para depois das Mensagens (anotados em 2026-12-29)
 
 - [x] (2026-12-30) **Topo:** tirar o botão "Instalar app" e deixá-lo só no menu que abre; ocupa espaço.
-- [ ] **Foto e capa:** encaixe ao enviar, com zoom e escolha do trecho que aparece.
+- [x] (2026-12-30) **Foto e capa:** encaixe ao enviar, com zoom e escolha do trecho que aparece.
 - [ ] **Loja:** mais efeitos inspirados no que aparece nos animes (raios, teias e outros), com desenho e nomes próprios.
 - [ ] **Pessoas:** em um bom lugar, sugerir quem seguir e mostrar quem acabou de entrar; logo após o cadastro, uma janela com sugestões de pessoas, animes favoritos etc.
 - [ ] **Perfil, coluna ao lado de "Sobre mim":** decidir o que pôr ali, porque quase sempre sobra espaço vazio.
 - [x] (2026-12-30) **Perfil, "Sobre mim":** título ou subtítulo abaixo do texto abre um espaço grande demais (ver no perfil do dono, acima da saudação).
 - [x] (2026-12-30) **Perfil, botões:** com o botão Mensagem, a bio quebra a linha e sobra um vazio à direita; "Amigos" vira "Deixar de seguir" no cursor, muda de largura e também quebra a bio.
+- [x] (2026-12-30) **Perfil, nome e listas:** nome sempre em uma linha no computador, sem botão por cima dos emblemas; seguidores e avisos mostram a foto de perfil (não o boneco), e a lista também moldura, cor e emblemas.
 - [x] (2026-12-30) **Perfil, Figurinhas em destaque:** o brilho não é o mesmo das figurinhas atuais.
 - [x] (2026-12-30) **Animes, ficha:** ao rolar, sobra um vazio abaixo da coluna Ficha.
 - [x] (2026-12-30) **Animes, personagens:** mostrar todos os do AniList, com "Mostrar mais".

@@ -49,11 +49,11 @@ async function encolher(f: File): Promise<Blob> {
 
 type AnimeEscolhido = { id: number; titulo: string; capa: string | null };
 
-export function Janela({ titulo, onFechar, children }: { titulo: string; onFechar: () => void; children: ReactNode }) {
+export function Janela({ titulo, onFechar, fixa = false, children }: { titulo: string; onFechar: () => void; /** Tocar fora não fecha (janela em que se arrasta algo). */ fixa?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => void (ref.current && !ref.current.open && ref.current.showModal()), []);
   return (
-    <dialog ref={ref} onClose={onFechar} aria-label={titulo} onClick={(e) => e.target === ref.current && ref.current.close()} className="m-auto max-h-[85dvh] w-[min(38rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-line bg-surface text-ink backdrop:bg-black/60">
+    <dialog ref={ref} onClose={onFechar} aria-label={titulo} onClick={(e) => !fixa && e.target === ref.current && ref.current.close()} className="m-auto max-h-[85dvh] w-[min(38rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-line bg-surface text-ink backdrop:bg-black/60">
       <div className="flex max-h-[85dvh] flex-col p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold">{titulo}</h2>

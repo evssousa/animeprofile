@@ -21,7 +21,7 @@ async function fonte(eu: string, origem: string, params: unknown[], motivo: (ext
      ORDER BY o.ordem DESC LIMIT 30`,
     [...params, eu, eu, eu, eu],
   );
-  return linhas.map((l) => ({ id: l.id, username: l.username, nome: l.display_name?.trim() || l.username, retrato: l.face_url ?? l.avatar_url ?? null, motivo: motivo(l.extra) }));
+  return linhas.map((l) => ({ id: l.id, username: l.username, nome: l.display_name?.trim() || l.username, retrato: l.face_url ?? l.avatar_url ?? null, foto: l.avatar_url ?? l.face_url ?? null, motivo: motivo(l.extra) }));
 }
 
 export async function sugestoesPara(eu: string): Promise<Sugestao[]> {

@@ -1,8 +1,10 @@
 // Seguir, deixar de seguir, remover seguidor, a relação entre duas contas e as listas (docs/plano-quarto-amizades-retorno.md).
 // Seguir é um clique, sem aceite; seguir de volta vira amizade. Quem é a outra pessoa vem sempre do @.
+import { filtrarVisual, type Recurso } from "~/lib/loja/recursos";
 import { podeInteragir, relacaoEntre, type Privacidade, type Relacao } from "~/lib/social/relacoes";
 import { exec, query, tx } from "../db.server";
 import { lerConfig } from "../economia/config.server";
+import { visuaisDe, type VisualConta } from "../loja/visual.server";
 import { abertoParaConta, eventoAbertoParaTodos } from "../missoes/catalogo.server";
 import { soltarLaco } from "../mundo/marcos.server";
 import { registrarEvento } from "../missoes/progresso.server";
@@ -93,7 +95,7 @@ export async function estadoDaRelacao(euId: string, alvo: { id: string }): Promi
        LEFT JOIN avatars a ON a.user_id = u.id WHERE meu.follower_id = ? ORDER BY dele.created_at DESC LIMIT 3`,
       [alvo.id, euId],
     );
-    emComum = { total: Number(linhas[0]?.total ?? 0), nomes: linhas.map((l) => ({ nome: nomeDe(l.display_name, l.username), retrato: l.face_url ?? l.avatar_url ?? null })) };
+    emComum = { total: Number(linhas[0]?.total ?? 0), nomes: linhas.map((l) => ({ nome: nomeDe(l.display_name, l.username), retrato: l.avatar_url ?? l.face_url ?? null })) };
   }
   return { relacao, bloqueio: f.euBloqueei ? "eu" : f.meBloqueou ? "outro" : null, meSegue: f.meSegue, emComum, ...(await contagens(alvo.id)) };
 }
@@ -155,10 +157,10 @@ export async function removerSeguidor(euId: string, outroId: string): Promise<vo
 
 export const ABAS_LISTA = ["seguidores", "seguindo", "amigos"] as const;
 export type AbaLista = (typeof ABAS_LISTA)[number];
-export type PessoaListada = { nome: string; username: string; retrato: string | null; relacao: Relacao };
+export type PessoaListada = { nome: string; username: string; /** Foto de perfil; sem ela, o rosto do boneco. */ retrato: string | null; visual: VisualConta | null; relacao: Relacao };
 
-/** Lista de um perfil, vista por `vejoId`. Quem tem bloqueio comigo não aparece; se o dono me bloqueou, vem vazia. */
-export async function listar(vejoId: string, dono: { id: string }, aba: AbaLista, pagina: number): Promise<{ pessoas: PessoaListada[]; mais: boolean }> {
+/** Lista de um perfil, vista por `vejoId`, com moldura, cor e emblemas dos recursos `abertos` para quem vê. Quem tem bloqueio comigo não aparece; se o dono me bloqueou, vem vazia. */
+export async function listar(vejoId: string, dono: { id: string }, aba: AbaLista, pagina: number, abertos?: ReadonlySet<Recurso>): Promise<{ pessoas: PessoaListada[]; mais: boolean }> {
   if (vejoId !== dono.id && (await flags(vejoId, dono.id)).meBloqueou) return { pessoas: [], mais: false };
   const [outro, meu] = aba === "seguindo" ? ["following_id", "follower_id"] : ["follower_id", "following_id"];
   const mutuo = aba === "amigos" ? "AND EXISTS (SELECT 1 FROM user_follows v WHERE v.follower_id = f.following_id AND v.following_id = f.follower_id)" : "";
@@ -173,12 +175,14 @@ export async function listar(vejoId: string, dono: { id: string }, aba: AbaLista
      ORDER BY f.created_at DESC, u.id LIMIT ${POR_PAGINA + 1} OFFSET ${de}`,
     [vejoId, vejoId, dono.id, vejoId, vejoId],
   );
+  const visuais: Record<string, VisualConta | undefined> = abertos?.size ? await visuaisDe(linhas.slice(0, POR_PAGINA).map((l) => l.id)).catch(() => ({})) : {};
   return {
     mais: linhas.length > POR_PAGINA,
     pessoas: linhas.slice(0, POR_PAGINA).map((l) => ({
       nome: nomeDe(l.display_name, l.username),
       username: l.username,
-      retrato: l.face_url ?? l.avatar_url ?? null,
+      retrato: l.avatar_url ?? l.face_url ?? null,
+      visual: visuais[l.id] ? filtrarVisual(visuais[l.id]!, abertos!) : null,
       relacao: relacaoEntre({ eu: vejoId, outro: l.id, euSigo: Boolean(Number(l.euSigo)), meSegue: Boolean(Number(l.meSegue)), euBloqueei: false, meBloqueou: false }),
     })),
   };

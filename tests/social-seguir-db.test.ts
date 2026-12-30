@@ -67,6 +67,18 @@ describe("seguir e amigos", () => {
     expect(r).toMatchObject({ mais: false, pessoas: [{ username: "duda", relacao: "seguindo" }] });
     expect((await listar(eu, { id: alvo }, "amigos", 0)).pessoas).toEqual([]);
 
+    // Foto de perfil na frente do boneco, com a cor do nome só quando o recurso está aberto.
+    await exec("UPDATE profiles SET avatar_url = '/media/foto.webp' WHERE id = ?", [meio]);
+    await exec("INSERT INTO avatars (user_id, look, face_url) VALUES (?, '{}', '/media/boneco.webp') ON DUPLICATE KEY UPDATE face_url = VALUES(face_url)", [meio]);
+    const [cor] = await query<{ id: string }>("SELECT id FROM cosmetic_items WHERE kind = 'cor' LIMIT 1");
+    await exec("INSERT INTO user_name_colors (user_id, color_id) VALUES (?, ?)", [meio, cor.id]);
+    await exec("INSERT INTO user_equipped (user_id, equipped_name_color) VALUES (?, ?) ON DUPLICATE KEY UPDATE equipped_name_color = VALUES(equipped_name_color)", [meio, cor.id]);
+    const fechado = (await listar(eu, { id: alvo }, "seguidores", 0)).pessoas[0];
+    expect(fechado).toMatchObject({ retrato: "/media/foto.webp", visual: null });
+    const aberto = (await listar(eu, { id: alvo }, "seguidores", 0, new Set(["cor"] as never[]))).pessoas[0];
+    expect(aberto.visual?.cor?.cor).toBeTruthy();
+    expect((await estadoDaRelacao(eu, { id: alvo })).emComum.nomes[0].retrato).toBe("/media/foto.webp");
+
     await exec("UPDATE economy_config SET value_int = 1 WHERE `key` = 'social.seguir_limite_dia'");
     limparCacheConfig();
     expect(await seguir(eu, "eva")).toMatchObject({ ok: false, erro: expect.stringContaining("amanhã") });

@@ -60,7 +60,7 @@ async function atoresDe(userId: string, ids: string[]) {
   return new Map(linhas.map((l) => [l.id, {
     nome: l.display_name?.trim() || l.username,
     username: l.username,
-    retrato: l.face_url ?? l.avatar_url ?? null,
+    retrato: l.avatar_url ?? l.face_url ?? null,
     relacao: relacaoEntre({ eu: userId, outro: l.id, euSigo: Boolean(Number(l.euSigo)), meSegue: Boolean(Number(l.meSegue)), euBloqueei: false, meBloqueou: false }),
   }]));
 }

@@ -38,7 +38,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const eu = leitor ? await euNoFeed(leitor, lista.itens.map((i) => i.id)) : null;
   if (antes.success || !leitor) return json({ ok: true, ...lista, eu });
   const [pergunta, comemorar, sugestoes] = await Promise.all([perguntaDoDia(leitor), momentos(leitor), sugestoesPara(leitor).catch(() => [])]);
-  return json({ ok: true, ...lista, eu, pergunta, momentos: comemorar, sugestoes: sugestoes.slice(0, 3).map(({ id: _id, ...s }) => s) });
+  return json({ ok: true, ...lista, eu, pergunta, momentos: comemorar, sugestoes: sugestoes.slice(0, 3).map(({ id: _id, foto, ...s }) => ({ ...s, retrato: foto ?? s.retrato })) });
 }
 
 const sim = z.enum(["1", "0"]).optional();

@@ -289,7 +289,7 @@ function AbaPerfil({ p, palco, r }: { p: Perfil; palco: Palco; r?: Resp }) {
             <textarea id="bio" name="bio" rows={3} maxLength={LIMITES.bio} value={v.bio} onChange={(e) => set("bio")(e.target.value)} placeholder="Uma ou duas frases sobre você" aria-invalid={erroDe("bio") ? true : undefined} className={`${inputCls} resize-y`} />
             {erroP("bio")}
           </div>
-          {foto.url && <button type="button" onClick={() => foto.enviar(null, true)} disabled={foto.enviando} className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-soft hover:text-ink"><Trash2 className="size-4" aria-hidden /> Remover a foto de perfil</button>}
+          {foto.url && <button type="button" onClick={foto.remover} disabled={foto.enviando} className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-soft hover:text-ink"><Trash2 className="size-4" aria-hidden /> Remover a foto de perfil</button>}
         </>
       ),
     },

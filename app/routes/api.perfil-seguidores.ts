@@ -2,6 +2,7 @@
 // perfil não leva lista nenhuma para robôs). GET /api/perfil/:username/seguidores?aba=&pagina=
 import type { Route } from "./+types/api.perfil-seguidores";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
+import { recursosAbertos } from "~/server/loja/recursos.server";
 import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 import { ABAS_LISTA, contaPorUsername, listar, type AbaLista } from "~/server/social/seguir.server";
 
@@ -15,5 +16,5 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!dono || !dono.ativo) return Response.json({ ok: false, erro: "Não encontramos essa pessoa." }, { status: 404, headers: HEADERS });
   const busca = new URL(request.url).searchParams;
   const aba = ABAS_LISTA.find((a) => a === busca.get("aba")) ?? ("seguidores" satisfies AbaLista);
-  return Response.json({ ok: true, ...(await listar(u.userId, dono, aba, Number(busca.get("pagina") ?? 0))) }, { headers: HEADERS });
+  return Response.json({ ok: true, ...(await listar(u.userId, dono, aba, Number(busca.get("pagina") ?? 0), await recursosAbertos(request))) }, { headers: HEADERS });
 }
