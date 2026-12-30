@@ -320,6 +320,13 @@ passo 15 (bio) não depende disso e fica em aberto.
 16. `pacote-r1`, `pacote-f1`, `pacote-s1`; depois `bau-r1`, `bau-f1`, `bau-s1`; por fim `site-f1` e `site-s1`. Aprovação por grupo.
     A ordem pode mudar conforme o resultado do Quarto.
 
+### Fatia 5b: peças fixadas do site inteiro (2026-12-30, pedido do dono)
+Três posts (`site-f1` em 6 imagens, `site-f2`, `site-f3`) e três Reels (`site-r1` a `site-r3`), sobre o site todo, com o quarto como só um dos
+itens. Mesmo visual A e as mesmas regras: sem personagem, capa ou nome de anime, sem narração, trilha própria.
+- `objetos.mjs` fotografa baú, pacotinho e medalhas dos componentes reais e empacota as cenas da Loja; `gerar-site.mjs` faz os posts;
+  `reel-site.mjs <1|2|3>` os Reels (com `folha`, só a conferência). Arquivos, legendas e links em `saida/fixados/` (fora do git).
+- Desenhos em `pecas/site.js`, `site-posts.html` e `site-reels.html`. Sistema novo ou desligado: trocar a cena e gerar de novo.
+
 ### Fatia 6: publicar pelo painel
 17. Botão "Publicar no Instagram", com confirmação, usando a conta já conectada. Gravar `container_id` antes de publicar e travar o segundo clique,
     para não duplicar. Story pela API sai **sem figurinha de link**: o painel avisa e sugere postar pelo celular quando ela importar.

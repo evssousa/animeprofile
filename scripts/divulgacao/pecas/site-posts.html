@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="../base.css"><link rel="stylesheet" href="site.css"><style>:root{--h:1350px}
+.passo{display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;background:#ffb330;color:#3a1d00;font:800 50px Outfit}
+.cel{height:236px;position:relative;border-radius:26px;background:#2f2126;border:3px solid #ffffff1f;padding:20px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 32px/1.2 Outfit;color:#f8f4f2}
+.cel.livre{background:#e0483c;border-color:#e0483c}
+.ld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:158px;border-radius:26px;font:700 29px Outfit;background:#fffdf9;box-shadow:0 14px 26px rgb(96 70 40/.13)}
+</style><body><script src="site.js"></script><script>
+// ?p=f1&s=1..6 (carrossel), ?p=f2, ?p=f3
+const q = new URLSearchParams(location.search), p = q.get("p"), s = +(q.get("s") || 1), B = document.body;
+const base = (cor, h, ap, topo = 160) => { B.className = cor; B.insertAdjacentHTML("beforeend", `<div class="marca" style="top:72px"><img src="${LOGO}"><span>Anime Profile</span></div><h1 style="top:${topo}px">${h}</h1>${ap ? `<p class="apoio" style="top:${topo + 248}px;width:936px">${ap}</p>` : ""}`); };
+const poe = (html, estilo) => monta(B, html, estilo);
+const conta = () => poe(`<span style="font:700 34px Inter;color:var(--apoio)">${s} de 6</span>`, "right:72px;top:80px");
+if (p === "f1") {
+  if (s > 1) conta();
+  if (s === 1) {
+    base("", "Tudo de anime<br>num <b>só</b> lugar", "E a conta é grátis.");
+    const it = [["jornal", "Notícias", "#c2352b"], ["agenda", "Calendário", "#2f6fd6"], ["tv", "Otaku TV", "#7a4be0"], ["lista", "Listas", "#2f8f6b"], ["quiz", "Quiz", "#d1457f"], ["cartas", "Figurinhas", "#e08a12"], ["bau", "Check-in", "#a5281f"], ["alvo", "Missões", "#2f8f6b"], ["taca", "Ranking", "#c87a10"], ["raio", "Efeitos", "#2f6fd6"], ["casa", "Quarto", "#7a4be0"], ["gente", "Amigos", "#d1457f"]];
+    poe(`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:936px">${it.map(([i, t, c]) => `<div class="ld"><span style="color:${c}">${ic(i, 68)}</span>${t}</div>`).join("")}</div>`, "left:72px;top:474px");
+    poe(img(RE + "b-ana.webp", 0, "width:auto;height:300px"), "left:100px;top:1008px").classList.add("sombra");
+    poe(img(OB + "pacote.webp", 196, "transform:rotate(-8deg)"), "left:310px;top:1022px"); poe(img(OB + "bau-aberto.webp", 300), "left:500px;top:1006px").classList.add("sombra");
+    poe(`<span class="pil">Arrasta ${ic("seta", 40)}</span>`, "right:72px;top:1112px");
+  }
+  if (s === 2) { base("", "Fique por<br><b>dentro</b>", "Notícias todo dia e os episódios da semana."); poe(noticia("Notícias", "Saiu a data da nova temporada", "#c2352b", "#e08a12", "jornal"), "left:110px;top:500px;transform:rotate(-1.500deg)"); poe(agenda(), "left:90px;top:740px;transform:scale(.94)"); poe(tv(), "left:540px;top:930px;transform:rotate(4deg) scale(.82)"); }
+  if (s === 3) { base("vinho", "Todo dia tem<br><b>prêmio</b>", "Abra o baú, faça missões e junte figurinhas."); for (let i = 0; i < 5; i++) poe(verso(), `left:${425 + (i - 2) * 168}px;top:${545 + Math.abs(i - 2) * 26}px;transform:rotate(${(i - 2) * 9}deg) scale(1.1);--luz:${-60 + i * 26}%`); poe(img(OB + "bau-aberto.webp", 640), "left:220px;top:740px").classList.add("sombra"); }
+  if (s === 4) { base("noite", "Um perfil com<br>a sua <b>cara</b>", "Efeitos, molduras e medalhas."); poe(perfil(), "left:130px;top:500px"); cena(q.get("c") || "dragao", 540, 750, 120, +(q.get("t") || 1)); B.querySelector("h1").style.zIndex = B.querySelector(".apoio").style.zIndex = 4; }
+  if (s === 5) { base("", "Melhor ainda<br>com <b>amigos</b>", "Converse, dispute o ranking e visite quartos."); poe(chat(), "left:90px;top:480px;transform:scale(.86);transform-origin:50% 0"); poe(podio(), "left:60px;top:880px;transform:scale(.52);transform-origin:0 0"); poe(img(RE + "q-cheio.webp", 500), "left:545px;top:900px").classList.add("sombra"); }
+  if (s === 6) { base("vinho", "A conta é<br><b>grátis</b>", "Conta nova já começa com 9 figurinhas.", 200); ["caio", "ana", "lia"].forEach((n, i) => { poe(img(RE + "b-" + n + ".webp", 0, "width:auto;height:" + [560, 640, 560][i] + "px"), `left:${[110, 392, 700][i]}px;top:${[600, 540, 600][i]}px`).classList.add("sombra"); }); poe(`<span class="pil">animeprofile.com.br</span>`, "left:72px;top:1194px"); }
+}
+if (p === "f2") {
+  base("vinho", "Seu primeiro<br>dia <b>aqui</b>", "");
+  const lin = (n, y, t, d, o) => { poe(`<div class="cartao" style="width:936px;height:250px"></div>`, `left:72px;top:${y}px`); poe(`<span class="passo">${n}</span>`, `left:104px;top:${y + 83}px`); poe(`<div style="font:800 52px/1.1 Outfit;color:#2a1f1c">${t}</div><div class="fino" style="margin-top:10px;font-size:32px;line-height:1.3">${d}</div>`, `left:220px;top:${y}px;width:480px;height:250px;display:flex;flex-direction:column;justify-content:center`); o(y); };
+  lin(1, 440, "Crie a conta", "Só e-mail, @ e senha. É grátis.", (y) => poe(img(RE + "b-lia.webp", 0, "width:auto;height:320px"), `left:770px;top:${y - 82}px`).classList.add("sombra"));
+  lin(2, 720, "Rasgue o pacote", "9 figurinhas de presente.", (y) => { for (let i = 0; i < 3; i++) poe(verso(), `left:${690 + i * 62}px;top:${y - 30}px;transform:rotate(${(i - 1) * 13 + 8}deg) scale(.68);--luz:${-40 + i * 40}%`); poe(img(OB + "pacote.webp", 160, "transform:rotate(-9deg)"), `left:690px;top:${y + 12}px`); });
+  lin(3, 1000, "Volte amanhã", "Tem outro baú e novas missões.", (y) => poe(img(OB + "bau-aberto.webp", 310), `left:690px;top:${y - 30}px`).classList.add("sombra"));
+  poe(`<span style="font:700 38px Inter;color:#ffdcd2">Grátis em animeprofile.com.br</span>`, "left:72px;top:1276px;transform:translateY(-8px)");
+}
+if (p === "f3") {
+  base("noite", "Bingo do<br><b>otaku</b>", ""); poe(img(RE + "b-caio.webp", 0, "width:auto;height:380px"), "left:770px;top:62px").classList.add("sombra");
+  poe(`<span class="apoio" style="position:static">Quantos você marca?</span>`, "left:72px;top:398px;width:936px");
+  const c = ["Só mais um episódio, às 3h", "Pulou a abertura e se arrependeu", "Tem uma lista que só cresce", "Chorou por personagem secundário", "Já fez alguém assistir junto", "Fugiu de spoiler a semana toda", "Defende um anime que ninguém viu", "Sabe a abertura de cor, em japonês inventado", "Esperou anos pela próxima temporada"];
+  poe(`<div style="display:grid;grid-template-columns:repeat(3,300px);gap:18px">${c.map((t, i) => `<div class="cel ${i % 4 === 0 ? "livre" : ""}">${t}</div>`).join("")}</div>`, "left:72px;top:470px");
+  poe(`<div style="display:flex;align-items:center;gap:22px;font:700 38px/1.25 Inter;color:#f8f4f2">Fez uma linha? Seu lugar é no Anime Profile.</div>`, "left:72px;top:1236px;width:936px");
+}
+function cena(chave, x, y, r, t) { const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350; cv.style.cssText = "position:absolute;inset:0;z-index:2"; B.append(cv); addEventListener("load", () => { const c = cv.getContext("2d"), k = 2.5, i = document.querySelector(".foto img"), f = Cenas.CENAS_DESENHO[chave]; c.scale(k, k); Cenas.pintar(f, c, 432, 540, t > 0 ? f.pico * t : f.pico, { x: x / k, y: y / k, r: (r + 20) / k, rf: r / k, foto: { img: i, letra: "L" }, papel: "#231a1d", v: 1 }); }); }
+</script><script src="../saida/obj/cenas.js"></script>

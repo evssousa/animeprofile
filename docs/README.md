@@ -61,7 +61,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.
 - **Stripe:** perguntar ao suporte se aceitam matéria patrocinada e fazer um pagamento real de valor baixo.
-- **Divulgação:** publicar o Reel, o feed e o story do quarto.
+- **Divulgação:** publicar o Reel, o feed e o story do quarto, e os 3 posts e 3 Reels fixados do site inteiro (`scripts/divulgacao/saida/fixados/`, com legendas e links).
 - **Divulgação no Instagram:** responder, no [plano](plano-divulgacao-instagram.md), sobre a verba (antes de gastar). Limites do cadastro subidos e frase de privacidade publicada em 2026-12-29; ao fim da campanha, voltar os limites (3 e 6 por rede, 30 por hora, 100 contas por dia).
 - **Vídeo de matéria explicativa:** responder às 3 perguntas do [plano](plano-video-tema.md) (nome na tela, fundo das cenas, fotos da matéria) e aprovar a prévia.
 - **Destaques pagos, teste de R$ 1:** opcional, só antes de começar a vender os destaques. Roteiro em [historico.md](historico.md).

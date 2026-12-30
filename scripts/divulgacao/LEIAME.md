@@ -8,3 +8,5 @@ Reel: `capturar-reel.mjs <estado.json>`, depois `aparar-reel.mjs` e `reel.mjs` (
 2. `aparar.mjs`: recorta as quatro fotos pela mesma caixa, apara os bonecos grandes e copia os pequenos de `public/mundo/exemplo/`.
 3. `gerar.mjs`: feed, story e roteiro do Reel em `saida/` (fora do git).
 4. `desenho/fotos.mjs`: imagens do desenho da tela do painel (números inventados).
+
+Peças do site inteiro (`site-*`): `npm run build`, `objetos.mjs`, `gerar-site.mjs` e `reel-site.mjs <1|2|3>`; saem em `saida/fixados/`.

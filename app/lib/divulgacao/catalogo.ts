@@ -16,7 +16,12 @@ export const PECAS: Peca[] = [
   p("bau-r1", "Reel", "Um baú por dia", "/check-in"),
   p("bau-f1", "Feed", "Um baú por dia, todo dia", "/check-in"),
   p("bau-s1", "Story", "O que tem no baú de hoje?", "/check-in"),
-  p("site-f1", "Feed", "Sua vida otaku num só lugar", "/"),
+  p("site-r1", "Reel", "Otaku com 12 abas abertas", "/"),
+  p("site-r2", "Reel", "Criei a conta, e agora?", "/cadastro"),
+  p("site-r3", "Reel", "Seu perfil hoje: normal", "/cadastro"),
+  p("site-f1", "Feed", "Tudo de anime num só lugar", "/"),
+  p("site-f2", "Feed", "Seu primeiro dia aqui", "/cadastro"),
+  p("site-f3", "Feed", "Bingo do otaku", "/"),
   p("site-s1", "Story", "Crie a conta, abra o pacote, monte o quarto", "/"),
 ];
 
