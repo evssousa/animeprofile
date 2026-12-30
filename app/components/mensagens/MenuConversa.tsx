@@ -1,11 +1,11 @@
 // Os três pontinhos da conversa: perfil, silenciar, apagar e bloquear.
 import { useEffect, useRef, useState } from "react";
-import { Ban, Bell, BellOff, MoreVertical, Trash2, UserRound } from "lucide-react";
+import { Ban, Bell, BellOff, Flag, MoreVertical, Trash2, UserRound } from "lucide-react";
 import { Link } from "react-router";
 
-type Props = { username: string | null; recebido: boolean; silenciada: boolean; bloqueada: boolean; aoSilenciar: () => void; aoApagar: () => void; aoBloquear: () => void };
+type Props = { username: string | null; recebido: boolean; silenciada: boolean; bloqueada: boolean; aoSilenciar: () => void; aoApagar: () => void; aoBloquear: () => void; aoDenunciar: (() => void) | null };
 
-export function MenuConversa({ username, recebido, silenciada, bloqueada, aoSilenciar, aoApagar, aoBloquear }: Props) {
+export function MenuConversa({ username, recebido, silenciada, bloqueada, aoSilenciar, aoApagar, aoBloquear, aoDenunciar }: Props) {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -42,6 +42,11 @@ export function MenuConversa({ username, recebido, silenciada, bloqueada, aoSile
                 <Trash2 className="size-4" aria-hidden /> Apagar conversa
               </button>
             </>
+          )}
+          {aoDenunciar && (
+            <button type="button" role="menuitem" className={`${item} text-brand dark:text-glow`} onClick={fazer(aoDenunciar)}>
+              <Flag className="size-4" aria-hidden /> Denunciar
+            </button>
           )}
           {username && (
             <button type="button" role="menuitem" className={`${item} text-brand dark:text-glow`} onClick={fazer(aoBloquear)}>

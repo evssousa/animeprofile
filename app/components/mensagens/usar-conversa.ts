@@ -165,6 +165,16 @@ export function useConversa(inicial: Conversa | null, comeco: Comecando | null, 
   const silenciar = (sim: boolean) => agir({ intent: "silenciar", sim: sim ? "1" : "0" }, (c) => ({ ...c, silenciada: sim }));
   const apagar = (mensagem: string) =>
     agir({ intent: "apagar", mensagem }, (c) => ({ ...c, mensagens: semCitacaoApagada(c.mensagens.map((m) => (m.id === mensagem ? { ...m, texto: null, apagada: true, resposta: null } : m))) }));
+  const denunciar = async (mensagem: string, d: { motivo: string; nota: string; bloquear: boolean }) => {
+    const c = atual.current;
+    if (!c) return null;
+    const erro = await postar("/api/mensagens", { intent: "denunciar", conversa: c.id, mensagem, motivo: d.motivo, nota: d.nota, bloquear: d.bloquear ? "1" : "0" });
+    if (!erro && d.bloquear) {
+      void ctx.atualizarLista();
+      navigate("/mensagens", { replace: true });
+    }
+    return erro;
+  };
   const bloquear = async (sim: boolean) => {
     const c = atual.current;
     if (!c?.pessoa.username) return null;
@@ -178,5 +188,5 @@ export function useConversa(inicial: Conversa | null, comeco: Comecando | null, 
     return null;
   };
 
-  return { conversa, pendentes, semRede, falta, carregandoAntes, aceitar, recusar, limpar, silenciar, apagar, bloquear, enviar, tentarDeNovo, descartar, verAntes, digitando: () => void (mexeu.current = Date.now()) };
+  return { conversa, pendentes, semRede, falta, carregandoAntes, aceitar, recusar, limpar, silenciar, apagar, bloquear, denunciar, enviar, tentarDeNovo, descartar, verAntes, digitando: () => void (mexeu.current = Date.now()) };
 }

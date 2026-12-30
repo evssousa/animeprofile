@@ -126,5 +126,5 @@ export function qualidade(html: string, resumo: string | null | undefined, capa:
 
 export type EstadoLeitor = { curtiu: boolean; salvou: boolean; segue: boolean; ehAutor: boolean; denunciou: boolean; curtidas: number; salvos: number; seguidores: number };
 
-export const MOTIVOS_DENUNCIA = ["ofensivo", "spam", "copia", "outro"] as const;
-export const ROTULO_DENUNCIA: Record<(typeof MOTIVOS_DENUNCIA)[number], string> = { ofensivo: "Ofensivo ou ódio", spam: "Spam ou propaganda", copia: "Cópia de outro autor", outro: "Outro" };
+export const MOTIVOS_DENUNCIA = ["ofensivo", "menor", "spam", "copia", "outro"] as const;
+export const ROTULO_DENUNCIA: Record<(typeof MOTIVOS_DENUNCIA)[number], string> = { ofensivo: "Ofensivo ou ódio", menor: "Risco a menor de idade", spam: "Spam ou propaganda", copia: "Cópia de outro autor", outro: "Outro" };

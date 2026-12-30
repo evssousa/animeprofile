@@ -9,6 +9,7 @@ import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { clearCache } from "~/server/cache.server";
 import { gravarContasDeTeste } from "~/server/mensagens/teste.server";
+import { decidir, denunciar, filaDenuncias, numerosMensagens, verTrecho } from "~/server/mensagens/moderacao.server";
 import { definirPrivacidadeMensagens, lerPrivacidadeMensagens } from "~/server/perfil/privacidade.server";
 import { apagarMensagem, enviar, limparConversa, marcarLida, responderPedido, silenciar } from "~/server/mensagens/escrita.server";
 import { comecar, contarMensagens, lerConversa, listar, novidades, pessoasPara } from "~/server/mensagens/leitura.server";
@@ -236,6 +237,42 @@ describe("conversar", () => {
 
     await exec("UPDATE profiles SET dm_blocked_until = NOW(3) + INTERVAL 1 DAY WHERE id = ?", [U.beto]);
     expect(await enviar(U.beto, { para: U.ana, texto: "oi" })).toMatchObject({ ok: false, codigo: 403 });
+  });
+});
+
+describe("denunciar", () => {
+  it("manda só o trecho, uma vez por mensagem, e a equipe decide", async () => {
+    for (const n of ["den_a", "den_b", "den_c"]) await conta(n);
+    await amigos("den_a", "den_b");
+    const ids: string[] = [];
+    let conversa = "";
+    for (let i = 1; i <= 14; i++) {
+      const r = await manda(i % 2 ? "den_b" : "den_a", i % 2 ? "den_a" : "den_b", `fala ${i}`);
+      ids.push(r.mensagem);
+      conversa = r.conversa;
+    }
+    // Terceiro, a própria mensagem e motivo inventado não passam.
+    expect(await denunciar(U.den_c!, conversa, ids[6]!, "spam")).toMatchObject({ ok: false, codigo: 404 });
+    expect(await denunciar(U.den_a!, conversa, ids[7]!, "spam")).toMatchObject({ ok: false, codigo: 404 });
+    expect(await denunciar(U.den_a!, conversa, ids[6]!, "xyz")).toMatchObject({ ok: false });
+
+    expect(await denunciar(U.den_a!, conversa, ids[6]!, "menor", "nota")).toEqual({ ok: true, outro: U.den_b });
+    expect((await denunciar(U.den_a!, conversa, ids[6]!, "menor")).ok).toBe(true);
+    const fila = await filaDenuncias(true);
+    expect(fila).toHaveLength(1);
+    expect(fila[0]).toMatchObject({ motivo: "menor", nota: "nota", temTrecho: true, denunciado: { id: U.den_b, total: 1 } });
+    const trecho = (await verTrecho(fila[0]!.id))!;
+    expect(trecho.map((t) => t.texto)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => `fala ${i}`));
+    expect(trecho.find((t) => t.alvo)).toMatchObject({ texto: "fala 7", denunciado: true });
+    const [reg] = await query<{ detail: string | object }>("SELECT detail FROM admin_log WHERE action = 'mensagem_denuncia_ver'");
+    expect(JSON.stringify(reg!.detail)).not.toContain("fala");
+
+    expect((await decidir(fila[0]!.id, "impedir7", "  ")).ok).toBe(false);
+    expect((await decidir(fila[0]!.id, "impedir7", "insistiu")).ok).toBe(true);
+    expect((await decidir(fila[0]!.id, "descartar", "de novo")).ok).toBe(false);
+    expect((await numerosMensagens()).abertas).toBe(0);
+    expect((await filaDenuncias(false))[0]).toMatchObject({ situacao: "resolvida" });
+    expect(await enviar(U.den_b!, { conversa, texto: "oi" })).toMatchObject({ ok: false, codigo: 403 });
   });
 });
 

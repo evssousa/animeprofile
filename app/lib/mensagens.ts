@@ -15,7 +15,18 @@ export const REGRAS_MENSAGENS = {
   repetidoDe: 15, // caracteres a partir dos quais o mesmo texto para várias pessoas conta como spam
   repetidoConversas: 3, // em 1 hora
   porPagina: 40,
+  denunciasDia: 20,
 } as const;
+
+export const MOTIVOS_MENSAGEM = ["ofensivo", "assedio", "spam", "menor", "outro"] as const;
+export type MotivoMensagem = (typeof MOTIVOS_MENSAGEM)[number];
+export const ROTULO_MOTIVO_MENSAGEM: Record<MotivoMensagem, string> = {
+  ofensivo: "Ofensivo ou ódio",
+  assedio: "Assédio ou insistência",
+  spam: "Spam ou golpe",
+  menor: "Risco a menor de idade",
+  outro: "Outro",
+};
 
 export const PRIVACIDADES = ["mutuals", "everyone", "none"] as const;
 export type Privacidade = (typeof PRIVACIDADES)[number];

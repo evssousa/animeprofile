@@ -6,6 +6,8 @@ import { exigirUsuario, obterUsuarioLogado } from "~/server/auth/usuario.server"
 import { query } from "~/server/db.server";
 import { sameOrigin } from "~/server/http.server";
 import { apagarMensagem, enviar, limparConversa, marcarLida, responderPedido, silenciar } from "~/server/mensagens/escrita.server";
+import { denunciar } from "~/server/mensagens/moderacao.server";
+import { bloquear } from "~/server/social/bloqueio.server";
 import { contarMensagens, lerConversa, listar, novidades, pessoasPara } from "~/server/mensagens/leitura.server";
 import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
@@ -53,6 +55,15 @@ export async function action({ request }: Route.ActionArgs) {
     if (!c.success) return naoAchei();
     const r = await marcarLida(userId, c.data);
     return r.ok ? json({ ok: true, contagem: await contarMensagens(userId) }) : naoAchei();
+  }
+  if (intent === "denunciar") {
+    const c = id.safeParse(f.get("conversa"));
+    const m = id.safeParse(f.get("mensagem"));
+    if (!c.success || !m.success) return naoAchei();
+    const r = await denunciar(userId, c.data, m.data, String(f.get("motivo") ?? ""), String(f.get("nota") ?? ""));
+    if (!r.ok) return json({ ok: false, erro: r.erro }, r.codigo);
+    if (f.get("bloquear") === "1") await bloquear(userId, r.outro);
+    return json({ ok: true });
   }
   if (["aceitar", "recusar", "apagar", "limpar", "silenciar"].includes(String(intent))) {
     const c = id.safeParse(f.get("conversa"));

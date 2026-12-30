@@ -1,6 +1,6 @@
 # Plano: Mensagens (`/mensagens`)
 
-Pedido do dono em 2026-12-29. **Status: fatias 1 (banco e regras), 2 (telas) e 3 (pedidos e privacidade) feitas em 2026-12-29. Visível só com o sistema em "Para mim" (dono e contas de teste). Próxima: fatia 4 (denúncia e painel).**
+Pedido do dono em 2026-12-29. **Status: fatias 1 (banco e regras), 2 (telas) e 3 (pedidos e privacidade) e 4 (denúncia e painel) feitas em 2026-12-29. Visível só com o sistema em "Para mim" (dono e contas de teste). Próxima: fatia 5 (figurinha, anime e histórico).**
 
 ## Objetivo
 
@@ -349,6 +349,9 @@ comentários, Feed e Blog não têm. A fatia 4 acrescenta `menor` a `MOTIVOS_COM
    Feita em 2026-12-29, conferida no navegador em 320, 390 e 1366 px. Recebendo um pedido, a resposta é só Aceitar, Recusar ou Bloquear.
    Moldura e emblemas na lista passaram para a fatia 5. O item "Denunciar" do menu e do balão entra na fatia 4.
 4. **Denúncia e painel.** Trecho, `/admin/mensagens`, impedir de enviar, motivo "menor" nos outros lugares.
+   Feita em 2026-12-29, conferida no navegador (390 e 1366 px). "Risco a menor de idade" entrou em comentários, Feed, Blog e também no Quarto,
+   porque a página de Proteção a menores promete o motivo em qualquer publicação; ele aparece primeiro em `/admin/denuncias`. Sem migration.
+   A limpeza do trecho depois de 6 meses fica na fatia 6.
 5. **Figurinha, anime e histórico.** Anexos, mensagens e grupos antigos.
 6. **Dados e textos.** Baixar, excluir, limpeza diária, textos legais prontos (sem publicar).
 7. **Conferência e teste do dono**, com o sistema em "Para mim" e duas contas.

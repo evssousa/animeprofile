@@ -47,9 +47,10 @@ export function entraNaVitrine(q: EstadoQuarto): boolean {
   return podeVisitar(q, false) && q.temFoto && q.pecas >= MIN_PECAS_VITRINE;
 }
 
-export type MotivoDenuncia = "ofensivo" | "curtidas" | "outro";
+export type MotivoDenuncia = "ofensivo" | "menor" | "curtidas" | "outro";
 export const MOTIVOS_DENUNCIA: readonly { id: MotivoDenuncia; rotulo: string }[] = [
   { id: "ofensivo", rotulo: "Algo ofensivo montado com os móveis" },
+  { id: "menor", rotulo: "Risco a menor de idade" },
   { id: "curtidas", rotulo: "Abuso de curtidas ou contas falsas" },
   { id: "outro", rotulo: "Outro motivo" },
 ];

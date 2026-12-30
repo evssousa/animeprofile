@@ -17,9 +17,9 @@ export const REGRAS_COMENTARIO = {
   visiveis: 3, // raízes antes do "Ver todos"
 } as const;
 
-export const MOTIVOS_COMENTARIO = ["ofensivo", "spam", "spoiler", "outro"] as const;
+export const MOTIVOS_COMENTARIO = ["ofensivo", "menor", "spam", "spoiler", "outro"] as const;
 export type MotivoComentario = (typeof MOTIVOS_COMENTARIO)[number];
-export const ROTULO_MOTIVO: Record<MotivoComentario, string> = { ofensivo: "Ofensivo ou ódio", spam: "Spam ou propaganda", spoiler: "Spoiler sem aviso", outro: "Outro" };
+export const ROTULO_MOTIVO: Record<MotivoComentario, string> = { ofensivo: "Ofensivo ou ódio", menor: "Risco a menor de idade", spam: "Spam ou propaganda", spoiler: "Spoiler sem aviso", outro: "Outro" };
 
 /** Texto normalizado: NFC, quebras \n, sem caracteres invisíveis nem de controle (menos \n), sem espaço no fim das linhas, no máximo 1 linha vazia seguida. */
 export function normalizarTexto(t: string): string {

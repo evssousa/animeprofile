@@ -14,13 +14,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 const dh = (s: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(`${s.replace(" ", "T")}Z`));
-const TIPO: Record<string, string> = { blog_post: "Post do blog", quarto: "Quarto", post_comment: "Comentário", feed_post: "Publicação do Feed" };
-const ONDE: Record<string, string> = { blog_post: "/admin/blog?aba=denunciados", post_comment: "/admin/comentarios?aba=denunciados", feed_post: "/admin/feed?aba=denunciadas" };
+const TIPO: Record<string, string> = { blog_post: "Post do blog", quarto: "Quarto", post_comment: "Comentário", feed_post: "Publicação do Feed", mensagem: "Mensagem" };
+const MOTIVO: Record<string, string> = { ofensivo: "Ofensivo ou ódio", menor: "Risco a menor de idade", assedio: "Assédio ou insistência", spam: "Spam", spoiler: "Spoiler sem aviso", copia: "Cópia de outro autor", curtidas: "Abuso de curtidas", outro: "Outro" };
+const ONDE: Record<string, string> = { blog_post: "/admin/blog?aba=denunciados", post_comment: "/admin/comentarios?aba=denunciados", feed_post: "/admin/feed?aba=denunciadas", mensagem: "/admin/mensagens" };
 
 export default function Denuncias({ loaderData: d }: Route.ComponentProps) {
   return (
     <div className="space-y-5">
-      <Cabecalho titulo="Denúncias" desc="Fila aberta. Posts do blog se resolvem em Blog dos usuários comentários em Comentários e publicações em Feed, na aba de denunciados." />
+      <Cabecalho titulo="Denúncias" desc="Fila aberta. Cada tipo se resolve na própria tela: toque no tipo para ir até lá." />
       <div className="grid grid-cols-2 gap-3">
         <Numero rotulo="Abertas" valor={d.linhas.length} />
         <Numero rotulo="Já tratadas" valor={d.resolvidas} />
@@ -36,7 +37,7 @@ export default function Denuncias({ loaderData: d }: Route.ComponentProps) {
             ) : (
               TIPO[l.target_type] ?? l.target_type
             ),
-            l.reason,
+            MOTIVO[l.reason] ?? l.reason,
             l.note ?? "—",
             dh(l.created_at),
           ])}

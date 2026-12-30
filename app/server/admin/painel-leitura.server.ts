@@ -32,7 +32,7 @@ export async function emailsRecentes() {
 
 export async function denunciasAbertas() {
   const linhas = await query<{ id: number; target_type: string; target_id: string; reason: string; note: string | null; created_at: string }>(
-    "SELECT id, target_type, target_id, reason, note, created_at FROM reports WHERE status = 'aberta' ORDER BY created_at DESC LIMIT 100",
+    "SELECT id, target_type, target_id, reason, note, created_at FROM reports WHERE status = 'aberta' ORDER BY (reason = 'menor') DESC, created_at DESC LIMIT 100",
   );
   const [n] = await query<{ resolvidas: number }>("SELECT COUNT(*) AS resolvidas FROM reports WHERE status <> 'aberta'");
   return { linhas, resolvidas: Number(n?.resolvidas ?? 0) };

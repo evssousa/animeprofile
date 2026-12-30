@@ -1,8 +1,9 @@
 // A conversa aberta: cabeçalho, mensagens e o campo de escrever. No celular ocupa a tela toda; no computador, a coluna da direita.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router";
-import { ArrowDown, ArrowLeft, CircleAlert, Copy, Reply, Send, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, CircleAlert, Copy, Flag, Reply, Send, Trash2, X } from "lucide-react";
 import { Cena } from "./Cena";
+import { DialogoDenunciar } from "./DialogoDenunciar";
 import { MenuConversa } from "./MenuConversa";
 import type { ContextoMensagens } from "./tipos";
 import { useAreaVisivel } from "./usar-area-visivel";
@@ -38,6 +39,8 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
   const [agora, setAgora] = useState(agoraInicial);
   const [erro, setErro] = useState<string | null>(null);
   const [agindo, setAgindo] = useState(false);
+  const [denunciando, setDenunciando] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const tela = useRef<HTMLDivElement>(null);
   const rolagem = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
@@ -85,6 +88,8 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
     setErro(await acao());
     setAgindo(false);
   };
+  // Denunciar pelos três pontinhos vale para a última mensagem que a outra pessoa mandou.
+  const ultimaDaPessoa = [...mensagens].reverse().find((m) => !m.minha && !m.apagada);
   const bloquear = () => window.confirm(`Bloquear ${pessoa.nome}? Vocês deixam de se seguir e não trocam mais mensagens.`) && void fazer(() => c.bloquear(true));
   const max = comeco?.pode === "pedido" ? REGRAS_MENSAGENS.maxPedido : REGRAS_MENSAGENS.max;
   const mandar = () => {
@@ -136,6 +141,7 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
             aoSilenciar={() => void fazer(() => c.silenciar(!c.conversa!.silenciada))}
             aoApagar={() => window.confirm("Apagar esta conversa? Ela some só para você: a outra pessoa continua vendo.") && void fazer(c.limpar)}
             aoBloquear={() => (c.conversa!.bloqueada ? void fazer(() => c.bloquear(false)) : bloquear())}
+            aoDenunciar={ultimaDaPessoa ? () => setDenunciando(ultimaDaPessoa.id) : null}
           />
         )}
       </header>
@@ -153,7 +159,7 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
         >
           <div className="mx-auto flex min-h-full max-w-[720px] flex-col justify-end">
             {!c.conversa?.temAntes && (
-              <p className="mx-auto mb-4 max-w-md text-center text-xs text-ink-soft text-pretty">Só vocês dois veem esta conversa. Não passe senha, endereço nem telefone.</p>
+              <p className="mx-auto mb-4 max-w-md text-center text-xs text-ink-soft text-pretty">Só vocês dois veem esta conversa. Não passe senha, endereço nem telefone. Algo estranho? Denuncie nos três pontinhos: a equipe lê só o trecho denunciado.</p>
             )}
             {c.conversa?.temAntes && (
               <button type="button" onClick={verAntes} disabled={c.carregandoAntes} className="mx-auto mb-4 min-h-11 rounded-full bg-sunken px-5 text-sm font-semibold hover:text-link">
@@ -172,7 +178,8 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
                 <div key={m.id}>
                   {dia && <p className="mx-auto my-4 w-fit rounded-full bg-sunken px-3 py-1 text-xs font-semibold text-ink-soft" suppressHydrationWarning>{dia}</p>}
                   <Balao m={m} nome={primeiroNome} comLink={c.conversa?.situacao === "aceita"}
-                    aoApagar={m.minha ? () => window.confirm("Apagar esta mensagem para vocês dois?") && void fazer(() => c.apagar(m.id)) : null} primeiro={primeiro} ultimo={ultimo} aberta={aberta === m.id} aoTocar={() => setAberta((a) => (a === m.id ? null : m.id))} aoIr={irPara}
+                    aoApagar={m.minha ? () => window.confirm("Apagar esta mensagem para vocês dois?") && void fazer(() => c.apagar(m.id)) : null}
+                    aoDenunciar={m.minha ? null : () => setDenunciando(m.id)} primeiro={primeiro} ultimo={ultimo} aberta={aberta === m.id} aoTocar={() => setAberta((a) => (a === m.id ? null : m.id))} aoIr={irPara}
                     aoResponder={c.conversa?.podeEscrever ? () => (setResposta({ id: m.id, minha: m.minha, texto: m.texto }), setAberta(null), campo.current?.focus()) : null} />
                 </div>
               ))}
@@ -190,6 +197,7 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
       <div className="shrink-0 border-t border-line bg-surface px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] group-data-[teclado=1]/tela:pb-2.5 lg:px-6 lg:pb-3">
         <div className="mx-auto max-w-[720px]">
           {erro && <p role="alert" className="pb-2 text-center text-sm font-semibold text-link">{erro}</p>}
+          {aviso && <p role="status" className="pb-2 text-center text-sm font-semibold text-ink-soft">{aviso}</p>}
           {recebido ? (
             <div className="grid gap-2 py-1 text-center">
               <p className="text-sm text-ink-soft text-pretty">{primeiroNome} quer conversar com você e só vai saber se você aceitar.</p>
@@ -237,6 +245,18 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
           )}
         </div>
       </div>
+      {denunciando && (
+        <DialogoDenunciar
+          nome={primeiroNome}
+          podeBloquear={!c.conversa?.bloqueada}
+          onFechar={() => setDenunciando(null)}
+          onEnviar={async (d) => {
+            const e = await c.denunciar(denunciando, d);
+            if (!e) setAviso("Denúncia enviada. A equipe vai olhar.");
+            return e;
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -260,7 +280,7 @@ const bolha = "max-w-[78%] rounded-[20px] px-3.5 py-2.5 text-left text-base lead
 const corDe = (minha: boolean, ultimo: boolean) => (minha ? `bg-brand text-white ${ultimo ? "rounded-br-md" : ""}` : `bg-sunken text-ink ${ultimo ? "rounded-bl-md" : ""}`);
 const acao = "inline-flex min-h-10 items-center gap-1.5 rounded-full bg-sunken px-3.5 text-sm font-semibold hover:text-link";
 
-function Balao({ m, nome, comLink, primeiro, ultimo, aberta, aoTocar, aoResponder, aoApagar, aoIr }: { m: Mensagem; nome: string; comLink: boolean; aoApagar: (() => void) | null; primeiro: boolean; ultimo: boolean; aberta: boolean; aoTocar: () => void; aoResponder: (() => void) | null; aoIr: (id: string) => void }) {
+function Balao({ m, nome, comLink, primeiro, ultimo, aberta, aoTocar, aoResponder, aoApagar, aoDenunciar, aoIr }: { m: Mensagem; nome: string; comLink: boolean; aoApagar: (() => void) | null; aoDenunciar: (() => void) | null; primeiro: boolean; ultimo: boolean; aberta: boolean; aoTocar: () => void; aoResponder: (() => void) | null; aoIr: (id: string) => void }) {
   const lado = m.minha ? "items-end" : "items-start";
   return (
     <div id={`m-${m.id}`} tabIndex={-1} className={`flex flex-col rounded-2xl focus:bg-brand-soft focus:outline-none ${lado} ${primeiro ? "mt-3.5" : "mt-[3px]"}`}>
@@ -290,6 +310,7 @@ function Balao({ m, nome, comLink, primeiro, ultimo, aberta, aoTocar, aoResponde
           {aoResponder && <button type="button" onClick={aoResponder} className={acao}><Reply className="size-4" aria-hidden /> Responder</button>}
           <button type="button" onClick={() => (void navigator.clipboard?.writeText(m.texto ?? ""), aoTocar())} className={acao}><Copy className="size-4" aria-hidden /> Copiar</button>
           {aoApagar && <button type="button" onClick={aoApagar} className={acao}><Trash2 className="size-4" aria-hidden /> Apagar</button>}
+          {aoDenunciar && <button type="button" onClick={aoDenunciar} className={acao}><Flag className="size-4" aria-hidden /> Denunciar</button>}
         </div>
       )}
       {(ultimo || aberta) && <p className="mt-1 px-1 text-xs text-ink-soft" suppressHydrationWarning>{horaDe(m.em)}</p>}
