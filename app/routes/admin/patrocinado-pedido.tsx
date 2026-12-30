@@ -18,7 +18,7 @@ import { cobrancasStripe, conferirStripe } from "~/patrocinado/stripe-pedido.ser
 import { nomesDosMeios } from "~/patrocinado/meios";
 import { meiosAtivos } from "~/patrocinado/meios.server";
 import { stripeConfigurada } from "~/patrocinado/stripe.server";
-import { cancelar, decidir, eventosDo, linkDoPedido, pedidoPorId, reabrir, type Acao } from "~/patrocinado/pedidos.server";
+import { cancelar, checarPedido, decidir, eventosDo, linkDoPedido, pedidoPorId, reabrir, type Acao } from "~/patrocinado/pedidos.server";
 import { contarPalavras, diaBR, formatarReais, lerReais, precoCentavos, quandoBR } from "~/patrocinado/precos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { anteciparFim, conciliar, despublicar, retirar, varrer } from "~/patrocinado/publicar.server";
@@ -59,7 +59,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // Só o que a tela usa (o token fica no link, que o dono precisa copiar).
   const { token: _token, ...pedido } = p;
   return {
-    p: pedido,
+    p: { ...pedido, checkResult: checarPedido(p) },
     // blocosParaHtml escapa tudo o que o cliente escreveu.
     html: p.submissions ? blocosParaHtml(montarCorpo(p, (f) => urlAdmin(p.id, f))) : "",
     eventos,
@@ -342,6 +342,18 @@ function Situacao({ d }: { d: D }) {
             {p.checkResult.map((c, i) => (
               <Aviso key={i} tom={c.level === "bloqueio" ? "erro" : c.level === "alerta" ? "aviso" : "ok"}>
                 {c.msg}
+                {c.trechos && (
+                  <ul className="mt-2 flex flex-col gap-1.5 text-[0.85rem] text-ink-soft">
+                    {c.trechos.map((t, j) => (
+                      <li key={j} className="border-l-2 border-line pl-2.5 break-words">
+                        {t.antes}
+                        <mark className="rounded bg-warn/25 px-0.5 font-bold text-ink">{t.alvo}</mark>
+                        {t.depois}
+                      </li>
+                    ))}
+                    {c.maisTrechos && <li className="pl-3">e mais {c.maisTrechos}</li>}
+                  </ul>
+                )}
               </Aviso>
             ))}
           </div>

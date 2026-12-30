@@ -23,10 +23,21 @@ export interface Motivo {
   text: string;
 }
 
+/** Pedaço do texto do cliente com o ponto a rever no meio. */
+export interface TrechoChecagem {
+  antes: string;
+  alvo: string;
+  depois: string;
+}
+
 export interface ItemChecagem {
   level: "ok" | "alerta" | "bloqueio";
   code: string;
   msg: string;
+  /** Onde está o problema (no máximo MAX_TRECHOS). */
+  trechos?: TrechoChecagem[];
+  /** Quantos trechos ficaram de fora da lista. */
+  maisTrechos?: number;
 }
 
 export interface LinkPedido {

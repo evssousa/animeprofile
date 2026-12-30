@@ -4,7 +4,7 @@ import { ENCURTADORES, EXTRAS, LISTA_RECUSA, PACOTES } from "./config";
 import { errosDoBotao } from "./extras";
 import { linksDoTexto } from "./formato";
 import { contarPalavras } from "./precos";
-import type { ExtraPedido, FichaJogo, ItemChecagem, LinkPedido, Pacote } from "./tipos";
+import type { ExtraPedido, FichaJogo, ItemChecagem, LinkPedido, Pacote, TrechoChecagem } from "./tipos";
 import { validarFicha, youtubeId } from "./vitrine";
 
 export interface Conteudo {
@@ -38,6 +38,35 @@ export function termosRecusados(texto: string): string[] {
     const base = escapar(prefixo ? termo.slice(0, -1) : termo);
     return new RegExp(`(^|[^a-z0-9])${base}${prefixo ? "" : "(?![a-z0-9])"}`).test(t);
   }).map((x) => x.replace(/\*$/, ""));
+}
+
+export const MAX_EXCLAMACOES = 3;
+export const MAX_TRECHOS = 10;
+const VOLTA = 45; // letras mostradas de cada lado do ponto a rever
+
+/** Recorta o texto em volta de cada achado, sem partir palavra e sem passar da linha. */
+export function recortar(texto: string, achados: { index: number; length: number }[]): Pick<ItemChecagem, "trechos" | "maisTrechos"> {
+  const trechos: TrechoChecagem[] = achados.slice(0, MAX_TRECHOS).map(({ index, length }) => {
+    const fim = index + length;
+    let antes = texto.slice(texto.lastIndexOf("\n", index - 1) + 1, index);
+    if (index === 0) antes = "";
+    const quebra = texto.indexOf("\n", fim);
+    let depois = texto.slice(fim, quebra < 0 ? undefined : quebra);
+    if (antes.length > VOLTA) antes = `…${antes.slice(-VOLTA).replace(/^\S*\s/, "")}`;
+    if (depois.length > VOLTA) depois = `${depois.slice(0, VOLTA).replace(/\s\S*$/, "")}…`;
+    return { antes, alvo: texto.slice(index, fim), depois };
+  });
+  return trechos.length ? { trechos, ...(achados.length > MAX_TRECHOS ? { maisTrechos: achados.length - MAX_TRECHOS } : {}) } : {};
+}
+
+const achar = (texto: string, re: RegExp) => [...texto.matchAll(re)].map((m) => ({ index: m.index, length: m[0].length }));
+
+/** Onde os termos recusados aparecem. A cópia sem acento tem o mesmo tamanho do texto, para as posições baterem. */
+function acharTermos(texto: string, termos: string[]) {
+  const plano = texto.split("").map((c) => norm(c)[0] ?? c).join("");
+  return termos
+    .flatMap((t) => [...plano.matchAll(new RegExp(`(?<![a-z0-9])${escapar(norm(t))}[a-z0-9]*`, "g"))].map((m) => ({ index: m.index, length: m[0].length })))
+    .sort((a, b) => a.index - b.index);
 }
 
 function dominio(url: string) {
@@ -91,15 +120,17 @@ export function checar(c: Conteudo): ItemChecagem[] {
     ...(c.ficha?.loja ? [{ url: c.ficha.loja, label: c.ficha.nome }] : []),
     ...(botao?.url ? [{ url: botao.url, label: botao.label ?? "" }] : []),
   ];
-  const tudo = `${c.titulo}\n${c.texto}\n${todosLinks.map((l) => `${l.label} ${l.url}`).join("\n")}`;
+  // NFC: letra e acento em um caractere só, para as posições dos trechos baterem.
+  const texto = c.texto.normalize("NFC");
+  const tudo = `${c.titulo}\n${c.texto}\n${todosLinks.map((l) => `${l.label} ${l.url}`).join("\n")}`.normalize("NFC");
 
-  if (n < p.minPalavras || n > p.maxPalavras) itens.push({ level: "bloqueio", code: "palavras", msg: `${n} palavras (pacote: ${p.minPalavras} a ${p.maxPalavras}).` });
+  if (n < p.minPalavras || n > p.maxPalavras) itens.push({ level: "bloqueio", code: "palavras", msg: `${n} palavras (pacote: ${p.minPalavras} a ${p.maxPalavras}). ${n < p.minPalavras ? `Faltam ${p.minPalavras - n}` : `Sobram ${n - p.maxPalavras}`}.` });
   if (links.length > p.maxLinks) itens.push({ level: "bloqueio", code: "links", msg: `${links.length} links (pacote: até ${p.maxLinks}).` });
   if (c.imagens < p.minImagens || c.imagens > p.maxImagens) itens.push({ level: "bloqueio", code: "imagens", msg: `${c.imagens} imagem(ns) (pacote: ${p.minImagens} a ${p.maxImagens}).` });
   for (const l of todosLinks) if (!l.url.toLowerCase().startsWith("https://")) itens.push({ level: "bloqueio", code: "https", msg: `Link sem https: ${l.url}` });
 
   const recusados = termosRecusados(tudo);
-  if (recusados.length) itens.push({ level: "bloqueio", code: "lista", msg: `Lista de recusa: ${recusados.join(", ")}.` });
+  if (recusados.length) itens.push({ level: "bloqueio", code: "lista", msg: `Lista de recusa: ${recusados.join(", ")}.`, ...recortar(tudo, acharTermos(tudo, recusados)) });
 
   const porDominio = new Map<string, number>();
   for (const l of todosLinks) {
@@ -119,10 +150,16 @@ export function checar(c: Conteudo): ItemChecagem[] {
   if (c.videoUrl?.trim() && !youtubeId(c.videoUrl)) itens.push({ level: "bloqueio", code: "video", msg: `Vídeo que não é do YouTube: ${c.videoUrl}` });
 
   const letras = c.titulo.replace(/[^\p{L}]/gu, "");
-  if (letras.length >= 6 && letras.replace(/[^\p{Lu}]/gu, "").length / letras.length > 0.5) itens.push({ level: "alerta", code: "caixa_alta", msg: "Título com muita letra maiúscula." });
-  if ((c.texto.match(/!/g) ?? []).length > 3) itens.push({ level: "alerta", code: "exclamacao", msg: "Muitos pontos de exclamação." });
-  if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(c.texto)) itens.push({ level: "alerta", code: "email", msg: "O texto tem um e-mail." });
-  if (/(\(?\d{2}\)?\s?)?9?\d{4}[-\s]?\d{4}/.test(c.texto.replace(/\b(19|20)\d{2}\b/g, ""))) itens.push({ level: "alerta", code: "telefone", msg: "O texto parece ter um telefone." });
+  const maiusculas = letras.length ? letras.replace(/[^\p{Lu}]/gu, "").length / letras.length : 0;
+  if (letras.length >= 6 && maiusculas > 0.5)
+    itens.push({ level: "alerta", code: "caixa_alta", msg: `Título com ${Math.round(maiusculas * 100)}% das letras em maiúscula (o normal é até 50%).`, ...recortar(c.titulo, achar(c.titulo, /(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu)) });
+  const exclamacoes = texto.match(/!/g)?.length ?? 0;
+  if (exclamacoes > MAX_EXCLAMACOES) itens.push({ level: "alerta", code: "exclamacao", msg: `${exclamacoes} pontos de exclamação no texto (o ideal é até ${MAX_EXCLAMACOES}).`, ...recortar(texto, achar(texto, /!+/g)) });
+  const emails = achar(texto, /[\w.+-]+@[\w-]+\.[\w.]*\w/g);
+  if (emails.length) itens.push({ level: "alerta", code: "email", msg: emails.length > 1 ? `O texto tem ${emails.length} e-mails.` : "O texto tem um e-mail.", ...recortar(texto, emails) });
+  // Anos (19xx e 20xx) viram letras do mesmo tamanho, para não parecerem telefone.
+  const fones = achar(texto.replace(/\b(19|20)\d{2}\b/g, "xxxx"), /(\(?\d{2}\)?\s?)?9?\d{4}[-\s]?\d{4}/g);
+  if (fones.length) itens.push({ level: "alerta", code: "telefone", msg: fones.length > 1 ? `O texto parece ter ${fones.length} telefones.` : "O texto parece ter um telefone.", ...recortar(texto, fones) });
 
   if (!itens.some((i) => i.level === "bloqueio")) itens.unshift({ level: "ok", code: "pacote", msg: "Dentro do pacote." });
   return itens;

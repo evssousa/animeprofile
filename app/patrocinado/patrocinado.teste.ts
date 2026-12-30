@@ -23,6 +23,19 @@ assert.deepEqual(termosRecusados("betting não, mas o alfabeto sim"), []); // "b
 assert.equal(validarEnvio({ ...base, texto: palavras(200) }).length, 0);
 assert.equal(validarEnvio({ ...base, texto: palavras(100) }).length, 1);
 
+// Cada alerta diz quantos, qual o limite e em que trecho.
+const item = (code: string, c: Partial<Parameters<typeof checar>[0]>) => checar({ ...base, texto: palavras(200), ...c }).find((x) => x.code === code);
+const excl = item("exclamacao", { texto: `${palavras(200)}\n\nCorra! Últimas vagas!!! Não perca! Fim` });
+assert.equal(excl?.msg, "5 pontos de exclamação no texto (o ideal é até 3).");
+assert.deepEqual(excl?.trechos?.map((t) => t.alvo), ["!", "!!!", "!"]);
+assert.deepEqual(excl?.trechos?.[0], { antes: "Corra", alvo: "!", depois: " Últimas vagas!!! Não perca! Fim" });
+assert.equal(item("exclamacao", { texto: `${palavras(200)} a! b! c!` }), undefined);
+assert.equal(item("exclamacao", { texto: `${palavras(200)} ${"oi! ".repeat(14)}` })?.maisTrechos, 4);
+assert.deepEqual(item("caixa_alta", { titulo: "OFERTA IMPERDÍVEL de hoje" })?.trechos?.map((t) => t.alvo), ["OFERTA", "IMPERDÍVEL"]);
+assert.equal(item("email", { texto: `${palavras(200)} fale com loja@exemplo.com.` })?.trechos?.[0].alvo, "loja@exemplo.com");
+assert.equal(item("telefone", { texto: `${palavras(200)} em 2026 ligue 91234-5678 já` })?.trechos?.[0].alvo, "91234-5678");
+assert.deepEqual(item("lista", { texto: `${palavras(200)} ação no cassino e nas apóstas` })?.trechos?.map((t) => t.alvo), ["cassino", "apóstas"]);
+
 assert.equal(precoCentavos("maior", "12m"), 4980);
 assert.equal(precoCentavos("pequena", "6m"), 1990);
 assert.equal(formatarReais(10980), "R$ 109,80");

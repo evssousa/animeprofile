@@ -175,6 +175,22 @@ export interface Envio {
   rightsOk: boolean;
 }
 
+/** Refaz a checagem com o que está gravado, para o painel mostrar sempre as regras e os detalhes atuais. */
+export function checarPedido(p: Pedido): ItemChecagem[] {
+  if (!p.submissions || !p.package || !p.bodyText) return p.checkResult;
+  return checar({
+    pacote: p.package,
+    titulo: p.title ?? "",
+    texto: p.bodyText,
+    links: p.links,
+    imagens: p.images.length,
+    ficha: p.game,
+    videoUrl: p.videoUrl,
+    extras: p.extras,
+    capaLargura: p.images[0]?.w ?? null,
+  });
+}
+
 /** Grava o envio do cliente (só em aguardando_envio/ajuste e com o link no prazo). */
 export async function salvarEnvio(p: Pedido, e: Envio): Promise<boolean> {
   if (!["aguardando_envio", "ajuste"].includes(p.status) || Date.parse(p.linkExpiresAt) < Date.now()) return false;
