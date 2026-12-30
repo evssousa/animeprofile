@@ -47,13 +47,12 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - [x] (2026-12-30) **Perfil, nome e listas:** nome sempre em uma linha no computador, sem botão por cima dos emblemas; seguidores e avisos mostram a foto de perfil (não o boneco), e a lista também moldura, cor e emblemas.
 - [x] (2026-12-30) **Perfil, Figurinhas em destaque:** o brilho não é o mesmo das figurinhas atuais.
 - [x] (2026-12-30) **Animes, ficha:** ao rolar, sobra um vazio abaixo da coluna Ficha.
-- [x] (2026-12-30) **Notícias do robô sem a imagem da fonte:** o robô pulava a 1ª imagem do texto no O Vício; agora só tira a que repete a capa. Faltam corrigir as 12 matérias já publicadas (espera o sim do dono).
+- [x] (2026-12-30) **Notícias do robô sem a imagem da fonte:** o robô pulava a 1ª imagem do texto no O Vício; agora só tira a que repete a capa. As 12 matérias já publicadas que tinham perdido a imagem foram corrigidas.
 - [x] (2026-12-30) **Publicidade, checagem:** cada aviso mostra a quantidade, o limite e o trecho exato.
 - [x] (2026-12-30) **Animes, personagens:** mostrar todos os do AniList, com "Mostrar mais".
 
 ## Pendências suas
 
-- **Notícias:** autorizar a troca da imagem em 12 matérias do robô que saíram sem a arte da fonte (2026-12-30).
 - **Mensagens:** mandar um GIF, testar num celular (se for iPhone, ver se o campo fica acima do teclado) e pedir o acesso de produção em partner.klipy.com.
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.
