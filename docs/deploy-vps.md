@@ -7,7 +7,7 @@ A VPS é a mesma do criasite, do respawnou e do vibecoin (base em `criasite/docs
 | Item | Valor |
 |---|---|
 | Servidor | VPS Hostinger KVM 1 (1 vCPU, 4 GB, 50 GB, swap 4 GB), Ubuntu 24.04, IPv4 `189.24.17.85` (sem AAAA) |
-| Painel | Coolify 4 em `https://painel.criasite.app`. Acesso de emergência: SSH root só por chave (`~/.ssh/criasite_vps`) |
+| Painel | Coolify 4 em `https://painel.midiakest.com.br`. Acesso de emergência: SSH root só por chave (`~/.ssh/criasite_vps`) |
 | App | projeto `animeprofile` (uuid `tmztf7cm03hse0xiunvgiirl`) → app `animeprofile` (uuid **`5yepytlhxqhfz9wsi4beomjb`**), build pelo `Dockerfile` da raiz, porta 3000, healthcheck `/robots.txt`, limite 1024 MB |
 | Deploy | **auto-deploy a cada push** na `main` (GitHub App `coolify-sites-evssousa`) |
 | Domínios | `https://animeprofile.com.br` (principal), `https://www.animeprofile.com.br` (301 para o principal) (o endereço temporário de ensaio saiu em 2026-12-03) |
