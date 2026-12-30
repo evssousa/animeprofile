@@ -375,7 +375,7 @@ Aplicado num invólucro do perfil inteiro (atrás dos cartões, que continuam `b
 
 ### Cenas de visita (`CENAS`, 21 chaves, 2026-12-30)
 Animação de 2 a 4 s por cima do perfil, uma vez por abertura. Aprovada pelo dono em protótipo; ele pediu só a animação, sem marca que fica no perfil.
-- **Itens:** migration 090, `kind = 'visita'`, 3.000 a 5.000 AP. 9 à venda já e 3 levas de 4 por `available_from`: 15/01, 29/01 e 12/02/2027, à meia-noite de Brasília. Na Loja, as seções são Luta, Magia e Aventura (`CENAS[chave].tipo`).
+- **Itens:** migrations 090 e 091, `kind = 'visita'`, 3.000 a 5.000 AP. Todas à venda (o dono dispensou as levas por data). Na Loja, as seções são Luta, Magia e Aventura (`CENAS[chave].tipo`).
 - **Código:** `components/visual/CenaVisita.tsx` (perfil, espelho e cartão) e `components/visual/cenas/` (`motor.ts`, `base.ts`, `pecas.ts` e os desenhos por tipo). Canvas; o pacote (20 KB) só baixa quando há uma cena.
 - **Marcas no HTML:** treme `[data-cena]`; reage `[data-foto-perfil]`; a foto é `[data-foto]`; `[data-moldura]` abre mais espaço para a moldura.
 - **Cuidados:** no máximo 3 golpes por segundo (não pisca). Com "reduzir movimento", nada no perfil e quadro parado na Loja. Aparelho lento desenha com menos pontos.

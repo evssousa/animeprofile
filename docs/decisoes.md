@@ -1185,4 +1185,4 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 ## Cenas de visita na Loja (2026-12-30)
 
 - 21 animações com desenho próprio; só a animação, sem marca que fica no perfil (decisão do dono).
-- 9 à venda no lançamento e 12 em 3 levas de 15 em 15 dias, para a Loja ter novidade.
+- As 21 à venda de uma vez (o dono dispensou as 3 levas por data, 2026-12-30).
