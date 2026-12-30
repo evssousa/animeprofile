@@ -1,15 +1,13 @@
 // Textos prontos para o dono colar na resposta do e-mail (etapa 1; na etapa 2 viram e-mails automáticos).
-import { MARCA_FATURA, MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PRAZO_LINK_DIAS, REDE, SITE_NOME } from "./config";
+import { MARCA_FATURA, PRAZO_LINK_DIAS, REDE, SITE_NOME, textosDosMotivos } from "./config";
 import { aPartirDe, diaBR, formatarReais, quandoBR } from "./precos";
 import type { Pedido } from "./tipos";
 
 const ola = (nome?: string | null) => (nome ? `Olá, ${nome.split(" ")[0]}!` : "Olá!");
 
-const motivos = (codes: string[], lista = [...MOTIVOS_AJUSTE, ...MOTIVOS_RECUSA]) =>
-  codes
-    .map((c) => lista.find((m) => m.code === c)?.text)
-    .filter(Boolean)
-    .map((t) => t!.replace(/\.$/, ""))
+const motivos = (codes: string[]) =>
+  textosDosMotivos(codes)
+    .map((t) => t.replace(/\.$/, ""))
     .join("; ");
 
 export function textoInicial(nome: string | null, link: string, aPartirDeCentavos = aPartirDe(), meios = "Pix ou cartão") {
@@ -30,7 +28,7 @@ export function textoDaSituacao(p: Pedido, link: string, urlMateria?: string | n
     case "em_analise":
       return `${ola(p.contactName)} Recebemos o seu texto e vamos revisar em até 2 dias úteis. Você acompanha tudo pelo mesmo link: ${link}`;
     case "ajuste":
-      return `${ola(p.contactName)} Revisamos seu texto e precisamos de um ajuste antes de seguir: ${motivos(p.decisionReasons, MOTIVOS_AJUSTE)}. ${nota}É só abrir o mesmo link, corrigir e enviar de novo (vale até ${quandoBR(p.linkExpiresAt)}): ${link}`;
+      return `${ola(p.contactName)} Revisamos seu texto e precisamos de um ajuste antes de seguir: ${motivos(p.decisionReasons)}. ${nota}É só abrir o mesmo link, corrigir e enviar de novo (vale até ${quandoBR(p.linkExpiresAt)}): ${link}`;
     case "aguardando_pagamento":
       return `${ola(p.contactName)} Seu texto foi aprovado. O pagamento (${formatarReais(p.priceCents ?? 0)}, ${meios}) está no mesmo link, válido até ${quandoBR(p.mpPrefExpiresAt)}: ${link}. Assim que o pagamento for confirmado, a matéria entra no ar ${p.publishAt ? `em ${quandoBR(p.publishAt)}` : "na hora"}. ${fatura}`;
     case "pago":
@@ -38,7 +36,7 @@ export function textoDaSituacao(p: Pedido, link: string, urlMateria?: string | n
     case "no_ar":
       return `${ola(p.contactName)} Pagamento confirmado e matéria no ar: ${urlMateria ?? link}. ${p.liveUntil ? `Ela fica publicada até ${diaBR(p.liveUntil)}.` : "Ela fica publicada sem prazo para sair."} ${fatura}`;
     case "recusado":
-      return `${ola(p.contactName)} Obrigado pelo interesse, mas não vamos publicar este conteúdo: ${motivos(p.decisionReasons, MOTIVOS_RECUSA)}. ${nota}Nada foi cobrado.`;
+      return `${ola(p.contactName)} Obrigado pelo interesse, mas não vamos publicar este conteúdo: ${motivos(p.decisionReasons)}. ${nota}Nada foi cobrado.`;
     case "expirado":
       return `${ola(p.contactName)} O link do seu pedido expirou. Se ainda quiser publicar, responda este e-mail que mandamos outro.`;
     case "encerrado":

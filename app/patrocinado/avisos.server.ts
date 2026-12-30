@@ -4,7 +4,7 @@
 import { mailConfigured, sendMail } from "./site.server";
 import { absoluteUrl } from "~/lib/site";
 import { postUrl } from "~/server/content/posts.server";
-import { DURACOES, EDITORIAS, EXTRAS, MARCA_FATURA, MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PACOTES, PRAZO_LINK_DIAS, REDE, RESPOSTA_DIAS_UTEIS, ROTA_INICIO, SECAO_VITRINE, SITE_NOME } from "./config";
+import { textosDosMotivos, DURACOES, EDITORIAS, EXTRAS, MARCA_FATURA, PACOTES, PRAZO_LINK_DIAS, REDE, RESPOSTA_DIAS_UTEIS, ROTA_INICIO, SECAO_VITRINE, SITE_NOME } from "./config";
 import { iso, query } from "./db";
 import { html, texto, type Email } from "./email-modelo";
 import { rotuloOpcao } from "./extras";
@@ -24,8 +24,7 @@ async function urlDaMateria(p: Pedido) {
 }
 
 const primeiroNome = (p: Pedido) => (p.contactName || "").trim().split(/\s+/)[0] || "";
-const motivosDe = (p: Pedido) =>
-  p.decisionReasons.map((c) => [...MOTIVOS_AJUSTE, ...MOTIVOS_RECUSA].find((m) => m.code === c)?.text).filter(Boolean) as string[];
+const motivosDe = (p: Pedido) => textosDosMotivos(p.decisionReasons);
 
 function detalhesDo(p: Pedido, extra: [string, string][] = []): [string, string][] {
   const linhas: [string, string][] = [["Pedido", `#${p.id}`]];

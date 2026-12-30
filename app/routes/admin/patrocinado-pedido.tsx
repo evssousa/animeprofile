@@ -10,7 +10,7 @@ import { adminMeta } from "~/lib/admin-meta";
 import { avisarCliente } from "~/patrocinado/avisos.server";
 import { blocosParaHtml } from "~/patrocinado/blocos";
 import { comentariosDoPedido, travarComentarios } from "~/patrocinado/comentarios.server";
-import { DURACOES, EDITORIAS, EXTRAS, MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PACOTES } from "~/patrocinado/config";
+import { DURACOES, EDITORIAS, EXTRAS, MAX_MOTIVO_OUTRO, MOTIVO_OUTRO, MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PACOTES } from "~/patrocinado/config";
 import { rotuloOpcao } from "~/patrocinado/extras";
 import { adiarExtra, boostsDoPedido, cancelarExtra, estadoDoBoost } from "~/patrocinado/extras.server";
 import { urlAdmin } from "~/patrocinado/enderecos";
@@ -113,6 +113,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         ? "Valor combinado inválido (use, por exemplo, 1,00)."
         : await decidir(id, intent as Acao, {
             motivos: f.getAll("motivo").map(String),
+            outro: String(f.get("motivo_outro") ?? ""),
             nota: String(f.get("nota") ?? ""),
             valorCentavos,
             // Só no "aprovar": os destaques que continuam marcados.
@@ -487,6 +488,25 @@ function Situacao({ d }: { d: D }) {
   );
 }
 
+/** "Outro": abre um campo para escrever o motivo que não está na lista. */
+function OutroMotivo({ dica }: { dica: string }) {
+  const [marcado, setMarcado] = useState(false);
+  return (
+    <>
+      <label className="flex min-h-9 items-start gap-2 text-[0.85rem]">
+        <input type="checkbox" name="motivo" value={MOTIVO_OUTRO} checked={marcado} onChange={(e) => setMarcado(e.target.checked)} className="mt-1 accent-[var(--brand)]" />
+        Outro (escreva abaixo)
+      </label>
+      {marcado && (
+        <label className={rotulo}>
+          O que é? O cliente lê este texto.
+          <textarea name="motivo_outro" rows={3} required autoFocus maxLength={MAX_MOTIVO_OUTRO} placeholder={dica} className={`${CAMPO} h-auto py-2`} />
+        </label>
+      )}
+    </>
+  );
+}
+
 function Decisao({ d, ocupado }: { d: D; ocupado: boolean }) {
   const pagavel = d.meios.mp || d.meios.stripe;
   const [valor, setValor] = useState("");
@@ -560,6 +580,7 @@ function Decisao({ d, ocupado }: { d: D; ocupado: boolean }) {
                     {m.text}
                   </label>
                 ))}
+                <OutroMotivo dica={k === "ajuste" ? "Ex.: troque o nome do jogo no 2º parágrafo" : "Ex.: a marca pediu para não aparecer"} />
               </div>
               <label className={rotulo}>
                 Nota para o cliente (opcional)

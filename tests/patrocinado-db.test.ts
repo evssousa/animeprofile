@@ -11,6 +11,7 @@ import { marcarLinksPatrocinados } from "~/lib/patrocinio";
 import { abertosNaMateria, comentariosDoPedido, definirComentarios, travarComentarios } from "~/patrocinado/comentarios.server";
 import { blocosParaHtml } from "~/patrocinado/blocos";
 import { criarPedido, decidir, pedidoPorId, salvarEnvio, type Envio } from "~/patrocinado/pedidos.server";
+import { textoDaSituacao } from "~/patrocinado/textos";
 import { carregarPrecos } from "~/patrocinado/precos.server";
 import { despublicar, marcarPago, retirar } from "~/patrocinado/publicar.server";
 import { excluirRascunhos } from "~/server/admin/posts.server";
@@ -153,6 +154,12 @@ describe("pedido patrocinado com banco", () => {
     const { postId } = (await pedidoPorId(id))!;
     // O rascunho do cliente não é apagado pelo "excluir rascunhos" do painel.
     expect(await excluirRascunhos([postId!])).toBe(0);
+    // "Outro": exige o texto, e o que o dono escreveu chega ao cliente junto dos motivos da lista.
+    expect(await decidir(id, "ajuste", { motivos: ["outro"], outro: "  ", nota: "", valorCentavos: null })).toContain("escreva");
+    expect(await decidir(id, "ajuste", { motivos: ["titulo", "outro"], outro: "Troque a foto\n do elenco.", nota: "", valorCentavos: null })).toBeNull();
+    const ajustado = (await pedidoPorId(id))!;
+    expect(ajustado).toMatchObject({ status: "ajuste", decisionReasons: ["titulo", "outro:Troque a foto do elenco."] });
+    expect(textoDaSituacao(ajustado, "https://x")).toContain("exagero; Troque a foto do elenco. ");
     expect(await decidir(id, "recusar", { motivos: ["fora"], nota: "", valorCentavos: null })).toBeNull();
     expect(await query("SELECT 1 FROM posts WHERE id = ?", [postId])).toHaveLength(0);
     expect(await query("SELECT 1 FROM post_categories WHERE post_id = ?", [postId])).toHaveLength(0);

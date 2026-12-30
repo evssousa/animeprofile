@@ -6,7 +6,7 @@ import { absoluteUrl } from "~/lib/site";
 import { apagarImagem, apagarPasta } from "./arquivos.server";
 import { checar } from "./checagem";
 import { extrasValidos } from "./extras";
-import { MOTIVOS_AJUSTE, MOTIVOS_RECUSA, PRAZO_LINK_DIAS, PRAZO_PAGAMENTO_DIAS, ROTA_PEDIDO, SECAO_DESTINO, SECAO_VITRINE } from "./config";
+import { MOTIVO_OUTRO, MOTIVOS_AJUSTE, MOTIVOS_RECUSA, motivoOutro, PRAZO_LINK_DIAS, PRAZO_PAGAMENTO_DIAS, ROTA_PEDIDO, SECAO_DESTINO, SECAO_VITRINE } from "./config";
 import { exec, iso, json, query } from "./db";
 import { meiosAtivos } from "./meios.server";
 import { cancelarOrder, criarPreferencia } from "./mercadopago.server";
@@ -288,7 +288,7 @@ export type Acao = "aprovar" | "ajuste" | "recusar";
 export async function decidir(
   id: number,
   acao: Acao,
-  o: { motivos: string[]; nota: string; valorCentavos: number | null; /** Códigos dos extras mantidos ao aprovar; undefined = todos. */ extrasMantidos?: string[] },
+  o: { motivos: string[]; /** Texto do motivo "outro". */ outro?: string; nota: string; valorCentavos: number | null; /** Códigos dos extras mantidos ao aprovar; undefined = todos. */ extrasMantidos?: string[] },
 ): Promise<string | null> {
   const p = await pedidoPorId(id);
   if (!p) return "Pedido não encontrado.";
@@ -314,6 +314,11 @@ export async function decidir(
 
   const validos = (acao === "ajuste" ? MOTIVOS_AJUSTE : MOTIVOS_RECUSA).map((m) => m.code);
   const motivos = o.motivos.filter((m) => validos.includes(m));
+  if (o.motivos.includes(MOTIVO_OUTRO)) {
+    const outro = motivoOutro(o.outro ?? "");
+    if (!outro) return "Você marcou “Outro”: escreva o que é.";
+    motivos.push(outro);
+  }
   if (!motivos.length) return "Escolha pelo menos um motivo.";
 
   if (acao === "ajuste") {

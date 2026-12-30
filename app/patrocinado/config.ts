@@ -189,6 +189,22 @@ export const MOTIVOS_RECUSA: Motivo[] = [
   { code: "fora", text: "Assunto fora do que o site cobre." },
 ];
 
+/** "Outro": motivo que o dono escreve na hora. Fica na mesma lista do pedido, como "outro:<texto>". */
+export const MOTIVO_OUTRO = "outro";
+export const MAX_MOTIVO_OUTRO = 500;
+export const motivoOutro = (texto: string) => {
+  const t = texto.replace(/\s+/g, " ").trim().slice(0, MAX_MOTIVO_OUTRO);
+  return t ? `${MOTIVO_OUTRO}:${t}` : null;
+};
+
+/** Os motivos do pedido como o cliente lê (e-mail, página do pedido e texto pronto). */
+export const textosDosMotivos = (codigos: string[]): string[] =>
+  codigos.flatMap((c) => {
+    if (c.startsWith(`${MOTIVO_OUTRO}:`)) return [c.slice(MOTIVO_OUTRO.length + 1)];
+    const m = [...MOTIVOS_AJUSTE, ...MOTIVOS_RECUSA].find((x) => x.code === c);
+    return m ? [m.text] : [];
+  });
+
 /** Termos sem acento, comparados com o texto normalizado como palavra inteira (prefixo quando termina em "*"). */
 export const LISTA_RECUSA = [
   "bet", "bets", "aposta", "apostas", "cassino", "casino", "roleta", "slot", "slots", "tigrinho", "blaze",
