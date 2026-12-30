@@ -7,13 +7,16 @@ import { DialogoDenunciar } from "./DialogoDenunciar";
 import { MenuConversa } from "./MenuConversa";
 import type { ContextoMensagens } from "./tipos";
 import { useAreaVisivel } from "./usar-area-visivel";
-import { useConversa, type Pendente } from "./usar-conversa";
+import { useConversa, type Junto, type Pendente } from "./usar-conversa";
+import { AnexoDaMensagem } from "./Anexo";
+import { Juntar } from "./Juntar";
+import { NomeVisual } from "~/components/visual/NomeVisual";
 import { BotaoSeguir } from "~/components/social/BotaoSeguir";
 import { useRelacao } from "~/components/social/use-relacao";
 import { BOTAO_MARCA } from "~/components/base";
 import { FaltaNaConta } from "~/components/feed/CaixaPublicar";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
-import { agrupar, horaDe, NAO_DA_AGORA, partesDoTexto, REGRAS_MENSAGENS, type Citacao, type Comeco, type Conversa, type Mensagem } from "~/lib/mensagens";
+import { agrupar, horaDe, NAO_DA_AGORA, partesDoTexto, REGRAS_MENSAGENS, rotuloAnexo, type Citacao, type Comeco, type Conversa, type Mensagem } from "~/lib/mensagens";
 
 // O que ficou escrito em cada conversa, só na memória da aba (aparelho dividido não guarda nada).
 const rascunhos = new Map<string, string>();
@@ -34,6 +37,7 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
   const chave = inicial?.id ?? `@${pessoa.username}`;
   const [texto, setTexto] = useState(() => rascunhos.get(chave) ?? "");
   const [resposta, setResposta] = useState<Citacao | null>(null);
+  const [junto, setJunto] = useState<Junto | null>(null);
   const [aberta, setAberta] = useState<string | null>(null);
   const [nova, setNova] = useState(false);
   const [agora, setAgora] = useState(agoraInicial);
@@ -90,13 +94,16 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
   };
   // Denunciar pelos três pontinhos vale para a última mensagem que a outra pessoa mandou.
   const ultimaDaPessoa = [...mensagens].reverse().find((m) => !m.minha && !m.apagada);
+  // Figurinha e anime só em conversa que já vale (um pedido vai só com texto).
+  const podeJuntar = c.conversa ? c.conversa.situacao === "aceita" : comeco!.pode === "direto";
   const bloquear = () => window.confirm(`Bloquear ${pessoa.nome}? Vocês deixam de se seguir e não trocam mais mensagens.`) && void fazer(() => c.bloquear(true));
   const max = comeco?.pode === "pedido" ? REGRAS_MENSAGENS.maxPedido : REGRAS_MENSAGENS.max;
   const mandar = () => {
     const t = texto.trim();
-    if (!t || [...t].length > max) return;
+    if ((!t && !junto) || [...t].length > max) return;
     noFim.current = true;
-    c.enviar(t, resposta);
+    c.enviar(t, resposta, junto);
+    setJunto(null);
     setTexto("");
     setResposta(null);
     campo.current?.focus();
@@ -126,9 +133,9 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
           <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <Perfil username={pessoa.username} className="flex min-w-0 flex-1 items-center gap-2.5">
-          <AvatarMoldura src={pessoa.avatar} nome={pessoa.nome} tamanho={40} />
+          <AvatarMoldura src={pessoa.avatar} nome={pessoa.nome} tamanho={40} moldura={pessoa.visual?.moldura} />
           <span className="min-w-0">
-            <h2 className="truncate text-base leading-tight font-bold">{pessoa.nome}</h2>
+            <h2 className="flex min-w-0 text-base leading-tight"><NomeVisual nome={pessoa.nome} visual={pessoa.visual} className="font-bold" tamanhoEmblema={14} /></h2>
             {pessoa.username && <span className="block truncate text-xs text-ink-soft">@{pessoa.username}</span>}
           </span>
         </Perfil>
@@ -180,10 +187,10 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
                   <Balao m={m} nome={primeiroNome} comLink={c.conversa?.situacao === "aceita"}
                     aoApagar={m.minha ? () => window.confirm("Apagar esta mensagem para vocês dois?") && void fazer(() => c.apagar(m.id)) : null}
                     aoDenunciar={m.minha ? null : () => setDenunciando(m.id)} primeiro={primeiro} ultimo={ultimo} aberta={aberta === m.id} aoTocar={() => setAberta((a) => (a === m.id ? null : m.id))} aoIr={irPara}
-                    aoResponder={c.conversa?.podeEscrever ? () => (setResposta({ id: m.id, minha: m.minha, texto: m.texto }), setAberta(null), campo.current?.focus()) : null} />
+                    aoResponder={c.conversa?.podeEscrever ? () => (setResposta({ id: m.id, minha: m.minha, texto: m.texto || rotuloAnexo(m.anexo?.tipo, m.anexo?.tipo === "gif" ? m.anexo.url : null) }), setAberta(null), campo.current?.focus()) : null} />
                 </div>
               ))}
-              {c.pendentes.map((p) => <Envio key={p.envio} p={p} aoTentar={() => c.tentarDeNovo(p)} aoDescartar={() => (setTexto((t) => t || p.texto), c.descartar(p.envio))} />)}
+              {c.pendentes.map((p) => <Envio key={p.envio} p={p} aoTentar={() => c.tentarDeNovo(p)} aoDescartar={() => (setTexto((t) => t || p.texto), setJunto(p.junto), c.descartar(p.envio))} />)}
             </div>
           </div>
         </div>
@@ -222,7 +229,15 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
                   <button type="button" onClick={() => setResposta(null)} aria-label="Não responder a essa mensagem" className="grid size-10 place-items-center rounded-full hover-soft"><X className="size-4" aria-hidden /></button>
                 </div>
               )}
+              {junto && (
+                <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-sunken p-2">
+                  {junto.imagem && <img src={junto.imagem} alt="" className="h-14 w-10 shrink-0 rounded-md object-cover" />}
+                  <p className="min-w-0 flex-1 text-sm"><b className="block">{junto.tipo === "figurinha" ? "Figurinha" : "Anime"}</b><span className="block truncate text-ink-soft">{junto.rotulo}</span></p>
+                  <button type="button" onClick={() => setJunto(null)} aria-label="Não mandar isso" className="grid size-10 place-items-center rounded-full hover-soft"><X className="size-4" aria-hidden /></button>
+                </div>
+              )}
               <form className="flex items-end gap-2" onSubmit={(e) => (e.preventDefault(), mandar())}>
+                {podeJuntar && <Juntar aoEscolher={(j) => (setJunto(j), setErro(null), campo.current?.focus())} />}
                 <textarea
                   ref={campo}
                   value={texto}
@@ -236,7 +251,7 @@ export function TelaConversa({ inicial, comeco, contexto, agoraInicial }: Props)
                   onFocus={descer}
                   className="max-h-[132px] min-h-11 min-w-0 flex-1 resize-none rounded-[22px] border border-line bg-paper px-4 py-2.5 text-base leading-snug outline-none focus:border-brand"
                 />
-                <button type="submit" aria-label="Enviar" disabled={!texto.trim() || [...texto.trim()].length > max} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white disabled:opacity-40">
+                <button type="submit" aria-label="Enviar" disabled={(!texto.trim() && !junto) || [...texto.trim()].length > max} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white disabled:opacity-40">
                   <Send className="size-5" aria-hidden />
                 </button>
               </form>
@@ -282,18 +297,24 @@ const acao = "inline-flex min-h-10 items-center gap-1.5 rounded-full bg-sunken p
 
 function Balao({ m, nome, comLink, primeiro, ultimo, aberta, aoTocar, aoResponder, aoApagar, aoDenunciar, aoIr }: { m: Mensagem; nome: string; comLink: boolean; aoApagar: (() => void) | null; aoDenunciar: (() => void) | null; primeiro: boolean; ultimo: boolean; aberta: boolean; aoTocar: () => void; aoResponder: (() => void) | null; aoIr: (id: string) => void }) {
   const lado = m.minha ? "items-end" : "items-start";
+  const abrirPorTecla = (e: KeyboardEvent<HTMLDivElement>) => (e.key === "Enter" || e.key === " ") && e.target === e.currentTarget && (e.preventDefault(), aoTocar());
   return (
     <div id={`m-${m.id}`} tabIndex={-1} className={`flex flex-col rounded-2xl focus:bg-brand-soft focus:outline-none ${lado} ${primeiro ? "mt-3.5" : "mt-[3px]"}`}>
       <span className="sr-only">{m.minha ? "Você" : nome}:</span>
+      {!m.apagada && m.anexo && (
+        <div role="button" tabIndex={0} aria-expanded={aberta} onClick={aoTocar} onKeyDown={abrirPorTecla} className="mb-1 cursor-pointer rounded-2xl">
+          <AnexoDaMensagem a={m.anexo} />
+        </div>
+      )}
       {m.apagada ? (
         <p className={`${bolha} border border-line text-ink-soft italic`}>Mensagem apagada</p>
-      ) : (
+      ) : (m.texto || m.resposta || !m.anexo) && (
         <div
           role="button"
           tabIndex={0}
           aria-expanded={aberta}
           onClick={() => !window.getSelection()?.toString() && aoTocar()}
-          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && e.target === e.currentTarget && (e.preventDefault(), aoTocar())}
+          onKeyDown={abrirPorTecla}
           className={`${bolha} ${corDe(m.minha, ultimo)} cursor-pointer`}
         >
           {m.resposta && (
@@ -306,9 +327,10 @@ function Balao({ m, nome, comLink, primeiro, ultimo, aberta, aoTocar, aoResponde
         </div>
       )}
       {aberta && !m.apagada && (
-        <div className="mt-1.5 flex gap-1.5">
+        <div className={`mt-1.5 flex flex-wrap gap-1.5 ${m.minha ? "justify-end" : ""}`}>
+          {m.anexo?.tipo === "figurinha" && m.anexo.url && <Link to={m.anexo.url} className={acao}>Ver álbum</Link>}
           {aoResponder && <button type="button" onClick={aoResponder} className={acao}><Reply className="size-4" aria-hidden /> Responder</button>}
-          <button type="button" onClick={() => (void navigator.clipboard?.writeText(m.texto ?? ""), aoTocar())} className={acao}><Copy className="size-4" aria-hidden /> Copiar</button>
+          {m.texto && <button type="button" onClick={() => (void navigator.clipboard?.writeText(m.texto ?? ""), aoTocar())} className={acao}><Copy className="size-4" aria-hidden /> Copiar</button>}
           {aoApagar && <button type="button" onClick={aoApagar} className={acao}><Trash2 className="size-4" aria-hidden /> Apagar</button>}
           {aoDenunciar && <button type="button" onClick={aoDenunciar} className={acao}><Flag className="size-4" aria-hidden /> Denunciar</button>}
         </div>
@@ -321,7 +343,7 @@ function Balao({ m, nome, comLink, primeiro, ultimo, aberta, aoTocar, aoResponde
 function Envio({ p, aoTentar, aoDescartar }: { p: Pendente; aoTentar: () => void; aoDescartar: () => void }) {
   return (
     <div className="mt-[3px] flex flex-col items-end">
-      <p className={`${bolha} ${corDe(true, true)} ${p.falhou ? "" : "opacity-60"}`}>{p.texto}</p>
+      <p className={`${bolha} ${corDe(true, true)} ${p.falhou ? "" : "opacity-60"}`}>{p.junto && <b className="block">{p.junto.tipo === "figurinha" ? "Figurinha" : "Anime"}: {p.junto.rotulo}</b>}{p.texto}</p>
       {p.falhou ? (
         <div role="alert" className="mt-1 flex flex-wrap items-center justify-end gap-x-3 text-sm">
           <span className="inline-flex items-center gap-1 font-semibold"><CircleAlert className="size-4 text-link" aria-hidden /> Não enviou. {p.falhou}</span>

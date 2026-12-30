@@ -65,7 +65,7 @@ export function Janela({ titulo, onFechar, children }: { titulo: string; onFecha
   );
 }
 
-function EscolherAnime({ onEscolher, onFechar }: { onEscolher: (a: AnimeEscolhido) => void; onFechar: () => void }) {
+export function EscolherAnime({ onEscolher, onFechar }: { onEscolher: (a: AnimeEscolhido) => void; onFechar: () => void }) {
   const [q, setQ] = useState("");
   const [lista, setLista] = useState<(AnimeEscolhido & { info: string })[] | null>(null);
   useEffect(() => {
@@ -102,7 +102,7 @@ function EscolherAnime({ onEscolher, onFechar }: { onEscolher: (a: AnimeEscolhid
   );
 }
 
-function EscolherFigurinha({ lista, onEscolher, onFechar }: { lista: MinhaFigurinha[]; onEscolher: (f: MinhaFigurinha) => void; onFechar: () => void }) {
+export function EscolherFigurinha({ lista, onEscolher, onFechar }: { lista: MinhaFigurinha[]; onEscolher: (f: MinhaFigurinha) => void; onFechar: () => void }) {
   return (
     <Janela titulo="Qual figurinha você quer mostrar?" onFechar={onFechar}>
       {lista.length ? (

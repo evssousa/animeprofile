@@ -5,6 +5,7 @@ import { TelaConversa } from "~/components/mensagens/TelaConversa";
 import type { ContextoMensagens } from "~/components/mensagens/tipos";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { comecar, lerConversa } from "~/server/mensagens/leitura.server";
+import { recursosAbertos } from "~/server/loja/recursos.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
 const naoAchei = () => data("Conversa não encontrada", { status: 404 });
@@ -19,7 +20,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     if ("conversa" in c) throw redirect(`/mensagens/${c.conversa}`);
     return { conversa: null, comeco: c, agora: Date.now() };
   }
-  const c = /^[0-9a-f-]{36}$/i.test(params.id ?? "") ? await lerConversa(u.userId, params.id!) : null;
+  const c = /^[0-9a-f-]{36}$/i.test(params.id ?? "") ? await lerConversa(u.userId, params.id!, undefined, await recursosAbertos(request)) : null;
   if (!c) throw naoAchei();
   return { conversa: c, comeco: null, agora: Date.now() };
 }

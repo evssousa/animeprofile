@@ -1,6 +1,6 @@
 # Plano: Mensagens (`/mensagens`)
 
-Pedido do dono em 2026-12-29. **Status: fatias 1 (banco e regras), 2 (telas) e 3 (pedidos e privacidade) e 4 (denúncia e painel) feitas em 2026-12-29. Visível só com o sistema em "Para mim" (dono e contas de teste). Próxima: fatia 5 (figurinha, anime e histórico).**
+Pedido do dono em 2026-12-29. **Status: fatias 1 (banco e regras), 2 (telas) e 3 (pedidos e privacidade), 4 (denúncia e painel) e 5 (figurinha, anime e histórico) feitas em 2026-12-29. Visível só com o sistema em "Para mim" (dono e contas de teste). Próxima: fatia 6 (dados e textos).**
 
 ## Objetivo
 
@@ -353,6 +353,9 @@ comentários, Feed e Blog não têm. A fatia 4 acrescenta `menor` a `MOTIVOS_COM
    porque a página de Proteção a menores promete o motivo em qualquer publicação; ele aparece primeiro em `/admin/denuncias`. Sem migration.
    A limpeza do trecho depois de 6 meses fica na fatia 6.
 5. **Figurinha, anime e histórico.** Anexos, mensagens e grupos antigos.
+   Feita em 2026-12-29, conferida no navegador em 320, 390 e 1366 px. Botão "+" com figurinha da coleção e anime (não vai em pedido). Antes de
+   enviar, a escolha aparece acima do campo. Na produção o antigo é pequeno: 2 grupos (só leitura, em "Grupos antigos"), 17 GIFs ("Ver GIF",
+   carregam só no toque) e 1 enquete. A lista e o cabeçalho mostram moldura, cor e emblemas. Sem migration.
 6. **Dados e textos.** Baixar, excluir, limpeza diária, textos legais prontos (sem publicar).
 7. **Conferência e teste do dono**, com o sistema em "Para mim" e duas contas.
 8. **Abrir para todos, só com o sim do dono:** interruptor em "Para todos", publicar os textos legais, esvaziar a lista de teste, atualizar README,

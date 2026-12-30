@@ -7,7 +7,9 @@ import type { ContextoMensagens } from "./tipos";
 import type { MotivoNegado } from "~/server/comentarios/escrita.server";
 import type { Citacao, Comeco, Conversa, Mensagem } from "~/lib/mensagens";
 
-export type Pendente = { envio: string; texto: string; resposta: Citacao | null; falhou: string | null };
+/** O que vai junto: uma figurinha minha ou um anime. `rotulo` é o nome para mostrar na tela. */
+export type Junto = { tipo: "figurinha" | "anime"; id: string; rotulo: string; imagem: string | null };
+export type Pendente = { envio: string; texto: string; resposta: Citacao | null; junto: Junto | null; falhou: string | null };
 type Comecando = Extract<Comeco, { pessoa: unknown }>;
 
 /** Mensagem apagada some também das citações que já estavam na tela (a consulta só traz o que mudou). */
@@ -106,6 +108,7 @@ export function useConversa(inicial: Conversa | null, comeco: Comecando | null, 
       f.set("texto", p.texto);
       f.set("envio", p.envio);
       if (p.resposta) f.set("responde", p.resposta.id);
+      if (p.junto) f.set(p.junto.tipo, p.junto.id);
       const j = await fetch("/api/mensagens", { method: "POST", body: f, credentials: "same-origin" }).then((r) => r.json()).catch(() => null);
       if (!j?.ok) {
         if (j?.motivo) setFalta(j.motivo);
@@ -120,8 +123,8 @@ export function useConversa(inicial: Conversa | null, comeco: Comecando | null, 
     [comeco, ctx.atualizarLista, navigate],
   );
 
-  const enviar = (texto: string, resposta: Citacao | null) => {
-    const p: Pendente = { envio: crypto.randomUUID(), texto, resposta, falhou: null };
+  const enviar = (texto: string, resposta: Citacao | null, junto: Junto | null = null) => {
+    const p: Pendente = { envio: crypto.randomUUID(), texto, resposta, junto, falhou: null };
     setPendentes((l) => [...l, p]);
     void mandar(p);
   };

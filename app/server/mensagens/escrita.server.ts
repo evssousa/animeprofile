@@ -22,7 +22,7 @@ const parar = (e: string, codigo?: FalhaMensagem["codigo"]): never => {
   throw new Parar(erro(e, codigo));
 };
 
-export type Envio = { conversa?: string | null; para?: string | null; texto: string; envio?: string | null; responde?: string | null };
+export type Envio = { conversa?: string | null; para?: string | null; texto: string; envio?: string | null; responde?: string | null; figurinha?: string | null; anime?: number | null };
 
 export async function enviar(eu: string, e: Envio, agora = new Date()): Promise<{ ok: true; conversa: string; mensagem: string } | FalhaMensagem> {
   const pode = await podeComentar(eu, agora);
@@ -50,10 +50,23 @@ export async function enviar(eu: string, e: Envio, agora = new Date()): Promise<
   const nova = agora.getTime() - Date.parse(iso(meu!.nasceu)!) < 86_400_000;
   const ha = (ms: number) => sqlDate(new Date(agora.getTime() - ms));
 
+  // Uma coisa junto, no máximo: uma figurinha que é minha ou um anime do catálogo.
+  if (e.figurinha && e.anime) return erro("Mande uma coisa de cada vez.");
+  let anexo: Gravar["anexo"] = null;
+  if (e.figurinha) {
+    const [s] = await query("SELECT 1 AS x FROM user_stickers WHERE user_id = ? AND sticker_id = ? AND count > 0", [eu, e.figurinha]);
+    if (!s) return erro("Você não tem essa figurinha.");
+    anexo = { tipo: "figurinha", id: e.figurinha };
+  } else if (e.anime) {
+    const [a] = await query("SELECT 1 AS x FROM anime_catalog WHERE anilist_id = ? AND is_adult = 0", [e.anime]);
+    if (!a) return erro("Anime não encontrado.", 404);
+    anexo = { tipo: "anime", id: String(e.anime) };
+  }
+
   // Par repetido por corrida (os dois começando juntos): o banco recusa o segundo e ele tenta de novo.
   for (let tentativa = 1; ; tentativa++) {
     try {
-      return await tx((conn) => gravar(conn, { eu, para: para!, texto: e.texto, envio, responde: e.responde ?? null, daConversa: e.conversa ?? null, nova, agora, ha }));
+      return await tx((conn) => gravar(conn, { eu, para: para!, texto: e.texto, envio, responde: e.responde ?? null, daConversa: e.conversa ?? null, anexo, nova, agora, ha }));
     } catch (f) {
       if (f instanceof Parar) return f.falha;
       const codigo = (f as { code?: string }).code;
@@ -66,7 +79,7 @@ export async function enviar(eu: string, e: Envio, agora = new Date()): Promise<
   }
 }
 
-type Gravar = { eu: string; para: string; texto: string; envio: string; responde: string | null; daConversa: string | null; nova: boolean; agora: Date; ha: (ms: number) => string };
+type Gravar = { eu: string; para: string; texto: string; envio: string; responde: string | null; daConversa: string | null; anexo: { tipo: "figurinha" | "anime"; id: string } | null; nova: boolean; agora: Date; ha: (ms: number) => string };
 type Fio = { id: string; status: string; requested_by: string | null; last_seq: number; rev: number };
 
 async function gravar(conn: PoolConnection, g: Gravar): Promise<{ ok: true; conversa: string; mensagem: string }> {
@@ -111,7 +124,8 @@ async function gravar(conn: PoolConnection, g: Gravar): Promise<{ ok: true; conv
     }
   }
 
-  const t = conferirMensagem(g.texto, status === "pedido");
+  if (g.anexo && status === "pedido") parar("Um pedido de conversa vai só com texto.");
+  const t = conferirMensagem(g.texto, status === "pedido", Boolean(g.anexo));
   if (!t.ok) parar(t.erro);
   const texto = (t as { texto: string }).texto;
 
@@ -155,8 +169,8 @@ async function gravar(conn: PoolConnection, g: Gravar): Promise<{ ok: true; conv
   const rev = Number(fio?.rev ?? 0) + 1;
   const mensagem = uuidv7(agora.getTime());
   await exec(
-    "INSERT INTO chat_messages (id, thread_id, sender_id, kind, content, created_at, reply_to_id, seq, rev, client_id, content_hash) VALUES (?, ?, ?, 'text', ?, ?, ?, ?, ?, ?, ?)",
-    [mensagem, id, eu, texto, quando, responde, seq, rev, g.envio, hash],
+    "INSERT INTO chat_messages (id, thread_id, sender_id, kind, content, created_at, reply_to_id, seq, rev, client_id, content_hash, attach_type, attach_id) VALUES (?, ?, ?, 'text', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [mensagem, id, eu, texto, quando, responde, seq, rev, g.envio, hash, g.anexo?.tipo ?? null, g.anexo?.id ?? null],
     conn,
   );
   await exec("UPDATE chat_threads SET status = ?, requested_by = ?, last_seq = ?, rev = ?, last_message_at = ? WHERE id = ?", [status, pedidoPor, seq, rev, quando, id], conn);

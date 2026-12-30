@@ -9,6 +9,7 @@ import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
 import { clearCache } from "~/server/cache.server";
 import { gravarContasDeTeste } from "~/server/mensagens/teste.server";
+import { lerGrupo, listarGrupos } from "~/server/mensagens/grupos.server";
 import { decidir, denunciar, filaDenuncias, numerosMensagens, verTrecho } from "~/server/mensagens/moderacao.server";
 import { definirPrivacidadeMensagens, lerPrivacidadeMensagens } from "~/server/perfil/privacidade.server";
 import { apagarMensagem, enviar, limparConversa, marcarLida, responderPedido, silenciar } from "~/server/mensagens/escrita.server";
@@ -273,6 +274,57 @@ describe("denunciar", () => {
     expect((await numerosMensagens()).abertas).toBe(0);
     expect((await filaDenuncias(false))[0]).toMatchObject({ situacao: "resolvida" });
     expect(await enviar(U.den_b!, { conversa, texto: "oi" })).toMatchObject({ ok: false, codigo: 403 });
+  });
+});
+
+describe("figurinha, anime e histórico", () => {
+  it("manda o que é meu, nunca num pedido, e o trecho denunciado marca o anexo", async () => {
+    for (const n of ["anx_a", "anx_b", "anx_fa"]) await conta(n);
+    await conta("anx_c", { privacidade: "everyone" });
+    await amigos("anx_a", "anx_b");
+    await exec("INSERT INTO sticker_catalog (id, name, rarity, thumb_url, created_at, updated_at) VALUES ('fig-teste', 'Carta Inventada', 'raro', '/x.webp', NOW(3), NOW(3))");
+    await exec("INSERT INTO user_stickers (user_id, sticker_id, count) VALUES (?, 'fig-teste', 1)", [U.anx_a]);
+    await exec("INSERT INTO anime_catalog (anilist_id, title, is_adult) VALUES (990001, 'Anime Inventado', 0), (990002, 'Restrito', 1)");
+
+    expect((await enviar(U.anx_b!, { para: U.anx_a, texto: "", figurinha: "fig-teste" })).ok).toBe(false);
+    expect((await enviar(U.anx_a!, { para: U.anx_b, texto: "", anime: 990002 })).ok).toBe(false);
+    expect((await enviar(U.anx_fa!, { para: U.anx_c, texto: "oi", anime: 990001 })).ok).toBe(false);
+
+    const r = await enviar(U.anx_a!, { para: U.anx_b, texto: "", figurinha: "fig-teste" });
+    if (!r.ok) throw new Error(r.erro);
+    await manda("anx_a", "anx_b", "olha esse");
+    const s = await enviar(U.anx_a!, { conversa: r.conversa, texto: "", anime: 990001, responde: r.mensagem });
+    if (!s.ok) throw new Error(s.erro);
+    const c = (await lerConversa(U.anx_b!, r.conversa))!;
+    expect(c.mensagens[0]!.anexo).toMatchObject({ tipo: "figurinha", nome: "Carta Inventada" });
+    expect(c.mensagens[2]!.anexo).toMatchObject({ tipo: "anime", url: "/animes/990001" });
+    expect(c.mensagens[2]!.resposta!.texto).toBe("Figurinha");
+    expect((await listar(U.anx_b!)).conversas[0]!.trecho).toBe("Anime");
+
+    await denunciar(U.anx_b!, r.conversa, s.mensagem, "spam");
+    const fila = await filaDenuncias(true);
+    expect((await verTrecho(fila.at(-1)!.id))!.map((t) => t.texto)).toEqual(["[Figurinha]", "olha esse", "[Anime]"]);
+    await apagarMensagem(U.anx_a!, r.conversa, r.mensagem);
+    expect((await lerConversa(U.anx_b!, r.conversa))!.mensagens[0]!.anexo).toBeNull();
+  });
+
+  it("grupo antigo: só quem participava lê, com GIF e enquete", async () => {
+    // Os testes anteriores zeram o banco: o grupo é montado aqui, no formato importado.
+    for (const n of ["gru_a", "gru_b", "gru_c", "gru_fora"]) await conta(n);
+    const g = randomUUID();
+    await exec("INSERT INTO chat_threads (id, is_group, title, last_seq, rev, last_message_at) VALUES (?, 1, 'Turma', 3, 3, '2026-05-03 10:00:00')", [g]);
+    for (const n of ["gru_a", "gru_b", "gru_c"]) await exec("INSERT INTO chat_participants (thread_id, user_id, role) VALUES (?, ?, 'member')", [g, U[n]]);
+    await exec("INSERT INTO chat_messages (id, thread_id, sender_id, kind, content, seq, rev, created_at) VALUES (?, ?, ?, 'text', 'oi grupo', 1, 1, '2026-05-01 10:00:00')", [randomUUID(), g, U.gru_c]);
+    const enquete = randomUUID();
+    await exec("INSERT INTO chat_polls (id, thread_id, question, options, created_by) VALUES (?, ?, 'Qual?', ?, ?)", [enquete, g, JSON.stringify(["um", "outro"]), U.gru_a]);
+    await exec("INSERT INTO chat_poll_votes (poll_id, user_id, option_index) VALUES (?, ?, 1)", [enquete, U.gru_b]);
+    await exec("INSERT INTO chat_messages (id, thread_id, sender_id, kind, poll_id, seq, rev, created_at) VALUES (?, ?, ?, 'poll', ?, 2, 2, '2026-05-02 10:00:00')", [randomUUID(), g, U.gru_a, enquete]);
+    await exec("INSERT INTO chat_messages (id, thread_id, sender_id, kind, gif_url, seq, rev, created_at) VALUES (?, ?, ?, 'gif', 'https://example.com/a.gif', 3, 3, '2026-05-03 10:00:00')", [randomUUID(), g, U.gru_b]);
+    expect((await listarGrupos(U.gru_a!)).map((x) => x.id)).toContain(g);
+    expect(await lerGrupo(U.gru_fora!, g)).toBeNull();
+    const lido = (await lerGrupo(U.gru_a!, g))!;
+    expect(lido.pessoas).toBe(3);
+    expect(lido.mensagens.map((m) => m.anexo?.tipo ?? m.enquete?.opcoes.map((o) => o.votos) ?? m.texto)).toEqual(["oi grupo", [0, 1], "gif"]);
   });
 });
 

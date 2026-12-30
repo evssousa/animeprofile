@@ -1,6 +1,6 @@
 // Denúncias das Mensagens. Quem denuncia manda uma cópia do trecho (a mensagem, até 5 antes e 5 depois); a equipe lê só essa cópia, e
 // cada abertura fica no registro. Texto de mensagem nunca vai para console, admin_log ou e-mail. docs/plano-mensagens.md.
-import { MOTIVOS_MENSAGEM, REGRAS_MENSAGENS, type MotivoMensagem } from "~/lib/mensagens";
+import { MOTIVOS_MENSAGEM, REGRAS_MENSAGENS, rotuloAnexo, type MotivoMensagem } from "~/lib/mensagens";
 import { suspender } from "../admin/contas-admin.server";
 import { log } from "../admin/log.server";
 import { exec, iso, query, sqlDate, tx } from "../db.server";
@@ -12,6 +12,12 @@ const EM_VOLTA = 5;
 
 /** Um pedaço do trecho: quem falou (o denunciado ou quem denunciou), quando e o texto (null = já estava apagada). */
 export type Trecho = { denunciado: boolean; quando: string; texto: string | null; alvo: boolean };
+
+/** No trecho, o que veio junto aparece como [Figurinha], [Anime] ou [GIF]. */
+const comAnexo = (l: { content: string | null; attach_type: string | null; gif_url: string | null }) => {
+  const r = rotuloAnexo(l.attach_type, l.gif_url);
+  return [l.content, r && `[${r}]`].filter(Boolean).join(" ");
+};
 
 export async function denunciar(eu: string, conversa: string, mensagem: string, motivo: string, nota?: string | null, agora = new Date()): Promise<{ ok: true; outro: string } | Falha> {
   if (!(MOTIVOS_MENSAGEM as readonly string[]).includes(motivo)) return erro("Escolha um motivo.");
@@ -29,12 +35,12 @@ export async function denunciar(eu: string, conversa: string, mensagem: string, 
     if (ja) return feito;
     const [dia] = await query<{ n: number }>("SELECT COUNT(*) n FROM reports WHERE reporter_id = ? AND created_at >= ?", [eu, sqlDate(new Date(agora.getTime() - 86_400_000))], conn);
     if (Number(dia?.n) >= REGRAS_MENSAGENS.denunciasDia) return erro("Você já enviou muitas denúncias hoje. Tente amanhã.", 429);
-    const linhas = await query<{ id: string; sender_id: string; content: string | null; deleted_at: string | null; created_at: string }>(
-      "SELECT id, sender_id, content, deleted_at, created_at FROM chat_messages WHERE thread_id = ? AND seq > ? AND seq BETWEEN ? AND ? ORDER BY seq",
+    const linhas = await query<{ id: string; sender_id: string; content: string | null; deleted_at: string | null; created_at: string; attach_type: string | null; gif_url: string | null }>(
+      "SELECT id, sender_id, content, deleted_at, created_at, attach_type, gif_url FROM chat_messages WHERE thread_id = ? AND seq > ? AND seq BETWEEN ? AND ? ORDER BY seq",
       [conversa, c.cleared_seq, Number(m.seq) - EM_VOLTA, Number(m.seq) + EM_VOLTA],
       conn,
     );
-    const trecho: Trecho[] = linhas.map((l) => ({ denunciado: l.sender_id === m.sender_id, quando: iso(l.created_at)!, texto: l.deleted_at ? null : l.content, alvo: l.id === mensagem }));
+    const trecho: Trecho[] = linhas.map((l) => ({ denunciado: l.sender_id === m.sender_id, quando: iso(l.created_at)!, texto: l.deleted_at ? null : comAnexo(l), alvo: l.id === mensagem }));
     await exec("INSERT INTO reports (target_type, target_id, reporter_id, reason, note, created_at) VALUES ('mensagem', ?, ?, ?, ?, ?)", [mensagem, eu, motivo, (nota ?? "").trim().slice(0, 300) || null, sqlDate(agora)], conn);
     await exec(
       "INSERT INTO chat_reports (report_id, thread_id, reported_user_id, excerpt, created_at) VALUES (LAST_INSERT_ID(), ?, ?, ?, ?)",

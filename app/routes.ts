@@ -37,6 +37,7 @@ export default [
   route("mensagens", "routes/mensagens.tsx", [
     index("routes/mensagens-vazio.tsx"),
     route("com/:username", "routes/mensagens-conversa.tsx", { id: "mensagens-com" }),
+    route("grupo/:id", "routes/mensagens-grupo.tsx"),
     route(":id", "routes/mensagens-conversa.tsx", { id: "mensagens-id" }),
   ]),
   route("api/mensagens", "routes/api.mensagens.ts"),

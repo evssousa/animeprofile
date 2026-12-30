@@ -9,6 +9,8 @@ import { apagarMensagem, enviar, limparConversa, marcarLida, responderPedido, si
 import { denunciar } from "~/server/mensagens/moderacao.server";
 import { bloquear } from "~/server/social/bloqueio.server";
 import { contarMensagens, lerConversa, listar, novidades, pessoasPara } from "~/server/mensagens/leitura.server";
+import { minhasPecas } from "~/server/feed/feed.server";
+import { recursosAbertos } from "~/server/loja/recursos.server";
 import { exigirSistemaApi } from "~/server/sistemas/sistemas.server";
 
 const json = (o: unknown, status = 200) => Response.json(o, { status, headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
@@ -20,17 +22,18 @@ export async function loader({ request }: Route.LoaderArgs) {
   const u = await obterUsuarioLogado(request);
   if (!u) return json({ ok: false, erro: "Entre na sua conta." }, 401);
   const sp = new URL(request.url).searchParams;
-  if (sp.has("lista")) return json({ ok: true, ...(await listar(u.userId)), contagem: await contarMensagens(u.userId) });
+  if (sp.has("pecas")) return json({ ok: true, figurinhas: (await minhasPecas(u.userId)).figurinhas });
+  if (sp.has("lista")) return json({ ok: true, ...(await listar(u.userId, await recursosAbertos(request))), contagem: await contarMensagens(u.userId) });
   const pessoas = sp.get("pessoas");
   if (pessoas !== null) return json({ ok: true, pessoas: await pessoasPara(u.userId, pessoas) });
   const conversa = id.safeParse(sp.get("conversa"));
   if (!conversa.success) return naoAchei();
   const antes = Number(sp.get("antes"));
   if (antes > 0) {
-    const c = await lerConversa(u.userId, conversa.data, Math.floor(antes));
+    const c = await lerConversa(u.userId, conversa.data, Math.floor(antes), await recursosAbertos(request));
     return c ? json({ ok: true, ...c }) : naoAchei();
   }
-  const n = await novidades(u.userId, conversa.data, Math.max(0, Math.floor(Number(sp.get("desde")) || 0)));
+  const n = await novidades(u.userId, conversa.data, Math.max(0, Math.floor(Number(sp.get("desde")) || 0)), await recursosAbertos(request));
   return n ? json({ ok: true, ...n }) : naoAchei();
 }
 
@@ -40,6 +43,8 @@ const Enviar = z.object({
   texto: z.string().max(6000),
   envio: id,
   responde: id.optional(),
+  figurinha: z.string().max(40).optional(),
+  anime: z.coerce.number().int().positive().optional(),
 });
 
 export async function action({ request }: Route.ActionArgs) {
@@ -86,6 +91,6 @@ export async function action({ request }: Route.ActionArgs) {
   // O navegador só conhece o @: o id da pessoa fica no servidor.
   let para: string | undefined;
   if (!d.conversa && d.para) para = (await query<{ id: string }>("SELECT id FROM profiles WHERE username = ?", [d.para.toLowerCase()]))[0]?.id;
-  const r = await enviar(userId, { conversa: d.conversa, para, texto: d.texto, envio: d.envio, responde: d.responde });
+  const r = await enviar(userId, { conversa: d.conversa, para, texto: d.texto, envio: d.envio, responde: d.responde, figurinha: d.figurinha, anime: d.anime });
   return r.ok ? json(r) : json({ ok: false, erro: r.erro, ...(r.motivo ? { motivo: r.motivo } : {}) }, r.codigo);
 }

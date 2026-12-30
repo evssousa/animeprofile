@@ -1,5 +1,7 @@
 // Regras e tipos das Mensagens (docs/plano-mensagens.md). Sem nada de servidor: o navegador também usa.
+import type { VisualConta } from "~/server/loja/visual.server";
 import { contarLinks, normalizarTexto } from "./comentarios-regras";
+import type { Rarity } from "./stickers";
 
 export const REGRAS_MENSAGENS = {
   max: 1000,
@@ -47,11 +49,11 @@ export function quemPode(privacidade: Privacidade, r: { euSigo: boolean; meSegue
   return "nao";
 }
 
-export function conferirMensagem(bruto: string, pedido: boolean): { ok: true; texto: string } | { ok: false; erro: string } {
+export function conferirMensagem(bruto: string, pedido: boolean, comAnexo = false): { ok: true; texto: string } | { ok: false; erro: string } {
   const texto = normalizarTexto(bruto);
   const n = [...texto].length;
   const max = pedido ? REGRAS_MENSAGENS.maxPedido : REGRAS_MENSAGENS.max;
-  if (!n) return { ok: false, erro: "Escreva alguma coisa para enviar." };
+  if (!n && !comAnexo) return { ok: false, erro: "Escreva alguma coisa para enviar." };
   if (n > max) return { ok: false, erro: pedido ? `Um pedido de conversa vai até ${max} caracteres.` : `Máximo de ${max} caracteres.` };
   if (texto.split("\n").length > REGRAS_MENSAGENS.maxLinhas) return { ok: false, erro: `Máximo de ${REGRAS_MENSAGENS.maxLinhas} linhas.` };
   const links = contarLinks(texto);
@@ -61,9 +63,19 @@ export function conferirMensagem(bruto: string, pedido: boolean): { ok: true; te
   return { ok: true, texto };
 }
 
-export type Pessoa = { username: string | null; nome: string; avatar: string | null };
+export type Pessoa = { username: string | null; nome: string; avatar: string | null; visual?: VisualConta };
+export type Anexo =
+  | { tipo: "figurinha"; nome: string; raridade: Rarity; imagem: string | null; url: string | null }
+  | { tipo: "anime"; titulo: string; capa: string | null; url: string }
+  | { tipo: "gif"; url: string; previa: string | null }
+  | { tipo: "indisponivel" };
+/** O que aparece na lista e na citação quando a mensagem não tem texto. */
+export const rotuloAnexo = (tipo: string | null | undefined, gif?: string | null) => (tipo === "figurinha" ? "Figurinha" : tipo === "anime" ? "Anime" : gif ? "GIF" : "");
+export type GrupoItem = { id: string; titulo: string; pessoas: number; em: string };
+export type MensagemDeGrupo = { id: string; minha: boolean; nome: string; em: string; texto: string | null; anexo: Anexo | null; apagada: boolean; enquete: { pergunta: string; opcoes: { texto: string; votos: number }[] } | null };
+export type GrupoAntigo = { titulo: string; pessoas: number; mensagens: MensagemDeGrupo[] };
 export type Citacao = { id: string; minha: boolean; texto: string | null };
-export type Mensagem = { id: string; seq: number; minha: boolean; texto: string | null; apagada: boolean; em: string; envio: string | null; resposta: Citacao | null };
+export type Mensagem = { id: string; seq: number; minha: boolean; texto: string | null; apagada: boolean; em: string; envio: string | null; resposta: Citacao | null; anexo: Anexo | null };
 /** aceita: conversa normal; recebido: pedido esperando a minha resposta; enviado: meu pedido. */
 export type Situacao = "aceita" | "recebido" | "enviado";
 export type ItemLista = { id: string; pessoa: Pessoa; situacao: Situacao; trecho: string; minha: boolean; em: string; novas: number; silenciada: boolean };

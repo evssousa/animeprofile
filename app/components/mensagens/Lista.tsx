@@ -6,9 +6,10 @@ import { NovaMensagem } from "./NovaMensagem";
 import type { ListaMensagens } from "./tipos";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";
 import { BOTAO_MARCA } from "~/components/base";
-import { quandoCurto, type ItemLista } from "~/lib/mensagens";
+import { quandoCurto, type GrupoItem, type ItemLista } from "~/lib/mensagens";
+import { NomeVisual } from "~/components/visual/NomeVisual";
 
-export function Lista({ conversas, pedidos, agora, previa }: ListaMensagens & { agora: number; previa: boolean }) {
+export function Lista({ conversas, pedidos, grupos, agora, previa }: ListaMensagens & { grupos: GrupoItem[]; agora: number; previa: boolean }) {
   const [verPedidos, setVerPedidos] = useState(false);
   const [escrevendo, setEscrevendo] = useState(false);
   const nosPedidos = verPedidos && pedidos.length > 0;
@@ -48,7 +49,7 @@ export function Lista({ conversas, pedidos, agora, previa }: ListaMensagens & { 
         </button>
       )}
 
-      {!nosPedidos && conversas.length === 0 && pedidos.length === 0 ? (
+      {!nosPedidos && conversas.length === 0 && pedidos.length === 0 && grupos.length === 0 ? (
         <div className="grid justify-items-center gap-2 px-6 py-10 text-center">
           <h2 className="font-display text-lg font-bold">Nenhuma conversa ainda</h2>
           <p className="max-w-xs text-ink-soft">Escolha um amigo e mande a primeira mensagem.</p>
@@ -59,6 +60,21 @@ export function Lista({ conversas, pedidos, agora, previa }: ListaMensagens & { 
           {(nosPedidos ? pedidos : conversas).map((i) => <li key={i.id}><LinhaConversa i={i} agora={agora} /></li>)}
         </ul>
       )}
+      {!nosPedidos && grupos.length > 0 && (
+        <details className="mx-3 mb-4 rounded-2xl border border-line">
+          <summary className="flex min-h-12 cursor-pointer items-center px-3 font-semibold">Grupos antigos ({grupos.length})</summary>
+          <ul className="px-1 pb-1">
+            {grupos.map((g) => (
+              <li key={g.id}>
+                <NavLink to={`/mensagens/grupo/${g.id}`} className={({ isActive }) => `block rounded-xl px-2.5 py-2 ${isActive ? "bg-sunken" : "hover-soft"}`}>
+                  <span className="block truncate font-semibold">{g.titulo}</span>
+                  <span className="block text-sm text-ink-soft">{g.pessoas} {g.pessoas === 1 ? "pessoa" : "pessoas"}, só leitura</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {escrevendo && <NovaMensagem onFechar={() => setEscrevendo(false)} />}
     </>
   );
@@ -68,10 +84,12 @@ function LinhaConversa({ i, agora }: { i: ItemLista; agora: number }) {
   const nova = i.novas > 0;
   return (
     <NavLink to={`/mensagens/${i.id}`} className={({ isActive }) => `flex min-h-[72px] items-center gap-3 rounded-2xl px-2.5 py-2 ${isActive ? "bg-sunken" : "hover-soft"}`}>
-      <AvatarMoldura src={i.pessoa.avatar} nome={i.pessoa.nome} tamanho={48} />
+      <AvatarMoldura src={i.pessoa.avatar} nome={i.pessoa.nome} tamanho={48} moldura={i.pessoa.visual?.moldura} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className={`min-w-0 flex-1 truncate text-base ${nova ? "font-bold" : "font-semibold"}`}>{i.pessoa.nome}</span>
+          <span className="flex min-w-0 flex-1">
+            <NomeVisual nome={i.pessoa.nome} visual={i.pessoa.visual} className={`text-base ${nova ? "font-bold" : "font-semibold"}`} tamanhoEmblema={14} />
+          </span>
           <span className="shrink-0 text-xs text-ink-soft" suppressHydrationWarning>{quandoCurto(i.em, agora)}</span>
         </span>
         <span className="flex items-center gap-2">

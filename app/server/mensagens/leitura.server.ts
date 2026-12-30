@@ -1,5 +1,8 @@
 // Ler as Mensagens: lista, conversa por página, novidades desde uma revisão e a contagem do topo.
-import { NAO_DA_AGORA, privacidadeDe, quemPode, REGRAS_MENSAGENS, type Comeco, type Conversa, type ItemLista, type Mensagem, type PessoaBusca } from "~/lib/mensagens";
+import { NAO_DA_AGORA, privacidadeDe, quemPode, REGRAS_MENSAGENS, type Comeco, type Conversa, type ItemLista, type Mensagem, type PessoaBusca, type Pessoa, rotuloAnexo, type Anexo } from "~/lib/mensagens";
+import { filtrarVisual, type Recurso } from "~/lib/loja/recursos";
+import { visuaisDe } from "../loja/visual.server";
+import { carregarAnexos, type LinhaComAnexo } from "./anexos.server";
 import { lerAbertura } from "../auth/abertura.server";
 import { iso, query } from "../db.server";
 import { haBloqueio, semBloqueio } from "../social/bloqueio.server";
@@ -7,14 +10,22 @@ import { contaDisponivel, lerOutro, minhaConversa, outroDe, pessoaDe, publicoDeT
 
 type LinhaLista = {
   id: string; status: string; requested_by: string | null; last_seq: number; last_read_seq: number; muted_until: string | null; em: string;
-  content: string | null; deleted_at: string | null; sender_id: string | null; username: string | null; display_name: string | null; avatar_url: string | null;
+  content: string | null; attach_type: string | null; gif_url: string | null; outro: string | null; deleted_at: string | null; sender_id: string | null; username: string | null; display_name: string | null; avatar_url: string | null;
 };
 
+/** Moldura, cor e emblemas de quem aparece, só dos recursos abertos para quem vê. Sem eles, nada muda. */
+async function vestir(pares: { pessoa: Pessoa; id: string | null }[], abertos?: ReadonlySet<Recurso>) {
+  if (!abertos?.size) return;
+  const ids = pares.map((p) => p.id).filter((i): i is string => Boolean(i));
+  const visuais = await visuaisDe(ids).catch(() => null);
+  if (visuais) for (const p of pares) if (p.id && visuais[p.id]) p.pessoa.visual = filtrarVisual(visuais[p.id]!, abertos);
+}
+
 /** As conversas e, à parte, os pedidos que esperam resposta. Quem eu bloqueei some (volta ao desbloquear). */
-export async function listar(eu: string): Promise<{ conversas: ItemLista[]; pedidos: ItemLista[] }> {
+export async function listar(eu: string, abertos?: ReadonlySet<Recurso>): Promise<{ conversas: ItemLista[]; pedidos: ItemLista[] }> {
   const linhas = await query<LinhaLista>(
     `SELECT t.id, t.status, t.requested_by, t.last_seq, p.last_read_seq, p.muted_until, t.last_message_at AS em,
-       m.content, m.deleted_at, m.sender_id, pr.username, pr.display_name, pr.avatar_url
+       m.content, m.attach_type, m.gif_url, o.user_id AS outro, m.deleted_at, m.sender_id, pr.username, pr.display_name, pr.avatar_url
      FROM chat_participants p
      JOIN chat_threads t ON t.id = p.thread_id AND t.is_group = 0 AND t.last_seq > p.cleared_seq
      LEFT JOIN chat_messages m ON m.thread_id = t.id AND m.seq = t.last_seq
@@ -29,12 +40,13 @@ export async function listar(eu: string): Promise<{ conversas: ItemLista[]; pedi
     id: l.id,
     pessoa: pessoaDe(l),
     situacao: situacaoDe(l, eu),
-    trecho: l.deleted_at ? "Mensagem apagada" : (l.content ?? "").replace(/\s+/g, " ").slice(0, 90),
+    trecho: l.deleted_at ? "Mensagem apagada" : (l.content || rotuloAnexo(l.attach_type, l.gif_url)).replace(/\s+/g, " ").slice(0, 90),
     minha: l.sender_id === eu,
     em: iso(l.em)!,
     novas: Math.max(0, Number(l.last_seq) - Number(l.last_read_seq)),
     silenciada: Boolean(l.muted_until),
   }));
+  await vestir(itens.map((i, n) => ({ pessoa: i.pessoa, id: linhas[n]!.outro })), abertos);
   return { conversas: itens.filter((i) => i.situacao !== "recebido"), pedidos: itens.filter((i) => i.situacao === "recebido") };
 }
 
@@ -51,15 +63,16 @@ export async function contarMensagens(eu: string): Promise<number> {
   return Number(r?.n ?? 0);
 }
 
-type LinhaMsg = {
-  id: string; seq: number; sender_id: string; content: string | null; deleted_at: string | null; created_at: string; client_id: string | null;
+type LinhaMsg = LinhaComAnexo & {
+  seq: number; sender_id: string; content: string | null; created_at: string; client_id: string | null; r_anexo: string | null; r_gif: string | null;
   r_id: string | null; r_sender: string | null; r_content: string | null; r_deleted: string | null; r_seq: number | null;
 };
-const COLUNAS = `m.id, m.seq, m.sender_id, m.content, m.deleted_at, m.created_at, m.client_id,
+const COLUNAS = `m.id, m.attach_type, m.attach_id, m.gif_url, m.gif_preview_url, r.attach_type AS r_anexo, r.gif_url AS r_gif, m.seq, m.sender_id, m.content, m.deleted_at, m.created_at, m.client_id,
   r.id AS r_id, r.sender_id AS r_sender, r.content AS r_content, r.deleted_at AS r_deleted, r.seq AS r_seq
   FROM chat_messages m LEFT JOIN chat_messages r ON r.id = m.reply_to_id AND r.thread_id = m.thread_id`;
 
-const paraMensagem = (eu: string, limpo: number) => (l: LinhaMsg): Mensagem => ({
+const paraMensagem = (eu: string, limpo: number, anexos: Map<string, Anexo>) => (l: LinhaMsg): Mensagem => ({
+  anexo: anexos.get(l.id) ?? null,
   id: l.id,
   seq: Number(l.seq),
   minha: l.sender_id === eu,
@@ -68,21 +81,23 @@ const paraMensagem = (eu: string, limpo: number) => (l: LinhaMsg): Mensagem => (
   em: iso(l.created_at)!,
   envio: l.sender_id === eu ? l.client_id : null,
   // Citação de algo que eu apaguei da minha vista não volta por aqui.
-  resposta: l.r_id && Number(l.r_seq) > limpo && !l.deleted_at ? { id: l.r_id, minha: l.r_sender === eu, texto: l.r_deleted ? null : (l.r_content ?? "").slice(0, 120) } : null,
+  resposta: l.r_id && Number(l.r_seq) > limpo && !l.deleted_at ? { id: l.r_id, minha: l.r_sender === eu, texto: l.r_deleted ? null : (l.r_content || rotuloAnexo(l.r_anexo, l.r_gif)).slice(0, 120) } : null,
 });
 
-async function cabecalho(eu: string, c: MinhaConversa): Promise<Omit<Conversa, "mensagens" | "temAntes">> {
+async function cabecalho(eu: string, c: MinhaConversa, abertos?: ReadonlySet<Recurso>): Promise<Omit<Conversa, "mensagens" | "temAntes">> {
   const id = await outroDe(eu, c.id);
   const o = id ? await lerOutro(id) : undefined;
   const situacao = situacaoDe(c, eu);
   const publico = await publicoDeTeste();
   const podeEscrever = situacao === "aceita" && Boolean(c.pair_key) && contaDisponivel(o) && !(await haBloqueio(eu, o.id)) && (!publico || (publico.has(eu) && publico.has(o.id)));
   const [meuBloqueio] = id ? await query("SELECT 1 AS x FROM user_blocks WHERE blocker_id = ? AND blocked_id = ?", [eu, id]) : [];
-  return { id: c.id, pessoa: pessoaDe(o), situacao, podeEscrever, bloqueada: Boolean(meuBloqueio), silenciada: Boolean(c.muted_until), rev: Number(c.rev) };
+  const pessoa = pessoaDe(o);
+  await vestir([{ pessoa, id: o ? o.id : null }], abertos);
+  return { id: c.id, pessoa, situacao, podeEscrever, bloqueada: Boolean(meuBloqueio), silenciada: Boolean(c.muted_until), rev: Number(c.rev) };
 }
 
 /** Uma página da conversa (as 40 mais novas, ou as 40 antes de `antes`). null: não existe ou não é minha. */
-export async function lerConversa(eu: string, id: string, antes?: number): Promise<Conversa | null> {
+export async function lerConversa(eu: string, id: string, antes?: number, abertos?: ReadonlySet<Recurso>): Promise<Conversa | null> {
   const c = await minhaConversa(eu, id);
   if (!c || (c.status === "recusada" && c.requested_by !== eu)) return null;
   const linhas = await query<LinhaMsg>(
@@ -90,16 +105,17 @@ export async function lerConversa(eu: string, id: string, antes?: number): Promi
     antes ? [id, c.cleared_seq, antes] : [id, c.cleared_seq],
   );
   const temAntes = linhas.length > REGRAS_MENSAGENS.porPagina;
-  return { ...(await cabecalho(eu, c)), mensagens: linhas.slice(0, REGRAS_MENSAGENS.porPagina).reverse().map(paraMensagem(eu, Number(c.cleared_seq))), temAntes };
+  const pagina = linhas.slice(0, REGRAS_MENSAGENS.porPagina).reverse();
+  return { ...(await cabecalho(eu, c, abertos)), mensagens: pagina.map(paraMensagem(eu, Number(c.cleared_seq), await carregarAnexos(pagina))), temAntes };
 }
 
 /** Consulta periódica: sem nada novo custa uma leitura só. */
-export async function novidades(eu: string, id: string, desde: number): Promise<{ rev: number } | (Omit<Conversa, "temAntes">) | null> {
+export async function novidades(eu: string, id: string, desde: number, abertos?: ReadonlySet<Recurso>): Promise<{ rev: number } | (Omit<Conversa, "temAntes">) | null> {
   const c = await minhaConversa(eu, id);
   if (!c || (c.status === "recusada" && c.requested_by !== eu)) return null;
   if (Number(c.rev) <= desde) return { rev: Number(c.rev) };
   const linhas = await query<LinhaMsg>(`SELECT ${COLUNAS} WHERE m.thread_id = ? AND m.rev > ? AND m.seq > ? ORDER BY m.seq LIMIT 200`, [id, desde, c.cleared_seq]);
-  return { ...(await cabecalho(eu, c)), mensagens: linhas.map(paraMensagem(eu, Number(c.cleared_seq))) };
+  return { ...(await cabecalho(eu, c, abertos)), mensagens: linhas.map(paraMensagem(eu, Number(c.cleared_seq), await carregarAnexos(linhas))) };
 }
 
 /** A foto do boneco de uma conta (cenas de conversa vazia). */
