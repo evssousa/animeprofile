@@ -412,3 +412,5 @@ Grupos novos; aviso no celular (push); uma linha "você tem mensagens não lidas
 - **Limpeza diária** (tarefa `limpeza`): pedido parado ou recusado há 30 dias perde o texto e some das duas listas (os importados ficam); o que todos apagaram sai do banco; 6 meses depois de encerrada, a denúncia perde o trecho e a observação.
 - **Textos legais:** prontos em [textos-mensagens.md](textos-mensagens.md), sem publicar. Entram no envio da fatia 8.
 - Em Editar perfil, as frases sobre mensagens aparecem só para quem já tem as Mensagens abertas.
+
+**Grupos antigos retirados (pedido do dono, 2026-12-29):** a lista "Grupos antigos" e a tela `/mensagens/grupo/:id` saíram. As mensagens de grupo continuam no banco, sem tela, e "Baixar meus dados" ainda traz o que a própria pessoa enviou. Onde este plano fala em grupo só para leitura, vale esta nota.

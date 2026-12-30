@@ -31,6 +31,6 @@ No item 4, parágrafo novo:
 
 Trocar "Os grupos fazem parte das Mensagens, que ainda estamos refazendo. Eles voltam junto com elas." por:
 
-> As Mensagens voltaram para conversas entre duas pessoas. Os grupos do site antigo ficam nelas só para leitura, para quem participava.
+> As Mensagens voltaram para conversas entre duas pessoas. Os grupos do site antigo não voltaram.
 
 E o título "Convites de grupo voltam em breve" por "Grupos novos não estão disponíveis".

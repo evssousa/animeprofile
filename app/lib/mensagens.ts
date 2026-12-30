@@ -71,9 +71,6 @@ export type Anexo =
   | { tipo: "indisponivel" };
 /** O que aparece na lista e na citação quando a mensagem não tem texto. */
 export const rotuloAnexo = (tipo: string | null | undefined, gif?: string | null) => (tipo === "figurinha" ? "Figurinha" : tipo === "anime" ? "Anime" : gif ? "GIF" : "");
-export type GrupoItem = { id: string; titulo: string; pessoas: number; em: string };
-export type MensagemDeGrupo = { id: string; minha: boolean; nome: string; em: string; texto: string | null; anexo: Anexo | null; apagada: boolean; enquete: { pergunta: string; opcoes: { texto: string; votos: number }[] } | null };
-export type GrupoAntigo = { titulo: string; pessoas: number; mensagens: MensagemDeGrupo[] };
 export type Citacao = { id: string; minha: boolean; texto: string | null };
 export type Mensagem = { id: string; seq: number; minha: boolean; texto: string | null; apagada: boolean; em: string; envio: string | null; resposta: Citacao | null; anexo: Anexo | null };
 /** aceita: conversa normal; recebido: pedido esperando a minha resposta; enviado: meu pedido. */

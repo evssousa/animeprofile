@@ -12,7 +12,6 @@ import { gravarContasDeTeste } from "~/server/mensagens/teste.server";
 import { limparMensagens } from "~/server/mensagens/limpeza.server";
 import { exportarDados } from "~/server/perfil/perfil.server";
 import { anonimizarConta } from "~/server/perfil/privacidade.server";
-import { lerGrupo, listarGrupos } from "~/server/mensagens/grupos.server";
 import { decidir, denunciar, filaDenuncias, numerosMensagens, verTrecho } from "~/server/mensagens/moderacao.server";
 import { definirPrivacidadeMensagens, lerPrivacidadeMensagens } from "~/server/perfil/privacidade.server";
 import { apagarMensagem, enviar, limparConversa, marcarLida, responderPedido, silenciar } from "~/server/mensagens/escrita.server";
@@ -311,24 +310,6 @@ describe("figurinha, anime e histórico", () => {
     expect((await lerConversa(U.anx_b!, r.conversa))!.mensagens[0]!.anexo).toBeNull();
   });
 
-  it("grupo antigo: só quem participava lê, com GIF e enquete", async () => {
-    // Os testes anteriores zeram o banco: o grupo é montado aqui, no formato importado.
-    for (const n of ["gru_a", "gru_b", "gru_c", "gru_fora"]) await conta(n);
-    const g = randomUUID();
-    await exec("INSERT INTO chat_threads (id, is_group, title, last_seq, rev, last_message_at) VALUES (?, 1, 'Turma', 3, 3, '2026-05-03 10:00:00')", [g]);
-    for (const n of ["gru_a", "gru_b", "gru_c"]) await exec("INSERT INTO chat_participants (thread_id, user_id, role) VALUES (?, ?, 'member')", [g, U[n]]);
-    await exec("INSERT INTO chat_messages (id, thread_id, sender_id, kind, content, seq, rev, created_at) VALUES (?, ?, ?, 'text', 'oi grupo', 1, 1, '2026-05-01 10:00:00')", [randomUUID(), g, U.gru_c]);
-    const enquete = randomUUID();
-    await exec("INSERT INTO chat_polls (id, thread_id, question, options, created_by) VALUES (?, ?, 'Qual?', ?, ?)", [enquete, g, JSON.stringify(["um", "outro"]), U.gru_a]);
-    await exec("INSERT INTO chat_poll_votes (poll_id, user_id, option_index) VALUES (?, ?, 1)", [enquete, U.gru_b]);
-    await exec("INSERT INTO chat_messages (id, thread_id, sender_id, kind, poll_id, seq, rev, created_at) VALUES (?, ?, ?, 'poll', ?, 2, 2, '2026-05-02 10:00:00')", [randomUUID(), g, U.gru_a, enquete]);
-    await exec("INSERT INTO chat_messages (id, thread_id, sender_id, kind, gif_url, seq, rev, created_at) VALUES (?, ?, ?, 'gif', 'https://example.com/a.gif', 3, 3, '2026-05-03 10:00:00')", [randomUUID(), g, U.gru_b]);
-    expect((await listarGrupos(U.gru_a!)).map((x) => x.id)).toContain(g);
-    expect(await lerGrupo(U.gru_fora!, g)).toBeNull();
-    const lido = (await lerGrupo(U.gru_a!, g))!;
-    expect(lido.pessoas).toBe(3);
-    expect(lido.mensagens.map((m) => m.anexo?.tipo ?? m.enquete?.opcoes.map((o) => o.votos) ?? m.texto)).toEqual(["oi grupo", [0, 1], "gif"]);
-  });
 });
 
 describe("dados, exclusão de conta e limpeza", () => {

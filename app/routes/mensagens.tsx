@@ -10,7 +10,6 @@ import { CONTEINER } from "~/lib/layout";
 import { obterUsuarioLogado } from "~/server/auth/usuario.server";
 import { podeComentar } from "~/server/comentarios/escrita.server";
 import { bonecoDe, contarMensagens, listar } from "~/server/mensagens/leitura.server";
-import { listarGrupos } from "~/server/mensagens/grupos.server";
 import { recursosAbertos } from "~/server/loja/recursos.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 
@@ -20,8 +19,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const acesso = await portaoSistema(request, "mensagens");
   const u = await obterUsuarioLogado(request);
   if (!u) throw redirect("/login?redirect=/mensagens");
-  const [lista, contagem, pode, boneco, grupos] = await Promise.all([listar(u.userId, await recursosAbertos(request)), contarMensagens(u.userId), podeComentar(u.userId), bonecoDe(u.userId), listarGrupos(u.userId)]);
-  return { ...lista, grupos, contagem, falta: pode.ok ? null : pode.motivo, boneco, previa: acesso === "admin", agora: Date.now() };
+  const [lista, contagem, pode, boneco] = await Promise.all([listar(u.userId, await recursosAbertos(request)), contarMensagens(u.userId), podeComentar(u.userId), bonecoDe(u.userId)]);
+  return { ...lista, contagem, falta: pode.ok ? null : pode.motivo, boneco, previa: acesso === "admin", agora: Date.now() };
 }
 
 // Trocar de conversa não recarrega a lista: o navegador a atualiza sozinho.
@@ -60,7 +59,7 @@ export default function Mensagens({ loaderData: d }: Route.ComponentProps) {
     <div className={`${CONTEINER} max-lg:!px-0 lg:py-4`}>
       <div className="lg:grid lg:h-[calc(100dvh-var(--altura-topo)-32px)] lg:min-h-[420px] lg:grid-cols-[300px_minmax(0,1fr)] lg:overflow-hidden lg:rounded-3xl lg:border lg:border-line lg:bg-surface lg:shadow-card xl:grid-cols-[340px_minmax(0,1fr)]">
         <aside aria-label="Conversas" className={`min-h-0 lg:overflow-y-auto lg:border-r lg:border-line ${naConversa ? "max-lg:hidden" : ""}`}>
-          <Lista {...lista} grupos={d.grupos} agora={agora} previa={d.previa} />
+          <Lista {...lista} agora={agora} previa={d.previa} />
         </aside>
         <div className={`min-h-0 min-w-0 lg:flex lg:flex-col lg:bg-paper ${naConversa ? "" : "max-lg:hidden"}`}>
           <Outlet context={contexto} />
