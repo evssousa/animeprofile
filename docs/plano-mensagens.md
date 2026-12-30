@@ -413,4 +413,4 @@ Grupos novos; aviso no celular (push); uma linha "você tem mensagens não lidas
 - **Textos legais:** prontos em [textos-mensagens.md](textos-mensagens.md), sem publicar. Entram no envio da fatia 8.
 - Em Editar perfil, as frases sobre mensagens aparecem só para quem já tem as Mensagens abertas.
 
-**Grupos antigos retirados (pedido do dono, 2026-12-29):** a lista "Grupos antigos" e a tela `/mensagens/grupo/:id` saíram. As mensagens de grupo continuam no banco, sem tela, e "Baixar meus dados" ainda traz o que a própria pessoa enviou. Onde este plano fala em grupo só para leitura, vale esta nota.
+**Grupos antigos retirados (pedido do dono, 2026-12-29):** a lista "Grupos antigos" e a tela `/mensagens/grupo/:id` saíram. Em 2026-12-30, a pedido do dono, as 57 mensagens, a enquete e os 4 votos de grupo foram apagados do banco de produção; restam só os 2 registros dos grupos, vazios. Onde este plano fala em grupo só para leitura, vale esta nota.
