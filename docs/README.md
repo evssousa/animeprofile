@@ -40,7 +40,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - [x] (2026-12-30) **Topo:** tirar o botão "Instalar app" e deixá-lo só no menu que abre; ocupa espaço.
 - [x] (2026-12-30) **Foto e capa:** encaixe ao enviar, com zoom e escolha do trecho que aparece.
 - [ ] **Loja:** mais efeitos inspirados no que aparece nos animes (raios, teias e outros), com desenho e nomes próprios.
-- [ ] **Pessoas:** em um bom lugar, sugerir quem seguir e mostrar quem acabou de entrar; logo após o cadastro, uma janela com sugestões de pessoas, animes favoritos etc.
+- [ ] **Pessoas:** em um bom lugar, sugerir quem seguir e mostrar quem acabou de entrar; logo após o cadastro, uma janela com sugestões de pessoas, animes favoritos etc. Protótipo entregue em 2026-12-30 (artifact "Protótipo Pessoas"), esperando a aprovação do dono; nada construído.
 - [ ] **Perfil, coluna ao lado de "Sobre mim":** decidir o que pôr ali, porque quase sempre sobra espaço vazio.
 - [x] (2026-12-30) **Perfil, "Sobre mim":** título ou subtítulo abaixo do texto abre um espaço grande demais (ver no perfil do dono, acima da saudação).
 - [x] (2026-12-30) **Perfil, botões:** com o botão Mensagem, a bio quebra a linha e sobra um vazio à direita; "Amigos" vira "Deixar de seguir" no cursor, muda de largura e também quebra a bio.
