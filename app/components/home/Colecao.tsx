@@ -2,7 +2,8 @@
 import { Link } from "react-router";
 import { ChevronRight, Play, Trophy } from "lucide-react";
 import { BOTAO_MARCA } from "~/components/base";
-import { Carta, SIMBOLO } from "~/components/Carta";
+import { SIMBOLO } from "~/components/Carta";
+import { CartaNaLuz } from "~/components/CartaNaLuz";
 import { ytThumb } from "~/components/otaku-tv";
 import { MiniPacote } from "~/components/pacotes/PelePacote";
 import { Podio } from "~/components/ranking/Podio";
@@ -111,7 +112,7 @@ export function Figurinhas({ teaser, chances }: { teaser: Awaited<ReturnType<typ
           <div className="relative mx-auto aspect-[4/2.6] w-full max-w-85 md:max-w-115" aria-hidden>
             {teaser.vitrine.map((f) => (
               <div key={f.rarity} className={`absolute drop-shadow-[0_12px_20px_rgba(0,0,0,.4)] ${LEQUE[f.rarity]}`}>
-                <Carta raridade={f.rarity} nome={f.name} anime={f.album} src={f.image} foil="anima" />
+                <CartaNaLuz raridade={f.rarity} nome={f.name} anime={f.album} src={f.image} />
               </div>
             ))}
           </div>

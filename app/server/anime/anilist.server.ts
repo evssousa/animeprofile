@@ -40,8 +40,9 @@ const MEDIA = `id title { romaji english native userPreferred } coverImage { ext
   genres studios(isMain: true) { nodes { name } } popularity favourites averageScore isAdult
   trailer { id site } externalLinks { site type } nextAiringEpisode { airingAt episode }`;
 
-const CHARACTERS = `characters(sort: [ROLE, RELEVANCE], perPage: 12) { edges { role
-  node { id name { full } image { large } } voiceActors(language: JAPANESE) { name { full } image { large } } } }`;
+const CHARACTER_EDGES = `edges { role
+  node { id name { full } image { large } } voiceActors(language: JAPANESE) { name { full } image { large } } }`;
+const CHARACTERS = `characters(sort: [ROLE, RELEVANCE], perPage: 12) { ${CHARACTER_EDGES} }`;
 
 export async function gql<T>(query: string, variables: Record<string, unknown> = {}, attempt = 0): Promise<T> {
   const res = await fetch(URL, {
@@ -115,6 +116,20 @@ export async function fetchDetails(id: number): Promise<AniMedia | null> {
   }
 }
 
+/** Uma página de personagens, na mesma ordem da ficha (o AniList aceita até 25 por página). null se o anime não existe. */
+export async function fetchCharactersPage(id: number, page: number, perPage: number) {
+  try {
+    const d = await gql<{ Media: { characters: NonNullable<AniMedia["characters"]> & { pageInfo: { hasNextPage: boolean } } } | null }>(
+      `query ($id: Int, $page: Int, $perPage: Int) { Media(id: $id, type: ANIME) { characters(sort: [ROLE, RELEVANCE], page: $page, perPage: $perPage) { pageInfo { hasNextPage } ${CHARACTER_EDGES} } } }`,
+      { id, page, perPage },
+    );
+    return d.Media && { itens: charactersOf(d.Media), temMais: d.Media.characters.pageInfo.hasNextPage };
+  } catch (err) {
+    if ((err as { status?: number }).status === 404) return null;
+    throw err;
+  }
+}
+
 /** Busca por nome (para a busca de animes). */
 export async function searchAniList(search: string, perPage = 24): Promise<AniMedia[]> {
   const d = await gql<PageOf>(`query ($search: String, $perPage: Int) { Page(perPage: $perPage) { pageInfo { hasNextPage }
@@ -158,7 +173,7 @@ export function mediaToRow(m: AniMedia) {
 }
 
 /** Personagens principais com o dublador japonês (guardados em anime_catalog.characters). */
-export function charactersOf(m: AniMedia) {
+export function charactersOf(m: Pick<AniMedia, "characters">) {
   return (m.characters?.edges ?? []).map((e) => ({
     id: e.node.id,
     name: e.node.name.full ?? "",

@@ -17,6 +17,7 @@ import { PAGINA } from "~/lib/layout";
 import { seo } from "~/lib/seo";
 import { absoluteUrl } from "~/lib/site";
 import { getAnime, type AnimeFull } from "~/server/anime/anime.server";
+import type { PaginaPersonagens } from "~/server/anime/characters.server";
 import { canFetchRemote } from "~/server/anime/remote-guard.server";
 import { latestPosts, type PostCard } from "~/server/content/posts.server";
 import { albumForAnime } from "~/server/stickers/stickers.server";
@@ -149,7 +150,7 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
         </aside>
       </div>
 
-      {a.characters.length > 0 && <Personagens itens={a.characters} />}
+      {a.characters.length > 0 && <Personagens key={a.id} anime={a.id} itens={a.characters} />}
       <AdSlot slot="list" />
       <FaixaFim />
     </article>
@@ -247,32 +248,60 @@ const Noticias = ({ titulo, posts }: { titulo: string; posts: PostCard[] }) => (
   </section>
 );
 
-const Personagens = ({ itens }: { itens: AnimeFull["characters"] }) => (
-  <section aria-labelledby="personagens">
-    <Cabecalho id="personagens" titulo="Personagens" />
-    <ul className="-mx-4 grid auto-cols-[132px] grid-flow-col gap-x-3 gap-y-7 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-4 sm:gap-x-4.5 sm:overflow-visible sm:px-0 lg:grid-cols-6 [&::-webkit-scrollbar]:hidden">
-      {itens.map((c) => (
-        <li key={c.id} className="group relative min-w-0">
-          <span className="block overflow-hidden rounded-[18px]">
-            <Cover src={c.image} className="aspect-[3/4] w-full object-top transition-transform duration-300 group-hover:scale-105" />
-          </span>
-          <h3 className="mt-2 font-sans text-[15px] leading-tight font-semibold">
-            <Link to={`/animes/personagem/${c.id}`} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
-              {c.name}
-            </Link>
-          </h3>
-          <p className="mt-0.5 text-xs text-ink-soft">{c.role}</p>
-          {c.voice && (
-            <p className="mt-2 flex items-center gap-2 text-xs leading-tight text-ink-soft">
-              {c.voice.image && <img src={c.voice.image} alt="" loading="lazy" className="size-7 shrink-0 rounded-full object-cover" />}
-              <span className="min-w-0">Voz de {c.voice.name}</span>
-            </p>
-          )}
-        </li>
-      ))}
-    </ul>
-  </section>
-);
+/** A ficha traz os 12 primeiros; "Mostrar mais" busca os outros, 24 por vez. No celular, a fila que desliza vira grade ao abrir. */
+function Personagens({ anime, itens }: { anime: number; itens: AnimeFull["characters"] }) {
+  const [lista, setLista] = useState(itens);
+  const [paginas, setPaginas] = useState(0);
+  const [temMais, setTemMais] = useState(itens.length >= 12);
+  const [situacao, setSituacao] = useState<"parado" | "buscando" | "erro">("parado");
+  const mais = async () => {
+    setSituacao("buscando");
+    const r = await fetch(`/api/personagens?anime=${anime}&pagina=${paginas + 1}`).then((x) => (x.ok ? (x.json() as Promise<PaginaPersonagens>) : null)).catch(() => null);
+    if (!r) return setSituacao("erro");
+    // A primeira página repete os 12 que já estão na tela.
+    setLista((antes) => [...new Map([...antes, ...r.itens].map((p) => [p.id, p])).values()]);
+    setPaginas(paginas + 1);
+    setTemMais(r.temMais);
+    setSituacao("parado");
+  };
+  const caixa = paginas
+    ? "grid grid-cols-3 gap-x-3 gap-y-6"
+    : "-mx-4 grid auto-cols-[132px] grid-flow-col gap-x-3 gap-y-7 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden";
+  return (
+    <section aria-labelledby="personagens">
+      <Cabecalho id="personagens" titulo="Personagens" />
+      <ul className={`${caixa} sm:grid-cols-4 sm:gap-x-4.5 sm:gap-y-7 lg:grid-cols-6`}>
+        {lista.map((c) => (
+          <li key={c.id} className="group relative min-w-0">
+            <span className="block overflow-hidden rounded-[18px]">
+              <Cover src={c.image} className="aspect-[3/4] w-full object-top transition-transform duration-300 group-hover:scale-105" />
+            </span>
+            <h3 className="mt-2 font-sans text-[15px] leading-tight font-semibold [overflow-wrap:anywhere]">
+              <Link to={`/animes/personagem/${c.id}`} className="line-clamp-2 after:absolute after:inset-0 hover:underline">
+                {c.name}
+              </Link>
+            </h3>
+            <p className="mt-0.5 text-xs text-ink-soft">{c.role}</p>
+            {c.voice && (
+              <p className="mt-2 flex items-center gap-2 text-xs leading-tight text-ink-soft">
+                {c.voice.image && <img src={c.voice.image} alt="" loading="lazy" className={`size-7 shrink-0 rounded-full object-cover ${paginas ? "max-sm:hidden" : ""}`} />}
+                <span className="min-w-0">Voz de {c.voice.name}</span>
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+      {temMais && (
+        <div className="mt-6 grid justify-items-center gap-2">
+          <button type="button" onClick={() => void mais()} disabled={situacao === "buscando"} className="min-h-11 rounded-full bg-sunken px-6 font-semibold hover:text-link disabled:opacity-60">
+            {situacao === "buscando" ? "Carregando…" : "Mostrar mais"}
+          </button>
+          {situacao === "erro" && <p role="alert" className="text-sm text-ink-soft">Não deu para carregar agora. Tente de novo em um minuto.</p>}
+        </div>
+      )}
+    </section>
+  );
+}
 
 /** Trailer: mostra a capa do YouTube e só carrega o player ao clicar (página mais leve). */
 function Trailer({ id: bruto, title }: { id: string; title: string }) {

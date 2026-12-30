@@ -1,7 +1,7 @@
 // Figurinha, anime ou GIF antigo dentro da conversa. O GIF vem de fora do site: só carrega quando a pessoa toca.
 import { useState } from "react";
 import { Link } from "react-router";
-import { Carta } from "~/components/Carta";
+import { CartaNaLuz } from "~/components/CartaNaLuz";
 import type { Anexo } from "~/lib/mensagens";
 
 export function AnexoDaMensagem({ a }: { a: Anexo }) {
@@ -9,7 +9,7 @@ export function AnexoDaMensagem({ a }: { a: Anexo }) {
   if (a.tipo === "figurinha")
     return (
       <span className="block w-[148px]">
-        <Carta raridade={a.raridade} nome={a.nome} src={a.imagem} foil="anima" />
+        <CartaNaLuz raridade={a.raridade} nome={a.nome} src={a.imagem} />
       </span>
     );
   if (a.tipo === "anime")

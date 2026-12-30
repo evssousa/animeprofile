@@ -12,7 +12,7 @@ import { RARITY_LABEL, RARITY_STYLE, albumPath, type AlbumCard } from "~/lib/sti
 import { useColecao } from "~/lib/use-colecao";
 import { BOTAO_MARCA, Eyebrow, Vazio } from "~/components/base";
 import { AlbumTile, Img } from "~/components/stickers";
-import { Carta } from "~/components/Carta";
+import { CartaNaLuz } from "~/components/CartaNaLuz";
 import { CicloFigurinhas } from "~/components/pacotes/Repetidas";
 import { precosVenda } from "~/lib/economia/venda";
 import { LojaPacotes } from "~/components/pacotes/LojaPacotes";
@@ -192,7 +192,7 @@ function CartaoDia({ dia }: { dia: NonNullable<Dia> }) {
   const corpo = (
     <>
       <div className="w-[104px] shrink-0">
-        <Carta raridade={r} nome={dia.nome ?? "Figurinha"} src={dia.thumb} foil="anima" />
+        <CartaNaLuz raridade={r} nome={dia.nome ?? "Figurinha"} src={dia.thumb} />
       </div>
       <div className="min-w-0">
         <p className="text-[11px] font-bold tracking-widest text-coin uppercase">Figurinha do dia</p>

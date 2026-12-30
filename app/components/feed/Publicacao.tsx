@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Ban, Check, ChevronRight, EyeOff, Flag, Heart, MessageCircle, MoreHorizontal, Pencil, Share2, Trash2, X } from "lucide-react";
-import { Carta } from "~/components/Carta";
+import { CartaNaLuz } from "~/components/CartaNaLuz";
 import { CARTAO } from "~/components/base";
 import { DialogoReportar } from "~/components/comentarios/DialogoReportar";
 import { Avatar } from "~/components/sidebar";
@@ -76,7 +76,7 @@ function PecaDoSite({ peca: p, de }: { peca: Peca; de: string }) {
   return (
     <div className="flex items-center gap-5 rounded-2xl bg-[#efe7fb] px-4 py-5 sm:gap-7 sm:px-7 dark:bg-[#201a33]">
       <span className="w-[118px] shrink-0 -rotate-4 sm:w-[150px]">
-        <Carta raridade={p.raridade} nome={p.nome} src={p.imagem} foil="anima" />
+        <CartaNaLuz raridade={p.raridade} nome={p.nome} src={p.imagem} />
       </span>
       <div className="min-w-0">
         <p className="text-sm font-bold text-ink-soft">{RARITY_LABEL[p.raridade]}</p>

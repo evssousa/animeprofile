@@ -150,6 +150,7 @@ export default [
   route("api/perfil/:username/seguidores", "routes/api.perfil-seguidores.ts"),
   route("api/salvar", "routes/api.salvar.ts"),
   route("api/sugestoes", "routes/api.sugestoes.ts"),
+  route("api/personagens", "routes/api.personagens.ts"),
   route("api/agora", "routes/api.agora.ts"),
   route("api/v", "routes/api.v.ts"),
   route("api/cron/:job", "routes/api.cron.ts"),

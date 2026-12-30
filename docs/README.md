@@ -46,7 +46,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - [x] (2026-12-30) **Perfil, botões:** com o botão Mensagem, a bio quebra a linha e sobra um vazio à direita; "Amigos" vira "Deixar de seguir" no cursor, muda de largura e também quebra a bio.
 - [x] (2026-12-30) **Perfil, Figurinhas em destaque:** o brilho não é o mesmo das figurinhas atuais.
 - [x] (2026-12-30) **Animes, ficha:** ao rolar, sobra um vazio abaixo da coluna Ficha.
-- [ ] **Animes, personagens:** mostrar todos os do AniList, com "Mostrar mais".
+- [x] (2026-12-30) **Animes, personagens:** mostrar todos os do AniList, com "Mostrar mais".
 
 ## Pendências suas
 

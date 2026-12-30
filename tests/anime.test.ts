@@ -6,7 +6,7 @@ import { migrate } from "../db/migrate.mjs";
 import { brDay, cleanDescription, currentSeason, juntarEpisodios, streamersFrom } from "~/lib/anime";
 import { createPool, query, setPool } from "~/server/db.server";
 import { mediaToRow, type AniMedia } from "~/server/anime/anilist.server";
-import { getCharacter, splitAbout } from "~/server/anime/characters.server";
+import { getCharacter, maisPersonagens, splitAbout } from "~/server/anime/characters.server";
 import { canFetchRemote, RemoteUnavailable, resetRemoteGuard } from "~/server/anime/remote-guard.server";
 import { airingBetween, animeIdsForSitemap, destaqueDaTemporada, generosDaTemporada, getAnime, importSynopses, seasonAnimes, syncAnimes, trendingAnimes, upsertMedia } from "~/server/anime/anime.server";
 
@@ -69,6 +69,11 @@ const fakeAniList = vi.fn(async (_url: string, init?: RequestInit) => {
       ] },
     } });
   }
+  if (q.includes("page: $page, perPage: $perPage) { pageInfo { hasNextPage } edges")) {
+    const n = (variables.page - 1) * variables.perPage;
+    const edges = [1, 2].map((i) => ({ role: "SUPPORTING", node: { id: 100 + n + i, name: { full: `Pessoa ${n + i}` }, image: null }, voiceActors: [] }));
+    return page({ Media: { characters: { pageInfo: { hasNextPage: variables.page < 2 }, edges } } });
+  }
   if (q.includes("Media(id: $id")) {
     if (variables.id === 404) return page({ Media: null });
     return page({ Media: { ...media(variables.id), characters: { edges: [
@@ -118,6 +123,17 @@ describe("banco e tarefa", () => {
     expect(r).toMatchObject({ temporada: "FALL 2026", animesDaTemporada: 3, emAlta: 3 });
     const [adult] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM anime_airing WHERE anilist_id = 99");
     expect(Number(adult.n)).toBe(0);
+  });
+
+  it("mais personagens: guarda a página, não busca de novo e só atende anime do catálogo", async () => {
+    const antes = fakeAniList.mock.calls.length;
+    const p1 = (await maisPersonagens(1, 1, () => true))!;
+    expect([p1.itens.map((i) => i.name), p1.temMais]).toEqual([["Pessoa 1", "Pessoa 2"], true]);
+    expect(await maisPersonagens(1, 1, () => false)).toEqual(p1); // já guardada: nem pergunta se pode buscar
+    expect((await maisPersonagens(1, 2, () => true))!.temMais).toBe(false);
+    expect(fakeAniList.mock.calls.length - antes).toBe(2);
+    await expect(maisPersonagens(1, 3, () => false)).rejects.toThrow();
+    for (const [a, p] of [[987654, 1], [1, 0], [1, 1.5], [NaN, 1]] as const) expect(await maisPersonagens(a, p, () => true)).toBeNull();
   });
 
   it("temporada por popularidade; em alta prefere quem está em streaming do Brasil", async () => {

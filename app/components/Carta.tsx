@@ -6,8 +6,8 @@ import { Pin, Star } from "lucide-react";
 import { RARITY_LABEL, type Rarity } from "~/lib/stickers";
 import { Img } from "./stickers";
 
-/** vivo: segue o ponteiro (carta grande) · lista: folhas leves, luz pela rolagem (useLuzDaLista) · anima: brilho que corre sozinho · parado: sem mexer. */
-export type Foil = "vivo" | "lista" | "anima" | "parado";
+/** vivo: segue o ponteiro (carta grande) · lista: folhas leves, luz pela rolagem (useLuzDaLista) · parado: sem mexer. */
+export type Foil = "vivo" | "lista" | "parado";
 
 /** Símbolo da raridade: círculo, losango, estrela de quatro pontas e coroa. */
 export const SIMBOLO: Record<Rarity, string> = {
@@ -26,7 +26,7 @@ export function Carta({ raridade: r, nome, anime, numero = 0, src, foil = "parad
   className?: string; children?: ReactNode;
 }) {
   const brilha = r !== "comum" && !oculta;
-  const classeFoil = !brilha || foil === "lista" ? "" : `sticker-foil--${r} ${foil === "anima" ? "" : `foil-${foil}`}`;
+  const classeFoil = !brilha || foil === "lista" ? "" : `sticker-foil--${r} foil-${foil}`;
   return (
     <span className={`carta carta--${r} ${oculta ? "carta--oculta" : ""} ${className}`}>
       <span className={`carta-arte ${classeFoil}`}>

@@ -1,7 +1,7 @@
 // Ficha de personagem (/animes/personagem/<id>): buscada no AniList na primeira visita e guardada por 7 dias.
 import { FORMAT_PT } from "~/lib/anime";
 import { exec, hasDatabase, iso, json, query } from "../db.server";
-import { fetchCharacter, type AniCharacter } from "./anilist.server";
+import { fetchCharacter, fetchCharactersPage, type AniCharacter } from "./anilist.server";
 import { RemoteUnavailable } from "./remote-guard.server";
 
 export type CharacterPage = {
@@ -97,6 +97,36 @@ export async function getCharacter(id: number, { remote = true }: { remote?: boo
   } catch (err) {
     console.error(`[anime] personagem ${id} no AniList falhou:`, (err as Error).message);
     if (row) return json<CharacterPage | null>(row.data, null);
+    throw err;
+  }
+}
+
+export type PaginaPersonagens = NonNullable<Awaited<ReturnType<typeof fetchCharactersPage>>>;
+const POR_PAGINA = 24;
+
+/** "Mostrar mais" da ficha do anime. Só de anime que já está guardado; `podeBuscar` só é perguntado quando falta a página no banco. */
+export async function maisPersonagens(anime: number, pagina: number, podeBuscar: () => boolean): Promise<PaginaPersonagens | null> {
+  if (!hasDatabase() || !Number.isInteger(anime) || anime <= 0 || !Number.isInteger(pagina) || pagina < 1 || pagina > 200) return null;
+  const [existe] = await query("SELECT 1 AS x FROM anime_catalog WHERE anilist_id = ? AND is_adult = 0", [anime]);
+  if (!existe) return null;
+  const [row] = await query<{ data: unknown; fetched_at: string }>("SELECT data, fetched_at FROM anime_character_pages WHERE anilist_id = ? AND page = ?", [anime, pagina]);
+  const guardada = row ? json<PaginaPersonagens | null>(row.data, null) : null;
+  if (guardada && Date.now() - new Date(iso(row!.fetched_at)!).getTime() < MAX_AGE_MS) return guardada;
+  if (!podeBuscar()) {
+    if (guardada) return guardada;
+    throw new RemoteUnavailable();
+  }
+  try {
+    const r = await fetchCharactersPage(anime, pagina, POR_PAGINA);
+    if (!r) return null;
+    await exec(
+      `INSERT INTO anime_character_pages (anilist_id, page, data, fetched_at) VALUES (?, ?, ?, UTC_TIMESTAMP(3))
+       ON DUPLICATE KEY UPDATE data = VALUES(data), fetched_at = VALUES(fetched_at)`,
+      [anime, pagina, JSON.stringify(r)],
+    );
+    return r;
+  } catch (err) {
+    if (guardada) return guardada;
     throw err;
   }
 }
