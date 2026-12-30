@@ -68,7 +68,7 @@ function Escolher({ onSalvo, onFechar }: { onSalvo: (n: Nakama[]) => void; onFec
   );
 }
 
-export function NakamasPerfil({ nakamas, retratoDono, nomeDono, dono }: { nakamas: Nakama[]; retratoDono: string | null; nomeDono: string; dono: boolean }) {
+export function NakamasPerfil({ nakamas, retratoDono, nomeDono, dono, largo = false }: { nakamas: Nakama[]; retratoDono: string | null; nomeDono: string; dono: boolean; /** Sozinho na linha: lado a lado no computador. */ largo?: boolean }) {
   const [lista, setLista] = useState(nakamas);
   const [escolhendo, setEscolhendo] = useState(false);
   useEffect(() => setLista(nakamas), [nakamas]);
@@ -81,7 +81,7 @@ export function NakamasPerfil({ nakamas, retratoDono, nomeDono, dono }: { nakama
       {lista.length === 0 ? (
         <p className="max-w-[48ch] text-ink-soft">Mostre aqui até 3 pessoas que chegaram ao nível Nakama com você. O laço sobe com as interações do boneco.</p>
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className={`divide-y divide-line ${largo ? "lg:grid lg:grid-cols-3 lg:gap-10 lg:divide-y-0" : ""}`}>
           {lista.map((n) => (
             <li key={n.username}>
               <Link to={`/u/${n.username}`} className="group flex items-center gap-3 py-[11px]">

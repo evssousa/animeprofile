@@ -123,7 +123,7 @@ export const SISTEMAS: Sistema[] = [
   { id: "checkin", nome: "Check-in", icone: CalendarCheck, grupo: "Recompensas", desc: "Resgate diário, sequência e baú.", conta: "sim",
     rotas: ["/check-in"], arquivos: ["routes/check-in.tsx"], telaExiste: true, padrao: LIGADO },
   { id: "perfil", nome: "Meu Perfil", icone: User, grupo: "Seu espaço", desc: "Página pública /u/, a faixa do dono e o login (botões Entrar).", conta: "sim",
-    rotas: ["/perfil", "/u"], arquivos: ["routes/perfil.ts", "routes/perfil-publico.tsx"], telaExiste: true, padrao: LIGADO },
+    rotas: ["/api/eu/perfil", "/perfil", "/u"], arquivos: ["routes/perfil.ts", "routes/perfil-publico.tsx"], telaExiste: true, padrao: LIGADO },
   { id: "cadastro", nome: "Cadastro", icone: UserPlus, grupo: "Seu espaço", desc: "Criar conta nova em /cadastro. Só abre com o login em Todos. Contas já criadas continuam.", conta: "nao",
     rotas: [], arquivos: [], requer: ["perfil"], telaExiste: true, padrao: DESLIGADO },
   { id: "salvos", nome: "Salvos", icone: Bookmark, grupo: "Seu espaço", desc: "Matérias e posts guardados.", conta: "sim",

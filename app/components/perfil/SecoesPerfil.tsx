@@ -1,8 +1,8 @@
-// Seções da Visão geral do perfil: Top 5, favoritos, figurinhas em destaque, "Sobre mim", blog e os cartões de quem está começando.
+// Seções da Visão geral do perfil: Top 5, favoritos, figurinhas em destaque, blog e os cartões de quem está começando.
 import { useLuzDaLista } from "~/lib/use-inclinar";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Cake, CalendarDays, ChevronRight, MapPin, PackageOpen, Plus, UserRound, type LucideIcon } from "lucide-react";
+import { ChevronRight, PackageOpen, Plus } from "lucide-react";
 import { CARTAO } from "~/components/base";
 import { Carta } from "~/components/Carta";
 import { Cabecalho, LINK_SECAO } from "~/components/home/Cabecalho";
@@ -111,22 +111,6 @@ export function FigurinhasDestaque({ itens, aoVerAlbuns, estreita = false }: { i
             </li>
           );
         })}
-      </ul>
-    </section>
-  );
-}
-
-/** Texto longo do perfil e os dados que a pessoa mostrou. */
-export function SobreMim({ html, local, desde, aniversario, genero }: { html: string | null; local: string | null; desde: string; aniversario?: string | null; genero?: string | null }) {
-  const mes = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(`${desde.replace(" ", "T")}Z`));
-  const dados: [LucideIcon, string][] = [...(aniversario ? [[Cake, aniversario] as [LucideIcon, string]] : []), ...(local ? [[MapPin, local] as [LucideIcon, string]] : []), ...(genero ? [[UserRound, genero] as [LucideIcon, string]] : []), [CalendarDays, `Aqui desde ${mes}`]];
-  return (
-    <section aria-labelledby="h-sobre" className="min-w-0">
-      <Cabecalho id="h-sobre" titulo="Sobre mim"><span className="min-h-11" aria-hidden /></Cabecalho>
-      {/* HTML montado no servidor a partir do Markdown e limpo por sanitizeUserHtml. */}
-      {html && <div className="prose-ap prose-perfil mb-4.5 text-pretty [overflow-wrap:anywhere] [&_img]:max-h-[420px] [&_img]:rounded-2xl" dangerouslySetInnerHTML={{ __html: html }} />}
-      <ul className="grid gap-[11px] text-ink-soft">
-        {dados.map(([Icone, texto]) => <li key={texto} className="flex items-center gap-[11px]"><Icone className="size-[18px] shrink-0" aria-hidden /> <span className="min-w-0 [overflow-wrap:anywhere]">{texto}</span></li>)}
       </ul>
     </section>
   );

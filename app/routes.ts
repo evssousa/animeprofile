@@ -151,6 +151,7 @@ export default [
   route("api/eu/quarto", "routes/api.eu-quarto.ts"),
   route("api/eu/seguir", "routes/api.eu-seguir.ts"),
   route("api/eu/anime", "routes/api.eu-anime.ts"),
+  route("api/eu/perfil", "routes/api.eu-perfil.ts"),
   route("api/perfil/:username/seguidores", "routes/api.perfil-seguidores.ts"),
   route("api/salvar", "routes/api.salvar.ts"),
   route("api/sugestoes", "routes/api.sugestoes.ts"),

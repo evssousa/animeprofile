@@ -141,6 +141,7 @@ ver [plano-painel-visitas.md](plano-painel-visitas.md). O sal diário fica em `s
 - Baú: chaves `social.bau_ap` e `social.bau_amigos`; extrato com fonte `laco_bau` (soma no teto social).
 - `world_items.weekly_only` e chave `quarto.vitrine_qtd`.
 - `profiles.pinned_bonds`: JSON em texto com até 3 ids.
+- `profiles.pinned_achievements` (089): JSON em texto com até 4 ids de conquistas que o dono mostra no perfil.
 
 ## Cadastro de contas novas (migration 063)
 

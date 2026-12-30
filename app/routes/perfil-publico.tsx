@@ -6,7 +6,6 @@ import { Eye, ImagePlus, MessageCircle, Pencil } from "lucide-react";
 import type { Route } from "./+types/perfil-publico";
 import { useSistemas, useViewer } from "~/components/layout/UserMenu";
 import { Rosto } from "~/components/mundo/social/apoio";
-import { NakamasPerfil } from "~/components/mundo/social/NakamasPerfil";
 import { AbaQuarto, CartaoQuartoNoPerfil } from "~/components/mundo/social/QuartoPerfil";
 import { FaixaFim } from "~/components/news/FaixaFim";
 import { AbaAlbuns } from "~/components/perfil/AbaAlbuns";
@@ -14,8 +13,9 @@ import { AbasPerfil, type Aba } from "~/components/perfil/AbasPerfil";
 import { BotaoCompartilhar } from "~/components/perfil/BotaoCompartilhar";
 import { ACAO, ACAO_REDONDA, CabecalhoPerfil } from "~/components/perfil/CabecalhoPerfil";
 import { CartaoCompartilhar } from "~/components/perfil/CartaoCompartilhar";
+import { ColunaPerfil } from "~/components/perfil/ColunaPerfil";
 import { AvisoVisitante, CartaoDono, PassosPerfil } from "~/components/perfil/FaixaDono";
-import { AcabouDeChegar, BlogRecente, ConviteTop5, Favoritos, FavoritosEmGrade, FigurinhasDestaque, PrimeiroPacote, separarAnimes, SobreMim, Top5 } from "~/components/perfil/SecoesPerfil";
+import { AcabouDeChegar, BlogRecente, ConviteTop5, Favoritos, FavoritosEmGrade, FigurinhasDestaque, PrimeiroPacote, separarAnimes, Top5 } from "~/components/perfil/SecoesPerfil";
 import { BotaoSeguir } from "~/components/social/BotaoSeguir";
 import { ChipRelacao } from "~/components/social/ChipRelacao";
 import { JanelaSeguidores } from "~/components/social/JanelaSeguidores";
@@ -30,6 +30,7 @@ import { recursosAbertos } from "~/server/loja/recursos.server";
 import { visuaisDe } from "~/server/loja/visual.server";
 import { nakamasDoPerfil } from "~/server/mundo/nakamas.server";
 import { maisQuartos, quartoNoPerfil } from "~/server/mundo/social.server";
+import { conquistasDoPerfil, gostoDoPerfil } from "~/server/perfil/conquistas.server";
 import { perfilPublico } from "~/server/perfil/perfil.server";
 import { portaoSistema } from "~/server/sistemas/sistemas.server";
 import type { AbaLista, EstadoRelacao } from "~/server/social/seguir.server";
@@ -50,8 +51,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const [quarto, maisQ] = hasDatabase()
     ? await Promise.all([quartoNoPerfil(perfil.username).catch(() => null), maisQuartos(perfil.username, 4).catch(() => [])])
     : [null, []];
-  const nakamas = hasDatabase() ? await nakamasDoPerfil(perfil.id).catch(() => []) : [];
-  return { perfil, posts: blog.items, totalPosts: blog.total, visual, quarto, maisQuartos: maisQ, nakamas };
+  // Uma parte que falhe some do perfil, sem derrubar a página.
+  const [nakamas, conquistas, gosto] = hasDatabase()
+    ? await Promise.all([nakamasDoPerfil(perfil.id).catch(() => []), conquistasDoPerfil(perfil.id).catch(() => []), gostoDoPerfil(perfil.id).catch(() => null)])
+    : [[], [], null];
+  return { perfil, posts: blog.items, totalPosts: blog.total, visual, quarto, maisQuartos: maisQ, nakamas, conquistas, gosto };
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
@@ -89,7 +93,7 @@ type ChaveAba = "visao" | "quarto" | "album" | "blog";
 const LADO_A_LADO = "grid grid-cols-1 gap-8.5 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]";
 
 export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
-  const { perfil: p, posts, totalPosts, visual, quarto, maisQuartos: mais, nakamas } = loaderData;
+  const { perfil: p, posts, totalPosts, visual, quarto, maisQuartos: mais, nakamas, conquistas, gosto } = loaderData;
   const v = useViewer();
   const [comoVisitante, setComoVisitante] = useState(false);
   const [abaEscolhida, setAba] = useState<ChaveAba>("visao");
@@ -202,12 +206,7 @@ export default function PerfilPublico({ loaderData }: Route.ComponentProps) {
                 <Favoritos animes={resto} dono={dono} gerenciar={sistema("animes-listas").visivel} titulo={top.length || !dono ? "Outros favoritos" : "Animes favoritos"} />
                 {temFig && !figAoLado && (p.vitrine.length > 0 ? <FigurinhasDestaque itens={p.vitrine} aoVerAlbuns={() => irPara("album")} /> : dono && !novo && <PrimeiroPacote />)}
                 {temBlog && <BlogRecente resumo posts={posts} total={totalPosts} username={p.username} dono={dono} verTudo={() => irPara("blog")} />}
-                {(!novo || p.sobreHtml) && (
-                  <div className={`${LADO_A_LADO} lg:gap-14`}>
-                    <SobreMim html={p.sobreHtml} local={p.local} desde={p.desde} aniversario={p.aniversario} genero={p.genero} />
-                    {temQuarto && <NakamasPerfil nakamas={nakamas} retratoDono={quarto?.retrato ?? p.avatar} nomeDono={p.nome} dono={dono} />}
-                  </div>
-                )}
+                <ColunaPerfil key={p.username} p={p} conquistas={conquistas} gosto={gosto} nakamas={temQuarto ? nakamas : null} retratoDono={quarto?.retrato ?? p.avatar} dono={dono} visitanteComConta={v.fase === "pronto" && !souDono} />
               </div>
             )}
             {aba === "quarto" && quarto && <AbaQuarto q={{ ...quarto, corpo }} nome={p.nome} username={p.username} dono={dono} mais={mais} />}
