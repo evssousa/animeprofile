@@ -62,6 +62,15 @@ export async function definirMostrarMomentos(userId: string, mostrar: boolean): 
   invalidar("feed:momentos");
 }
 
+/** Apareço nas sugestões de pessoas (boas-vindas, página inicial, Quarto, Feed)? */
+export async function lerNasSugestoes(userId: string): Promise<boolean> {
+  const [p] = await query<{ v: number }>("SELECT hide_from_suggestions AS v FROM profiles WHERE id = ?", [userId]);
+  return !Number(p?.v ?? 0);
+}
+export async function definirNasSugestoes(userId: string, aparecer: boolean): Promise<void> {
+  await exec("UPDATE profiles SET hide_from_suggestions = ? WHERE id = ?", [aparecer ? 0 : 1, userId]);
+}
+
 /** Quem pode interagir comigo pelo boneco. */
 export async function definirPrivacidadeInteracao(userId: string, valor: unknown): Promise<boolean> {
   if (!ehPrivacidade(valor)) return false;

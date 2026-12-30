@@ -1,7 +1,7 @@
 // Editar perfil e conta (/configuracoes?aba=perfil|conta|privacidade). Só para quem está logado. Foto e capa vão por /configuracoes/foto.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useBlocker, useFetcher, useNavigation, useSearchParams } from "react-router";
-import { Ban, Cake, CheckCircle2, Cookie, Crown, Download, FileText, KeyRound, Link2, LogOut, Mail, MapPin, MessageCircle, MessagesSquare, Monitor, PartyPopper, ShieldCheck, Smartphone, Smile, Sparkles, Trash2, UserRound, Users, XCircle } from "lucide-react";
+import { Ban, Cake, CheckCircle2, Cookie, Crown, Download, FileText, KeyRound, Link2, LogOut, Mail, MapPin, MessageCircle, MessagesSquare, Monitor, PartyPopper, ShieldCheck, Smartphone, Smile, Sparkles, Trash2, UserPlus, UserRound, Users, XCircle } from "lucide-react";
 import type { Route } from "./+types/configuracoes";
 import { PageHeader } from "~/components/PageHeader";
 import { Pagina } from "~/components/layout/Pagina";
@@ -32,7 +32,7 @@ import { contaPorUsername } from "~/server/social/seguir.server";
 import { definirEmailSocial, lerEmailSocial } from "~/server/social/email-social.server";
 import { Barra } from "~/components/base";
 import { ACAO } from "~/components/perfil/CabecalhoPerfil";
-import { cancelarExclusao, definirMarketing, definirMostrarMomentos, definirPrivacidadeInteracao, definirPrivacidadeMensagens, lerMostrarMomentos, lerPrivacidadeInteracao, lerPrivacidadeMensagens, lerExclusao, lerPrivacidade, pedirExclusao, type Exclusao } from "~/server/perfil/privacidade.server";
+import { cancelarExclusao, definirMarketing, definirMostrarMomentos, definirNasSugestoes, definirPrivacidadeInteracao, definirPrivacidadeMensagens, lerMostrarMomentos, lerNasSugestoes, lerPrivacidadeInteracao, lerPrivacidadeMensagens, lerExclusao, lerPrivacidade, pedirExclusao, type Exclusao } from "~/server/perfil/privacidade.server";
 import { nomeProposito } from "~/lib/legal";
 import { ESCOLHAS_PRIVACIDADE, PRIVACIDADES as PRIVACIDADES_MENSAGENS, type Privacidade as PrivacidadeMensagens } from "~/lib/mensagens";
 import { CookiesAparelho } from "~/components/conta/CookiesAparelho";
@@ -75,7 +75,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const exclusao = aba === "privacidade" ? await lerExclusao(u.userId) : null;
   // Seguir e amigos: os dois cartões só aparecem para quem enxerga o sistema.
   const social = aba === "privacidade" && (await abertoParaConta(u.userId, "amigos"))
-    ? { interacao: await lerPrivacidadeInteracao(u.userId), bloqueados: await bloqueados(u.userId) }
+    ? { interacao: await lerPrivacidadeInteracao(u.userId), nasSugestoes: await lerNasSugestoes(u.userId), bloqueados: await bloqueados(u.userId) }
     : null;
   const mensagens = aba === "privacidade" && (await abertoParaConta(u.userId, "mensagens")) ? await lerPrivacidadeMensagens(u.userId) : null;
   const momentos = aba === "privacidade" && (await abertoParaConta(u.userId, "feed")) ? await lerMostrarMomentos(u.userId) : null;
@@ -151,6 +151,10 @@ export async function action({ request }: Route.ActionArgs): Promise<Resp | Resp
   if (intent === "privacidade-mensagens") {
     const ok = await definirPrivacidadeMensagens(u.userId, f.get("valor"));
     return ok ? { intent, ok: true } : { intent, ok: false, erro: "Escolha inválida." };
+  }
+  if (intent === "nas-sugestoes") {
+    await definirNasSugestoes(u.userId, f.get("aceito") === "1");
+    return { intent, ok: true };
   }
   if (intent === "mostrar-momentos") {
     await definirMostrarMomentos(u.userId, f.get("aceito") === "1");
@@ -559,6 +563,17 @@ function CartaoMensagens({ inicial }: { inicial: PrivacidadeMensagens }) {
   );
 }
 
+function CartaoSugestoes({ inicial }: { inicial: boolean }) {
+  const f = useFetcher();
+  const enviado = f.formData ? f.formData.get("aceito") === "1" : null;
+  return (
+    <div className="space-y-3">
+      <Interruptor ligado={enviado ?? inicial} ocupado={f.state !== "idle"} rotulo="Aparecer nas sugestões de pessoas" onMudar={(v) => f.submit({ intent: "nas-sugestoes", aceito: v ? "1" : "0" }, { method: "post" })} />
+      <p className="text-sm text-ink-soft">Quem gosta dos mesmos animes encontra você mais fácil. Desligado, seu perfil continua no ar, só não é sugerido.</p>
+    </div>
+  );
+}
+
 function CartaoMomentos({ inicial }: { inicial: boolean }) {
   const f = useFetcher();
   const enviado = f.formData ? f.formData.get("aceito") === "1" : null;
@@ -651,10 +666,11 @@ function ExcluirConta({ exclusao, r, comMensagens }: { comMensagens: boolean; ex
   );
 }
 
-function AbaPrivacidade({ p, d, exclusao, social, mensagens, momentos, avisosEmail, r }: { mensagens: PrivacidadeMensagens | null; momentos: boolean | null; p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; social: { interacao: Privacidade; bloqueados: Bloqueado[] } | null; avisosEmail: boolean | null; r?: Resp }) {
+function AbaPrivacidade({ p, d, exclusao, social, mensagens, momentos, avisosEmail, r }: { mensagens: PrivacidadeMensagens | null; momentos: boolean | null; p: Perfil; d: DadosPrivacidade; exclusao: Exclusao; social: { interacao: Privacidade; nasSugestoes: boolean; bloqueados: Bloqueado[] } | null; avisosEmail: boolean | null; r?: Resp }) {
   const itens: ItemSecao[] = [
     ...(social ? [
       { id: "interacao", titulo: "Quem pode interagir", icone: Users, resumo: ROTULO_PRIVACIDADE[social.interacao], descricao: "Vale para as interações do boneco no Quarto Otaku.", conteudo: <CartaoInteracao inicial={social.interacao} /> },
+      { id: "sugestoes", titulo: "Sugestões de pessoas", icone: UserPlus, resumo: social.nasSugestoes ? "Você aparece" : "Você não aparece", conteudo: <CartaoSugestoes inicial={social.nasSugestoes} /> },
       { id: "bloqueados", titulo: "Pessoas bloqueadas", icone: Ban, resumo: social.bloqueados.length ? `${social.bloqueados.length} ${social.bloqueados.length === 1 ? "pessoa" : "pessoas"}` : "Ninguém", conteudo: <ListaBloqueados itens={social.bloqueados} /> },
     ] : []),
     ...(mensagens ? [{ id: "mensagens", titulo: "Mensagens", icone: MessagesSquare, resumo: ESCOLHAS_PRIVACIDADE[mensagens].nome, descricao: "Quem pode começar uma conversa comigo.", conteudo: <CartaoMensagens inicial={mensagens} /> }] : []),

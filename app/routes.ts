@@ -111,7 +111,8 @@ export default [
   route("cadastro", "routes/cadastro.tsx"),
   route("w/:code", "routes/w.ts"),
   route("confirmar-conta", "routes/confirmar-conta.tsx"),
-  route("boas-vindas", "routes/boas-vindas.tsx"),
+  // A página inicial com a janela de boas-vindas por cima (components/boas-vindas).
+  route("boas-vindas", "routes/home.tsx", { id: "boas-vindas" }),
   route("api/cadastro/usuario", "routes/api.cadastro-usuario.ts"),
   route("redefinir-senha", "routes/redefinir-senha.tsx"),
   route("admin/login", "routes/admin/login.tsx"),
@@ -142,6 +143,7 @@ export default [
   route("api/eu/notificacoes", "routes/api.eu-notificacoes.ts"),
   route("api/eu/pacotes", "routes/api.eu-pacotes.ts"),
   route("api/eu/missoes", "routes/api.eu-missoes.ts"),
+  route("api/eu/boas-vindas", "routes/api.eu-boas-vindas.ts"),
   route("api/eu/dia", "routes/api.eu-dia.ts"),
   route("api/eu/cartao", "routes/api.eu-cartao.ts"),
   route("api/eu/quarto", "routes/api.eu-quarto.ts"),

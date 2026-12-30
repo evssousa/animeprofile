@@ -66,7 +66,7 @@ export function shouldRevalidate({ formMethod, defaultShouldRevalidate }: { form
 
 export function Layout({ children }: { children: React.ReactNode }) {
   // O painel (/admin), o login (/login) e a criação/recuperação de senha são páginas à parte: sem topo, menu, aviso, rodapé nem barra de baixo do site.
-  const inAdmin = /^\/(admin|login|esqueci-senha|redefinir-senha|cadastro|confirmar-conta|boas-vindas|aceite)(\/|$)/.test(useLocation().pathname);
+  const inAdmin = /^\/(admin|login|esqueci-senha|redefinir-senha|cadastro|confirmar-conta|aceite)(\/|$)/.test(useLocation().pathname);
   // Mensagens: sem rodapé; com uma conversa aberta no celular, também sem topo, barra de baixo e avisos (a conversa ocupa a tela).
   const caminho = useLocation().pathname;
   const emMensagens = /^\/mensagens(\/|$)/.test(caminho);

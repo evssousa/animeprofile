@@ -40,13 +40,15 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - [x] (2026-12-30) **Topo:** tirar o botão "Instalar app" e deixá-lo só no menu que abre; ocupa espaço.
 - [x] (2026-12-30) **Foto e capa:** encaixe ao enviar, com zoom e escolha do trecho que aparece.
 - [ ] **Loja:** mais efeitos inspirados no que aparece nos animes (raios, teias e outros), com desenho e nomes próprios.
-- [ ] **Pessoas:** em um bom lugar, sugerir quem seguir e mostrar quem acabou de entrar; logo após o cadastro, uma janela com sugestões de pessoas, animes favoritos etc. Protótipo entregue em 2026-12-30 (artifact "Protótipo Pessoas"), esperando a aprovação do dono; nada construído.
+- [ ] **Pessoas:** em um bom lugar, sugerir quem seguir e mostrar quem acabou de entrar; logo após o cadastro, uma janela com sugestões de pessoas, animes favoritos etc. Desenho aprovado em 2026-12-30. Fatia 1 (janela de boas-vindas) feita; faltam a 2 (bloco na página inicial) e a 3 (página Pessoas). [Plano](plano-pessoas.md).
 - [ ] **Perfil, coluna ao lado de "Sobre mim":** decidir o que pôr ali, porque quase sempre sobra espaço vazio.
 - [x] (2026-12-30) **Perfil, "Sobre mim":** título ou subtítulo abaixo do texto abre um espaço grande demais (ver no perfil do dono, acima da saudação).
 - [x] (2026-12-30) **Perfil, botões:** com o botão Mensagem, a bio quebra a linha e sobra um vazio à direita; "Amigos" vira "Deixar de seguir" no cursor, muda de largura e também quebra a bio.
 - [x] (2026-12-30) **Perfil, nome e listas:** nome sempre em uma linha no computador, sem botão por cima dos emblemas; seguidores e avisos mostram a foto de perfil (não o boneco), e a lista também moldura, cor e emblemas.
 - [x] (2026-12-30) **Perfil, Figurinhas em destaque:** o brilho não é o mesmo das figurinhas atuais.
 - [x] (2026-12-30) **Animes, ficha:** ao rolar, sobra um vazio abaixo da coluna Ficha.
+- [x] (2026-12-30) **Notícias do robô sem a imagem da fonte:** o robô pulava a 1ª imagem do texto no O Vício; agora só tira a que repete a capa. Faltam corrigir as 12 matérias já publicadas (espera o sim do dono).
+- [x] (2026-12-30) **Publicidade, checagem:** cada aviso mostra a quantidade, o limite e o trecho exato.
 - [x] (2026-12-30) **Animes, personagens:** mostrar todos os do AniList, com "Mostrar mais".
 
 ## Pendências suas

@@ -1,6 +1,7 @@
 // As cinco fontes de "Pessoas para conhecer": quem te segue, quem interagiu com você, amigos de amigos, gosto parecido e
 // quartos ativos. Ninguém que você já segue, nem bloqueado; fora "te segue", só quem aceita interação de todos.
 import { juntarSugestoes, type Sugestao } from "~/lib/social/sugestoes";
+import { chaveFranquia, franquia } from "~/lib/franquia";
 import { query } from "../db.server";
 import { semBloqueio } from "./bloqueio.server";
 
@@ -9,11 +10,11 @@ type Linha = { id: string; username: string; display_name: string | null; avatar
 /**
  * Candidatos de uma fonte. `origem` devolve (id, extra, ordem); os parâmetros dela vêm primeiro. Os filtros comuns ficam aqui.
  */
-async function fonte(eu: string, origem: string, params: unknown[], motivo: (extra: string | number | null) => string, soAbertos = true): Promise<Sugestao[]> {
+async function fonte(eu: string, origem: string, params: unknown[], motivo: (extra: string | number | null, id: string) => string, soAbertos = true): Promise<Sugestao[]> {
   const linhas = await query<Linha>(
     `SELECT u.id, p.username, p.display_name, p.avatar_url, a.face_url, o.extra
      FROM (${origem}) o
-     JOIN users u ON u.id = o.id AND u.status = 'ativo' JOIN profiles p ON p.id = u.id AND p.username IS NOT NULL
+     JOIN users u ON u.id = o.id AND u.status = 'ativo' JOIN profiles p ON p.id = u.id AND p.username IS NOT NULL AND p.hide_from_suggestions = 0
      LEFT JOIN avatars a ON a.user_id = u.id
      WHERE u.id <> ? ${soAbertos ? "AND p.interact_privacy = 'todos'" : ""}
        AND NOT EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ? AND f.following_id = u.id)
@@ -21,7 +22,44 @@ async function fonte(eu: string, origem: string, params: unknown[], motivo: (ext
      ORDER BY o.ordem DESC LIMIT 30`,
     [...params, eu, eu, eu, eu],
   );
-  return linhas.map((l) => ({ id: l.id, username: l.username, nome: l.display_name?.trim() || l.username, retrato: l.face_url ?? l.avatar_url ?? null, foto: l.avatar_url ?? l.face_url ?? null, motivo: motivo(l.extra) }));
+  return linhas.map((l) => ({ id: l.id, username: l.username, nome: l.display_name?.trim() || l.username, retrato: l.face_url ?? l.avatar_url ?? null, foto: l.avatar_url ?? l.face_url ?? null, motivo: motivo(l.extra, l.id) }));
+}
+
+/** Quem ama as mesmas obras (qualquer temporada conta), de quem tem mais em comum para quem tem menos. */
+async function mesmoGosto(eu: string): Promise<Sugestao[]> {
+  const meus = await query<{ title: string }>("SELECT title FROM anime_favorites WHERE user_id = ? ORDER BY pinned_position IS NULL, pinned_position, created_at DESC LIMIT 30", [eu]);
+  const obras = new Map(meus.map((m) => [chaveFranquia(m.title), franquia(m.title)]));
+  if (!obras.size) return [];
+  const inicio = [...obras.values()].map((o) => `${o.replace(/[%_\\]/g, (c) => `\\${c}`)}%`);
+  const linhas = await query<{ user_id: string; title: string }>(
+    `SELECT user_id, title FROM anime_favorites WHERE user_id <> ? AND (${inicio.map(() => "title LIKE ?").join(" OR ")}) ORDER BY created_at DESC LIMIT 2000`,
+    [eu, ...inicio],
+  );
+  const comuns = new Map<string, Set<string>>();
+  for (const l of linhas) {
+    const c = chaveFranquia(l.title);
+    const obra = obras.has(c) ? c : [...obras.keys()].find((k) => c.startsWith(k));
+    if (obra) comuns.set(l.user_id, (comuns.get(l.user_id) ?? new Set()).add(obra));
+  }
+  // 60 candidatos: ainda saem os que já sigo e os bloqueados.
+  const ids = [...comuns].sort((a, b) => b[1].size - a[1].size).slice(0, 60).map(([id]) => id);
+  if (!ids.length) return [];
+  return fonte(eu, "SELECT id, NULL AS extra, -FIELD(id, ?) AS ordem FROM users WHERE id IN (?)", [ids, ids], (_, id) => {
+    const obrasEmComum = comuns.get(id)!;
+    return obrasEmComum.size > 1 ? `Vocês amam ${obrasEmComum.size} animes iguais` : `Também ama ${obras.get([...obrasEmComum][0]!)!.slice(0, 40)}`;
+  });
+}
+
+/** Contas novas (30 dias) com foto e pelo menos um anime favorito, as últimas primeiro. */
+export function recemChegados(eu: string): Promise<Sugestao[]> {
+  return fonte(
+    eu,
+    `SELECT n.id, TIMESTAMPDIFF(DAY, DATE(n.created_at - INTERVAL 3 HOUR), DATE(UTC_TIMESTAMP(3) - INTERVAL 3 HOUR)) AS extra, n.created_at AS ordem
+     FROM users n JOIN profiles np ON np.id = n.id AND np.avatar_url IS NOT NULL
+     WHERE n.created_at >= UTC_TIMESTAMP(3) - INTERVAL 30 DAY AND EXISTS (SELECT 1 FROM anime_favorites nf WHERE nf.user_id = n.id)`,
+    [],
+    (dias) => (Number(dias) <= 0 ? "Chegou hoje" : Number(dias) === 1 ? "Chegou ontem" : `Chegou há ${Number(dias)} dias`),
+  );
 }
 
 export async function sugestoesPara(eu: string): Promise<Sugestao[]> {
@@ -38,14 +76,7 @@ export async function sugestoesPara(eu: string): Promise<Sugestao[]> {
       [eu],
       (n) => `${Number(n)} ${Number(n) === 1 ? "amigo em comum" : "amigos em comum"}`,
     ),
-    fonte(
-      eu,
-      `SELECT outro.user_id AS id, MIN(outro.title) AS extra, COUNT(*) AS ordem FROM anime_favorites meu
-       JOIN anime_favorites outro ON outro.anime_id = meu.anime_id AND outro.user_id <> meu.user_id
-       WHERE meu.user_id = ? GROUP BY outro.user_id HAVING COUNT(*) >= 2`,
-      [eu],
-      (t) => `Também ama ${String(t).slice(0, 40)}`,
-    ),
+    mesmoGosto(eu),
     fonte(
       eu,
       `SELECT pl.user_id AS id, NULL AS extra, MAX(s.last_seen_at) AS ordem FROM places pl

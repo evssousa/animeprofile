@@ -1,5 +1,7 @@
 // Página inicial (docs/design.md): destaque, seu dia (ou convite), no ar hoje, notícias, temporada, Otaku TV, artigos, quiz, blog, figurinhas,
 // o que dá para fazer aqui (com o pódio) e dúvidas. As peças ficam em components/home. Seção sem conteúdo ou de sistema fechado some.
+import { lazy, Suspense } from "react";
+import { useLocation } from "react-router";
 import { useSistemas } from "~/components/layout/UserMenu";
 import { AdSlot } from "~/components/ads/AdSlot";
 import type { Route } from "./+types/home";
@@ -30,6 +32,9 @@ import { latestPosts, mostRead, mostReadSince, trendingTags } from "~/server/con
 import { PAGINA } from "~/lib/layout";
 
 const LIDOS = 5;
+/** Só baixa em /boas-vindas (esta mesma página, com a janela por cima). */
+const BoasVindas = lazy(() => import("~/components/boas-vindas/BoasVindas").then((m) => ({ default: m.BoasVindas })));
+const naChegada = (caminho: string) => /^\/boas-vindas\/?$/.test(caminho);
 
 export async function loader() {
   // Destaque do dia: as 3 últimas matérias publicadas (notícia ou artigo), na ordem de publicação. Só pula as sem imagem.
@@ -71,7 +76,8 @@ export async function loader() {
   return { featured, news, articles, lidos, lidosTitulo: doMes ? "Mais lidos do mês" : "Mais lidos", tags, airing, season, tv, quizzes, blog, teaser, chances, podio, agora: Date.now() };
 }
 
-export function meta() {
+export function meta({ location }: Route.MetaArgs) {
+  if (naChegada(location.pathname)) return [{ title: "Boas-vindas | Anime Profile" }, { name: "robots", content: "noindex, nofollow" }];
   return seo({
     title: SITE.homeTitle,
     description: "Notícias de anime, artigos, coleção de figurinhas e comunidade otaku em português.",
@@ -82,10 +88,12 @@ export function meta() {
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { featured, news, articles, lidos, lidosTitulo, tags, airing, season, tv, quizzes, blog, teaser, chances, podio, agora } = loaderData;
   const cadastro = useSistemas()("cadastro").visivel;
+  const chegada = naChegada(useLocation().pathname);
   const comPodio = podio.length === 3;
   const comFigurinhas = Boolean(teaser && teaser.stickers > 0);
   return (
     <div className={`${PAGINA} flex flex-col gap-9 sm:gap-12`}>
+      {chegada && <Suspense><BoasVindas /></Suspense>}
       {featured.length > 0 && <Destaque posts={featured} />}
       <SeuDia />
       <Convite cadastro={cadastro} figurinhas={comFigurinhas} />
@@ -105,7 +113,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </section>
       )}
 
-      <AdSlot slot="list" />
+      {!chegada && <AdSlot slot="list" />}
 
       {tv.length > 0 && <OtakuTv videos={tv} />}
       {articles.length > 0 && <Artigos posts={articles} />}
@@ -140,7 +148,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <OQueFazer capas={season.items.flatMap((a) => (a.cover ? [a.cover] : []))} ranking={comPodio ? <RankingDoMes itens={podio} /> : undefined} />
       <Duvidas />
 
-      <AdSlot slot="multiplex" />
+      {!chegada && <AdSlot slot="multiplex" />}
     </div>
   );
 }

@@ -3,10 +3,13 @@ import { randomUUID } from "node:crypto";
 import { createDB } from "mysql-memory-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
+import { franquia } from "~/lib/franquia";
 import { juntarSugestoes, type Sugestao } from "~/lib/social/sugestoes";
 import { createPool, exec, setPool } from "~/server/db.server";
 import { bloquear } from "~/server/social/bloqueio.server";
-import { sugestoesPara } from "~/server/social/sugestoes.server";
+import { definirNasSugestoes } from "~/server/perfil/privacidade.server";
+import { animesParaEscolher, pessoasDaChegada } from "~/server/social/chegada.server";
+import { recemChegados, sugestoesPara } from "~/server/social/sugestoes.server";
 
 const s = (id: string, motivo: string): Sugestao => ({ id, motivo, nome: id, username: id, retrato: null });
 let server: Awaited<ReturnType<typeof createDB>>;
@@ -19,7 +22,7 @@ async function conta(username: string, privacidade = "todos") {
 }
 
 const segue = (a: string, b: string) => exec("INSERT INTO user_follows (follower_id, following_id) VALUES (?, ?)", [a, b]);
-const favorito = (u: string, anime: number) => exec("INSERT INTO anime_favorites (user_id, anime_id, title) VALUES (?, ?, ?)", [u, anime, `Anime ${anime}`]);
+const favorito = (u: string, anime: number) => exec("INSERT INTO anime_favorites (user_id, anime_id, title) VALUES (?, ?, ?)", [u, anime, ["", "Lua Clara", "Rio Fundo", "Lua Clara 2nd Season", "Torre Alta"][anime]]);
 
 beforeAll(async () => {
   server = await createDB({ version: "8.4.x", logLevel: "ERROR" });
@@ -60,7 +63,58 @@ describe("sugestoesPara", () => {
     expect((await sugestoesPara(eu)).map((x) => [x.username, x.motivo])).toEqual([
       ["fa_s", "Te segue"],
       ["comum_s", "1 amigo em comum"],
-      ["gosto_s", "Também ama Anime 1"],
+      ["gosto_s", "Vocês amam 2 animes iguais"],
     ]);
+  });
+});
+
+describe("chegada", () => {
+  it("a mesma obra em outra temporada conta, e quem pede para sair não aparece", async () => {
+    const [eu, outra] = [await conta("eu_t"), await conta("outra_t")];
+    await favorito(eu, 1);
+    await favorito(outra, 3); // 2ª temporada da mesma obra
+    expect((await sugestoesPara(eu)).find((x) => x.username === "outra_t")?.motivo).toBe("Também ama Lua Clara");
+    await definirNasSugestoes(outra, false);
+    expect((await sugestoesPara(eu)).some((x) => x.username === "outra_t")).toBe(false);
+    await definirNasSugestoes(outra, true);
+    expect((await sugestoesPara(eu)).some((x) => x.username === "outra_t")).toBe(true);
+  });
+
+  it("acabou de chegar: só com foto e anime favorito, com o dia; a janela guarda lugar para eles", async () => {
+    const eu = await conta("eu_n");
+    await favorito(eu, 4);
+    const [pronta, semFoto, semAnime, antiga] = [await conta("pronta_n"), await conta("semfoto_n"), await conta("semanime_n"), await conta("antiga_n")];
+    for (const id of [pronta, semAnime, antiga]) await exec("UPDATE profiles SET avatar_url = '/media/x.webp' WHERE id = ?", [id]);
+    for (const id of [pronta, semFoto, antiga]) await favorito(id, 2);
+    await exec("UPDATE users SET created_at = UTC_TIMESTAMP(3) WHERE id IN (?)", [[pronta, semFoto, semAnime]]);
+    await exec("UPDATE users SET created_at = UTC_TIMESTAMP(3) - INTERVAL 60 DAY WHERE id = ?", [antiga]);
+    expect((await recemChegados(eu)).map((x) => [x.username, x.motivo])).toEqual([["pronta_n", "Chegou hoje"]]);
+    for (let n = 0; n < 7; n++) await favorito(await conta(`fa${n}_n`), 4);
+    const lista = await pessoasDaChegada(eu);
+    expect(lista).toHaveLength(6);
+    expect(lista.at(-1)).toMatchObject({ username: "pronta_n", motivo: "Chegou hoje", foto: "/media/x.webp", relacao: "nenhuma" });
+    expect(lista[0]!.motivo).toBe("Também ama Torre Alta");
+  });
+
+  it("animes para escolher: um por obra, sem adulto e sem capa vazia", async () => {
+    const p = (id: number, t: string, pop: number, capa: string | null = "https://x/c.jpg", adulto = 0) =>
+      exec("INSERT INTO anime_catalog (anilist_id, title, cover_url, popularity, is_adult, synced_at) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())", [id, t, capa, pop, adulto]);
+    await p(1, "Lua Clara", 90);
+    await p(3, "Lua Clara 2nd Season", 80);
+    await p(5, "Sem Capa", 70, null);
+    await p(6, "Adulto", 60, "https://x/c.jpg", 1);
+    await p(2, "Rio Fundo", 50);
+    const eu = await conta("eu_a");
+    await favorito(eu, 1);
+    const r = await animesParaEscolher(eu);
+    expect(r.animes.map((a) => a.titulo)).toEqual(["Lua Clara", "Rio Fundo"]);
+    expect(r.escolhidos.map((a) => a.id)).toEqual([1]);
+  });
+});
+
+describe("franquia", () => {
+  it("tira temporada, parte e subtítulo, sem estragar nome curto", () => {
+    expect(["BLEACH: Sennen Kessen-hen", "Shingeki no Kyojin Season 3 Part 2", "Shingeki no Kyojin: The Final Season", "Boku no Hero Academia 2", "Mushoku Tensei III: Isekai", "Re:Zero kara Hajimeru 4th Season", "Mob Psycho 100", "86", "HUNTER×HUNTER (2011)"].map(franquia))
+      .toEqual(["BLEACH", "Shingeki no Kyojin", "Shingeki no Kyojin", "Boku no Hero Academia", "Mushoku Tensei", "Re:Zero kara Hajimeru", "Mob Psycho 100", "86", "HUNTER×HUNTER"]);
   });
 });
