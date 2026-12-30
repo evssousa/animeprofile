@@ -1,1 +1,0 @@
-import{p as e,y as t}from"./precos-D4GPXBlM.js";var n=e=>e.stripe&&!e.mp,r=e=>n(e)?`cartão`:`Pix ou cartão`,i=e=>n(e)?`cartão, do Brasil ou de fora, pela Stripe`:e.stripe?`Pix ou cartão, inclusive de fora do Brasil`:`Pix ou cartão, pelo Mercado Pago`,a=`A cobrança aparece na fatura do cartão como ${t}.`,o=t=>n(t)?a:e;export{r as n,i as r,o as t};

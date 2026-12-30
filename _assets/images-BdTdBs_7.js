@@ -1,1 +1,0 @@
-var e=(e,t)=>/^\/media\/[^_?#][^?#]*\.(?:webp|png|jpe?g|avif)$/i.test(e)?`/media/_mini/${t}/${e.slice(7)}.webp`:e,t=e=>!!(e.image&&e.imageWidth&&e.imageWidth>=560);export{e as n,t};

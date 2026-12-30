@@ -1,1 +1,0 @@
-var e=e=>[{title:`${e} | Painel`},{name:`robots`,content:`noindex, nofollow`}];export{e as t};

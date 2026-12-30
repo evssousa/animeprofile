@@ -1,1 +1,0 @@
-var e=`ca-pub-4124845154866017`,t={inArticle:`5547770253`,endOfArticle:`2921606913`,sidebar:`8491740203`,multiplex:`6209677860`,list:`9193924697`};export{t as n,e as t};

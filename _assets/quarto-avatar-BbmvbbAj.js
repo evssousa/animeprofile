@@ -1,1 +1,0 @@
-import{a as e}from"./components-BJuGgIYF.js";import{t}from"./Provador-Bx1UkDvn.js";import{t as n}from"./admin-meta-I_YF0TSI.js";import{t as r}from"./jsx-runtime-LKYXHABd.js";var i=r(),a=()=>n(`Provador · Quarto otaku`),o=e(function({loaderData:e}){return(0,i.jsx)(t,{dados:e})});export{o as default,a as meta};

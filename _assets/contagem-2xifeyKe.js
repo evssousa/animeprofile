@@ -1,1 +1,0 @@
-import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{ui as t}from"./icones-fc2P3Zs5.js";var n=e(t(),1),r=null,i=new Set;function a(e){e!==r&&(r=e,i.forEach(e=>e()))}function o(e){return(0,n.useSyncExternalStore)(e=>(i.add(e),()=>i.delete(e)),()=>r,()=>null)??e}export{o as n,a as t};

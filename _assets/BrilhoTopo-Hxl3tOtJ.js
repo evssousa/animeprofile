@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-LKYXHABd.js";var t=e();function n({noCabecalho:e=!1}){return(0,t.jsx)(`div`,{"aria-hidden":!0,className:`pointer-events-none absolute top-0 h-56 bg-[radial-gradient(620px_260px_at_85%_0%,color-mix(in_oklab,var(--brand)_18%,transparent),transparent_70%)] ${e?`-inset-x-4 sm:-inset-x-8 lg:-inset-x-14`:`inset-x-0`}`})}export{n as t};
