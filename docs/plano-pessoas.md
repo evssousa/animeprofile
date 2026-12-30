@@ -17,6 +17,6 @@ Aprovado pelo dono em 2026-12-30, com o protótipo clicável (artifact "Protóti
    `components/boas-vindas/BoasVindas.tsx` por cima; dados em `/api/eu/boas-vindas` (`server/social/chegada.server.ts`).
    Três passos: animes (cada toque já grava o favorito), pessoas e por onde começar. "Pular" vai ao passo seguinte. Passo de sistema
    fechado, ou sem ninguém para mostrar, é pulado. `redirect` e `u=1` (o @ foi trocado) continuam valendo.
-2. **Bloco na página inicial** ⏳: "Pessoas para conhecer", só para quem entrou, abaixo do "Seu dia" e acima das notícias, com as abas
+2. **Bloco na página inicial** ✅ (2026-12-30, `components/home/Pessoas.tsx`, `/api/eu/pessoas`): "Pessoas para conhecer", só para quem entrou, abaixo do "Seu dia" e acima das notícias, com as abas
    "Para você" e "Acabaram de chegar"; o X esconde por 30 dias (`usar-dispensados.ts`).
 3. **Página Pessoas** ⏳: no menu Comunidade, com busca por nome e as duas listas completas.

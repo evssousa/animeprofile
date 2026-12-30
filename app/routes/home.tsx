@@ -1,4 +1,4 @@
-// Página inicial (docs/design.md): destaque, seu dia (ou convite), no ar hoje, notícias, temporada, Otaku TV, artigos, quiz, blog, figurinhas,
+// Página inicial (docs/design.md): destaque, seu dia (ou convite), pessoas para conhecer, no ar hoje, notícias, temporada, Otaku TV, artigos, quiz, blog, figurinhas,
 // o que dá para fazer aqui (com o pódio) e dúvidas. As peças ficam em components/home. Seção sem conteúdo ou de sistema fechado some.
 import { lazy, Suspense } from "react";
 import { useLocation } from "react-router";
@@ -19,6 +19,7 @@ import { Figurinhas, OtakuTv, RankingDoMes } from "~/components/home/Colecao";
 import { Duvidas, OQueFazer } from "~/components/home/Fecho";
 import { Artigos, Destaque, Noticias } from "~/components/home/Materias";
 import { NoAr } from "~/components/home/NoAr";
+import { Pessoas } from "~/components/home/Pessoas";
 import { Convite, SeuDia } from "~/components/home/SeuDia";
 import { airingBetween, seasonAnimes } from "~/server/anime/anime.server";
 import { latestTvVideos } from "~/server/tv/tv.server";
@@ -87,7 +88,8 @@ export function meta({ location }: Route.MetaArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { featured, news, articles, lidos, lidosTitulo, tags, airing, season, tv, quizzes, blog, teaser, chances, podio, agora } = loaderData;
-  const cadastro = useSistemas()("cadastro").visivel;
+  const sistemas = useSistemas();
+  const cadastro = sistemas("cadastro").visivel;
   const chegada = naChegada(useLocation().pathname);
   const comPodio = podio.length === 3;
   const comFigurinhas = Boolean(teaser && teaser.stickers > 0);
@@ -96,6 +98,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       {chegada && <Suspense><BoasVindas /></Suspense>}
       {featured.length > 0 && <Destaque posts={featured} />}
       <SeuDia />
+      {!chegada && sistemas("amigos").visivel && <Pessoas />}
       <Convite cadastro={cadastro} figurinhas={comFigurinhas} />
       {airing.length > 0 && <NoAr itens={airing} agora={agora} />}
       {news.length > 0 && <Noticias posts={news} lidos={lidos} lidosTitulo={lidosTitulo} tags={tags} />}

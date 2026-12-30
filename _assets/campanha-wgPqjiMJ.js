@@ -1,0 +1,1 @@
+function e(e){let t=(new URLSearchParams(e).get(`utm_campaign`)??``).trim().toLowerCase();return/^[a-z0-9-]{2,40}$/.test(t)?t:null}var t=null;function n(){typeof window<`u`&&(t??=e(window.location.search))}var r=()=>t;export{n,r as t};

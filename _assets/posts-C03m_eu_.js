@@ -1,0 +1,1 @@
+import{a as e}from"./components-BJuGgIYF.js";import{t}from"./TelaPosts-CFXPe25G.js";import{t as n}from"./admin-meta-I_YF0TSI.js";import{t as r}from"./jsx-runtime-LKYXHABd.js";var i=r(),a=()=>n(`Posts`),o=e(function({loaderData:e,actionData:n}){return(0,i.jsx)(t,{dados:e,resposta:n})});export{o as default,a as meta};

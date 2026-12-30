@@ -40,7 +40,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - [x] (2026-12-30) **Topo:** tirar o botão "Instalar app" e deixá-lo só no menu que abre; ocupa espaço.
 - [x] (2026-12-30) **Foto e capa:** encaixe ao enviar, com zoom e escolha do trecho que aparece.
 - [ ] **Loja:** mais efeitos inspirados no que aparece nos animes (raios, teias e outros), com desenho e nomes próprios.
-- [ ] **Pessoas:** em um bom lugar, sugerir quem seguir e mostrar quem acabou de entrar; logo após o cadastro, uma janela com sugestões de pessoas, animes favoritos etc. Desenho aprovado em 2026-12-30. Fatia 1 (janela de boas-vindas) feita; faltam a 2 (bloco na página inicial) e a 3 (página Pessoas). [Plano](plano-pessoas.md).
+- [ ] **Pessoas:** em um bom lugar, sugerir quem seguir e mostrar quem acabou de entrar; logo após o cadastro, uma janela com sugestões de pessoas, animes favoritos etc. Desenho aprovado em 2026-12-30. Fatias 1 (janela de boas-vindas) e 2 (bloco na página inicial) feitas; falta a 3 (página Pessoas). [Plano](plano-pessoas.md).
 - [ ] **Perfil, coluna ao lado de "Sobre mim":** decidir o que pôr ali, porque quase sempre sobra espaço vazio.
 - [x] (2026-12-30) **Perfil, "Sobre mim":** título ou subtítulo abaixo do texto abre um espaço grande demais (ver no perfil do dono, acima da saudação).
 - [x] (2026-12-30) **Perfil, botões:** com o botão Mensagem, a bio quebra a linha e sobra um vazio à direita; "Amigos" vira "Deixar de seguir" no cursor, muda de largura e também quebra a bio.
@@ -53,6 +53,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 
 ## Pendências suas
 
+- **Notícias:** autorizar a troca da imagem em 12 matérias do robô que saíram sem a arte da fonte (2026-12-30).
 - **Mensagens:** mandar um GIF, testar num celular (se for iPhone, ver se o campo fica acima do teclado) e pedir o acesso de produção em partner.klipy.com.
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.

@@ -1,0 +1,1 @@
+var e=`mx-auto w-full max-w-[1328px] px-4 sm:px-8 lg:px-14`,t=`${e} pt-8 pb-12 sm:pt-10`,n=`${e} pb-12`;export{t as n,n as r,e as t};

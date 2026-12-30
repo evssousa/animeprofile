@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./layout-Eh7RZJgM.js";import{t as n}from"./jsx-runtime-LKYXHABd.js";var r=n();function i({children:n,semTopo:i=!1,className:a=``,as:o=`div`}){return(0,r.jsx)(o,{className:`${i?t:e} ${a}`.trim(),children:n})}export{i as t};

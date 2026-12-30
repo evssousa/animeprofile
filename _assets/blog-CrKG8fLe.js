@@ -1,0 +1,1 @@
+var e=(e,t)=>`/blog/${e}/${t}`,t=e=>`/blog/u/${e}`;export{e as n,t};

@@ -1,0 +1,1 @@
+import{t as e}from"./marca-DrHT3DMB.js";var t={site:e.site,marca:e.marca,handle:e.handle,dominio:e.dominio,baseUrl:e.baseUrl,logo:e.logo,...e.social,rotuloSecao:Object.fromEntries(Object.entries(e.secoes).map(([e,t])=>[e,t.rotulo]))};({...e.tiktok}),e.baseUrl,e.fontes.titulo,e.fontes.corpo,e.fontes.mono,e.fontes.arquivosSatori,e.titulo,e.cores;export{t};

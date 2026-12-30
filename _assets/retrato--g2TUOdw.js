@@ -1,0 +1,1 @@
+async function e(e,t,n){try{let r=new FormData;return r.set(`arquivo`,await(await fetch(t)).blob(),`${n}.png`),r.set(`parte`,n),await(await fetch(e,{method:`POST`,body:r,credentials:`same-origin`})).json().catch(()=>null)}catch{return null}}export{e as t};

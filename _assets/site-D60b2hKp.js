@@ -1,0 +1,1 @@
+var e={name:`Anime Profile`,tagline:`Sua comunidade otaku`,homeTitle:`Anime Profile - Sua comunidade otaku`,url:`https://animeprofile.com.br`,email:`contato@animeprofile.com.br`},t=t=>`${e.url}${t.startsWith(`/`)?t:`/${t}`}`;export{t as n,e as t};

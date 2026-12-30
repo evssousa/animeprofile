@@ -1,0 +1,1 @@
+import"./pacotes-Ctme8qKP.js";var e=(e,t)=>Math.max(0,Math.min(e-1,t));export{e as t};

@@ -8,7 +8,7 @@ import { juntarSugestoes, type Sugestao } from "~/lib/social/sugestoes";
 import { createPool, exec, setPool } from "~/server/db.server";
 import { bloquear } from "~/server/social/bloqueio.server";
 import { definirNasSugestoes } from "~/server/perfil/privacidade.server";
-import { animesParaEscolher, pessoasDaChegada } from "~/server/social/chegada.server";
+import { animesParaEscolher, pessoasDaChegada, pessoasParaConhecer } from "~/server/social/chegada.server";
 import { recemChegados, sugestoesPara } from "~/server/social/sugestoes.server";
 
 const s = (id: string, motivo: string): Sugestao => ({ id, motivo, nome: id, username: id, retrato: null });
@@ -94,6 +94,20 @@ describe("chegada", () => {
     expect(lista).toHaveLength(6);
     expect(lista.at(-1)).toMatchObject({ username: "pronta_n", motivo: "Chegou hoje", foto: "/media/x.webp", relacao: "nenhuma" });
     expect(lista[0]!.motivo).toBe("Também ama Torre Alta");
+  });
+
+  it("pessoas para conhecer: duas listas, e quem acabou de chegar e já me segue vem marcado", async () => {
+    const [eu, nova] = [await conta("eu_p"), await conta("nova_p")];
+    await favorito(nova, 2);
+    await exec("UPDATE profiles SET avatar_url = '/media/n.webp' WHERE id = ?", [nova]);
+    await exec("UPDATE users SET created_at = UTC_TIMESTAMP(3) WHERE id = ?", [nova]);
+    await segue(nova, eu);
+    const { combinam, novos } = await pessoasParaConhecer(eu);
+    expect(combinam[0]).toMatchObject({ username: "nova_p", motivo: "Te segue", relacao: "te_segue" });
+    expect(novos.find((p) => p.username === "nova_p")).toMatchObject({ motivo: "Chegou hoje", relacao: "te_segue", foto: "/media/n.webp" });
+    await segue(eu, nova);
+    const depois = await pessoasParaConhecer(eu);
+    expect([...depois.combinam, ...depois.novos].some((p) => p.username === "nova_p")).toBe(false);
   });
 
   it("animes para escolher: um por obra, sem adulto e sem capa vazia", async () => {
