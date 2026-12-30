@@ -8,6 +8,7 @@ import { USER_MENU } from "~/lib/nav";
 import { podeVer } from "~/lib/papeis";
 import { clearSessionHint, SESSION_HINT, setPapeisAttr } from "~/lib/session-hint";
 import { padroesPublicos, type SistemaId } from "~/lib/sistemas";
+import { InstalarConta } from "./InstalarApp";
 import { SeloPrevia } from "./SeloPrevia";
 
 import type { PainelEquipe } from "~/routes/api.eu";
@@ -137,6 +138,7 @@ function Itens({ papeis, onNavigate, refPrimeiro }: { papeis: string[]; onNaviga
         );
       })}
       {linha}
+      <InstalarConta className={item} onNavigate={onNavigate} />
       <Form method="post" action="/sair" onSubmit={() => clearSessionHint()}>
         <button type="submit" role="menuitem" className={`${item} text-brand dark:text-glow`}>
           <LogOut className="size-[18px]" aria-hidden /> Sair
@@ -220,7 +222,7 @@ export function UserMenu() {
                   <p className="truncate text-[0.8rem] text-ink-soft">{legenda(v)}</p>
                 </div>
               </div>
-              <Itens papeis={v.papeis} refPrimeiro={primeiro} />
+              <Itens papeis={v.papeis} refPrimeiro={primeiro} onNavigate={() => setAberto(false)} />
             </div>
           )}
         </>

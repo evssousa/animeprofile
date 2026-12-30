@@ -112,7 +112,7 @@ export function EditorMarkdown({ valor, onChange, max, erro }: { valor: string; 
             ) : previa.data?.erro ? (
               <p className="text-brand dark:text-glow">Não deu para montar a prévia. <button type="button" className="font-semibold underline" onClick={() => { pedido.current = null; pedirPrevia(); }}>Tentar de novo</button></p>
             ) : previa.data?.html ? (
-              <div className="prose-ap [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: previa.data.html }} />
+              <div className="prose-ap prose-perfil [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: previa.data.html }} />
             ) : (
               <p className="text-ink-soft">Nada escrito ainda.</p>
             )}

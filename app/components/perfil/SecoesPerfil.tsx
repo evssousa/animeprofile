@@ -1,4 +1,5 @@
 // Seções da Visão geral do perfil: Top 5, favoritos, figurinhas em destaque, "Sobre mim", blog e os cartões de quem está começando.
+import { useLuzDaLista } from "~/lib/use-inclinar";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Cake, CalendarDays, ChevronRight, MapPin, PackageOpen, Plus, UserRound, type LucideIcon } from "lucide-react";
@@ -93,19 +94,20 @@ export function Favoritos({ animes, dono = false, gerenciar = false, titulo = "O
 
 /** Até 6: as fixadas pelo dono primeiro e, se faltar, as mais raras. */
 export function FigurinhasDestaque({ itens, aoVerAlbuns, estreita = false }: { itens: PerfilPublico["vitrine"]; aoVerAlbuns: () => void; /** Ao lado do quarto: 3 por linha também no computador. */ estreita?: boolean }) {
+  const luz = useLuzDaLista<HTMLUListElement>(itens.map((f) => f.id).join());
   if (!itens.length) return null;
   return (
     <section aria-labelledby="h-destaque" className="min-w-0">
       <Cabecalho longo id="h-destaque" titulo="Figurinhas em destaque">
         <button type="button" onClick={aoVerAlbuns} className={`${LINK_SECAO} min-w-8 justify-end`}><span className="max-[359px]:sr-only">Ver álbuns</span> {seta}</button>
       </Cabecalho>
-      <ul className={`grid grid-cols-3 gap-2.5 max-[359px]:gap-2 lg:gap-4 ${estreita ? "" : "lg:grid-cols-6"}`}>
+      <ul ref={luz} className={`grid grid-cols-3 gap-2.5 max-[359px]:gap-2 lg:gap-4 ${estreita ? "" : "lg:grid-cols-6"}`}>
         {itens.map((f) => {
           const r = (f.raridade in RARITY_STYLE ? f.raridade : "comum") as Rarity;
-          const face = <Carta raridade={r} nome={f.nome} anime={f.albumNome} src={f.thumb} foil="anima" />;
+          const face = <span className="inclina inclina--lista block"><Carta raridade={r} nome={f.nome} anime={f.albumNome} src={f.thumb} foil="lista" /></span>;
           return (
-            <li key={f.id} title={`${f.nome}, ${RARITY_LABEL[r].toLowerCase()}`}>
-              {f.albumSlug ? <Link to={`/figurinhas/${f.albumSlug}`} className="block transition-transform hover:-translate-y-1 motion-reduce:transition-none">{face}</Link> : face}
+            <li key={f.id} data-foil={r === "comum" ? undefined : ""} title={`${f.nome}, ${RARITY_LABEL[r].toLowerCase()}`}>
+              {f.albumSlug ? <Link to={`/figurinhas/${f.albumSlug}`} className="block">{face}</Link> : face}
             </li>
           );
         })}
@@ -122,7 +124,7 @@ export function SobreMim({ html, local, desde, aniversario, genero }: { html: st
     <section aria-labelledby="h-sobre" className="min-w-0">
       <Cabecalho id="h-sobre" titulo="Sobre mim"><span className="min-h-11" aria-hidden /></Cabecalho>
       {/* HTML montado no servidor a partir do Markdown e limpo por sanitizeUserHtml. */}
-      {html && <div className="prose-ap mb-4.5 text-pretty [overflow-wrap:anywhere] [&_img]:max-h-[420px] [&_img]:rounded-2xl [&>:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: html }} />}
+      {html && <div className="prose-ap prose-perfil mb-4.5 text-pretty [overflow-wrap:anywhere] [&_img]:max-h-[420px] [&_img]:rounded-2xl" dangerouslySetInnerHTML={{ __html: html }} />}
       <ul className="grid gap-[11px] text-ink-soft">
         {dados.map(([Icone, texto]) => <li key={texto} className="flex items-center gap-[11px]"><Icone className="size-[18px] shrink-0" aria-hidden /> <span className="min-w-0 [overflow-wrap:anywhere]">{texto}</span></li>)}
       </ul>

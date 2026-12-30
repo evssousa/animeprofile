@@ -7,7 +7,7 @@ import { AcoesLogado } from "./AcoesLogado";
 import { AgoraTopo } from "./AgoraTopo";
 import { AtalhosVisitante } from "./AtalhosVisitante";
 import { EconomiaTopo } from "./EconomiaTopo";
-import { InstalarGaveta, InstalarTopo } from "./InstalarApp";
+import { InstalarGaveta } from "./InstalarApp";
 import { PainelEquipeTopo } from "./PainelEquipeTopo";
 import { registrarApp } from "~/lib/pwa";
 import { BuscaCelular, BuscaTopo } from "./BuscaTopo";
@@ -64,7 +64,6 @@ export function Header() {
         <BuscaTopo />
         <div className="ml-auto flex items-center gap-1.5 sm:gap-3 lg:ml-0">
           <AtalhosVisitante />
-          <InstalarTopo />
           <BuscaCelular />
           <ThemeToggle className="max-lg:hidden lg:logado:hidden!" />
           {loginAberto && (

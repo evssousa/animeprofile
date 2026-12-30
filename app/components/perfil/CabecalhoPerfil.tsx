@@ -58,7 +58,7 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
         {imagem && (aoTocarBoneco ? <button type="button" onClick={aoTocarBoneco} aria-label={`Boneco de ${p.nome}: ver o quarto`} className={ondeBoneco}>{imagem}</button> : <span className={ondeBoneco}>{imagem}</span>)}
       </div>
       <div className="relative grid grid-cols-1 gap-3.5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-start lg:gap-x-7 lg:gap-y-0 lg:px-8">
-        <div className="relative z-[1] -mt-[76px] w-fit lg:row-span-3 lg:-mt-[86px]">
+        <div className="relative z-[1] -mt-[76px] w-fit lg:row-span-4 lg:-mt-[86px]">
           {visual?.moldura ? (
             <>
               <span className="lg:hidden"><AvatarMoldura src={p.avatar} nome={p.nome} tamanho={108} moldura={visual.moldura} fotoClassName="ring-4 ring-paper" selo={selo} /></span>
@@ -112,8 +112,9 @@ export function CabecalhoPerfil({ p, totalPosts, visual, boneco, aoTocarBoneco, 
               </ul>
             )}
           </div>
-          {p.bio && <p className="mt-2.5 max-w-[56ch] text-pretty whitespace-pre-line [overflow-wrap:anywhere] lg:text-[1.06rem]">{p.bio}</p>}
         </div>
+        {/* Em linha própria: a largura dos botões não quebra a bio. */}
+        {p.bio && <p className="-mt-1 max-w-[72ch] text-pretty whitespace-pre-line [overflow-wrap:anywhere] lg:col-span-2 lg:col-start-2 lg:mt-2.5 lg:text-[1.06rem]">{p.bio}</p>}
         {numeros.length > 0 && <dl className="flex flex-wrap gap-x-5.5 gap-y-1.5 max-[359px]:gap-x-3 lg:col-span-2 lg:col-start-2 lg:mt-4 lg:gap-x-7.5">
           {numeros.map((n) => {
             const c = (

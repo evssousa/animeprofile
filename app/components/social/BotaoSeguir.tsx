@@ -26,6 +26,9 @@ export function BotaoSeguir({ v, username, nome, compacto = false, noite = false
       </Link>
     );
   }
+  const icone = v.ocupado ? <Loader2 className={`${tam} animate-spin motion-reduce:animate-none`} aria-hidden /> : Icone && <Icone className={tam} aria-hidden />;
+  // No topo do perfil, os dois textos ocupam o mesmo lugar: o botão não muda de largura com o cursor em cima.
+  const fixo = largo && Boolean(s.aoPassar);
   const clicar = () => {
     if (v.relacao === "bloqueado") return void v.agir("desbloquear");
     if (v.relacao === "amigos" && !window.confirm(`Deixar de seguir ${nome}? Vocês deixam de ser amigos.`)) return;
@@ -40,8 +43,13 @@ export function BotaoSeguir({ v, username, nome, compacto = false, noite = false
         aria-label={s.aoPassar ? `${s.texto}. Deixar de seguir ${nome}` : `${s.texto} ${nome}`}
         className={`${base} ${s.classe} ${v.ocupado ? "opacity-70" : ""} ${v.aviso?.tom === "ok" ? "motion-safe:animate-[ap-balao_420ms_cubic-bezier(.2,1.6,.4,1)_both]" : ""}`}
       >
-        {v.ocupado ? <Loader2 className={`${tam} animate-spin motion-reduce:animate-none`} aria-hidden /> : Icone && <Icone className={tam} aria-hidden />}
-        {s.aoPassar ? (
+        {!fixo && icone}
+        {fixo ? (
+          <span className="grid place-items-center">
+            <span className="inline-flex items-center gap-2 [grid-area:1/1] lg:group-hover:invisible lg:group-focus-visible:invisible">{icone} {s.texto}</span>
+            <span className="invisible text-brand [grid-area:1/1] group-hover:visible group-focus-visible:visible max-lg:hidden dark:text-glow">{s.aoPassar}</span>
+          </span>
+        ) : s.aoPassar ? (
           <>
             <span className="group-hover:hidden group-focus-visible:hidden">{s.texto}</span>
             <span className="hidden text-brand group-hover:inline group-focus-visible:inline dark:text-glow">{s.aoPassar}</span>

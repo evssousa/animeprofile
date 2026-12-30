@@ -944,6 +944,9 @@ body:has([role="dialog"]) [data-foil] .foil-lista { display: none; }
 /* Imagens das matérias patrocinadas (o cliente escolhe no editor). No celular, todas ocupam a largura. */
 .prose-ap { display: flow-root; }
 .prose-ap h2, .prose-ap h3 { clear: both; }
+/* "Sobre mim" do perfil: texto curto, com títulos mais juntos que os de uma matéria. */
+.prose-ap.prose-perfil h2, .prose-ap.prose-perfil h3 { margin-top: 1.2em; }
+.prose-ap.prose-perfil > :first-child { margin-top: 0; }
 .prose-ap figure[data-align="full"] img, .prose-ap figure[data-align="left"] img, .prose-ap figure[data-align="right"] img, .prose-ap figure[data-align="middle"] img { display: block; width: 100%; height: auto; }
 @media (min-width: 640px) {
   .prose-ap figure[data-align="middle"] img { width: 70%; margin-inline: auto; }

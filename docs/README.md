@@ -28,7 +28,7 @@ Cadastro, Loja, Comentários, Otaku TV, Favoritar animes, Anuncie, Reportar, Sal
 
 A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a última).
 
-1. **Mensagens (pedido do dono, 2026-12-29):** fatias 1 (banco, migration 086), 2 (lista, conversa, envio, ícone, botão no perfil) 3 (pedidos, privacidade, bloquear, silenciar, apagar, Nova mensagem), 4 (denúncia com trecho e painel) e 5 (figurinha, anime, GIFs e grupos antigos) feitas, visíveis só em "Para mim". Fatia 6 (baixar dados, excluir conta, limpeza diária; textos legais em [textos-mensagens.md](textos-mensagens.md), sem publicar) feita. Próxima: fatia 7, conferência e teste do dono. [Plano](plano-mensagens.md).
+1. **Mensagens (pedido do dono, 2026-12-29):** fatias 1 (banco, migration 086), 2 (lista, conversa, envio, ícone, botão no perfil) 3 (pedidos, privacidade, bloquear, silenciar, apagar, Nova mensagem), 4 (denúncia com trecho e painel) e 5 (figurinha, anime, GIFs e grupos antigos) feitas, visíveis só em "Para mim". Fatia 6 (baixar dados, excluir conta, limpeza diária; textos legais em [textos-mensagens.md](textos-mensagens.md), sem publicar) feita. Fatia 7 em andamento: do teste do dono saíram GIF no lugar de figurinha (Klipy) e denúncia da pessoa. Antes de abrir: pedir o acesso de produção no Klipy (a chave de teste faz 100 buscas por hora). [Plano](plano-mensagens.md).
 2. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
 3. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** fatia 0 aprovada (2026-12-29) e fatia 1 feita: `/admin/divulgacao` dá o link de cada peça e mostra entradas, contas e custo (migration 085). Fatia 2 feita (feed e story finais entregues ao dono para publicar e testar). Fatia 3 feita: Reel `quarto-r1` sem narração (Reels levam só texto e sons, decisão do dono). O dono não quer as peças no painel (ficam no computador), então caíram as fatias 4, 6 e 7. Próxima, se ele pedir: fatia 5 (peças de figurinhas, baú e site); em aberto, a seção "Comece por aqui" em `/links`. [Plano](plano-divulgacao-instagram.md).
 4. **Vídeo longo de matéria explicativa (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, a prévia do visual. [Plano](plano-video-tema.md).
@@ -37,20 +37,20 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 
 ### Pedidos do dono para depois das Mensagens (anotados em 2026-12-29)
 
-- [ ] **Topo:** tirar o botão "Instalar app" e deixá-lo só no menu que abre; ocupa espaço.
+- [x] (2026-12-30) **Topo:** tirar o botão "Instalar app" e deixá-lo só no menu que abre; ocupa espaço.
 - [ ] **Foto e capa:** encaixe ao enviar, com zoom e escolha do trecho que aparece.
 - [ ] **Loja:** mais efeitos inspirados no que aparece nos animes (raios, teias e outros), com desenho e nomes próprios.
 - [ ] **Pessoas:** em um bom lugar, sugerir quem seguir e mostrar quem acabou de entrar; logo após o cadastro, uma janela com sugestões de pessoas, animes favoritos etc.
 - [ ] **Perfil, coluna ao lado de "Sobre mim":** decidir o que pôr ali, porque quase sempre sobra espaço vazio.
-- [ ] **Perfil, "Sobre mim":** título ou subtítulo abaixo do texto abre um espaço grande demais (ver no perfil do dono, acima da saudação).
-- [ ] **Perfil, botões:** com o botão Mensagem, a bio quebra a linha e sobra um vazio à direita; "Amigos" vira "Deixar de seguir" no cursor, muda de largura e também quebra a bio.
-- [ ] **Perfil, Figurinhas em destaque:** o brilho não é o mesmo das figurinhas atuais.
-- [ ] **Animes, ficha:** ao rolar, sobra um vazio abaixo da coluna Ficha.
+- [x] (2026-12-30) **Perfil, "Sobre mim":** título ou subtítulo abaixo do texto abre um espaço grande demais (ver no perfil do dono, acima da saudação).
+- [x] (2026-12-30) **Perfil, botões:** com o botão Mensagem, a bio quebra a linha e sobra um vazio à direita; "Amigos" vira "Deixar de seguir" no cursor, muda de largura e também quebra a bio.
+- [x] (2026-12-30) **Perfil, Figurinhas em destaque:** o brilho não é o mesmo das figurinhas atuais.
+- [x] (2026-12-30) **Animes, ficha:** ao rolar, sobra um vazio abaixo da coluna Ficha.
 - [ ] **Animes, personagens:** mostrar todos os do AniList, com "Mostrar mais".
 
 ## Pendências suas
 
-- **Mensagens:** ligar "Para mim" em `/admin/sistemas`, pôr uma conta sua em `/admin/mensagens` e conversar de um celular (se for iPhone, ver se o campo fica acima do teclado).
+- **Mensagens:** mandar um GIF, testar num celular (se for iPhone, ver se o campo fica acima do teclado) e pedir o acesso de produção em partner.klipy.com.
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
 - **Feed e Blog:** desligados por você em 2026-12-28. Antes de reabrir o Feed, apagar as publicações de teste da sua conta, se houver.
 - **Stripe:** perguntar ao suporte se aceitam matéria patrocinada e fazer um pagamento real de valor baixo.

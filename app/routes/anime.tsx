@@ -142,7 +142,10 @@ export default function Anime({ loaderData }: Route.ComponentProps) {
           {news.length > 0 && <Noticias titulo={a.title} posts={news} />}
         </div>
         <aside>
-          <CartaoFicha fatos={fatos} fonte={`https://anilist.co/anime/${a.id}`} />
+          {/* Acompanha a rolagem, para não sobrar vazio embaixo (só onde ela cabe inteira na tela). */}
+          <div className="[@media(min-height:680px)]:lg:sticky [@media(min-height:680px)]:lg:top-[calc(var(--altura-topo)+16px)]">
+            <CartaoFicha fatos={fatos} fonte={`https://anilist.co/anime/${a.id}`} />
+          </div>
         </aside>
       </div>
 
