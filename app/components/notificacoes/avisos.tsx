@@ -1,6 +1,6 @@
 // Peças dos avisos (janela do sino e /notificacoes): a imagem de quem ou do que o aviso trata, o texto, o prêmio e o que dá para resolver ali.
 import { Link } from "react-router";
-import { Bell, BookImage, CalendarDays, Clapperboard, Coins, Flame, Gift, Handshake, Heart, HeartHandshake, MessageCircle, Newspaper, PartyPopper, Sofa, Star, Target, Trophy, Tv, UserPlus, type LucideIcon } from "lucide-react";
+import { Award, Bell, BookImage, CalendarDays, Clapperboard, Coins, Flame, Gift, Handshake, Heart, HeartHandshake, MessageCircle, Newspaper, PartyPopper, Sofa, Star, Target, Trophy, Tv, UserPlus, type LucideIcon } from "lucide-react";
 import { nf } from "~/components/economia/checkin/util";
 import { Moeda } from "~/components/recompensas/Bau";
 import { BotaoSeguir } from "~/components/social/BotaoSeguir";
@@ -14,7 +14,7 @@ const VISUAIS: [string, LucideIcon, string][] = [
   ["seguiu:", UserPlus, ROXO], ["follow", UserPlus, ROXO], ["amigos:", HeartHandshake, ROSA], ["community_welcome", Handshake, ROSA],
   ["quarto_risco", Flame, LARANJA], ["quarto_laco", HeartHandshake, ROSA], ["quarto_marco", Flame, LARANJA], ["quarto_", Sofa, ROXO], ["room_", Sofa, ROXO],
   ["anime_release", Tv, ROSA], ["anime_new_video", Clapperboard, ROSA], ["otaku_tv", Clapperboard, ROSA], ["article_", Newspaper, AZUL],
-  ["level_reward", Star, VERDE], ["checkin", Flame, LARANJA], ["streak_", Flame, LARANJA], ["album_", BookImage, LARANJA], ["missao_", Target, ROXO],
+  ["level_reward", Star, VERDE], ["checkin", Flame, LARANJA], ["streak_", Flame, LARANJA], ["album_", BookImage, LARANJA], ["missao_", Target, ROXO], ["conquista", Award, ROXO],
   ["presente", Gift, VERMELHO], ["welcome_chest", Gift, VERMELHO], ["ranking_", Trophy, LARANJA], ["referral_", Coins, VERDE], ["clan_", Coins, VERDE], ["onboarding", CalendarDays, VERDE],
 ];
 const visualDe = (tipo: string) => VISUAIS.find(([p]) => tipo.startsWith(p)) ?? ["", Bell, CINZA] as const;

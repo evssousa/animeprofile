@@ -16,6 +16,7 @@ import { processarFilaQuiz } from "../robot/quizzes/pedidos-quiz.server";
 import { gravarRetrato, ultimaSemanaCompleta } from "../admin/metricas.server";
 import { publicarAgendados } from "../admin/posts-edit.server";
 import { diaBrasilia } from "~/visitas/core/dia";
+import { entregarConquistas, limparEventosAntigos } from "../perfil/entrega-conquistas.server";
 import { anonimizarVencidas } from "../perfil/privacidade.server";
 import { enviarLoteAviso } from "../auth/aviso-contas.server";
 import { avisarSequenciasEmRisco } from "../mundo/marcos.server";
@@ -55,10 +56,10 @@ export const JOBS: Job[] = [
       const configAntiga = await exec("DELETE FROM economy_config_log WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 1 YEAR");
       // Missões: eventos de repetição diária (35 dias) e progresso de diárias antigas (180 dias); semanais e únicas ficam.
       const diaCorte = (dias: number) => new Date(Date.now() - dias * 86_400_000).toISOString().slice(0, 10);
-      const missoesEventos = await exec("DELETE FROM mission_events WHERE day_key < ? AND (dedupe_key IS NULL OR dedupe_key LIKE 'd:%')", [diaCorte(35)]);
+      const missoesEventos = await limparEventosAntigos(diaCorte(35));
       const missoesProgresso = await exec("DELETE FROM mission_progress WHERE period_key < ? AND period_key REGEXP '^[0-9]{4}-'", [diaCorte(180)]);
       const runs = await exec("DELETE FROM ai_news_runs WHERE started_at < UTC_TIMESTAMP(3) - INTERVAL 60 DAY");
-      return { pedidosCadastroApagados: pedidosCadastro.affected, execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, avisosApagados: avisos, historicoConfigApagado: configAntiga.affected, missoesEventosApagados: missoesEventos.affected, missoesProgressoApagado: missoesProgresso.affected, ...mensagens, ...visitas };
+      return { pedidosCadastroApagados: pedidosCadastro.affected, execucoesApagadas: old.affected, execucoesTravadas: stuck.affected, candidatosApagados: cands.affected, usoApagado: usage.affected, rodadasApagadas: runs.affected, versoesOrfas: orfas.affected, sessoesVencidas: sessoes.affected, tentativasApagadas: tentativas.affected, tokensApagados: tokens.affected, avisosApagados: avisos, historicoConfigApagado: configAntiga.affected, missoesEventosApagados: missoesEventos, missoesProgressoApagado: missoesProgresso.affected, ...mensagens, ...visitas };
     },
   },
   {
@@ -67,6 +68,13 @@ export const JOBS: Job[] = [
     schedule: "15 5 * * *",
     leaseMinutes: 10,
     run: () => anonimizarVencidas(20),
+  },
+  {
+    // Conquistas: conta o que cada pessoa já fez e entrega as que faltam, com aviso no sino (docs/plano-conquistas.md).
+    name: "conquistas",
+    schedule: "*/10 * * * *",
+    leaseMinutes: 5,
+    run: () => entregarConquistas(),
   },
   {
     // Aviso de reabertura aos cadastrados: 20 por vez. Só anda depois do botão em /admin/emails e com o login em "Todos".

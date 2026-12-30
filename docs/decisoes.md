@@ -1186,3 +1186,8 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 
 - 21 animações com desenho próprio; só a animação, sem marca que fica no perfil (decisão do dono).
 - As 21 à venda de uma vez (o dono dispensou as 3 levas por data, 2026-12-30).
+
+## Conquistas voltam a ser entregues (2026-12-30)
+
+- Entrega por rotina, a cada 10 minutos, e não em cada ação. **Por quê:** conta direto das tabelas e não atrasa nenhuma tela.
+- Sem AP nem XP. **Por quê:** as Missões já pagam pelas mesmas ações; pagar tudo de uma vez encheria as carteiras.

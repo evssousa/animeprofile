@@ -26,4 +26,4 @@ do site antigo que não existem aqui (clãs, concurso de quartos, plantas, pets,
 (`TIPOS_OCULTOS` em `lib/perfil/conquistas.ts` e `is_secret`).
 
 ## Falta
-Ninguém ganha conquistas novas desde 2026-11-14: contas novas ficam sem esse bloco até o sistema de conquistas voltar (tarefa à parte).
+Nada: as conquistas voltaram a ser entregues em 2026-12-30 ([plano-conquistas.md](plano-conquistas.md)).

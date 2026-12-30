@@ -26,7 +26,7 @@ export type Categoria = (typeof CATEGORIAS)[number];
 export const PREFIXOS: Record<Categoria, readonly string[]> = {
   pessoas: ["comentario_resposta", "post_comment", "blog_comment", "feed_", "seguiu:", "amigos:", "follow", "community_welcome", "room_gift", "room_message", "quarto_"],
   animes: ["anime_release", "anime_new_video"],
-  premios: ["level_reward", "checkin", "album_", "missao_pronta", "presente", "ranking_", "referral_reward", "streak_milestone", "welcome_chest"],
+  premios: ["level_reward", "checkin", "album_", "missao_pronta", "conquista", "presente", "ranking_", "referral_reward", "streak_milestone", "welcome_chest"],
 };
 export const ehCategoria = (v: unknown): v is Categoria => CATEGORIAS.includes(v as Categoria);
 export const categoriaDe = (tipo: string): Categoria | null => CATEGORIAS.find((c) => PREFIXOS[c].some((p) => tipo.startsWith(p))) ?? null;
