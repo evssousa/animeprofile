@@ -1,7 +1,10 @@
 // Regras da página /conquistas, sem banco. docs/plano-conquistas.md.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { proximaJanela, type EventoCalendario } from "~/lib/perfil/eventos";
-import { comoGanhar, escolherPerto, estados, falta, textosDoEvento, traco, type MedalhaVista } from "~/lib/perfil/trilhas";
+import { sistemaDaConquista, TIPOS_OCULTOS } from "~/lib/perfil/conquistas";
+import { ACOES_EVENTO } from "~/server/perfil/entrega-conquistas.server";
+import { acaoDoEvento, comoGanhar, escolherPerto, estados, falta, textosDoEvento, traco, type MedalhaVista } from "~/lib/perfil/trilhas";
 
 const m = (x: Partial<MedalhaVista>): MedalhaVista => ({ id: "x", nome: "X", como: "", raridade: "comum", icone: null, meta: 10, valor: 0, estado: "proxima", ganhaEm: null, reliquia: false, acao: { rotulo: "Ir", to: "/noticias" }, tipo: "posts_read", ...x });
 const ev = (slug: string, sm: number, sd: number, em = sm, ed = sd): EventoCalendario => ({ slug, start_month: sm, start_day: sd, end_month: em, end_day: ed, activity: "check_in", threshold: 1 });
@@ -29,6 +32,21 @@ describe("trilhas", () => {
     expect(escolherPerto(a, true)).toMatchObject({ comeco: false, medalhas: [{ id: "b" }, { id: "c" }, { id: "d" }] });
     const b = [m({ id: "p", tipo: "profile_updated", meta: 1 }), m({ id: "z", tipo: "likes_given" }), m({ id: "f", tipo: "stickers_collected", meta: 1 }), m({ id: "n", tipo: "posts_read", meta: 1 })];
     expect(escolherPerto(b, true).medalhas.map((x) => x.id)).toEqual(["n", "f", "p"]);
+  });
+});
+
+describe("emblemas de data", () => {
+  it("tarefa e sistema de cada um combinam com a migration", () => {
+    const sql = readFileSync("db/migrations/095_tarefas_emblemas.sql", "utf8");
+    const DO: Record<string, string | null> = { anime_favorite: "animes-listas", sticker_pack: "figurinhas", comment: "comentarios", room_interact: "quarto", quiz: "quiz", follow: "amigos", post_read: null };
+    const linhas = [...sql.matchAll(/activity = '(\w+)', threshold = \d+ WHERE slug = '(\w+)'/g)];
+    expect(linhas).toHaveLength(9);
+    for (const [, acao, slug] of linhas) {
+      expect(ACOES_EVENTO[acao], slug).toBeTypeOf("function");
+      expect(acaoDoEvento(acao), slug).not.toBeNull();
+      expect(sistemaDaConquista(`event:${slug}`), slug).toBe(DO[acao]);
+      expect(TIPOS_OCULTOS as readonly string[]).not.toContain(`event:${slug}`);
+    }
   });
 });
 

@@ -111,8 +111,11 @@ const FAZER: Record<string, [um: string, muitos: string, acao: Acao]> = {
   check_in: ["Faça o check-in", "Faça # check-ins", { rotulo: "Fazer o check-in", to: "/check-in" }],
   post_read: ["Leia uma notícia", "Leia # notícias", { rotulo: "Ler notícias", to: "/noticias" }],
   follow: ["Siga uma pessoa", "Siga # pessoas", { rotulo: "Conhecer pessoas", to: "/pessoas" }],
-  comment: ["Faça um comentário", "Faça # comentários", { rotulo: "Comentar numa notícia", to: "/noticias" }],
-  like: ["Dê uma curtida", "Dê # curtidas", { rotulo: "Curtir comentários", to: "/noticias" }],
+  comment: ["Comente numa notícia", "Faça # comentários nas notícias", { rotulo: "Comentar numa notícia", to: "/noticias" }],
+  quiz: ["Termine um quiz", "Termine # quizzes diferentes", { rotulo: "Ver os quizzes", to: "/quiz" }],
+  room_interact: ["Interaja com uma pessoa no Quarto Otaku", "Interaja com # pessoas no Quarto Otaku", { rotulo: "Visitar quartos", to: "/quartos" }],
+  anime_favorite: ["Favorite um anime", "Favorite # animes", { rotulo: "Escolher animes", to: "/animes" }],
+  sticker_pack: ["Abra um pacote de figurinhas", "Abra # pacotes de figurinhas", { rotulo: "Abrir um pacote", to: "/figurinhas" }],
 };
 export const acaoDoEvento = (atividade: string): Acao | null => FAZER[atividade]?.[2] ?? null;
 

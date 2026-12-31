@@ -57,14 +57,19 @@ export const CONTADORES: Record<string, (so?: string) => Promise<Contagem>> = {
 const limites = (j: Janela) => [`${j.inicio} 03:00:00.000`, `${somaDias(j.fim, 1)} 03:00:00.000`];
 const noPeriodo = (origem: string) => (j: Janela, so?: string) => contar(`SELECT u, COUNT(*) n FROM (${origem}) x WHERE q >= ? AND q < ? GROUP BY u`, limites(j), so);
 
-/** Ações dos emblemas de evento (`event_achievement_calendar.activity`). Compartilhar e ajudar quartos não existem aqui: não são entregues. */
+/** Ações dos emblemas de evento (`event_achievement_calendar.activity`). Só entram ações que existem no site; a
+ * que não está aqui não é entregue nem aparece em /conquistas. Ação nova: texto em `lib/perfil/trilhas.ts` e sistema em `lib/perfil/conquistas.ts`. */
 export const ACOES_EVENTO: Record<string, (j: Janela, so?: string) => Promise<Contagem>> = {
   // A virada do check-in é ao meio-dia: vale o dia do carimbo ou o dia do relógio, o que for melhor para a pessoa.
   check_in: (j, so) => contar("SELECT user_id u, COUNT(DISTINCT check_in_date) n FROM check_ins WHERE check_in_date BETWEEN ? AND ? OR (created_at >= ? AND created_at < ?) GROUP BY user_id", [j.inicio, j.fim, ...limites(j)], so),
   post_read: noPeriodo("SELECT user_id u, counted_at q FROM mission_events WHERE event = 'ler_materia' AND counted_at IS NOT NULL"),
   follow: noPeriodo("SELECT follower_id u, created_at q FROM user_follows"),
   comment: noPeriodo(COMENTARIOS),
-  like: noPeriodo(CURTIDAS),
+  /** Quizzes, pessoas e animes diferentes: repetir o mesmo não soma. */
+  quiz: (j, so) => contar("SELECT user_id u, COUNT(DISTINCT ref) n FROM mission_events WHERE event = 'fazer_quiz' AND counted_at >= ? AND counted_at < ? GROUP BY user_id", limites(j), so),
+  room_interact: (j, so) => contar("SELECT from_user u, COUNT(DISTINCT to_user) n FROM room_interactions WHERE created_at >= ? AND created_at < ? GROUP BY from_user", limites(j), so),
+  anime_favorite: noPeriodo("SELECT user_id u, created_at q FROM anime_favorites"),
+  sticker_pack: noPeriodo("SELECT user_id u, created_at q FROM sticker_pulls"),
 };
 
 type Linha = { id: string; name: string; requirement_type: string; requirement_value: number };

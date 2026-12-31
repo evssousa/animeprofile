@@ -1202,3 +1202,4 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - "Colecionador" das figurinhas com 3 estrelas virou "Colecionador Estrelado". **Por quê:** havia duas com o mesmo nome.
 - Aba "Conquistas" de `/missoes` virou "Únicas". **Por quê:** são missões que pagam AP, e agora existe a página de Conquistas.
 - Secretas ficam fora da página, sem nem dizer que existem. **Por quê:** decisão do dono, por enquanto.
+- Emblemas de data com tarefas novas, só de sistemas abertos; Independência e Natal voltam a poder ser ganhos. **Por quê:** pediam curtir, compartilhar e ajudar quartos, do Feed e do site antigo.

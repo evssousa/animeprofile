@@ -11,7 +11,7 @@ export const MAX_CONQUISTAS = 4;
  */
 export const TIPOS_OCULTOS = [
   "total_coins_earned", "rubis_spent", "market_volume", "market_sales",
-  "joined_clan", "clan_loyalty_days", "room_contest_wins", "room_plants_watered", "room_pets_patted", "room_helps_given", "room_sets_completed", "event:natal_anime",
+  "joined_clan", "clan_loyalty_days", "room_contest_wins", "room_plants_watered", "room_pets_patted", "room_helps_given", "room_sets_completed",
 ] as const;
 
 /** Sistema de cada conquista (`requirement_type`): desligado em /admin/sistemas, ela some; ligado de novo, volta. */
@@ -29,9 +29,12 @@ const SISTEMA_DO_TIPO: Record<string, SistemaId> = {
   "event:reveillon_otaku": "checkin",
   "event:dia_amigo_anime": "amigos",
   "event:dia_anime_br": "amigos",
+  "event:dia_herois_anime": "animes-listas",
   "event:dia_maes_otaku": "comentarios",
-  "event:festa_junina_otaku": "comentarios",
-  "event:white_day_anime": "comentarios",
+  "event:festa_junina_otaku": "quiz",
+  "event:natal_anime": "quarto",
+  "event:valentines_otaku": "quarto",
+  "event:white_day_anime": "figurinhas",
 };
 /** `null` = não depende de nenhum sistema (ler notícias, nível, cadastro). */
 export function sistemaDaConquista(tipo: string | null): SistemaId | null {
