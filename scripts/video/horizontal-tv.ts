@@ -526,7 +526,7 @@ export interface TrechoAudio {
 }
 
 /** Ganho (dB) que leva um trailer de `lufs` ao nível cheio do TV, limitado a ±12 dB; `baixo` tira mais 6 dB. */
-export function ganhoDoTrailer(lufs: number | null, somTrailer: "normal" | "baixo" | "mudo" | undefined): number {
+export function ganhoDoTrailer(lufs: number | null, somTrailer: string | undefined): number {
   const g = Math.max(-12, Math.min(12, TV.cheioLufs - (lufs ?? TV.cheioLufs)));
   return Math.round((g + (somTrailer === "baixo" ? TV.somBaixoDb : 0)) * 10) / 10;
 }
