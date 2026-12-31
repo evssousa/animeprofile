@@ -7,13 +7,14 @@ import { Link } from "react-router";
 import { BOTAO_SECUNDARIO, Esqueleto } from "~/components/base";
 import { CartaoPessoa } from "~/components/social/CartaoPessoa";
 import { useDispensados } from "~/components/social/usar-dispensados";
+import { marcarVistos, novosPrimeiro } from "~/components/social/usar-vistos";
 import type { PessoaDaChegada } from "~/server/social/chegada.server";
 import { Cabecalho, LINK_SECAO } from "./Cabecalho";
 
-/** 2 no celular, 3 no tablet e 5 no computador (a tela esconde as que sobram). */
+/** 4 no celular (duas fileiras), 3 no tablet e 5 no computador (a tela esconde as que sobram). */
 const NA_TELA = 5;
 const GRADE = "grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4";
-const lugar = (i: number) => (i >= 3 ? "max-lg:hidden" : i === 2 ? "max-sm:hidden" : "");
+const lugar = (i: number) => (i === 4 ? "max-lg:hidden" : i === 3 ? "sm:max-lg:hidden" : "");
 
 export function Pessoas() {
   const [pessoas, setPessoas] = useState<PessoaDaChegada[] | null>(null);
@@ -26,7 +27,7 @@ export function Pessoas() {
     let vivo = true;
     fetch("/api/eu/pessoas", { credentials: "same-origin" })
       .then((r) => (r.ok ? (r.json() as Promise<{ pessoas: PessoaDaChegada[] }>) : Promise.reject(new Error(String(r.status)))))
-      .then((j) => vivo && setPessoas(j.pessoas))
+      .then((j) => vivo && setPessoas(novosPrimeiro(j.pessoas)))
       .catch(() => vivo && setPessoas([]));
     return () => {
       vivo = false;
@@ -34,8 +35,12 @@ export function Pessoas() {
   }, []);
   const lista = (pessoas ?? []).filter((p) => !escondido(p.username));
   const total = lista.length;
-  if (pessoas && !total) return null;
   const visiveis = Array.from({ length: Math.min(NA_TELA, total) }, (_, i) => lista[(inicio + i) % total]!);
+  const naTela = visiveis.map((p) => p.username).join(" ");
+  useEffect(() => {
+    if (naTela) marcarVistos(naTela.split(" "));
+  }, [naTela]);
+  if (pessoas && !total) return null;
   const passar = (lado: 1 | -1) => {
     // Anda o tanto de cartões que esta tela mostra.
     const cabem = [...(grade.current?.children ?? [])].filter((li) => (li as HTMLElement).offsetParent !== null).length || 1;
@@ -49,7 +54,7 @@ export function Pessoas() {
       <Cabecalho id="h-pessoas" titulo="Pessoas para conhecer" longo>
         <div className="flex shrink-0 items-center gap-2">
           <Link to="/pessoas" className={`${LINK_SECAO} max-sm:hidden sm:mr-2`}>Ver mais</Link>
-          <span className={`flex gap-2 ${total > 5 ? "" : total > 3 ? "lg:hidden" : total > 2 ? "sm:hidden" : "hidden"}`}>
+          <span className={`flex gap-2 ${total > 5 ? "" : total > 4 ? "lg:hidden" : total > 3 ? "max-sm:hidden lg:hidden" : "hidden"}`}>
             {seta(-1, "Pessoas anteriores", ChevronLeft)}
             {seta(1, "Próximas pessoas", ChevronRight)}
           </span>

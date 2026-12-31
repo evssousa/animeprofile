@@ -1207,3 +1207,4 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 ## Página Pessoas fora do menu (2026-12-31)
 
 - Só pelo "Ver mais" da página inicial, com poucas pessoas por vez, trocando sempre e sem nenhuma contagem. **Por quê:** o dono não quer uma lista de usuários nem mostrar quantos existem.
+- Mais gente e menos repetição (pedido do dono, mesmo dia): 12 por vez na página, 4 no bloco do celular; entra também quem tem foto, bio ou favorito mesmo sem combinar, com motivo verdadeiro; quem ainda não apareceu naquele aparelho vem antes.

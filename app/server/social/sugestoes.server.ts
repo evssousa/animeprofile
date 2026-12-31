@@ -10,7 +10,7 @@ type Linha = { id: string; username: string; display_name: string | null; avatar
 /**
  * Candidatos de uma fonte. `origem` devolve (id, extra, ordem); os parâmetros dela vêm primeiro. Os filtros comuns ficam aqui.
  */
-async function fonte(eu: string, origem: string, params: unknown[], motivo: (extra: string | number | null, id: string) => string, soAbertos = true): Promise<Sugestao[]> {
+async function fonte(eu: string, origem: string, params: unknown[], motivo: (extra: string | number | null, id: string) => string, soAbertos = true, limite = 30): Promise<Sugestao[]> {
   const linhas = await query<Linha>(
     `SELECT u.id, p.username, p.display_name, p.avatar_url, a.face_url, o.extra
      FROM (${origem}) o
@@ -19,8 +19,8 @@ async function fonte(eu: string, origem: string, params: unknown[], motivo: (ext
      WHERE u.id <> ? ${soAbertos ? "AND p.interact_privacy = 'todos'" : ""}
        AND NOT EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ? AND f.following_id = u.id)
        AND ${semBloqueio("u.id")}
-     ORDER BY o.ordem DESC LIMIT 30`,
-    [...params, eu, eu, eu, eu],
+     ORDER BY o.ordem DESC LIMIT ?`,
+    [...params, eu, eu, eu, eu, limite],
   );
   return linhas.map((l) => ({ id: l.id, username: l.username, nome: l.display_name?.trim() || l.username, retrato: l.face_url ?? l.avatar_url ?? null, foto: l.avatar_url ?? l.face_url ?? null, motivo: motivo(l.extra, l.id) }));
 }
@@ -59,6 +59,25 @@ export function recemChegados(eu: string): Promise<Sugestao[]> {
      WHERE n.created_at >= UTC_TIMESTAMP(3) - INTERVAL 30 DAY AND EXISTS (SELECT 1 FROM anime_favorites nf WHERE nf.user_id = n.id)`,
     [],
     (dias) => (Number(dias) <= 0 ? "Chegou hoje" : Number(dias) === 1 ? "Chegou ontem" : `Chegou há ${Number(dias)} dias`),
+  );
+}
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+/** O resto da comunidade com algo no perfil (foto, bio ou favorito), sorteado: sem isso, as sugestões repetem as mesmas pessoas. */
+export function daComunidade(eu: string, limite: number): Promise<Sugestao[]> {
+  return fonte(
+    eu,
+    `SELECT n.id, COALESCE((SELECT CONCAT('a:', nf.title) FROM anime_favorites nf WHERE nf.user_id = n.id ORDER BY nf.pinned_position IS NULL, nf.pinned_position, nf.created_at DESC LIMIT 1),
+                           CONCAT('d:', DATE_FORMAT(n.created_at - INTERVAL 3 HOUR, '%Y-%m'))) AS extra, RAND() AS ordem
+     FROM users n JOIN profiles np ON np.id = n.id
+     WHERE n.deletion_requested_at IS NULL AND (np.avatar_url IS NOT NULL OR TRIM(COALESCE(np.bio, '')) <> '' OR EXISTS (SELECT 1 FROM anime_favorites nf WHERE nf.user_id = n.id))`,
+    [],
+    (extra) => {
+      const v = String(extra).slice(2);
+      return String(extra).startsWith("a:") ? `Ama ${franquia(v).slice(0, 40)}` : `Por aqui desde ${MESES[Number(v.slice(5)) - 1]} de ${v.slice(0, 4)}`;
+    },
+    true,
+    limite,
   );
 }
 

@@ -8,6 +8,7 @@ import { juntarSugestoes, type Sugestao } from "~/lib/social/sugestoes";
 import { createPool, exec, setPool } from "~/server/db.server";
 import { bloquear } from "~/server/social/bloqueio.server";
 import { definirNasSugestoes } from "~/server/perfil/privacidade.server";
+import { ordenarPorVistos } from "~/components/social/usar-vistos";
 import { animesParaEscolher, pessoasComDetalhes, pessoasDaChegada, pessoasParaConhecer } from "~/server/social/chegada.server";
 import { recemChegados, sugestoesPara } from "~/server/social/sugestoes.server";
 
@@ -111,6 +112,21 @@ describe("chegada", () => {
     expect(JSON.stringify(completa)).not.toContain(nova); // o id não vai para o navegador
     await segue(eu, nova);
     expect((await pessoasParaConhecer(eu)).some((p) => p.username === "nova_p")).toBe(false);
+  });
+
+  it("o resto da comunidade entra com um motivo verdadeiro; perfil vazio e quem saiu das sugestões, não", async () => {
+    const [eu, comAnime, soFoto, vazia, saiu] = [await conta("eu_c"), await conta("canime_c"), await conta("sofoto_c"), await conta("vazia_c"), await conta("saiu_c")];
+    for (const id of [soFoto, saiu]) await exec("UPDATE profiles SET avatar_url = '/media/x.webp' WHERE id = ?", [id]);
+    await exec("UPDATE users SET created_at = '2026-04-10 12:00:00' WHERE id IN (?)", [[comAnime, soFoto, vazia, saiu]]);
+    await favorito(comAnime, 2);
+    await definirNasSugestoes(saiu, false);
+    const motivo = Object.fromEntries((await pessoasParaConhecer(eu)).filter((p) => p.username.endsWith("_c")).map((p) => [p.username, p.motivo]));
+    expect(motivo).toEqual({ canime_c: "Ama Rio Fundo", sofoto_c: "Por aqui desde abril de 2026" });
+  });
+
+  it("quem ainda não apareceu vem antes; depois, quem apareceu há mais tempo", () => {
+    const l = ["a", "b", "c", "d"].map((username) => ({ username }));
+    expect(ordenarPorVistos(l, { a: 20, c: 10 }).map((p) => p.username)).toEqual(["b", "d", "c", "a"]);
   });
 
   it("animes para escolher: um por obra, sem adulto e sem capa vazia", async () => {

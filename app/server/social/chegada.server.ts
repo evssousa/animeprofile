@@ -8,15 +8,15 @@ import { listaFavoritos } from "../anime/listas.server";
 import { cached } from "../cache.server";
 import { query } from "../db.server";
 import { visuaisDe, type VisualConta } from "../loja/visual.server";
-import type { Sugestao } from "~/lib/social/sugestoes";
-import { recemChegados, sugestoesPara } from "./sugestoes.server";
+import { juntarSugestoes, type Sugestao } from "~/lib/social/sugestoes";
+import { daComunidade, recemChegados, sugestoesPara } from "./sugestoes.server";
 
 export type AnimeParaEscolher = { id: number; titulo: string; capa: string | null };
 export type PessoaDaChegada = { nome: string; username: string; foto: string | null; motivo: string; relacao: Relacao; visual: VisualConta | null };
 
 export const ANIMES_NA_TELA = 15;
 const PESSOAS_NA_TELA = 6;
-const POR_LISTA = 40;
+const POR_LISTA = 60;
 
 /** Os mais conhecidos do catálogo, um por obra (sem a 2ª, a 3ª temporada...). Iguais para todos. */
 const conhecidos = () =>
@@ -47,16 +47,14 @@ async function comVisual(lista: Sugestao[], abertos?: ReadonlySet<Recurso>): Pro
   }));
 }
 
-/** Quem combina e quem acabou de chegar, numa lista só e em outra ordem a cada pedido. */
+/** Quem combina, quem acabou de chegar e o resto da comunidade, numa lista só e em outra ordem a cada pedido. */
 async function sortear(eu: string): Promise<Sugestao[]> {
-  const [combinam, chegaram] = await Promise.all([sugestoesPara(eu, POR_LISTA), recemChegados(eu)]);
-  const jaTem = new Set(combinam.map((p) => p.id));
-  const lista = [...combinam, ...chegaram.filter((p) => !jaTem.has(p.id))];
+  const lista = juntarSugestoes(await Promise.all([sugestoesPara(eu, POR_LISTA), recemChegados(eu), daComunidade(eu, POR_LISTA)]), POR_LISTA);
   for (let i = lista.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [lista[i], lista[j]] = [lista[j]!, lista[i]!];
   }
-  return lista.slice(0, POR_LISTA);
+  return lista;
 }
 
 /** "Pessoas para conhecer" na página inicial. */
