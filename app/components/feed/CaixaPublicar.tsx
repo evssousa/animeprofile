@@ -87,7 +87,7 @@ export function EscolherAnime({ onEscolher, onFechar }: { onEscolher: (a: AnimeE
         <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome do anime" className="h-12 w-full rounded-full border border-line bg-paper pr-4 pl-11 text-base focus:border-ink-soft focus:outline-none" />
       </label>
-      <ul className="mt-3 min-h-40 overflow-y-auto">
+      <ul className="relative mt-3 min-h-40 overflow-y-auto">
         {lista?.map((a) => (
           <li key={a.id}>
             <button type="button" onClick={() => onEscolher({ id: a.id, titulo: a.titulo, capa: a.capa })} className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-sunken">
@@ -106,7 +106,7 @@ export function EscolherFigurinha({ lista, onEscolher, onFechar }: { lista: Minh
   return (
     <Janela titulo="Qual figurinha você quer mostrar?" onFechar={onFechar}>
       {lista.length ? (
-        <ul className="mt-4 grid grid-cols-3 gap-3 overflow-y-auto pb-1 sm:grid-cols-5">
+        <ul className="relative mt-4 grid grid-cols-3 gap-3 overflow-y-auto pb-1 sm:grid-cols-5">
           {lista.map((f) => (
             <li key={f.id}>
               <button type="button" onClick={() => onEscolher(f)} className="block w-full text-left">

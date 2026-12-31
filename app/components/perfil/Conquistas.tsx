@@ -67,7 +67,7 @@ function Janela({ todas, escolher, titulo, onSalvo, onFechar }: { todas: Conquis
           <h2 id="h-janela-conquistas" className="min-w-0 font-display text-2xl leading-tight font-bold [overflow-wrap:anywhere]">{escolher ? `Escolha até ${MAX_CONQUISTAS} conquistas` : titulo}</h2>
           <button type="button" onClick={() => ref.current?.close()} aria-label="Fechar" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-sunken"><X className="size-5" aria-hidden /></button>
         </div>
-        <ul className="divide-y divide-line overflow-y-auto overscroll-contain px-5 pb-4">
+        <ul className="relative divide-y divide-line overflow-y-auto overscroll-contain px-5 pb-4">
           {todas.map((c) => {
             const on = marcadas.includes(c.id);
             const cheio = !on && marcadas.length >= MAX_CONQUISTAS;

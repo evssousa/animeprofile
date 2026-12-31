@@ -191,7 +191,7 @@ export function Janela({ aberta, titulo, onFechar, rodape, children }: { aberta:
           <X className="size-5" aria-hidden />
         </button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+      <div className="relative min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
       {rodape && <footer className="flex justify-end gap-2 border-t border-line px-5 py-3">{rodape}</footer>}
     </dialog>
   );

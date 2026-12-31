@@ -137,7 +137,7 @@ export function BoasVindas() {
           </div>
           {atual !== "pronto" && <button type="button" onClick={() => (atual === "animes" ? void paraPessoas() : setPasso("pronto"))} className="ml-1 min-h-11 px-2 font-semibold text-ink-soft hover:text-ink">Pular</button>}
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-5 sm:px-7">
+        <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-5 sm:px-7">
           {onde === 0 && sp.get("u") === "1" && (
             <p role="status" className="mb-4 rounded-2xl bg-ok-soft px-4 py-3 text-sm text-ok">
               O @ que você escolheu foi pego antes. Sua conta ficou <strong>@{d.username}</strong>; dá para trocar em Editar perfil.

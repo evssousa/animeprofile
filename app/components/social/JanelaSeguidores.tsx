@@ -89,7 +89,7 @@ export function JanelaSeguidores({ username, nome, abaInicial, logado, onFechar 
             </button>
           ))}
         </div>
-        <div className="min-h-64 overflow-y-auto px-5 py-3">
+        <div className="relative min-h-64 overflow-y-auto px-5 py-3">
           {!logado ? (
             <p className="py-10 text-center text-sm text-ink-soft">
               <Link to={`/login?redirect=${encodeURIComponent(`/u/${username}`)}`} className="font-semibold text-link hover:underline">Entre</Link> para ver quem segue quem.

@@ -42,7 +42,7 @@ function Escolher({ onSalvo, onFechar }: { onSalvo: (n: Nakama[]) => void; onFec
         ) : todos.length === 0 ? (
           <p className="text-sm text-ink-soft">Você ainda não tem nenhum laço no nível Nakama. Continue interagindo.</p>
         ) : (
-          <ul className="divide-y divide-line overflow-y-auto">
+          <ul className="relative divide-y divide-line overflow-y-auto">
             {todos.map((n) => {
               const on = marcados.includes(n.username);
               return (
