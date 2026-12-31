@@ -55,7 +55,7 @@ export interface BlocoLongo {
   url?: string;
   /** Estilo TV: som do trailer deste bloco (ausente = padrão da configuração). */
   somTrailer?: SomTrailer;
-  /** "sem" = o item não usa trailer, só imagens (ex.: o YouTube bloqueou a imagem do trailer). Ausente = usa o trailer. */
+  /** Antigo (passo 1, 2026-12-31): "só imagens". Ignorado desde a regra "todo item tem vídeo"; o editor tira ao salvar. */
   trailerUso?: "sem";
   /** Outro vídeo do YouTube (id de 11 letras) no lugar do trailer automático, escolhido pelo dono (ex.: o oficial foi bloqueado). */
   trailerYoutube?: string;

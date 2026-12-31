@@ -56,7 +56,7 @@ const r = {
 assert.deepEqual(itensDoRoteiro(r), [
   { nome: "Demon Slayer", origem: "youtube", youtubeId: "abc123def45", canal: "Aniplex" },
   { nome: "Wistoria", origem: "envio" },
-  { nome: "Mashle", origem: "imagens" },
+  { nome: "Mashle", origem: "envio" }, // o antigo "só imagens" (trailerUso) é ignorado: todo item tem vídeo
   { nome: "One Piece", origem: "imagens" },
 ]);
 

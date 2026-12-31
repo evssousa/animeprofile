@@ -17,11 +17,12 @@ const EFEITOS: [EfeitoReiv, string][] = [
   ["nenhum", "Sem impacto no vídeo"],
 ];
 const ACOES: Record<AcaoReiv, string> = {
-  imagens: "Só imagens neste item (sem trailer)",
+  outro: "Trocar por outro vídeo",
   mudo: "Tirar o som do trailer deste item",
-  outro: "Usar outro vídeo do YouTube neste item",
   nada: "Deixar como está",
+  imagens: "Trocar por outro vídeo", // antigo "só imagens": o vídeo nunca fica sem vídeo (2026-12-31)
 };
+const OPCOES: AcaoReiv[] = ["outro", "mudo", "nada"];
 const ONDE: Record<string, string> = { gancho: "abertura", desfile: "abertura", bloco: "no item", fechamento: "fechamento", telaFinal: "tela final", vinheta: "vinheta", sting: "abertura", previa: "prévia" };
 const rotuloTipo = (t: TipoReiv) => TIPOS.find((x) => x[0] === t)?.[1] ?? t;
 const rotuloEfeito = (e: EfeitoReiv) => EFEITOS.find((x) => x[0] === e)?.[1] ?? e;
@@ -181,17 +182,28 @@ function Cartao({ rv, busy, publicado }: { rv: Reivindicacao; busy: boolean; pub
           )}
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-[0.8rem] font-bold text-ink-soft">O que fazer</legend>
-            {(Object.keys(ACOES) as AcaoReiv[]).map((a) => (
+            {OPCOES.map((a) => (
               <label key={a} className="flex min-h-11 cursor-pointer items-center gap-2 border rounded-xl border-line px-3 text-sm text-ink has-[:checked]:border-brand">
                 <input type="radio" name={`acao_${rv.id}`} value={a} checked={acao === a} onChange={() => setAcao(a)} className="h-4 w-4 accent-brand" />
                 <span>{ACOES[a]}{a === rv.diag.sugestao ? <span className="ml-1 text-xs font-bold text-brand dark:text-glow">(recomendado)</span> : null}</span>
               </label>
             ))}
-            {acao === "outro" && (
-              <input name={`link_${rv.id}`} defaultValue={rv.youtube ? `https://youtu.be/${rv.youtube}` : ""} inputMode="url" placeholder="Link do outro vídeo no YouTube" aria-label="Link do outro vídeo no YouTube" className={cx(inputCls, "min-h-11")} />
+            {(acao === "outro" || acao === "imagens") && (
+              <>
+                <input name={`link_${rv.id}`} defaultValue={rv.youtube ? `https://youtu.be/${rv.youtube}` : ""} inputMode="url" placeholder="Link de um vídeo do YouTube (opcional)" aria-label="Link de outro vídeo do YouTube (opcional)" className={cx(inputCls, "min-h-11")} />
+                <p className="text-xs text-ink-soft">Sem link, a montagem procura sozinha outro trailer deste anime, de um vídeo e canal que nunca bloquearam. Cuidado: o YouTube reconhece as cenas, não quem subiu; o mesmo trailer em outro canal costuma ser bloqueado também.</p>
+              </>
             )}
-            {acao === "outro" && <p className="text-xs text-ink-soft">Prefira um vídeo de outro canal: outro trailer do mesmo canal costuma ser bloqueado também.</p>}
           </fieldset>
+          {rv.efeito !== "nenhum" && rv.diag.candidatos.find((x) => x.bloco === rv.bloco)?.canal && (
+            <label className="flex min-h-11 cursor-pointer items-start gap-2 text-sm text-ink">
+              <input type="checkbox" name={`canal_${rv.id}`} className="mt-1 h-4 w-4 accent-brand" />
+              <span>
+                Evitar todos os vídeos do canal <strong>{rv.diag.candidatos.find((x) => x.bloco === rv.bloco)!.canal}</strong> nos próximos vídeos
+                <span className="block text-xs text-ink-soft">Marque se esse canal costuma bloquear (como a Aniplex). Dá para desfazer em Vídeos → Configuração.</span>
+              </span>
+            </label>
+          )}
           {publicado && <Receita rv={rv} />}
         </>
       )}
@@ -240,7 +252,7 @@ export function Reivindicacoes({ lista, temMapa, publicado, pronto, busy }: { li
               <p className="text-xs text-ink-soft">
                 {publicado
                   ? "O vídeo está marcado como publicado: use os cortes de cada cartão no YouTube Studio, ou desmarque “publicado” para montar uma versão corrigida."
-                  : "As mudanças entram no roteiro (dá para conferir em cada item) e o vídeo é montado de novo. A voz não é regravada."}
+                  : "Os vídeos bloqueados ficam guardados e não voltam nos próximos vídeos. As mudanças entram no roteiro e o vídeo é montado de novo; a voz não é regravada."}
               </p>
             </div>
           )}

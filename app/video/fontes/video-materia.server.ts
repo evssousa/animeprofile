@@ -1,7 +1,7 @@
 // NÚCLEO (copiar igual para outro site)
 // Baixa o vídeo incorporado numa matéria (YouTube) para servir de trailer do item quando a Steam não tem (docs/video-horizontal.md).
 // Usa o yt-dlp do servidor (Dockerfile). Cache de 7 dias em MEDIA_DIR/video/fontes/yt-<id>/; falha lembrada por 6 h (o painel e
-// a montagem chamam várias vezes). Nunca lança erro: sem vídeo = null e o item segue só com as imagens.
+// a montagem chamam várias vezes). Nunca lança erro: sem vídeo = null (a montagem procura outro; ver fila-longo).
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -10,6 +10,7 @@ import { MARCA } from "~/marca";
 import { lerEntrada } from "~/social/site.server";
 import { caminhoFfmpeg } from "../gerador.server";
 import { dirFontes } from "./steam.server";
+import type { EntradaBusca } from "./bloqueios";
 import { argsYtDlp, VIDEO_MATERIA, youtubeIdDoCorpo } from "./video-materia";
 
 export interface VideoDaMateria {
@@ -67,6 +68,32 @@ async function oembed(id: string): Promise<{ canal: string | null; titulo: strin
   } catch {
     return { canal: null, titulo: null };
   }
+}
+
+/** Canal e título de um vídeo, sem baixar: do cache (se já baixado) ou do oEmbed. */
+export async function canalDoYoutube(id: string): Promise<{ canal: string | null; titulo: string | null }> {
+  if (!/^[\w-]{11}$/.test(id)) return { canal: null, titulo: null };
+  const c = await lerInfo(id);
+  return c?.canal ? { canal: c.canal, titulo: c.titulo } : oembed(id);
+}
+
+/** Busca no YouTube pelo yt-dlp (`ytsearchN:`), sem baixar nada. Falhou = lista vazia. */
+export function buscarNoYoutube(consulta: string, n = 10): Promise<EntradaBusca[]> {
+  return new Promise((ok) => {
+    const args = ["--flat-playlist", "-J", "--no-warnings", "--socket-timeout", "30", ...(process.env.YTDLP_COOKIES ? ["--cookies", process.env.YTDLP_COOKIES] : []), `ytsearch${n}:${consulta}`];
+    execFile(process.env.YTDLP_PATH || "yt-dlp", args, { timeout: 90_000, maxBuffer: 16 * 1024 * 1024 }, (erro, out, err) => {
+      if (erro) {
+        console.warn(`[video] busca no YouTube: ${String(err || erro.message).replace(/\s+/g, " ").slice(0, 200)}`);
+        return ok([]);
+      }
+      try {
+        const j = JSON.parse(out) as { entries?: { id?: string; title?: string; channel?: string; uploader?: string; duration?: number }[] };
+        ok((j.entries ?? []).filter((e) => e.id && e.title).map((e) => ({ id: e.id!, titulo: e.title!, canal: e.channel ?? e.uploader ?? null, duracao: typeof e.duration === "number" ? e.duration : null })));
+      } catch {
+        ok([]);
+      }
+    });
+  });
 }
 
 function rodarYtDlp(args: string[]): Promise<boolean> {

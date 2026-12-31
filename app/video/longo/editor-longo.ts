@@ -103,11 +103,10 @@ export function aplicarFormulario(r: RoteiroLongo, get: (k: string) => string | 
     const novoStatus = status === "confirmado" || status === "rumor" ? status : status === "" ? null : b.status ?? null;
     if (fatos.status && novoStatus) fatos.status = { ...fatos.status, valor: novoStatus };
     if (!novoStatus) delete fatos.status;
-    // Som do trailer: "" (ou o antigo "normal") = padrão da configuração; campo ausente = mantém. "Só imagens": rádio do item.
+    // Som do trailer: "" (ou o antigo "normal") = padrão da configuração; campo ausente = mantém. O antigo "só imagens"
+    // (`trailerUso`) sai ao salvar: todo item tem vídeo (regra do dono, 2026-12-31).
     const som = get(`${p}som`);
     const somTrailer = som === "com" || som === "baixo" || som === "mudo" ? som : som === "" || som === "normal" ? undefined : b.somTrailer;
-    const uso = get(`${p}trailer`);
-    const trailerUso = uso === "sem" ? "sem" : uso === "usar" ? undefined : b.trailerUso;
     // Outro vídeo do YouTube no lugar do trailer: link ou id; vazio tira; link inválido mantém o que havia.
     const yt = get(`${p}yt`);
     const trailerYoutube = yt === null ? b.trailerYoutube : yt.trim() === "" ? undefined : (idYoutube(yt) ?? b.trailerYoutube);
@@ -115,7 +114,6 @@ export function aplicarFormulario(r: RoteiroLongo, get: (k: string) => string | 
     return {
       ...resto,
       ...(somTrailer ? { somTrailer } : {}),
-      ...(trailerUso ? { trailerUso } : {}),
       ...(trailerYoutube ? { trailerYoutube } : {}),
       titulo_curto: tem(`${p}titulo`) ? limpa(get(`${p}titulo`), LIMITES_LONGO.tituloCurto) : b.titulo_curto,
       status: novoStatus,

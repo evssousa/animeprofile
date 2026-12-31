@@ -26,6 +26,7 @@ import { periodoDaSemana } from "./selecao";
 import { noticiasDaSemana } from "./site.server";
 import { textoYoutube, type TextoYoutube } from "./youtube-texto";
 import { lerMapa, mapaDosCapitulos, type MapaFontes } from "./fontes-video";
+import { alternativas, bloqueioDoVideo, videosBloqueadosDoAnime, type Bloqueio } from "../fontes/bloqueios";
 import type { Reivindicacao } from "./reivindicacoes";
 
 export type StatusLongo = "aguardando" | "aprovado" | "gerando" | "pronto" | "falhou" | "descartado";
@@ -443,71 +444,104 @@ export function juntarArtes(tipo: string, anime: { arte?: string | null; imagens
   return { imagens: anime.imagens, arte: anime.arte ?? daMateria[0] };
 }
 
-/** Trailer, imagens e arte de um bloco: vídeo da matéria, trailer do anime (cache de 7 dias) e as imagens dos dois. */
-async function materiaisDoBloco(l: Longo, b: BlocoLongo): Promise<BlocoLongo> {
+/**
+ * Vídeo, imagens e arte de um bloco. Regra do dono (2026-12-31): todo item tem vídeo, nunca só imagens. Ordem dos candidatos:
+ * o link escolhido no item → o vídeo enviado pelo dono → o vídeo da matéria (só Resumo) → o trailer oficial do catálogo → a busca
+ * no YouTube pelo nome do anime. Vídeo ou canal que a memória diz que bloqueia a imagem é pulado; o que bloqueia o som entra mudo.
+ * Sem nenhum vídeo liberado, a montagem para com um erro que diz o que fazer (em vez de sair um item só com imagens).
+ */
+async function materiaisDoBloco(l: Longo, b: BlocoLongo, bloqueios: Bloqueio[], soArtes = false): Promise<BlocoLongo> {
   const { materiaisSteam, appidDoPost } = await import("../fontes/steam.server");
+  const { buscarNoYoutube, canalDoYoutube, videoDoYoutube, youtubeIdDaMateria } = await import("../fontes/video-materia.server");
   const { item, appid: appidGravado } = itemDoBloco(l, b);
   // Resumo criado antes de o jogo estar ligado (ou antes da busca pelo nome): procura de novo na hora de montar.
   const appid = appidGravado ?? (l.tipo === "resumo" && item ? await appidDoPost(item.postId).catch(() => null) : null);
   const envio = await envioDoItem(l.id, itemDoEnvio(b));
-  // Primeiro o vídeo do YouTube que a própria notícia mostra, que é o do assunto dela (só no Resumo; na Lista o vídeo é do
-  // artigo inteiro). Sem ele, o trailer oficial do anime (catálogo).
-  let daMateriaVideo: { arquivo: string; canal: string | null; credito: string; youtubeId: string } | null = null;
-  // Outro vídeo do YouTube escolhido pelo dono (reivindicações): vale antes de tudo, menos do "só imagens".
-  let escolhido: { arquivo: string; canal: string | null; credito: string; youtubeId: string } | null = null;
-  if (b.trailerYoutube && b.trailerUso !== "sem") {
-    const { videoDoYoutube } = await import("../fontes/video-materia.server");
-    escolhido = await videoDoYoutube(b.trailerYoutube);
-  }
-  if (!envio && !escolhido && l.tipo === "resumo" && item) {
-    const { videoDaMateria } = await import("../fontes/video-materia.server");
-    daMateriaVideo = await videoDaMateria(item.postId);
-  }
-  const m = appid ? await materiaisSteam(appid) : null;
+  const m = appid ? await materiaisSteam(appid, false) : null;
   let imagens = m?.imagens ?? [];
   let arte = m?.arte ?? undefined;
-  // Regra das imagens (2026-12-10): só aparecem na tela as imagens que são DESTE anime: a arte dele no catálogo ou as da matéria que fala só dele
-  // (Resumo). Na Lista, a matéria é o artigo inteiro e as fotos misturam os animes de todos os itens; então ela não vira imagem de vídeo. Ela só segue como arte candidata da miniatura. Sem imagem do anime, o item usa o trailer ou o fundo.
+  // Regra das imagens (2026-12-10): só as deste anime (a arte do catálogo ou as da matéria que fala só dele, no Resumo). Na Lista,
+  // a matéria mistura os animes de todos os itens: ela só segue como arte candidata da miniatura.
   if (item) {
     const e = await lerEntrada(item.postId).catch(() => null);
     const daMateria = e ? imagensDisponiveis(e).map((x) => absMedia(x.src)).filter((x) => x && existsSync(x)) : [];
     ({ imagens, arte } = juntarArtes(l.tipo, { arte, imagens }, daMateria));
   }
-  // Diagnóstico: de onde veio (ou por que faltou) o trailer deste item. Aparece no log do servidor.
-  const antes = escolhido
-    ? `outro vídeo do YouTube escolhido por você (${escolhido.youtubeId}, ${escolhido.canal ?? "canal ?"})`
-    : b.trailerYoutube
-      ? `FALHOU o vídeo do YouTube escolhido (${b.trailerYoutube}); `
-      : "";
-  const porque = envio
-    ? `vídeo enviado por você (${envio.credito || "sem crédito"})`
-    : daMateriaVideo
-    ? `trailer do vídeo da matéria (${daMateriaVideo.canal ?? "YouTube"})`
-    : m?.trailer
-      ? `trailer oficial do anime (AniList ${appid})`
-      : !appid
-        ? "SEM trailer: matéria sem anime com trailer ligado e sem vídeo do YouTube baixável"
-        : m
-          ? `SEM trailer: não deu para baixar o trailer do anime ${appid} (só imagens)`
-          : `SEM trailer: o anime ${appid} não está no catálogo`;
-  console.log(`[longo] #${l.id}: item "${b.titulo_curto}": ${escolhido ? antes : antes + porque}${b.trailerUso === "sem" ? " (não usado: item marcado “só imagens”)" : ""}`);
-  // "Só imagens" (o YouTube bloqueou o trailer, por exemplo): nenhum vídeo, nem o enviado; as imagens do anime cobrem o item.
-  if (b.trailerUso === "sem") return { ...b, materiais: { imagens, arte } };
-  if (escolhido) {
-    return { ...b, materiais: { trailer: escolhido.arquivo, imagens, arte, credito: escolhido.credito, publishers: escolhido.canal ? [escolhido.canal] : undefined, origem: "materia" as const, youtubeId: escolhido.youtubeId, canal: escolhido.canal ?? undefined } };
+  if (soArtes) return { ...b, materiais: { imagens, arte } };
+  const nome = b.jogo || b.titulo_curto;
+  const log = (t: string) => console.log(`[longo] #${l.id}: item "${b.titulo_curto}": ${t}`);
+  const pulados: string[] = [];
+  const evitar: string[] = [];
+  const doYoutube = (v: { arquivo: string; canal: string | null; credito: string; youtubeId: string }, somBloqueado: boolean, de: string): BlocoLongo => {
+    log(`${de} (${v.youtubeId}, canal ${v.canal ?? "?"})${somBloqueado ? ", sem som: o som dele já foi bloqueado" : ""}${pulados.length ? `; pulados: ${pulados.join("; ")}` : ""}`);
+    return {
+      ...b,
+      ...(somBloqueado ? { somTrailer: "mudo" as const } : {}),
+      materiais: { trailer: v.arquivo, imagens, arte, credito: v.credito, publishers: v.canal ? [v.canal] : undefined, origem: de.startsWith("trailer oficial") ? ("steam" as const) : ("materia" as const), youtubeId: v.youtubeId, canal: v.canal ?? undefined },
+    };
+  };
+  const tentar = async (id: string, de: string): Promise<BlocoLongo | null> => {
+    if (evitar.includes(id)) return null;
+    evitar.push(id);
+    const antes = await canalDoYoutube(id);
+    let bq = bloqueioDoVideo(bloqueios, { youtubeId: id, canal: antes.canal });
+    if (bq.imagem) return (pulados.push(`${id} (${de}): ${bq.motivo}`), null);
+    const v = await videoDoYoutube(id);
+    if (!v) return (pulados.push(`${id} (${de}): não deu para baixar`), null);
+    if (!antes.canal && v.canal) bq = bloqueioDoVideo(bloqueios, { youtubeId: id, canal: v.canal });
+    if (bq.imagem) return (pulados.push(`${id} (${de}): ${bq.motivo}`), null);
+    return doYoutube(v, bq.som, de);
+  };
+
+  if (b.trailerYoutube) {
+    const r = await tentar(b.trailerYoutube, "outro vídeo do YouTube escolhido por você");
+    if (r) return r;
   }
   if (envio) {
+    log(`vídeo enviado por você (${envio.credito || "sem crédito"})`);
     return { ...b, materiais: { trailer: envio.arquivo, imagens, arte, credito: envio.credito || undefined, publishers: envio.credito ? [envio.credito] : undefined, origem: "steam" as const } };
   }
-  if (daMateriaVideo) {
-    return { ...b, materiais: { trailer: daMateriaVideo.arquivo, imagens, arte, credito: daMateriaVideo.credito, publishers: daMateriaVideo.canal ? [daMateriaVideo.canal] : undefined, origem: "materia" as const, youtubeId: daMateriaVideo.youtubeId, canal: daMateriaVideo.canal ?? undefined } };
+  const nAnime = videosBloqueadosDoAnime(bloqueios, appid);
+  if (nAnime >= 2) {
+    throw new Error(
+      `“${nome}”: ${nAnime} vídeos deste anime já foram bloqueados no YouTube, então outro trailer dele deve ser bloqueado também. Troque o anime, envie um vídeo seu para o item ou cole no cartão dele o link de um vídeo que você sabe que passa.`,
+    );
   }
-  return { ...b, materiais: { trailer: m?.trailer ?? undefined, imagens, arte, credito: m?.trailer ? m.credito : undefined, publishers: m?.trailer ? m.publishers : undefined, ...(m?.trailer ? { origem: "steam" as const, youtubeId: m.youtubeId, canal: m.canal } : {}) } };
+  if (l.tipo === "resumo" && item) {
+    const id = await youtubeIdDaMateria(item.postId);
+    if (id) {
+      const r = await tentar(id, "trailer do vídeo da matéria");
+      if (r) return r;
+    }
+  }
+  if (m?.trailerYoutube) {
+    const r = await tentar(m.trailerYoutube, `trailer oficial do anime (AniList ${appid})`);
+    if (r) return r;
+  }
+  // Busca no YouTube pelo nome (principal e em inglês do catálogo, ou o nome do item), sem vídeos nem canais bloqueados.
+  const nomes = [...new Set([...(m?.nomes ?? []), ...(b.jogo ? [b.jogo] : [])])].slice(0, 3);
+  if (nomes.length) {
+    const vistos = new Set<string>();
+    const entradas = [];
+    for (const n of nomes.slice(0, 2)) for (const e of await buscarNoYoutube(`${n} trailer`, 10)) if (!vistos.has(e.id)) (vistos.add(e.id), entradas.push(e));
+    for (const e of alternativas(entradas, { nomes, bloqueios, evitar }).slice(0, 3)) {
+      const r = await tentar(e.id, `vídeo achado na busca do YouTube (“${e.titulo.slice(0, 60)}”)`);
+      if (r) return r;
+    }
+    throw new Error(
+      `Sem vídeo liberado para “${nome}”${pulados.length ? ` (${pulados.join("; ")})` : ""}. Envie um vídeo seu para o item ou cole no cartão dele o link de outro vídeo do YouTube.`,
+    );
+  }
+  // Item sem anime ligado e sem nome para procurar (raro: notícia que não é de um anime): segue com as imagens da matéria.
+  log(`SEM vídeo: não há anime ligado nem nome para procurar${pulados.length ? ` (${pulados.join("; ")})` : ""}; só imagens`);
+  return { ...b, materiais: { imagens, arte } };
 }
 
-async function materiaisDosBlocos(l: Longo, r: RoteiroLongo): Promise<RoteiroLongo> {
+export async function materiaisDosBlocos(l: Longo, r: RoteiroLongo): Promise<RoteiroLongo> {
+  const { listarBloqueios } = await import("../fontes/bloqueios.server");
+  const bloqueios = await listarBloqueios();
   const blocos: BlocoLongo[] = [];
-  for (const b of r.blocos) blocos.push(await materiaisDoBloco(l, b));
+  for (const b of r.blocos) blocos.push(await materiaisDoBloco(l, b, bloqueios));
   return { ...r, blocos };
 }
 
@@ -681,7 +715,7 @@ export async function pedirPreviaLongo(id: number, grupo: string): Promise<strin
 async function renderizarMiniaturas(l: Longo, r: RoteiroLongo): Promise<{ a: Buffer; b: Buffer }> {
   const k = indiceDaArte(r);
   const blocos = [...r.blocos];
-  blocos[k] = await materiaisDoBloco(l, blocos[k]);
+  blocos[k] = await materiaisDoBloco(l, blocos[k], [], true);
   const { miniaturasDoLongo } = await import("./gerador-longo.server");
   const { pngFundoGrade } = await import("../render/quadros-h.server");
   const tmp = join(dirLongos(), "trabalho", `mini-l${l.id}-${Date.now()}`);

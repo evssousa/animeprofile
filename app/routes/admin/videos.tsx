@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Form, isRouteErrorResponse, Link, redirect, useNavigation, useRevalidator } from "react-router";
 import type { Route } from "./+types/videos";
-import { adminMeta, Button, Card, Field, inputCls, Notice, PageTitle, Pill, Stat, when } from "~/components/redes/admin-ui";
+import { adminMeta, Button, Card, cx, Field, inputCls, Notice, PageTitle, Pill, Stat, when } from "~/components/redes/admin-ui";
 import { requireAdmin } from "~/server/auth/viewer.server";
 import { hasDatabase } from "~/server/db.server";
 import { MARCA } from "~/marca";
@@ -22,6 +22,7 @@ import { ehFocoManual, foco as focoValido, FOCOS, ROTULO_FOCO } from "~/social/c
 import type { Foco } from "~/social/tipos";
 import type { PreviaVoz } from "~/video/fila.server";
 import { ENERGIA_VOZ, perfilDoJob, SECOES_VOZ, serieAtiva, VIDEO, type VideoConfig } from "~/video/config";
+import type { Bloqueio } from "~/video/fontes/bloqueios";
 import { lerConfig, salvarConfig } from "~/video/config.server";
 import { listarVozes } from "~/video/vozes.server";
 import { LocutorYoutube } from "~/components/video/LocutorYoutube";
@@ -77,6 +78,7 @@ async function carregar(request: Request) {
     semana = await noticiasDaSemana(p.ini, p.fim, 7).then((itens) => ({ ...p, itens }), (e) => ({ ...p, itens: [], erro: String((e as Error)?.message ?? e).slice(0, 200) }));
   }
   const vozes = aba === "config" ? await listarVozes() : [];
+  const bloqueios = aba === "config" ? await import("~/video/fontes/bloqueios.server").then((m) => m.listarBloqueios()) : [];
   const previas: Record<number, PreviaVoz | null> = {};
   for (const j of jobs) if ((j.status === "aguardando" || j.status === "falhou") && j.script) previas[j.id] = await lerPrevia(j);
   return {
@@ -85,6 +87,7 @@ async function carregar(request: Request) {
     previas,
     semana,
     vozes,
+    bloqueios,
     jobs,
     publicados,
     pronunciaDono,
@@ -115,7 +118,7 @@ export async function action({ request }: Route.ActionArgs) {
   const intent = String(f.get("intent"));
   const id = Number(f.get("id"));
   // Volta para a aba de onde veio (salvar configuração e pronúncia voltam para a própria aba).
-  const abaAtual: Aba = intent === "salvar_config" ? "config" : intent === "salvar_pronuncia" ? "pronuncia" : intent === "reabrir" ? "fila" : abaDe(new URL(request.url).searchParams.get("aba"));
+  const abaAtual: Aba = intent === "salvar_config" || intent.startsWith("bloq_") ? "config" : intent === "salvar_pronuncia" ? "pronuncia" : intent === "reabrir" ? "fila" : abaDe(new URL(request.url).searchParams.get("aba"));
   const back = (q: string) => redirect(`/admin/videos?${q}${abaAtual !== "fila" ? `&aba=${abaAtual}` : ""}`);
   try {
     if (intent === "salvar_config") {
@@ -156,6 +159,18 @@ export async function action({ request }: Route.ActionArgs) {
       if (!alvo) return back(`erro=${encodeURIComponent("Vídeo não encontrado na lista.")}`);
       void analisarVideoEnviado(id, alvo.src).catch((e) => console.error("[video] análise:", String((e as Error)?.message ?? e).slice(0, 160)));
       return back("ok=analisando");
+    }
+    if (intent === "bloq_canal") {
+      const canal = String(f.get("canal") ?? "").trim();
+      if (canal.length < 3) return back(`erro=${encodeURIComponent("Escreva o nome do canal como aparece no YouTube (3 letras ou mais).")}`);
+      const { registrarBloqueio } = await import("~/video/fontes/bloqueios.server");
+      await registrarBloqueio({ canal, bloqueia: "imagem", motivo: "adicionado à mão na configuração" });
+      return back("ok=bloq_add");
+    }
+    if (intent === "bloq_tirar") {
+      const { removerBloqueio } = await import("~/video/fontes/bloqueios.server");
+      await removerBloqueio(id);
+      return back("ok=bloq_tirado");
     }
     if (intent === "cancelar") return (await cancelarGeracao(id)) ? back("ok=cancelado") : back(`erro=${encodeURIComponent("Esse vídeo não está sendo gerado agora.")}`);
     if (intent === "gerar_roteiro") {
@@ -284,6 +299,8 @@ export async function action({ request }: Route.ActionArgs) {
 
 const MSG: Record<string, string> = {
   config: "Configuração salva.",
+  bloq_add: "Canal adicionado: os vídeos dele são trocados na montagem.",
+  bloq_tirado: "Tirado da lista de bloqueios.",
   roteiro: "Pedi o roteiro ao Gemini. Ele aparece aqui sozinho em até 2 minutos (a tela atualiza sozinha).",
   salvo: "Roteiro salvo.",
   descartado: "Vídeo excluído (arquivos apagados).",
@@ -894,6 +911,49 @@ function CartaoJob({ j, cfg, busy, dicionario, previa }: { j: Job; cfg: VideoCon
   );
 }
 
+/** Memória das reivindicações do YouTube (docs/plano-reivindicacoes.md, passo 4): vídeos e canais que bloqueiam. */
+function Bloqueios({ lista, busy }: { lista: Bloqueio[]; busy: boolean }) {
+  const tipo = { imagem: "imagem", som: "som", tudo: "imagem e som" } as const;
+  return (
+    <details className="mt-2 border rounded-xl border-line p-3" open={lista.length > 0}>
+      <summary className="cursor-pointer text-xs font-bold text-brand dark:text-glow">Vídeos e canais bloqueados no YouTube ({lista.length})</summary>
+      <p className="mt-2 text-xs text-ink-soft">
+        Vêm das reivindicações dos vídeos longos. Na montagem, um vídeo ou canal que bloqueia a imagem é trocado por outro achado na busca do YouTube; o que bloqueia
+        só o som entra sem som. Com 2 vídeos do mesmo anime bloqueados, a montagem para e pede para trocar o anime.
+      </p>
+      {lista.length > 0 && (
+        <ul className="mt-3 divide-y divide-line border-y border-line">
+          {lista.map((b) => (
+            <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm text-ink">
+              <span className="min-w-0 flex-1 break-words">
+                {b.youtubeId ? (
+                  <a href={`https://youtu.be/${b.youtubeId}`} target="_blank" rel="noreferrer" className="font-semibold text-brand underline dark:text-glow">Vídeo {b.youtubeId} ↗</a>
+                ) : (
+                  <strong>Canal {b.canal}</strong>
+                )}
+                {b.youtubeId && b.canal ? <span className="text-ink-soft"> · canal {b.canal}</span> : null}
+                <span className="text-ink-soft"> · bloqueia {tipo[b.bloqueia]}</span>
+                {b.motivo && <span className="block text-xs text-ink-soft">{b.motivo}</span>}
+              </span>
+              <Form method="post">
+                <input type="hidden" name="id" value={b.id} />
+                <button name="intent" value="bloq_tirar" disabled={busy} className="min-h-11 px-2 text-xs font-semibold text-ink-soft underline hover:text-brand">tirar</button>
+              </Form>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Form method="post" className="mt-3 flex flex-wrap items-end gap-2">
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-bold text-ink-soft">
+          Evitar todos os vídeos de um canal
+          <input name="canal" maxLength={120} placeholder="Ex.: Aniplex" className={cx(inputCls, "min-h-11 font-normal")} />
+        </label>
+        <Button name="intent" value="bloq_canal" disabled={busy} className="min-h-11">Adicionar canal</Button>
+      </Form>
+    </details>
+  );
+}
+
 export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
   // Enquanto algo está sendo gerado ou enviado ao Instagram, a tela se atualiza sozinha a cada 8 s.
@@ -1061,6 +1121,7 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
         </Form>
       </details>
       )}
+      {d.aba === "config" && <Bloqueios lista={d.bloqueios} busy={busy} />}
       {d.aba === "config" && d.semana && <PreviaSemana s={d.semana} />}
       {d.aba === "config" && <p className="mt-2 text-xs text-ink-soft">Os vídeos longos do YouTube (Resumo da semana e Lista) ficam na aba <Link to="/admin/videos/youtube" className="text-brand dark:text-glow underline">YouTube</Link>.</p>}
     </div>

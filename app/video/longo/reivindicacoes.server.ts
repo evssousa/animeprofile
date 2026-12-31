@@ -4,9 +4,28 @@ import { randomUUID } from "node:crypto";
 import { exec } from "../db";
 import { aprovarLongo, obterLongo, reabrirLongo, salvarLongo, type Longo } from "./fila-longo.server";
 import { lerMapa, mapaDosCapitulos, type MapaFontes } from "./fontes-video";
-import { aplicarCorrecoes, diagnosticar, type AcaoReiv, type EfeitoReiv, type Intervalo, type Reivindicacao, type TipoReiv } from "./reivindicacoes";
+import { aplicarCorrecoes, blocoDoItem, diagnosticar, type AcaoReiv, type EfeitoReiv, type Intervalo, type Reivindicacao, type TipoReiv } from "./reivindicacoes";
 
-const ACOES: AcaoReiv[] = ["nada", "mudo", "imagens", "outro"];
+const ACOES: AcaoReiv[] = ["nada", "mudo", "outro"];
+const BLOQUEIA = { imagem: "imagem", som: "som", tudo: "tudo" } as const;
+
+/**
+ * Memória (passo 4): cada reivindicação com bloqueio e uma correção escolhida grava o vídeo do item (com o anime), para a
+ * montagem nunca mais usá-lo daquele jeito; marcado "evitar o canal", grava também o canal inteiro.
+ */
+async function lembrar(l: Longo, lista: Reivindicacao[], get: (k: string) => string | null): Promise<void> {
+  const { registrarBloqueio } = await import("../fontes/bloqueios.server");
+  for (const rv of lista) {
+    if (rv.efeito === "nenhum" || rv.acao === "nada" || rv.bloco === undefined) continue;
+    const c = rv.diag.candidatos.find((x) => x.bloco === rv.bloco);
+    if (!c?.youtubeId && !c?.canal) continue;
+    const i = l.script ? blocoDoItem(l.script, rv.item) : -1;
+    const animeId = i >= 0 ? (l.script!.blocos[i].appid ?? null) : null;
+    const motivo = `${rv.nome.slice(0, 80)} (vídeo longo #${l.id}, ${rv.efeito === "mundo" ? "bloqueado no mundo" : "bloqueado em alguns países"})`;
+    if (c.youtubeId) await registrarBloqueio({ youtubeId: c.youtubeId, canal: c.canal ?? null, animeId, bloqueia: BLOQUEIA[rv.tipo], motivo, longoId: l.id });
+    if (c.canal && get(`canal_${rv.id}`) === "on") await registrarBloqueio({ canal: c.canal, bloqueia: BLOQUEIA[rv.tipo], motivo, longoId: l.id });
+  }
+}
 
 /** Mapa do vídeo: o gravado na montagem ou, num vídeo antigo, o aproximado pelos capítulos. */
 export function mapaDoLongo(l: Longo): MapaFontes | null {
@@ -63,16 +82,12 @@ export async function corrigirReivindicacoes(l: Longo, get: (k: string) => strin
     return { ...resto, acao, ...escolhido, ...(youtube ? { youtube } : {}) };
   });
   const pendentes = lista.filter((rv) => !rv.aplicadaEm);
-  const faltaLink = pendentes.find((rv) => rv.acao === "outro" && !rv.youtube);
-  if (faltaLink) {
-    await gravar(l.id, lista);
-    return `Cole o link do outro vídeo do YouTube em “${faltaLink.nome}”, ou escolha outra correção.`;
-  }
   const semItem = pendentes.find((rv) => rv.acao !== "nada" && !rv.item);
   if (semItem) {
     await gravar(l.id, lista);
     return `Escolha de qual item veio “${semItem.nome}”.`;
   }
+  await lembrar(l, pendentes, get);
   if (!montar || !pendentes.some((rv) => rv.acao !== "nada")) {
     await gravar(l.id, lista);
     return montar ? "Nada para corrigir: todas estão em “Deixar como está”. As escolhas foram salvas." : "ok";

@@ -9,7 +9,10 @@ import type { TipoParte } from "../../../scripts/video/horizontal";
 export type TipoReiv = "imagem" | "som" | "tudo";
 /** Efeito no vídeo: bloqueado no mundo todo, em alguns países, ou nenhum (só monetização ou rastreamento). */
 export type EfeitoReiv = "mundo" | "paises" | "nenhum";
-/** Correção: deixar; tirar o som do trailer do item; item só com imagens; outro vídeo do YouTube no lugar do trailer. */
+/**
+ * Correção: deixar; tirar o som do trailer do item; trocar por outro vídeo (com link: esse; sem link: a montagem procura um
+ * liberado). "imagens" é antigo (passo 3): desde 2026-12-31 o vídeo nunca fica só com imagens, e ele vale como "outro".
+ */
 export type AcaoReiv = "nada" | "mudo" | "imagens" | "outro";
 
 export interface Intervalo {
@@ -178,7 +181,7 @@ export function diagnosticar(m: MapaFontes, rv: { tipo: TipoReiv; efeito: Efeito
             ? "Esse trecho só tem imagens (capa e banner do anime), não trailer. Confira o horário no YouTube."
             : "Nada de terceiros nesse trecho no mapa. Confira o horário no YouTube.";
   } else if (m.aproximado) aviso = "Vídeo montado antes do mapa: o item foi deduzido pelos capítulos, sem contar abertura e fechamento.";
-  const sugestao: AcaoReiv = !topo || rv.efeito === "nenhum" ? "nada" : rv.tipo === "som" ? "mudo" : "imagens";
+  const sugestao: AcaoReiv = !topo || rv.efeito === "nenhum" ? "nada" : rv.tipo === "som" ? "mudo" : "outro";
   return { candidatos, outros: outrosLista, aparicoes, sugestao, ...(aviso ? { aviso } : {}), ...(m.aproximado ? { aproximado: true } : {}) };
 }
 
@@ -205,33 +208,31 @@ export function blocoDoItem(r: RoteiroLongo, item: Reivindicacao["item"]): numbe
   return i >= 0 ? i : r.blocos.findIndex((b) => (b.jogo || b.titulo_curto) === item.nome);
 }
 
-/** Aplica as ações das reivindicações no roteiro. "imagens" vence "outro", que vence "mudo" (no mesmo item). */
+/**
+ * Aplica as ações das reivindicações no roteiro. "outro" com link põe o link no item; sem link, tira o link antigo (se era o
+ * bloqueado) e deixa a montagem procurar outro vídeo, guiada pela memória de bloqueios. "mudo" tira o som. Nunca deixa o item
+ * só com imagens (e limpa o antigo "só imagens").
+ */
 export function aplicarCorrecoes(r: RoteiroLongo, lista: Reivindicacao[]): { roteiro: RoteiroLongo; aplicadas: string[]; semItem: string[] } {
   const blocos: BlocoLongo[] = r.blocos.map((b) => ({ ...b }));
   const aplicadas: string[] = [];
   const semItem: string[] = [];
-  const peso: Record<AcaoReiv, number> = { nada: 0, mudo: 1, outro: 2, imagens: 3 };
-  const escolha = new Map<number, Reivindicacao>();
   for (const rv of lista) {
-    if (rv.acao === "nada" || (rv.acao === "outro" && !rv.youtube)) continue;
+    if (rv.acao === "nada") continue;
     const i = blocoDoItem(r, rv.item);
     if (i < 0) {
       semItem.push(rv.id);
       continue;
     }
-    const atual = escolha.get(i);
-    if (!atual || peso[rv.acao] > peso[atual.acao]) escolha.set(i, rv);
+    const b = blocos[i];
+    delete b.trailerUso;
+    if (rv.acao === "mudo") b.somTrailer = "mudo";
+    else if (rv.youtube) b.trailerYoutube = rv.youtube;
+    else {
+      const bloqueado = rv.diag.candidatos.find((c) => c.bloco === rv.bloco)?.youtubeId;
+      if (b.trailerYoutube && (!bloqueado || b.trailerYoutube === bloqueado)) delete b.trailerYoutube;
+    }
     aplicadas.push(rv.id);
   }
-  // Som: qualquer reivindicação de som no item tira o som, mesmo que outra troque o vídeo.
-  const mudos = new Set(lista.filter((rv) => rv.acao === "mudo").map((rv) => blocoDoItem(r, rv.item)).filter((i) => i >= 0));
-  for (const [i, rv] of escolha) {
-    if (rv.acao === "imagens") blocos[i].trailerUso = "sem";
-    if (rv.acao === "outro" && rv.youtube) {
-      blocos[i].trailerYoutube = rv.youtube;
-      delete blocos[i].trailerUso;
-    }
-  }
-  for (const i of mudos) blocos[i].somTrailer = "mudo";
   return { roteiro: { ...r, blocos }, aplicadas, semItem };
 }

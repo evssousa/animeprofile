@@ -61,7 +61,7 @@ export function itensDoRoteiro(r: RoteiroLongo): ItemFonte[] {
     const chaves = { ...(b.materia !== undefined ? { materia: b.materia } : {}), ...(b.postId !== undefined ? { postId: b.postId } : {}) };
     const nome = b.jogo || b.titulo_curto;
     const m = b.materiais;
-    if (b.trailerUso === "sem" || !m?.trailer) return { nome, origem: "imagens" as const, ...chaves };
+    if (!m?.trailer) return { nome, origem: "imagens" as const, ...chaves };
     if (m.youtubeId) return { nome, origem: "youtube" as const, youtubeId: m.youtubeId, ...(m.canal ? { canal: m.canal } : {}), ...chaves };
     return { nome, origem: "envio" as const, ...chaves };
   });

@@ -59,7 +59,7 @@ const d1 = diagnosticar(mapa, { tipo: "imagem", efeito: "mundo", trechos: [{ ini
 assert.equal(d1.candidatos[0].nome, "Demon Slayer");
 assert.equal(d1.candidatos[0].canal, "Aniplex");
 assert.equal(d1.candidatos[0].fracao, 1);
-assert.equal(d1.sugestao, "imagens");
+assert.equal(d1.sugestao, "outro", "imagem bloqueada: trocar de vídeo (nunca só imagens)");
 assert.deepEqual(d1.aparicoes, [{ ini: 10, fim: 40, onde: "bloco" }, { ini: 100, fim: 104, onde: "fechamento" }], "também no fechamento");
 const d2 = diagnosticar(mapa, { tipo: "som", efeito: "paises", trechos: [{ ini: 45, fim: 60 }] });
 assert.equal(d2.candidatos[0].nome, "Wistoria");
@@ -69,13 +69,13 @@ assert.equal(d3.candidatos.length, 0);
 assert.equal(d3.sugestao, "nada");
 assert.match(d3.aviso ?? "", /não tem som de trailer/);
 assert.equal(diagnosticar(mapa, { tipo: "imagem", efeito: "nenhum", trechos: [{ ini: 41, fim: 50 }] }).sugestao, "nada", "sem impacto: deixar");
-assert.equal(diagnosticar(mapa, { tipo: "tudo", efeito: "mundo", trechos: [{ ini: 41, fim: 50 }] }).sugestao, "imagens");
+assert.equal(diagnosticar(mapa, { tipo: "tudo", efeito: "mundo", trechos: [{ ini: 41, fim: 50 }] }).sugestao, "outro");
 
 // Correção no roteiro (blocos reordenados depois da montagem: acha pela matéria).
-const r = { blocos: [{ titulo_curto: "Wistoria", materia: 5, posicao: 1 }, { titulo_curto: "Demon", jogo: "Demon Slayer", materia: 3, posicao: 2 }, { titulo_curto: "Mashle", materia: 7, posicao: 3 }] } as unknown as RoteiroLongo;
+const r = { blocos: [{ titulo_curto: "Wistoria", materia: 5, posicao: 1 }, { titulo_curto: "Demon", jogo: "Demon Slayer", materia: 3, posicao: 2, trailerUso: "sem", trailerYoutube: "aaaaaaaaaaa" }, { titulo_curto: "Mashle", materia: 7, posicao: 3 }] } as unknown as RoteiroLongo;
 const base = { tipo: "imagem", efeito: "mundo", trechos: [], diag: d1, itens: [], criadaEm: "" } as unknown as Omit<Reivindicacao, "id" | "acao">;
 const lista: Reivindicacao[] = [
-  { ...base, id: "a", nome: "Demon", acao: "imagens", item: { nome: "Demon Slayer", materia: 3 } },
+  { ...base, id: "a", nome: "Demon", acao: "outro", bloco: 0, item: { nome: "Demon Slayer", materia: 3 } },
   { ...base, id: "b", nome: "Música", acao: "mudo", item: { nome: "Wistoria", materia: 5 } },
   { ...base, id: "c", nome: "Outro", acao: "outro", youtube: "ccccccccccc", item: { nome: "Mashle", materia: 7 } },
   { ...base, id: "d", nome: "Nada", acao: "nada", item: { nome: "Mashle", materia: 7 } },
@@ -83,12 +83,13 @@ const lista: Reivindicacao[] = [
 ];
 assert.equal(blocoDoItem(r, { nome: "Demon Slayer", materia: 3 }), 1);
 const c = aplicarCorrecoes(r, lista);
-assert.equal(c.roteiro.blocos[1].trailerUso, "sem");
+assert.equal(c.roteiro.blocos[1].trailerUso, undefined, "o antigo “só imagens” sai");
+assert.equal(c.roteiro.blocos[1].trailerYoutube, undefined, "o link bloqueado sai: a montagem procura outro");
 assert.equal(c.roteiro.blocos[0].somTrailer, "mudo");
 assert.equal(c.roteiro.blocos[2].trailerYoutube, "ccccccccccc");
 assert.deepEqual(c.aplicadas, ["a", "b", "c"]);
 assert.deepEqual(c.semItem, ["e"]);
-assert.equal(r.blocos[1].trailerUso, undefined, "não muda o roteiro original");
+assert.equal(r.blocos[1].trailerUso, "sem", "não muda o roteiro original");
 
 // Mapa aproximado pelos capítulos.
 const ap = mapaDosCapitulos([{ t: 0, rotulo: "Abertura" }, { t: 20, rotulo: "Wistoria" }, { t: 50, rotulo: "Demon" }, { t: 80, rotulo: "Fechamento" }], 95, r)!;

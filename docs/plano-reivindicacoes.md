@@ -129,7 +129,17 @@ quando já existe reivindicação. Linguagem simples, uma reivindicação por ca
    "Refazer" de um vídeo sem mapa guarda o mapa aproximado dos capítulos. Conferido num banco descartável com Chrome
    (`scripts/video/saida/telas-reiv.mjs`, fora do git): colar, preencher, diagnosticar, validar e corrigir.
    Era: Tela de reivindicações: `lerReivindicacao`, `diagnosticar` (com testes, inclusive a queda para capítulos) e a seção no painel.
-4. Memória de fontes + canais que bloqueiam + opção de som padrão.
+4. ✅ (2026-12-31) Memória + troca automática. **Regra do dono: todo item tem vídeo, nunca só imagens** (o "Só imagens" do
+   passo 1 saiu da tela; `trailerUso` antigo é ignorado e o editor apaga). `app/video/fontes/bloqueios.ts` (puro, teste
+   `bloqueios.teste.ts`) e `bloqueios.server.ts`; migration 096 (coluna `anime_id` e a 1ª regra: canal Aniplex). Na montagem
+   (`materiaisDoBloco`): link do item → vídeo enviado → vídeo da matéria (Resumo) → trailer oficial → busca no YouTube
+   (`yt-dlp ytsearch10:"<nome> trailer"`, filtra título, duração, reação/review e bloqueios). Vídeo/canal que bloqueia a imagem
+   é pulado; o que bloqueia o som entra mudo. Com 2 vídeos do mesmo anime bloqueados, ou sem vídeo liberado, a montagem para
+   com erro dizendo o que fazer. A tela de reivindicações sugere "Trocar por outro vídeo" (link opcional), grava o vídeo
+   (com o anime) ao salvar/corrigir e tem "evitar todos os vídeos do canal". Configuração dos vídeos: lista dos bloqueios, tirar
+   e adicionar canal. Conferido com yt-dlp de verdade (`scripts/video/saida/troca-video.mjs`, fora do git): o trailer da
+   Aniplex USA foi pulado e entrou um da Crunchyroll. Limite: o Content ID reconhece as cenas, então o mesmo trailer em outro
+   canal pode ser bloqueado também; por isso a regra dos 2 vídeos por anime.
 5. Docs: README (status/próximos passos), `redes-e-videos.md` (como usar a tela), histórico.
 
 ## Lista #3 agora

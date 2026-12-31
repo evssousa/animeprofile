@@ -26,6 +26,10 @@ export interface MateriaisSteam {
   /** Vídeo do YouTube do trailer e o canal dele (origem de uma reivindicação de direitos autorais). */
   youtubeId?: string;
   canal?: string;
+  /** Trailer oficial do catálogo (id do YouTube), baixado ou não. */
+  trailerYoutube?: string;
+  /** Nomes do anime (principal e em inglês), para procurar outro vídeo. */
+  nomes: string[];
 }
 
 /** Análise do trailer guardada ao lado dele (cortes de cena e tarjas pretas): a 2ª montagem não refaz (~45 s por trailer no PC). */
@@ -50,11 +54,12 @@ interface Anime {
   banner_url: string | null;
   cover_url: string | null;
   trailer_youtube: string | null;
+  title_english?: string | null;
 }
 
 async function animeDoCatalogo(id: number): Promise<Anime | null> {
   if (!Number.isInteger(id) || id <= 0) return null;
-  const [a] = await query<Anime>("SELECT anilist_id, title, banner_url, cover_url, trailer_youtube FROM anime_catalog WHERE anilist_id = ?", [id]).catch(() => [] as Anime[]);
+  const [a] = await query<Anime>("SELECT anilist_id, title, title_english, banner_url, cover_url, trailer_youtube FROM anime_catalog WHERE anilist_id = ?", [id]).catch(() => [] as Anime[]);
   return a ?? null;
 }
 
@@ -85,16 +90,18 @@ async function baixarArte(a: Anime, url: string | null = arteDe(a), nome = "arte
   }
 }
 
-/** Trailer oficial e arte do anime (cache de 7 dias). null: anime fora do catálogo. Nunca lança erro. */
-export async function materiaisSteam(id: number): Promise<MateriaisSteam | null> {
+/** Trailer oficial e arte do anime (cache de 7 dias). null: anime fora do catálogo. Nunca lança erro. `baixar: false` = só o id do trailer. */
+export async function materiaisSteam(id: number, baixar = true): Promise<MateriaisSteam | null> {
   const a = await animeDoCatalogo(id);
   if (!a) return null;
   const { videoDoYoutube } = await import("./video-materia.server");
   const arte = await baixarArte(a);
   // Item sem trailer (bloqueado no YouTube ou "só imagens"): o banner e a capa, para não ficar uma imagem só no item inteiro.
   const capa = a.banner_url && a.cover_url ? await baixarArte(a, a.cover_url, "capa") : null;
-  const video = a.trailer_youtube ? await videoDoYoutube(a.trailer_youtube) : null;
+  const video = a.trailer_youtube && baixar ? await videoDoYoutube(a.trailer_youtube) : null;
   return {
+    nomes: [a.title, a.title_english].filter((x): x is string => !!x),
+    ...(a.trailer_youtube ? { trailerYoutube: a.trailer_youtube } : {}),
     appid: id,
     nome: a.title,
     trailer: video?.arquivo ?? null,
