@@ -78,6 +78,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     agendar,
     problemas: l.script ? problemasDoRoteiro(l.script) : [],
     credito: { limite: cfg.creditsMonth, usados: mes.creditos + longosMes },
+    somPadrao: cfg.somTrailerPadrao,
     msg: url.searchParams.get("ok"),
     erro: url.searchParams.get("erro"),
   };
@@ -270,7 +271,7 @@ export default function VideoYoutube({ loaderData: d }: Route.ComponentProps) {
         <FalhaDoRoteiro busy={busy} />
       ) : editando && l.script ? (
         <>
-          <Editor key={`${l.id}-${l.script.blocos.map((b) => b.materia ?? b.titulo_curto).join("|")}`} l={l} r={l.script} artes={d.artes} previa={d.previa} problemas={d.problemas} credito={d.credito} busy={busy} />
+          <Editor key={`${l.id}-${l.script.blocos.map((b) => b.materia ?? b.titulo_curto).join("|")}`} l={l} r={l.script} artes={d.artes} previa={d.previa} problemas={d.problemas} credito={d.credito} somPadrao={d.somPadrao} busy={busy} />
           <EnviarVideos l={l} r={l.script} enviados={d.enviados} busy={busy} />
         </>
       ) : passo === 3 ? (
@@ -410,7 +411,7 @@ function ExcluirForm({ busy, pronto = false }: { busy: boolean; pronto?: boolean
 
 const palavrasDoBloco = (b: BlocoLongo) => contarPalavras(b.gancho) + b.cenas.reduce((a, c) => a + contarPalavras(c.fala), 0);
 
-function Editor({ l, r, artes, previa, problemas: inicial, credito, busy }: { l: Longo; r: RoteiroLongo; artes: OpcaoArte[]; previa: Previa; problemas: Problema[]; credito: { limite: number; usados: number }; busy: boolean }) {
+function Editor({ l, r, artes, previa, problemas: inicial, credito, somPadrao, busy }: { l: Longo; r: RoteiroLongo; artes: OpcaoArte[]; previa: Previa; problemas: Problema[]; credito: { limite: number; usados: number }; somPadrao: "sem" | "com"; busy: boolean }) {
   const formRef = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ad = useActionData<typeof action>();
@@ -480,7 +481,7 @@ function Editor({ l, r, artes, previa, problemas: inicial, credito, busy }: { l:
           </section>
 
           {r.blocos.map((b, i) => (
-            <ItemCard key={`${b.postId ?? ""}-${b.materia ?? b.titulo_curto}`} b={b} i={i} tipo={r.tipo} posicao={pos(b, i)} videoMateria={videoMateria(b)} previa={previa} busy={busy} tv={ehTV(r)} />
+            <ItemCard key={`${b.postId ?? ""}-${b.materia ?? b.titulo_curto}`} b={b} i={i} tipo={r.tipo} posicao={pos(b, i)} videoMateria={videoMateria(b)} previa={previa} busy={busy} tv={ehTV(r)} somPadrao={somPadrao} />
           ))}
 
           <AberturaEFinal r={r} previa={previa} busy={busy} />
@@ -635,7 +636,7 @@ function VozDoVideo({ previa, busy }: { previa: Previa; busy: boolean }) {
   );
 }
 
-function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false }: { b: BlocoLongo; i: number; tipo: RoteiroLongo["tipo"]; posicao: string; videoMateria: boolean; previa: Previa; busy: boolean; tv?: boolean }) {
+function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false, somPadrao = "sem" }: { b: BlocoLongo; i: number; tipo: RoteiroLongo["tipo"]; posicao: string; videoMateria: boolean; previa: Previa; busy: boolean; tv?: boolean; somPadrao?: "sem" | "com" }) {
   const p = `b${i}_`;
   const [textos, setTextos] = useState<string[]>([b.gancho, ...b.cenas.map((c) => c.fala)]);
   const [titulo, setTitulo] = useState(b.titulo_curto);
@@ -649,7 +650,7 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {b.jogo && <span className="text-sm text-ink">{b.jogo}</span>}
           <span className="flex flex-wrap items-center gap-2">
-            <Selo tipo={b.appid ? "trailer" : videoMateria ? "materia" : "imagens"} />
+            <Selo tipo={b.trailerUso === "sem" ? "imagens" : b.appid ? "trailer" : videoMateria ? "materia" : "imagens"} />
             {b.url && <a href={b.url} target="_blank" rel="noreferrer" className="font-semibold text-[11px] text-brand dark:text-glow underline">Ler a matéria ↗</a>}
           </span>
         </div>
@@ -677,6 +678,24 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false 
             ))}
           </div>
           <p className="mt-1 text-xs text-ink-soft">Aparece como selo no começo do item.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-1.5 text-[0.8rem] font-bold text-ink-soft">O que aparece neste item</legend>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup">
+            {(
+              [
+                ["usar", "Trailer"],
+                ["sem", "Só imagens"],
+              ] as const
+            ).map(([v, rotulo]) => (
+              <label key={v} className="cursor-pointer">
+                <input type="radio" name={`${p}trailer`} value={v} defaultChecked={(b.trailerUso === "sem" ? "sem" : "usar") === v} className="peer sr-only" />
+                <span className="flex min-h-11 items-center justify-center border rounded-xl border-line px-2 text-center text-[11px] font-bold uppercase text-ink-soft transition-colors duration-150 peer-checked:bg-brand peer-checked:text-brand-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-brand">{rotulo}</span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-ink-soft">Escolha “Só imagens” quando o YouTube bloquear o trailer deste anime. Entram a capa e o banner dele, sem nenhum vídeo.</p>
         </fieldset>
 
         <div>
@@ -731,10 +750,11 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false 
                   </label>
                 ))}
               </div>
-              <Field label="Som do trailer neste item" hint="“Mais baixo” serve para trailer com diálogo que briga com o locutor.">
-                <select name={`${p}som`} defaultValue={b.somTrailer ?? "normal"} className={cx(inputCls, "min-h-11")}>
-                  <option value="normal">Normal</option>
-                  <option value="baixo">Mais baixo</option>
+              <Field label="Som do trailer neste item" hint="“Mais baixo” serve para trailer com diálogo que briga com o locutor. Sem som, entra a nossa música (a do trailer costuma gerar reivindicação no YouTube).">
+                <select name={`${p}som`} defaultValue={b.somTrailer === "normal" ? "" : (b.somTrailer ?? "")} className={cx(inputCls, "min-h-11")}>
+                  <option value="">Padrão da configuração ({somPadrao === "com" ? "com som" : "sem som"})</option>
+                  <option value="com">Com o som do trailer</option>
+                  <option value="baixo">Com o som, mais baixo</option>
                   <option value="mudo">Sem o som do trailer</option>
                 </select>
               </Field>

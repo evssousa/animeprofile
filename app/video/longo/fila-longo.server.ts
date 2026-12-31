@@ -439,7 +439,7 @@ async function materiaisDoBloco(l: Longo, b: BlocoLongo): Promise<BlocoLongo> {
   const envio = await envioDoItem(l.id, itemDoEnvio(b));
   // Primeiro o vídeo do YouTube que a própria notícia mostra, que é o do assunto dela (só no Resumo; na Lista o vídeo é do
   // artigo inteiro). Sem ele, o trailer oficial do anime (catálogo).
-  let daMateriaVideo: { arquivo: string; canal: string | null; credito: string } | null = null;
+  let daMateriaVideo: { arquivo: string; canal: string | null; credito: string; youtubeId: string } | null = null;
   if (!envio && l.tipo === "resumo" && item) {
     const { videoDaMateria } = await import("../fontes/video-materia.server");
     daMateriaVideo = await videoDaMateria(item.postId);
@@ -466,14 +466,16 @@ async function materiaisDoBloco(l: Longo, b: BlocoLongo): Promise<BlocoLongo> {
         : m
           ? `SEM trailer: não deu para baixar o trailer do anime ${appid} (só imagens)`
           : `SEM trailer: o anime ${appid} não está no catálogo`;
-  console.log(`[longo] #${l.id}: item "${b.titulo_curto}": ${porque}`);
+  console.log(`[longo] #${l.id}: item "${b.titulo_curto}": ${porque}${b.trailerUso === "sem" ? " (não usado: item marcado “só imagens”)" : ""}`);
+  // "Só imagens" (o YouTube bloqueou o trailer, por exemplo): nenhum vídeo, nem o enviado; as imagens do anime cobrem o item.
+  if (b.trailerUso === "sem") return { ...b, materiais: { imagens, arte } };
   if (envio) {
     return { ...b, materiais: { trailer: envio.arquivo, imagens, arte, credito: envio.credito || undefined, publishers: envio.credito ? [envio.credito] : undefined, origem: "steam" as const } };
   }
   if (daMateriaVideo) {
-    return { ...b, materiais: { trailer: daMateriaVideo.arquivo, imagens, arte, credito: daMateriaVideo.credito, publishers: daMateriaVideo.canal ? [daMateriaVideo.canal] : undefined, origem: "materia" as const } };
+    return { ...b, materiais: { trailer: daMateriaVideo.arquivo, imagens, arte, credito: daMateriaVideo.credito, publishers: daMateriaVideo.canal ? [daMateriaVideo.canal] : undefined, origem: "materia" as const, youtubeId: daMateriaVideo.youtubeId, canal: daMateriaVideo.canal ?? undefined } };
   }
-  return { ...b, materiais: { trailer: m?.trailer ?? undefined, imagens, arte, credito: m?.trailer ? m.credito : undefined, publishers: m?.trailer ? m.publishers : undefined, ...(m?.trailer ? { origem: "steam" as const } : {}) } };
+  return { ...b, materiais: { trailer: m?.trailer ?? undefined, imagens, arte, credito: m?.trailer ? m.credito : undefined, publishers: m?.trailer ? m.publishers : undefined, ...(m?.trailer ? { origem: "steam" as const, youtubeId: m.youtubeId, canal: m.canal } : {}) } };
 }
 
 async function materiaisDosBlocos(l: Longo, r: RoteiroLongo): Promise<RoteiroLongo> {
@@ -731,7 +733,7 @@ async function montarLongo(l: Longo): Promise<void> {
     const cfg = await lerConfig();
     const tv = roteiro.estilo === "tv";
     // No estilo TV (tv2 = elementos do clássico, 2026-12-10: trocar o número invalida partes antigas) o nível do trailer sob a voz também invalida as partes (muda o áudio e o plano de cortes); o clássico mantém o hash de sempre.
-    const hash = createHash("sha1").update("montagem-3").update(JSON.stringify(roteiro)).update(JSON.stringify({ ...v.eleven, chave: "", cacheDir: "" })).update(tv ? `tv2-${cfg.trailerSobVoz}` : "").digest("hex");
+    const hash = createHash("sha1").update("montagem-3").update(JSON.stringify(roteiro)).update(JSON.stringify({ ...v.eleven, chave: "", cacheDir: "" })).update(tv ? `tv2-${cfg.trailerSobVoz}${cfg.somTrailerPadrao === "sem" ? "-semsom" : ""}` : "").digest("hex");
     if ((await readFile(join(dir, "roteiro.hash"), "utf8").catch(() => "")) !== hash) await rm(dir, { recursive: true, force: true });
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, "roteiro.hash"), hash);
@@ -760,6 +762,7 @@ async function montarLongo(l: Longo): Promise<void> {
         eleven: v.eleven,
         respiro: false, // decisão 7: sem o áudio original do trailer em produção (no estilo TV o som do trailer é o do próprio gerador)
         trailerSobVoz: cfg.trailerSobVoz,
+        trailerSemSomPadrao: cfg.somTrailerPadrao === "sem",
         leve: true,
         threads: 1,
         retomar: true,

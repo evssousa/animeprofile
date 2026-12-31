@@ -69,7 +69,15 @@ export async function jpgMosaico(imagens: Buffer[]): Promise<Buffer> {
 }
 
 /** Screenshot preparado para o Ken Burns: 2304×1296 (1,2× o vídeo, basta para o zoom de 1,14), recorte cobrindo. */
-export const jpgKenBurns = (b: Buffer) => sharp(b).resize(2304, 1296, { fit: "cover", position: sharp.strategy.attention }).jpeg({ quality: 90 }).toBuffer();
+export async function jpgKenBurns(b: Buffer): Promise<Buffer> {
+  const { width = 0, height = 0 } = await sharp(b).metadata();
+  // Imagem larga: preenche o quadro. Em pé ou quase quadrada (a capa do anime): inteira no meio, sobre ela mesma ampliada e
+  // desfocada, para não cortar o rosto nem o título.
+  if (!width || !height || width / height >= 1.3) return sharp(b).resize(2304, 1296, { fit: "cover", position: sharp.strategy.attention }).jpeg({ quality: 90 }).toBuffer();
+  const fundo = await sharp(b).resize(2304, 1296, { fit: "cover" }).blur(40).modulate({ brightness: 0.55 }).toBuffer();
+  const frente = await sharp(b).resize({ height: 1200, width: 2200, fit: "inside" }).toBuffer();
+  return sharp(fundo).composite([{ input: frente, gravity: "center" }]).jpeg({ quality: 90 }).toBuffer();
+}
 
 /** Cartão do horizontal (os do vertical + status e citação), já na escala pedida. */
 export async function pngCartaoH(tipo: TipoCartaoLongo, f: FatosLongo, escala: number): Promise<{ png: Buffer; largura: number; altura: number } | null> {

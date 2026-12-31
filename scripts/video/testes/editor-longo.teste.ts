@@ -3,7 +3,7 @@
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import { aplicarFormulario, caracteresDoLongo, moverBloco, numerarBlocos } from "../../../app/video/longo/editor-longo";
-import { validarRoteiroLongo, type RoteiroLongo } from "../../../app/video/longo/roteiro-longo";
+import { trailerSemSom, validarRoteiroLongo, type RoteiroLongo } from "../../../app/video/longo/roteiro-longo";
 
 const r = JSON.parse(readFileSync("scripts/video/fixtures/resumo-exemplo.json", "utf8")) as RoteiroLongo;
 r.blocos.forEach((b, i) => (b.postId = 100 + i));
@@ -54,4 +54,18 @@ assert.deepEqual(numerarBlocos({ ...r, tipo: "lista" }).blocos.map((b) => b.posi
 // Roteiro de exemplo segue válido e o custo bate com as falas.
 assert.deepEqual(validarRoteiroLongo(m).filter((x) => !/número 1/.test(x)), []);
 assert.ok(caracteresDoLongo(r) > 1000 && caracteresDoLongo(r) < 3000);
+// Som do trailer e "só imagens" (reivindicações do YouTube, 2026-12-31).
+const comSom = { ...r, blocos: r.blocos.map((b, i) => (i === 0 ? { ...b, somTrailer: "mudo" as const, trailerUso: "sem" as const } : b)) };
+const s1 = aplicarFormulario(comSom, (k) => ({ b0_som: "", b0_trailer: "usar", b1_som: "com", b1_trailer: "sem" })[k] ?? null);
+assert.equal(s1.blocos[0].somTrailer, undefined, "vazio volta ao padrão da configuração");
+assert.equal(s1.blocos[0].trailerUso, undefined, "voltou a usar o trailer");
+assert.equal(s1.blocos[1].somTrailer, "com");
+assert.equal(s1.blocos[1].trailerUso, "sem");
+assert.equal(aplicarFormulario(comSom, () => null).blocos[0].somTrailer, "mudo", "campo ausente mantém");
+assert.equal(trailerSemSom({}, true), true, "sem escolha segue o padrão (sem som)");
+assert.equal(trailerSemSom({ somTrailer: "normal" }, true), true, "o antigo “normal” também segue o padrão");
+assert.equal(trailerSemSom({ somTrailer: "com" }, true), false);
+assert.equal(trailerSemSom({ somTrailer: "baixo" }, true), false);
+assert.equal(trailerSemSom({}, false), false);
+assert.equal(trailerSemSom({ somTrailer: "mudo" }, false), true);
 console.log("ok", caracteresDoLongo(r), "caracteres");

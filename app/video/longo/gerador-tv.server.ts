@@ -19,7 +19,7 @@ import { jpgKenBurns, pngCartaoH, pngCartaoNumero, pngFaixaNome, pngFundoGrade, 
 import { falasComId } from "./cortes";
 import { miniaturasDoLongo, vozesDoLongo, type PacoteLongo, type ResultadoLongo } from "./gerador-longo.server";
 import { srtDasPalavras } from "./legenda-srt";
-import { textoDaPrevia, type RoteiroLongo } from "./roteiro-longo";
+import { textoDaPrevia, trailerSemSom, type RoteiroLongo } from "./roteiro-longo";
 import { textoYoutube } from "./youtube-texto";
 
 const NOMES_MES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
@@ -107,7 +107,7 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
   const plano = planoTV(r, d, infos, { fracaoVozMin: tv.fracaoVozMin, pausaMaxS: tv.pausaMaxS, dividido: tv.dividido });
   const caps = capitulosTV(r, plano);
   const med = medidasTV(plano);
-  const mudos = r.blocos.map((b, i) => (infos[i].dur > 0 && (trailerMudo(infos[i]) || b.somTrailer === "mudo")) || infos[i].dur <= 0);
+  const mudos = r.blocos.map((b, i) => infos[i].dur <= 0 || trailerMudo(infos[i]) || trailerSemSom(b, !!p.trailerSemSomPadrao));
   log(`plano: ${plano.partes.length} partes, ${plano.total.toFixed(1)} s; trailer na tela ${med.trailerS.toFixed(0)} s (${(med.fracaoTrailer * 100).toFixed(0)}%), voz ${(med.fracaoVoz * 100).toFixed(0)}% do tempo; blocos sem som de trailer (plano B): ${mudos.filter(Boolean).length}`);
   fase("plano e trailers");
 
@@ -273,20 +273,36 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
   for (const parte of plano.partes) for (const v of parte.vozes) vozGlobal.push({ arquivo: vozes.get(v.id)!.arquivo, ini: parte.ini + v.ini });
   await ff1(comandoVozGlobal({ partes: vozGlobal, total: plano.total, saida: "voz.wav" }));
   const trechos: TrechoAudio[] = [];
-  for (const [k, parte] of plano.partes.entries()) {
+  // Trilha sintetizada: uma faixa contínua do vídeo inteiro por clima; cada trecho sem som de trailer usa o pedaço do mesmo
+  // instante (a música não recomeça a cada parte).
+  const trilhas = new Map<string, string>();
+  const trilhaDo = async (nome?: string) => {
+    const e = ESTILOS.find((x) => x.nome === nome) ?? ESTILOS[0];
+    if (!trilhas.has(e.nome)) {
+      await ff1(comandoTrilhaParte(e, plano.total + 0.5, `trilha-${e.nome}.wav`));
+      trilhas.set(e.nome, `trilha-${e.nome}.wav`);
+    }
+    return trilhas.get(e.nome)!;
+  };
+  const comTrilha = async (parte: (typeof plano.partes)[number], clima?: string) => {
+    if (parte.dur >= 0.5) trechos.push({ arquivo: await trilhaDo(clima), ss: parte.ini, dur: parte.dur, ini: parte.ini, ganhoDb: 0, normalizarLufs: TV.planoBLufs });
+  };
+  for (const parte of plano.partes) {
     const i = parte.bloco;
-    // Plano B: bloco sem som aproveitável (sem trailer, sem faixa de áudio ou marcado "mudo") ganha a trilha sintetizada do clima.
+    // Plano B: bloco sem som aproveitável (sem trailer, sem faixa de áudio ou sem som por escolha/padrão) ganha a trilha do clima.
     if (parte.tipo === "bloco" && i !== undefined && mudos[i]) {
-      const nome = r.blocos[i].clima ?? "energia";
-      await ff1(comandoTrilhaParte(ESTILOS.find((e) => e.nome === nome) ?? ESTILOS[0], parte.dur, `mus${k}.wav`));
-      trechos.push({ arquivo: `mus${k}.wav`, ss: 0, dur: parte.dur, ini: parte.ini, ganhoDb: 0, normalizarLufs: TV.planoBLufs });
+      await comTrilha(parte, r.blocos[i].clima ?? "energia");
       continue;
     }
+    let soou = false;
     for (const v of parte.visuais) {
       if ((v.tipo !== "trailer" && v.tipo !== "dividido") || !arquivos[v.bloco] || mudos[v.bloco]) continue;
       const extra = parte.tipo === "telaFinal" ? -6 : 0;
       trechos.push({ arquivo: arquivos[v.bloco], ss: v.ss ?? 0, dur: v.dur, ini: parte.ini + v.ini, ganhoDb: ganhoDoTrailer(infos[v.bloco].lufs, r.blocos[v.bloco].somTrailer) + extra });
+      soou = true;
     }
+    // Gancho, desfile, fechamento e tela final sem nenhum trailer com som: a trilha também, para a voz não ficar sozinha.
+    if (!soou && (parte.tipo === "gancho" || parte.tipo === "desfile" || parte.tipo === "fechamento" || parte.tipo === "telaFinal")) await comTrilha(parte, (i !== undefined ? r.blocos[i]?.clima : undefined) ?? r.blocos[0]?.clima ?? "energia");
   }
   let trailerWav: string | undefined;
   if (trechos.length) {
@@ -296,7 +312,8 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
     trailerWav = "trailer.wav";
   }
   await ff1(comandoEfeitos(eventos.sort((a, b) => a.t - b.t), plano.total, "efeitos.wav", p.leve));
-  const baixoDb = p.trailerSobVoz ?? -18;
+  // Nenhum item com som de trailer: o que fica sob a voz é só a nossa trilha, que pode subir mais (−10 dB) sem brigar com o locutor.
+  const baixoDb = mudos.every(Boolean) ? Math.max(p.trailerSobVoz ?? -18, -10) : (p.trailerSobVoz ?? -18);
   const pontos = comFadeFinal(envelopeTrailer(intervalosDeVoz(plano), plano.total, baixoDb), plano.total, 4);
   const au = comandoAudioTV({ voz: "voz.wav", trailer: trailerWav, efeitos: "efeitos.wav", pontos, total: plano.total, saida: "audio.wav" });
   await writeFile(join(dir, "audio-tv.txt"), au.script);

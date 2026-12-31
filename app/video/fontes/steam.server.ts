@@ -23,6 +23,9 @@ export interface MateriaisSteam {
   arte: string | null;
   credito: string;
   publishers: string[];
+  /** Vídeo do YouTube do trailer e o canal dele (origem de uma reivindicação de direitos autorais). */
+  youtubeId?: string;
+  canal?: string;
 }
 
 /** Análise do trailer guardada ao lado dele (cortes de cena e tarjas pretas): a 2ª montagem não refaz (~45 s por trailer no PC). */
@@ -58,9 +61,8 @@ async function animeDoCatalogo(id: number): Promise<Anime | null> {
 /** Arte larga do anime (banner) ou, sem ela, a capa em pé. */
 const arteDe = (a: Anime) => a.banner_url ?? a.cover_url;
 
-/** Arte do anime no disco: a do próprio site (/media) ou baixada uma vez por semana. */
-async function baixarArte(a: Anime): Promise<string | null> {
-  const url = arteDe(a);
+/** Imagem do anime no disco (banner ou capa): a do próprio site (/media) ou baixada uma vez por semana. */
+async function baixarArte(a: Anime, url: string | null = arteDe(a), nome = "arte"): Promise<string | null> {
   if (!url) return null;
   if (url.startsWith("/media/")) {
     const abs = join(mediaDir(), url.slice("/media/".length));
@@ -69,7 +71,7 @@ async function baixarArte(a: Anime): Promise<string | null> {
   if (!/^https:\/\//.test(url)) return null;
   const pasta = join(dirFontes(), `anime-${a.anilist_id}`);
   const ext = /\.(jpe?g|png|webp)$/i.test(new URL(url).pathname) ? extname(new URL(url).pathname).toLowerCase() : ".jpg";
-  const destino = join(pasta, `arte${ext}`);
+  const destino = join(pasta, `${nome}${ext}`);
   try {
     if (existsSync(destino) && cacheValido((await stat(destino)).mtimeMs, Date.now())) return destino;
     const r = await fetch(url, { headers: { "User-Agent": `Mozilla/5.0 (${MARCA.video.userAgent})` }, signal: AbortSignal.timeout(30_000) });
@@ -89,8 +91,19 @@ export async function materiaisSteam(id: number): Promise<MateriaisSteam | null>
   if (!a) return null;
   const { videoDoYoutube } = await import("./video-materia.server");
   const arte = await baixarArte(a);
+  // Item sem trailer (bloqueado no YouTube ou "só imagens"): o banner e a capa, para não ficar uma imagem só no item inteiro.
+  const capa = a.banner_url && a.cover_url ? await baixarArte(a, a.cover_url, "capa") : null;
   const video = a.trailer_youtube ? await videoDoYoutube(a.trailer_youtube) : null;
-  return { appid: id, nome: a.title, trailer: video?.arquivo ?? null, imagens: arte ? [arte] : [], arte, credito: video?.credito ?? "", publishers: video?.canal ? [video.canal] : [] };
+  return {
+    appid: id,
+    nome: a.title,
+    trailer: video?.arquivo ?? null,
+    imagens: [arte, capa].filter((x): x is string => !!x),
+    arte,
+    credito: video?.credito ?? "",
+    publishers: video?.canal ? [video.canal] : [],
+    ...(video ? { youtubeId: video.youtubeId, ...(video.canal ? { canal: video.canal } : {}) } : {}),
+  };
 }
 
 /** Arte do anime para mostrar no painel (escolha da miniatura), sem baixar nada. */

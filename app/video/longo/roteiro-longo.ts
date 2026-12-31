@@ -17,8 +17,16 @@ export interface CenaLonga {
   pausa?: "curta" | "longa";
 }
 
-/** Estilo TV: nível do som do trailer no bloco ("baixo" = trailer com diálogo que briga com o locutor; "mudo" = sem o som dele). */
-export type SomTrailer = "normal" | "baixo" | "mudo";
+/**
+ * Estilo TV: som do trailer no bloco. "normal" (ou ausente) = o padrão da configuração (`somTrailerPadrao`; desde 2026-12-31
+ * "sem som", por causa das reivindicações de música no YouTube); "com" = com som; "baixo" = com som, 6 dB abaixo (diálogo que
+ * briga com o locutor); "mudo" = sem o som dele (entra a trilha sintetizada).
+ */
+export type SomTrailer = "normal" | "com" | "baixo" | "mudo";
+
+/** O som do trailer deste bloco fica de fora? (`padraoSemSom` = configuração "Som dos trailers por padrão: sem som"). */
+export const trailerSemSom = (b: Pick<BlocoLongo, "somTrailer">, padraoSemSom: boolean): boolean =>
+  b.somTrailer === "mudo" || ((b.somTrailer === undefined || b.somTrailer === "normal") && padraoSemSom);
 
 export interface FatosLongo extends Partial<FatosVideo> {
   status?: { valor: "confirmado" | "rumor"; fonte: string };
@@ -45,14 +53,16 @@ export interface BlocoLongo {
   jogo?: string;
   appid?: number;
   url?: string;
-  /** Estilo TV: som do trailer deste bloco (padrão "normal"). */
+  /** Estilo TV: som do trailer deste bloco (ausente = padrão da configuração). */
   somTrailer?: SomTrailer;
+  /** "sem" = o item não usa trailer, só imagens (ex.: o YouTube bloqueou a imagem do trailer). Ausente = usa o trailer. */
+  trailerUso?: "sem";
   /** Matéria de origem (gravada pelo servidor; não muda ao reordenar os blocos). */
   postId?: number;
   /** Índice da matéria/item no pedido (na Lista, o item do artigo; não muda ao reordenar). */
   materia?: number;
   /** Materiais já baixados (caminhos locais no teste; no servidor, /media/...). */
-  materiais?: { trailer?: string; imagens: string[]; arte?: string; credito?: string; publishers?: string[]; /** De onde veio o trailer: loja da Steam ou o vídeo incorporado na matéria. */ origem?: "steam" | "materia" };
+  materiais?: { trailer?: string; imagens: string[]; arte?: string; credito?: string; publishers?: string[]; /** De onde veio o trailer: loja da Steam ou o vídeo incorporado na matéria. */ origem?: "steam" | "materia"; /** Vídeo do YouTube de onde veio o trailer e o canal (para achar a origem de uma reivindicação). */ youtubeId?: string; canal?: string };
 }
 
 /** Formato do Artigo-lista (VH11), lido do artigo: ranking (intertítulos numerados) e o sentido da contagem. */

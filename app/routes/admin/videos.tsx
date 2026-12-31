@@ -135,6 +135,7 @@ export async function action({ request }: Route.ActionArgs) {
         musica: f.get("musica") === "baixa" || f.get("musica") === "alta" ? (String(f.get("musica")) as "baixa" | "alta") : "media",
         estiloYoutube: f.get("estiloYoutube") === "tv" ? "tv" : "classico",
         trailerSobVoz: Number(f.get("trailerSobVoz")) === -22 ? -22 : Number(f.get("trailerSobVoz")) === -14 ? -14 : -18,
+        somTrailerPadrao: f.get("somTrailerPadrao") === "com" ? "com" : "sem",
         series: Object.fromEntries(
           Object.keys(atual.series).map((k) => [k, { ligado: f.get(`serie_${k}_on`) === "on", dia: Math.round(num(`serie_${k}_dia`, 0, 6, atual.series[k].dia)), hora: Math.round(num(`serie_${k}_hora`, 0, 23, atual.series[k].hora)) }]),
         ),
@@ -1025,7 +1026,7 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
               <option value="eleven_flash_v2_5">eleven_flash_v2_5 (mais barato, 0,5 crédito por caractere)</option>
             </select>
           </Field>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field label="Estilo do vídeo do YouTube">
               <select name="estiloYoutube" defaultValue={cfg.estiloYoutube} className={inputCls}>
                 <option value="classico">Clássico (música de fundo, animado)</option>
@@ -1039,8 +1040,14 @@ export default function AdminVideos({ loaderData: d }: Route.ComponentProps) {
                 <option value="-14">Mais alto</option>
               </select>
             </Field>
+            <Field label="Som dos trailers por padrão">
+              <select name="somTrailerPadrao" defaultValue={cfg.somTrailerPadrao} className={inputCls}>
+                <option value="sem">Sem som, com a nossa música (recomendado)</option>
+                <option value="com">Com o som do trailer</option>
+              </select>
+            </Field>
           </div>
-          <p className="-mt-2 text-[11px] text-ink-soft">Vale só para o vídeo longo do YouTube. O estilo vale para os roteiros novos (um rascunho já escrito mantém o estilo dele). “Som do trailer” só no estilo TV: o volume da música acima vale para os vídeos curtos.</p>
+          <p className="-mt-2 text-[11px] text-ink-soft">Vale só para o vídeo longo do YouTube. O estilo vale para os roteiros novos (um rascunho já escrito mantém o estilo dele). “Som do trailer” só no estilo TV: o volume da música acima vale para os vídeos curtos. A música dos trailers costuma gerar reivindicação de direitos autorais no YouTube; sem som, entra a nossa trilha, e dá para ligar o som item a item.</p>
           <LocutorYoutube atual={cfg.voiceYoutube} vozes={d.vozes} />
           <p className="text-xs font-bold text-ink-soft">Voz por editoria (o código da voz, “voice_id”, copiado da ElevenLabs)</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

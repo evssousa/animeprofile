@@ -110,9 +110,11 @@ quando já existe reivindicação. Linguagem simples, uma reivindicação por ca
 
 ## Ordem de execução
 
-1. Migration 094 + `materiais` com `youtubeId`/`canal` + `trailerUso: "sem"` no estilo TV + mais imagens por item (banner + capa).
-   Isso já permite **gerar a Lista #3 de novo** (Demon Slayer só com imagens, trailer do item do I-BULL sem som).
-2. Mapa de fontes (`fontes-video.ts`, testes de `mapaDoPlano`) gravado na montagem.
+1. ✅ (2026-12-31) `materiais` com `youtubeId`/`canal` + `trailerUso: "sem"` ("Só imagens", vale nos dois estilos) + banner e
+   capa por item + **trailers sem som por padrão** (decisão do dono; `somTrailerPadrao` na configuração, `"normal"` antigo = padrão,
+   `"com"` = com som). A trilha sintetizada é uma faixa contínua por clima e cobre também gancho, desfile, fechamento e tela
+   final quando não há trailer com som; sem nenhum item com som, ela fica a −10 dB sob a voz. A migration 094 ficou para o passo 2.
+2. Migration 094 + mapa de fontes (`fontes-video.ts`, testes de `mapaDoPlano`) gravado na montagem.
 3. Tela de reivindicações: `lerReivindicacao`, `diagnosticar` (com testes, inclusive a queda para capítulos) e a seção no painel.
 4. Memória de fontes + canais que bloqueiam + opção de som padrão.
 5. Docs: README (status/próximos passos), `redes-e-videos.md` (como usar a tela), histórico.

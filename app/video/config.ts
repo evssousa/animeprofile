@@ -63,6 +63,8 @@ export const VIDEO = {
     estiloYoutube: "classico" as "classico" | "tv",
     /** Estilo TV: nível do som do trailer sob a voz, em dB (−22 mais baixo, −18 normal, −14 mais alto). */
     trailerSobVoz: -18 as -22 | -18 | -14,
+    /** Estilo TV: som dos trailers quando o item não escolhe ("sem" desde 2026-12-31: música de trailer cai no Content ID). */
+    somTrailerPadrao: "sem" as "sem" | "com",
     /** Séries de calendário: o site cria o vídeo sozinho no dia (dia 0=dom … 6=sáb; hora de Brasília). */
     series: {
       "gratis-semana": { ligado: false, dia: 4, hora: 14 },

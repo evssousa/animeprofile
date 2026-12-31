@@ -103,12 +103,19 @@ export function aplicarFormulario(r: RoteiroLongo, get: (k: string) => string | 
     const novoStatus = status === "confirmado" || status === "rumor" ? status : status === "" ? null : b.status ?? null;
     if (fatos.status && novoStatus) fatos.status = { ...fatos.status, valor: novoStatus };
     if (!novoStatus) delete fatos.status;
+    // Som do trailer: "" (ou o antigo "normal") = padrão da configuração; campo ausente = mantém. "Só imagens": rádio do item.
+    const som = get(`${p}som`);
+    const somTrailer = som === "com" || som === "baixo" || som === "mudo" ? som : som === "" || som === "normal" ? undefined : b.somTrailer;
+    const uso = get(`${p}trailer`);
+    const trailerUso = uso === "sem" ? "sem" : uso === "usar" ? undefined : b.trailerUso;
+    const { somTrailer: _s, trailerUso: _t, ...resto } = b;
     return {
-      ...b,
+      ...resto,
+      ...(somTrailer ? { somTrailer } : {}),
+      ...(trailerUso ? { trailerUso } : {}),
       titulo_curto: tem(`${p}titulo`) ? limpa(get(`${p}titulo`), LIMITES_LONGO.tituloCurto) : b.titulo_curto,
       status: novoStatus,
       clima: clima && CLIMAS.includes(clima as ClimaBloco) ? (clima as ClimaBloco) : b.clima,
-      ...(["normal", "baixo", "mudo"].includes(get(`${p}som`) ?? "") ? { somTrailer: get(`${p}som`) as BlocoLongo["somTrailer"] } : b.somTrailer ? { somTrailer: b.somTrailer } : {}),
       gancho: tem(`${p}gancho`) ? limpa(get(`${p}gancho`), 300) : b.gancho,
       cenas: cenas.length ? cenas : b.cenas.slice(0, 1),
       destaques: tem(`${p}destaques`) ? porVirgula(get(`${p}destaques`)).slice(0, 2) : b.destaques,

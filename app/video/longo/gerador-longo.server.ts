@@ -37,6 +37,8 @@ export interface PacoteLongo {
   respiro: boolean;
   /** Estilo TV: som do trailer sob a voz, em dB (−22, −18 ou −14). */
   trailerSobVoz?: number;
+  /** Estilo TV: item sem escolha de som ("normal"/ausente) entra sem o som do trailer, com a trilha sintetizada. Padrão: false. */
+  trailerSemSomPadrao?: boolean;
   leve: boolean;
   /** Threads do x264: 1 na VPS (padrão), 0 = todos os núcleos (teste local). */
   threads?: number;
