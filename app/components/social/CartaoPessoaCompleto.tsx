@@ -20,7 +20,7 @@ export function CartaoPessoaCompleto({ p, onDispensar }: { p: PessoaCompleta; on
       <div className="flex flex-1 flex-col px-3 pb-3 sm:px-4 sm:pb-4">
         <div className="-mt-9 sm:-mt-11">
           <Link to={perfil} tabIndex={-1} aria-hidden className="-ml-1 flex size-22 items-center justify-center">
-            <AvatarMoldura src={p.foto} nome={p.nome} tamanho={p.visual?.moldura ? 70 : 80} moldura={p.visual?.moldura} fotoClassName={p.visual?.moldura ? "" : "ring-4 ring-surface"} />
+            <AvatarMoldura adiar src={p.foto} nome={p.nome} tamanho={p.visual?.moldura ? 70 : 80} moldura={p.visual?.moldura} fotoClassName={p.visual?.moldura ? "" : "ring-4 ring-surface"} />
           </Link>
         </div>
         <Link to={perfil} className="mt-2 flex min-h-6 min-w-0 font-display text-[1.05rem] sm:text-xl leading-tight font-bold hover:underline">

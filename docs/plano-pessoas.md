@@ -18,7 +18,7 @@ Aprovado pelo dono em 2026-12-30, com o protótipo clicável (artifact "Protóti
    Três passos: animes (cada toque já grava o favorito), pessoas e por onde começar. "Pular" vai ao passo seguinte. Passo de sistema
    fechado, ou sem ninguém para mostrar, é pulado. `redirect` e `u=1` (o @ foi trocado) continuam valendo.
 2. **Bloco na página inicial** ✅ (2026-12-30, `components/home/Pessoas.tsx`, `/api/eu/pessoas`): "Pessoas para conhecer", só para quem entrou, abaixo do "Seu dia" e acima das notícias, numa
-   lista só (até 40), embaralhada a cada visita, com duas setas que dão a volta; o X esconde por 30 dias (`usar-dispensados.ts`).
+   lista só (até 60), embaralhada a cada visita, numa fileira única que desliza com o dedo ou com duas setas que dão a volta; o X esconde por 30 dias (`usar-dispensados.ts`).
 3. **Página Pessoas** ✅ (refeita em 2026-12-31, `/pessoas`): fora do menu, aberta pelo "Ver mais" do bloco. 12 por vez (dois por linha no celular), com capa,
    nível, bio e animes favoritos; "Ver outras pessoas" troca e a ordem muda a cada visita. Além de quem combina e de quem
    chegou, entra o resto da comunidade com algo no perfil (`daComunidade`); quem ainda não apareceu neste aparelho vem antes (`usar-vistos.ts`). **Regra do dono:** não é uma lista de usuários;

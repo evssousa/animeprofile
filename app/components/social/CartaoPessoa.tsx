@@ -19,7 +19,7 @@ export function CartaoPessoa({ p, className = "", onDispensar }: { p: PessoaDaCh
       <Link to={perfil} tabIndex={-1} aria-hidden className="block">
         <span className="block h-15" style={{ background: faixaDe(p.username) }} />
         <span className="-mt-[42px] flex h-[88px] items-center justify-center">
-          <AvatarMoldura src={p.foto} nome={p.nome} tamanho={p.visual?.moldura ? 70 : 80} moldura={p.visual?.moldura} fotoClassName={p.visual?.moldura ? "" : "ring-4 ring-surface"} />
+          <AvatarMoldura adiar src={p.foto} nome={p.nome} tamanho={p.visual?.moldura ? 70 : 80} moldura={p.visual?.moldura} fotoClassName={p.visual?.moldura ? "" : "ring-4 ring-surface"} />
         </span>
       </Link>
       <div className="flex flex-1 flex-col px-3 pt-2 pb-3.5">
