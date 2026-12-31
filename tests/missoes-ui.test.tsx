@@ -50,7 +50,7 @@ describe("MissoesTela (HTML do servidor)", () => {
     expect(html).toContain("Complete as 2 de hoje e abra o baú");
     expect(html).toContain("Faltam 2 para ganhar mais 35 AP e 20 XP.");
     expect(html).toContain("0 de 2 missões de hoje feitas");
-    for (const aba of ["Hoje", "Semana", "Conquistas"]) expect(html).toContain(aba);
+    for (const aba of ["Hoje", "Semana", "Únicas"]) expect(html).toContain(aba);
     expect(html).toContain("Leia 2 matérias");
     expect(html).toContain("1/2");
     expect(html).toContain('href="/noticias"');

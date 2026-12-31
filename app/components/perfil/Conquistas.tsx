@@ -2,13 +2,14 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Album, Anchor, Award, BookOpen, Calendar, Check, ChevronRight, Crown, Eye, Feather, Flame, Footprints, Ghost, Gift, HandHeart, Heart, MessageCircle, PartyPopper, PawPrint, Pencil, Share2, Shield, Sofa, Sparkles, Sprout, Star, Stars, Sun, Trophy, Users, X, Zap, type LucideIcon } from "lucide-react";
 import { Cabecalho, LINK_SECAO } from "~/components/home/Cabecalho";
+import { mini } from "~/lib/images";
 import { MAX_CONQUISTAS, type ConquistaPerfil } from "~/lib/perfil/conquistas";
 import { RARITY_LABEL, type Rarity } from "~/lib/stickers";
 
-const ICONES: Record<string, LucideIcon> = { Album, Anchor, Award, BookOpen, Calendar, Crown, Edit3: Pencil, Eye, Feather, Flame, Footprints, Ghost, Gift, HandHeart, Heart, MessageCircle, PartyPopper, PawPrint, Share2, Shield, Sofa, Sparkles, Sprout, Star, Stars, Sun, Trophy, Users, Zap };
+export const ICONES: Record<string, LucideIcon> = { Album, Anchor, Award, BookOpen, Calendar, Crown, Edit3: Pencil, Eye, Feather, Flame, Footprints, Ghost, Gift, HandHeart, Heart, MessageCircle, PartyPopper, PawPrint, Share2, Shield, Sofa, Sparkles, Sprout, Star, Stars, Sun, Trophy, Users, Zap };
 
 /** Brilho, metal, sombra e desenho de cada raridade. */
-const METAL: Record<Rarity, [string, string, string, string]> = {
+export const METAL: Record<Rarity, [string, string, string, string]> = {
   lendario: ["#ffe9a3", "#eeb52f", "#9a5b06", "#5a3200"],
   epico: ["#e2d6ff", "#a184f5", "#5534a8", "#2b1463"],
   raro: ["#c9f7e5", "#45cfa0", "#127455", "#063d2c"],
@@ -16,7 +17,7 @@ const METAL: Record<Rarity, [string, string, string, string]> = {
 };
 
 /** Borda de selo, com 14 ondinhas. */
-const BORDA = Array.from({ length: 97 }, (_, k) => {
+export const BORDA = Array.from({ length: 97 }, (_, k) => {
   const a = (k / 96) * Math.PI * 2;
   const r = 46 + 2.6 * Math.cos(a * 14);
   return `${k ? "L" : "M"}${(50 + r * Math.sin(a)).toFixed(1)} ${(50 - r * Math.cos(a)).toFixed(1)}`;
@@ -25,7 +26,7 @@ const BORDA = Array.from({ length: 97 }, (_, k) => {
 export function Medalha({ c, className = "" }: { c: Pick<ConquistaPerfil, "raridade" | "icone" | "imagem">; className?: string }) {
   const id = useId();
   // As de evento têm desenho próprio.
-  if (c.imagem) return <img src={c.imagem} alt="" loading="lazy" className={`aspect-square object-contain ${className}`} />;
+  if (c.imagem) return <img src={mini(c.imagem, 320)} alt="" loading="lazy" className={`aspect-square object-contain ${className}`} />;
   const [brilho, metal, sombra, desenho] = METAL[c.raridade];
   const Icone = ICONES[c.icone ?? ""] ?? Trophy;
   return (
@@ -41,7 +42,7 @@ export function Medalha({ c, className = "" }: { c: Pick<ConquistaPerfil, "rarid
   );
 }
 
-function Janela({ todas, escolher, titulo, onSalvo, onFechar }: { todas: ConquistaPerfil[]; /** O dono marca as que aparecem. */ escolher: boolean; titulo: string; onSalvo: (c: ConquistaPerfil[]) => void; onFechar: () => void }) {
+export function Janela({ todas, escolher, titulo, onSalvo, onFechar }: { todas: ConquistaPerfil[]; /** O dono marca as que aparecem. */ escolher: boolean; titulo: string; onSalvo: (c: ConquistaPerfil[]) => void; onFechar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [marcadas, setMarcadas] = useState(() => todas.slice(0, MAX_CONQUISTAS).map((c) => c.id));
   const [aviso, setAviso] = useState<string | null>(null);

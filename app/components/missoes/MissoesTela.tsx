@@ -1,4 +1,4 @@
-// Tela das missões: a trilha do dia até o baú, as abas (Hoje, Semana, Conquistas) com a lista e, ao lado, o próximo pacote. Tudo é decidido
+// Tela das missões: a trilha do dia até o baú, as abas (Hoje, Semana, Únicas) com a lista e, ao lado, o próximo pacote. Tudo é decidido
 // no servidor; o navegador manda só a intenção (resgatar uma, resgatar todas, o bônus) e a página se atualiza com os dados novos do loader.
 import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
@@ -20,9 +20,9 @@ type Aba = "diarias" | "semanais" | "unicas";
 const ABAS: { id: Aba; rotulo: string; vazio: string }[] = [
   { id: "diarias", rotulo: "Hoje", vazio: "Nenhuma missão para hoje. Novas chegam com as próximas novidades do site." },
   { id: "semanais", rotulo: "Semana", vazio: "Nenhuma missão semanal agora. Novas chegam com as próximas novidades do site." },
-  { id: "unicas", rotulo: "Conquistas", vazio: "Nenhuma conquista agora. Novas chegam com as próximas novidades do site." },
+  { id: "unicas", rotulo: "Únicas", vazio: "Nenhuma missão única agora. Novas chegam com as próximas novidades do site." },
 ];
-/** Quantas abertas aparecem antes de "Ver mais" (as conquistas passam de 30). */
+/** Quantas abertas aparecem antes de "Ver mais" (as únicas passam de 30). */
 const PRIMEIRAS = 8;
 
 /** Prontas primeiro, depois em andamento (as mais perto do fim antes) e por fim as bloqueadas. */

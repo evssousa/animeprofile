@@ -11,35 +11,36 @@ import { notificar } from "../notificacoes/notificacoes.server";
 import { PODER_SQL } from "../stickers/stickers.server";
 
 type Contagem = Map<string, number>;
-const contar = async (sql: string, params: unknown[] = []): Promise<Contagem> =>
-  new Map((await query<{ u: string; n: number }>(sql, params)).map((l) => [l.u, Number(l.n)]));
+/** De todo mundo (a rotina) ou, com `so`, de uma pessoa (a página /conquistas). */
+const contar = async (sql: string, params: unknown[] = [], so?: string): Promise<Contagem> =>
+  new Map((await query<{ u: string; n: number }>(so ? `SELECT u, n FROM (${sql}) pessoa WHERE u = ?` : sql, so ? [...params, so] : params)).map((l) => [l.u, Number(l.n)]));
 
 const LEITURA = "posts_read";
 const COMENTARIOS = "SELECT author_id u, created_at q FROM post_comments WHERE deleted_at IS NULL AND hidden_at IS NULL";
 const CURTIDAS = "SELECT user_id u, created_at q FROM post_comment_likes UNION ALL SELECT user_id, created_at FROM feed_likes UNION ALL SELECT user_id, created_at FROM place_likes UNION ALL SELECT user_id, created_at FROM blog_post_reactions";
-const figurinhas = (condicao: string) => () => contar(`SELECT user_id u, COUNT(*) n FROM user_stickers WHERE count > 0 AND ${condicao} GROUP BY user_id`);
+const figurinhas = (condicao: string) => (so?: string) => contar(`SELECT user_id u, COUNT(*) n FROM user_stickers WHERE count > 0 AND ${condicao} GROUP BY user_id`, [], so);
 
 /** De onde sai o número de cada tipo (`achievements.requirement_type`). Tipo que não está aqui não é entregue. */
-export const CONTADORES: Record<string, () => Promise<Contagem>> = {
-  account_created: () => contar("SELECT id u, 1 n FROM users"),
-  profile_updated: () => contar("SELECT id u, 1 n FROM profiles WHERE avatar_url <> '' AND TRIM(bio) <> ''"),
-  animes_favorited: () => contar("SELECT user_id u, COUNT(*) n FROM anime_favorites GROUP BY user_id"),
-  followers_count: () => contar("SELECT f.following_id u, COUNT(*) n FROM user_follows f JOIN users s ON s.id = f.follower_id AND s.status = 'ativo' GROUP BY f.following_id"),
-  comments_made: () => contar(`SELECT u, COUNT(*) n FROM (${COMENTARIOS}) x GROUP BY u`),
-  likes_given: () => contar(`SELECT u, COUNT(*) n FROM (${CURTIDAS}) x GROUP BY u`),
-  community_presence: () => contar(`SELECT u, COUNT(DISTINCT DATE(q - INTERVAL 3 HOUR)) n FROM (${COMENTARIOS} UNION ALL ${CURTIDAS}) x GROUP BY u`),
-  streak_days: () => contar("SELECT user_id u, max_streak_days n FROM wallets"),
-  level_reached: async () => new Map([...(await contar("SELECT user_id u, xp n FROM wallets"))].map(([u, xp]) => [u, levelForXp(xp)])),
+export const CONTADORES: Record<string, (so?: string) => Promise<Contagem>> = {
+  account_created: (so) => contar("SELECT id u, 1 n FROM users", [], so),
+  profile_updated: (so) => contar("SELECT id u, 1 n FROM profiles WHERE avatar_url <> '' AND TRIM(bio) <> ''", [], so),
+  animes_favorited: (so) => contar("SELECT user_id u, COUNT(*) n FROM anime_favorites GROUP BY user_id", [], so),
+  followers_count: (so) => contar("SELECT f.following_id u, COUNT(*) n FROM user_follows f JOIN users s ON s.id = f.follower_id AND s.status = 'ativo' GROUP BY f.following_id", [], so),
+  comments_made: (so) => contar(`SELECT u, COUNT(*) n FROM (${COMENTARIOS}) x GROUP BY u`, [], so),
+  likes_given: (so) => contar(`SELECT u, COUNT(*) n FROM (${CURTIDAS}) x GROUP BY u`, [], so),
+  community_presence: (so) => contar(`SELECT u, COUNT(DISTINCT DATE(q - INTERVAL 3 HOUR)) n FROM (${COMENTARIOS} UNION ALL ${CURTIDAS}) x GROUP BY u`, [], so),
+  streak_days: (so) => contar("SELECT user_id u, max_streak_days n FROM wallets", [], so),
+  level_reached: async (so) => new Map([...(await contar("SELECT user_id u, xp n FROM wallets", [], so))].map(([u, xp]) => [u, levelForXp(xp)])),
   stickers_collected: figurinhas("1 = 1"),
   sticker_evolution: figurinhas("stars >= 1"),
   stickers_3_stars: figurinhas("stars >= 3"),
   stickers_5_stars: figurinhas("stars >= 5"),
-  collection_power: () => contar(`SELECT us.user_id u, SUM(${PODER_SQL}) n FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id WHERE us.count > 0 GROUP BY us.user_id`),
-  room_items_placed: () => contar("SELECT p.user_id u, COUNT(*) n FROM places p JOIN place_pieces x ON x.place_id = p.id WHERE p.kind = 'quarto' AND p.user_id IS NOT NULL GROUP BY p.user_id"),
-  room_likes_received: () => contar("SELECT p.user_id u, COUNT(*) n FROM places p JOIN place_likes l ON l.place_id = p.id AND l.user_id <> p.user_id WHERE p.kind = 'quarto' AND p.user_id IS NOT NULL GROUP BY p.user_id"),
-  blog_posts_published: () => contar("SELECT author_id u, COUNT(*) n FROM blog_posts WHERE status = 'published' GROUP BY author_id"),
+  collection_power: (so) => contar(`SELECT us.user_id u, SUM(${PODER_SQL}) n FROM user_stickers us JOIN sticker_catalog c ON c.id = us.sticker_id WHERE us.count > 0 GROUP BY us.user_id`, [], so),
+  room_items_placed: (so) => contar("SELECT p.user_id u, COUNT(*) n FROM places p JOIN place_pieces x ON x.place_id = p.id WHERE p.kind = 'quarto' AND p.user_id IS NOT NULL GROUP BY p.user_id", [], so),
+  room_likes_received: (so) => contar("SELECT p.user_id u, COUNT(*) n FROM places p JOIN place_likes l ON l.place_id = p.id AND l.user_id <> p.user_id WHERE p.kind = 'quarto' AND p.user_id IS NOT NULL GROUP BY p.user_id", [], so),
+  blog_posts_published: (so) => contar("SELECT author_id u, COUNT(*) n FROM blog_posts WHERE status = 'published' GROUP BY author_id", [], so),
   /** O que está nos eventos + o que a limpeza já somou + o piso de quem ganhou a de N leituras no site antigo. */
-  [LEITURA]: () =>
+  [LEITURA]: (so) =>
     contar(
       `SELECT u, SUM(n) n FROM (
          SELECT user_id u, COUNT(*) n FROM mission_events WHERE event = 'ler_materia' AND counted_at IS NOT NULL GROUP BY user_id
@@ -48,17 +49,18 @@ export const CONTADORES: Record<string, () => Promise<Contagem>> = {
                     WHERE a.requirement_type = ? AND ua.imported_at IS NOT NULL GROUP BY ua.user_id
        ) x GROUP BY u`,
       [LEITURA, LEITURA],
+      so,
     ),
 };
 
 /** Limites da janela em UTC (o dia começa à meia-noite de Brasília = 03:00 UTC). */
 const limites = (j: Janela) => [`${j.inicio} 03:00:00.000`, `${somaDias(j.fim, 1)} 03:00:00.000`];
-const noPeriodo = (origem: string) => (j: Janela) => contar(`SELECT u, COUNT(*) n FROM (${origem}) x WHERE q >= ? AND q < ? GROUP BY u`, limites(j));
+const noPeriodo = (origem: string) => (j: Janela, so?: string) => contar(`SELECT u, COUNT(*) n FROM (${origem}) x WHERE q >= ? AND q < ? GROUP BY u`, limites(j), so);
 
 /** Ações dos emblemas de evento (`event_achievement_calendar.activity`). Compartilhar e ajudar quartos não existem aqui: não são entregues. */
-export const ACOES_EVENTO: Record<string, (j: Janela) => Promise<Contagem>> = {
+export const ACOES_EVENTO: Record<string, (j: Janela, so?: string) => Promise<Contagem>> = {
   // A virada do check-in é ao meio-dia: vale o dia do carimbo ou o dia do relógio, o que for melhor para a pessoa.
-  check_in: (j) => contar("SELECT user_id u, COUNT(DISTINCT check_in_date) n FROM check_ins WHERE check_in_date BETWEEN ? AND ? OR (created_at >= ? AND created_at < ?) GROUP BY user_id", [j.inicio, j.fim, ...limites(j)]),
+  check_in: (j, so) => contar("SELECT user_id u, COUNT(DISTINCT check_in_date) n FROM check_ins WHERE check_in_date BETWEEN ? AND ? OR (created_at >= ? AND created_at < ?) GROUP BY user_id", [j.inicio, j.fim, ...limites(j)], so),
   post_read: noPeriodo("SELECT user_id u, counted_at q FROM mission_events WHERE event = 'ler_materia' AND counted_at IS NOT NULL"),
   follow: noPeriodo("SELECT follower_id u, created_at q FROM user_follows"),
   comment: noPeriodo(COMENTARIOS),
@@ -79,7 +81,7 @@ export async function entregarConquistas(agora = new Date()): Promise<{ entregue
     ),
     query<EventoCalendario>("SELECT slug, start_month, start_day, end_month, end_day, activity, threshold FROM event_achievement_calendar"),
     // Só quem já entrou no site novo.
-    query<{ id: string; username: string }>("SELECT u.id, p.username FROM users u JOIN profiles p ON p.id = u.id WHERE u.status = 'ativo' AND u.last_login_at IS NOT NULL AND p.username IS NOT NULL"),
+    query<{ id: string }>("SELECT u.id FROM users u JOIN profiles p ON p.id = u.id WHERE u.status = 'ativo' AND u.last_login_at IS NOT NULL AND p.username IS NOT NULL"),
     query<{ u: string; a: string }>("SELECT user_id u, achievement_id a FROM user_achievements"),
   ]);
   const tem = new Set(donos.map((d) => `${d.u}:${d.a}`));
@@ -117,7 +119,7 @@ export async function entregarConquistas(agora = new Date()): Promise<{ entregue
       if (!dadas.length) return;
       entregues += dadas.length;
       pessoas++;
-      await notificar(conn, p.id, { type: "conquista", message: textoDoAviso(dadas), link: `/u/${p.username}` });
+      await notificar(conn, p.id, { type: "conquista", message: textoDoAviso(dadas), link: "/conquistas" });
     });
   }
   return { entregues, pessoas };

@@ -19,6 +19,17 @@ novo, um contador.
 - **Emblemas de data** (`event_achievement_calendar`, `lib/perfil/eventos.ts`): conferidos no dia e nos 2 seguintes. Dia das Mães e Black
   Friday são calculados por ano. Check-in vale pelo carimbo ou pelo relógio (a virada é ao meio-dia).
 
+## A página `/conquistas`
+Sistema `missoes`; no-store e noindex. Dados em `server/perfil/pagina-conquistas.server.ts`, regras em `lib/perfil/trilhas.ts`, telas em
+`components/conquistas/`.
+- **Mesmas contagens da rotina:** `CONTADORES` e `ACOES_EVENTO` aceitam o id de uma pessoa. Cumprida e ainda não entregue = "Chegando".
+- **Trilhas** por `requirement_type`; tipo sem trilha cai em "Avulsas". Tipo novo: acrescentar em `TRILHAS` e o texto em `COMO`.
+- **Relíquia:** a pessoa tem, mas não dá mais para ganhar (ex.: Fundador). Aparece só para ela e não conta no total.
+- **"Quase lá":** as 3 com maior parte cumprida (30% ou mais). Sem três assim, vira "Comece por aqui".
+- **Emblemas de data:** `proximaJanela` dá a próxima vez. `available_from` do catálogo também vale: a trava antiga do Réveillon (só das 23h
+  em diante) saiu na migration 093.
+- Secretas não aparecem.
+
 ## Não são entregues
 - Secretas (`is_secret`), à espera da decisão do dono.
 - Independência (compartilhar), "Divulgador" e Natal (ajudar quartos): o site não registra essas ações.

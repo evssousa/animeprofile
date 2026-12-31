@@ -16,6 +16,17 @@ const MOVEIS: Record<string, (ano: number) => string> = {
 /** Depois do fim, ainda confere por estes dias (a rotina pode atrasar; o check-in da manhã seguinte ainda vale para a véspera). */
 const FOLGA = 2;
 
+/** A janela que está valendo ou a próxima (deste ano ou do que vem). */
+export function proximaJanela(e: EventoCalendario, hoje: string): Janela {
+  const ano = Number(hoje.slice(0, 4));
+  const de = (a: number): Janela => {
+    const movel = MOVEIS[e.slug]?.(a);
+    return { inicio: movel ?? iso(a, e.start_month, e.start_day), fim: movel ?? iso(a, e.end_month, e.end_day) };
+  };
+  const esta = de(ano);
+  return esta.fim >= hoje ? esta : de(ano + 1);
+}
+
 /** A janela do evento que está valendo (ou acabou de acabar) no dia `hoje` (AAAA-MM-DD, Brasília). */
 export function janelaDoEvento(e: EventoCalendario, hoje: string): Janela | null {
   const ano = Number(hoje.slice(0, 4));

@@ -113,7 +113,7 @@ export const SISTEMAS: Sistema[] = [
     arquivos: ["routes/quarto.tsx", "routes/quarto-decorar.tsx", "routes/quarto-foto.ts", "routes/quarto-avatar.tsx", "routes/quarto-rosto.ts", "routes/quartos.tsx", "routes/quarto-visita.tsx", "routes/api.eu-quarto.ts"],
     telaExiste: true, padrao: LIGADO },
   { id: "missoes", nome: "Missões", icone: Award, grupo: "Recompensas", desc: "Missões e conquistas.", conta: "sim",
-    rotas: ["/missoes", "/conquistas", "/api/eu/missoes"], arquivos: ["routes/missoes.tsx", "routes/api.eu-missoes.ts"], requer: ["checkin"], telaExiste: true, padrao: DESLIGADO },
+    rotas: ["/missoes", "/conquistas", "/api/eu/missoes"], arquivos: ["routes/missoes.tsx", "routes/conquistas.tsx", "routes/api.eu-missoes.ts"], requer: ["checkin"], telaExiste: true, padrao: DESLIGADO },
   { id: "ranking", nome: "Ranking", icone: Trophy, grupo: "Recompensas", desc: "Ranking de XP, check-in e poder da coleção, por semana, mês ou geral.", conta: "sim",
     rotas: ["/ranking"], arquivos: ["routes/ranking.tsx"], requer: ["checkin"], telaExiste: true, padrao: DESLIGADO },
   { id: "mensagens", nome: "Mensagens", icone: MessageCircle, grupo: "Comunidade", desc: "Conversas entre membros.", conta: "sim",

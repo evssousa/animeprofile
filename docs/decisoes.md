@@ -1196,3 +1196,9 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 
 - Entrega por rotina, a cada 10 minutos, e não em cada ação. **Por quê:** conta direto das tabelas e não atrasa nenhuma tela.
 - Sem AP nem XP. **Por quê:** as Missões já pagam pelas mesmas ações; pagar tudo de uma vez encheria as carteiras.
+
+## Página de Conquistas (2026-12-31)
+
+- "Colecionador" das figurinhas com 3 estrelas virou "Colecionador Estrelado". **Por quê:** havia duas com o mesmo nome.
+- Aba "Conquistas" de `/missoes` virou "Únicas". **Por quê:** são missões que pagam AP, e agora existe a página de Conquistas.
+- Secretas ficam fora da página, sem nem dizer que existem. **Por quê:** decisão do dono, por enquanto.

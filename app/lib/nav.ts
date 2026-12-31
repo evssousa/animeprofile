@@ -10,6 +10,7 @@ import {
   Gift,
   Home,
   LayoutDashboard,
+  Medal,
   MessageCircle,
   MessagesSquare,
   MonitorPlay,
@@ -71,6 +72,7 @@ export const NAV: NavGroup[] = [
     label: "Recompensas",
     items: [
       { label: "Missões", to: "/missoes", icon: Award, sistema: "missoes" },
+      { label: "Conquistas", to: "/conquistas", icon: Medal, sistema: "missoes" },
       { label: "Ranking", to: "/ranking", icon: Trophy, sistema: "ranking" },
     ],
   },

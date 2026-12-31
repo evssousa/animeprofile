@@ -44,7 +44,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - [x] (2026-12-30) **Pessoas:** janela de boas-vindas depois do cadastro, bloco na página inicial e página Pessoas no menu Comunidade. [Plano](plano-pessoas.md).
 - [x] (2026-12-30) **Perfil, coluna ao lado de "Sobre mim":** conquistas, gosto em animes e Nakamas, na medida do texto. [Plano](plano-coluna-perfil.md).
 - [x] (2026-12-30) **Conquistas:** voltaram a ser entregues sozinhas, com aviso no sino e sem AP. [Como funciona](plano-conquistas.md).
-- [ ] **Conquistas, página própria:** `/conquistas` ainda diz "volta em breve"; mostrar as que faltam e o quanto falta. Desenho feito em 2026-12-30 (artifact "Protótipo Conquistas": trilhas com degraus, "Quase lá" e emblemas de data), esperando o sim do dono.
+- [x] (2026-12-31) **Conquistas, página própria:** `/conquistas` no ar, no menu Recompensas: trilhas com o que falta, "Quase lá" e emblemas de data. [Como funciona](plano-conquistas.md).
 - [x] (2026-12-30) **Perfil, "Sobre mim":** título ou subtítulo abaixo do texto abre um espaço grande demais (ver no perfil do dono, acima da saudação).
 - [x] (2026-12-30) **Perfil, botões:** com o botão Mensagem, a bio quebra a linha e sobra um vazio à direita; "Amigos" vira "Deixar de seguir" no cursor, muda de largura e também quebra a bio.
 - [x] (2026-12-30) **Perfil, nome e listas:** nome sempre em uma linha no computador, sem botão por cima dos emblemas; seguidores e avisos mostram a foto de perfil (não o boneco), e a lista também moldura, cor e emblemas.
