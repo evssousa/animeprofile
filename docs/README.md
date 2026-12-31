@@ -31,7 +31,8 @@ A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a úl
 1. **Mensagens (pedido do dono, 2026-12-29):** fatias 1 (banco, migration 086), 2 (lista, conversa, envio, ícone, botão no perfil) 3 (pedidos, privacidade, bloquear, silenciar, apagar, Nova mensagem), 4 (denúncia com trecho e painel) e 5 (figurinha, anime, GIFs e grupos antigos) feitas, visíveis só em "Para mim". Fatia 6 (baixar dados, excluir conta, limpeza diária; textos legais em [textos-mensagens.md](textos-mensagens.md), sem publicar) feita. Fatia 7 em andamento: do teste do dono saíram GIF no lugar de figurinha (Klipy) e denúncia da pessoa. Antes de abrir: pedir o acesso de produção no Klipy (a chave de teste faz 100 buscas por hora). [Plano](plano-mensagens.md).
 2. **Cartão internacional (Stripe) nas publicidades:** ligado para todos em 2026-12-29 e testado no modo de teste. Falta um pagamento real de valor baixo. [Plano](plano-stripe-anuncie.md).
 3. **Divulgação paga no Instagram (pedido do dono, 2026-12-29):** fatia 0 aprovada (2026-12-29) e fatia 1 feita: `/admin/divulgacao` dá o link de cada peça e mostra entradas, contas e custo (migration 085). Fatia 2 feita (feed e story finais entregues ao dono para publicar e testar). Fatia 3 feita: Reel `quarto-r1` sem narração (só texto e sons). O dono não quer as peças no painel (ficam no computador), então caíram as fatias 4, 6 e 7. Fatia 5b feita: 3 posts e 3 Reels fixados do site inteiro, os Reels com narração do ElevenLabs (2026-12-30); postados pelo dono em 2026-12-30 (pelo celular; no computador o Instagram dava erro). Próxima, se ele pedir: fatia 5 (peças de figurinhas e baú); em aberto, a seção "Comece por aqui" em `/links`. [Plano](plano-divulgacao-instagram.md).
-4. **Vídeo longo de matéria explicativa (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, a prévia do visual. [Plano](plano-video-tema.md).
+4. **Reivindicações do YouTube (pedido do dono, 2026-12-31):** a Lista #3 (Black Clover) levou bloqueio (trailer do Demon Slayer, da Aniplex, e música de um trailer). Plano feito, esperando o sim do dono: mapa de fontes, tela que diz de qual item veio cada reivindicação e corrige, e memória de trailers e canais que bloqueiam. Depois do passo 1, gerar a Lista #3 de novo. [Plano](plano-reivindicacoes.md).
+5. **Vídeo longo de matéria explicativa (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, a prévia do visual. [Plano](plano-video-tema.md).
 
 Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.
 
@@ -98,7 +99,7 @@ Recurso novo pede missão nova ([plano-missoes.md](plano-missoes.md)): uma linha
 - Quarto Otaku: [ampliação de 25/12](plano-quarto-otaku-2.md) · [base](plano-quarto-otaku.md) · [visual do QG](plano-quarto-visual-qg.md) · [voxel chibi](plano-quarto-voxel-chibi.md) ·
   [social](plano-quarto-otaku-social.md) · [laços e loja](plano-quarto-lacos-loja.md) · [amizades](plano-quarto-amizades-retorno.md)
 - Em andamento: [Mensagens](plano-mensagens.md) · [cartão internacional no Anuncie](plano-stripe-anuncie.md) · [divulgação paga no Instagram](plano-divulgacao-instagram.md) ·
-  [vídeo de matéria explicativa](plano-video-tema.md)
+  [vídeo de matéria explicativa](plano-video-tema.md) · [reivindicações do YouTube](plano-reivindicacoes.md)
 - Conteúdo: [quiz, blog e figurinhas](plano-quiz-blog-figurinhas.md) · [blog dos usuários](plano-blog-usuarios.md) ·
   [comentários](plano-comentarios-materias.md) · [robô de notícias](plano-robo-noticias.md) · [Otaku TV](plano-otaku-tv.md) ·
   [favoritar animes](plano-animes-favoritos-seguir.md)
