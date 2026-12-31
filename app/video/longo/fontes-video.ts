@@ -24,6 +24,9 @@ export interface ItemFonte {
   origem: "youtube" | "envio" | "imagens";
   youtubeId?: string;
   canal?: string;
+  /** Chaves estáveis do bloco (não mudam ao reordenar): acham o item de novo na hora de corrigir. */
+  materia?: number;
+  postId?: number;
 }
 
 export interface MapaFontes {
@@ -34,6 +37,8 @@ export interface MapaFontes {
   som: TrechoFonte[];
   /** Faixa de música real do dono, se o vídeo usou uma (nome do arquivo). */
   musica?: string;
+  /** Mapa deduzido dos capítulos (vídeo montado antes do mapa): o item de cada trecho é aproximado. */
+  aproximado?: boolean;
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -53,11 +58,12 @@ export function juntarTrechos(lista: TrechoFonte[]): TrechoFonte[] {
 /** Itens do roteiro (na ordem dos blocos) com a origem do trailer usada nesta montagem. */
 export function itensDoRoteiro(r: RoteiroLongo): ItemFonte[] {
   return r.blocos.map((b) => {
+    const chaves = { ...(b.materia !== undefined ? { materia: b.materia } : {}), ...(b.postId !== undefined ? { postId: b.postId } : {}) };
     const nome = b.jogo || b.titulo_curto;
     const m = b.materiais;
-    if (b.trailerUso === "sem" || !m?.trailer) return { nome, origem: "imagens" as const };
-    if (m.youtubeId) return { nome, origem: "youtube" as const, youtubeId: m.youtubeId, ...(m.canal ? { canal: m.canal } : {}) };
-    return { nome, origem: "envio" as const };
+    if (b.trailerUso === "sem" || !m?.trailer) return { nome, origem: "imagens" as const, ...chaves };
+    if (m.youtubeId) return { nome, origem: "youtube" as const, youtubeId: m.youtubeId, ...(m.canal ? { canal: m.canal } : {}), ...chaves };
+    return { nome, origem: "envio" as const, ...chaves };
   });
 }
 
@@ -95,6 +101,23 @@ export function montarMapa(o: { roteiro: RoteiroLongo; plano: PlanoLongo; temTra
     som: juntarTrechos(o.som),
     ...(o.musica ? { musica: o.musica } : {}),
   };
+}
+
+/**
+ * Mapa aproximado de um vídeo montado antes do mapa, pelos capítulos gravados: o capítulo de um item vira trailer dele (imagem
+ * e som); abertura e fechamento ficam sem item (misturam trechos de vários). O roteiro dá os nomes (capítulo = `titulo_curto`).
+ */
+export function mapaDosCapitulos(caps: { t: number; rotulo: string }[], total: number, r: RoteiroLongo): MapaFontes | null {
+  if (!caps.length || !(total > 0)) return null;
+  const itens = r.blocos.map((b) => ({ nome: b.jogo || b.titulo_curto, origem: "youtube" as const, ...(b.materia !== undefined ? { materia: b.materia } : {}), ...(b.postId !== undefined ? { postId: b.postId } : {}) }));
+  const ord = [...caps].sort((a, b) => a.t - b.t);
+  const trechos: TrechoFonte[] = ord.map((c, i) => {
+    const fim = ord[i + 1]?.t ?? total;
+    const bloco = r.blocos.findIndex((b) => b.titulo_curto.trim() === c.rotulo.trim());
+    if (bloco >= 0) return { ini: c.t, fim, fonte: "trailer", bloco, onde: "bloco" };
+    return { ini: c.t, fim, fonte: "trailer", onde: i === 0 ? "gancho" : "fechamento" };
+  });
+  return { versao: 1, total: r2(total), itens, imagem: juntarTrechos(trechos), som: juntarTrechos(trechos), aproximado: true };
 }
 
 /** Lê o JSON gravado (descarta versões desconhecidas ou quebradas). */

@@ -25,7 +25,8 @@ import { roteiroSemRepeticao, validarRoteiroLongo, type BlocoLongo, type Roteiro
 import { periodoDaSemana } from "./selecao";
 import { noticiasDaSemana } from "./site.server";
 import { textoYoutube, type TextoYoutube } from "./youtube-texto";
-import { lerMapa, type MapaFontes } from "./fontes-video";
+import { lerMapa, mapaDosCapitulos, type MapaFontes } from "./fontes-video";
+import type { Reivindicacao } from "./reivindicacoes";
 
 export type StatusLongo = "aguardando" | "aprovado" | "gerando" | "pronto" | "falhou" | "descartado";
 
@@ -59,6 +60,8 @@ export interface Longo {
   captions: TextoYoutube | null;
   /** Mapa de fontes da última montagem (reivindicações do YouTube). Fica ao refazer: é o do vídeo que foi ao ar. */
   fontes: MapaFontes | null;
+  /** Reivindicações do YouTube registradas pelo dono (docs/plano-reivindicacoes.md). */
+  reivindicacoes: Reivindicacao[];
   error: string | null;
   attempts: number;
   created_at: string;
@@ -105,6 +108,7 @@ function linha(r: Record<string, unknown>): Longo {
     covers: json<string[]>(r.covers, []),
     captions: json<Longo["captions"]>(r.captions, null),
     fontes: lerMapa(json<unknown>(r.fontes, null)),
+    reivindicacoes: json<Reivindicacao[]>(r.reivindicacoes, []),
     error: (r.error as string | null) ?? null,
     attempts: Number(r.attempts ?? 0),
     created_at: quando(r.created_at) ?? "",
@@ -267,7 +271,12 @@ export async function creditosLongosMes(): Promise<number> {
 export async function reabrirLongo(id: number): Promise<string> {
   const l = await obterLongo(id);
   if (!l) return "Vídeo não encontrado.";
-  const r = await exec("UPDATE video_longos SET status = 'aguardando', video = NULL, covers = NULL, captions = NULL, partes = NULL, progress = NULL, error = NULL WHERE id = ? AND status = 'pronto' AND (youtube_status IS NULL OR youtube_status <> 'publicado')", [id]);
+  // Vídeo montado antes do mapa de fontes: guarda o mapa aproximado dos capítulos antes de apagá-los (reivindicações do YouTube).
+  const aprox = !l.fontes && l.script && l.captions?.capitulos?.length ? mapaDosCapitulos(l.captions.capitulos, l.duration_s ?? 0, l.script) : null;
+  const r = await exec(
+    "UPDATE video_longos SET status = 'aguardando', video = NULL, covers = NULL, captions = NULL, partes = NULL, progress = NULL, error = NULL, fontes = COALESCE(?, fontes) WHERE id = ? AND status = 'pronto' AND (youtube_status IS NULL OR youtube_status <> 'publicado')",
+    [aprox ? JSON.stringify(aprox) : null, id],
+  );
   if (!r.affected) return "Só dá para refazer um vídeo pronto que ainda não foi marcado como publicado.";
   for (const x of [l.video, ...l.covers]) if (x) await rm(absMedia(x), { force: true }).catch(() => undefined);
   return "ok";
@@ -444,7 +453,13 @@ async function materiaisDoBloco(l: Longo, b: BlocoLongo): Promise<BlocoLongo> {
   // Primeiro o vídeo do YouTube que a própria notícia mostra, que é o do assunto dela (só no Resumo; na Lista o vídeo é do
   // artigo inteiro). Sem ele, o trailer oficial do anime (catálogo).
   let daMateriaVideo: { arquivo: string; canal: string | null; credito: string; youtubeId: string } | null = null;
-  if (!envio && l.tipo === "resumo" && item) {
+  // Outro vídeo do YouTube escolhido pelo dono (reivindicações): vale antes de tudo, menos do "só imagens".
+  let escolhido: { arquivo: string; canal: string | null; credito: string; youtubeId: string } | null = null;
+  if (b.trailerYoutube && b.trailerUso !== "sem") {
+    const { videoDoYoutube } = await import("../fontes/video-materia.server");
+    escolhido = await videoDoYoutube(b.trailerYoutube);
+  }
+  if (!envio && !escolhido && l.tipo === "resumo" && item) {
     const { videoDaMateria } = await import("../fontes/video-materia.server");
     daMateriaVideo = await videoDaMateria(item.postId);
   }
@@ -459,6 +474,11 @@ async function materiaisDoBloco(l: Longo, b: BlocoLongo): Promise<BlocoLongo> {
     ({ imagens, arte } = juntarArtes(l.tipo, { arte, imagens }, daMateria));
   }
   // Diagnóstico: de onde veio (ou por que faltou) o trailer deste item. Aparece no log do servidor.
+  const antes = escolhido
+    ? `outro vídeo do YouTube escolhido por você (${escolhido.youtubeId}, ${escolhido.canal ?? "canal ?"})`
+    : b.trailerYoutube
+      ? `FALHOU o vídeo do YouTube escolhido (${b.trailerYoutube}); `
+      : "";
   const porque = envio
     ? `vídeo enviado por você (${envio.credito || "sem crédito"})`
     : daMateriaVideo
@@ -470,9 +490,12 @@ async function materiaisDoBloco(l: Longo, b: BlocoLongo): Promise<BlocoLongo> {
         : m
           ? `SEM trailer: não deu para baixar o trailer do anime ${appid} (só imagens)`
           : `SEM trailer: o anime ${appid} não está no catálogo`;
-  console.log(`[longo] #${l.id}: item "${b.titulo_curto}": ${porque}${b.trailerUso === "sem" ? " (não usado: item marcado “só imagens”)" : ""}`);
+  console.log(`[longo] #${l.id}: item "${b.titulo_curto}": ${escolhido ? antes : antes + porque}${b.trailerUso === "sem" ? " (não usado: item marcado “só imagens”)" : ""}`);
   // "Só imagens" (o YouTube bloqueou o trailer, por exemplo): nenhum vídeo, nem o enviado; as imagens do anime cobrem o item.
   if (b.trailerUso === "sem") return { ...b, materiais: { imagens, arte } };
+  if (escolhido) {
+    return { ...b, materiais: { trailer: escolhido.arquivo, imagens, arte, credito: escolhido.credito, publishers: escolhido.canal ? [escolhido.canal] : undefined, origem: "materia" as const, youtubeId: escolhido.youtubeId, canal: escolhido.canal ?? undefined } };
+  }
   if (envio) {
     return { ...b, materiais: { trailer: envio.arquivo, imagens, arte, credito: envio.credito || undefined, publishers: envio.credito ? [envio.credito] : undefined, origem: "steam" as const } };
   }

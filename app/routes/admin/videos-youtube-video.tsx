@@ -17,7 +17,9 @@ import { horaBR } from "~/social/core/agenda";
 import { diaDePublicacao } from "~/video/longo/calendario";
 import { lerConfig } from "~/video/config.server";
 import { resumoMes } from "~/video/fila.server";
-import { aplicarFormulario, caracteresDoLongo, CARTOES_LONGO, moverBloco } from "~/video/longo/editor-longo";
+import { aplicarFormulario, caracteresDoLongo, CARTOES_LONGO, idYoutube, moverBloco } from "~/video/longo/editor-longo";
+import { Reivindicacoes } from "~/components/redes/reivindicacoes-painel";
+import { lerTempo, type EfeitoReiv, type TipoReiv } from "~/video/longo/reivindicacoes";
 import { cortesDoLongo, type CorteResumo } from "~/video/longo/cortes.server";
 import {
   aprovarLongo,
@@ -158,6 +160,27 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (txt && !yid) return erro("Não reconheci esse link do YouTube. Cole o link do vídeo ou deixe em branco.");
     return (await marcarPublicado(id, yid)) ? voltar("ok=publicado") : erro("Só dá para marcar como publicado um vídeo pronto.");
   }
+  if (intent === "reiv_add") {
+    const { adicionarReivindicacao } = await import("~/video/longo/reivindicacoes.server");
+    const tipo = String(f.get("tipo") ?? "");
+    const efeito = String(f.get("efeito") ?? "");
+    if (!["imagem", "som", "tudo"].includes(tipo) || !["mundo", "paises", "nenhum"].includes(efeito)) return erro("Escolha o que o YouTube achou e o que aconteceu com o vídeo.");
+    const trechos: { ini: number; fim: number }[] = [];
+    for (let k = 0; k < 20 && f.has(`ini_${k}`); k++) trechos.push({ ini: lerTempo(String(f.get(`ini_${k}`))), fim: lerTempo(String(f.get(`fim_${k}`) ?? "")) });
+    if (trechos.some((t) => !Number.isFinite(t.ini) || !Number.isFinite(t.fim) || t.fim <= t.ini)) return erro("Confira os trechos: use minutos:segundos (como 1:23), e o fim depois do começo.");
+    const s = await adicionarReivindicacao(l, { nome: String(f.get("nome") ?? ""), tipo: tipo as TipoReiv, efeito: efeito as EfeitoReiv, trechos });
+    return s === "ok" ? voltar("ok=reiv_add#reivindicacoes") : erro(s);
+  }
+  if (intent.startsWith("reiv_del:")) {
+    const { excluirReivindicacao } = await import("~/video/longo/reivindicacoes.server");
+    await excluirReivindicacao(l, intent.slice("reiv_del:".length));
+    return voltar("ok=reiv_del#reivindicacoes");
+  }
+  if (intent === "reiv_corrigir" || intent === "reiv_salvar") {
+    const { corrigirReivindicacoes } = await import("~/video/longo/reivindicacoes.server");
+    const s = await corrigirReivindicacoes(l, (k) => (f.has(k) ? String(f.get(k)) : null), idYoutube, intent === "reiv_corrigir");
+    return s === "ok" ? voltar(intent === "reiv_corrigir" ? "ok=reiv_corrigido" : "ok=reiv_salvo#reivindicacoes") : erro(s);
+  }
   if (intent === "despublicado") return (await desmarcarPublicado(id)) ? voltar("ok=despublicado") : erro("Não deu para desfazer.");
   if (intent === "salvar" || intent === "aprovar" || intent === "pronuncia" || intent.startsWith("mover_") || intent.startsWith("voz_")) {
     if (!l.script) return erro("Ainda não há roteiro.");
@@ -219,6 +242,10 @@ const MSG: Record<string, string> = {
   cancelado: "Montagem cancelada. O vídeo voltou para o rascunho; as partes prontas ficam guardadas.",
   publicado: "Marcado como publicado. Ele sai de 'Para você agora'.",
   despublicado: "Marca de publicado desfeita.",
+  reiv_add: "Reivindicação registrada. Veja de onde veio e escolha o que fazer.",
+  reiv_del: "Reivindicação tirada da lista.",
+  reiv_salvo: "Escolhas salvas.",
+  reiv_corrigido: "Correções aplicadas no roteiro. O vídeo voltou para a fila e vai ser montado de novo.",
   enviado: "Vídeo enviado. Ele vai no lugar do trailer desse item quando você montar.",
   removido: "Vídeo enviado removido.",
   cortes: "Vídeos curtos criados: veja em Vídeos > verticais.",
@@ -273,6 +300,7 @@ export default function VideoYoutube({ loaderData: d }: Route.ComponentProps) {
         <>
           <Editor key={`${l.id}-${l.script.blocos.map((b) => b.materia ?? b.titulo_curto).join("|")}`} l={l} r={l.script} artes={d.artes} previa={d.previa} problemas={d.problemas} credito={d.credito} somPadrao={d.somPadrao} busy={busy} />
           <EnviarVideos l={l} r={l.script} enviados={d.enviados} busy={busy} />
+          {l.reivindicacoes.length > 0 && <Reivindicacoes lista={l.reivindicacoes} temMapa={!!l.fontes} publicado={false} pronto={false} busy={busy} />}
         </>
       ) : passo === 3 ? (
         <Montar l={l} busy={busy} />
@@ -696,6 +724,10 @@ function ItemCard({ b, i, tipo, posicao, videoMateria, previa, busy, tv = false,
             ))}
           </div>
           <p className="mt-1 text-xs text-ink-soft">Escolha “Só imagens” quando o YouTube bloquear o trailer deste anime. Entram a capa e o banner dele, sem nenhum vídeo.</p>
+          <label className="mt-3 flex flex-col gap-1 text-xs text-ink-soft">
+            Outro vídeo do YouTube no lugar do trailer (opcional)
+            <input name={`${p}yt`} defaultValue={b.trailerYoutube ? `https://youtu.be/${b.trailerYoutube}` : ""} inputMode="url" placeholder="Cole o link; vazio = trailer automático" className={cx(inputCls, "min-h-11")} />
+          </label>
         </fieldset>
 
         <div>
@@ -1140,6 +1172,7 @@ function Publicar({ l, cortes, artes, agendar, busy }: { l: Longo; cortes: Corte
             <Button name="intent" value="reabrir" disabled={busy} className="min-h-11">Voltar ao roteiro e montar de novo</Button>
           </Form>
         )}
+        <Reivindicacoes lista={l.reivindicacoes} temMapa={!!l.fontes} publicado={publicado} pronto busy={busy} />
         <Cortes l={l} cortes={cortes} busy={busy} />
         {l.script && (
           <details className="border rounded-xl border-line bg-surface">

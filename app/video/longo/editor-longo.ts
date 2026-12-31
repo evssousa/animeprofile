@@ -108,11 +108,15 @@ export function aplicarFormulario(r: RoteiroLongo, get: (k: string) => string | 
     const somTrailer = som === "com" || som === "baixo" || som === "mudo" ? som : som === "" || som === "normal" ? undefined : b.somTrailer;
     const uso = get(`${p}trailer`);
     const trailerUso = uso === "sem" ? "sem" : uso === "usar" ? undefined : b.trailerUso;
-    const { somTrailer: _s, trailerUso: _t, ...resto } = b;
+    // Outro vídeo do YouTube no lugar do trailer: link ou id; vazio tira; link inválido mantém o que havia.
+    const yt = get(`${p}yt`);
+    const trailerYoutube = yt === null ? b.trailerYoutube : yt.trim() === "" ? undefined : (idYoutube(yt) ?? b.trailerYoutube);
+    const { somTrailer: _s, trailerUso: _t, trailerYoutube: _y, ...resto } = b;
     return {
       ...resto,
       ...(somTrailer ? { somTrailer } : {}),
       ...(trailerUso ? { trailerUso } : {}),
+      ...(trailerYoutube ? { trailerYoutube } : {}),
       titulo_curto: tem(`${p}titulo`) ? limpa(get(`${p}titulo`), LIMITES_LONGO.tituloCurto) : b.titulo_curto,
       status: novoStatus,
       clima: clima && CLIMAS.includes(clima as ClimaBloco) ? (clima as ClimaBloco) : b.clima,
@@ -167,3 +171,11 @@ export const falasDoLongo = (r: RoteiroLongo) =>
     ? [r.gancho.fala, r.desfile?.fala ?? "", `${r.fechamentoFala ?? ""} ${r.pergunta} ${r.fechamento}`, ...r.blocos.flatMap((b) => [b.gancho, ...b.cenas.map((c) => c.fala)])].filter(Boolean)
     : [r.gancho.fala, ...r.previas.map((p) => p.fala), `${r.pergunta} ${r.fechamento}`, ...r.blocos.flatMap((b) => [b.rotulo, b.gancho, ...b.cenas.map((c) => c.fala)])];
 export const caracteresDoLongo = (r: RoteiroLongo) => falasDoLongo(r).join(" ").length;
+
+/** Id de 11 letras de um link do YouTube (watch, youtu.be, shorts, embed) ou do próprio id. */
+export function idYoutube(t: string): string | null {
+  const x = t.trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(x)) return x;
+  const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(x);
+  return m ? m[1] : null;
+}

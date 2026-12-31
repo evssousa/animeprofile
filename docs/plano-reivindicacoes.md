@@ -120,7 +120,15 @@ quando já existe reivindicação. Linguagem simples, uma reivindicação por ca
    cada trecho `{ ini, fim, fonte: trailer|imagem|fundo|trilha|musica, bloco?, onde }`. A voz não entra. "Refazer" não apaga o mapa
    (ele é trocado só quando a nova montagem termina). Vídeos montados antes disso não têm mapa: a parte 3 usa os capítulos.
    Era: Migration 094 + mapa de fontes (`fontes-video.ts`, testes de `mapaDoPlano`) gravado na montagem.
-3. Tela de reivindicações: `lerReivindicacao`, `diagnosticar` (com testes, inclusive a queda para capítulos) e a seção no painel.
+3. ✅ (2026-12-31) Tela de reivindicações: `app/video/longo/reivindicacoes.ts` (puro: `lerReivindicacao`, `diagnosticar`,
+   `aplicarCorrecoes`, teste `reivindicacoes.teste.ts`), `reivindicacoes.server.ts` (registrar, excluir, corrigir) e
+   `components/redes/reivindicacoes-painel.tsx` na página do vídeo pronto (e no rascunho, se houver reivindicação). Cada
+   reivindicação guarda o diagnóstico de quando foi registrada e os itens daquela montagem. Ações: só imagens, sem som, outro
+   vídeo do YouTube (novo campo `trailerYoutube` no item, também editável no cartão do item) e deixar. "Tirar o item" ficou de
+   fora (quebraria a fala do desfile e o "N indicações"). Vídeo publicado: só salva e mostra os cortes para o editor do Studio.
+   "Refazer" de um vídeo sem mapa guarda o mapa aproximado dos capítulos. Conferido num banco descartável com Chrome
+   (`scripts/video/saida/telas-reiv.mjs`, fora do git): colar, preencher, diagnosticar, validar e corrigir.
+   Era: Tela de reivindicações: `lerReivindicacao`, `diagnosticar` (com testes, inclusive a queda para capítulos) e a seção no painel.
 4. Memória de fontes + canais que bloqueiam + opção de som padrão.
 5. Docs: README (status/próximos passos), `redes-e-videos.md` (como usar a tela), histórico.
 

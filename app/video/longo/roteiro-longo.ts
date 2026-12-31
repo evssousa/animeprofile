@@ -57,6 +57,8 @@ export interface BlocoLongo {
   somTrailer?: SomTrailer;
   /** "sem" = o item não usa trailer, só imagens (ex.: o YouTube bloqueou a imagem do trailer). Ausente = usa o trailer. */
   trailerUso?: "sem";
+  /** Outro vídeo do YouTube (id de 11 letras) no lugar do trailer automático, escolhido pelo dono (ex.: o oficial foi bloqueado). */
+  trailerYoutube?: string;
   /** Matéria de origem (gravada pelo servidor; não muda ao reordenar os blocos). */
   postId?: number;
   /** Índice da matéria/item no pedido (na Lista, o item do artigo; não muda ao reordenar). */
