@@ -19,8 +19,9 @@ describe("páginas da conta fora do cache", () => {
 
   it("acha as rotas e a lista do servidor", () => {
     expect(rotas.length).toBeGreaterThan(30);
+    expect(lista.test("/conquistas")).toBe(true);
     expect(lista.test("/pessoas")).toBe(true);
-    expect(lista.test("/pessoas.data")).toBe(true);
+    expect(lista.test("/conquistas.data")).toBe(true);
     expect(lista.test("/noticias")).toBe(false);
   });
 

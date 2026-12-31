@@ -96,6 +96,7 @@ export default [
   route("perfil", "routes/perfil.ts"),
   route("salvos", "routes/salvos.tsx"),
   route("check-in", "routes/check-in.tsx"),
+  route("pessoas", "routes/pessoas.tsx"),
   route("missoes", "routes/missoes.tsx"),
   route("conquistas", "routes/conquistas.tsx"),
   route("ranking", "routes/ranking.tsx"),

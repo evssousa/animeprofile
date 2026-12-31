@@ -8,7 +8,7 @@ import { juntarSugestoes, type Sugestao } from "~/lib/social/sugestoes";
 import { createPool, exec, setPool } from "~/server/db.server";
 import { bloquear } from "~/server/social/bloqueio.server";
 import { definirNasSugestoes } from "~/server/perfil/privacidade.server";
-import { animesParaEscolher, pessoasDaChegada, pessoasParaConhecer, procurarPessoas } from "~/server/social/chegada.server";
+import { animesParaEscolher, pessoasComDetalhes, pessoasDaChegada, pessoasParaConhecer } from "~/server/social/chegada.server";
 import { recemChegados, sugestoesPara } from "~/server/social/sugestoes.server";
 
 const s = (id: string, motivo: string): Sugestao => ({ id, motivo, nome: id, username: id, retrato: null });
@@ -96,32 +96,21 @@ describe("chegada", () => {
     expect(lista[0]!.motivo).toBe("Também ama Torre Alta");
   });
 
-  it("pessoas para conhecer: duas listas, e quem acabou de chegar e já me segue vem marcado", async () => {
+  it("pessoas para conhecer: uma lista só, sem repetir, e quem já me segue vem marcado", async () => {
     const [eu, nova] = [await conta("eu_p"), await conta("nova_p")];
     await favorito(nova, 2);
     await exec("UPDATE profiles SET avatar_url = '/media/n.webp' WHERE id = ?", [nova]);
     await exec("UPDATE users SET created_at = UTC_TIMESTAMP(3) WHERE id = ?", [nova]);
     await segue(nova, eu);
-    const { combinam, novos } = await pessoasParaConhecer(eu);
-    expect(combinam[0]).toMatchObject({ username: "nova_p", motivo: "Te segue", relacao: "te_segue" });
-    expect(novos.find((p) => p.username === "nova_p")).toMatchObject({ motivo: "Chegou hoje", relacao: "te_segue", foto: "/media/n.webp" });
+    const lista = await pessoasParaConhecer(eu);
+    expect(lista.filter((p) => p.username === "nova_p")).toMatchObject([{ motivo: "Te segue", relacao: "te_segue", foto: "/media/n.webp" }]);
+    expect(new Set(lista.map((p) => p.username)).size).toBe(lista.length);
+    await exec("UPDATE profiles SET bio = 'Oi!' WHERE id = ?", [nova]);
+    const completa = (await pessoasComDetalhes(eu)).find((p) => p.username === "nova_p");
+    expect(completa).toMatchObject({ motivo: "Te segue", bio: "Oi!", nivel: 1, capa: null });
+    expect(JSON.stringify(completa)).not.toContain(nova); // o id não vai para o navegador
     await segue(eu, nova);
-    const depois = await pessoasParaConhecer(eu);
-    expect([...depois.combinam, ...depois.novos].some((p) => p.username === "nova_p")).toBe(false);
-  });
-
-  it("procurar por nome ou @: com a relação certa, sem mim, sem bloqueados e com quem saiu das sugestões", async () => {
-    await exec("INSERT INTO system_config (name, value) VALUES ('contas.abertura', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify({ modo: "todos" })]);
-    await exec("UPDATE system_config SET value = ? WHERE name = 'sistema.perfil'", [JSON.stringify({ admin: true, todos: true })]);
-    const [eu, sigo, amiga, fora, chato] = [await conta("zeca_eu"), await conta("zeca_sigo"), await conta("zeca_amiga"), await conta("zeca_fora"), await conta("zeca_chato")];
-    await segue(eu, sigo);
-    await segue(eu, amiga);
-    await segue(amiga, eu);
-    await definirNasSugestoes(fora, false);
-    await bloquear(eu, chato);
-    const r = await procurarPessoas(eu, "@zeca");
-    expect(r.map((p) => [p.username, p.relacao, p.motivo]).sort()).toEqual([["zeca_amiga", "amigos", "@zeca_amiga"], ["zeca_fora", "nenhuma", "@zeca_fora"], ["zeca_sigo", "seguindo", "@zeca_sigo"]]);
-    expect(await procurarPessoas(eu, "z")).toEqual([]);
+    expect((await pessoasParaConhecer(eu)).some((p) => p.username === "nova_p")).toBe(false);
   });
 
   it("animes para escolher: um por obra, sem adulto e sem capa vazia", async () => {

@@ -1,5 +1,6 @@
 // O que a janela de boas-vindas mostra: animes conhecidos para favoritar e pessoas para seguir (docs/plano-pessoas.md).
 import { umPorObra } from "~/lib/franquia";
+import { levelForXp } from "~/lib/nivel";
 import { filtrarVisual, type Recurso } from "~/lib/loja/recursos";
 import type { Relacao } from "~/lib/social/relacoes";
 import { procurarAnimes } from "../anime/anime.server";
@@ -46,8 +47,8 @@ async function comVisual(lista: Sugestao[], abertos?: ReadonlySet<Recurso>): Pro
   }));
 }
 
-/** "Pessoas para conhecer": quem combina e quem acabou de chegar, numa lista só e em outra ordem a cada pedido. */
-export async function pessoasParaConhecer(eu: string, abertos?: ReadonlySet<Recurso>): Promise<PessoaDaChegada[]> {
+/** Quem combina e quem acabou de chegar, numa lista só e em outra ordem a cada pedido. */
+async function sortear(eu: string): Promise<Sugestao[]> {
   const [combinam, chegaram] = await Promise.all([sugestoesPara(eu, POR_LISTA), recemChegados(eu)]);
   const jaTem = new Set(combinam.map((p) => p.id));
   const lista = [...combinam, ...chegaram.filter((p) => !jaTem.has(p.id))];
@@ -55,7 +56,36 @@ export async function pessoasParaConhecer(eu: string, abertos?: ReadonlySet<Recu
     const j = Math.floor(Math.random() * (i + 1));
     [lista[i], lista[j]] = [lista[j]!, lista[i]!];
   }
-  return comVisual(lista.slice(0, POR_LISTA), abertos);
+  return lista.slice(0, POR_LISTA);
+}
+
+/** "Pessoas para conhecer" na página inicial. */
+export const pessoasParaConhecer = async (eu: string, abertos?: ReadonlySet<Recurso>): Promise<PessoaDaChegada[]> => comVisual(await sortear(eu), abertos);
+
+export type PessoaCompleta = PessoaDaChegada & { nivel: number; bio: string | null; capa: string | null; animes: { id: number; titulo: string; capa: string }[] };
+const ANIMES_NO_CARTAO = 4;
+
+/** A página Pessoas: as mesmas sugestões com o que o perfil já mostra a todos. */
+export async function pessoasComDetalhes(eu: string, abertos?: ReadonlySet<Recurso>): Promise<PessoaCompleta[]> {
+  const lista = await sortear(eu);
+  if (!lista.length) return [];
+  const ids = lista.map((p) => p.id);
+  const [pessoas, perfis, favoritos] = await Promise.all([
+    comVisual(lista, abertos),
+    query<{ id: string; bio: string | null; cover_url: string | null; level: number | null; xp: number | null }>("SELECT p.id, p.bio, p.cover_url, w.level, w.xp FROM profiles p LEFT JOIN wallets w ON w.user_id = p.id WHERE p.id IN (?)", [ids]),
+    query<{ user_id: string; anime_id: number; title: string; cover_image: string }>("SELECT user_id, anime_id, title, cover_image FROM anime_favorites WHERE user_id IN (?) AND cover_image IS NOT NULL ORDER BY pinned_position IS NULL, pinned_position, created_at DESC", [ids]),
+  ]);
+  const perfil = new Map(perfis.map((p) => [p.id, p]));
+  return pessoas.map((p, i) => {
+    const d = perfil.get(ids[i]!);
+    return {
+      ...p,
+      nivel: d?.level ? Number(d.level) : levelForXp(Number(d?.xp ?? 0)),
+      bio: d?.bio?.trim() || null,
+      capa: d?.cover_url ?? null,
+      animes: favoritos.filter((f) => f.user_id === ids[i]).slice(0, ANIMES_NO_CARTAO).map((f) => ({ id: Number(f.anime_id), titulo: f.title, capa: f.cover_image })),
+    };
+  });
 }
 
 /** Até 6: quem combina primeiro, com até 2 lugares para quem acabou de chegar. */

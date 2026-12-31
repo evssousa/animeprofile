@@ -16,7 +16,7 @@ export const TRILHAS: Trilha[] = [
   { id: "nivel", titulo: "Nível", tipos: ["level_reached"], um: "", muitos: "", acao: { rotulo: "Ver as missões", to: "/missoes" } },
   { id: "comentarios", titulo: "Comentários", tipos: ["comments_made"], um: "comentário", muitos: "comentários", acao: { rotulo: "Comentar numa notícia", to: "/noticias" } },
   { id: "checkin", titulo: "Check-in", tipos: ["streak_days"], um: "dia na maior sequência", muitos: "dias na maior sequência", acao: { rotulo: "Fazer o check-in", to: "/check-in" } },
-  { id: "seguidores", titulo: "Seguidores", tipos: ["followers_count"], um: "seguidor", muitos: "seguidores", acao: { rotulo: "Conhecer pessoas", to: "/#pessoas" } },
+  { id: "seguidores", titulo: "Seguidores", tipos: ["followers_count"], um: "seguidor", muitos: "seguidores", acao: { rotulo: "Conhecer pessoas", to: "/pessoas" } },
   { id: "blog", titulo: "Blog", tipos: ["blog_posts_published"], um: "post publicado", muitos: "posts publicados", acao: { rotulo: "Escrever no blog", to: "/blog/editor" } },
   { id: "curtidas", titulo: "Curtidas", tipos: ["likes_given"], um: "curtida dada", muitos: "curtidas dadas", acao: { rotulo: "Curtir comentários", to: "/noticias" } },
   { id: "favoritos", titulo: "Favoritos", tipos: ["animes_favorited"], um: "anime", muitos: "animes", acao: { rotulo: "Escolher animes", to: "/animes" } },
@@ -110,7 +110,7 @@ const curto = (dia: string) => `${dia.slice(8)}/${dia.slice(5, 7)}`;
 const FAZER: Record<string, [um: string, muitos: string, acao: Acao]> = {
   check_in: ["Faça o check-in", "Faça # check-ins", { rotulo: "Fazer o check-in", to: "/check-in" }],
   post_read: ["Leia uma notícia", "Leia # notícias", { rotulo: "Ler notícias", to: "/noticias" }],
-  follow: ["Siga uma pessoa", "Siga # pessoas", { rotulo: "Conhecer pessoas", to: "/#pessoas" }],
+  follow: ["Siga uma pessoa", "Siga # pessoas", { rotulo: "Conhecer pessoas", to: "/pessoas" }],
   comment: ["Comente numa notícia", "Faça # comentários nas notícias", { rotulo: "Comentar numa notícia", to: "/noticias" }],
   quiz: ["Termine um quiz", "Termine # quizzes diferentes", { rotulo: "Ver os quizzes", to: "/quiz" }],
   room_interact: ["Interaja com uma pessoa no Quarto Otaku", "Interaja com # pessoas no Quarto Otaku", { rotulo: "Visitar quartos", to: "/quartos" }],

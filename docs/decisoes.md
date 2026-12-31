@@ -1204,6 +1204,6 @@ Detalhes em [plano-quiz-blog-figurinhas.md](plano-quiz-blog-figurinhas.md).
 - Secretas ficam fora da página, sem nem dizer que existem. **Por quê:** decisão do dono, por enquanto.
 - Emblemas de data com tarefas novas, só de sistemas abertos; Independência e Natal voltam a poder ser ganhos. **Por quê:** pediam curtir, compartilhar e ajudar quartos, do Feed e do site antigo.
 
-## Sem página Pessoas (2026-12-31)
+## Página Pessoas fora do menu (2026-12-31)
 
-- Saem a página e o item do menu; "Pessoas para conhecer" fica só na página inicial, com setas. **Por quê:** o dono não quer uma página que liste os usuários do site (mesma razão de 2026-12-12).
+- Só pelo "Ver mais" da página inicial, com poucas pessoas por vez, trocando sempre e sem nenhuma contagem. **Por quê:** o dono não quer uma lista de usuários nem mostrar quantos existem.

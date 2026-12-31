@@ -1,13 +1,14 @@
 // "Pessoas para conhecer" na página inicial, só para quem entrou (docs/plano-pessoas.md). Igual ao "Seu dia": a página é a mesma para
 // todos, a lista vem de /api/eu/pessoas no navegador (embaralhada a cada visita) e o bloco some quando não há ninguém.
-// Só duas setas, que dão a volta: não existe página com a lista de usuários (decisão do dono, 2026-12-31).
+// Duas setas, que dão a volta, e "Ver mais" (/pessoas). Nunca dizer quantas pessoas existem (dono, 2026-12-31).
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
-import { Esqueleto } from "~/components/base";
+import { Link } from "react-router";
+import { BOTAO_SECUNDARIO, Esqueleto } from "~/components/base";
 import { CartaoPessoa } from "~/components/social/CartaoPessoa";
 import { useDispensados } from "~/components/social/usar-dispensados";
 import type { PessoaDaChegada } from "~/server/social/chegada.server";
-import { Cabecalho } from "./Cabecalho";
+import { Cabecalho, LINK_SECAO } from "./Cabecalho";
 
 /** 2 no celular, 3 no tablet e 5 no computador (a tela esconde as que sobram). */
 const NA_TELA = 5;
@@ -46,9 +47,12 @@ export function Pessoas() {
   return (
     <section ref={secao} id="pessoas" tabIndex={-1} aria-labelledby="h-pessoas" className="hidden scroll-mt-24 outline-none logado:block">
       <Cabecalho id="h-pessoas" titulo="Pessoas para conhecer" longo>
-        <div className={`flex shrink-0 gap-2 ${total > 5 ? "" : total > 3 ? "lg:invisible" : total > 2 ? "sm:invisible" : "invisible"}`}>
-          {seta(-1, "Pessoas anteriores", ChevronLeft)}
-          {seta(1, "Próximas pessoas", ChevronRight)}
+        <div className="flex shrink-0 items-center gap-2">
+          <Link to="/pessoas" className={`${LINK_SECAO} max-sm:hidden sm:mr-2`}>Ver mais</Link>
+          <span className={`flex gap-2 ${total > 5 ? "" : total > 3 ? "lg:hidden" : total > 2 ? "sm:hidden" : "hidden"}`}>
+            {seta(-1, "Pessoas anteriores", ChevronLeft)}
+            {seta(1, "Próximas pessoas", ChevronRight)}
+          </span>
         </div>
       </Cabecalho>
       <ul ref={grade} id="lista-pessoas" className={GRADE}>
@@ -56,6 +60,7 @@ export function Pessoas() {
           ? visiveis.map((p, i) => <CartaoPessoa key={p.username} p={p} className={lugar(i)} onDispensar={() => (dispensar(p.username), secao.current?.focus({ preventScroll: true }))} />)
           : Array.from({ length: NA_TELA }, (_, i) => <li key={i} className={lugar(i)}><Esqueleto className="h-[236px] rounded-3xl" /></li>)}
       </ul>
+      <Link to="/pessoas" className={`${BOTAO_SECUNDARIO} mt-4 w-full sm:hidden`}>Ver mais pessoas</Link>
     </section>
   );
 }

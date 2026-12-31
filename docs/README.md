@@ -41,7 +41,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - [x] (2026-12-30) **Topo:** tirar o botão "Instalar app" e deixá-lo só no menu que abre; ocupa espaço.
 - [x] (2026-12-30) **Foto e capa:** encaixe ao enviar, com zoom e escolha do trecho que aparece.
 - [x] (2026-12-30) **Loja:** 21 cenas animadas ao abrir o perfil, com desenho e nomes próprios. As 21 estão à venda. [Detalhes](plano-loja-personalizacao.md).
-- [x] (2026-12-30) **Pessoas:** janela de boas-vindas depois do cadastro, e bloco "Pessoas para conhecer" na página inicial, com setas e gente diferente a cada visita (sem página de lista, 2026-12-31). [Plano](plano-pessoas.md).
+- [x] (2026-12-30) **Pessoas:** janela de boas-vindas depois do cadastro, e bloco "Pessoas para conhecer" na página inicial, com setas e "Ver mais" para `/pessoas`: gente diferente a cada visita, fora do menu (2026-12-31). [Plano](plano-pessoas.md).
 - [x] (2026-12-30) **Perfil, coluna ao lado de "Sobre mim":** conquistas, gosto em animes e Nakamas, na medida do texto. [Plano](plano-coluna-perfil.md).
 - [x] (2026-12-30) **Conquistas:** voltaram a ser entregues sozinhas, com aviso no sino e sem AP. [Como funciona](plano-conquistas.md).
 - [x] (2026-12-31) **Conquistas, página própria:** `/conquistas` no ar, no menu Recompensas: trilhas com o que falta, "Quase lá" e emblemas de data. [Como funciona](plano-conquistas.md).

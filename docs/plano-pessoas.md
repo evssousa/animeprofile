@@ -19,5 +19,6 @@ Aprovado pelo dono em 2026-12-30, com o protótipo clicável (artifact "Protóti
    fechado, ou sem ninguém para mostrar, é pulado. `redirect` e `u=1` (o @ foi trocado) continuam valendo.
 2. **Bloco na página inicial** ✅ (2026-12-30, `components/home/Pessoas.tsx`, `/api/eu/pessoas`): "Pessoas para conhecer", só para quem entrou, abaixo do "Seu dia" e acima das notícias, numa
    lista só (até 40), embaralhada a cada visita, com duas setas que dão a volta; o X esconde por 30 dias (`usar-dispensados.ts`).
-3. **Página Pessoas** ❌ retirada em 2026-12-31 a pedido do dono: o site não tem página com lista de usuários. `/pessoas` leva a
-   `/#pessoas`. Procurar alguém pelo nome continua na busca do topo.
+3. **Página Pessoas** ✅ (refeita em 2026-12-31, `/pessoas`): fora do menu, aberta pelo "Ver mais" do bloco. 6 por vez, em cartões com capa,
+   nível, bio e animes favoritos; "Ver outras pessoas" troca e a ordem muda a cada visita. **Regra do dono:** não é uma lista de usuários;
+   nunca mostrar contagem ("mais 12", seguidores, total). Procurar alguém pelo nome é na busca do topo.
