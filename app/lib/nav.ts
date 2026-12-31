@@ -28,7 +28,6 @@ import {
   Sparkles,
   Trophy,
   Tv,
-  Users,
   User,
   type LucideIcon,
 } from "lucide-react";
@@ -58,7 +57,6 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Feed", to: "/feed", icon: MessagesSquare, sistema: "feed" },
       { label: "Blog", to: "/blog", icon: PenSquare, sistema: "blog" },
-      { label: "Pessoas", to: "/pessoas", icon: Users, sistema: "amigos" },
     ],
   },
   {

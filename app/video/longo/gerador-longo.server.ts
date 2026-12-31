@@ -24,6 +24,7 @@ import { mediaDir } from "../../../server-paths.mjs";
 import { arteEscolhida, CAPA_PROPRIA, indiceDaArte, opcoesArte } from "./editor-longo";
 import { mostraRanking, textoDaPrevia, type RoteiroLongo } from "./roteiro-longo";
 import { faixaDaEdicao } from "./faixas-musica.server";
+import { montarMapa, somDaParte, type MapaFontes, type TrechoFonte } from "./fontes-video";
 import { textoYoutube } from "./youtube-texto";
 import { analisarTrailer } from "../fontes/steam.server";
 
@@ -80,6 +81,8 @@ export interface ResultadoLongo {
   capitulos: { t: number; rotulo: string }[];
   /** Estilo TV: arquivo .srt com a fala (opcional no YouTube). */
   legendas?: string;
+  /** De onde veio cada trecho da imagem e do som (reivindicações do YouTube). */
+  fontes?: MapaFontes;
   tempos: Record<string, number>;
 }
 
@@ -344,6 +347,7 @@ export async function gerarLongo(p: PacoteLongo, dir: string, o: { log?: (m: str
   for (const parte of plano.partes) for (const v of parte.vozes) vozGlobal.push({ arquivo: vozes.get(v.id)!.arquivo, ini: parte.ini + v.ini });
   await ff1(comandoVozGlobal({ partes: vozGlobal, total: plano.total, saida: "voz.wav" }));
   let respiro: string | undefined;
+  const somFontes: TrechoFonte[] = [];
   if (p.respiro) {
     const trechos = plano.partes
       .filter((x) => x.tipo === "bloco" && x.respiro && pontos[x.bloco!]?.arquivo)
@@ -351,6 +355,7 @@ export async function gerarLongo(p: PacoteLongo, dir: string, o: { log?: (m: str
         const v0 = x.visuais.find((v) => v.tipo === "trailer");
         return { arquivo: pontos[x.bloco!].arquivo, ss: ssDe(x.bloco!, v0?.ordem ?? 0, v0?.dur ?? 4) + x.respiro!.ini, dur: x.respiro!.dur, ini: x.ini + x.respiro!.ini };
       });
+    for (const x of plano.partes) if (x.tipo === "bloco" && x.respiro && pontos[x.bloco!]?.arquivo) somFontes.push({ ini: x.ini + x.respiro.ini, fim: x.ini + x.respiro.ini + x.respiro.dur, fonte: "trailer", bloco: x.bloco, onde: x.tipo });
     if (trechos.length) {
       await ff1(comandoRespiros({ trechos, total: plano.total, saida: "respiro.wav" }));
       respiro = "respiro.wav";
@@ -362,6 +367,7 @@ export async function gerarLongo(p: PacoteLongo, dir: string, o: { log?: (m: str
   };
   // Música de fundo: faixa real do dono (assets/musica ou MEDIA_DIR/video/musica), se houver; senão a trilha sintetizada.
   const faixa = await faixaDaEdicao(r.edicao).catch(() => null);
+  for (const x of plano.partes) somFontes.push(somDaParte(x, faixa ? "musica" : "trilha"));
   if (faixa) {
     log(`música de fundo: ${basename(faixa)}`);
     await ff1(comandoMusicaFaixa(faixa, plano.total, "musica.wav"));
@@ -399,7 +405,7 @@ export async function gerarLongo(p: PacoteLongo, dir: string, o: { log?: (m: str
   await writeFile(join(dir, "miniatura-a-320.jpg"), miniCheck);
   fase("miniaturas e quadros");
 
-  return { mp4: join(dir, "resumo.mp4"), miniaturas: [join(dir, "miniatura-a.jpg"), join(dir, "miniatura-b.jpg")], youtube: join(dir, "youtube.txt"), duracao: plano.total, caracteres, capitulos: caps, tempos };
+  return { mp4: join(dir, "resumo.mp4"), miniaturas: [join(dir, "miniatura-a.jpg"), join(dir, "miniatura-b.jpg")], youtube: join(dir, "youtube.txt"), duracao: plano.total, caracteres, capitulos: caps, tempos, fontes: montarMapa({ roteiro: r, plano, temTrailer: pontos.map((x) => !!x.arquivo), som: somFontes, ...(faixa ? { musica: basename(faixa) } : {}) }) };
 }
 
 /**

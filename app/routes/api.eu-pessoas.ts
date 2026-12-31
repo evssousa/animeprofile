@@ -11,6 +11,6 @@ const HEADERS = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 export async function loader({ request }: Route.LoaderArgs) {
   await exigirSistemaApi(request, "amigos");
   const u = await obterUsuarioLogado(request);
-  if (!u) return Response.json({ combinam: [], novos: [] }, { headers: HEADERS });
-  return Response.json(await pessoasParaConhecer(u.userId, await recursosAbertos(request)), { headers: HEADERS });
+  if (!u) return Response.json({ pessoas: [] }, { headers: HEADERS });
+  return Response.json({ pessoas: await pessoasParaConhecer(u.userId, await recursosAbertos(request)) }, { headers: HEADERS });
 }

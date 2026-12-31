@@ -1,14 +1,13 @@
 // O que a janela de boas-vindas mostra: animes conhecidos para favoritar e pessoas para seguir (docs/plano-pessoas.md).
 import { umPorObra } from "~/lib/franquia";
 import { filtrarVisual, type Recurso } from "~/lib/loja/recursos";
-import { relacaoEntre, type Relacao } from "~/lib/social/relacoes";
+import type { Relacao } from "~/lib/social/relacoes";
 import { procurarAnimes } from "../anime/anime.server";
 import { listaFavoritos } from "../anime/listas.server";
 import { cached } from "../cache.server";
 import { query } from "../db.server";
 import { visuaisDe, type VisualConta } from "../loja/visual.server";
 import type { Sugestao } from "~/lib/social/sugestoes";
-import { linhasDePessoas } from "../perfil/busca.server";
 import { recemChegados, sugestoesPara } from "./sugestoes.server";
 
 export type AnimeParaEscolher = { id: number; titulo: string; capa: string | null };
@@ -16,9 +15,7 @@ export type PessoaDaChegada = { nome: string; username: string; foto: string | n
 
 export const ANIMES_NA_TELA = 15;
 const PESSOAS_NA_TELA = 6;
-const POR_LISTA = 12;
-/** Na página Pessoas: as listas completas e a busca. */
-export const NA_PAGINA = 30;
+const POR_LISTA = 40;
 
 /** Os mais conhecidos do catálogo, um por obra (sem a 2ª, a 3ª temporada...). Iguais para todos. */
 const conhecidos = () =>
@@ -40,37 +37,25 @@ export async function procurarParaEscolher(q: string): Promise<AnimeParaEscolher
 }
 
 /** Junta a moldura, a cor do nome e os emblemas de cada pessoa. */
-async function comVisual(lista: Sugestao[], abertos?: ReadonlySet<Recurso>, teSeguem: ReadonlySet<string> = new Set()): Promise<PessoaDaChegada[]> {
+async function comVisual(lista: Sugestao[], abertos?: ReadonlySet<Recurso>): Promise<PessoaDaChegada[]> {
   const visuais: Record<string, VisualConta | undefined> = abertos?.size && lista.length ? await visuaisDe([...new Set(lista.map((p) => p.id))]).catch(() => ({})) : {};
   return lista.map((p) => ({
     nome: p.nome, username: p.username, foto: p.foto ?? null, motivo: p.motivo,
-    relacao: p.motivo === "Te segue" || teSeguem.has(p.id) ? "te_segue" : "nenhuma",
+    relacao: p.motivo === "Te segue" ? "te_segue" : "nenhuma",
     visual: visuais[p.id] ? filtrarVisual(visuais[p.id]!, abertos!) : null,
   }));
 }
 
-/** As duas listas de "Pessoas para conhecer". A mesma pessoa pode estar nas duas, cada uma com o seu motivo. */
-export async function pessoasParaConhecer(eu: string, abertos?: ReadonlySet<Recurso>, limite = POR_LISTA): Promise<{ combinam: PessoaDaChegada[]; novos: PessoaDaChegada[] }> {
-  const [combinam, chegaram] = await Promise.all([sugestoesPara(eu, limite), recemChegados(eu)]);
-  const novos = chegaram.slice(0, limite);
-  const teSeguem = new Set(combinam.filter((p) => p.motivo === "Te segue").map((p) => p.id));
-  const [a, b] = await Promise.all([comVisual(combinam.slice(0, limite), abertos), comVisual(novos, abertos, teSeguem)]);
-  return { combinam: a, novos: b };
-}
-
-/** Busca por nome ou @ na página Pessoas. Quem saiu das sugestões continua sendo achado pelo nome; bloqueados, não. */
-export async function procurarPessoas(eu: string, q: string, abertos?: ReadonlySet<Recurso>): Promise<PessoaDaChegada[]> {
-  const linhas = await linhasDePessoas(q, NA_PAGINA, eu);
-  if (!linhas.length) return [];
-  const ids = linhas.map((l) => l.id);
-  const lacos = await query<{ follower_id: string; following_id: string }>(
-    "SELECT follower_id, following_id FROM user_follows WHERE (follower_id = ? AND following_id IN (?)) OR (following_id = ? AND follower_id IN (?))",
-    [eu, ids, eu, ids],
-  );
-  const sigo = new Set(lacos.filter((l) => l.follower_id === eu).map((l) => l.following_id));
-  const meSegue = new Set(lacos.filter((l) => l.following_id === eu).map((l) => l.follower_id));
-  const achadas = await comVisual(linhas.map((l) => ({ id: l.id, username: l.username, nome: l.display_name?.trim() || l.username, retrato: null, foto: l.avatar_url, motivo: `@${l.username}` })), abertos);
-  return achadas.map((p, i) => ({ ...p, relacao: relacaoEntre({ eu, outro: ids[i]!, euSigo: sigo.has(ids[i]!), meSegue: meSegue.has(ids[i]!), euBloqueei: false, meBloqueou: false }) }));
+/** "Pessoas para conhecer": quem combina e quem acabou de chegar, numa lista só e em outra ordem a cada pedido. */
+export async function pessoasParaConhecer(eu: string, abertos?: ReadonlySet<Recurso>): Promise<PessoaDaChegada[]> {
+  const [combinam, chegaram] = await Promise.all([sugestoesPara(eu, POR_LISTA), recemChegados(eu)]);
+  const jaTem = new Set(combinam.map((p) => p.id));
+  const lista = [...combinam, ...chegaram.filter((p) => !jaTem.has(p.id))];
+  for (let i = lista.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [lista[i], lista[j]] = [lista[j]!, lista[i]!];
+  }
+  return comVisual(lista.slice(0, POR_LISTA), abertos);
 }
 
 /** Até 6: quem combina primeiro, com até 2 lugares para quem acabou de chegar. */

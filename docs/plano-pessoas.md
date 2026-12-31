@@ -17,8 +17,7 @@ Aprovado pelo dono em 2026-12-30, com o protótipo clicável (artifact "Protóti
    `components/boas-vindas/BoasVindas.tsx` por cima; dados em `/api/eu/boas-vindas` (`server/social/chegada.server.ts`).
    Três passos: animes (cada toque já grava o favorito), pessoas e por onde começar. "Pular" vai ao passo seguinte. Passo de sistema
    fechado, ou sem ninguém para mostrar, é pulado. `redirect` e `u=1` (o @ foi trocado) continuam valendo.
-2. **Bloco na página inicial** ✅ (2026-12-30, `components/home/Pessoas.tsx`, `/api/eu/pessoas`): "Pessoas para conhecer", só para quem entrou, abaixo do "Seu dia" e acima das notícias, com as abas
-   "Para você" e "Acabaram de chegar"; o X esconde por 30 dias (`usar-dispensados.ts`).
-3. **Página Pessoas** ✅ (2026-12-30, `/pessoas`, `routes/pessoas.tsx`, sistema `amigos`): no menu Comunidade, busca por nome ou @ enquanto
-   digita e as duas listas (até 30 cada, 10 de começo). Quem saiu das sugestões ainda é achado pelo nome; quem tem bloqueio, não. Sem conta,
-   um convite para entrar. Página da conta: está na lista `no-store` do `server-app.js` (`tests/cache-privado.test.ts` cobra isso das próximas).
+2. **Bloco na página inicial** ✅ (2026-12-30, `components/home/Pessoas.tsx`, `/api/eu/pessoas`): "Pessoas para conhecer", só para quem entrou, abaixo do "Seu dia" e acima das notícias, numa
+   lista só (até 40), embaralhada a cada visita, com duas setas que dão a volta; o X esconde por 30 dias (`usar-dispensados.ts`).
+3. **Página Pessoas** ❌ retirada em 2026-12-31 a pedido do dono: o site não tem página com lista de usuários. `/pessoas` leva a
+   `/#pessoas`. Procurar alguém pelo nome continua na busca do topo.

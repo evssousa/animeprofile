@@ -1,4 +1,4 @@
-// Cartão de uma pessoa sugerida: foto, nome com a cor e os emblemas, por que ela aparece e o botão Seguir. Página inicial e Pessoas.
+// Cartão de uma pessoa sugerida: foto, nome com a cor e os emblemas, por que ela aparece e o botão Seguir. Página inicial.
 import { Link } from "react-router";
 import { X } from "lucide-react";
 import { AvatarMoldura } from "~/components/visual/AvatarMoldura";

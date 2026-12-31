@@ -17,6 +17,7 @@ import { analisarTrailer } from "../fontes/steam.server";
 import { caminhoFfmpeg, rodar } from "../gerador.server";
 import { jpgKenBurns, pngCartaoH, pngCartaoNumero, pngFaixaNome, pngFundoGrade, pngHud, pngPainelDividido, pngPalavraGigante, pngPreviaTexto, pngSelos, pngSting, pngsTrilho, pngTelaFinal, pngVinhetaEscura, pngVinhetaTexto } from "../render/quadros-h.server";
 import { falasComId } from "./cortes";
+import { montarMapa, somDaParte, type TrechoFonte } from "./fontes-video";
 import { miniaturasDoLongo, vozesDoLongo, type PacoteLongo, type ResultadoLongo } from "./gerador-longo.server";
 import { srtDasPalavras } from "./legenda-srt";
 import { textoDaPrevia, trailerSemSom, type RoteiroLongo } from "./roteiro-longo";
@@ -284,8 +285,11 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
     }
     return trilhas.get(e.nome)!;
   };
+  const somFontes: TrechoFonte[] = [];
   const comTrilha = async (parte: (typeof plano.partes)[number], clima?: string) => {
-    if (parte.dur >= 0.5) trechos.push({ arquivo: await trilhaDo(clima), ss: parte.ini, dur: parte.dur, ini: parte.ini, ganhoDb: 0, normalizarLufs: TV.planoBLufs });
+    if (parte.dur < 0.5) return;
+    trechos.push({ arquivo: await trilhaDo(clima), ss: parte.ini, dur: parte.dur, ini: parte.ini, ganhoDb: 0, normalizarLufs: TV.planoBLufs });
+    somFontes.push(somDaParte(parte, "trilha"));
   };
   for (const parte of plano.partes) {
     const i = parte.bloco;
@@ -299,6 +303,7 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
       if ((v.tipo !== "trailer" && v.tipo !== "dividido") || !arquivos[v.bloco] || mudos[v.bloco]) continue;
       const extra = parte.tipo === "telaFinal" ? -6 : 0;
       trechos.push({ arquivo: arquivos[v.bloco], ss: v.ss ?? 0, dur: v.dur, ini: parte.ini + v.ini, ganhoDb: ganhoDoTrailer(infos[v.bloco].lufs, r.blocos[v.bloco].somTrailer) + extra });
+      somFontes.push({ ini: parte.ini + v.ini, fim: parte.ini + v.ini + v.dur, fonte: "trailer", bloco: v.bloco, onde: parte.tipo });
       soou = true;
     }
     // Gancho, desfile, fechamento e tela final sem nenhum trailer com som: a trilha também, para a voz não ficar sozinha.
@@ -346,5 +351,6 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
   await sharp(mini.a).resize(320, 180).jpeg().toFile(join(dir, "miniatura-a-320.jpg"));
   fase("legendas, miniaturas e quadros");
 
-  return { mp4: join(dir, "resumo.mp4"), miniaturas: [join(dir, "miniatura-a.jpg"), join(dir, "miniatura-b.jpg")], youtube: join(dir, "youtube.txt"), duracao: plano.total, caracteres, capitulos: caps, legendas: join(dir, "legendas.srt"), tempos };
+  const fontes = montarMapa({ roteiro: r, plano, temTrailer: arquivos.map(Boolean), som: somFontes });
+  return { mp4: join(dir, "resumo.mp4"), miniaturas: [join(dir, "miniatura-a.jpg"), join(dir, "miniatura-b.jpg")], youtube: join(dir, "youtube.txt"), duracao: plano.total, caracteres, capitulos: caps, legendas: join(dir, "legendas.srt"), tempos, fontes };
 }

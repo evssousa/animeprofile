@@ -25,6 +25,7 @@ import { roteiroSemRepeticao, validarRoteiroLongo, type BlocoLongo, type Roteiro
 import { periodoDaSemana } from "./selecao";
 import { noticiasDaSemana } from "./site.server";
 import { textoYoutube, type TextoYoutube } from "./youtube-texto";
+import { lerMapa, type MapaFontes } from "./fontes-video";
 
 export type StatusLongo = "aguardando" | "aprovado" | "gerando" | "pronto" | "falhou" | "descartado";
 
@@ -56,6 +57,8 @@ export interface Longo {
   video: string | null;
   covers: string[];
   captions: TextoYoutube | null;
+  /** Mapa de fontes da última montagem (reivindicações do YouTube). Fica ao refazer: é o do vídeo que foi ao ar. */
+  fontes: MapaFontes | null;
   error: string | null;
   attempts: number;
   created_at: string;
@@ -101,6 +104,7 @@ function linha(r: Record<string, unknown>): Longo {
     video: (r.video as string | null) ?? null,
     covers: json<string[]>(r.covers, []),
     captions: json<Longo["captions"]>(r.captions, null),
+    fontes: lerMapa(json<unknown>(r.fontes, null)),
     error: (r.error as string | null) ?? null,
     attempts: Number(r.attempts ?? 0),
     created_at: quando(r.created_at) ?? "",
@@ -809,8 +813,8 @@ async function concluirLongo(l: Longo, roteiro: RoteiroLongo, dir: string, out: 
     yt.srt = `/media/${rel}/${base}.srt`;
   }
   await exec(
-    "UPDATE video_longos SET status = 'pronto', progress = NULL, video = ?, covers = ?, captions = ?, chars = ?, duration_s = ?, error = NULL, locked_at = NULL, rendered_at = UTC_TIMESTAMP() WHERE id = ?",
-    [`/media/${rel}/${base}.mp4`, JSON.stringify(covers), JSON.stringify(yt), Math.round(out.caracteres + (await lerContaPrevia(l.id))), Math.round(out.duracao * 10) / 10, l.id],
+    "UPDATE video_longos SET status = 'pronto', progress = NULL, video = ?, covers = ?, captions = ?, fontes = ?, chars = ?, duration_s = ?, error = NULL, locked_at = NULL, rendered_at = UTC_TIMESTAMP() WHERE id = ?",
+    [`/media/${rel}/${base}.mp4`, JSON.stringify(covers), JSON.stringify(yt), out.fontes ? JSON.stringify(out.fontes) : null, Math.round(out.caracteres + (await lerContaPrevia(l.id))), Math.round(out.duracao * 10) / 10, l.id],
   );
   await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   // Sem vídeos verticais automáticos: quem faz o horizontal não quer o vertical junto. Dá para criar à mão na tela do vídeo pronto.

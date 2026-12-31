@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link, useRevalidator } from "react-router";
+import { Eyebrow } from "~/components/base";
 import { BrilhoTopo } from "~/components/BrilhoTopo";
 import { BotoesConta } from "~/components/conta/BotoesConta";
 import { Cabecalho, LINK_SECAO } from "~/components/home/Cabecalho";
@@ -68,8 +69,9 @@ export function ConquistasTela({ sessao, p }: { sessao: boolean; p: PaginaConqui
       <div className={`relative ${PAGINA}`}>
         <div className={`grid items-center gap-7 lg:gap-12 ${p.destaque ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)]" : ""}`}>
           <div className="min-w-0">
-            <h1 className="font-display text-[2rem] leading-tight font-bold sm:text-[2.75rem]">Conquistas</h1>
-            <p className="mt-2.5 max-w-[46ch] text-ink-soft">{sessao ? "Você ganha usando o site, e elas ficam no seu perfil, para todo mundo ver." : "Medalhas que você ganha usando o site. Elas ficam no seu perfil, para todo mundo ver."}</p>
+            <Eyebrow>Conquistas</Eyebrow>
+            <h1 className="mt-1 font-display text-3xl font-bold text-balance md:text-4xl">Mostre até onde <span className="text-gradient-brand">você chegou.</span></h1>
+            <p className="mt-2 max-w-2xl text-ink-soft">{sessao ? "Você ganha usando o site, e elas ficam no seu perfil, para todo mundo ver." : "Medalhas que você ganha usando o site. Elas ficam no seu perfil, para todo mundo ver."}</p>
             <p className="mt-6 flex items-baseline gap-2.5">
               <b className="font-display text-[3.25rem] leading-none font-bold tabular-nums">{sessao ? tem : total}</b>
               <span className="text-ink-soft">{sessao ? `de ${total} medalhas` : `medalhas${p.emblemas.length ? ` e ${p.emblemas.length} emblemas` : ""} para ganhar`}</span>

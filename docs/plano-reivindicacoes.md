@@ -114,7 +114,12 @@ quando já existe reivindicação. Linguagem simples, uma reivindicação por ca
    capa por item + **trailers sem som por padrão** (decisão do dono; `somTrailerPadrao` na configuração, `"normal"` antigo = padrão,
    `"com"` = com som). A trilha sintetizada é uma faixa contínua por clima e cobre também gancho, desfile, fechamento e tela
    final quando não há trailer com som; sem nenhum item com som, ela fica a −10 dB sob a voz. A migration 094 ficou para o passo 2.
-2. Migration 094 + mapa de fontes (`fontes-video.ts`, testes de `mapaDoPlano`) gravado na montagem.
+2. ✅ (2026-12-31) Migration 094 (colunas `fontes` e `reivindicacoes`, tabela `video_fontes_bloqueadas`) + mapa de fontes
+   (`app/video/longo/fontes-video.ts`, teste `scripts/video/testes/fontes-video.teste.ts`), gravado nos dois estilos. Formato:
+   `{ versao: 1, total, itens: [{ nome, origem: youtube|envio|imagens, youtubeId?, canal? }], imagem: [...], som: [...], musica? }`,
+   cada trecho `{ ini, fim, fonte: trailer|imagem|fundo|trilha|musica, bloco?, onde }`. A voz não entra. "Refazer" não apaga o mapa
+   (ele é trocado só quando a nova montagem termina). Vídeos montados antes disso não têm mapa: a parte 3 usa os capítulos.
+   Era: Migration 094 + mapa de fontes (`fontes-video.ts`, testes de `mapaDoPlano`) gravado na montagem.
 3. Tela de reivindicações: `lerReivindicacao`, `diagnosticar` (com testes, inclusive a queda para capítulos) e a seção no painel.
 4. Memória de fontes + canais que bloqueiam + opção de som padrão.
 5. Docs: README (status/próximos passos), `redes-e-videos.md` (como usar a tela), histórico.
