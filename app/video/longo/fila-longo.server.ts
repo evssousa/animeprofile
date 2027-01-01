@@ -454,9 +454,10 @@ export function juntarArtes(tipo: string, anime: { arte?: string | null; imagens
 async function materiaisDoBloco(l: Longo, b: BlocoLongo, bloqueios: Bloqueio[], soArtes = false, fixo?: string): Promise<BlocoLongo> {
   const out = await materiaisDoBlocoSemFicha(l, b, bloqueios, soArtes, fixo);
   if (soArtes) return out;
-  const { materiaisSteam, appidDoPost } = await import("../fontes/steam.server");
+  const { materiaisSteam, appidDoPost, steamGame } = await import("../fontes/steam.server");
   const { item, appid: gravado } = itemDoBloco(l, b);
-  const appid = gravado ?? (l.tipo === "resumo" && item ? await appidDoPost(item.postId).catch(() => null) : null);
+  // Item sem anime ligado (ex.: "ONE PIECE" na Lista #3): procura pelo nome exato no catálogo, só para a ficha.
+  const appid = gravado ?? (l.tipo === "resumo" && item ? await appidDoPost(item.postId).catch(() => null) : null) ?? (b.jogo ? ((await steamGame(b.jogo).catch(() => null))?.appId ?? null) : null);
   const m = appid ? await materiaisSteam(appid, false) : null;
   if (!m) return out;
   const f = out.fatos ?? {};
