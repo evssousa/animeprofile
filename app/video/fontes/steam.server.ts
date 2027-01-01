@@ -1,6 +1,7 @@
 // DO SITE: fonte de trailers e imagens do vídeo. No respawnou (de onde o módulo veio) a fonte é a Steam; aqui é o catálogo de
 // animes do próprio site (anime_catalog, do AniList). Os nomes das funções ficaram os do núcleo para o resto ser igual:
 // onde se lê `appid`, leia `anilist_id`. O trailer é o vídeo oficial do YouTube do anime, baixado com o yt-dlp.
+import type { FichaAnime } from "~/video/longo/roteiro-longo";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
@@ -30,6 +31,8 @@ export interface MateriaisSteam {
   trailerYoutube?: string;
   /** Nomes do anime (principal e em inglês), para procurar outro vídeo. */
   nomes: string[];
+  /** Ficha técnica (telas de informação do vídeo). */
+  ficha: FichaAnime;
 }
 
 /** Análise do trailer guardada ao lado dele (cortes de cena e tarjas pretas): a 2ª montagem não refaz (~45 s por trailer no PC). */
@@ -55,11 +58,21 @@ interface Anime {
   cover_url: string | null;
   trailer_youtube: string | null;
   title_english?: string | null;
+  format?: string | null;
+  status?: string | null;
+  episodes?: number | null;
+  duration?: number | null;
+  season?: string | null;
+  season_year?: number | null;
+  genres?: unknown;
+  studios?: unknown;
+  average_score?: number | null;
+  streamers?: unknown;
 }
 
 async function animeDoCatalogo(id: number): Promise<Anime | null> {
   if (!Number.isInteger(id) || id <= 0) return null;
-  const [a] = await query<Anime>("SELECT anilist_id, title, title_english, banner_url, cover_url, trailer_youtube FROM anime_catalog WHERE anilist_id = ?", [id]).catch(() => [] as Anime[]);
+  const [a] = await query<Anime>("SELECT anilist_id, title, title_english, banner_url, cover_url, trailer_youtube, format, status, episodes, duration, season, season_year, genres, studios, average_score, streamers FROM anime_catalog WHERE anilist_id = ?", [id]).catch(() => [] as Anime[]);
   return a ?? null;
 }
 
@@ -90,6 +103,40 @@ async function baixarArte(a: Anime, url: string | null = arteDe(a), nome = "arte
   }
 }
 
+const lista = (x: unknown): string[] => {
+  try {
+    const v = typeof x === "string" ? JSON.parse(x) : x;
+    return Array.isArray(v) ? v.map((y) => (typeof y === "string" ? y : String((y as { name?: string })?.name ?? ""))).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+};
+const FORMATO: Record<string, string> = { TV: "SÉRIE", TV_SHORT: "SÉRIE CURTA", MOVIE: "FILME", OVA: "OVA", ONA: "WEB", SPECIAL: "ESPECIAL", MUSIC: "CLIPE" };
+const SITUACAO: Record<string, string> = { RELEASING: "EM EXIBIÇÃO", FINISHED: "FINALIZADO", NOT_YET_RELEASED: "EM BREVE", HIATUS: "EM PAUSA", CANCELLED: "CANCELADO" };
+const MES_TEMPORADA: Record<string, string> = { WINTER: "JAN", SPRING: "ABR", SUMMER: "JUL", FALL: "OUT" };
+const ONDE: Record<string, string> = { netflix: "NETFLIX", crunchyroll: "CRUNCHYROLL", disney: "DISNEY+", prime: "PRIME VIDEO", hbo: "MAX" };
+const GENERO: Record<string, string> = { Action: "Ação", Adventure: "Aventura", Comedy: "Comédia", Drama: "Drama", Ecchi: "Ecchi", Fantasy: "Fantasia", Horror: "Terror", "Mahou Shoujo": "Garota mágica", Mecha: "Mecha", Music: "Música", Mystery: "Mistério", Psychological: "Psicológico", Romance: "Romance", "Sci-Fi": "Ficção científica", "Slice of Life": "Cotidiano", Sports: "Esportes", Supernatural: "Sobrenatural", Thriller: "Suspense" };
+
+/** Ficha técnica do anime a partir da linha do catálogo (só o que existe). */
+export function fichaDoAnime(a: Anime, capa: string | null): FichaAnime {
+  const g = lista(a.genres).map((x) => GENERO[x] ?? x).slice(0, 4);
+  const estudio = lista(a.studios)[0];
+  const onde = lista(a.streamers).map((k) => ONDE[k.toLowerCase()] ?? k.toUpperCase()).slice(0, 4);
+  return {
+    nome: a.title_english || a.title,
+    ...(a.format ? { formato: FORMATO[a.format] ?? a.format } : {}),
+    ...(a.episodes ? { episodios: a.episodes } : {}),
+    ...(a.duration ? { minutos: a.duration } : {}),
+    ...(a.season_year ? { ano: a.season_year, estreia: `${a.season ? `${MES_TEMPORADA[a.season] ?? ""} ` : ""}${a.season_year}`.trim() } : {}),
+    ...(a.status ? { situacao: SITUACAO[a.status] ?? a.status } : {}),
+    generos: g,
+    ...(estudio ? { estudio } : {}),
+    ...(a.average_score ? { nota: a.average_score } : {}),
+    onde,
+    ...(capa ? { capa } : {}),
+  };
+}
+
 /** Trailer oficial e arte do anime (cache de 7 dias). null: anime fora do catálogo. Nunca lança erro. `baixar: false` = só o id do trailer. */
 export async function materiaisSteam(id: number, baixar = true): Promise<MateriaisSteam | null> {
   const a = await animeDoCatalogo(id);
@@ -97,15 +144,16 @@ export async function materiaisSteam(id: number, baixar = true): Promise<Materia
   const { videoDoYoutube } = await import("./video-materia.server");
   const arte = await baixarArte(a);
   // Item sem trailer (bloqueado no YouTube ou "só imagens"): o banner e a capa, para não ficar uma imagem só no item inteiro.
-  const capa = a.banner_url && a.cover_url ? await baixarArte(a, a.cover_url, "capa") : null;
+  const capa = a.cover_url ? (a.banner_url ? await baixarArte(a, a.cover_url, "capa") : arte) : null;
   const video = a.trailer_youtube && baixar ? await videoDoYoutube(a.trailer_youtube) : null;
   return {
     nomes: [a.title, a.title_english].filter((x): x is string => !!x),
+    ficha: fichaDoAnime(a, capa),
     ...(a.trailer_youtube ? { trailerYoutube: a.trailer_youtube } : {}),
     appid: id,
     nome: a.title,
     trailer: video?.arquivo ?? null,
-    imagens: [arte, capa].filter((x): x is string => !!x),
+    imagens: [...new Set([arte, capa].filter((x): x is string => !!x))],
     arte,
     credito: video?.credito ?? "",
     publishers: video?.canal ? [video.canal] : [],

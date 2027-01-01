@@ -24,6 +24,7 @@ import { mediaDir } from "../../../server-paths.mjs";
 import { arteEscolhida, CAPA_PROPRIA, indiceDaArte, opcoesArte } from "./editor-longo";
 import { mostraRanking, textoDaPrevia, type RoteiroLongo } from "./roteiro-longo";
 import { faixaDaEdicao } from "./faixas-musica.server";
+import type { CorrecaoTrecho } from "../../../scripts/video/horizontal-tv";
 import { montarMapa, somDaParte, type MapaFontes, type TrechoFonte } from "./fontes-video";
 import { textoYoutube } from "./youtube-texto";
 import { analisarTrailer } from "../fontes/steam.server";
@@ -40,6 +41,10 @@ export interface PacoteLongo {
   trailerSobVoz?: number;
   /** Estilo TV: item sem escolha de som ("normal"/ausente) entra sem o som do trailer, com a trilha sintetizada. Padrão: false. */
   trailerSemSomPadrao?: boolean;
+  /** Estilo TV: semente do sorteio dos cortes (o id do vídeo: a versão corrigida repete a linha do tempo). */
+  semente?: number;
+  /** Estilo TV: trechos com problema de direitos autorais (vídeo corrigido). */
+  correcoes?: CorrecaoTrecho[];
   leve: boolean;
   /** Threads do x264: 1 na VPS (padrão), 0 = todos os núcleos (teste local). */
   threads?: number;

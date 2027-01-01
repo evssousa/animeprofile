@@ -27,7 +27,7 @@ import { noticiasDaSemana } from "./site.server";
 import { textoYoutube, type TextoYoutube } from "./youtube-texto";
 import { lerMapa, mapaDosCapitulos, type MapaFontes } from "./fontes-video";
 import { alternativas, bloqueioDoVideo, videosBloqueadosDoAnime, type Bloqueio } from "../fontes/bloqueios";
-import type { Reivindicacao } from "./reivindicacoes";
+import { lerProblemas, paraCorrecoes, type ProblemaDireitos } from "./direitos";
 
 export type StatusLongo = "aguardando" | "aprovado" | "gerando" | "pronto" | "falhou" | "descartado";
 
@@ -61,8 +61,8 @@ export interface Longo {
   captions: TextoYoutube | null;
   /** Mapa de fontes da última montagem (reivindicações do YouTube). Fica ao refazer: é o do vídeo que foi ao ar. */
   fontes: MapaFontes | null;
-  /** Reivindicações do YouTube registradas pelo dono (docs/plano-reivindicacoes.md). */
-  reivindicacoes: Reivindicacao[];
+  /** Problemas com direitos autorais anotados pelo dono (coluna `reivindicacoes`; docs/plano-reivindicacoes.md, parte 3). */
+  problemas: ProblemaDireitos[];
   error: string | null;
   attempts: number;
   created_at: string;
@@ -109,7 +109,7 @@ function linha(r: Record<string, unknown>): Longo {
     covers: json<string[]>(r.covers, []),
     captions: json<Longo["captions"]>(r.captions, null),
     fontes: lerMapa(json<unknown>(r.fontes, null)),
-    reivindicacoes: json<Reivindicacao[]>(r.reivindicacoes, []),
+    problemas: lerProblemas(json<unknown>(r.reivindicacoes, [])),
     error: (r.error as string | null) ?? null,
     attempts: Number(r.attempts ?? 0),
     created_at: quando(r.created_at) ?? "",
@@ -450,7 +450,28 @@ export function juntarArtes(tipo: string, anime: { arte?: string | null; imagens
  * no YouTube pelo nome do anime. Vídeo ou canal que a memória diz que bloqueia a imagem é pulado; o que bloqueia o som entra mudo.
  * Sem nenhum vídeo liberado, a montagem para com um erro que diz o que fazer (em vez de sair um item só com imagens).
  */
-async function materiaisDoBloco(l: Longo, b: BlocoLongo, bloqueios: Bloqueio[], soArtes = false): Promise<BlocoLongo> {
+/** Materiais do bloco + a ficha técnica do anime (telas de informação) e os selos de estreia e onde assistir. */
+async function materiaisDoBloco(l: Longo, b: BlocoLongo, bloqueios: Bloqueio[], soArtes = false, fixo?: string): Promise<BlocoLongo> {
+  const out = await materiaisDoBlocoSemFicha(l, b, bloqueios, soArtes, fixo);
+  if (soArtes) return out;
+  const { materiaisSteam, appidDoPost } = await import("../fontes/steam.server");
+  const { item, appid: gravado } = itemDoBloco(l, b);
+  const appid = gravado ?? (l.tipo === "resumo" && item ? await appidDoPost(item.postId).catch(() => null) : null);
+  const m = appid ? await materiaisSteam(appid, false) : null;
+  if (!m) return out;
+  const f = out.fatos ?? {};
+  return {
+    ...out,
+    ficha: m.ficha,
+    fatos: {
+      ...f,
+      ...(!f.lancamento?.data && m.ficha.estreia ? { lancamento: { data: m.ficha.estreia } } : {}),
+      ...(!(f.plataformas ?? []).length && m.ficha.onde.length ? { plataformas: m.ficha.onde } : {}),
+    },
+  };
+}
+
+async function materiaisDoBlocoSemFicha(l: Longo, b: BlocoLongo, bloqueios: Bloqueio[], soArtes = false, fixo?: string): Promise<BlocoLongo> {
   const { materiaisSteam, appidDoPost } = await import("../fontes/steam.server");
   const { buscarNoYoutube, canalDoYoutube, videoDoYoutube, youtubeIdDaMateria } = await import("../fontes/video-materia.server");
   const { item, appid: appidGravado } = itemDoBloco(l, b);
@@ -493,6 +514,12 @@ async function materiaisDoBloco(l: Longo, b: BlocoLongo, bloqueios: Bloqueio[], 
     return doYoutube(v, bq.som, de);
   };
 
+  // Vídeo corrigido (problemas de direitos autorais): o mesmo vídeo da montagem anterior, para a linha do tempo não mudar.
+  if (fixo) {
+    const v = await videoDoYoutube(fixo);
+    if (v) return doYoutube(v, false, "o mesmo vídeo da versão anterior (vídeo corrigido)");
+    pulados.push(`${fixo} (versão anterior): não deu para baixar de novo`);
+  }
   if (b.trailerYoutube) {
     const r = await tentar(b.trailerYoutube, "outro vídeo do YouTube escolhido por você");
     if (r) return r;
@@ -537,11 +564,11 @@ async function materiaisDoBloco(l: Longo, b: BlocoLongo, bloqueios: Bloqueio[], 
   return { ...b, materiais: { imagens, arte } };
 }
 
-export async function materiaisDosBlocos(l: Longo, r: RoteiroLongo): Promise<RoteiroLongo> {
+export async function materiaisDosBlocos(l: Longo, r: RoteiroLongo, fixos: (string | undefined)[] = []): Promise<RoteiroLongo> {
   const { listarBloqueios } = await import("../fontes/bloqueios.server");
   const bloqueios = await listarBloqueios();
   const blocos: BlocoLongo[] = [];
-  for (const b of r.blocos) blocos.push(await materiaisDoBloco(l, b, bloqueios));
+  for (const [i, b] of r.blocos.entries()) blocos.push(await materiaisDoBloco(l, b, bloqueios, false, fixos[i]));
   return { ...r, blocos };
 }
 
@@ -789,12 +816,14 @@ async function montarLongo(l: Longo): Promise<void> {
   try {
     if (!l.script) throw new Error("sem roteiro");
     const v = await vozDoLongo();
-    const roteiro = await materiaisDosBlocos(l, l.script);
+    // Vídeo corrigido (há problemas de direitos autorais anotados): os mesmos vídeos da versão anterior, para os tempos valerem.
+    const fixos = l.problemas.length && l.fontes ? l.fontes.itens.map((it) => it.youtubeId) : [];
+    const roteiro = await materiaisDosBlocos(l, l.script, fixos);
     // Roteiro mudou desde a última tentativa: as partes montadas não servem mais.
     const cfg = await lerConfig();
     const tv = roteiro.estilo === "tv";
     // No estilo TV (tv2 = elementos do clássico, 2026-12-10: trocar o número invalida partes antigas) o nível do trailer sob a voz também invalida as partes (muda o áudio e o plano de cortes); o clássico mantém o hash de sempre.
-    const hash = createHash("sha1").update("montagem-3").update(JSON.stringify(roteiro)).update(JSON.stringify({ ...v.eleven, chave: "", cacheDir: "" })).update(tv ? `tv2-${cfg.trailerSobVoz}${cfg.somTrailerPadrao === "sem" ? "-semsom" : ""}` : "").digest("hex");
+    const hash = createHash("sha1").update("montagem-3").update(JSON.stringify(roteiro)).update(JSON.stringify({ ...v.eleven, chave: "", cacheDir: "" })).update(tv ? `tv3-din-${cfg.trailerSobVoz}${cfg.somTrailerPadrao === "sem" ? "-semsom" : ""}-${JSON.stringify(paraCorrecoes(l.problemas))}` : "").digest("hex");
     if ((await readFile(join(dir, "roteiro.hash"), "utf8").catch(() => "")) !== hash) await rm(dir, { recursive: true, force: true });
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, "roteiro.hash"), hash);
@@ -824,6 +853,8 @@ async function montarLongo(l: Longo): Promise<void> {
         respiro: false, // decisão 7: sem o áudio original do trailer em produção (no estilo TV o som do trailer é o do próprio gerador)
         trailerSobVoz: cfg.trailerSobVoz,
         trailerSemSomPadrao: cfg.somTrailerPadrao === "sem",
+        semente: l.id,
+        ...(l.problemas.length ? { correcoes: paraCorrecoes(l.problemas) } : {}),
         leve: true,
         threads: 1,
         retomar: true,
@@ -849,6 +880,16 @@ async function montarLongo(l: Longo): Promise<void> {
   }
 }
 
+/**
+ * Mapa da montagem nova; no vídeo corrigido, com a diferença de duração para a versão anterior (se passar de 0,3 s, os tempos
+ * anotados podem ter andado: a tela avisa).
+ */
+function fontesComDesvio(l: Longo, out: { fontes?: MapaFontes; duracao: number }): MapaFontes | null {
+  if (!out.fontes) return null;
+  const d = l.problemas.length && l.fontes ? Math.round((out.duracao - l.fontes.total) * 10) / 10 : 0;
+  return Math.abs(d) > 0.3 ? { ...out.fontes, desvioS: d } : out.fontes;
+}
+
 /** Copia o vídeo e as miniaturas para /media, grava título/descrição/capítulos e marca `pronto`. A pasta de trabalho é apagada. */
 async function concluirLongo(l: Longo, roteiro: RoteiroLongo, dir: string, out: Awaited<ReturnType<typeof gerarLongo>>): Promise<void> {
   const d = new Date();
@@ -871,7 +912,7 @@ async function concluirLongo(l: Longo, roteiro: RoteiroLongo, dir: string, out: 
   }
   await exec(
     "UPDATE video_longos SET status = 'pronto', progress = NULL, video = ?, covers = ?, captions = ?, fontes = ?, chars = ?, duration_s = ?, error = NULL, locked_at = NULL, rendered_at = UTC_TIMESTAMP() WHERE id = ?",
-    [`/media/${rel}/${base}.mp4`, JSON.stringify(covers), JSON.stringify(yt), out.fontes ? JSON.stringify(out.fontes) : null, Math.round(out.caracteres + (await lerContaPrevia(l.id))), Math.round(out.duracao * 10) / 10, l.id],
+    [`/media/${rel}/${base}.mp4`, JSON.stringify(covers), JSON.stringify(yt), fontesComDesvio(l, out) ? JSON.stringify(fontesComDesvio(l, out)) : null, Math.round(out.caracteres + (await lerContaPrevia(l.id))), Math.round(out.duracao * 10) / 10, l.id],
   );
   await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   // Sem vídeos verticais automáticos: quem faz o horizontal não quer o vertical junto. Dá para criar à mão na tela do vídeo pronto.

@@ -2,6 +2,37 @@
 
 Criado em 2026-12-31, depois que a Lista #3 ("Animes parecidos com Black Clover") levou 5 reivindicações no YouTube.
 
+## Como funciona agora (pedido do dono, 2026-12-31, 3ª versão)
+
+1. O vídeo é criado e montado no site e o dono sobe no YouTube.
+2. O YouTube aponta os trechos com problema de direitos autorais.
+3. Na página do vídeo, seção **"Problemas com direitos autorais"**, o dono anota cada trecho: começo, fim e se é **Vídeo** (a
+   imagem) ou **Áudio**. Cada linha mostra o que o mapa diz que há ali ("trailer de Demon Slayer").
+4. **"Gerar vídeo corrigido"**: volta ao rascunho (tira a marca de publicado, se houver) e monta de novo, com os **mesmos vídeos**
+   da versão anterior e a **mesma semente** do sorteio, então a linha do tempo não muda e os tempos anotados continuam valendo:
+   - trecho de vídeo: o que era trailer vira a **ficha técnica do anime** (no bloco dele) ou a **lista de animes** com o item
+     aceso (abertura, desfile, fechamento, trechos com vários animes), com 0,4 s de folga em cada ponta;
+   - trecho de vídeo ou de áudio: o som do trailer sai e entra a **nossa trilha** (sintetizada, sem direitos de terceiros).
+5. O dono sobe a versão nova e vê se resolveu. Os trechos ficam guardados: toda montagem desse vídeo já sai corrigida; se o
+   YouTube reclamar de outro trecho, é só anotar mais um. Se a duração mudar (voz regravada), a tela avisa.
+
+**Montagem dinâmica** (todo vídeo no estilo TV, não só o corrigido): o trailer nunca passa em trecho longo seguido. Cortes de
+1,6 a 3,2 s em pontos sorteados do trailer (de preferência num corte de cena, sem repetir cena), ficha técnica em tela cheia
+(~3 s) e na tela dividida (trailer à esquerda, ficha à direita) em cada item, selos de estreia e onde assistir, e a lista de
+todos os animes no fechamento (acendendo um por vez) e na tela final. A duração do vídeo não muda com isso.
+
+Código: `scripts/video/horizontal-tv.ts` (`cortesDinamicos`, `substituirJanela`, `corrigirPlanoTV`, `recortarTrechos`; teste
+`dinamico.teste.ts`), `app/video/render/quadros-anime.tsx` + `.server.ts` (ficha em tela cheia, ficha no painel, lista),
+`app/video/longo/direitos.ts` + `.server.ts` (teste `direitos.teste.ts`), `components/redes/direitos-painel.tsx`. A ficha
+vem do catálogo (`fichaDoAnime` em `fontes/steam.server.ts`) e vai em `BlocoLongo.ficha`. Os trechos ficam na coluna
+`reivindicacoes` (o formato antigo do passo 3 é lido e convertido). A tela antiga de reivindicações (diagnóstico por cartão)
+saiu; a memória de bloqueios (passo 4) continua valendo só para vídeos novos: no vídeo corrigido os vídeos ficam fixos.
+
+Limites: só no estilo Programa de TV. O Content ID pode reconhecer até cortes curtos; por isso o ciclo "anotar → corrigir →
+subir de novo" continua sendo a garantia.
+
+## Histórico (versões anteriores desta ferramenta)
+
 ## O que aconteceu e por quê
 
 - Em cada item da Lista, o vídeo usa o **trailer oficial do anime** (`anime_catalog.trailer_youtube`, baixado pelo yt-dlp em

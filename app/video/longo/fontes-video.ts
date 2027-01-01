@@ -5,7 +5,8 @@ import type { Parte, PlanoLongo, TipoParte } from "../../../scripts/video/horizo
 import type { RoteiroLongo } from "./roteiro-longo";
 
 /** O que aparece (imagem) ou toca (som) num trecho. A voz do locutor não entra: é nossa. */
-export type FonteTrecho = "trailer" | "imagem" | "fundo" | "trilha" | "musica";
+/** "ficha": telas de informação nossas (ficha técnica e lista de itens). */
+export type FonteTrecho = "trailer" | "imagem" | "fundo" | "trilha" | "musica" | "ficha";
 
 export interface TrechoFonte {
   /** Instantes globais (s) no vídeo. */
@@ -39,6 +40,8 @@ export interface MapaFontes {
   musica?: string;
   /** Mapa deduzido dos capítulos (vídeo montado antes do mapa): o item de cada trecho é aproximado. */
   aproximado?: boolean;
+  /** Vídeo corrigido: quanto a duração mudou em relação à versão anterior (s); ausente = igual. */
+  desvioS?: number;
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -83,6 +86,7 @@ export function imagemDoPlano(plano: PlanoLongo, temTrailer: boolean[]): TrechoF
       const fim = ini + v.dur;
       if ((v.tipo === "trailer" || v.tipo === "dividido") && temTrailer[v.bloco]) out.push({ ini, fim, fonte: "trailer", bloco: v.bloco, onde: p.tipo });
       else if (v.tipo === "fundo") out.push({ ini, fim, fonte: "fundo", onde: p.tipo });
+      else if (v.tipo === "ficha" || v.tipo === "lista") out.push({ ini, fim, fonte: "ficha", bloco: v.bloco, onde: p.tipo });
       else out.push({ ini, fim, fonte: "imagem", bloco: v.bloco, onde: p.tipo });
     }
   }

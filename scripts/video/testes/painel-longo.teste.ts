@@ -102,7 +102,7 @@ assert.ok(e.etapas.every((x) => x.estado === "futura") && e.pct === 0, "na fila:
 const sab = { dia: "2026-12-05", hora: 3 }; // sábado 3h
 const longoBase = (o: Partial<Longo>): Longo => ({
   id: 7, tipo: "resumo", edicao: 3, periodo_ini: "2026-11-29", periodo_fim: "2026-12-04", status: "aguardando", progress: null, origin: "auto", itens: [], script: resumo,
-  partes: null, chars: null, duration_s: null, video: null, covers: [], captions: null, fontes: null, reivindicacoes: [], error: null, attempts: 0, created_at: "2026-12-05T06:00:00.000Z", approved_at: null,
+  partes: null, chars: null, duration_s: null, video: null, covers: [], captions: null, fontes: null, problemas: [], error: null, attempts: 0, created_at: "2026-12-05T06:00:00.000Z", approved_at: null,
   rendered_at: null, youtube_id: null, youtube_status: null, ...o,
 });
 const sit = (o: Partial<Longo>, agora = sab) => situacaoDoLongo(longoBase(o), agora, cal);

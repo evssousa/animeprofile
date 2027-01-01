@@ -84,13 +84,22 @@ export interface OpcoesTV {
   pausaMaxS: number;
   /** Liga a tela dividida com cartão (padrão: ligada). */
   dividido?: boolean;
+  /**
+   * Montagem dinâmica (docs/plano-reivindicacoes.md, parte 2): cortes curtos do trailer em pontos sorteados (nunca um trecho
+   * longo seguido), ficha técnica em tela cheia e na tela dividida, e a lista de itens no fechamento e na tela final.
+   * Padrão: desligada (o comportamento antigo, usado pelos testes antigos).
+   */
+  dinamico?: boolean;
+  /** Semente do sorteio (o mesmo vídeo sorteia sempre igual: a versão corrigida tem a mesma linha do tempo). */
+  semente?: number;
 }
 
 /** Cartões que o automático escolhe, em ordem de preferência (o de plataformas não: os selos já mostram). */
 const ORDEM_CARTAO: TipoCartaoLongo[] = ["nota", "preco", "lancamento", "status", "citacao", "requisitos"];
 
 /** Cartão que o bloco consegue mostrar (tem os dados). */
-export function cartaoAutomatico(b: Pick<BlocoLongo, "fatos">): TipoCartaoLongo | null {
+export function cartaoAutomatico(b: Pick<BlocoLongo, "fatos" | "ficha">): TipoCartaoLongo | null {
+  if (b.ficha) return "ficha";
   const f = b.fatos ?? {};
   const disp = new Set<string>(cartoesDisponiveis(f as FatosVideo));
   if (f.status) disp.add("status");
@@ -214,9 +223,73 @@ export function ssLivre(t: TrailerInfo, usados: Usados, len: number, pref: numbe
   return evitarPreto(t, Math.min(Math.max(pref, alvo[0]), Math.max(alvo[0], alvo[1] - len)));
 }
 
-/** Visuais de um trailer (ou imagens, sem trailer) para `dur` segundos da parte, a partir de `ini`. */
-function visuaisDoBloco(bloco: number, t: TrailerInfo, nImagens: number, ini: number, dur: number, ss0: number, ordemBase = 0): VisualPlano[] {
-  const cortes = cortesContinuos(t, dur, ss0);
+/** Sorteio repetível (mulberry32): a mesma semente dá a mesma sequência. */
+export function sorteio(semente: number): () => number {
+  let a = semente >>> 0 || 1;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Duração dos cortes da montagem dinâmica (s). */
+export const DINAMICO = { corteMin: 1.6, corteMax: 3.2, fichaS: 3.2, margemCorrecaoS: 0.4 };
+
+/**
+ * Cortes curtos (1,6 a 3,2 s) que cobrem `dur` segundos, cada um num ponto sorteado do trailer ainda não usado (de preferência
+ * num corte de cena), nunca um trecho longo seguido. Marca em `usados` o que pegou. Sem trailer, lista vazia.
+ */
+export function cortesDinamicos(t: TrailerInfo, dur: number, rnd: () => number, usados: Usados): { ss: number; dur: number }[] {
+  if (t.dur <= 0 || dur <= 0) return [];
+  const fim = fimUtil(t);
+  const ini = Math.min(TV.pularInicioS, t.dur * 0.3);
+  const out: { ss: number; dur: number }[] = [];
+  let resta = dur;
+  for (let i = 0; i < 80 && resta > 0.001; i++) {
+    let len = Math.min(resta, DINAMICO.corteMin + rnd() * (DINAMICO.corteMax - DINAMICO.corteMin));
+    if (resta - len < DINAMICO.corteMin * 0.6) len = resta; // a sobra curta vai junto
+    const livres = trechosLivres(t, usados).filter(([a, b]) => b - a >= len);
+    const cenas = t.pts.filter((p) => p >= ini && p <= fim - len && livres.some(([a, b]) => p >= a && p + len <= b));
+    const pref = cenas.length ? cenas[Math.floor(rnd() * cenas.length)] : ini + rnd() * Math.max(0, fim - len - ini);
+    const ss = Math.max(0, Math.min(ssLivre(t, usados, len, pref), Math.max(0, t.dur - len - 0.05)));
+    out.push({ ss, dur: len });
+    usados.push([ss, ss + len]);
+    resta -= len;
+  }
+  return out;
+}
+
+/**
+ * Troca, dentro da janela [a, b] (relativa à parte), os visuais de trailer, dividido e imagem por `novo` (ficha ou lista),
+ * cortando os que atravessam a borda (o pedaço de fora mantém o `ss` certo).
+ */
+export function substituirJanela(visuais: VisualPlano[], a: number, b: number, novo: (v: VisualPlano) => VisualPlano): VisualPlano[] {
+  const out: VisualPlano[] = [];
+  for (const v of visuais) {
+    const fim = v.ini + v.dur;
+    if (!["trailer", "dividido", "imagem"].includes(v.tipo) || fim <= a + 1e-6 || v.ini >= b - 1e-6) {
+      out.push(v);
+      continue;
+    }
+    const x = Math.max(v.ini, a);
+    const y = Math.min(fim, b);
+    if (x - v.ini > 1e-6) out.push({ ...v, dur: x - v.ini });
+    const n = novo(v);
+    const u = out[out.length - 1];
+    // Janelas vizinhas do mesmo quadro viram um visual só (sem flash no meio).
+    if (u && u.tipo === n.tipo && u.bloco === n.bloco && u.ordem === n.ordem && Math.abs(u.ini + u.dur - x) < 1e-6) u.dur += y - x;
+    else out.push({ ...n, ini: x, dur: y - x });
+    if (fim - y > 1e-6) out.push({ ...v, ini: y, dur: fim - y, ...(v.ss !== undefined ? { ss: v.ss + (y - v.ini) } : {}) });
+  }
+  return out;
+}
+
+/** Visuais de um trailer (ou imagens, sem trailer) para `dur` segundos da parte, a partir de `ini`. Com `din`, cortes dinâmicos. */
+function visuaisDoBloco(bloco: number, t: TrailerInfo, nImagens: number, ini: number, dur: number, ss0: number, ordemBase = 0, din?: { rnd: () => number; usados: Usados }): VisualPlano[] {
+  const cortes = din ? cortesDinamicos(t, dur, din.rnd, din.usados) : cortesContinuos(t, dur, ss0);
   if (cortes.length) {
     let x = ini;
     return cortes.map((c, k) => {
@@ -270,6 +343,8 @@ export function planoTV(r: RoteiroLongo, d: DuracoesVozTV, trailers: TrailerInfo
   const nImg = (i: number) => r.blocos[i].materiais?.imagens.length ?? 0;
   const tr = (i: number) => trailers[i] ?? { dur: 0, pts: [], temAudio: false, lufs: null };
   const usados: Usados[] = r.blocos.map(() => []);
+  const rnd = sorteio(o.semente ?? 1);
+  const din = (i: number) => (o.dinamico ? { rnd, usados: usados[i] ?? [] } : undefined);
   const push = (p: Parte) => {
     p.dur = quadro(p.dur);
     partes.push(p);
@@ -291,7 +366,7 @@ export function planoTV(r: RoteiroLongo, d: DuracoesVozTV, trailers: TrailerInfo
   {
     const dur = TV.vozNoStingS + d.gancho + TV.ganchoSobraS - TV.stingS;
     const t = tr(alvo);
-    push({ tipo: "gancho", ini, dur, vozes: [], visuais: visuaisDoBloco(alvo, t, nImg(alvo), 0, dur, pontoDepois(t, t.dur * 0.45)), cartoes: [] });
+    push({ tipo: "gancho", ini, dur, vozes: [], visuais: visuaisDoBloco(alvo, t, nImg(alvo), 0, dur, pontoDepois(t, t.dur * 0.45), 0, din(alvo)), cartoes: [] });
   }
 
   // 3) Desfile: um trecho de cada jogo, na ordem em que a fala os cita.
@@ -310,7 +385,7 @@ export function planoTV(r: RoteiroLongo, d: DuracoesVozTV, trailers: TrailerInfo
       const fim = i + 1 < n ? starts[i + 1] : dur;
       const t = tr(i);
       const meio = t.pts.length ? t.pts[Math.floor(t.pts.length * 0.5)] : t.dur * 0.4;
-      const v = visuaisDoBloco(i, t, nImg(i), a, fim - a, meio, 50)[0];
+      const v = visuaisDoBloco(i, t, nImg(i), a, fim - a, meio, 50, din(i))[0];
       // Um trecho só por jogo: se o corte contínuo precisou de mais de um visual, mantém o primeiro com a duração toda.
       if (v) visuais.push({ ...v, dur: fim - a });
     });
@@ -358,13 +433,24 @@ export function planoTV(r: RoteiroLongo, d: DuracoesVozTV, trailers: TrailerInfo
         cartoes.push({ tipo: div.cartao, ini: a, dur: bb - a, modo: "painel" });
       }
     }
+    let visuais = aplicarDivididos(visuaisDoBloco(i, t, nImg(i), 0, dur, Math.max(0, ss0), 0, din(i)), janelasDiv);
+    // Ficha técnica em tela cheia (montagem dinâmica): ~3 s no começo de uma fala, depois da faixa do nome, longe da tela
+    // dividida e antes dos selos. A voz continua por cima.
+    if (o.dinamico && b.ficha && !semTrailer) {
+      const fimFaixa = TV.faixaIni + TV.faixaS;
+      const limite = (fimSelos - iniSelos >= 2 ? iniSelos : dur) - 0.3;
+      const livre = (a: number) => a >= fimFaixa && a + DINAMICO.fichaS <= limite && janelasDiv.every((j) => a + DINAMICO.fichaS <= j.a - 0.3 || a >= j.b + 0.3);
+      const cands = [...lay.iniCenas.slice(0, -1), ...janelasDiv.map((j) => j.b + 0.4)];
+      const a = cands.find(livre);
+      if (a !== undefined) visuais = substituirJanela(visuais, a, a + DINAMICO.fichaS, () => ({ tipo: "ficha", ini: 0, dur: 0, bloco: i, ordem: 0 }));
+    }
     push({
       tipo: "bloco",
       ini,
       dur,
       bloco: i,
       vozes,
-      visuais: aplicarDivididos(visuaisDoBloco(i, t, nImg(i), 0, dur, Math.max(0, ss0)), janelasDiv),
+      visuais,
       cartoes,
       janelas: { faixa: [TV.faixaIni, Math.min(TV.faixaS + TV.faixaIni, dur - 0.5)], selos: fimSelos - iniSelos >= 2 ? [iniSelos, fimSelos] : undefined },
     });
@@ -375,7 +461,12 @@ export function planoTV(r: RoteiroLongo, d: DuracoesVozTV, trailers: TrailerInfo
     const dur = 0.3 + d.fechamento + TV.fechamentoSobraS;
     const visuais: VisualPlano[] = [];
     const com = r.blocos.map((_, i) => i).filter((i) => tr(i).dur > 0);
-    if (!com.length) visuais.push({ tipo: "fundo", ini: 0, dur, bloco: 0, ordem: 0 });
+    if (o.dinamico) {
+      // A lista de todos os itens, acendendo um de cada vez enquanto o locutor recapitula.
+      const n = r.blocos.length;
+      const len = dur / Math.max(1, n);
+      for (let k = 0; k < n; k++) visuais.push({ tipo: "lista", ini: k * len, dur: len, bloco: k, ordem: k });
+    } else if (!com.length) visuais.push({ tipo: "fundo", ini: 0, dur, bloco: 0, ordem: 0 });
     else {
       const n = Math.max(1, Math.min(com.length, Math.round(dur / TV.fechamentoClipeS)));
       const escolhidos = Array.from({ length: n }, (_, k) => com[Math.floor((k * com.length) / n)]);
@@ -396,10 +487,76 @@ export function planoTV(r: RoteiroLongo, d: DuracoesVozTV, trailers: TrailerInfo
     const melhor = com.length ? com.reduce((m, i) => ((trechosLivres(tr(i), usados[i])[0]?.[1] ?? 0) - (trechosLivres(tr(i), usados[i])[0]?.[0] ?? 0) > (trechosLivres(tr(m), usados[m])[0]?.[1] ?? 0) - (trechosLivres(tr(m), usados[m])[0]?.[0] ?? 0) ? i : m), com[0]) : 0;
     const t = tr(melhor);
     const ss = t.dur > 0 ? ssLivre(t, usados[melhor], TV.telaFinalS, t.dur * 0.3) : 0;
-    push({ tipo: "telaFinal", ini, dur: TV.telaFinalS, vozes: [], visuais: visuaisDoBloco(melhor, t, nImg(melhor), 0, TV.telaFinalS, ss, 300), cartoes: [] });
+    push({ tipo: "telaFinal", ini, dur: TV.telaFinalS, vozes: [], visuais: o.dinamico ? [{ tipo: "lista", ini: 0, dur: TV.telaFinalS, bloco: 0, ordem: -1 }] : visuaisDoBloco(melhor, t, nImg(melhor), 0, TV.telaFinalS, ss, 300), cartoes: [] });
   }
 
   return { partes, total: Math.round(ini * 1000) / 1000 };
+}
+
+/** Trecho com problema de direitos autorais (tempos do vídeo, em s): "video" = a imagem; "audio" = o som. */
+export interface CorrecaoTrecho {
+  ini: number;
+  fim: number;
+  tipo: "video" | "audio";
+}
+
+/** Junta intervalos que se tocam ou se cruzam. */
+export function juntarIntervalos(l: [number, number][]): [number, number][] {
+  const ord = l.filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0]);
+  const out: [number, number][] = [];
+  for (const [a, b] of ord) {
+    const u = out[out.length - 1];
+    if (u && a <= u[1] + 1e-6) u[1] = Math.max(u[1], b);
+    else out.push([a, b]);
+  }
+  return out;
+}
+
+/**
+ * Correção dos trechos reivindicados, sem mudar a linha do tempo (os tempos do YouTube continuam valendo na versão nova):
+ * - imagem: nos trechos (com 0,4 s de folga), trailer, tela dividida e imagem viram a ficha técnica do item (no bloco dele, se
+ *   houver ficha) ou a lista de todos os itens, com o item daquele trailer aceso;
+ * - som (e também a imagem, que leva o som junto): devolve os intervalos em que o som do trailer sai e entra a trilha.
+ */
+export function corrigirPlanoTV(plano: PlanoLongo, r: RoteiroLongo, correcoes: CorrecaoTrecho[]): { plano: PlanoLongo; semSomTrailer: [number, number][] } {
+  const m = DINAMICO.margemCorrecaoS;
+  const janelas = juntarIntervalos(correcoes.filter((c) => c.tipo === "video").map((c) => [Math.max(0, c.ini - m), Math.min(plano.total, c.fim + m)]));
+  const partes = plano.partes.map((p) => {
+    let visuais = p.visuais;
+    for (const [a, b] of janelas) {
+      const x = Math.max(a, p.ini) - p.ini;
+      const y = Math.min(b, p.ini + p.dur) - p.ini;
+      if (y - x <= 1e-6) continue;
+      visuais = substituirJanela(visuais, x, y, (v) =>
+        p.tipo === "bloco" && r.blocos[v.bloco]?.ficha ? { tipo: "ficha", ini: 0, dur: 0, bloco: v.bloco, ordem: 0 } : { tipo: "lista", ini: 0, dur: 0, bloco: v.bloco, ordem: v.bloco },
+      );
+    }
+    return { ...p, visuais };
+  });
+  const som = juntarIntervalos(correcoes.map((c) => [Math.max(0, c.ini - m), Math.min(plano.total, c.fim + m)]));
+  return { plano: { ...plano, partes }, semSomTrailer: som };
+}
+
+/**
+ * Tira dos trechos de áudio (trailer e trilha) os intervalos dados, cortando o que atravessa a borda (o `ss` do pedaço de
+ * depois anda junto). Quem chama põe a trilha nesses intervalos.
+ */
+export function recortarTrechos(trechos: TrechoAudio[], fora: [number, number][]): TrechoAudio[] {
+  let atual = trechos;
+  for (const [a, b] of fora) {
+    const out: TrechoAudio[] = [];
+    for (const t of atual) {
+      const fim = t.ini + t.dur;
+      if (fim <= a + 1e-6 || t.ini >= b - 1e-6) {
+        out.push(t);
+        continue;
+      }
+      if (a - t.ini > 0.05) out.push({ ...t, dur: a - t.ini });
+      if (fim - b > 0.05) out.push({ ...t, ini: b, dur: fim - b, ss: t.ss + (b - t.ini) });
+    }
+    atual = out;
+  }
+  return atual;
 }
 
 /** Capítulos do YouTube no estilo TV: "Abertura" (sting, gancho, desfile, título), um por bloco (sem "#N") e "Fechamento". */

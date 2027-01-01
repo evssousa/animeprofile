@@ -6,7 +6,8 @@ import { cartoesDisponiveis, type FatosVideo, type TipoCartao } from "../cartoes
 export type ClimaBloco = "energia" | "tensao" | "aventura";
 export type VisualCena = "trailer" | "imagem" | "dividido";
 /** Cartões do horizontal: os do vertical + status (confirmado/rumor) e citação da fonte. */
-export type TipoCartaoLongo = TipoCartao | "status" | "citacao";
+/** "ficha": a ficha técnica do anime (`BlocoLongo.ficha`), só no painel da tela dividida do estilo TV. */
+export type TipoCartaoLongo = TipoCartao | "status" | "citacao" | "ficha";
 
 export interface CenaLonga {
   fala: string;
@@ -33,6 +34,29 @@ export interface FatosLongo extends Partial<FatosVideo> {
   citacao?: { texto: string; fonte: string };
 }
 
+/** Ficha técnica do anime (catálogo), para as telas de informação do vídeo (docs/plano-reivindicacoes.md, parte 2). */
+export interface FichaAnime {
+  nome: string;
+  /** "TV", "FILME", "OVA"... (já em português). */
+  formato?: string;
+  episodios?: number;
+  /** Minutos por episódio. */
+  minutos?: number;
+  /** "ABR 2019" (temporada de estreia). */
+  estreia?: string;
+  ano?: number;
+  /** "EM EXIBIÇÃO", "FINALIZADO", "EM BREVE". */
+  situacao?: string;
+  generos: string[];
+  estudio?: string;
+  /** Nota do AniList, 0–100. */
+  nota?: number;
+  /** "NETFLIX", "CRUNCHYROLL"... */
+  onde: string[];
+  /** Arquivo da capa em pé (no disco). */
+  capa?: string;
+}
+
 export interface BlocoLongo {
   /** 7..1 no Resumo (contagem regressiva); 1..N na Lista. */
   posicao: number;
@@ -57,6 +81,8 @@ export interface BlocoLongo {
   somTrailer?: SomTrailer;
   /** Antigo (passo 1, 2026-12-31): "só imagens". Ignorado desde a regra "todo item tem vídeo"; o editor tira ao salvar. */
   trailerUso?: "sem";
+  /** Ficha técnica do anime (gravada na montagem, a partir do catálogo). */
+  ficha?: FichaAnime;
   /** Outro vídeo do YouTube (id de 11 letras) no lugar do trailer automático, escolhido pelo dono (ex.: o oficial foi bloqueado). */
   trailerYoutube?: string;
   /** Matéria de origem (gravada pelo servidor; não muda ao reordenar os blocos). */

@@ -44,7 +44,8 @@ export const LONGO = {
 };
 
 export type TipoParte = "gancho" | "vinheta" | "bloco" | "previa" | "fechamento" | "telaFinal" | "sting" | "desfile";
-export type TipoVisual = "trailer" | "imagem" | "dividido" | "mosaico" | "fundo";
+/** "ficha": ficha técnica do anime em tela cheia (bloco); "lista": todos os itens em grade, `ordem` = item aceso (−1 = nenhum). */
+export type TipoVisual = "trailer" | "imagem" | "dividido" | "mosaico" | "fundo" | "ficha" | "lista";
 
 export interface VisualPlano {
   tipo: TipoVisual;
