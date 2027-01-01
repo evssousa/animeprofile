@@ -59,7 +59,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 ## Pendências suas
 
 - **Conquistas:** decidir se devem dar AP e se as secretas voltam.
-- **Lista #3 (Black Clover):** abrir o vídeo: os 7 trechos que você anotou já aparecem em "Problemas com direitos autorais" (como vídeo e áudio). Clicar em "Gerar vídeo corrigido", assistir e subir a versão nova no YouTube. Se reclamar de outro trecho, anotar e gerar de novo.
+- **Lista #3 (Black Clover):** a versão corrigida já está pronta (montada em 2027-01-01, com os 7 trechos que você anotou: lista ou ficha técnica no lugar do trailer e trilha no lugar do som; trailer na tela caiu de 99% para 45%). Assistir, baixar e subir no YouTube; se reclamar de outro trecho, anotar em "Problemas com direitos autorais" e "Gerar vídeo corrigido". O One Piece não está ligado ao catálogo nesse roteiro, então o quadro dele na lista fica sem capa.
 - **Loja, efeitos novos:** abrir num celular de verdade e ver se algum trava.
 - **Mensagens:** mandar um GIF, testar num celular (se for iPhone, ver se o campo fica acima do teclado) e pedir o acesso de produção em partner.klipy.com.
 - **Blog, sua assinatura:** os 4 posts da conta do dono assinam com o @, não com o nome completo. O próximo post publicado por ela volta a usar o nome do perfil; para evitar, trocar o nome em Editar perfil.
