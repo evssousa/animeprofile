@@ -9,13 +9,13 @@ import sharp from "sharp";
 import { MARCA } from "~/marca";
 import { gerarAss, palavrasDoAlinhamento, type Palavra } from "../../../scripts/video/ass";
 import { comandoEfeitos, type EventoEfeito } from "../../../scripts/video/efeitos";
-import { comandoCorteH, comandoDivididoH, comandoFundoH, comandoImagemH, comandoJuntarH, comandoMux, comandoParte, comandoTrilhaParte, comandoVozGlobal, definirThreads, H, segmentosTrilho, type CamadaPng } from "../../../scripts/video/horizontal";
-import { capitulosTV, comandoAudioTV, corrigirPlanoTV, recortarTrechos, comandoMedirLufs, comandoTrailerGlobal, comFadeFinal, dataCurta, envelopeTrailer, ganhoDoTrailer, intervalosDeVoz, lerLufs, medidasTV, planoTV, TV, trailerMudo, type DuracoesVozTV, type TrailerInfo, type TrechoAudio } from "../../../scripts/video/horizontal-tv";
+import { comandoCorteH, comandoDivididoH, comandoEsquerdaH, comandoFundoH, comandoImagemEsquerdaH, comandoImagemH, comandoJuntarH, comandoMux, comandoParte, comandoTrilhaParte, comandoVozGlobal, definirThreads, H, segmentosTrilho, type CamadaPng } from "../../../scripts/video/horizontal";
+import { capitulosTV, comandoAudioTV, corrigirPlanoTV, recortarTrechos, type MaterialCorrecao, comandoMedirLufs, comandoTrailerGlobal, comFadeFinal, dataCurta, envelopeTrailer, ganhoDoTrailer, intervalosDeVoz, lerLufs, medidasTV, planoTV, TV, trailerMudo, type DuracoesVozTV, type TrailerInfo, type TrechoAudio } from "../../../scripts/video/horizontal-tv";
 import { ESTILOS } from "../../../scripts/video/musica";
 import { alinhamentoEscalado } from "../../../scripts/video/voz-windows";
 import { analisarTrailer } from "../fontes/steam.server";
 import { caminhoFfmpeg, rodar } from "../gerador.server";
-import { pngFichaTela, pngListaTela, pngPainelFicha } from "../render/quadros-anime.server";
+import { pngFichaTela, pngListaTela, pngPainelFicha, pngPainelInfo } from "../render/quadros-anime.server";
 import { jpgKenBurns, pngCartaoH, pngCartaoNumero, pngFaixaNome, pngFundoGrade, pngHud, pngPainelDividido, pngPalavraGigante, pngPreviaTexto, pngSelos, pngSting, pngsTrilho, pngTelaFinal, pngVinhetaEscura, pngVinhetaTexto } from "../render/quadros-h.server";
 import { falasComId } from "./cortes";
 import { montarMapa, somDaParte, type TrechoFonte } from "./fontes-video";
@@ -108,7 +108,19 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
   }
   // Montagem dinâmica (cortes curtos sorteados, fichas e lista) e, no vídeo corrigido, a troca dos trechos reivindicados.
   const planoBase = planoTV(r, d, infos, { fracaoVozMin: tv.fracaoVozMin, pausaMaxS: tv.pausaMaxS, dividido: tv.dividido, dinamico: true, semente: p.semente ?? r.edicao });
-  const corrigido = p.correcoes?.length ? corrigirPlanoTV(planoBase, r, p.correcoes) : { plano: planoBase, semSomTrailer: [] as [number, number][] };
+  // Material do dono para os trechos com problema: vídeo substituto (analisado como um trailer) e imagens, por bloco.
+  const substitutos: (string | undefined)[] = r.blocos.map((_, i) => (p.materiaisCorrecao?.[i]?.video && existsSync(p.materiaisCorrecao[i]!.video!) ? p.materiaisCorrecao[i]!.video : undefined));
+  const fotosDoBloco = (i: number): string[] => {
+    const enviadas = (p.materiaisCorrecao?.[i]?.fotos ?? []).filter((x) => existsSync(x));
+    return enviadas.length ? enviadas : (r.blocos[i]?.materiais?.imagens ?? []).map(mat).filter((x) => existsSync(x));
+  };
+  const materiais: MaterialCorrecao[] = [];
+  for (const [i] of r.blocos.entries()) {
+    const arq = substitutos[i];
+    const a = arq ? await analisarTrailer(arq, dir).catch(() => null) : null;
+    materiais.push({ ...(a && a.dur > 0 ? { video: { dur: a.dur, pts: a.pts, temAudio: false, lufs: null, pretos: a.pretos } } : {}), fotos: fotosDoBloco(i).length });
+  }
+  const corrigido = p.correcoes?.length ? corrigirPlanoTV(planoBase, r, p.correcoes, materiais, (p.semente ?? r.edicao) + 1) : { plano: planoBase, semSomTrailer: [] as [number, number][] };
   const plano = corrigido.plano;
   if (p.correcoes?.length) log(`vídeo corrigido: ${p.correcoes.length} trecho(s) de direitos autorais; som do trailer fora de ${corrigido.semSomTrailer.map(([a, b]) => `${a.toFixed(1)}–${b.toFixed(1)}`).join(", ")} s`);
   const caps = capitulosTV(r, plano);
@@ -193,7 +205,19 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
         // Telas de informação (ficha técnica do item ou a lista de todos), com um zoom lento.
         const png = v.tipo === "ficha" ? await fichaPng(v.bloco) : await listaPng(v.ordem);
         await ffParte(comandoFundoH({ arquivo: png, dur: v.dur, saida, leve: p.leve, zoom: true }));
-      } else if (v.tipo === "trailer" && arquivos[v.bloco]) await ffParte(comandoCorteH({ arquivo: arquivos[v.bloco], ss: v.ss ?? 0, dur: v.dur, saida, leve: p.leve, tarjas: tarjas[v.bloco], soco: false }));
+      } else if (v.tipo === "substituto" && substitutos[v.bloco]) {
+        // Vídeo enviado pelo dono para os trechos com problema de direitos autorais.
+        const arq = substitutos[v.bloco]!;
+        await ffParte(v.lado ? comandoEsquerdaH({ arquivo: arq, ss: v.ss ?? 0, dur: v.dur, saida, leve: p.leve }) : comandoCorteH({ arquivo: arq, ss: v.ss ?? 0, dur: v.dur, saida, leve: p.leve, soco: false }));
+      } else if (v.tipo === "foto" || (v.tipo === "imagem" && v.lado)) {
+        // Imagens do item nos trechos com problema (as enviadas pelo dono ou, sem elas, as do catálogo), com movimento.
+        const lista = v.tipo === "foto" ? fotosDoBloco(v.bloco) : (r.blocos[v.bloco].materiais?.imagens.map(mat).filter((x) => existsSync(x)) ?? []);
+        const arq = lista.length ? lista[v.ordem % lista.length] : "";
+        if (!arq) await ffParte(comandoFundoH({ arquivo: "fundo-grade.png", dur: v.dur, saida, leve: p.leve }));
+        else if (v.lado) await ffParte(comandoImagemEsquerdaH({ arquivo: arq, dur: v.dur, movimento: nMov++, saida, leve: p.leve }));
+        else await ffParte(comandoImagemH({ arquivo: await imagemKB(arq), dur: v.dur, movimento: nMov++, saida, leve: p.leve }));
+      } else if (v.tipo === "trailer" && arquivos[v.bloco] && v.lado) await ffParte(comandoEsquerdaH({ arquivo: arquivos[v.bloco], ss: v.ss ?? 0, dur: v.dur, saida, leve: p.leve, tarjas: tarjas[v.bloco] }));
+      else if (v.tipo === "trailer" && arquivos[v.bloco]) await ffParte(comandoCorteH({ arquivo: arquivos[v.bloco], ss: v.ss ?? 0, dur: v.dur, saida, leve: p.leve, tarjas: tarjas[v.bloco], soco: false }));
       else if (v.tipo === "dividido" && arquivos[v.bloco]) {
         // Trailer à esquerda (1200×1080) e o cartão de informação no painel da direita (o mesmo recurso dos vídeos clássicos).
         const c = parte.cartoes[v.cartao ?? 0];
@@ -214,10 +238,22 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
     // Camadas por tipo de parte: só a marca no canto, a faixa do nome e os selos (nada piscando).
     const camadas: CamadaPng[] = [];
     const tremidas: number[] = [];
+    // Ficha fixa à direita (o bloco inteiro): entra uma vez deslizando e, na 2ª metade, cruza para o cartão de onde assistir.
+    const comPainel = !!parte.janelas?.painel && parte.bloco !== undefined && !!r.blocos[parte.bloco]?.ficha;
+    if (comPainel) {
+      const i = parte.bloco!;
+      const f = r.blocos[i].ficha!;
+      if (!telas.has(`painel-a-${i}`)) telas.set(`painel-a-${i}`, await salvar(`painel-a-${i}.png`, await pngPainelFicha(f)));
+      if (!telas.has(`painel-b-${i}`)) telas.set(`painel-b-${i}`, await salvar(`painel-b-${i}.png`, await pngPainelInfo(f, r.tipo === "lista" ? r.blocos[i].posicao : undefined, r.tipo === "lista" ? r.blocos.length : undefined)));
+      camadas.push({ arquivo: telas.get(`painel-a-${i}`)!, fadeIn: 0.25, x: "240*pow(1-min(t/0.4,1),3)" });
+      const troca = Math.max(6, parte.dur * 0.55);
+      if (parte.dur - troca >= 4) camadas.push({ arquivo: telas.get(`painel-b-${i}`)!, ini: troca, fadeIn: 0.5 });
+    }
     // CTA do meio: no fim do bloco anterior ao do meio (o do começo foi tirado a pedido do dono, 2026-12-10).
     if (parte.tipo === "bloco" && parte.bloco === blocoDoMeio - 1) {
       const ini = Math.max(2, parte.dur - 2.9);
-      camadas.push({ arquivo: "cta-meio.png", ini, fim: ini + 2.4, fadeIn: 0.25, fadeOut: 0.3 });
+      // Com a ficha fixa, o aviso fica centrado na área do vídeo (não atravessa a divisa).
+      camadas.push({ arquivo: "cta-meio.png", ini, fim: ini + 2.4, fadeIn: 0.25, fadeOut: 0.3, ...(parte.janelas?.painel ? { x: -360 } : {}) });
       eventos.push({ t: parte.ini + ini, tipo: "subida" });
     }
     if (parte.tipo === "gancho" || parte.tipo === "desfile" || parte.tipo === "bloco" || parte.tipo === "fechamento") camadas.push({ arquivo: "vinheta-escura.png" });
@@ -231,7 +267,7 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
       camadas.push({ arquivo: `numero-${i}.png`, ini: 0, fim: 1.6, fadeIn: 0.2, fadeOut: 0.25, x: "-160*pow(1-min(t/0.35,1),3)" });
       camadas.push({ arquivo: `hud-${i}.png`, ini: 1.6, fadeIn: 0.2 });
       eventos.push({ t: Math.max(0, parte.ini - 0.2), tipo: "whoosh" }, { t: parte.ini + 0.02, tipo: "impacto" });
-      tremidas.push(0.02);
+      if (!comPainel) tremidas.push(0.02);
       const f = parte.janelas?.faixa;
       if (f) {
         camadas.push({ arquivo: `faixa-${i}.png`, ini: f[0], fim: f[1], fadeIn: 0.2, fadeOut: 0.3, x: `-80*pow(1-min(max((t-${f[0].toFixed(3)})/0.35,0),1),3)` });
@@ -260,10 +296,10 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
     let ass: string | undefined;
     if (MARCA.video.longo.tv.legenda && palavrasParte.length) {
       ass = `parte${k}.ass`;
-      await writeFile(join(dir, ass), gerarAss(palavrasParte, { tela: "horizontal", fonte: MARCA.fontes.legenda.familia, cores: { texto: MARCA.cores.texto, destaque: MARCA.cores.destaque, contorno: MARCA.cores.fundo, alerta: MARCA.cores.alerta }, tamanho: TV.legenda.tamanho, margemV: TV.legenda.margemV, termos: parte.bloco !== undefined && r.blocos[parte.bloco].jogo ? [r.blocos[parte.bloco].jogo!] : [] }));
+      await writeFile(join(dir, ass), gerarAss(palavrasParte, { tela: "horizontal", fonte: MARCA.fontes.legenda.familia, cores: { texto: MARCA.cores.texto, destaque: MARCA.cores.destaque, contorno: MARCA.cores.fundo, alerta: MARCA.cores.alerta }, tamanho: TV.legenda.tamanho, margemV: TV.legenda.margemV, ...(comPainel ? { margemD: 880 } : {}), termos: parte.bloco !== undefined && r.blocos[parte.bloco].jogo ? [r.blocos[parte.bloco].jogo!] : [] }));
     }
     // Palavra gigante: o 1º ano (19xx/20xx) que a fala diz no bloco, fora da tela dividida (o trailer ocupa só a esquerda nela).
-    if (parte.tipo === "bloco") {
+    if (parte.tipo === "bloco" && !comPainel) {
       const emDividido = (t: number) => parte.visuais.some((v) => v.tipo === "dividido" && t >= v.ini - 0.2 && t <= v.ini + v.dur);
       const w = palavrasParte.find((x) => x.ini >= 1.8 && /^(19|20)\d\d$/.test(x.texto.replace(/[^0-9]/g, "")) && !emDividido(x.ini));
       if (w) {
@@ -274,7 +310,8 @@ export async function gerarLongoTV(p: PacoteLongo, dir: string, o: { log?: (m: s
       }
     }
     // Transições: flash branco de 2 quadros em cada troca de visual (menos na vinheta e na tela final).
-    const flashes = parte.tipo === "vinheta" || parte.tipo === "telaFinal" ? [] : parte.visuais.filter((v) => v.ini > 0).map((v) => v.ini);
+    // Sem flash nos cortes da área da esquerda (o painel ficaria piscando): ali o corte é seco.
+    const flashes = parte.tipo === "vinheta" || parte.tipo === "telaFinal" || comPainel ? [] : parte.visuais.filter((v) => v.ini > 0).map((v) => v.ini);
     const comTrilho = parte.tipo === "vinheta" || parte.tipo === "bloco" || parte.tipo === "fechamento";
     const saidaParte = `parte${k}.mp4`;
     await ffParte(

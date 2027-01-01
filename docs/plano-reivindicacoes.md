@@ -2,6 +2,20 @@
 
 Criado em 2026-12-31, depois que a Lista #3 ("Animes parecidos com Black Clover") levou 5 reivindicações no YouTube.
 
+## Ajustes de 2027-01-01 (retorno do dono sobre a Lista #3 corrigida)
+
+- **Ficha fixa à direita** (ideia do dono): em todo item com ficha, o bloco inteiro fica com o vídeo em 1200 px à esquerda
+  (cortes curtos) e o painel à direita. O painel entra uma vez deslizando e, na 2ª metade, cruza para o cartão "posição na
+  lista, onde assistir, situação, episódios". Motivo: a tela dividida antiga desenhava o painel de novo a cada corte curto
+  (com fade e deslize), por isso "piscava", e durava no máximo 5,5 s. Nos blocos com painel: sem flash nos cortes, sem tremida,
+  sem palavra gigante, sem selos; a legenda fica centrada na área do vídeo (margem direita 880). A ficha em tela cheia avulsa saiu.
+- **Trechos com problema não apagam mais o vídeo do anime**: no lugar do trailer entra, nesta ordem, o vídeo substituto que o
+  dono enviar (em cortes curtos), as imagens que ele enviar (até 5, com movimento) ou a capa e o banner do catálogo. A ficha ou
+  a lista só entram se não houver nenhuma imagem. Envio por anime na seção "Problemas com direitos autorais" (arquivos
+  `c<item>-f<k>.*` e `c<item>-v.*` na pasta de envios do vídeo).
+- **Ficha pelo nome**: item sem anime ligado procura o anime pelo nome exato no catálogo, mesmo sem trailer (`animePorNome`).
+  Na Lista #3, o One Piece foi ligado ao id 21 direto no roteiro.
+
 ## Como funciona agora (pedido do dono, 2026-12-31, 3ª versão)
 
 1. O vídeo é criado e montado no site e o dono sobe no YouTube.

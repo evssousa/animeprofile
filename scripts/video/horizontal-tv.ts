@@ -433,17 +433,13 @@ export function planoTV(r: RoteiroLongo, d: DuracoesVozTV, trailers: TrailerInfo
         cartoes.push({ tipo: div.cartao, ini: a, dur: bb - a, modo: "painel" });
       }
     }
-    let visuais = aplicarDivididos(visuaisDoBloco(i, t, nImg(i), 0, dur, Math.max(0, ss0), 0, din(i)), janelasDiv);
-    // Ficha técnica em tela cheia (montagem dinâmica): ~3 s no começo de uma fala, depois da faixa do nome, longe da tela
-    // dividida e antes dos selos. A voz continua por cima.
-    if (o.dinamico && b.ficha && !semTrailer) {
-      const fimFaixa = TV.faixaIni + TV.faixaS;
-      const limite = (fimSelos - iniSelos >= 2 ? iniSelos : dur) - 0.3;
-      const livre = (a: number) => a >= fimFaixa && a + DINAMICO.fichaS <= limite && janelasDiv.every((j) => a + DINAMICO.fichaS <= j.a - 0.3 || a >= j.b + 0.3);
-      const cands = [...lay.iniCenas.slice(0, -1), ...janelasDiv.map((j) => j.b + 0.4)];
-      const a = cands.find(livre);
-      if (a !== undefined) visuais = substituirJanela(visuais, a, a + DINAMICO.fichaS, () => ({ tipo: "ficha", ini: 0, dur: 0, bloco: i, ordem: 0 }));
-    }
+    // Montagem dinâmica com ficha: o bloco inteiro fica com o vídeo à esquerda (cortes curtos) e a ficha fixa à direita
+    // (entra uma vez e fica: não pisca a cada corte). Sem tela dividida avulsa e sem selos (o painel já mostra estreia e onde ver).
+    const painel = !!(o.dinamico && b.ficha);
+    const visuais = painel
+      ? visuaisDoBloco(i, t, nImg(i), 0, dur, Math.max(0, ss0), 0, din(i)).map((v) => ({ ...v, lado: "esquerda" as const }))
+      : aplicarDivididos(visuaisDoBloco(i, t, nImg(i), 0, dur, Math.max(0, ss0), 0, din(i)), janelasDiv);
+    if (painel) cartoes.length = 0;
     push({
       tipo: "bloco",
       ini,
@@ -452,7 +448,9 @@ export function planoTV(r: RoteiroLongo, d: DuracoesVozTV, trailers: TrailerInfo
       vozes,
       visuais,
       cartoes,
-      janelas: { faixa: [TV.faixaIni, Math.min(TV.faixaS + TV.faixaIni, dur - 0.5)], selos: fimSelos - iniSelos >= 2 ? [iniSelos, fimSelos] : undefined },
+      janelas: painel
+        ? { faixa: [TV.faixaIni, Math.min(TV.faixaS + TV.faixaIni, dur - 0.5)], painel: [0, dur] }
+        : { faixa: [TV.faixaIni, Math.min(TV.faixaS + TV.faixaIni, dur - 0.5)], selos: fimSelos - iniSelos >= 2 ? [iniSelos, fimSelos] : undefined },
     });
   });
 
@@ -518,8 +516,37 @@ export function juntarIntervalos(l: [number, number][]): [number, number][] {
  *   houver ficha) ou a lista de todos os itens, com o item daquele trailer aceso;
  * - som (e também a imagem, que leva o som junto): devolve os intervalos em que o som do trailer sai e entra a trilha.
  */
-export function corrigirPlanoTV(plano: PlanoLongo, r: RoteiroLongo, correcoes: CorrecaoTrecho[]): { plano: PlanoLongo; semSomTrailer: [number, number][] } {
+/** Material do dono para os trechos com problema, por bloco: um vídeo substituto (analisado) e quantas imagens há. */
+export interface MaterialCorrecao {
+  video?: TrailerInfo;
+  /** Imagens disponíveis para o bloco (as enviadas pelo dono ou, sem elas, as do catálogo). */
+  fotos: number;
+}
+
+/** Visuais que cobrem uma janela com o material do item: cortes do vídeo substituto ou as imagens, em rodízio de ~3 s. */
+function visuaisDeMaterial(bloco: number, m: MaterialCorrecao | undefined, dur: number, rnd: () => number, usados: [number, number][], lado?: "esquerda"): VisualPlano[] | null {
+  const out: VisualPlano[] = [];
+  if (m?.video && m.video.dur > 0) {
+    let x = 0;
+    for (const c of cortesDinamicos(m.video, dur, rnd, usados)) {
+      out.push({ tipo: "substituto", ini: x, dur: c.dur, bloco, ordem: 0, ss: c.ss, ...(lado ? { lado } : {}) });
+      x += c.dur;
+    }
+    return out;
+  }
+  if (m && m.fotos > 0) {
+    const n = Math.max(1, Math.round(dur / 3));
+    const len = dur / n;
+    for (let k = 0; k < n; k++) out.push({ tipo: "foto", ini: k * len, dur: len, bloco, ordem: Math.floor(rnd() * 1000 + k) % m.fotos, ...(lado ? { lado } : {}) });
+    return out;
+  }
+  return null;
+}
+
+export function corrigirPlanoTV(plano: PlanoLongo, r: RoteiroLongo, correcoes: CorrecaoTrecho[], materiais: (MaterialCorrecao | undefined)[] = [], semente = 1): { plano: PlanoLongo; semSomTrailer: [number, number][] } {
   const m = DINAMICO.margemCorrecaoS;
+  const rnd = sorteio(semente + 7919);
+  const usados: [number, number][][] = r.blocos.map(() => []);
   const janelas = juntarIntervalos(correcoes.filter((c) => c.tipo === "video").map((c) => [Math.max(0, c.ini - m), Math.min(plano.total, c.fim + m)]));
   const partes = plano.partes.map((p) => {
     let visuais = p.visuais;
@@ -527,9 +554,22 @@ export function corrigirPlanoTV(plano: PlanoLongo, r: RoteiroLongo, correcoes: C
       const x = Math.max(a, p.ini) - p.ini;
       const y = Math.min(b, p.ini + p.dur) - p.ini;
       if (y - x <= 1e-6) continue;
-      visuais = substituirJanela(visuais, x, y, (v) =>
-        p.tipo === "bloco" && r.blocos[v.bloco]?.ficha ? { tipo: "ficha", ini: 0, dur: 0, bloco: v.bloco, ordem: 0 } : { tipo: "lista", ini: 0, dur: 0, bloco: v.bloco, ordem: v.bloco },
-      );
+      // Pedaços da janela por item (cada visual trocado sabe de qual item era o trailer).
+      const alvo = visuais.filter((v) => ["trailer", "dividido", "imagem"].includes(v.tipo) && v.ini + v.dur > x + 1e-6 && v.ini < y - 1e-6);
+      const itens = [...new Set(alvo.map((v) => v.bloco))];
+      const novos: VisualPlano[] = [];
+      for (const i of itens) {
+        const trechos = alvo.filter((v) => v.bloco === i).map((v) => [Math.max(v.ini, x), Math.min(v.ini + v.dur, y)] as [number, number]);
+        for (const [c0, c1] of juntarIntervalos(trechos)) {
+          const lado = alvo.find((v) => v.bloco === i)?.lado;
+          const mat = visuaisDeMaterial(i, materiais[i], c1 - c0, rnd, usados[i], lado);
+          if (mat) for (const v of mat) novos.push({ ...v, ini: v.ini + c0 });
+          else novos.push(p.tipo === "bloco" && r.blocos[i]?.ficha ? { tipo: "ficha", ini: c0, dur: c1 - c0, bloco: i, ordem: 0 } : { tipo: "lista", ini: c0, dur: c1 - c0, bloco: i, ordem: i });
+        }
+      }
+      // Troca a janela por um marcador e põe os visuais novos no lugar dele.
+      visuais = substituirJanela(visuais, x, y, () => ({ tipo: "fundo", ini: 0, dur: 0, bloco: -1, ordem: -999 }))
+        .flatMap((v) => (v.ordem === -999 && v.bloco === -1 ? novos.filter((n) => n.ini >= v.ini - 1e-6 && n.ini < v.ini + v.dur - 1e-6) : [v]));
     }
     return { ...p, visuais };
   });

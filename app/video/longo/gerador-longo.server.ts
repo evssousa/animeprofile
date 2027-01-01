@@ -45,6 +45,8 @@ export interface PacoteLongo {
   semente?: number;
   /** Estilo TV: trechos com problema de direitos autorais (vídeo corrigido). */
   correcoes?: CorrecaoTrecho[];
+  /** Estilo TV: material do dono para os trechos com problema, por bloco (caminhos no disco): vídeo substituto e até 5 imagens. */
+  materiaisCorrecao?: ({ video?: string; fotos: string[] } | undefined)[];
   leve: boolean;
   /** Threads do x264: 1 na VPS (padrão), 0 = todos os núcleos (teste local). */
   threads?: number;

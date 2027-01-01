@@ -110,16 +110,16 @@ export function FichaTela({ f, fundo, capa, numero }: { f: FichaAnime; fundo?: s
 /** Ficha no painel direito da tela dividida (720 px, transparente à esquerda): capa pequena, nome e os dados principais. */
 export function FichaPainel({ f, capa }: { f: FichaAnime; capa?: string }) {
   const nome = caixa(cortar(f.nome, 48));
-  const tamNome = nome.length > 30 ? 44 : 56;
+  const tamNome = nome.length > 30 ? 42 : 54;
   const formato = linhaFormato(f);
   return (
     <div style={{ display: "flex", position: "relative", width: W, height: H }}>
-      <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 1200, top: 0, width: 720, height: H, backgroundColor: COR.painel, padding: "130px 56px 0 64px" }}>
+      <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 1200, top: 0, width: 720, height: H, backgroundColor: COR.painel, padding: "100px 56px 80px 64px", justifyContent: "center" }}>
         <Selo t="FICHA TÉCNICA" tam={22} />
         <div style={{ display: "flex", marginTop: 28 }}>
           {capa && (
-            <div style={{ display: "flex", width: 190, height: 270, borderRadius: 14, border: "4px solid #ffffff", boxShadow: "8px 8px 0 #000000", overflow: "hidden", marginRight: 28, flexShrink: 0 }}>
-              <img src={capa} width={182} height={262} style={{ objectFit: "cover" }} />
+            <div style={{ display: "flex", width: 236, height: 336, borderRadius: 14, border: "4px solid #ffffff", boxShadow: "8px 8px 0 #000000", overflow: "hidden", marginRight: 28, flexShrink: 0 }}>
+              <img src={capa} width={228} height={328} style={{ objectFit: "cover" }} />
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
@@ -209,6 +209,59 @@ export function ListaTela({ itens, destaque, titulo, grade }: { itens: ItemLista
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * 2º cartão do painel fixo (entra na 2ª metade do bloco, por cima do 1º): a posição na lista, onde assistir e a situação.
+ * Mesmo fundo e divisa do painel da ficha, então a troca é um cruzamento suave.
+ */
+export function PainelInfo({ f, posicao, total, capa }: { f: FichaAnime; posicao?: number; total?: number; capa?: string }) {
+  const nome = caixa(cortar(f.nome, 48));
+  return (
+    <div style={{ display: "flex", position: "relative", width: W, height: H }}>
+      <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 1200, top: 0, width: 720, height: H, backgroundColor: COR.painel, padding: "100px 56px 80px 64px", justifyContent: "center" }}>
+        {posicao ? (
+          <div style={{ display: "flex", alignItems: "flex-end" }}>
+            <div style={{ display: "flex", fontFamily: ANTON, fontWeight: 800, fontSize: 150, lineHeight: 0.9, color: COR.destaque }}>{`#${posicao}`}</div>
+            {total ? <div style={{ display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 34, color: COR.apagado, marginLeft: 14, marginBottom: 14 }}>{`DE ${total}`}</div> : null}
+          </div>
+        ) : null}
+        <div style={{ display: "flex", alignItems: "center", marginTop: 26 }}>
+          {capa && (
+            <div style={{ display: "flex", width: 96, height: 136, borderRadius: 10, border: "3px solid #ffffff", overflow: "hidden", marginRight: 20, flexShrink: 0 }}>
+              <img src={capa} width={90} height={130} style={{ objectFit: "cover" }} />
+            </div>
+          )}
+          <div style={{ display: "flex", fontFamily: ANTON, fontWeight: 800, fontSize: nome.length > 30 ? 40 : 50, lineHeight: 1.05, color: "#ffffff" }}>{nome}</div>
+        </div>
+        {f.onde.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 36 }}>
+            <Rotulo t="ONDE ASSISTIR" tam={22} />
+            <div style={{ display: "flex", flexWrap: "wrap", marginTop: 14 }}>
+              {f.onde.map((o) => (
+                <Chip key={o} t={o} tam={28} forte />
+              ))}
+            </div>
+          </div>
+        )}
+        <div style={{ display: "flex", marginTop: 20 }}>
+          {f.situacao && (
+            <div style={{ display: "flex", flexDirection: "column", marginRight: 44 }}>
+              <Rotulo t="SITUAÇÃO" tam={18} />
+              <div style={{ display: "flex", fontFamily: INTER, fontWeight: 800, fontSize: 28, color: "#ffffff" }}>{f.situacao}</div>
+            </div>
+          )}
+          {f.episodios ? (
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <Rotulo t="EPISÓDIOS" tam={18} />
+              <div style={{ display: "flex", fontFamily: INTER, fontWeight: 800, fontSize: 28, color: "#ffffff" }}>{String(f.episodios)}</div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 1200, top: 0, width: 6, height: H, backgroundColor: COR.destaque }} />
     </div>
   );
 }

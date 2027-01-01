@@ -18,7 +18,7 @@ import { diaDePublicacao } from "~/video/longo/calendario";
 import { lerConfig } from "~/video/config.server";
 import { resumoMes } from "~/video/fila.server";
 import { aplicarFormulario, caracteresDoLongo, CARTOES_LONGO, moverBloco } from "~/video/longo/editor-longo";
-import { ProblemasDireitos } from "~/components/redes/direitos-painel";
+import { ProblemasDireitos, type MaterialItem } from "~/components/redes/direitos-painel";
 import { cortesDoLongo, type CorteResumo } from "~/video/longo/cortes.server";
 import {
   aprovarLongo,
@@ -80,6 +80,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     problemas: l.script ? problemasDoRoteiro(l.script) : [],
     credito: { limite: cfg.creditsMonth, usados: mes.creditos + longosMes },
     somPadrao: cfg.somTrailerPadrao,
+    materiaisCorrecao: l.script ? await import("~/video/longo/fila-longo.server").then(async (m) => {
+      const mats = await m.materiaisDeCorrecao(l.id);
+      return l.script!.blocos.map((b) => { const item = m.itemDoEnvio(b); const x = mats[item]; return { item, nome: b.jogo || b.titulo_curto, posicao: b.posicao, fotos: (x?.fotos ?? []).map(m.urlDoMaterial), ...(x?.video ? { video: m.urlDoMaterial(x.video) } : {}) }; });
+    }) : [],
     avisos: l.script && (l.status === "aguardando" || l.status === "falhou") ? await import("~/video/fontes/bloqueios.server").then((m) => m.avisosDeBloqueio(l.script!.blocos)) : {},
     msg: url.searchParams.get("ok"),
     erro: url.searchParams.get("erro"),
@@ -160,6 +164,18 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (txt && !yid) return erro("Não reconheci esse link do YouTube. Cole o link do vídeo ou deixe em branco.");
     return (await marcarPublicado(id, yid)) ? voltar("ok=publicado") : erro("Só dá para marcar como publicado um vídeo pronto.");
   }
+  if (intent === "mat_enviar" || intent === "mat_tirar_fotos" || intent === "mat_tirar_video") {
+    const { removerMaterialCorrecao, salvarMaterialCorrecao } = await import("~/video/longo/fila-longo.server");
+    const item = Number(f.get("item"));
+    if (intent !== "mat_enviar") {
+      await removerMaterialCorrecao(id, item, intent === "mat_tirar_fotos" ? "fotos" : "video");
+      return voltar("ok=mat_tirado#direitos");
+    }
+    const fotos = f.getAll("fotos").filter((x): x is File => typeof x === "object" && "size" in x);
+    const video = f.get("video");
+    const s = await salvarMaterialCorrecao(id, item, fotos, typeof video === "object" && video && "size" in video ? (video as File) : null);
+    return s === "ok" ? voltar("ok=mat_enviado#direitos") : erro(s);
+  }
   if (intent === "dir_salvar" || intent === "dir_corrigir") {
     const { gerarCorrigido, salvarProblemas } = await import("~/video/longo/direitos.server");
     const sv = await salvarProblemas(l, (k) => (f.has(k) ? String(f.get(k)) : null));
@@ -229,6 +245,8 @@ const MSG: Record<string, string> = {
   cancelado: "Montagem cancelada. O vídeo voltou para o rascunho; as partes prontas ficam guardadas.",
   publicado: "Marcado como publicado. Ele sai de 'Para você agora'.",
   despublicado: "Marca de publicado desfeita.",
+  mat_enviado: "Material enviado. Ele entra nos trechos com problema na próxima montagem (gere o vídeo corrigido).",
+  mat_tirado: "Material tirado.",
   dir_salvo: "Trechos salvos. Toda montagem deste vídeo já sai corrigida neles.",
   dir_corrigido: "Vídeo corrigido na fila: os trechos anotados trocam a imagem pela ficha (ou a lista) e o som pela trilha. Quando ficar pronto, suba de novo no YouTube.",
   enviado: "Vídeo enviado. Ele vai no lugar do trailer desse item quando você montar.",
@@ -285,12 +303,12 @@ export default function VideoYoutube({ loaderData: d }: Route.ComponentProps) {
         <>
           <Editor key={`${l.id}-${l.script.blocos.map((b) => b.materia ?? b.titulo_curto).join("|")}`} l={l} r={l.script} artes={d.artes} previa={d.previa} problemas={d.problemas} credito={d.credito} somPadrao={d.somPadrao} avisos={d.avisos} busy={busy} />
           <EnviarVideos l={l} r={l.script} enviados={d.enviados} busy={busy} />
-          {l.problemas.length > 0 && <ProblemasDireitos lista={l.problemas} mapa={l.fontes} pronto={false} publicado={false} tv={l.script.estilo === "tv"} busy={busy} />}
+          {l.problemas.length > 0 && <ProblemasDireitos lista={l.problemas} mapa={l.fontes} pronto={false} publicado={false} tv={l.script.estilo === "tv"} busy={busy} materiais={d.materiaisCorrecao} />}
         </>
       ) : passo === 3 ? (
         <Montar l={l} busy={busy} />
       ) : (
-        <Publicar l={l} cortes={d.cortes} artes={d.artes} agendar={d.agendar} busy={busy} />
+        <Publicar l={l} cortes={d.cortes} artes={d.artes} agendar={d.agendar} busy={busy} materiais={d.materiaisCorrecao} />
       )}
     </div>
   );
@@ -1099,7 +1117,7 @@ const quandoBR = (utc: string) => {
   return quandoCurto(d.toISOString().slice(0, 10), d.getUTCHours());
 };
 
-function Publicar({ l, cortes, artes, agendar, busy }: { l: Longo; cortes: CorteResumo[]; artes: OpcaoArte[]; agendar: string | null; busy: boolean }) {
+function Publicar({ l, cortes, artes, agendar, busy, materiais }: { l: Longo; cortes: CorteResumo[]; artes: OpcaoArte[]; agendar: string | null; busy: boolean; materiais: MaterialItem[] }) {
   const publicado = l.youtube_status === "publicado";
   const chave = `yt-publicar-${l.id}`;
   const [feitos, setFeitos] = useState<number[]>([]);
@@ -1144,7 +1162,7 @@ function Publicar({ l, cortes, artes, agendar, busy }: { l: Longo; cortes: Corte
             <Button name="intent" value="reabrir" disabled={busy} className="min-h-11">Voltar ao roteiro e montar de novo</Button>
           </Form>
         )}
-        <ProblemasDireitos key={l.problemas.map((p) => p.id).join("|")} lista={l.problemas} mapa={l.fontes} pronto publicado={publicado} tv={l.script?.estilo === "tv"} busy={busy} />
+        <ProblemasDireitos key={l.problemas.map((p) => p.id).join("|")} lista={l.problemas} mapa={l.fontes} pronto publicado={publicado} tv={l.script?.estilo === "tv"} busy={busy} materiais={materiais} />
         <Cortes l={l} cortes={cortes} busy={busy} />
         {l.script && (
           <details className="border rounded-xl border-line bg-surface">

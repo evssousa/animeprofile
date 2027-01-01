@@ -45,7 +45,8 @@ export const LONGO = {
 
 export type TipoParte = "gancho" | "vinheta" | "bloco" | "previa" | "fechamento" | "telaFinal" | "sting" | "desfile";
 /** "ficha": ficha técnica do anime em tela cheia (bloco); "lista": todos os itens em grade, `ordem` = item aceso (−1 = nenhum). */
-export type TipoVisual = "trailer" | "imagem" | "dividido" | "mosaico" | "fundo" | "ficha" | "lista";
+/** "substituto": vídeo enviado pelo dono para os trechos com problema de direitos autorais; "foto": imagem enviada (ou do catálogo) nesses trechos. */
+export type TipoVisual = "trailer" | "imagem" | "dividido" | "mosaico" | "fundo" | "ficha" | "lista" | "substituto" | "foto";
 
 export interface VisualPlano {
   tipo: TipoVisual;
@@ -60,6 +61,8 @@ export interface VisualPlano {
   cartao?: number;
   /** Estilo TV: ponto de partida (s) no trailer do bloco; imagem e áudio usam o mesmo. Ausente = escolhido pelo gerador (clássico). */
   ss?: number;
+  /** Estilo TV: "esquerda" = na área do vídeo da tela com a ficha fixa à direita (1200 px), não em tela cheia. */
+  lado?: "esquerda";
 }
 export interface VozPlano {
   /** Chave da parte de voz (ex.: "b0-gancho"). */
@@ -88,7 +91,7 @@ export interface Parte {
   /** Trecho do áudio original do trailer depois do "Número X." (relativo à parte). */
   respiro?: { ini: number; dur: number };
   /** Estilo TV: janelas (relativas à parte) da faixa do nome e dos selos de data/plataforma. */
-  janelas?: { faixa?: [number, number]; selos?: [number, number] };
+  janelas?: { faixa?: [number, number]; selos?: [number, number]; /** Ficha fixa à direita (o vídeo fica em 1200 px à esquerda). */ painel?: [number, number] };
 }
 export interface PlanoLongo {
   partes: Parte[];
@@ -373,6 +376,37 @@ export function comandoFundoH(o: { arquivo: string; dur: number; saida: string; 
   const q = quadros(o.dur);
   const vf = o.zoom ? `zoompan=z='1+0.04*on/${q}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${q}:s=${H.largura}x${H.altura}:fps=${FPS_H}` : `fps=${FPS_H},scale=${H.largura}:${H.altura}`;
   return ["-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-framerate", String(FPS_H), "-i", o.arquivo, "-vf", `${vf},setsar=1,format=yuv420p`, "-frames:v", String(q), ...intermediario(), o.saida];
+}
+
+/** Cor do fundo do painel da ficha (a mesma do quadro) e a linha vermelha da divisa. */
+const PAINEL_FUNDO = "0x181818";
+const DIVISA = "0xe0564b";
+
+/**
+ * Trecho de vídeo na área da esquerda (1200×1080) da tela com a ficha fixa: o resto do quadro é o fundo do painel e a divisa
+ * vermelha. O conteúdo do painel entra por cima, como camada da parte (não pisca a cada corte).
+ */
+export function comandoEsquerdaH(o: { arquivo: string; ss: number; dur: number; saida: string; leve: boolean; tarjas?: string | null }): string[] {
+  const w = H.dividido.trailerLargura;
+  return [
+    "-y", "-hide_banner", "-loglevel", "error", "-ss", s3(o.ss), "-i", o.arquivo,
+    "-vf", `fps=${FPS_H},${o.tarjas ? `crop=${o.tarjas},` : ""}scale=${w}:${H.altura}:force_original_aspect_ratio=increase,crop=${w}:${H.altura},setsar=1,pad=${H.largura}:${H.altura}:0:0:color=${PAINEL_FUNDO},drawbox=x=${w}:y=0:w=6:h=${H.altura}:color=${DIVISA}:t=fill,format=yuv420p`,
+    "-an", "-frames:v", String(quadros(o.dur)), ...intermediario(), o.saida,
+  ];
+}
+
+/** Imagem com movimento (Ken Burns) na área da esquerda da tela com a ficha fixa. */
+export function comandoImagemEsquerdaH(o: { arquivo: string; dur: number; movimento: number; saida: string; leve: boolean }): string[] {
+  const q = quadros(o.dur);
+  const w = H.dividido.trailerLargura;
+  const mov = o.movimento % 3;
+  const z = mov === 0 ? `1+0.14*on/${q}` : "1.12";
+  const x = mov === 0 ? "iw/2-(iw/zoom/2)" : mov === 1 ? `(iw-iw/zoom)*on/${q}` : `(iw-iw/zoom)*(1-on/${q})`;
+  return [
+    "-y", "-hide_banner", "-loglevel", "error", "-loop", "1", "-framerate", String(FPS_H), "-i", o.arquivo,
+    "-vf", `scale=${Math.round(w * 1.2)}:${Math.round(H.altura * 1.2)}:force_original_aspect_ratio=increase,crop=${Math.round(w * 1.2)}:${Math.round(H.altura * 1.2)},zoompan=z='${z}':x='${x}':y='ih/2-(ih/zoom/2)':d=${q}:s=${w}x${H.altura}:fps=${FPS_H},setsar=1,pad=${H.largura}:${H.altura}:0:0:color=${PAINEL_FUNDO},drawbox=x=${w}:y=0:w=6:h=${H.altura}:color=${DIVISA}:t=fill,format=yuv420p`,
+    "-frames:v", String(q), ...intermediario(), o.saida,
+  ];
 }
 
 export interface CamadaPng {

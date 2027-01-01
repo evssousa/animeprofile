@@ -190,6 +190,14 @@ export async function steamGame(nome: string): Promise<{ appId: number } | null>
   return a ? { appId: a.anilist_id } : null;
 }
 
+/** Anime pelo nome exato (título principal ou em inglês), com ou sem trailer: para a ficha técnica do item. O mais popular. */
+export async function animePorNome(nome: string): Promise<number | null> {
+  const n = nome.replace(/\s*\((19|20)\d\d\)\s*$/, "").trim();
+  if (n.length < 2) return null;
+  const [a] = await query<{ anilist_id: number }>("SELECT anilist_id FROM anime_catalog WHERE title = ? OR title_english = ? ORDER BY popularity DESC LIMIT 1", [n, n]).catch(() => []);
+  return a?.anilist_id ?? null;
+}
+
 /** Cortes de cena e tarjas do trailer, lidos de `<trailer>.analise.json` quando já existem para esse arquivo. */
 export async function analisarTrailer(arquivo: string, dir: string): Promise<AnaliseTrailer> {
   const cache = `${arquivo}.analise.json`;

@@ -41,12 +41,12 @@ for (const x of p.partes) {
   for (const v of x.visuais) if (v.tipo === "trailer") assert.ok(v.dur <= DINAMICO.corteMax + DINAMICO.corteMin + 0.01 || x.tipo === "desfile", `${x.tipo}: corte longo ${v.dur}`);
 }
 const blocos = p.partes.filter((x) => x.tipo === "bloco");
-assert.ok(blocos.every((x) => x.visuais.some((v) => v.tipo === "ficha")), "cada bloco tem a ficha em tela cheia");
-assert.ok(blocos.every((x) => x.visuais.some((v) => v.tipo === "dividido")), "e a tela dividida (painel da ficha)");
 for (const x of blocos) {
-  const f = x.visuais.find((v) => v.tipo === "ficha")!;
-  assert.ok(f.ini >= 5.7 - 1e-6, "a ficha entra depois da faixa do nome");
-  if (x.janelas?.selos) assert.ok(f.ini + f.dur <= x.janelas.selos[0] + 1e-6, "e antes dos selos");
+  assert.deepEqual(x.janelas?.painel, [0, x.dur], "ficha fixa à direita no bloco inteiro");
+  assert.equal(x.janelas?.selos, undefined, "sem selos (o painel já mostra)");
+  assert.ok(x.visuais.every((v) => v.lado === "esquerda"), "todo o vídeo do bloco na área da esquerda");
+  assert.ok(x.visuais.every((v) => v.tipo !== "dividido" && v.tipo !== "ficha"), "sem tela dividida avulsa nem ficha em tela cheia");
+  assert.equal(x.cartoes.length, 0);
 }
 assert.ok(p.partes.find((x) => x.tipo === "fechamento")!.visuais.every((v) => v.tipo === "lista"), "fechamento com a lista");
 assert.deepEqual(p.partes.find((x) => x.tipo === "telaFinal")!.visuais.map((v) => [v.tipo, v.ordem]), [["lista", -1]]);
@@ -70,6 +70,18 @@ assert.ok(emJanela(c.plano, alvo.ini - 0.4, alvo.fim + 0.4).every((v) => v.tipo 
 assert.ok(emJanela(c.plano, gancho.ini + 0.6, gancho.ini + 2.4).every((v) => v.tipo === "lista"), "no gancho entra a lista");
 for (const x of c.plano.partes) assert.ok(Math.abs(x.visuais.reduce((a, v) => a + v.dur, 0) - x.dur) < 0.02, "continua cobrindo a parte");
 assert.deepEqual(c.semSomTrailer.length, 3);
+
+// Com material do dono: vídeo substituto no bloco 1 e 4 imagens no bloco 0 (no gancho, do destaque).
+const mat = [{ fotos: 4 }, { video: { dur: 60, pts: [5, 12, 20, 33, 41, 50], temAudio: false, lufs: null }, fotos: 0 }];
+const cm = corrigirPlanoTV(p, r, [alvo, { ini: blocos[0].ini + 10, fim: blocos[0].ini + 16, tipo: "video" }], mat, 42);
+assert.equal(cm.plano.total, p.total);
+const noAlvo = emJanela(cm.plano, alvo.ini - 0.4, alvo.fim + 0.4);
+assert.ok(noAlvo.length && noAlvo.every((v) => v.tipo === "substituto" && v.lado === "esquerda"), `vídeo substituto no trecho: ${noAlvo.map((v) => v.tipo)}`);
+assert.ok(noAlvo.every((v) => v.ss !== undefined && v.dur <= DINAMICO.corteMax + DINAMICO.corteMin + 0.01), "em cortes curtos");
+const noB0 = emJanela(cm.plano, blocos[0].ini + 9.6, blocos[0].ini + 16.4);
+assert.ok(noB0.length && noB0.every((v) => v.tipo === "foto" && v.ordem >= 0 && v.ordem < 4 && v.lado === "esquerda"), `imagens no trecho: ${noB0.map((v) => v.tipo)}`);
+for (const x of cm.plano.partes) assert.ok(Math.abs(x.visuais.reduce((a, v) => a + v.dur, 0) - x.dur) < 0.02, `${x.tipo}: continua cobrindo a parte`);
+assert.deepEqual(corrigirPlanoTV(p, r, [alvo], mat, 42), corrigirPlanoTV(p, r, [alvo], mat, 42), "repetível");
 
 // Intervalos e recorte do áudio.
 assert.deepEqual(juntarIntervalos([[5, 7], [1, 2], [6, 9]]), [[1, 2], [5, 9]]);

@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { mediaDir } from "../../../server-paths.mjs";
 import { horaBR } from "~/social/core/agenda";
 import { MARCA } from "~/marca";
@@ -432,6 +432,74 @@ export async function removerVideoDoItem(id: number, item: number): Promise<void
   for (const n of await readdir(dirEnvios(id)).catch(() => [] as string[])) if (n.startsWith(`v${item}.`)) await rm(join(dirEnvios(id), n), { force: true });
 }
 
+// ---- Material para os trechos com problema de direitos autorais (docs/plano-reivindicacoes.md): por item, até 5 imagens e um
+// vídeo substituto. Entram só nos trechos anotados, no lugar do trailer daquele item.
+const EXT_IMG: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+export const MAX_FOTOS_CORRECAO = 5;
+
+export interface MaterialDoItem {
+  fotos: string[];
+  video?: string;
+}
+
+/** Material de correção de cada item (caminhos no disco). */
+export async function materiaisDeCorrecao(id: number): Promise<Record<number, MaterialDoItem>> {
+  const out: Record<number, MaterialDoItem> = {};
+  const dir = dirEnvios(id);
+  for (const n of (await readdir(dir).catch(() => [] as string[])).sort()) {
+    const m = /^c(\d+)-(f\d|v)\.(\w+)$/.exec(n);
+    if (!m) continue;
+    const it = (out[Number(m[1])] ??= { fotos: [] });
+    if (m[2] === "v") it.video = join(dir, n);
+    else it.fotos.push(join(dir, n));
+  }
+  return out;
+}
+
+/** Endereço público (/media/...) de um arquivo de material, para a miniatura no painel. */
+export const urlDoMaterial = (arq: string) => `/media/${arq.slice(mediaDir().length + 1).split(/[\\/]/).join("/")}`;
+
+/** Grava imagens (trocam as anteriores do item; até 5) e/ou o vídeo substituto (troca o anterior). */
+export async function salvarMaterialCorrecao(id: number, item: number, fotos: File[], video: File | null): Promise<string> {
+  const l = await obterLongo(id);
+  if (!l || l.status === "descartado") return "Vídeo não encontrado.";
+  if (l.status === "gerando") return "O vídeo está sendo montado: envie depois que terminar ou cancele a montagem.";
+  if (!Number.isInteger(item) || item < 0) return "Item inválido.";
+  const imgs = fotos.filter((f) => f && f.size > 0);
+  if (!imgs.length && !(video && video.size)) return "Escolha imagens ou um vídeo primeiro.";
+  if (imgs.length > MAX_FOTOS_CORRECAO) return `No máximo ${MAX_FOTOS_CORRECAO} imagens por anime.`;
+  for (const f of imgs) {
+    if (!EXT_IMG[f.type] && !/\.(jpe?g|png|webp)$/i.test(f.name)) return `“${f.name}” não é JPG, PNG ou WebP.`;
+    if (f.size > 15 * 1024 * 1024) return `“${f.name}” passa de 15 MB.`;
+  }
+  let extV = "";
+  if (video && video.size) {
+    extV = EXT_VIDEO[video.type] ?? (/\.(mp4|webm|mov)$/i.exec(video.name)?.[1]?.toLowerCase() ?? "");
+    if (!extV) return "Vídeo em formato não aceito: envie MP4, WebM ou MOV.";
+    if (video.size > 300 * 1024 * 1024) return "Vídeo maior que 300 MB: corte um trecho de até 1 minuto e envie de novo.";
+  }
+  const dir = dirEnvios(id);
+  await mkdir(dir, { recursive: true });
+  const atuais = await readdir(dir).catch(() => [] as string[]);
+  if (imgs.length) {
+    for (const n of atuais) if (new RegExp(`^c${item}-f\\d\\.`).test(n)) await rm(join(dir, n), { force: true });
+    for (const [k, f] of imgs.entries()) {
+      const ext = EXT_IMG[f.type] ?? (/\.(jpe?g|png|webp)$/i.exec(f.name)?.[1]?.toLowerCase().replace("jpeg", "jpg") ?? "jpg");
+      await writeFile(join(dir, `c${item}-f${k}.${ext}`), Buffer.from(await f.arrayBuffer()));
+    }
+  }
+  if (extV && video) {
+    for (const n of atuais) if (n.startsWith(`c${item}-v.`)) await rm(join(dir, n), { force: true });
+    await writeFile(join(dir, `c${item}-v.${extV}`), Buffer.from(await video.arrayBuffer()));
+  }
+  return "ok";
+}
+
+export async function removerMaterialCorrecao(id: number, item: number, o: "fotos" | "video"): Promise<void> {
+  const dir = dirEnvios(id);
+  for (const n of await readdir(dir).catch(() => [] as string[])) if (o === "video" ? n.startsWith(`c${item}-v.`) : new RegExp(`^c${item}-f\\d\\.`).test(n)) await rm(join(dir, n), { force: true });
+}
+
 async function envioDoItem(id: number, item: number): Promise<{ arquivo: string; credito: string } | null> {
   const j = JSON.parse(await readFile(join(dirEnvios(id), `v${item}.json`), "utf8").catch(() => "null")) as { arquivo?: string; credito?: string } | null;
   const arquivo = j?.arquivo ? join(dirEnvios(id), j.arquivo) : "";
@@ -454,10 +522,10 @@ export function juntarArtes(tipo: string, anime: { arte?: string | null; imagens
 async function materiaisDoBloco(l: Longo, b: BlocoLongo, bloqueios: Bloqueio[], soArtes = false, fixo?: string): Promise<BlocoLongo> {
   const out = await materiaisDoBlocoSemFicha(l, b, bloqueios, soArtes, fixo);
   if (soArtes) return out;
-  const { materiaisSteam, appidDoPost, steamGame } = await import("../fontes/steam.server");
+  const { materiaisSteam, appidDoPost, animePorNome } = await import("../fontes/steam.server");
   const { item, appid: gravado } = itemDoBloco(l, b);
   // Item sem anime ligado (ex.: "ONE PIECE" na Lista #3): procura pelo nome exato no catálogo, só para a ficha.
-  const appid = gravado ?? (l.tipo === "resumo" && item ? await appidDoPost(item.postId).catch(() => null) : null) ?? (b.jogo ? ((await steamGame(b.jogo).catch(() => null))?.appId ?? null) : null);
+  const appid = gravado ?? (l.tipo === "resumo" && item ? await appidDoPost(item.postId).catch(() => null) : null) ?? (b.jogo ? await animePorNome(b.jogo).catch(() => null) : null);
   const m = appid ? await materiaisSteam(appid, false) : null;
   if (!m) return out;
   const f = out.fatos ?? {};
@@ -820,11 +888,12 @@ async function montarLongo(l: Longo): Promise<void> {
     // Vídeo corrigido (há problemas de direitos autorais anotados): os mesmos vídeos da versão anterior, para os tempos valerem.
     const fixos = l.problemas.length && l.fontes ? l.fontes.itens.map((it) => it.youtubeId) : [];
     const roteiro = await materiaisDosBlocos(l, l.script, fixos);
+    const matCorrecao = await materiaisDeCorrecao(l.id);
     // Roteiro mudou desde a última tentativa: as partes montadas não servem mais.
     const cfg = await lerConfig();
     const tv = roteiro.estilo === "tv";
     // No estilo TV (tv2 = elementos do clássico, 2026-12-10: trocar o número invalida partes antigas) o nível do trailer sob a voz também invalida as partes (muda o áudio e o plano de cortes); o clássico mantém o hash de sempre.
-    const hash = createHash("sha1").update("montagem-3").update(JSON.stringify(roteiro)).update(JSON.stringify({ ...v.eleven, chave: "", cacheDir: "" })).update(tv ? `tv3-din-${cfg.trailerSobVoz}${cfg.somTrailerPadrao === "sem" ? "-semsom" : ""}-${JSON.stringify(paraCorrecoes(l.problemas))}` : "").digest("hex");
+    const hash = createHash("sha1").update("montagem-3").update(JSON.stringify(roteiro)).update(JSON.stringify({ ...v.eleven, chave: "", cacheDir: "" })).update(JSON.stringify(Object.entries(matCorrecao).map(([k, m]) => [k, m.video ? basename(m.video) : "", m.fotos.map((x) => basename(x))]))).update(tv ? `tv4-painel-${cfg.trailerSobVoz}${cfg.somTrailerPadrao === "sem" ? "-semsom" : ""}-${JSON.stringify(paraCorrecoes(l.problemas))}` : "").digest("hex");
     if ((await readFile(join(dir, "roteiro.hash"), "utf8").catch(() => "")) !== hash) await rm(dir, { recursive: true, force: true });
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, "roteiro.hash"), hash);
@@ -855,6 +924,7 @@ async function montarLongo(l: Longo): Promise<void> {
         trailerSobVoz: cfg.trailerSobVoz,
         trailerSemSomPadrao: cfg.somTrailerPadrao === "sem",
         semente: l.id,
+        materiaisCorrecao: roteiro.blocos.map((b) => matCorrecao[itemDoEnvio(b)]),
         ...(l.problemas.length ? { correcoes: paraCorrecoes(l.problemas) } : {}),
         leve: true,
         threads: 1,
