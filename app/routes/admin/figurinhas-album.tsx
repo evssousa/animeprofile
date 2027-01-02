@@ -1,15 +1,17 @@
 // Um álbum no painel (/admin/figurinhas/:id): dados e publicação do álbum, envio de figurinhas e a edição de cada uma.
-import { useState } from "react";
-import { Form, Link, data, redirect, useNavigation, useRevalidator, useSubmit } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Form, Link, data, redirect, useFetcher, useNavigation, useRevalidator, useSubmit } from "react-router";
 import { Pencil, Rocket } from "lucide-react";
 import type { Route } from "./+types/figurinhas-album";
 import { BotaoImagem, CamposAlbum, EnvioFigurinhas } from "~/components/admin/FigurinhasEnvio";
+import { PosicaoFigurinha } from "~/components/admin/PosicaoFigurinha";
 import { Aviso, Botao, Cabecalho, Cartao, Confirmar, Janela, Selo, Vazio } from "~/components/admin/ui";
 import { Carta } from "~/components/Carta";
 import { adminMeta } from "~/lib/admin-meta";
+import { mover } from "~/lib/figurinhas-ordem";
 import { RARITIES, RARITY_LABEL, albumPath } from "~/lib/stickers";
 import { requireAdmin } from "~/server/auth/viewer.server";
-import { alternarSorteio, editarFigurinha, figurinhasDoAlbum } from "~/server/stickers/admin-figurinhas.server";
+import { alternarSorteio, editarFigurinha, figurinhasDoAlbum, ordenarFigurinhas } from "~/server/stickers/admin-figurinhas.server";
 import { editarAlbum, excluirFigurinha, excluirRascunho, publicarAlbum, registrarAcaoFigurinhas } from "~/server/stickers/figurinhas-criar.server";
 
 export const meta = () => adminMeta("Álbum de figurinhas");
@@ -41,6 +43,8 @@ export async function action({ request, params }: Route.ActionArgs) {
   } else if (intent === "excluir") {
     if (!(await excluirFigurinha(id))) return { erro: "Alguém já tem esta figurinha: tire do sorteio em vez de excluir." };
     await log("figurinha_excluida");
+  } else if (intent === "ordenar") {
+    return feito(await ordenarFigurinhas(params.id, String(f.get("ids") ?? "").split(",").filter(Boolean)), "figurinhas_ordenadas");
   } else if (intent === "album") {
     return feito(await editarAlbum(params.id, { nome: String(f.get("nome") ?? ""), descricao: String(f.get("descricao") ?? ""), anilist: String(f.get("anilist") ?? "") }), "album_editado");
   } else if (intent === "publicar") {
@@ -52,6 +56,36 @@ export async function action({ request, params }: Route.ActionArgs) {
   return { erro: null };
 }
 
+/** A ordem muda na hora na tela e é salva em seguida, um pedido de cada vez: vários cliques seguidos viram só a ordem final. */
+function useOrdem<T extends { id: string }>(salvas: T[]) {
+  const envio = useFetcher<typeof action>();
+  const [ids, setIds] = useState<string[] | null>(null);
+  const enviada = useRef("");
+  const respondeu = useRef(false);
+  const atual = salvas.map((s) => s.id).join(",");
+  const lugar = new Map(ids?.map((id, i) => [id, i]));
+  const lista = ids ? [...salvas].sort((a, b) => (lugar.get(a.id) ?? Infinity) - (lugar.get(b.id) ?? Infinity) || 0) : salvas;
+  const querida = lista.map((s) => s.id).join(",");
+  const parado = envio.state === "idle";
+  const erro = parado ? envio.data?.erro : null;
+  useEffect(() => {
+    if (!parado) respondeu.current = true;
+    if (!ids || !parado) return;
+    // Já salva, ou recusada: volta a valer a ordem do banco.
+    if (querida === atual || querida === enviada.current) {
+      if (querida === atual || respondeu.current) {
+        enviada.current = "";
+        setIds(null);
+      }
+      return;
+    }
+    enviada.current = querida;
+    respondeu.current = false;
+    void envio.submit({ intent: "ordenar", ids: querida }, { method: "post" });
+  }, [ids, parado, querida, atual, envio]);
+  return { lista, salvando: !parado || !!ids, erro, mover: (de: number, para: number) => setIds(mover(lista, de, para).map((s) => s.id)) };
+}
+
 export default function AlbumAdmin({ loaderData: d, actionData }: Route.ComponentProps) {
   const ocupado = useNavigation().state !== "idle";
   const rev = useRevalidator();
@@ -60,6 +94,7 @@ export default function AlbumAdmin({ loaderData: d, actionData }: Route.Componen
   const [confirmar, setConfirmar] = useState<{ intent: "publicar" | "excluir_rascunho" | "excluir"; id?: string; nome?: string } | null>(null);
   const atualizar = () => void rev.revalidate();
   const n = d.figurinhas.length;
+  const ordem = useOrdem(d.figurinhas);
   return (
     <div className="space-y-5">
       <Cabecalho
@@ -128,17 +163,24 @@ export default function AlbumAdmin({ loaderData: d, actionData }: Route.Componen
       </Cartao>
       <Cartao titulo={`Figurinhas (${n})`}>
         {n === 0 && <Vazio titulo="Nenhuma figurinha ainda" />}
+        {n > 1 && (
+          <p className="mb-3 text-[0.9rem] text-ink-soft">
+            Para mudar a ordem, use as setas ou digite o número: as outras se ajustam e a ordem salva sozinha. <span role="status" className="font-semibold">{ordem.salvando ? "Salvando a ordem…" : ""}</span>
+          </p>
+        )}
+        {ordem.erro && <div className="mb-3"><Aviso tom="erro">{ordem.erro}</Aviso></div>}
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {d.figurinhas.map((s) => (
+          {ordem.lista.map((s, i) => (
             <li key={s.id} className="flex gap-3 rounded-xl border border-line p-3">
               <div className="w-20 shrink-0">
-                <Carta raridade={s.rarity} nome={s.name ?? `Figurinha ${s.numero}`} src={s.thumb} />
+                <Carta raridade={s.rarity} nome={s.name ?? `Figurinha ${i + 1}`} numero={i + 1} src={s.thumb} />
               </div>
               <div className="min-w-0 flex-1 space-y-2">
+                {n > 1 && <PosicaoFigurinha numero={i + 1} ultimo={n} nome={s.name ?? `Figurinha ${i + 1}`} onMudar={(para) => ordem.mover(i, para - 1)} />}
                 <Form method="post" className="space-y-2" key={`${s.name}|${s.rarity}`}>
                   <input type="hidden" name="intent" value="editar" />
                   <input type="hidden" name="id" value={s.id} />
-                  <input name="name" defaultValue={s.name ?? ""} placeholder={`Figurinha ${s.numero}`} aria-label="Nome" className="h-10 w-full rounded-lg border border-line bg-surface px-2 text-[0.9rem] max-sm:text-base" />
+                  <input name="name" defaultValue={s.name ?? ""} placeholder={`Figurinha ${i + 1}`} aria-label="Nome" className="h-10 w-full rounded-lg border border-line bg-surface px-2 text-[0.9rem] max-sm:text-base" />
                   <div className="flex gap-2">
                     <select name="rarity" defaultValue={s.rarity} aria-label="Raridade" className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 text-[0.9rem] max-sm:text-base">
                       {RARITIES.map((r) => (
@@ -166,7 +208,7 @@ export default function AlbumAdmin({ loaderData: d, actionData }: Route.Componen
                 <div className="flex flex-wrap items-center gap-2">
                   <BotaoImagem rotulo="Trocar imagem" tipo="trocar" alvo={s.id} onFeito={atualizar} />
                   {s.donos === 0 && (
-                    <button type="button" onClick={() => setConfirmar({ intent: "excluir", id: s.id, nome: s.name ?? `Figurinha ${s.numero}` })} className="min-h-9 rounded-full px-3 text-[0.8rem] font-semibold text-brand hover:bg-brand-soft dark:text-glow">
+                    <button type="button" onClick={() => setConfirmar({ intent: "excluir", id: s.id, nome: s.name ?? `Figurinha ${i + 1}` })} className="min-h-9 rounded-full px-3 text-[0.8rem] font-semibold text-brand hover:bg-brand-soft dark:text-glow">
                       Excluir
                     </button>
                   )}

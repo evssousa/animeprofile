@@ -8,7 +8,7 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "../db/migrate.mjs";
 import { createPool, exec, query, setPool } from "~/server/db.server";
-import { alternarSorteio, figurinhasDoAlbum, resumoFigurinhas } from "~/server/stickers/admin-figurinhas.server";
+import { alternarSorteio, figurinhasDoAlbum, ordenarFigurinhas, resumoFigurinhas } from "~/server/stickers/admin-figurinhas.server";
 import { criarAlbum, editarAlbum, excluirFigurinha, excluirRascunho, novaFigurinha, publicarAlbum, salvarImagemFigurinha } from "~/server/stickers/figurinhas-criar.server";
 import { albumsForSitemap, collectionTeaser, getAlbum, listAlbums } from "~/server/stickers/stickers.server";
 
@@ -44,6 +44,8 @@ async function imagem() {
   if (!r.ok) throw new Error(r.erro);
   return r;
 }
+
+const nova = async (id: string, nome: string, img: Awaited<ReturnType<typeof imagem>>) => (await novaFigurinha(id, { nome, raridade: "comum", noSorteio: true }, img))!;
 
 describe("álbum novo no painel", () => {
   it("rascunho não aparece no site; publicar liga o álbum e o sorteio", async () => {
@@ -101,6 +103,19 @@ describe("álbum novo no painel", () => {
     expect(await excluirFigurinha(fig)).toBe(0);
     await query("DELETE FROM user_stickers WHERE user_id = ?", [u]);
     expect(await excluirFigurinha(fig)).toBe(1);
+  });
+
+  it("ordem: os números seguem a ordem gravada; lista que não é o álbum inteiro é recusada", async () => {
+    const id = await album("Ordem");
+    const img = await imagem();
+    const [a, b, c] = [await nova(id, "A", img), await nova(id, "B", img), await nova(id, "C", img)];
+    await exec("UPDATE sticker_catalog SET sort_order = NULL WHERE id = ?", [b]);
+    expect(await ordenarFigurinhas(id, [c, a, b])).toEqual({ ok: true });
+    const nomes = async () => (await figurinhasDoAlbum(id))!.figurinhas.map((x) => `${x.numero}${x.name}`).join(" ");
+    expect(await nomes()).toBe("1C 2A 3B");
+    for (const ruim of [[], [c, a], [c, a, a], [c, a, randomUUID()]]) expect(await ordenarFigurinhas(id, ruim)).toMatchObject({ ok: false });
+    await nova(id, "D", img);
+    expect(await nomes()).toBe("1C 2A 3B 4D");
   });
 
   it("imagem: grava a arte e a miniatura; recusa pequena e arquivo que não é imagem", async () => {

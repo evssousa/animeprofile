@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { Aviso, Botao } from "~/components/admin/ui";
 import { CAMPO, Campo } from "~/components/admin/campos";
+import { PosicaoFigurinha } from "~/components/admin/PosicaoFigurinha";
 import { Carta } from "~/components/Carta";
+import { emOrdemCrescente, mover, nomeDoArquivo } from "~/lib/figurinhas-ordem";
 import { RARITIES, RARITY_LABEL, type Rarity } from "~/lib/stickers";
 
 export function CamposAlbum({ nome, descricao, anilist }: { nome?: string; descricao?: string | null; anilist?: number | null }) {
@@ -65,15 +67,6 @@ export function BotaoImagem({ rotulo, tipo, alvo, onFeito }: { rotulo: string; t
 
 type Item = { id: number; arquivo: File; url: string; nome: string; raridade: Rarity; erro?: string };
 
-/** "satoru-gojo_01.png" → "Satoru Gojo". */
-const nomeDoArquivo = (n: string) =>
-  n
-    .replace(/\.\w+$/, "")
-    .replace(/[-_.]+/g, " ")
-    .replace(/\s*\d+\s*$/, "")
-    .trim()
-    .replace(/(^|\s)\p{L}/gu, (l) => l.toUpperCase());
-
 export function EnvioFigurinhas({ albumId, anime, rascunho, proximo, onFeito }: { albumId: string; anime: string; rascunho: boolean; proximo: number; onFeito: () => void }) {
   const [itens, setItens] = useState<Item[]>([]);
   const [raridade, setRaridade] = useState<Rarity>("comum");
@@ -81,6 +74,8 @@ export function EnvioFigurinhas({ albumId, anime, rascunho, proximo, onFeito }: 
   const [andamento, setAndamento] = useState<{ feitos: number; total: number } | null>(null);
   const [aviso, setAviso] = useState<{ tom: "ok" | "erro"; texto: string } | null>(null);
   const seq = useRef(0);
+  /** Mudou a ordem na mão: as próximas imagens entram no fim, sem reordenar tudo. */
+  const naMao = useRef(false);
   const urls = useRef(new Set<string>());
   useEffect(() => {
     const abertas = urls.current;
@@ -97,7 +92,9 @@ export function EnvioFigurinhas({ albumId, anime, rascunho, proximo, onFeito }: 
         urls.current.add(url);
         return { id: ++seq.current, arquivo, url, nome: nomeDoArquivo(arquivo.name), raridade };
       });
-    setItens((l) => [...l, ...novos]);
+    if (!itens.length) naMao.current = false;
+    const crescente = (l: Item[]) => emOrdemCrescente(l, (i) => i.arquivo.name);
+    setItens((l) => (naMao.current ? [...l, ...crescente(novos)] : crescente([...l, ...novos])));
   }
 
   async function enviar() {
@@ -127,7 +124,7 @@ export function EnvioFigurinhas({ albumId, anime, rascunho, proximo, onFeito }: 
 
   return (
     <div className="space-y-4">
-      <p className="text-[0.9rem] text-ink-soft">Escolha uma ou várias imagens em pé (o ideal é 900×1200 px). O nome vem do arquivo e pode ser mudado antes de enviar.</p>
+      <p className="text-[0.9rem] text-ink-soft">Escolha uma ou várias imagens em pé (o ideal é 900×1200 px). Elas entram em ordem crescente pelo número ou nome do arquivo; use as setas ou digite o número para mudar. O nome vem do arquivo e também pode ser mudado antes de enviar.</p>
       <div className="flex flex-wrap items-end gap-3">
         <Campo rotulo="Raridade das próximas">
           <select value={raridade} onChange={(e) => setRaridade(e.target.value as Rarity)} className={CAMPO}>
@@ -171,6 +168,17 @@ export function EnvioFigurinhas({ albumId, anime, rascunho, proximo, onFeito }: 
                     <X className="size-4" aria-hidden />
                   </button>
                 </div>
+                <PosicaoFigurinha
+                  numero={proximo + k}
+                  primeiro={proximo}
+                  ultimo={proximo + itens.length - 1}
+                  nome={i.nome || `Figurinha ${proximo + k}`}
+                  parado={!!andamento}
+                  onMudar={(n) => {
+                    naMao.current = true;
+                    setItens((l) => mover(l, l.findIndex((x) => x.id === i.id), n - proximo));
+                  }}
+                />
                 <input value={i.nome} maxLength={160} onChange={(e) => mudar(i.id, { nome: e.target.value })} aria-label="Nome" placeholder="Nome do personagem" className={CAMPO} />
                 <select value={i.raridade} onChange={(e) => mudar(i.id, { raridade: e.target.value as Rarity })} aria-label="Raridade" className={CAMPO}>
                   {RARITIES.map((r) => (

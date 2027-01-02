@@ -1,7 +1,7 @@
 // Painel Figurinhas: resumo, álbuns com alertas, figurinhas de um álbum e as duas edições permitidas (no sorteio, raridade/nome).
 // Criar álbum e enviar figurinha: figurinhas-criar.server.ts.
 import { RARITIES, type Rarity } from "~/lib/stickers";
-import { exec, query } from "../db.server";
+import { exec, query, tx } from "../db.server";
 import { listAlbums, weeklyFeaturedAlbum } from "./stickers.server";
 
 export async function resumoFigurinhas() {
@@ -50,6 +50,16 @@ export async function figurinhasDoAlbum(albumId: string) {
     [albumId],
   );
   return { album: { ...album, draft: Boolean(Number(album.draft)) }, figurinhas: rows.map((r, i) => ({ ...r, numero: i + 1, active: Boolean(r.active), donos: Number(r.donos) })) };
+}
+
+/** Grava a ordem nova do álbum (1, 2, 3…). `ids` tem que ser o álbum inteiro: se mudou em outra aba, recusa em vez de bagunçar. */
+export async function ordenarFigurinhas(albumId: string, ids: string[]): Promise<{ ok: true } | { ok: false; erro: string }> {
+  return tx(async (c) => {
+    const atuais = new Set((await query<{ id: string }>("SELECT id FROM sticker_catalog WHERE album_id = ? FOR UPDATE", [albumId], c)).map((r) => r.id));
+    if (!ids.length || ids.length !== atuais.size || new Set(ids).size !== ids.length || !ids.every((id) => atuais.has(id))) return { ok: false as const, erro: "O álbum mudou em outra aba e a ordem não foi salva. Recarregue a página e tente de novo." };
+    await exec("UPDATE sticker_catalog SET sort_order = FIELD(id, ?), updated_at = UTC_TIMESTAMP(3) WHERE album_id = ?", [ids, albumId], c);
+    return { ok: true as const };
+  });
 }
 
 /** Em rascunho nada entra no sorteio: isso é do publicar. */

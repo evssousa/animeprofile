@@ -34,7 +34,7 @@ A fila de layout das páginas terminou em 2026-12-28 (institucionais foram a úl
 4. **Direitos autorais no YouTube (pedido do dono, 2026-12-31):** ferramenta refeita (3ª versão): seção "Problemas com direitos autorais" (começo, fim, vídeo ou áudio) e "Gerar vídeo corrigido", que troca a imagem desses trechos pela ficha técnica ou a lista de animes e o som pela trilha, sem mudar os tempos. Todo vídeo TV agora é dinâmico (cortes curtos sorteados, ficha em tela cheia e na tela dividida, lista no fechamento). Falta: conferir a Lista #3 corrigida no YouTube. [Plano](plano-reivindicacoes.md).
 5. **Vídeo longo de matéria explicativa (pedido do dono, 2026-12-29):** planejado, nada construído. Começa pela fatia 0, a prévia do visual. [Plano](plano-video-tema.md).
 
-Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar como lidos os avisos importados do site antigo.
+Aprovados pelo dono em 2026-12-31, parados no meio: **carregamento** (medido: mudar só a ordem do CSS não acelera, 4,4 s nos dois casos; falta testar os ~60 `modulepreload` com prioridade baixa ou depois do conteúdo) e **avisos importados do site antigo** como lidos (1.133 em 42 contas, `imported_at` preenchido e `read_at` vazio; nada mudado ainda).
 
 ### Pedidos do dono para depois das Mensagens (anotados em 2026-12-29)
 
@@ -45,6 +45,7 @@ Propostas esperando o sim do dono: prioridade do CSS no carregamento; marcar com
 - [x] (2026-12-30) **Perfil, coluna ao lado de "Sobre mim":** conquistas, gosto em animes e Nakamas, na medida do texto. [Plano](plano-coluna-perfil.md).
 - [x] (2026-12-30) **Conquistas:** voltaram a ser entregues sozinhas, com aviso no sino e sem AP. [Como funciona](plano-conquistas.md).
 - [x] (2026-12-31) **Conquistas, página própria:** `/conquistas` no ar, no menu Recompensas: trilhas com o que falta, "Quase lá" e emblemas de data. [Como funciona](plano-conquistas.md).
+- [x] (2027-01-01) **Painel, ordem das figurinhas:** imagens entram em ordem crescente pelo número (ou nome) do arquivo, e cada figurinha tem número com setas, antes de enviar e no álbum.
 - [x] (2026-12-31) **Emblemas de data:** tarefas trocadas, só com sistemas abertos. [Tabela](plano-conquistas.md).
 - [x] (2026-12-31) **Conquistas, topo:** título e descrição no mesmo padrão das outras páginas.
 - [x] (2026-12-30) **Perfil, "Sobre mim":** título ou subtítulo abaixo do texto abre um espaço grande demais (ver no perfil do dono, acima da saudação).
